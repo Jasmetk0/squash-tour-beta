@@ -106,3 +106,19 @@ def opening_publication(state):
         "kind", "week", "announced_edition_ids", "name", "host_country",
         "category", "play_week", "main_open",
     )}
+
+
+def live_week_two_notices(state, target):
+    """Only confirmed W2 bulletin and the authenticated notices it carries forward."""
+    if target.ordinal < 2 or getattr(state, "opening_finals_race", None) is None:
+        return ()
+    for receipt in state.receipts:
+        entry = receipt.result.get("entry", {})
+        if entry.get("schema_version") != "fax_second_week.v1":
+            continue
+        command = receipt.request["command"]
+        if (command["action"] != "resolve-live-entry" or command["data"] != {"scope": "fax-second-week.v1"}
+                or entry["week"] != entry_position(target.calendar, 1).model_dump(mode="json")):
+            raise ValueError("Invalid live opening bulletin")
+        return (*entry["prior_notices"], *entry["announcements"])
+    return ()

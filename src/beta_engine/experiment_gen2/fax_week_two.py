@@ -204,6 +204,7 @@ def resolve(rt, command):
     ]
     return dict(schema_version="fax_second_week.v1", week=pending_week(state), fields=fields,
                 main_closed=closing, main_opened=NEW_MAIN, announcements=announcements,
+                prior_notices=[*opening["preannounced_hosts"], notice],
                 main_count=sum(s.event_id == NEW_MAIN for s in batch.submissions),
                 opening_receipt=canonical_hash(first.model_dump(mode="json")),
                 validation=resolved.model_dump(mode="json"), submission_batch_fingerprint=batch.fingerprint)

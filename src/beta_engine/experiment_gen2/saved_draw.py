@@ -85,10 +85,17 @@ def pending_entry(runtime):
                 or receipt.request["command"]["data"] != {"scope": "fax-second-week.v1"}
                 or receipt.result["entry"]["week"] != state.week.model_dump(mode="json")):
             raise ValueError("Invalid W2 closure")
-        if runtime.pending or runtime.state != runtime.signed:
+        if receipt not in runtime.signed.receipts:
             raise ValueError("Save the W2 Entry before adopting Draws")
         return {}
     return pending_operations(state, runtime.payload)
+
+
+def confirmed_second_week(runtime):
+    if runtime.signed.week.ordinal != 1 or runtime.pending:
+        return False
+    return any(r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"
+               for r in runtime.signed.receipts)
 
 
 def require_resolved_entry(runtime):
@@ -104,7 +111,7 @@ def eligible_sources(runtime):
         raise ValueError("Saved Draw review requires a clean Saved Tour")
     require_resolved_entry(runtime)
     facts = runtime.summary["facts"]
-    if KEY not in facts or not facts["root_prefix_verified"]:
+    if not facts["root_prefix_verified"] or (KEY not in facts and not confirmed_second_week(runtime)):
         raise ValueError("Saved Draw review requires an authenticated migration")
     if runtime.head_id == facts["migrated_from"]["revision_id"]:
         return facts[KEY], None

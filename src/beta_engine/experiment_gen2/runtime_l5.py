@@ -915,7 +915,7 @@ class L5Runtime(L2Runtime):
 
             return SecondWeekEntry(self)
 
-        if command.action == "adopt-saved-draw" and saved_draw.KEY in self.summary["facts"]:
+        if command.action == "adopt-saved-draw" and (saved_draw.KEY in self.summary["facts"] or saved_draw.confirmed_second_week(self)):
             return saved_draw.SavedDrawService(self, command)
         return super()._general_service(command)
 
@@ -932,7 +932,7 @@ class L5Runtime(L2Runtime):
         if command.action == "adopt-saved-draw":
             from beta_engine.experiment_gen2 import saved_draw
 
-            if saved_draw.KEY in self.summary["facts"]:
+            if (saved_draw.KEY in self.summary["facts"] or saved_draw.confirmed_second_week(self)):
                 self._check_head()
                 return self._general_service(command)._prepare_from_context(
                     None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,

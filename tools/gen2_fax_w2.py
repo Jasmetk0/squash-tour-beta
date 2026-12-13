@@ -194,6 +194,65 @@ def week_two(url, view, plans):
     return saved["saved_revision"]["revision_id"], summary, submission, result
 
 
+def apply_action(url, view, action, name, edition=None):
+    cmd = dict(command(view, {}), action=action, command_id=name, edition_id=edition,
+               audit_reason="Continue v5 W2 from its confirmed simultaneous slot")
+    preview = request(url + "/preview", 200, cmd)
+    response = request(url + "/execute?include_inspection=true", 201, {
+        "command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    })
+    updated = response["inspection"]
+    assert not updated["saved"] and updated["saved_head_revision_id"] == view["saved_head_revision_id"]
+    return updated, response["result"]
+
+
+def publish(url, view):
+    receipt = request(url + "/save", 201, {
+        "expected_draft_version": view["draft_version"],
+        "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
+    })
+    result = request(url, 200)
+    assert result["saved"] and result["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
+    return result
+
+
+def play_three(base, view):
+    url = base + "/calendar-tour"
+    plans = base + "/packages/fax-opening/adoptions?expected_revision_id=" + view["saved_head_revision_id"]
+    adopted = adopt(url, view, plans)
+    view = request(url, 200)
+    assert view["saved_head_revision_id"] == adopted
+    current = "FAX-ACCEPT-WT-003"
+    ids = set()
+    slots = 0
+    while view["next_slot"]:
+        assert slots < 10
+        assert {m["edition_id"] for m in view["next_slot"]["matches"]} == {current}
+        slots += 1
+        view, result = apply_action(url, view, "next-slot", f"v5-w2-slot-{slots}")
+        matches = result["impact"]["selected_match_ids"]
+        assert matches and not ids.intersection(matches)
+        ids.update(matches)
+    assert ids
+    view = publish(url, view)
+    authority, = [a for a in view["state"]["editions"] if a["edition"]["edition_id"] == current]
+    assert authority["tournament_fingerprint"] and not authority["result_confirmed"]
+    view, _ = apply_action(url, view, "confirm-result", "v5-confirm-003", current)
+    view = publish(url, view)
+    assert not view["transition_blockers"], view["transition_blockers"]
+    view, _ = apply_action(url, view, "transition", "v5-transition-w2")
+    view = publish(url, view)
+    assert view["state"]["week"]["week"] == 3
+    assert {"saved_draw_required:FAX-ACCEPT-WT-005", "saved_draw_required:FAX-ACCEPT-WT-006"} <= set(view["transition_blockers"])
+    result = {"matches": len(ids), "slots": slots, "draw_004": adopted,
+              "result_003": authority["tournament_fingerprint"],
+              "checkpoint": view["checkpoint_fingerprint"],
+              "tour": view["tour_fingerprint"], "w3_blockers": view["transition_blockers"]}
+    print("W3_REACHED", json.dumps(result), flush=True)
+    return view["saved_head_revision_id"], result
+
+
 def verify(source, version):
     run, branch, head, first = source_identity(source, version)
     database = Path("fax-verification/migrated.db")
@@ -223,13 +282,22 @@ def verify(source, version):
             new = dict(submission["command"], command_id="repeat-w2",
                        expected_saved_head=head, expected_tour_fingerprint=view["tour_fingerprint"])
             request(base + "/calendar-tour/preview", 409, new)
+            head, result["play"] = play_three(base, view)
         else:
             assert "saved_draw_required:" + EDITION not in view["transition_blockers"]
+    if version == "v5":
+        with serve(database, run, branch) as base:
+            view = request(base + "/calendar-tour", 200)
+            assert view["saved"] and view["saved_head_revision_id"] == head
+            assert view["checkpoint_fingerprint"] == result["play"]["checkpoint"]
+            assert view["tour_fingerprint"] == result["play"]["tour"]
+            assert request(base + "/calendar-tour/execute", 201, submission) == outcome
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.l5store import L5Store
     with closing(L5Store(database, run_id=run)) as store:
         report = replay_audit(store, run, branch, from_anchor=False)
-        assert report["head"] == head and report["steps"] == 1
+        expected = 1 if version == "v4" else result["play"]["slots"] + 4
+        assert report["head"] == head and report["steps"] == expected
         assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
     result["replay"] = report

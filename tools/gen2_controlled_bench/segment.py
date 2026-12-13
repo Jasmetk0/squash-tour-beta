@@ -35,6 +35,14 @@ def state(runtime):
                 events=runtime.events_total(), receipts=runtime.receipts_total(), history=history)
 
 
+def ranking_proof(slot):
+    """Report actual object sharing without emitting process-specific addresses."""
+    bindings = [entry.ranking_authority.ranking_snapshot for entry in slot.authorities]
+    return dict(authorities=len(bindings), matches=len(slot.accepted),
+                rows=len(bindings[0].rows), row_groups=len({id(item.rows) for item in bindings}),
+                calendars=len({id(item.run_calendar) for item in bindings}))
+
+
 def prepare(args):
     from beta_engine.experiment_gen2.internal import migrate
     from tests.api.test_calendar_global_slots import ready
@@ -61,7 +69,9 @@ class Driver(_Driver):
 
     def __init__(self, args):
         from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+        from tests.api.test_calendar_tour_flow import command
 
+        self.command = command
         self.args = args
         started = perf_counter()
         self.store = L5Store(args.database)
@@ -101,10 +111,9 @@ class Driver(_Driver):
 
     def step(self, action, name, *, edition_id=None, data=None):
         from beta_engine.application.calendar_tour_service import CalendarTourCommand
-        from tests.api.test_calendar_tour_flow import command
 
         rt = self.rt
-        request = command(rt.tour_view(), action, name=name, edition_id=edition_id, data=data)
+        request = self.command(rt.tour_view(), action, name=name, edition_id=edition_id, data=data)
         reviewed = CalendarTourCommand.model_validate(request)
         rt.timers.clear()
         started = perf_counter()
@@ -123,12 +132,15 @@ class Driver(_Driver):
         self.commands.append([action, name, digest(payload), digest(preview), digest(result),
                               rt.cp_fp, rt.tour_fingerprint])
         if action == "next-slot":
-            accepted = rt.cp.events[-1].accepted
-            if self.args.mode == "profile":
-                self.profile_matches.extend(accepted)
-            self.matches.extend([match.match_id, hashlib.sha256(match.model_dump_json().encode()).hexdigest()]
-                                for match in accepted)
+            self.record_slot(rt.cp.events[-1])
         return {"action": action, "name": name, "execute": preview_seconds + execute_seconds}
+
+    def record_slot(self, slot):
+        self.rankings.append(ranking_proof(slot))
+        if self.args.mode == "profile":
+            self.profile_matches.extend(slot.accepted)
+        for match in slot.accepted:
+            self.matches.append([match.match_id, hashlib.sha256(match.model_dump_json().encode()).hexdigest()])
 
     def save(self, record):
         self.counter += 1
@@ -139,7 +151,7 @@ class Driver(_Driver):
 
     def measure(self, index):
         self.timing, self.phases = Counter(), Counter()
-        self.commands, self.matches, self.saved = [], [], []
+        self.commands, self.matches, self.saved, self.rankings = [], [], [], []
         started, cpu = perf_counter(), process_time()
         inspected = self.inspection()
         self.timing["inspect"] = perf_counter() - started
@@ -155,7 +167,7 @@ class Driver(_Driver):
         emit("week", n=index, logical=state(self.rt), root=self.rt.head_root,
              inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
-             saved=self.saved, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+             saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
              pool=dict(self.pool.stats) if self.pool else {})
 
     def close(self):

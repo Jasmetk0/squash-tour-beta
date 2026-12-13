@@ -14,6 +14,7 @@ on:
           - dense
           - validated
           - dense-validated
+          - ranking
   push:
     branches:
       - work/gen2-controlled-bench-20261213
@@ -29,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 260
     env:
-      SCENARIO: ${{ inputs.scenario || 'verified-short' }}
+      SCENARIO: ${{ inputs.scenario || (startsWith(github.event.head_commit.message, 'Measure sequential rankings') && 'ranking') || 'verified-short' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -98,6 +99,7 @@ jobs:
             dense) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCSPKKPSCB ;;
             validated) set -- --population 256 --width 8 --editions 8 --size 8 --weeks 8 --block 4 --order BCCB --profile-next ;;
             dense-validated) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 4 --block 4 --order BC ;;
+            ranking) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BSRRSB ;;
             *) exit 2 ;;
           esac
           python harness/tools/gen2_controlled_bench/matrix.py \

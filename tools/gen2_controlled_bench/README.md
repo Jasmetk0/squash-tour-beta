@@ -13,11 +13,13 @@ closing and replaying use the real L5 implementations from the pinned trees.
 | A | #2031 original L5 | 0 | – | off |
 | B | #2145 integrated L5/K-27 | 0 | – | off |
 | S | candidate control | 0 | – | off |
+| R | candidate | 0 | – | on |
 | P | candidate | 4 | full | off |
 | K | candidate | 4 | compact | off |
 | C | candidate | 4 | compact | on |
 
-Compare B → S for the inactive path, S → P for parallelism plus process
+Compare B → S for the inactive path, S → R for sequential ranking sharing,
+S → P for parallelism plus process
 overhead, P → K for compact transport, K → C for the ranking decoder, and
 B → C for the overall candidate. A and B run with their native sequential
 paths. Mode names here belong to this matrix. The old #2096 A/C/D worker
@@ -100,3 +102,17 @@ python tools/gen2_controlled_bench/matrix.py --work WORK --out OUT --trees TREES
 The verifier measures result and accepted-match JSON sizes only after the
 profile interval. Compare accepted bytes with actual worker return bytes before
 attributing any fraction of the transfer to result content.
+
+## Sequential ranking trial
+
+The `ranking` scenario uses the validated engine at
+`ec7732f5d7f527d85648fe8fa580d45c57d0dc08` and
+`--population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BSRRSB`.
+All three arms use zero workers. R enables only the command-local decoder.
+Each real slot records the number of participating authorities, accepted matches,
+ranking rows, distinct row tuples and distinct mutable calendar objects. Populated
+slots require one row tuple per authority in B and S and one shared tuple in R.
+All arms require one separate mutable calendar per authority. R must include
+populated slots. The timed process now imports its command helper ahead of
+the measured weeks. Its initialization remains inside the whole-process time.
+Compare intervals only within each run.

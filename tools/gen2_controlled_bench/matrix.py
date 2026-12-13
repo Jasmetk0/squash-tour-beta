@@ -26,6 +26,7 @@ MODES = {
     "A": ("original", 0, "full", 0),
     "B": ("integrated", 0, "full", 0),
     "S": ("candidate", 0, "full", 0),
+    "R": ("candidate", 0, "full", 1),
     "P": ("candidate", 4, "full", 0),
     "K": ("candidate", 4, "compact", 0),
     "C": ("candidate", 4, "compact", 1),
@@ -178,6 +179,22 @@ def week_totals(weeks):
                 end=weeks[-1]["logical"]["week"])
 
 
+def check_ownership(slot, sharing):
+    expected = 1 if sharing else slot["authorities"]
+    if (slot["row_groups"], slot["calendars"]) != (expected, slot["authorities"]):
+        raise RuntimeError(f"Unexpected ranking ownership: {slot}")
+
+
+def ranking_evidence(weeks, arm):
+    """A populated ranking must exercise the requested decoder on every dense slot."""
+    samples = [slot for week in weeks for slot in week["rankings"] if slot["rows"]]
+    if arm == "R" and not samples:
+        raise RuntimeError("No nonempty ranking to verify in the sequential ranking arm")
+    for slot in samples:
+        check_ownership(slot, MODES[arm][3])
+    return samples
+
+
 def summarize(args, trial, trace, processes):
     arm = trial[-1]
     weeks = records(trace, "week")
@@ -189,6 +206,7 @@ def summarize(args, trial, trace, processes):
     check_pool(pool, MODES[arm][1])
     check_pool(replay["pool"], MODES[arm][1])
     result = dict(trial=trial, arm=arm, sha256=args.input_hash, times=timings,
+                  rankings=ranking_evidence(weeks, arm),
                   runtime_phases=phases, replay=replay["wall"], pool=pool, replay_pool=replay["pool"],
                   first=trace[0]["logical"]["week"], **counts, **resource_totals(processes, trace),
                   **week_totals(weeks))

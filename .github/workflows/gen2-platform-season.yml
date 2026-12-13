@@ -1,0 +1,78 @@
+name: Gen II phase 3 portable season and writer changes
+on:
+  push:
+    branches:
+      - diagnostic/gen2-phase3-platform-season-20261213
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            python: '3.11.16'
+            lock: gen2-linux-arm64
+          - runner: windows-2022
+            python: '3.12.10'
+            lock: windows-preview-win-amd64
+          - runner: ubuntu-24.04
+            python: '3.11.16'
+            lock: fast-ci-linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 95
+    env:
+      PYTHONUTF8: '1'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: probe
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: schedule
+          persist-credentials: false
+          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
+          sparse-checkout: |
+            scripts
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: serial
+          persist-credentials: false
+          ref: e8fb488147ea606d6083334c53c3f381c972e970
+          sparse-checkout: |
+            .github/requirements
+            src
+            tests
+            config
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: hybrid
+          persist-credentials: false
+          ref: dc466d846b10e9835a65bac208f63d468abeae0c
+          sparse-checkout: |
+            .github/requirements
+            src
+            tests
+            config
+            scripts
+            tools
+            data
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Rebuild locally and use pinned dependencies only
+        working-directory: hybrid
+        run: |
+          python -I tools/build_gen2_canonical.py
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
+          python -m pip check
+      - name: Measure 53 weeks and compare every command, root and match
+        run: python -u probe/tools/platform_season.py

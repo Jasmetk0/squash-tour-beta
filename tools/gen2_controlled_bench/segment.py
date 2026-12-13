@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import closing
 import hashlib
 import json
 import os
 from pathlib import Path
 import resource
+from shutil import copyfileobj
 import sqlite3
+from tempfile import TemporaryDirectory
 from time import perf_counter, process_time
 
 from experiment_gen2_season import _Driver
@@ -43,25 +46,34 @@ def ranking_proof(slot):
                 calendars=len({id(item.run_calendar) for item in bindings}))
 
 
-def prepare(args):
+def build_source(args, directory):
     from beta_engine.experiment_gen2.internal import migrate
     from tests.api.test_calendar_global_slots import ready
     from tests.api.test_calendar_tour_flow import inspect
     from tests.api.test_saved_revision_history_api import ApiServer
 
-    source = args.database.with_suffix(".source")
+    # Both database names are internal. No caller path enters a connection URL.
+    source = directory / "native.sqlite"
+    staged = directory / "migrated.sqlite"
     with ApiServer(database_url=f"sqlite:///{source}") as server:
         ready(server, width=args.width, population=args.population, seasons=3)
         view = inspect(server)
         if not view["saved"] or len(view["players"]) != args.population:
             raise RuntimeError("Unexpected initial native Saved head")
-    evidence = migrate(source, args.database, run_id="run", branch_id="branch",
+    evidence = migrate(source, staged, run_id="run", branch_id="branch",
                        expected_head=view["saved_head_revision_id"])
-    with sqlite3.connect(args.database) as db:
+    with closing(sqlite3.connect(staged)) as db:
         if db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
             raise RuntimeError("Input checkpoint busy")
-    db.close()
-    emit("source", migration=evidence, cp=view["checkpoint_fingerprint"])
+    return staged, evidence, view["checkpoint_fingerprint"]
+
+
+def prepare(args):
+    with TemporaryDirectory(prefix="gen2-controlled-") as directory:
+        staged, evidence, checkpoint = build_source(args, Path(directory))
+        with staged.open("rb") as source, args.database.open("xb") as target:
+            copyfileobj(source, target)
+    emit("source", migration=evidence, cp=checkpoint)
 
 
 class Driver(_Driver):

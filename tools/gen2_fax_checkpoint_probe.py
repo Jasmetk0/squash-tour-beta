@@ -5,6 +5,7 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
+from pydantic import ValidationError
 import shutil
 import sys
 import time
@@ -51,7 +52,7 @@ def inspect_saved(runtime, week):
     }
 
 
-def check(path, week, report):
+def check(path, week, report, *, incompatible_root=False, observer=None):
     report["stage"] = "validate SQLite and Saved lineage"
     with closing(L5Store(path, run_id=RUN)) as store:
         assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
@@ -69,6 +70,21 @@ def check(path, week, report):
         report["actions"] = sorted(set(actions))
         report["commands"] = len(actions)
         report["stage"] = "open Saved checkpoint"
+        if incompatible_root:
+            try:
+                with closing(L5Runtime.open(store, RUN, BRANCH, semantic=True)):
+                    raise AssertionError("Recheck this compatibility boundary with the full replay probe")
+            except ValidationError as error:
+                if not any(issue["type"] == "literal_error" and issue["input"] == "fax_sporting_root.v1"
+                           for issue in error.errors()):
+                    raise
+                report["stage"] = "incompatible"
+                report["rejected_schema"] = "fax_sporting_root.v1"
+                assert store.branch_head(RUN, BRANCH) == chain[-1]
+                assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+                return
+        if observer is not None:
+            store.slot_pool = observer
         with closing(L5Runtime.open(store, RUN, BRANCH, semantic=True)) as runtime:
             report["stage"] = "verify population, calendar and sporting facts"
             report["facts"] = inspect_saved(runtime, week)
@@ -90,6 +106,9 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("--week", type=int, choices=(5, 7), required=True)
     parser.add_argument("--engine", required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-rejection", action="store_true", help="Assert rejection of the foreign FAX root")
+    mode.add_argument("--compare-workers", action="store_true", help="Audit candidate components on compatible FAX inputs")
     args = parser.parse_args()
     digest = sha(args.source)
     copy = args.report.with_suffix(".db")
@@ -100,7 +119,16 @@ def main():
     report = {"week": args.week, "engine": args.engine, "input": digest}
     started = time.monotonic()
     try:
-        check(copy, args.week, report)
+        if args.compare_workers:
+            from gen2_fax_worker_comparison import FaxWorkerComparison
+
+            assert args.week == 7
+            with closing(FaxWorkerComparison()) as observer:
+                check(copy, args.week, report, observer=observer)
+                report["components"] = observer.result()
+                assert report["facts"]["player_state"] == "03d6e3299f58dd1e405ebbd0049ee4e14b7d0506d6fe33b3f7da07c01a4060e0"
+        else:
+            check(copy, args.week, report, incompatible_root=args.check_rejection)
     except Exception as exc:
         report["error"] = {"type": type(exc).__name__, "message": str(exc)[:1600]}
         report["trace"] = traceback.format_exc()[-2900:]

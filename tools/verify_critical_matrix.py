@@ -46,8 +46,12 @@ def read_events(path):
 
 def selected_nodes(path, nodes, expected_count):
     selected = set(nodes)
-    if not selected or len(selected) != len(nodes) or len(nodes) != expected_count:
-        raise ValueError(f"Empty, duplicate or incomplete selection in {path.name}")
+    if not selected:
+        raise ValueError(f"Empty selection in {path.name}")
+    if len(selected) != len(nodes):
+        raise ValueError(f"Duplicate node ID within {path.name}")
+    if len(nodes) != expected_count:
+        raise ValueError(f"Expected {expected_count} cases in {path.name}, received {len(nodes)}")
     return selected
 
 

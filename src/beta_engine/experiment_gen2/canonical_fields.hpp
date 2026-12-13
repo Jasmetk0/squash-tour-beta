@@ -31,6 +31,8 @@ struct Field {
 struct Layout {
     std::vector<Field> fields;
     std::vector<size_t> order;
+    // Valid only until a key, its position or the number of fields changes.
+    bool plain_keys = false;
 
     void collect(PyObject* object) {
         const size_t count = static_cast<size_t>(PyDict_Size(object));
@@ -46,7 +48,10 @@ struct Layout {
             fields[i++] = {name, item};
         }
         if (i != count) throw Unsupported{};
-        if (!same) sort_keys();
+        if (!same) {
+            plain_keys = false;
+            sort_keys();
+        }
     }
 
     void sort_keys() {
@@ -84,7 +89,8 @@ inline void append_escape(std::string& out, unsigned char c, char code) {
     out += hex[c & 15];
 }
 
-inline void quoted(std::string& out, View text) {
+// Return whether no bytes needed escaping, for subsequent identical layouts.
+inline bool quoted(std::string& out, View text) {
     static constexpr auto escapes = short_escapes();
     out += '"';
     size_t start = 0;
@@ -98,5 +104,6 @@ inline void quoted(std::string& out, View text) {
     }
     out.append(text.data() + start, text.size() - start);
     out += '"';
+    return start == 0;
 }
 }  // namespace gen2_json

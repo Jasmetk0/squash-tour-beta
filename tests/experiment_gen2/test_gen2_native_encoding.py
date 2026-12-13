@@ -222,13 +222,14 @@ def test_checkpoint_continuation_verifies_abi_and_buffer_boundaries():
         CheckpointHash.from_json({**document, "state": document["state"] + "!"}, None)
 
 
-def test_lazy_nested_layout_retains_outer_field_order(native):
-    # The first dict can occur below multiple list levels. At each new depth
-    # a sibling must still be written after the nested object returns.
-    value = {"z": "last", "a": 42}
-    for level in range(30):
-        value = {"z": level, "a": [value], "m": {"empty": [], "last": -0.0}}
-    payload = [[value, {"different": 3}, {}, value]]
-    assert native(payload) == reference(payload)
-    for atom in ("", "player_id", "řádek\n" * 2048, 2**63 - 1, None):
-        assert native(atom) == reference(atom)
+def test_key_escape_policy_tracks_the_exact_layout_at_each_depth(native):
+    plain = {"b": 3, "a": {"name": "x", "last": -0.0}}
+    for byte in [*range(32), 34, 92]:
+        key = "a" + chr(byte)
+        changed = {"b": 4, key: {"name": 1, "la" + chr(byte) + "st": 2}}
+        values = [plain, plain, changed, changed, plain, {}, changed, dict(reversed(plain.items()))]
+        assert native(values) == reference(values)
+        changed["b"] = {"b": [plain, changed[key]], "z": "other"}
+        assert native(values) == reference(values)
+    names = [{"": "a", "ř": "\n", "𝄞": 1}, {"": "b", "ř": "\\", "𝄞": 2}]
+    assert native(names) == reference(names)

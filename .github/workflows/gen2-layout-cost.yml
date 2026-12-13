@@ -1,4 +1,4 @@
-name: Gen II writer allocation policy
+name: Gen II repeated field names
 on:
   push:
     branches: ['diagnostic/phase3-writer-lazy-layout-20261213']
@@ -35,7 +35,7 @@ jobs:
           done
           cd candidate
           python -m pytest -o addopts= -q --maxfail=1 tests/experiment_gen2/test_gen2_native_encoding.py
-      - name: Compare stock and lazy writers on identical native match inputs
+      - name: Compare stock and repeated-key writers on identical native match inputs
         run: |
           set -euo pipefail
           for label in 1A 2B 3B 4A 5B 6A 7A 8B; do

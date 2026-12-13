@@ -40,24 +40,26 @@ class Encoder {
     }
 
     void dict(PyObject* object, unsigned depth) {
-        // Recursion holds references into earlier levels. Reserve the full
-        // depth bound before the first reference, construct just the used prefix.
-        if (depth >= levels.size()) {
-            if (levels.empty()) levels.reserve(max_depth);
-            levels.resize(depth + 1);
-        }
         Layout& layer = levels[depth];
         layer.collect(object);
         out += '{';
         bool first = true;
+        bool plain = true;
         for (size_t i : layer.order) {
             if (!first) out += ',';
             first = false;
             const auto& field = layer.fields[i];
-            quoted(out, field.key);
-            out += ':';
+            if (layer.plain_keys) {
+                out += '"';
+                out.append(field.key);
+                out += "\":";
+            } else {
+                if (!quoted(out, field.key)) plain = false;
+                out += ':';
+            }
             write(field.value, depth + 1);
         }
+        layer.plain_keys = plain;
         out += '}';
     }
 
@@ -96,8 +98,8 @@ class Encoder {
     }
 
 public:
+    Encoder() : levels(max_depth) { out.reserve(4096); }
     PyObject* encode(PyObject* value) {
-        if (PyDict_CheckExact(value) || is_array(value)) out.reserve(4096);
         write(value, 0);
         if (out.size() > PY_SSIZE_T_MAX) throw Unsupported{};
         return PyBytes_FromStringAndSize(out.data(), static_cast<Py_ssize_t>(out.size()));

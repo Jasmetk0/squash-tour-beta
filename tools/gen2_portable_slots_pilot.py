@@ -5,21 +5,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from multiprocessing import get_context
 from pathlib import Path
 import statistics
-import subprocess
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+from beta_engine.experiment_gen2.internal import migrate
 from tests.api.test_calendar_global_slots import copy_database, ready
 from tests.api.test_calendar_tour_flow import command, inspect
-from tests.api.test_gen2_internal import TOUR, call, invoke, serve
+from tests.api.test_gen2_internal import TOUR, call, serve
 from tests.api.test_saved_revision_history_api import ApiServer
 
 
-def measure_request(metrics, label, method, url, expected, body=None):
+def measure_request(metrics, label, *request):
     started = perf_counter()
-    result = call(method, url, expected, body)
+    result = call(*request)
     metrics[label] = perf_counter() - started
     return result
 
@@ -84,6 +85,61 @@ def run_sequence(database, engine):
     return metrics, evidence
 
 
+def migrate_isolated(source, destination, expected_head):
+    # The migration changes Gen II runtime flags. Keep the runner and Gen I
+    # environment isolated without constructing a command from a receipt.
+    process = get_context("spawn").Process(
+        target=migrate,
+        args=(source, destination),
+        kwargs={"run_id": "run", "branch_id": "branch", "expected_head": expected_head},
+    )
+    process.start()
+    try:
+        process.join(timeout=120)
+        if process.is_alive():
+            raise TimeoutError("Gen II migration exceeded 120 seconds")
+        if process.exitcode != 0:
+            raise RuntimeError(f"Gen II migration failed (exit {process.exitcode})")
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join()
+        process.close()
+
+
+def run_sample(source, path, engine, expected_head):
+    started = perf_counter()
+    if engine == "gen1":
+        copy_database(source, path)
+    else:
+        migrate_isolated(source, path, expected_head)
+    materialize = perf_counter() - started
+    metrics, evidence = run_sequence(path, engine)
+    return {"engine": engine, "materialize_seconds": materialize, **metrics}, evidence
+
+
+def run_pair(source, root, expected_head, pair):
+    engines = ("gen1", "gen2") if pair % 2 == 0 else ("gen2", "gen1")
+    rows, evidence = [], []
+    for engine in engines:
+        path = root / f"{pair}-{engine}.sqlite"
+        sample, sporting_evidence = run_sample(source, path, engine, expected_head)
+        rows.append({"pair": pair, **sample})
+        evidence.append(sporting_evidence)
+    assert evidence[0] == evidence[1]
+    return rows
+
+
+def engine_medians(rows, engine):
+    samples = [row for row in rows if row["engine"] == engine]
+    return {
+        "portable_sequence_seconds": statistics.median(row["end_to_end"] for row in samples),
+        "including_materialization_seconds": statistics.median(
+            row["end_to_end"] + row["materialize_seconds"] for row in samples
+        ),
+    }
+
+
 def benchmark(root, pairs):
     source = root / "source.sqlite"
     prepare = perf_counter()
@@ -95,35 +151,9 @@ def benchmark(root, pairs):
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     rows = []
     for pair in range(pairs):
-        engines = ("gen1", "gen2") if pair % 2 == 0 else ("gen2", "gen1")
-        portable_evidence = {}
-        for engine in engines:
-            path = root / f"{pair}-{engine}.sqlite"
-            begin = perf_counter()
-            if engine == "gen1":
-                copy_database(source, path)
-            else:
-                subprocess.run(invoke(
-                    "migrate", source, path, "--run", "run", "--branch", "branch",
-                    "--saved-head", initial["saved_head_revision_id"],
-                ), check=True, timeout=120)
-            materialize = perf_counter() - begin
-            metrics, evidence = run_sequence(path, engine)
-            portable_evidence[engine] = evidence
-            rows.append({"pair": pair, "engine": engine, "materialize_seconds": materialize, **metrics})
-        assert portable_evidence["gen1"] == portable_evidence["gen2"]
+        rows.extend(run_pair(source, root, initial["saved_head_revision_id"], pair))
         assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
-    medians = {
-        engine: {
-            "portable_sequence_seconds": statistics.median(
-                row["end_to_end"] for row in rows if row["engine"] == engine
-            ),
-            "including_materialization_seconds": statistics.median(
-                row["end_to_end"] + row["materialize_seconds"] for row in rows if row["engine"] == engine
-            ),
-        }
-        for engine in ("gen1", "gen2")
-    }
+    medians = {engine: engine_medians(rows, engine) for engine in ("gen1", "gen2")}
     return {
         "schema_version": 1, "pairs": pairs, "stock_source_preparation_seconds": preparation,
         "medians": medians, "samples": rows,

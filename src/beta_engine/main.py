@@ -18,6 +18,16 @@ DEV_ALLOWED_ORIGINS = [
 ]
 
 
+def _install_dev_cors(app: FastAPI) -> None:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=DEV_ALLOWED_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+
 def create_app(
     *,
     database_url: str | None = None,
@@ -53,7 +63,9 @@ def create_app(
             raise ValueError("Gen II Admin needs a store, Run and Branch, without a stock database")
         from beta_engine.api.gen2_admin import create_gen2_admin_app
 
-        return create_gen2_admin_app(*gen2_options)
+        pilot = create_gen2_admin_app(*gen2_options)
+        _install_dev_cors(pilot)
+        return pilot
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -66,13 +78,7 @@ def create_app(
             app.state.full_simulation_worker.close()
 
     app = FastAPI(title="Squash Tour Beta Engine", version="0.1.0", lifespan=lifespan)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=DEV_ALLOWED_ORIGINS,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    _install_dev_cors(app)
 
     @app.exception_handler(SavedV2IntegrityError)
     async def _saved_v2_integrity(_request: Request, exc: SavedV2IntegrityError):

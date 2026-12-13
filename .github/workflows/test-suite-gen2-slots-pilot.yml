@@ -1,11 +1,8 @@
-name: Test Suite 2.0 paired Gen II slots pilot
-
+name: Paired closed Tour evidence with unmodified Gen I
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/test-suite-gen2-slots-pilot.yml'
-      - 'tools/gen2_portable_slots_pilot.py'
-  workflow_dispatch:
+  push:
+    branches:
+      - diagnostic/phase2-history-pair-20261213
 
 permissions:
   contents: read
@@ -22,6 +19,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3e8c1f882df0a8fd355ae75592fabb74d9eebf09
+          path: comparison
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11.16'
@@ -35,13 +37,14 @@ jobs:
       - name: Compare portable slot commands and measure each phase
         shell: bash
         run: |
+          test "$(git -C comparison rev-parse HEAD)" = "3e8c1f882df0a8fd355ae75592fabb74d9eebf09"
           python -m tools.gen2_portable_slots_pilot --pairs 2 | tee "$RUNNER_TEMP/gen2-slots.log"
           sed -n 's/^GEN2_PORTABLE_SLOTS //p' "$RUNNER_TEMP/gen2-slots.log" > "$RUNNER_TEMP/gen2-slots-pilot.json"
           python -m json.tool "$RUNNER_TEMP/gen2-slots-pilot.json" > /dev/null
       - name: Upload the paired measurements
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: gen2-portable-slots-pairs
+          name: phase2-gen2-history-pairs
           path: ${{ runner.temp }}/gen2-slots-pilot.json
           if-no-files-found: error
           retention-days: 30

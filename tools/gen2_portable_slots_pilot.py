@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
+import sys
+from contextlib import contextmanager
 import hashlib
 import json
 from multiprocessing import get_context
@@ -14,8 +18,23 @@ from time import perf_counter
 from beta_engine.experiment_gen2.internal import migrate
 from tests.api.test_calendar_global_slots import copy_database, ready
 from tests.api.test_calendar_tour_flow import command, inspect
-from tests.api.test_gen2_internal import TOUR, call, serve
+from tests.api.test_gen2_internal import TOUR, call, serve as _serve
 from tests.api.test_saved_revision_history_api import ApiServer
+
+
+@contextmanager
+def serve(database, *options):
+    old = os.environ.get("PYTHONPATH", "")
+    if "gen1" in options:
+        other = Path("comparison").resolve()
+        os.environ["PYTHONPATH"] = os.pathsep.join(map(str, (other / "src", other)))
+        code = "from beta_engine.application import calendar_tour_service as s; print(s.__file__)"
+        assert Path(subprocess.check_output([sys.executable, "-c", code], text=True).strip()).is_relative_to(other)
+    try:
+        with _serve(database, *options) as pair:
+            yield pair
+    finally:
+        os.environ["PYTHONPATH"] = old
 
 
 def measure_request(metrics, label, *request):
@@ -28,11 +47,11 @@ def measure_request(metrics, label, *request):
 def sporting_view(view):
     return {
         key: view[key]
-        for key in ("checkpoint_fingerprint", "next_slot", "edition_evidence")
+        for key in ("checkpoint_fingerprint", "next_slot", "edition_evidence", "contributions")
     }
 
 
-def apply_and_save(metrics, url, before, preview_input):
+def apply_and_save(metrics, url, before, preview_input, receipts):
     name = preview_input["command_id"]
     preview = measure_request(metrics, f"{name}_preview", "POST", url + "/preview", 200, preview_input)
     execute_input = {
@@ -54,10 +73,31 @@ def apply_and_save(metrics, url, before, preview_input):
     view = measure_request(metrics, f"{name}_saved_inspect", "GET", url, 200)
     assert view["saved"] and view["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
     assert view["checkpoint_fingerprint"] == draft["checkpoint_fingerprint"]
+    receipts.append((execute_input, result))
     return view, result
 
 
-def complete_ranked_week(database, options):
+def verify_cold_receipts(database, options, receipts, previous):
+    metrics = {}
+    started = perf_counter()
+    with serve(database, *options) as (base, _):
+        url = base + TOUR
+        before = call("GET", url, 200)
+        assert before["saved"] and before["saved_head_revision_id"] == previous["saved_head_revision_id"]
+        assert sporting_view(before) == sporting_view(previous)
+        assert before["state"]["rankings"] == previous["state"]["rankings"]
+        assert len(receipts) == len({row[0]["command"]["command_id"] for row in receipts}) == 7
+        for request, receipt in receipts:
+            name = request["command"]["command_id"]
+            assert measure_request(metrics, name + "_cold_receipt", "POST", url + "/execute", 201, request) == receipt
+            changed = {**request, "command": {**request["command"], "seed": request["command"]["seed"] + 1}}
+            measure_request(metrics, name + "_collision", "POST", url + "/execute", 409, changed)
+        assert call("GET", url, 200) == before
+    metrics["cold_replay_seconds"] = perf_counter() - started
+    return metrics
+
+
+def complete_ranked_week(database, options, receipts):
     metrics = {}
     started = perf_counter()
     with serve(database, *options) as (base, _):
@@ -66,18 +106,29 @@ def complete_ranked_week(database, options):
         assert view["saved"] and view["next_slot"] is None
         for edition_id in ("parallel-a", "parallel-b"):
             request = command(view, "confirm-result", name=f"{edition_id}:confirm", edition_id=edition_id)
-            view, _ = apply_and_save(metrics, url, view, request)
+            view, _ = apply_and_save(metrics, url, view, request, receipts)
         request = command(view, "transition", name="publish-points")
-        view, _ = apply_and_save(metrics, url, view, request)
+        view, _ = apply_and_save(metrics, url, view, request, receipts)
         ranking = view["state"]["rankings"][-1]
         assert sorted(row["points"] for row in ranking["rows"]) == [30, 30, 30, 30, 60, 60, 100, 100]
-        proof = {"checkpoint": view["checkpoint_fingerprint"], "ranking": ranking}
+        proof = {"checkpoint": view["checkpoint_fingerprint"], "ranking": ranking, "published": sporting_view(view)}
+        assert set(view["edition_evidence"]) == {"parallel-a", "parallel-b"}
+        assert len(view["contributions"]) == 8
     with serve(database, *options) as (base, _):
         reopened = measure_request(metrics, "ranking_reopen_inspect", "GET", base + TOUR, 200)
         assert reopened["saved"]
         assert reopened["checkpoint_fingerprint"] == proof["checkpoint"]
         assert reopened["state"]["rankings"][-1] == ranking
+        assert sporting_view(reopened) == proof["published"]
+        prior_week = reopened["state"]["week"]["week"]
+        request = command(reopened, "transition", name="retain-published-points")
+        final, _ = apply_and_save(metrics, base + TOUR, reopened, request, receipts)
+        assert final["state"]["week"]["week"] == prior_week + 1
+        assert final["state"]["rankings"][-2] == ranking
+        assert final["edition_evidence"] == reopened["edition_evidence"]
+        proof["second_week"] = {"ranking": final["state"]["rankings"][-1], **sporting_view(final)}
     metrics["ranking_section_seconds"] = perf_counter() - started
+    metrics.update(verify_cold_receipts(database, options, receipts, final))
     return metrics, proof
 
 
@@ -85,6 +136,7 @@ def run_sequence(database, engine):
     options = ("--engine", "gen1") if engine == "gen1" else ("--run", "run", "--branch", "branch")
     metrics = {}
     evidence = []
+    receipts = []
     overall = perf_counter()
     for segment, commands in enumerate((("next-match",), ("next-slot", "next-slot")), start=1):
         boot = perf_counter()
@@ -99,7 +151,7 @@ def run_sequence(database, engine):
             for index, action in enumerate(commands, start=1):
                 name = f"segment_{segment}_command_{index}"
                 preview_input = command(view, action, name=name)
-                view, result = apply_and_save(metrics, url, view, preview_input)
+                view, result = apply_and_save(metrics, url, view, preview_input, receipts)
                 post_save = sporting_view(view)
                 evidence.append({
                     "completed": result["completed"],
@@ -111,7 +163,7 @@ def run_sequence(database, engine):
     assert {eid: len(row["matches"]) for eid, row in view["edition_evidence"].items()} == {
         "parallel-a": 3, "parallel-b": 3,
     }
-    ranking_metrics, proof = complete_ranked_week(database, options)
+    ranking_metrics, proof = complete_ranked_week(database, options, receipts)
     metrics.update(ranking_metrics)
     evidence.append(proof)
     metrics["end_to_end"] = perf_counter() - overall
@@ -148,12 +200,27 @@ def run_sample(source, path, engine, expected_head):
         migrate_isolated(source, path, expected_head)
     materialize = perf_counter() - started
     metrics, evidence = run_sequence(path, engine)
+    if engine == "gen2":
+        subprocess.run([sys.executable, "-m", "tools.check_admin_history", str(path)], check=True)
     return {"engine": engine, "materialize_seconds": materialize, **metrics}, evidence
 
 
 def database_digest(path):
     with path.open("rb") as database:
         return hashlib.file_digest(database, "sha256").hexdigest()
+
+
+def differences(left, right, path="root"):
+    if left == right:
+        return
+    if isinstance(left, dict) and isinstance(right, dict):
+        for key in sorted(left.keys() | right.keys()):
+            yield from differences(left.get(key, "<left missing>"), right.get(key, "<right missing>"), f"{path}.{key}")
+    elif isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+        for index, (a, b) in enumerate(zip(left, right)):
+            yield from differences(a, b, f"{path}[{index}]")
+    else:
+        yield path, str(left)[:120], str(right)[:120]
 
 
 def run_pair(source, expected_head, pair, source_digest):
@@ -165,6 +232,9 @@ def run_pair(source, expected_head, pair, source_digest):
         assert database_digest(source) == source_digest
         rows.append({"pair": pair, **sample})
         evidence.append(sporting_evidence)
+    if evidence[0] != evidence[1]:
+        delta = list(differences(*evidence))
+        print('UNMATCHED', len(delta), json.dumps(delta[:25]), flush=True)
     assert evidence[0] == evidence[1]
     return rows, evidence[0]
 
@@ -173,6 +243,7 @@ def engine_medians(rows, engine):
     samples = [row for row in rows if row["engine"] == engine]
     return {
         "portable_sequence_seconds": statistics.median(row["end_to_end"] for row in samples),
+        "cold_replay_seconds": statistics.median(row["cold_replay_seconds"] for row in samples),
         "ranking_section_seconds": statistics.median(row["ranking_section_seconds"] for row in samples),
         "including_materialization_seconds": statistics.median(
             row["end_to_end"] + row["materialize_seconds"] for row in samples
@@ -195,6 +266,9 @@ def benchmark(root, pairs):
         samples, evidence = run_pair(source, initial["saved_head_revision_id"], pair, digest)
         if reference is None:
             reference = evidence
+        if evidence != reference:
+            delta = list(differences(reference, evidence))
+            print('PAIR_DRIFT', len(delta), json.dumps(delta[:25]), flush=True)
         assert evidence == reference
         rows.extend(samples)
     proof = json.dumps(reference, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")

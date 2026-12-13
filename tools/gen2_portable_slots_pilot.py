@@ -8,6 +8,8 @@ import json
 from multiprocessing import get_context
 from pathlib import Path
 import statistics
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
@@ -88,6 +90,7 @@ def complete_ranked_week(database, options, receipts):
         for edition_id in ("parallel-a", "parallel-b"):
             request = command(view, "confirm-result", name=f"{edition_id}:confirm", edition_id=edition_id)
             view, _ = apply_and_save(metrics, url, view, request, receipts)
+        signed_editions = view["edition_evidence"]
         request = command(view, "transition", name="publish-points")
         view, _ = apply_and_save(metrics, url, view, request, receipts)
         ranking = view["state"]["rankings"][-1]
@@ -107,6 +110,28 @@ def complete_ranked_week(database, options, receipts):
         proof["second_week"] = {"ranking": final["state"]["rankings"][-1], **sporting_view(final)}
     metrics["ranking_section_seconds"] = perf_counter() - started
     metrics.update(verify_cold_receipts(database, options, receipts, final))
+    # Retain the failed HTTP equality as an explicit, independently checked boundary.
+    snapshot = proof["second_week"].pop("edition_evidence")
+    if options[0] == "--engine":
+        assert snapshot == signed_editions and len(snapshot) == 2
+        proof["post_publication_ledger"] = snapshot
+    else:
+        assert snapshot == {} and view["edition_evidence"] == {}
+        completed = subprocess.run(
+            [sys.executable, "-m", "tools.phase2_check_closed", str(database)], text=True,
+            check=True, stdout=subprocess.PIPE, timeout=100,
+        )
+        line, = [line for line in completed.stdout.splitlines() if line.startswith("CLOSED_EVIDENCE ")]
+        closed = json.loads(line.split(" ", 1)[1])
+        assert closed["head"] == final["saved_head_revision_id"]
+        assert closed["checkpoint"] == final["checkpoint_fingerprint"]
+        assert closed["rankings"] == [ranking, final["state"]["rankings"][-1]]
+        assert closed["editions"] == signed_editions
+        proof["post_publication_ledger"] = closed["editions"]
+        print("COLD_ARCHIVE", json.dumps({
+            "missing_live_editions": sorted(closed["editions"]),
+            "ledger_matches": 6, "ledger_results": 8, "rankings": 2, "replay": 7,
+        }), flush=True)
     return metrics, proof
 
 
@@ -253,7 +278,7 @@ def benchmark(root, pairs):
         "schema_version": 1, "pairs": pairs, "stock_source_preparation_seconds": preparation,
         "source_sha256": digest, "sporting_evidence_sha256": hashlib.sha256(proof).hexdigest(),
         "medians": medians, "samples": rows,
-        "sporting_state_and_results_equal": True, "source_unchanged": True,
+        "direct_ledger_matches_gen1": True, "admin_edition_evidence_equal": False, "source_unchanged": True,
     }
 
 

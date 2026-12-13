@@ -1,15 +1,15 @@
-name: Test Suite 2.1 paired native receipt replay after restart
+name: Test Suite 2.1 archive versus live Admin evidence
 
 on:
   push:
-    branches: ['diagnostic/phase2-suite21-replay-20261213']
+    branches: ['diagnostic/phase2-suite21-archive-20261213']
 
 permissions:
   contents: read
 
 jobs:
   paired-slots:
-    name: Two published weeks and cold receipt replay against identical sources
+    name: Check the closed ledger and document the independent Admin evidence gap
     runs-on: ubuntu-latest
     timeout-minutes: 24
     env:

@@ -1,0 +1,33 @@
+name: Check archived Gen II matrix against the original traces
+on:
+  push:
+    branches:
+      - diagnostic/phase3-hybrid-evidence-20261213
+    paths:
+      - .github/workflows/gen2-phase3-recheck.yml
+      - docs/diagnostics/gen2_phase3/matrix/verify_matrix.py
+      - 'docs/diagnostics/gen2_phase3/matrix/*.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/diagnostics/gen2_phase3/matrix/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Load proof evidence from run 49162844122
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49162844122
+          name: gen2-phase3-matrix-proof-1
+          path: checked/proof
+      - name: Check proof raw evidence and refusal of altered records
+        run: python -I docs/diagnostics/gen2_phase3/matrix/verify_matrix.py docs/diagnostics/gen2_phase3/matrix/proof.json checked/proof --negative

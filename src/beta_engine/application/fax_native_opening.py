@@ -1,0 +1,409 @@
+"""Bind the reviewed Saved package pair to an unplayed W1 native population."""
+
+import json
+
+from sqlalchemy import text
+
+from beta_engine.application.fax_opening_draw import (
+    DRAWS,
+    HistoricalCut,
+    build_draws,
+    draw_from_field,
+    require_document,
+)
+from beta_engine.application.fax_opening_history import (
+    CALENDAR,
+    EIGHT_MAIN,
+    ELEVEN_NOTICE,
+    FIRST_LIVE,
+    HISTORY,
+    following_plan,
+    opening_events,
+    reviewed_plan,
+)
+from beta_engine.application.fax_opening_play import (
+    _initial_race,
+    opening_ranking,
+    opening_schedule,
+)
+from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
+from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
+from beta_engine.domain.tournaments.calendar_tour import (
+    CalendarTourPolicy,
+    CalendarTourState,
+)
+from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+from beta_engine.domain.tournaments.fax_reference_player_draw import (
+    FaxReferencePlayerDraw,
+)
+from beta_engine.domain.tournaments.prestart_entry import confirmed_binding
+from beta_engine.domain.tournaments.wild_card_authority import (
+    TournamentWildCardAuthority,
+)
+from beta_engine.infrastructure.db.player_health_state import load_saved_health
+from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+
+
+def _latest_publication(publications):
+    by_week = {}
+    for publication in publications:
+        first = by_week.setdefault(publication.effective.ordinal, publication)
+        if first != publication or first.fingerprint != publication.fingerprint:
+            raise ValueError("Conflicting Official publications in the same week")
+    weeks = sorted(by_week)
+    previous = by_week[weeks[0]]
+    for week in weeks[1:]:
+        current = by_week[week]
+        if (
+            week != previous.effective.ordinal + 1
+            or current.completed_through != previous.effective
+        ):
+            raise ValueError("Missing weekly test publication")
+        previous = current
+    return previous
+
+
+def initial_root(head, world, packages, life, health):
+    if (
+        not packages
+        or len(packages.package_versions) != 4
+        or not health
+        or world.lifecycle_policy.policy_id != "fax-opening-native.v1"
+        or not getattr(world, "initial_turn_pro", None)
+        or world.initial_turn_pro.history_branch_id != life.branch_id
+        or world.fingerprint != life.source_initial_world_fingerprint
+        or health.source_initial_world_fingerprint != world.fingerprint
+        or health.week != life.week
+    ):
+        raise ValueError(
+            "Opening requires the reviewed unplayed native copy and fresh Saved health"
+        )
+    publications = [
+        confirmed_binding(packages, e, life.week).publication
+        for _, e, _ in opening_events(packages, life.week)
+    ]
+    if len(publications) != 2 or publications[0] != publications[1]:
+        raise ValueError("Both opening Draws require the same YW31")
+    following = following_plan(packages)
+    if following:
+        for event, entity, _ in opening_events(
+            packages, life.week, following=following
+        ):
+            if event.start_season_week > 1:
+                play = entry_position(life.week.calendar, event.start_season_week - 1)
+                publications.append(
+                    confirmed_binding(packages, entity, play).publication
+                )
+    publication = _latest_publication(publications)
+    bootstrap = PlayerSportingBootstrapPolicy.model_validate(
+        world.initial_turn_pro.sporting_bootstrap_policy
+    )
+    cp = FaxSportingRoot(
+        run_id=life.run_id,
+        branch_id=life.branch_id,
+        week=life.week,
+        source_saved_head=head,
+        source_initial_world_fingerprint=world.fingerprint,
+        source_health_fingerprint=health.fingerprint,
+        package_fingerprint=packages.fingerprint,
+        publication_fingerprint=publication.fingerprint,
+        bootstrap_policy=bootstrap,
+        players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
+    )
+    ranking = opening_ranking(life, publication)
+    tour = CalendarTourState(
+        run_id=life.run_id,
+        branch_id=life.branch_id,
+        week=life.week,
+        checkpoint_fingerprint=cp.fingerprint,
+        lifecycle_fingerprint=life.fingerprint,
+        policies=(
+            CalendarTourPolicy(effective_week=life.week, ranking=publication.policy),
+        ),
+        rankings=(ranking,),
+        opening_finals_race=_initial_race(life, ranking),
+    )
+    return cp, tour
+
+
+def verify_root(state, cp, world, payload):
+    scope = {"run_id": cp.run_id, "branch_id": cp.branch_id}
+    life = load_saved_lifecycle(payload, **scope)
+    health = load_saved_health(payload, **scope)
+    packages = load_saved_run_package_state(payload, **scope)
+    if (
+        not world
+        or not life
+        or len(life) != 1
+        or not health
+        or len(health) != 1
+        or payload["content"].get("calendar_standalone_match") is not None
+        or (cp, state)
+        != initial_root(cp.source_saved_head, world, packages, life[0], health[0])
+    ):
+        raise ValueError("Native FAX root differs from its Saved W1 sources")
+    require_document(packages, build_draws(payload, packages, world, life[0]))
+
+
+def saved_opening_draw(packages, calendar, event, *, tour=None):
+    plan = opening_plan_for(packages, CALENDAR)
+    following = following_plan(packages)
+    if following and event.event_id in following["editions"]:
+        return _following_draw(
+            packages, calendar, event, tour, following["editions"][event.event_id]
+        )
+    if not plan or event.event_id not in plan["edition_ids"]:
+        raise ValueError("Edition is outside the approved opening pair")
+    (row,) = [
+        e.payload
+        for e in packages.entities
+        if e.source_package_id == DRAWS
+        and e.source_entity_id == "draw-" + event.event_id
+        and e.provenance == "package"
+        and e.content_fingerprint == e.source_baseline_fingerprint
+    ]
+    return FaxReferencePlayerDraw.model_validate_json(
+        json.dumps(
+            {
+                "run_package_state_fingerprint": packages.fingerprint,
+                "calendar_projection_fingerprint": calendar.fingerprint,
+                "source_event": event.model_dump(mode="json"),
+                "draw_input": row["draw_input"],
+                "draw": row["draw"],
+            }
+        )
+    )
+
+
+def _following_draw(packages, calendar, event, tour, schedule):
+    """Build only in the approved Draw week from the immutable opening field."""
+    if not tour or (
+        tour["week"]["season_index"],
+        tour["week"]["week"],
+        tour["slot_cursor"],
+    ) != (0, schedule["draw"], 0):
+        raise ValueError("Following FAX Draw requires the start of its approved week")
+    eid = event.event_id
+    (entity,) = [
+        e
+        for e in packages.entities
+        if e.source_package_id == CALENDAR and e.source_entity_id == eid
+    ]
+    fields = [
+        e.payload
+        for e in packages.entities
+        if e.source_package_id == DRAWS
+        and e.entity_kind == "fax_following_field.v1"
+        and e.source_entity_id == "field-" + eid
+        and e.provenance == "package"
+        and e.content_fingerprint == e.source_baseline_fingerprint
+    ]
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))
+    play = entry_position(week.calendar, schedule["play"] - 1)
+    binding = confirmed_binding(packages, entity, play)
+    if eid == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
+        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+        if fields or not tour.get("receipts"):
+            raise ValueError("Live Entry needs its unique W1 source, never a package field")
+        inputs, draw = live_draw_at_cutoff(
+            tour["receipts"][0], binding=binding, week=week, slot_cursor=tour["slot_cursor"]
+        )
+    else:
+        if len(fields) != 1:
+            raise ValueError(f"{eid} requires one intact Saved field")
+        (row,) = fields
+        if (
+            binding.timing.draw != week
+            or row["draw_week"] != tour["week"]
+            or row["event_id"] != eid
+        ):
+            raise ValueError("Following field differs from its Saved Draw week")
+        field = TournamentEntryField.model_validate_json(json.dumps(row["field"]))
+        wc = TournamentWildCardAuthority.model_validate_json(json.dumps(row["wild_cards"]))
+        inputs, draw = draw_from_field(HistoricalCut(binding), field, wc, row["seed"])
+    return FaxReferencePlayerDraw(
+        run_package_state_fingerprint=packages.fingerprint,
+        calendar_projection_fingerprint=calendar.fingerprint,
+        source_event=event,
+        draw_input=inputs,
+        draw=draw,
+    )
+
+
+def stage_native_root(repository, scope, head):
+    from beta_engine.application.calendar_tour_service import CalendarTourService
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        put_checkpoint,
+    )
+    from beta_engine.infrastructure.db.calendar_tour import put_tour
+
+    service = CalendarTourService(repository)
+    with repository._session_factory.begin() as session:
+        session.execute(text("BEGIN IMMEDIATE"))
+        ctx, current, signed = service._context(session, **scope)
+        _, revision, world, health, cp, saved, evidence = ctx
+        if (
+            revision.saved_head_revision_id != head
+            or revision.working_draft.status != "clean"
+            or any(v is not None for v in (cp, saved, current, signed, evidence))
+        ):
+            raise ValueError(
+                "Native opening requires the exact unplayed clean Saved head"
+            )
+        payload = revision.saved_revision.payload
+        packages = load_saved_run_package_state(payload, **scope)
+        lives = load_saved_lifecycle(payload, **scope)
+        if (
+            not packages
+            or len(packages.package_versions) != 4
+            or not lives
+            or len(lives) != 1
+        ):
+            raise ValueError("Save the reviewed pair of opening Draws first")
+        life = lives[0]
+        cp, tour = initial_root(head, world, packages, life, health)
+        put_checkpoint(session, cp)
+        put_tour(session, tour)
+        service._context(session, **scope)
+        return {
+            "manual_save_required": True,
+            "tour_fingerprint": tour.fingerprint,
+            "draft_version": revision.working_draft.draft_version,
+        }
+
+
+def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
+    """Derive exact source fingerprints for the regular adopt-saved-draw command."""
+    from beta_engine.application.saved_fax_knockout_feeders import (
+        SavedFaxKnockoutFeederService,
+    )
+
+    rev = repository.get_branch_revision_state(branch_id=branch_id).saved_revision
+    if (rev.run_id, rev.branch_id, rev.revision_id) != (
+        run_id,
+        branch_id,
+        expected_revision_id,
+    ):
+        raise ValueError("Stale or foreign opening revision")
+    payload = rev.payload
+    packages = load_saved_run_package_state(payload, run_id=run_id, branch_id=branch_id)
+    plan = opening_plan_for(packages, CALENDAR) if packages else None
+    cp = (
+        payload["content"]
+        .get("calendar_player_sporting_checkpoint", {})
+        .get("state", {})
+    )
+    root = cp.get("competition_root", cp)
+    tour = payload["content"].get("calendar_tour_authority", {}).get("state", {})
+    following = following_plan(packages) if plan else None
+    if (
+        not plan
+        or root.get("schema_version") != "fax_sporting_root.v1"
+        or (not following and cp.get("events"))
+        or not tour
+        or tour["slot_cursor"]
+        or tour["week"]["season_index"]
+    ):
+        raise ValueError(
+            "Save the native W1 population before adopting the opening pair"
+        )
+    result = []
+    adopted = {
+        row["edition"]["edition_id"]
+        for row in payload["content"]["calendar_tour_authority"]["state"]["editions"]
+    }
+    week = tour["week"]["week"]
+    if following == ELEVEN_NOTICE and (week == 2 or not tour.get("receipts")):
+        raise ValueError(f"Resolve and Save the complete W{week} Entry slot before Draws")
+    ids = list(plan["edition_ids"]) if week == 1 else []
+    if following:
+        ids.extend(
+            eid for eid, dates in following["editions"].items() if dates["draw"] == week
+        )
+    for eid in ids:
+        if eid in adopted:
+            continue
+        frozen = SavedFaxKnockoutFeederService(repository).prepare(
+            run_id=run_id,
+            branch_id=branch_id,
+            season=plan["season"],
+            event_id=eid,
+            expected_saved_revision_id=expected_revision_id,
+        )
+        source = frozen.source
+        result.append(
+            {
+                "season": plan["season"],
+                "event_id": eid,
+                "source_plan_fingerprint": frozen.fingerprint,
+                "schedule": opening_schedule(source).model_dump(mode="json"),
+            }
+        )
+    return result
+
+
+def pending_live_entry(state, payload):
+    """Do not advance past the last supported simultaneous opening position."""
+    from beta_engine.domain.tournaments.opening_main import opening_publication
+
+    if state.week.season_index == 0 and state.week.week == 2 and opening_publication(state):
+        return ("opening_entry_required:W2",)
+    if state.week.season_index != 0 or state.week.week != 1:
+        return ()
+    for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            plan = reviewed_plan(version["provenance"]["following"])
+            if plan == ELEVEN_NOTICE:
+                return () if opening_publication(state) else ("opening_entry_required:W1",)
+            if plan == EIGHT_MAIN:
+                receipts = getattr(state, "receipts", ())
+                if receipts:
+                    first = receipts[0]
+                    entry = first.result.get("entry", {})
+                    if (
+                        first.request["command"]["action"] == "resolve-live-entry"
+                        and first.result.get("action") == "resolve-live-entry"
+                        and entry.get("schema_version") == "fax_live_qualification.v1"
+                        and entry.get("event_id") == FIRST_LIVE
+                    ):
+                        return ()
+                return ("live_qualification_required:" + FIRST_LIVE,)
+    return ()
+
+
+def missing_opening_editions(state, payload):
+    """Do not silently skip a mandatory Edition missing from the Tour."""
+    if state.week.season_index != 0:
+        return []
+    calendar = payload["content"]["run_package_state"]["state"]
+    due = {
+        e["source_entity_id"]
+        for e in calendar["entities"]
+        if e["source_package_id"] == CALENDAR
+        and e["entity_kind"] == "calendar.event.v1"
+        and e["payload"]["start_season_week"] == state.week.week
+        and e["payload"]["tour_level"] == "WORLD_TOUR"
+    }
+    for version in calendar["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            following = reviewed_plan(version["provenance"]["following"])
+            due.update(
+                eid
+                for eid, row in following["editions"].items()
+                if row["draw"] == state.week.week
+            )
+    return sorted(
+        due
+        - {
+            a.edition.edition_id
+            for a in state.editions
+            if a.canonical_binding is not None
+        }
+    )

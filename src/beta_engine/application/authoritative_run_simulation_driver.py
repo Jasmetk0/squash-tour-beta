@@ -7,6 +7,11 @@ compatibility reader; legacy producer files are not execution state.
 
 from __future__ import annotations
 
+from beta_engine.application.automatic_entry_validation import (
+    AutomaticSlotCommit, AutomaticSlotRequest, freeze_current_context, resolve_automatic_slot,
+    stable_application_identity, POLICY as AUTOMATIC_ENTRY_POLICY,
+)
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar, require_supported_full_simulation_calendar,
     require_supported_legacy_sporting_calendar,
@@ -1751,6 +1756,7 @@ class AuthoritativeRunSimulationDriver:
                 source_active_players_fingerprint=active_players_fingerprint,
                 decisions=canonical_decisions,
             )
+            authority = freeze_current_context(session, authority)
             store = RunEntryDecisionSlotStore(session)
             existing = store.get(
                 run_id=command.run_id,
@@ -1816,6 +1822,7 @@ class AuthoritativeRunSimulationDriver:
                 decision_slot_ordinal=decision_slot_ordinal,
             )
 
+            authority = freeze_current_context(session, authority)
             # Preview must also fail on already-owned global chronology instead of
             # advertising a proposal that commit can never accept.
             store = RunEntryDecisionSlotStore(session)
@@ -1892,6 +1899,7 @@ class AuthoritativeRunSimulationDriver:
                 week=week,
                 decision_slot_ordinal=command.decision_slot_ordinal,
             )
+            authority = freeze_current_context(session, authority)
             if authority.fingerprint != command.expected_slot_fingerprint:
                 raise ValueError("Entry decision slot proposal is stale")
 
@@ -2026,13 +2034,20 @@ class AuthoritativeRunSimulationDriver:
 
     def commit_application_validation_slot(
         self,
-        command: AuthoritativeApplicationValidationCommand,
+        command: AuthoritativeApplicationValidationCommand | AutomaticSlotRequest,
+        *, packages=None,
     ) -> dict:
-        """Persist complete explicit validity outcomes for one real Run Entry slot."""
-
+        """One validation transaction for explicit outcomes and automatic resolution."""
+        preview = isinstance(command, AutomaticSlotRequest) and not isinstance(command, AutomaticSlotCommit)
         with self.factory.begin() as session:
-            session.execute(text("BEGIN IMMEDIATE"))
+            session.execute(text("BEGIN" if preview else "BEGIN IMMEDIATE"))
             self._require_writable_scope(session, command.run_id, command.branch_id)
+            if isinstance(command, AutomaticSlotRequest):
+                if packages is None:
+                    raise ValueError("Automatic validation requires the Run Package service")
+                return self._automatic_application_validation(session, command, packages)
+            if any(v.validation_policy_id == AUTOMATIC_ENTRY_POLICY for v in command.validations):
+                raise ValueError("Automatic validation cannot accept supplied outcomes")
             week = self._current_week(session, command.run_id, command.branch_id)
             if week != command.expected_week:
                 raise ValueError("Application validation week is stale")
@@ -2094,6 +2109,70 @@ class AuthoritativeRunSimulationDriver:
                     ]
                 ),
             }
+
+    def _automatic_application_validation(self, session, command, packages):
+        """Resolve every frozen decision within the guarded validation transaction."""
+        writing = isinstance(command, AutomaticSlotCommit)
+        _, branch, draft = packages._context(session, command.run_id, command.branch_id)
+        if (branch.saved_head_revision_id != command.expected_revision_id
+                or draft.base_revision_id != command.expected_revision_id):
+            raise ValueError("Automatic Entry validation Branch head is stale")
+        historical = isinstance(command.expected_week, PrestartWeek)
+        if not historical:
+            require_supported_legacy_sporting_calendar(session, run_id=command.run_id,
+                branch_id=command.branch_id, operation="Automatic Entry validation")
+            if self._current_week(session, command.run_id, command.branch_id) != command.expected_week:
+                raise ValueError("Automatic Entry validation week is stale")
+        resolved, saved = resolve_automatic_slot(session, command)
+        slot = resolved.slot
+        scope = {"run_id": slot.run_id, "branch_id": slot.branch_id}
+        existing = ApplicationValidationSlotStore(session).get(**scope,
+            week_ordinal=slot.week.ordinal, decision_slot_ordinal=slot.decision_slot_ordinal)
+        if existing is not None and existing != resolved:
+            raise ValueError("Application validation slot already has different resolved authority")
+        if historical:
+            position_fp = fingerprint({"head": command.expected_revision_id, "state": saved.fingerprint,
+                                       "slot": slot.fingerprint})
+            if existing is None and get_run_package_state(session, **scope) != saved:
+                raise ValueError("Unsaved historical Entry changes")
+            RunEntryDecisionSlotStore(session).validate_candidate(slot)
+        else:
+            self._validate_application_identity_tokens(session, **scope,
+                week=slot.week, validations=resolved.validations)
+            position = self._position(session, slot.run_id, slot.branch_id, allow_missing_schedule=True)
+            position_fp = position.position_fingerprint
+            if existing is None and (position.current_slot_kind != "entry"
+                                     or position.slot_ordinal != slot.decision_slot_ordinal):
+                raise ValueError("Automatic validation requires the current frozen Entry slot")
+        result = {
+            **scope, "week": slot.week.model_dump(mode="json"),
+            "decision_slot_ordinal": slot.decision_slot_ordinal,
+            "entry_slot_fingerprint": slot.fingerprint,
+            "position_fingerprint": position_fp,
+            "validation_fingerprint": resolved.fingerprint,
+            "validations": [v.model_dump(mode="json") for v in resolved.validations],
+            "already_applied": existing is not None,
+        }
+        if not writing:
+            return result
+        if (command.expected_entry_slot_fingerprint != slot.fingerprint
+                or command.expected_validation_fingerprint != resolved.fingerprint
+                or ((historical or existing is None) and command.expected_position_fingerprint != position_fp)):
+            raise ValueError("Automatic validation preview is stale")
+        if historical:
+            RunEntryDecisionSlotStore(session).append(slot)
+        committed = record_resolved_application_validation_slot(session, resolved)
+        if historical and existing is None:
+            from beta_engine.application.automatic_entry_validation import stage_audit
+
+            stage_audit(session, packages, saved, draft, resolved)
+        submission = committed.submission_commit
+        return result | {
+            "valid_submission_count": 0 if submission is None else len(submission.batch.submissions),
+            "first_tour_entry_trigger_fingerprints": [] if submission is None else [
+                item.fingerprint for item in submission.first_tour_entry_triggers
+            ],
+        }
 
     def commit_explicit_application_validation_slot(
         self,
@@ -2168,20 +2247,7 @@ class AuthoritativeRunSimulationDriver:
                         "Valid explicit application review requires lifecycle NR tie-break token"
                     )
 
-                stable_identity = fingerprint(
-                    {
-                        "run_id": command.run_id,
-                        "branch_id": command.branch_id,
-                        "week_ordinal": week.ordinal,
-                        "decision_slot_ordinal": command.decision_slot_ordinal,
-                        "source_slot_fingerprint": slot.fingerprint,
-                        "event_id": decision.event_id,
-                        "player_id": decision.player_id,
-                        "source_decision_fingerprint": (
-                            decision.source_decision_fingerprint
-                        ),
-                    }
-                )
+                stable_identity = stable_application_identity(slot, decision)
                 validations.append(
                     TournamentApplicationValidationAuthority(
                         validation_id=f"explicit-admin:{stable_identity}",

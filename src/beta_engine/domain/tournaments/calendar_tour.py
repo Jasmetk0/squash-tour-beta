@@ -12,6 +12,7 @@ from pydantic import Field, model_serializer, model_validator
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.finals.race import WorldTourFinalsRaceSnapshot
 from beta_engine.domain.players.calendar_sporting_week import (
     CalendarAnnualDevelopmentPolicy,
 )
@@ -50,8 +51,11 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.opening_main import opening_publication
+from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.native_canonical_knockout import (
-    NativeCanonicalDrawBinding, is_canonical_edition, canonical_announcement_week,
+    NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
 )
 
@@ -69,7 +73,7 @@ class CalendarTourEdition(FrozenInput):
     edition_id: str = Field(min_length=3, max_length=80)
     name: str = Field(min_length=1, max_length=160)
     week: RunWeekPosition
-    announcement_week: RunWeekPosition
+    announcement_week: RunWeekPosition | PrestartWeek
     # v1 retains its sequential executor. v2 uses the shared Branch slot ledger.
     start_slot: int = Field(ge=1)
     simulation_seed: int = 1
@@ -111,6 +115,8 @@ class CalendarTourEdition(FrozenInput):
             raise ValueError(
                 "Edition announcement must precede play on the same Run clock"
             )
+        if isinstance(self.announcement_week, PrestartWeek) and self.schema_version != "calendar_tournament_edition.v4":
+            raise ValueError("Historical announcement requires an authenticated canonical Draw")
         if self.schema_version == "calendar_tournament_edition.v3":
             config = self.group_configuration
             if config is None or config.groups.participant_capacity != self.main_entrant_count:
@@ -431,6 +437,9 @@ def tour_turn_pro_decisions(state) -> tuple[PlayerTurnProDecision, ...]:
 
 
 class CalendarTourState(FrozenInput):
+    opening_finals_race: WorldTourFinalsRaceSnapshot | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     schema_version: Literal["calendar_tour_authority.v1", "calendar_tour_authority.v2"] = "calendar_tour_authority.v1"
     run_id: str
     branch_id: str
@@ -553,7 +562,20 @@ class CalendarTourState(FrozenInput):
             )
         ):
             raise ValueError("Tour v2 requires an actual Season Transition")
-        if self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None:
+        if self.opening_finals_race is not None:
+            race = self.opening_finals_race
+            initial = self.rankings[0]
+            if (
+                initial.week.week != 1
+                or initial.week.season_index != 0
+                or initial.previous_fingerprint is not None
+                or initial.policy.policy_id != "fax-opening-zero-best15.v1"
+                or race.cutoff_official_ranking_fingerprint != initial.fingerprint
+                or race.eligible_result_count
+                or any(row.points or row.counted_results for row in initial.rows)
+            ):
+                raise ValueError("Invalid opening Race or Official")
+        elif self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None:
             raise ValueError("Native Tour must start with its empty initial ranking")
         if self.rankings[-1].week != ranking_week(self.week):
             raise ValueError("Official ranking and global native clock differ")
@@ -880,6 +902,13 @@ def turn_pro_home_opportunities(state, target, country_by_player):
         and a.edition.announcement_week.ordinal < target.ordinal
         and a.edition.week.ordinal >= target.ordinal
     }
+    opening = opening_publication(state)
+    if opening and target.ordinal > 0:
+        historical = state.receipts[0].result["entry"]["preannounced_hosts"]
+        for notice in (*historical, opening):
+            play = notice["play_week"]
+            if target.calendar.ordinal(play["season_index"], play["week"]) >= target.ordinal:
+                hosts.add(notice["host_country"])
     return {
         pid: True for pid, country in sorted(country_by_player.items()) if country in hosts
     }

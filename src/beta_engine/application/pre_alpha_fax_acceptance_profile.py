@@ -16,6 +16,14 @@ from sqlalchemy import select, text
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    fax_reference_point_blocker,
+)
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_BLOCKER,
+    OPENING_DETAIL,
+    opening_plan_for,
+)
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar,
 )
@@ -258,6 +266,11 @@ class PreAlphaFaxAcceptanceProfileService:
                         )
                     )
 
+            if package_state is not None and opening_plan_for(package_state, package_id) is not None:
+                issues.append(PreAlphaFaxAcceptanceIssue(
+                    severity="error", code=OPENING_BLOCKER, message=OPENING_DETAIL,
+                ))
+
             events = tuple(calendar.calendar.events) if calendar is not None else ()
             world_tour = tuple(
                 event for event in events if event.tour_level == "WORLD_TOUR"
@@ -279,7 +292,7 @@ class PreAlphaFaxAcceptanceProfileService:
                 )
 
             incomplete_points = tuple(
-                event for event in world_tour if not event.points_table_complete
+                event for event in world_tour if fax_reference_point_blocker(event) is not None
             )
             if incomplete_points:
                 issues.append(

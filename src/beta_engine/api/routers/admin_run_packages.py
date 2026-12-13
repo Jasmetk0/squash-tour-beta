@@ -11,8 +11,11 @@ from beta_engine.api.deps import (
     get_runtime,
     get_calendar_package_run_adapter,
     get_run_package_service,
+    get_run_working_draft_service,
     get_world_package_run_adapter,
 )
+from beta_engine.application.fax_opening_service import FaxOpeningService
+from beta_engine.application.run_working_draft_service import RunWorkingDraftService
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.run_package_service import (
     RunPackageConflictError,
@@ -34,7 +37,7 @@ from beta_engine.application.atp_earth_week_mapping import (
 )
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash, entity_content_fingerprint
 from beta_engine.application.run_edition_entry_timing import RunEditionEntryTimingService
-from beta_engine.domain.tournaments.edition_entry_timing import EditionEntryTiming
+from beta_engine.domain.tournaments.edition_entry_timing import parse_entry_timing
 
 router = APIRouter(
     prefix="/admin/runs/{run_id}/branches/{branch_id}/packages",
@@ -74,7 +77,7 @@ def preview_entry_timing(run_id: str, branch_id: str, package_id: str, event_id:
                          request: EntryTimingPreviewRequest,
                          service: RunPackageService = Depends(get_run_package_service)):
     try:
-        timing = EditionEntryTiming.model_validate_json(json.dumps(request.timing))
+        timing = parse_entry_timing(request.timing)
         return RunEditionEntryTimingService(service).preview(
             run_id=run_id, branch_id=branch_id, package_id=package_id, event_id=event_id, timing=timing)
     except RunPackageNotFoundError as exc:
@@ -88,7 +91,7 @@ def confirm_entry_timing(run_id: str, branch_id: str, package_id: str, event_id:
                          request: EntryTimingConfirmRequest,
                          service: RunPackageService = Depends(get_run_package_service)):
     try:
-        timing = EditionEntryTiming.model_validate_json(json.dumps(request.timing))
+        timing = parse_entry_timing(request.timing)
         return RunEditionEntryTimingService(service).confirm(
             run_id=run_id, branch_id=branch_id, package_id=package_id, event_id=event_id,
             timing=timing, command_id=request.command_id,
@@ -891,3 +894,122 @@ def get_run_calendar(
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+
+@router.get("/calendar/{package_id}/editions/{event_id}/entry-timing/participation/{player_id}/{action}")
+def inspect_prestart_participation(run_id: str, branch_id: str, package_id: str, event_id: str,
+                                   player_id: str, action: str,
+                                   service: RunPackageService = Depends(get_run_package_service)):
+    from beta_engine.application.prestart_draw import inspect_saved_action
+
+    try:
+        return inspect_saved_action(service.repository, run_id=run_id, branch_id=branch_id,
+                                    package_id=package_id, event_id=event_id, player_id=player_id, action=action)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+class FaxOpeningCommand(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    expected_revision_id: str = Field(min_length=1, max_length=128)
+    explicit_confirmation: Literal[True]
+
+
+@router.post("/fax-opening/{stage}")
+def save_fax_opening_stage(
+    run_id: str,
+    branch_id: str,
+    stage: Literal["history", "history-four", "history-seven", "history-eight-main", "history-eleven-notice", "draw", "health", "play", "native"],
+    command: FaxOpeningCommand,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+):
+    owner = FaxOpeningService(draft.repository, draft.id_factory)
+    perform = {
+        "history": owner.history,
+        "history-four": owner.history_four,
+        "history-seven": owner.history_seven,
+        "history-eight-main": owner.history_eight_main,
+        "history-eleven-notice": owner.history_eleven_notice,
+        "draw": owner.draw,
+        "health": owner.health,
+        "play": owner.play,
+        "native": owner.native,
+    }
+    try:
+        return perform[stage](
+            run_id=run_id,
+            branch_id=branch_id,
+            expected_revision_id=command.expected_revision_id,
+        )
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/publication")
+def read_fax_opening_publication(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+):
+    try:
+        return FaxOpeningService(draft.repository, draft.id_factory).publication(
+            run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/adoptions")
+def review_fax_opening_draws(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    from beta_engine.application.fax_native_opening import adoption_inputs
+
+    try:
+        return adoption_inputs(runtime.repository, run_id=run_id, branch_id=branch_id,
+                               expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/prestart-review")
+def review_fax_prestart_history(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+):
+    try:
+        return FaxOpeningService(draft.repository, draft.id_factory).prestart_review(
+            run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/opening-main-review")
+def review_fax_opening_mains(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    from beta_engine.application.fax_opening_main_review import review_opening_mains
+
+    try:
+        return review_opening_mains(
+            runtime.repository, run_id=run_id, branch_id=branch_id,
+            expected_revision_id=expected_revision_id,
+        )
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/live-qualification-preview")
+def preview_fax_live_qualification(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    from beta_engine.application.fax_first_live_qualification import preview_first_live_qualification
+
+    try:
+        return preview_first_live_qualification(
+            runtime.repository, run_id=run_id, branch_id=branch_id,
+            expected_revision_id=expected_revision_id,
+        )
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

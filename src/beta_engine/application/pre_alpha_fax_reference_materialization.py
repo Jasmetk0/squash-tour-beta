@@ -5,18 +5,29 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_serializer, model_validator
 
+from beta_engine.application.fax_opening_population import (
+    FaxOpeningPopulation, prepare_opening_population,
+)
 from beta_engine.application.initial_official_ranking_publication import (
     InitialOfficialRankingPublicationService,
 )
 from beta_engine.application.initial_world import derive_initial_ranking_inputs
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    FaxReferencePointBlocker,
+    fax_reference_point_blocker,
+)
 from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     FAX_ACCEPTANCE_FIRST_SEASON,
     FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS,
     FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS,
     PreAlphaFaxAcceptanceProfile,
     PreAlphaFaxAcceptanceProfileService,
+)
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_BLOCKER,
+    with_opening_plan,
 )
 from beta_engine.application.ranking_bootstrap_command import RankingBootstrapCommand
 from beta_engine.application.run_container_creation_service import (
@@ -58,8 +69,27 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     best_n: int = Field(default=15, ge=1)
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
 
+    opening_plan: dict[str, JsonValue] | None = None
+    opening_mode: Literal["native_v87.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_request(self, handler):
+        # Preserve existing unplanned Preview fingerprints and HTTP payloads.
+        result = handler(self)
+        if self.opening_plan is None:
+            result.pop("opening_plan", None)
+        return result
+
     @model_validator(mode="after")
     def validate_release_scale(self) -> PreAlphaFaxReferenceRequest:
+        if self.opening_mode and (
+            self.opening_plan is None or self.seed < 0 or self.seed >= 2**63
+            or self.target_pool_size > 10000 or self.automatic_retirement_age != 46
+            or self.best_n != 15
+        ):
+            raise ValueError("Native FAX opening requires the reviewed plan, native generation limits, retirement 46 and Best 15")
         if self.target_pool_size < FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS:
             raise ValueError(
                 f"Copied-FAX release reference requires at least "
@@ -83,6 +113,7 @@ class PreAlphaFaxReferencePreview(BaseModel):
     lower_tour_edition_count: int = Field(ge=0)
     required_world_tour_edition_count: int = FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS
     incomplete_points_event_ids: tuple[str, ...] = ()
+    point_blockers: tuple[FaxReferencePointBlocker, ...] = ()
     ready_to_materialize: bool
 
     @property
@@ -134,7 +165,7 @@ class PreAlphaFaxReferenceMaterializationService:
     ) -> tuple[CanonicalPackageDocument, CanonicalPackageDocument]:
         world = self.world_adapter.build_document(request.world_package_id)
         calendar = self.calendar_adapter.build_document(request.season)
-        return world, calendar
+        return world, with_opening_plan(world, calendar, request.opening_plan)
 
     @staticmethod
     def _calendar_counts(
@@ -163,13 +194,18 @@ class PreAlphaFaxReferenceMaterializationService:
         calendar: CanonicalPackageDocument,
     ) -> PreAlphaFaxReferencePreview:
         event_count, world_tour, lower = self._calendar_counts(calendar)
-        incomplete_points = tuple(sorted(
-            entity.source_entity_id
-            for entity in calendar.entities
-            if entity.entity_kind == "calendar.event.v1"
-            and entity.payload.get("tour_level") == "WORLD_TOUR"
-            and not SeasonCalendarEvent.model_validate(entity.payload).points_table_complete
-        ))
+        blockers = []
+        for entity in calendar.entities:
+            if entity.entity_kind != "calendar.event.v1" or entity.payload.get("tour_level") != "WORLD_TOUR":
+                continue
+            event = SeasonCalendarEvent.model_validate(entity.payload)
+            if event.event_id != entity.source_entity_id:
+                raise ValueError("Copied-FAX Calendar Edition identity differs from its source")
+            blocker = fax_reference_point_blocker(event)
+            if blocker is not None:
+                blockers.append(blocker)
+        blockers.sort(key=lambda item: (item.season_week, item.event_id))
+        incomplete_points = tuple(sorted(item.event_id for item in blockers))
         return PreAlphaFaxReferencePreview(
             request=request,
             world_source_fingerprint=world.source_fingerprint,
@@ -179,6 +215,7 @@ class PreAlphaFaxReferenceMaterializationService:
             world_tour_edition_count=world_tour,
             lower_tour_edition_count=lower,
             incomplete_points_event_ids=incomplete_points,
+            point_blockers=tuple(blockers),
             ready_to_materialize=(
                 len(world.entities) > 0
                 and world_tour == FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS
@@ -189,7 +226,7 @@ class PreAlphaFaxReferenceMaterializationService:
 
     def materialize(
         self, command: PreAlphaFaxReferenceMaterializeCommand
-    ) -> PreAlphaFaxReferenceMaterializationResult:
+    ) -> PreAlphaFaxReferenceMaterializationResult | FaxOpeningPopulation:
         # Review and install the SAME captured documents. Re-reading a live source
         # after creating the Run could otherwise install unreviewed changed bytes.
         world_document, calendar_document = self._documents(command.request)
@@ -258,11 +295,18 @@ class PreAlphaFaxReferenceMaterializationService:
             expected_state_fingerprint=calendar_preview.current_state_fingerprint,
             expected_preview_fingerprint=calendar_preview.preview_fingerprint,
         )
-        draft_service.save(
+        saved_calendar = draft_service.save(
             run_id=run.run_id,
             branch_id=branch_id,
             expected_draft_version=calendar_apply.draft_version,
         )
+        if command.request.opening_mode:
+            return prepare_opening_population(
+                self, command, run_id=run.run_id, branch_id=branch_id,
+                revision=saved_calendar.saved_revision,
+                calendar_document=calendar_document, world_document=world_document,
+                draft_service=draft_service,
+            )
 
         adoption_request = RunWorldInitialWorldAdoptionRequest(
             command_id=self.id_factory("fax-initial-world-command"),
@@ -354,10 +398,12 @@ class PreAlphaFaxReferenceMaterializationService:
         acceptance = PreAlphaFaxAcceptanceProfileService(
             self.repository._session_factory
         ).inspect(run_id=run.run_id, branch_id=branch_id)
-        if not acceptance.ready_for_long_acceptance:
-            blockers = ", ".join(
-                issue.code for issue in acceptance.issues if issue.severity == "error"
-            )
+        # Storing an approved schedule is allowed before its sporting history
+        # exists. Only this exact, expected blocker permits a blocked copy.
+        errors = [issue.code for issue in acceptance.issues if issue.severity == "error"]
+        expected = [OPENING_BLOCKER] if command.request.opening_plan is not None else []
+        if errors != expected:
+            blockers = ", ".join(errors) or "missing opening plan restriction"
             raise ValueError(
                 "Materialized copied-FAX Run failed its own long-acceptance input gate: "
                 + blockers

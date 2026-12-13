@@ -79,8 +79,8 @@ jobs:
           G2_RESULT_BYTES: '1'
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py \
-            -k 'test_verified_result_composition or test_command_ranking_decoder or test_full_and_compact_workers or test_broken_pool'
-      - name: Compare one immutable input across B C C B and profile the following week
+            -k 'test_verified_result_composition or test_result_encoding_lifetime or test_command_ranking_decoder or test_full_and_compact_workers or test_broken_pool'
+      - name: Compare one immutable dense W52 input and profile the following week
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -106,7 +106,7 @@ jobs:
                 '    if arm == "C" and any(not stats.get("reused_results") for stats in (pool, replay["pool"])):\n'
                 '        raise RuntimeError("The candidate did not exercise canonical reuse in both play and replay")\n'
                 '    result = dict(trial=trial,')
-          # Profile both arms on the same Saved bytes, outside B/C/C/B timing.
+          # Profile both arms on the same Saved bytes, outside the paired timing.
           adapt("matrix.py", '(("B", "segment"), ("C", "profile"))',
                 '(("B", "profile"), ("C", "profile"))')
           adapt("matrix.py", '        measured[arm], = records(rows, "week")',
@@ -123,8 +123,8 @@ jobs:
           PY
           python harness/tools/gen2_controlled_bench/matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
-            --candidate "$GITHUB_SHA" --population 256 --width 8 --editions 8 --size 8 \
-            --weeks 8 --block 4 --order BCCB --profile-next
+            --candidate "$GITHUB_SHA" --population 1040 --width 52 --editions 16 --size 8 \
+            --weeks 5 --block 5 --order BC --profile-next
       - name: Keep comparisons and per-command hashes
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

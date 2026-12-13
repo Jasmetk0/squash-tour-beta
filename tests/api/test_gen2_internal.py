@@ -338,11 +338,13 @@ def test_verified_result_composition_rejects_mutation_and_wrong_ownership(native
         assert encoding.compose(owner, event.model_copy(update={field: "foreign"})) is None
     assert encoding.compose(owner, event.model_copy(update={"accepted": (played[0].model_copy(),)})) is None
     bad = SlotEncoding(owner, {})
-    bad.capture(played[0], b"{}")
+    original_body = played[0].result.model_dump(mode="json")
+    original_bytes = u_text(original_body).encode()
+    bad.capture(played[0], (original_body, b"{}"))
     assert bad.compose(owner, event.model_copy(update={"accepted": (played[0],)})) is None
     bounded = SlotEncoding(owner, {})
     bounded.remaining = 1
-    bounded.capture(played[0], u_text(played[0].result.model_dump(mode="json")).encode())
+    bounded.capture(played[0], (original_body, original_bytes))
     assert not bounded.entries
 
     # The outer Pydantic model is frozen, its nested set scores are mutable.
@@ -350,7 +352,48 @@ def test_verified_result_composition_rejects_mutation_and_wrong_ownership(native
     target.winner_games += 1
     assert u_text(event.model_dump(mode="json")) != reference
     assert encoding.compose(owner, event) is None
+    delayed = SlotEncoding(owner, {})
+    delayed.capture(played[0], (original_body, original_bytes))
+    assert delayed.compose(owner, event.model_copy(update={"accepted": (played[0],)})) is None
     target.winner_games -= 1
     assert encoding.compose(owner, event) == reference
     changed = event.model_copy(update={"number": event.number + 1})
     assert encoding.compose(owner, changed) == u_text(changed.model_dump(mode="json"))
+
+
+@pytest.mark.pr_critical
+def test_result_encoding_lifetime_covers_execute_and_cleans_up_on_error():
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _STEP_LOCK
+
+    # Exercise Execute's early conflict path before it reaches any database I/O.
+    rt = object.__new__(L5Runtime)
+    rt.reuse_result_bytes = True
+    rt.store = SimpleNamespace(slot_pool=SimpleNamespace(stats={}))
+    rt._slot_encoding = None
+    observed = []
+
+    def competing_step():
+        acquired = _STEP_LOCK.acquire(blocking=False)
+        if acquired:
+            _STEP_LOCK.release()
+        return acquired
+
+    def reject_stale_head():
+        encoding = rt._slot_encoding
+        assert encoding.owner is rt
+        assert not threads.submit(competing_step).result(timeout=10)
+        encoding.entries[1] = object()
+        observed.append(encoding)
+        raise ValueError("stale head")
+
+    rt._check_head = reject_stale_head
+    with ThreadPoolExecutor(max_workers=1) as threads:
+        for _ in range(2):
+            with pytest.raises(ValueError, match="stale head"):
+                rt.execute({})
+            assert rt._slot_encoding is None and not observed[-1].entries
+            assert threads.submit(competing_step).result(timeout=10)
+    assert observed[0] is not observed[1]

@@ -937,12 +937,15 @@ class L5Runtime(L2Runtime):
         from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
 
         # No Preview, cold-open or cross-command retention, including on failure.
-        previous = self._slot_encoding
-        self._slot_encoding = SlotEncoding(self, self.store.slot_pool.stats)
-        try:
-            return super().execute(request_json, journal=journal)
-        finally:
-            self._slot_encoding = previous
+        with _STEP_LOCK:
+            previous = self._slot_encoding
+            encoding = SlotEncoding(self, self.store.slot_pool.stats)
+            self._slot_encoding = encoding
+            try:
+                return super().execute(request_json, journal=journal)
+            finally:
+                self._slot_encoding = previous
+                encoding.entries.clear()
 
     def _slot_decoder(self):
         if not self.slot_ranking:

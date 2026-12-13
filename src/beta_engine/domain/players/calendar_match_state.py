@@ -99,7 +99,7 @@ def _result_fingerprint(result, observe):
         return canonical_hash(body)
     encoded = canonical_bytes(body)
     digest = hashlib.sha256(encoded).hexdigest()
-    observe(encoded)
+    observe((body, encoded))
     return digest
 
 

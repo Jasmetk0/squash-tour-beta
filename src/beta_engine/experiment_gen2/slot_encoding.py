@@ -22,7 +22,7 @@ def _plain_field(cls, name, annotation):
         field is not None
         and field.annotation == annotation
         and field.exclude is None
-        and field.exclude_if is None
+        and getattr(field, "exclude_if", None) is None
         and field.serialization_alias is None
         and not cls.model_computed_fields
         and not decorators.model_serializers
@@ -39,10 +39,10 @@ def _compose(value, name, encoded):
     return join_object(members)
 
 
-def _current(result):
+def _current(value):
     # Compare complete current JSON-mode values. MatchResult contains mutable
     # sets, scores and logs even though the surrounding match is frozen.
-    return to_json(result, by_alias=False, inf_nan_mode="constants")
+    return to_json(value, by_alias=False, inf_nan_mode="constants")
 
 
 class SlotEncoding:
@@ -54,7 +54,11 @@ class SlotEncoding:
         self.remaining = _MAX_BYTES
         self.entries = {}
 
-    def capture(self, match, encoded):
+    def capture(self, match, observed):
+        # The detached dump is the same snapshot used to hash the effects.
+        # Reading the live result here could pair an intervening mutation
+        # with an earlier canonical text.
+        body, encoded = observed
         if type(match) is not CalendarContinuationMatch or type(match.result) is not MatchResult:
             return
         if (match.run_id, match.branch_id) != (self.owner.run_id, self.owner.branch_id):
@@ -63,7 +67,7 @@ class SlotEncoding:
         if not match.effects or any(effect.result_fingerprint != digest for effect in match.effects):
             return
         try:
-            guard = _current(match.result)
+            guard = _current(body)
         except (ValueError, TypeError):
             return
         size = len(encoded) + len(guard)

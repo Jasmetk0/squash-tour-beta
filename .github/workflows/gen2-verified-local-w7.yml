@@ -1,0 +1,88 @@
+name: Gen II verified local proof over W7
+
+on:
+  push:
+    branches:
+      - 'diagnostic/gen2-phase3-local-editions-w7-20261213'
+
+permissions: {}
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      G2_L5: '1'
+      G2_SERIAL_RESULT_BYTES: '1'
+      G2_SHARE: '1'
+      G2_INCR: '1'
+      G2_K27: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Authenticate the archived FAX database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: '16667838283'
+          DIGEST: '1e1dae1093e7144c783e9911235788f649777352621259738b264f96fb2c234d'
+          MEMBER: gen2-l5-w7.db
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              member, = [name for name in archive.namelist() if Path(name).name == os.environ["MEMBER"]]
+              with archive.open(member) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          sha256sum "$RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+      - name: Full replay, ledger scan, strict projection, detached local proof
+        run: |
+          mkdir -m 700 fax-verification
+          cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
+          python -u tools/phase3_w7.py issue
+      - name: Compare four real Admin processes in interleaved order
+        run: |
+          for mode in strict1 proof1 proof2 strict2; do
+            python -u tools/phase3_w7.py "$mode"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          rows = [json.loads(p.read_bytes()) for p in Path("fax-verification").glob("*.json")]
+          assert len(rows) == 4 and len({r["view_hash"] for r in rows}) == 1
+          print("VERIFIED", rows[0]["view_hash"])
+          PY
+      - name: Verify unchanged source and tracked files
+        if: always() && !cancelled()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD
+      - name: Keep only timing summaries
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-verified-w7
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30

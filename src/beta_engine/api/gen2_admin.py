@@ -1,6 +1,6 @@
 """Dedicated, opt-in Admin API for a single migrated Gen II Run/Branch."""
 
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, ExitStack
 from pathlib import Path
 import re
 from uuid import uuid4
@@ -32,7 +32,7 @@ def _with_pending_entry(runtime, view):
     return view
 
 
-def create_gen2_admin_app(database, run_id, branch_id):
+def create_gen2_admin_app(database, run_id, branch_id, *, edition_proof=None):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -43,11 +43,15 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
     @asynccontextmanager
     async def lifespan(app):
-        with closing(L5Store(path, run_id=run_id)) as store:
-            with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
-                app.state.gen2 = runtime
-                app.state.edition_history = EditionInspection()
-                yield
+        with closing(L5Store(path, run_id=run_id)) as store, ExitStack() as stack:
+            if edition_proof is None:
+                runtime = stack.enter_context(closing(L5Runtime.open(store, run_id, branch_id, semantic=True)))
+                history = EditionInspection()
+            else:
+                runtime, history = stack.enter_context(edition_proof.open(store, run_id, branch_id))
+            app.state.gen2 = runtime
+            app.state.edition_history = history
+            yield
 
     # The runtime and its SQLite connection belong to the event-loop thread.
     # This process has no stock engine routes sharing Gen II's scoped patches.

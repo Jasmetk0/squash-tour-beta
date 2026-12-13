@@ -39,21 +39,21 @@ def msvc_environment(folder):
     return {name.upper(): value for name, sep, value in pairs if sep and name}
 
 
-def compile_writer(output):
+def compile_writer(output, *, source=SOURCE):
     include = sysconfig.get_path("include")
     folder = output.parent
     if sys.platform == "win32":
         env = msvc_environment(folder)
         compiler = shutil.which("cl.exe", path=env["PATH"])
         args = ["/nologo", "/O2", "/MD", "/std:c++17", "/EHsc", "/utf-8", "/LD",
-                f"/I{include}", str(SOURCE), "/link", "/Brepro",
+                f"/I{include}", str(source), "/link", "/Brepro",
                 f"/LIBPATH:{Path(sys.base_prefix) / 'libs'}", f"/OUT:{output.name}"]
     else:
         env = dict(os.environ)
         compiler = shutil.which("c++")
         args = ["-std=c++17", "-O3", "-Wall", "-Wextra", "-Werror",
                 "-Wno-missing-field-initializers", "-fPIC", "-fvisibility=hidden",
-                "-shared", f"-I{include}", str(SOURCE), "-o", output.name]
+                "-shared", f"-I{include}", str(source), "-o", output.name]
     if not compiler:
         raise RuntimeError("No compatible C++17 compiler available")
     print("Building with", compiler, sys.version, flush=True)

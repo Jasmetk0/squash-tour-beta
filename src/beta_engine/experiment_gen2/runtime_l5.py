@@ -901,6 +901,12 @@ class L5Runtime(L2Runtime):
             # Reopen at a chosen Saved head. Do not recover another writer's in-memory draft.
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
+    def _require_entry(self):
+        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
+            from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
+
+            require_resolved_entry(self)
+
     def _general_service(self, command):
         from beta_engine.experiment_gen2 import saved_draw
 
@@ -929,12 +935,6 @@ class L5Runtime(L2Runtime):
             with self._patches({}):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
-
-    def _require_entry(self):
-        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
-            from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
-
-            require_resolved_entry(self)
 
     def _preview_slot(self, command):
         self._require_entry()

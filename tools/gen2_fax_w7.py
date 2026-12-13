@@ -9,14 +9,12 @@ import subprocess
 import sys
 import time
 
-
-from beta_engine.experiment_gen2.internal import check_store
-from beta_engine.experiment_gen2.saved_draw import adoption_inputs, first_receipt
-
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5audit import lineage, replay_audit
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+from beta_engine.experiment_gen2.saved_draw import adoption_inputs, first_receipt
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
@@ -55,7 +53,6 @@ def inspect_saved(runtime, week):
 
 
 def record_lineage(store, report):
-    report["stage"] = "validate SQLite and Saved lineage"
     assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
     assert store.db.execute("PRAGMA foreign_key_check").fetchall() == []
     assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
@@ -86,6 +83,9 @@ def verify_open(runtime):
     ids = [f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 9)]
     assert all(runtime.history_edition(eid).result_confirmed for eid in ids)
     assert not adoption_inputs(runtime)
+    blockers = runtime.transition_blockers(season=False)
+    assert {"saved_draw_required:" + f"FAX-ACCEPT-WT-{i:03d}" for i in (9, 10)} <= set(blockers)
+    facts["blocked"] = blockers
     results = runtime.ranking_results(runtime.state, runtime.cp, runtime.cp.week, runtime.clock)
     assert len({r.player_id for r in results if r.edition_id == ids[-1]}) == 52
     facts["opening_receipt"] = canonical_hash(closed.model_dump(mode="json"))

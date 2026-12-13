@@ -34,6 +34,12 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
+      - name: Check timing, active ownership, canonical Draw and simultaneous Entry
+        run: |
+          python -m pytest -o addopts= -q --maxfail=1 \
+            tests/domain/test_edition_entry_timing.py tests/domain/test_fax_opening_slot_plans.py \
+            tests/application/test_opening_main.py tests/application/test_native_entry_qualification.py \
+            tests/infrastructure/test_fax_saved_draw_origin.py tests/infrastructure/test_gen2_saved_draw.py
       - name: Authenticate the archived FAX database
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,7 +68,7 @@ jobs:
           cp "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/checkpoint.db"
           python -u tools/gen2_fax_w7.py "$RUNNER_TEMP/checkpoint.db" "$RUNNER_TEMP/results/verified.json"
       - name: Verify source and tracked files
-        if: always()
+        if: always() && !cancelled()
         run: |
           sha256sum --check "$RUNNER_TEMP/results/input.sha256"
           git diff --exit-code HEAD
@@ -127,6 +133,8 @@ jobs:
               print("Native copies", names)
               if os.environ["HISTORY"] == "v4":
                   names = [name for name in names if "test_008_live_qualification_sa0/" in name]
+              else:
+                  names = [name for name in names if name == "test_eleven_notice_slot_and_li0/pair.db"]
               member, = names
               with archive.open(member) as src, (root / "source.db").open("xb") as dst:
                   shutil.copyfileobj(src, dst)

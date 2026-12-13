@@ -88,6 +88,8 @@ def require_resolved_entry(runtime):
 
 def eligible_sources(runtime):
     """Select reviewed Draws due at this clean, authenticated Saved position."""
+    if runtime.pointer_id != runtime.branch_id:
+        raise ValueError("Saved Draw review requires the original sporting Branch")
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("Saved Draw review requires a clean Saved Tour")
     require_resolved_entry(runtime)
@@ -119,8 +121,10 @@ def eligible_sources(runtime):
 def plan_for(runtime, event_id, value, packages):
     if packages is None:
         plan = CanonicalKnockoutFeederPlan.model_validate_json(u_text(value))
-        if plan.source_saved_revision_id != runtime.head_id:
-            raise G2IntegrityError("Migrated Saved Draw plan names a foreign revision")
+        if (plan.source_saved_revision_id != runtime.head_id or plan.calendar != runtime.clock
+                or (plan.source.draw.run_id, plan.source.draw.branch_id, plan.source.draw.event_id)
+                != (runtime.run_id, runtime.branch_id, event_id)):
+            raise G2IntegrityError("Migrated Saved Draw plan names a foreign source")
         return plan
 
     root = runtime.saved.competition_root

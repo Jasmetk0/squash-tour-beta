@@ -36,11 +36,23 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
-      - name: Explicit build with no third-party packages
+      - name: Explicit install, reproducibility and isolated ABI check
+        shell: bash
         run: |
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --replace
+          set -euo pipefail
+          python -I tools/build_gen2_canonical.py | tee "$RUNNER_TEMP/first.txt"
+          python -I tools/build_gen2_canonical.py --replace | tee "$RUNNER_TEMP/second.txt"
           python -I tools/build_gen2_canonical.py --check
+          python -I - <<'PY'
+          from pathlib import Path
+          import os
+          def digest(label):
+              path = Path(os.environ["RUNNER_TEMP"]) / (label + ".txt")
+              values = [line.split()[-1] for line in path.read_text().splitlines() if line.startswith("Local build ")]
+              assert len(values) == 1 and len(values[0]) == 64
+              return values[0]
+          assert digest("first") == digest("second"), "Local rebuild produced different bytes"
+          PY
       - name: Install existing engine dependency versions
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
@@ -49,7 +61,5 @@ jobs:
         run: |
           python -c "from beta_engine.experiment_gen2.native_encoding import _load; assert _load()(True) == b'true'"
           python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py
-      - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
-        env:
-          SQUASH_GEN2_CPP_CANONICAL: verify
-        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py
+      - name: Verify writer changes across draft, Save, audit and damaged data
+        run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py

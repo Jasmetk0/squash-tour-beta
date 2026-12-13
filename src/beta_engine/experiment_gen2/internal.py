@@ -41,6 +41,8 @@ def check_store(path, run_id, branch_id):
 def migrate(source, target, *, run_id, branch_id, expected_head):
     """Copy one clean, named native Saved head and publish only verified output."""
     configure_internal_runtime()
+    from beta_engine.api.deps import build_runtime
+    from beta_engine.application.calendar_tour_service import CalendarTourService
     from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
 
@@ -62,6 +64,11 @@ def migrate(source, target, *, run_id, branch_id, expected_head):
             ).fetchone()
         if row != (expected_head, expected_head, "clean", 0):
             raise ValueError("Migration requires the exact clean Saved Run/Branch head")
+
+        stock = build_runtime(database_url="sqlite:///" + snapshot.as_posix())
+        view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+        if not view["saved"] or view["saved_head_revision_id"] != expected_head:
+            raise ValueError("Migration requires the exact clean Saved Tour and sporting state")
 
         l2, candidate = temp / "import.sqlite", temp / "gen2.sqlite"
         with closing(L2Store(l2, create=True, compress=True)) as store:

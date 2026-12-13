@@ -86,23 +86,32 @@ class L5Store:
             raise FileNotFoundError(path)
         self.path, self.run_id = str(path), run_id
         self.db = sqlite3.connect(self.path, isolation_level=None)
-        self.db.execute("PRAGMA synchronous=FULL")
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.counters = Counters()
-        if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
-            self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
-        if create:
-            self.db.executescript(SCHEMA_L5)
-            self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('format', ?)", (FORMAT_L5,))
-            self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('run_id', ?)", (run_id,))
+        try:
+            if not create:
+                self._require_format()
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.counters = Counters()
+            if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
+                self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
+            if create:
+                self.db.executescript(SCHEMA_L5)
+                self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('format', ?)", (FORMAT_L5,))
+                self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('run_id', ?)", (run_id,))
+                self._require_format()
+        except BaseException:
+            self.db.close()
+            raise
+        stat = os.stat(self.path)
+        self.file_identity = (stat.st_dev, stat.st_ino)
+
+    def _require_format(self):
         row = self.db.execute("SELECT value FROM l5_meta WHERE key='format'").fetchone()
         if row is None or row[0] != FORMAT_L5:
             raise G2IntegrityError("Not a Gen II-L5 store")
         stored_run = self.db.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()
-        if stored_run is None or stored_run[0] != run_id:
+        if stored_run is None or stored_run[0] != self.run_id:
             raise G2IntegrityError("Gen II-L5 store belongs to another Run")
-        stat = os.stat(self.path)
-        self.file_identity = (stat.st_dev, stat.st_ino)
 
     # ------------------------------------------------------------ files
     def assert_same_file(self):

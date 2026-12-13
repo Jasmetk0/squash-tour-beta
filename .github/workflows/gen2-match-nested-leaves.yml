@@ -12,6 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          path: driver
+          persist-credentials: false
+          sparse-checkout: |
+            tools/nested_match_matrix.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
           ref: 2be5d39e682824e14a43f304174f6880659f87dc
           path: benchmark
           persist-credentials: false
@@ -41,6 +48,7 @@ jobs:
             .github/requirements
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: 99d337efcb17952e164f255e6ae2a5725cbfcf31
           path: engines/trial
           persist-credentials: false
           sparse-checkout: |
@@ -65,33 +73,20 @@ jobs:
             python -I "$tree/tools/build_gen2_canonical.py"
             python -I "$tree/tools/build_gen2_canonical.py" --check
           done
-      - name: Production fingerprints, abnormal states, negative controls and match validation
-        working-directory: engines/trial
-        env:
-          PYTHONPATH: src:.
-        run: |
-          python -m pytest -o addopts= -q --maxfail=1 tests/core/test_rng.py \
-            tests/experiment_gen2/test_gen2_native_encoding.py \
-            tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_rally_control.py \
-            tests/domain/test_match_stamina.py tests/domain/test_match_health.py tests/domain/test_match_gameplans.py
-      - name: Four isolated match pairs followed by separate profiles
-        id: probe
-        run: python engines/trial/tools/probe_nested_match.py
+      # Proceed from the successful focused tests, profiles and paired screen
+      # of this exact G in 49175177463. No results of its failed matrix are reused.
       - name: DGGD exact commands and Saved roots, restart, full replay
-        if: steps.probe.outputs.integrate == 'true'
         env:
           PYTHONPATH: ${{ github.workspace }}/benchmark/tools
         run: |
           set -- --population 1040 --editions 16 --width 52 --weeks 5 --block 5 --order DGGD
-          python engines/trial/tools/nested_match_matrix.py \
+          python -P driver/tools/nested_match_matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" --size 8 "$@"
       - name: Keep timings and full comparison proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gen2-match-leaves-${{ github.run_attempt }}
-          path: |
-            probes/
-            evidence/
-          if-no-files-found: warn
+          path: evidence/
+          if-no-files-found: error
           retention-days: 30

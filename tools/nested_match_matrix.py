@@ -1,13 +1,12 @@
 """Use #2161 unchanged for validation, timing, accounting and source copying."""
 import argparse
 import json
-import os
 from pathlib import Path
 
 from gen2_controlled_bench import matrix as m
 
 EXPECTED_D = "6c25b8b53279f75753b8b87efe826b9e59451675"
-EXPECTED_G = os.environ["GITHUB_SHA"]
+EXPECTED_G = "99d337efcb17952e164f255e6ae2a5725cbfcf31"
 MODES = {"D": "control", "G": "trial"}
 SOURCE_ENV = m.environment
 SOURCE_LAUNCH = m.launch
@@ -51,6 +50,13 @@ def prepare(args):
     for path, digest in pins.items():
         if m.commit(args.trees / path) != digest:
             raise RuntimeError(f"Incorrect source {path}")
+    # Script directories can shadow the explicit benchmark's helper package.
+    # Require both parts of the measured DEFFED harness before any preparation.
+    if m.sha(Path(m.__file__)) != "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08":
+        raise RuntimeError("Unexpected benchmark matrix")
+    if m.sha(m.SEGMENT) != "7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e":
+        raise RuntimeError("Missing the measured serial writer instrumentation")
+    print("SERIAL_HARNESS", m.__file__, m.SEGMENT, flush=True)
     source = args.work / "native.sqlite"
     launch(args, source, m.Segment("D", "prepare", mode="prepare"))
     if Path(str(source) + "-wal").exists():

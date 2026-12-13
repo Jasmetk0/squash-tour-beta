@@ -509,8 +509,7 @@ def _incremental_result_fingerprint(value, scope, sporting):
     if element_type is None or type(matches) is not tuple or any(type(item) is not element_type for item in matches):
         return None
 
-    def encode(body):
-        return json.dumps(body, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+    encode = canonical_bytes
 
     body = value.model_dump(mode='json', exclude={'matches'})
     if sporting:

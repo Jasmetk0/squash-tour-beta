@@ -2,6 +2,8 @@
 
 Use the Gen II runner for new internal work on supported native Tour commands after preparing the Run in the standard Admin. Save a native shared-slot checkpoint (v13) and Tour authority (v5) on the Branch you want to use. The original Gen I database remains the starting point for migrations and for Gen I operation.
 
+The default writer is Python. See [the optional local C++17 writer](GEN2_HYBRID.md) for verified builds, installation and rollback.
+
 Set the Run, Branch and Saved head from Admin. The commands below use the repository virtual environment and an editable installation.
 
 ~~~sh

@@ -1,0 +1,75 @@
+name: Gen II pinned gate and fixture timing review
+on:
+  push:
+    branches: ['diagnostic/gen2-night-verification-20261213']
+permissions:
+  checks: read
+  actions: read
+  contents: read
+jobs:
+  summary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Compare exact commits including all pages and separate queue times
+        env:
+          GH_READ: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import os, json, urllib.request, collections
+          root = 'https://api.github.com/repos/Jasmetk0/squash-tour-beta/'
+          def read(path):
+              req = urllib.request.Request(root + path, headers={'Authorization':'Bearer '+os.environ['GH_READ'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(req,timeout=25) as res:
+                  return json.load(res)
+          def pages(path,key=None):
+              sep='&' if '?' in path else '?'
+              for page in range(1,12):
+                  data=read(path+sep+'per_page=100&page='+str(page))
+                  rows=data[key] if key else data
+                  yield from rows
+                  if len(rows)<100:
+                      return
+              raise RuntimeError('pagination exceeded')
+          for n,sha in {2168:'a48bf3de92e222b2eb9b15216d466e8362c0e60c',2169:'5bb484a39c175f531495bcbc49f02fb5f93f14d7',2171:'2047d7b91530b10b4ef10f92072ae915ba5bf60c',2174:'6c25b8b53279f75753b8b87efe826b9e59451675',2175:'5e719817e4905073b22b2e4ec53c7effcb441ecc',2176:'3e626dc58176fc1de673341bdad5722cbd56446e',2178:'eec38a03a5da7c6d764979cfd44bcfb3007477e9',2179:'2e894eb5c949fa9db20ac05cc29c8393f2fc035f',2180:'3a158a0581331466401cd569ce2de1bab7acc80b',2181:'df8bdef2c3311519f6656b5009dcdff9b7fc52aa'}.items():
+              rows=list(pages('commits/'+sha+'/check-runs?filter=all','check_runs'))
+              print('CHECKS',n,sha,collections.Counter(r['conclusion'] or r['status'] for r in rows))
+              for r in rows:
+                  if r['conclusion'] not in ['success','skipped','neutral']:
+                      print('OPEN',n,r['name'],r['id'],r['conclusion'] or r['status'])
+                      if 'codescene' in r['name'].lower():
+                          for field in ['summary','text']:
+                              print('CS',json.dumps((r['output'][field] or '')[:24000]))
+          for rid in [49162582825,49172451568,49171382500,49172005875]:
+              run=read('actions/runs/'+str(rid))
+              print('META',rid,run['created_at'],run['run_started_at'],run['updated_at'],run['status'])
+              for j in pages('actions/runs/'+str(rid)+'/jobs','jobs'):
+                  if j['conclusion']=='skipped': continue
+                  print('TIMES',json.dumps([rid,j['name'],j['created_at'],j['started_at'],j['completed_at'],[[s['name'][:28],s['started_at'],s['completed_at']] for s in j['steps'] if 'Install' in s['name'] or 'partition' in s['name']]]))
+          PY
+      - name: Group existing security findings for defensive remediation
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          from collections import Counter
+          import json
+          import urllib.parse
+          import urllib.request
+
+          project = "Jasmetk0_squash-tour-beta"
+          scope = {"branch": "buuk"}
+          def read(endpoint, **params):
+              query = urllib.parse.urlencode({**scope, **params})
+              url = "https://sonarcloud.io/api/" + endpoint + "?" + query
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  return json.load(response)
+
+          history = read("project_analyses/search", project=project, ps=20)["analyses"]
+          assert history[0]["revision"] == "e8fb488147ea606d6083334c53c3f381c972e970"
+          reports = read("issues/search", componentKeys=project, types="VULNERABILITY", resolved="false", ps=500)
+          rows = reports["issues"]
+          assert len(rows)==reports["paging"]["total"]
+          print("RULES", sorted(Counter((item["rule"],item["severity"]) for item in rows).items()))
+          for i in rows:
+              print("FINDING", json.dumps([i["rule"], i["severity"], i["component"].split(":",1)[-1], i.get("line")]))
+          PY

@@ -238,3 +238,30 @@ def test_opening_notice_is_public_only_from_the_signed_opening_command():
     receipt.request["command"]["data"] = {}
     with pytest.raises(ValueError, match="public event"):
         opening_publication(state)
+
+
+def test_opening_cut_rejects_reordered_wild_cards_with_valid_authority(case):
+    from beta_engine.application.fax_first_live_qualification import nominate_next_below_cut
+    from beta_engine.application.fax_live_entry_draw import _check_cut
+    from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthorityBuilder
+
+    case["capacity"] = TournamentEntryFieldCapacity(
+        main_draw_size=4, qualification_draw_size=2, qualifier_spots=1, wild_card_slots=2,
+    )
+    _, batch, field = close_native_qualification(**case)
+    assert field.below_qualification_cut_player_ids == ("C", "X", "Y")
+    entry = dict(qualification_count=2, submission_batch_fingerprint=batch.fingerprint,
+                 wc_policy="fax-next-below-cut.v1")
+
+    def build(ids):
+        return TournamentWildCardAuthorityBuilder.build(
+            field=field, command_id="fax-wc-event", field_sequence=1,
+            original_wild_card_player_ids=ids,
+        )
+
+    expected = build(("C", "X"))
+    assert nominate_next_below_cut(case["life"], field) == expected
+    _check_cut(entry, 2, batch, expected, field, case["authority"])
+    reversed_wc = build(("X", "C"))
+    with pytest.raises(ValueError, match="Live field differs"):
+        _check_cut(entry, 2, batch, reversed_wc, field, case["authority"])

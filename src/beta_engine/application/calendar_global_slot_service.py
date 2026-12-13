@@ -81,7 +81,7 @@ def slot_inspection(state, checkpoint):
 
 
 def prepare_global_slot(
-    session, ctx, state, command, *, signed=None, native_inputs=None
+    session, ctx, state, command, *, signed=None, native_inputs=None, _decoder=None
 ):
     from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
     from beta_engine.infrastructure.db.run_prospect_source_state import (
@@ -129,6 +129,7 @@ def prepare_global_slot(
         health=health,
         source=source,
         head=command.expected_saved_head,
+        _decoder=_decoder,
     )
     if signed is not None:
         # All draws must be present in the actual authenticated Saved source.
@@ -178,14 +179,14 @@ def prepare_global_slot(
     }
 
 
-def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=None, _repository=None):
+def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=None, _repository=None, _decoder=None):
     from beta_engine.application.calendar_tour_service import _fault_injection_point
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
         replace_checkpoint,
     )
 
     slot, impact = prepare_global_slot(
-        session, ctx, state, command, native_inputs=native_inputs
+        session, ctx, state, command, native_inputs=native_inputs, _decoder=_decoder
     )
     cp = ctx[4]
     match_id = (

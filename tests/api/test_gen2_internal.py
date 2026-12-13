@@ -87,7 +87,8 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
     assert refused.returncode and "separately migrated" in refused.stderr
     assert hashlib.sha256(source.read_bytes()).hexdigest() == original
 
-    with serve(gen2, "--run", "run", "--branch", "branch") as (base, health):
+    with serve(gen2, "--run", "run", "--branch", "branch", "--slot-workers", 2,
+               "--share-ranking") as (base, health):
         assert health["engine"] == "gen2"
         url = base + TOUR
         current = call("GET", url, 200)
@@ -147,3 +148,103 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
     audit = subprocess.run(invoke("audit", gen2, "--run", "run", "--branch", "branch"),
                            check=True, capture_output=True, text=True, timeout=120)
     assert '"steps": 2' in audit.stdout
+
+
+@pytest.fixture(scope="module")
+def native_slot(prepared_slots, tmp_path_factory):
+    from sqlalchemy import text
+
+    from beta_engine.application.calendar_global_slot_service import prepare_global_slot
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
+
+    source = tmp_path_factory.mktemp("slot-workers") / "source.db"
+    copy_database(prepared_slots, source)
+    with ApiServer(database_url=f"sqlite:///{source}") as server:
+        repository = server.app.state.runtime.repository
+        request = CalendarTourCommand.model_validate(command(inspect(server), "next-slot"))
+        with repository._session_factory() as session:
+            session.execute(text("BEGIN"))
+            context, state, signed = CalendarTourService(repository)._context(session, "run", "branch")
+            slot, _ = prepare_global_slot(session, context, state, request, signed=signed)
+    assert len(slot.authorities) == 2 and len(slot.remaining) == 4
+    return slot
+
+
+@pytest.mark.pr_critical
+def test_command_ranking_decoder_checks_bindings_and_separates_mutable_calendars(native_slot):
+    import json
+    from pydantic import ValidationError
+
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2.slot_ranking import SlotDecoder
+
+    wire = native_slot.model_dump_json()
+    decode = SlotDecoder()
+    slot = decode(GlobalSlot, wire)
+    assert slot.model_dump_json() == wire
+    a, b = [item.ranking_authority.ranking_snapshot for item in slot.authorities]
+    assert a.rows is b.rows and a.run_calendar is not b.run_calendar
+    other = SlotDecoder()(GlobalSlot, wire).authorities[0].ranking_authority.ranking_snapshot
+    assert a.run_calendar is not other.run_calendar
+    if a.rows:
+        assert a.rows is not other.rows
+    damaged = json.loads(wire)
+    binding = damaged["authorities"][-1]["ranking_authority"]
+    binding["run_id"] = "another-run"
+    with pytest.raises(ValidationError):
+        decode(GlobalSlot, json.dumps(damaged))
+    binding["run_id"] = slot.run_id
+    binding["ranking_snapshot"]["input_fingerprint"] = "invalid"
+    with pytest.raises(ValidationError):
+        decode(GlobalSlot, json.dumps(damaged))
+    assert decode(GlobalSlot, wire).model_dump_json() == wire
+
+
+@pytest.mark.pr_critical
+def test_full_and_compact_workers_preserve_every_match_byte_and_parent_scope(native_slot):
+    from contextlib import closing
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.parallel_slots import SlotPool, SlotWorkerInput, _validated_match
+
+    slot = native_slot
+    items = slot.remaining
+    expected = tuple(calculate_match(slot, item).model_dump_json() for item in items)
+    compact = SlotWorkerInput.from_slot(slot, items[::2])
+    assert compact.snapshot_fingerprint == slot.snapshot_fingerprint
+    assert {p.player_id for p in compact.players} == {p.player_id for i in items[::2] for p in i.projections}
+    sizes = {}
+    for mode in ("full", "compact"):
+        with closing(SlotPool(2, worker_input=mode)) as pool:
+            received = pool.compute(slot, items)
+            assert tuple(match.model_dump_json() for match in received) == expected
+            assert pool.stats["parent_fallback"] == pool.stats["restarts"] == 0
+            assert pool.stats["worker_cpu_seconds"] > 0
+            sizes[mode] = pool.stats["input_transfer_bytes"]
+    assert 0 < sizes["compact"] < sizes["full"]
+    with pytest.raises(ValueError, match="frozen slot inputs"):
+        _validated_match(slot.model_copy(update={"run_id": "foreign"}), items[0], expected[0])
+    with pytest.raises(ValueError, match="frozen slot inputs"):
+        _validated_match(slot, items[1], expected[0])
+
+
+@pytest.mark.pr_critical
+def test_broken_pool_replays_the_same_seeds_before_parent_fallback(native_slot, monkeypatch):
+    from concurrent.futures.process import BrokenProcessPool
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.parallel_slots import SlotPool
+
+    attempts = []
+
+    def interrupted(batches):
+        attempts.append(tuple(wire for _, wire in batches))
+        raise BrokenProcessPool("worker exited")
+
+    pool = SlotPool(2)
+    monkeypatch.setattr(pool, "_dispatch", interrupted)
+    items = native_slot.remaining
+    actual = pool.compute(native_slot, items)
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    assert pool.stats["restarts"] == 1 and pool.stats["parent_fallback"] == len(items)
+    assert actual == tuple(calculate_match(native_slot, item) for item in items)

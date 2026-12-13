@@ -12,6 +12,8 @@ import hashlib
 import json
 from contextvars import ContextVar
 
+from beta_engine.domain.canonical_records import scoped_writer
+
 _deferred: ContextVar[list | None] = ContextVar("deferred_event_hash_check", default=None)
 _PLACEHOLDER_HASH = "0" * 64
 
@@ -25,7 +27,11 @@ _EVENT_HASH_ENCODER = json.JSONEncoder(
 
 def canonical_sha256(payload: dict[str, object]) -> str:
     """Hash the historical JSON representation of an event payload."""
-    return hashlib.sha256(_EVENT_HASH_ENCODER.encode(payload).encode("utf-8")).hexdigest()
+    writer = scoped_writer.get()
+    data = writer(payload) if writer is not None else None
+    if data is None:
+        data = _EVENT_HASH_ENCODER.encode(payload).encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
 
 
 def create_with_input_hash(cls, values: dict, hash_field: str, compute_hash):

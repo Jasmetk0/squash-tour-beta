@@ -23,6 +23,6 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.11.16'
+          python-version: ${{ runner.os == 'Windows' && '3.11.9' || '3.11.16' }}
       - name: Check byte equality against CPython for four deterministic streams
         run: python -I tools/gen2_portability_probe.py

@@ -20,7 +20,9 @@ def compile_local():
     include = sysconfig.get_path("include")
     output = "_g2_canonical" + sysconfig.get_config_var("EXT_SUFFIX")
     print(sys.version, platform.platform(), platform.machine(), output)
-    print("SOURCE_SHA256", hashlib.sha256(source.read_bytes()).hexdigest())
+    source_digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    print("SOURCE_SHA256", source_digest)
+    assert source_digest == "82a5fd8322dc6f78a8f48178412d2799b88aa6ddc58f6433f0d61023de5407ad"
     if sys.platform == "win32":
         locator = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
         vs = subprocess.check_output(
@@ -104,7 +106,8 @@ def main():
     count = sum(x[0] for x in results)
     size = sum(x[1] for x in results)
     marker = hashlib.sha256(b"".join(x[2] for x in results)).hexdigest()
-    assert count == 10012
+    assert count == 10012 and size == 7677421
+    assert marker == "fde74b60b3f15a8a8652a84dbf925d9b8c3d3fb78eb1d997a00f41a36a2f5160"
     print("VERIFIED", count, size, marker)
 
 

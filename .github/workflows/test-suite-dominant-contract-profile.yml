@@ -1,0 +1,79 @@
+name: Test Suite 2.0 dominant contract profile
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/test-suite-dominant-contract-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    name: Profile ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: earth-fork
+            node: tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently
+          - case: signed-closure-w80
+            node: tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes \
+            -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Time the existing production HTTP and SQLite contracts
+        shell: bash
+        env:
+          PROFILE_NODE: ${{ matrix.node }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/contract-profile"
+          python - <<'PY' | tee "$RUNNER_TEMP/contract-profile/log.txt"
+          import json
+          import os
+          import time
+          from urllib.parse import urlsplit
+
+          import pytest
+
+          from tests.api import test_saved_revision_history_api as transport
+
+          raw_request = transport._request
+
+          def measured_request(method, url, *args, **kwargs):
+              started = time.monotonic()
+              try:
+                  return raw_request(method, url, *args, **kwargs)
+              finally:
+                  print("CONTRACT_HTTP " + json.dumps({
+                      "method": method, "path": urlsplit(url).path,
+                      "seconds": time.monotonic() - started,
+                  }), flush=True)
+
+          transport._request = measured_request
+          os.environ["GITHUB_EVENT_NAME"] = "dominant_contract_profile"
+          raise SystemExit(pytest.main([
+              "-o", "addopts=", "-sv", "--durations=0", os.environ["PROFILE_NODE"],
+          ]))
+          PY
+      - name: Upload the timed request log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: contract-profile-${{ matrix.case }}
+          path: ${{ runner.temp }}/contract-profile/log.txt
+          if-no-files-found: warn
+          retention-days: 30

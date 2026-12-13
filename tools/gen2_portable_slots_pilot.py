@@ -32,6 +32,55 @@ def sporting_view(view):
     }
 
 
+def apply_and_save(metrics, url, before, preview_input):
+    name = preview_input["command_id"]
+    preview = measure_request(metrics, f"{name}_preview", "POST", url + "/preview", 200, preview_input)
+    execute_input = {
+        "command": preview_input, "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    }
+    measure_request(metrics, f"{name}_stale", "POST", url + "/execute", 409,
+                    {**execute_input, "expected_preview_fingerprint": "0" * 64})
+    assert call("GET", url, 200) == before
+    result = measure_request(metrics, f"{name}_execute", "POST", url + "/execute", 201, execute_input)
+    assert call("POST", url + "/execute", 201, execute_input) == result
+    draft = measure_request(metrics, f"{name}_draft_inspect", "GET", url, 200)
+    assert not draft["saved"]
+    save_input = {
+        "expected_draft_version": draft["draft_version"],
+        "expected_calendar_tour_fingerprint": draft["tour_fingerprint"],
+    }
+    receipt = measure_request(metrics, f"{name}_save", "POST", url + "/save", 201, save_input)
+    view = measure_request(metrics, f"{name}_saved_inspect", "GET", url, 200)
+    assert view["saved"] and view["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
+    assert view["checkpoint_fingerprint"] == draft["checkpoint_fingerprint"]
+    return view, result
+
+
+def complete_ranked_week(database, options):
+    metrics = {}
+    started = perf_counter()
+    with serve(database, *options) as (base, _):
+        url = base + TOUR
+        view = measure_request(metrics, "ranking_initial_inspect", "GET", url, 200)
+        assert view["saved"] and view["next_slot"] is None
+        for edition_id in ("parallel-a", "parallel-b"):
+            request = command(view, "confirm-result", name=f"{edition_id}:confirm", edition_id=edition_id)
+            view, _ = apply_and_save(metrics, url, view, request)
+        request = command(view, "transition", name="publish-points")
+        view, _ = apply_and_save(metrics, url, view, request)
+        ranking = view["state"]["rankings"][-1]
+        assert sorted(row["points"] for row in ranking["rows"]) == [30, 30, 30, 30, 60, 60, 100, 100]
+        proof = {"checkpoint": view["checkpoint_fingerprint"], "ranking": ranking}
+    with serve(database, *options) as (base, _):
+        reopened = measure_request(metrics, "ranking_reopen_inspect", "GET", base + TOUR, 200)
+        assert reopened["saved"]
+        assert reopened["checkpoint_fingerprint"] == proof["checkpoint"]
+        assert reopened["state"]["rankings"][-1] == ranking
+    metrics["ranking_section_seconds"] = perf_counter() - started
+    return metrics, proof
+
+
 def run_sequence(database, engine):
     options = ("--engine", "gen1") if engine == "gen1" else ("--run", "run", "--branch", "branch")
     metrics = {}
@@ -50,26 +99,7 @@ def run_sequence(database, engine):
             for index, action in enumerate(commands, start=1):
                 name = f"segment_{segment}_command_{index}"
                 preview_input = command(view, action, name=name)
-                preview = measure_request(metrics, f"{name}_preview", "POST", url + "/preview", 200, preview_input)
-                execute_input = {
-                    "command": preview_input, "expected_preview_fingerprint": preview["preview_fingerprint"],
-                    "explicit_confirmation": True,
-                }
-                measure_request(metrics, f"{name}_stale", "POST", url + "/execute", 409,
-                                {**execute_input, "expected_preview_fingerprint": "0" * 64})
-                assert call("GET", url, 200) == view
-                result = measure_request(metrics, f"{name}_execute", "POST", url + "/execute", 201, execute_input)
-                assert call("POST", url + "/execute", 201, execute_input) == result
-                draft = measure_request(metrics, f"{name}_draft_inspect", "GET", url, 200)
-                assert not draft["saved"]
-                save_input = {
-                    "expected_draft_version": draft["draft_version"],
-                    "expected_calendar_tour_fingerprint": draft["tour_fingerprint"],
-                }
-                receipt = measure_request(metrics, f"{name}_save", "POST", url + "/save", 201, save_input)
-                view = measure_request(metrics, f"{name}_saved_inspect", "GET", url, 200)
-                assert view["saved"] and view["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
-                assert view["checkpoint_fingerprint"] == draft["checkpoint_fingerprint"]
+                view, result = apply_and_save(metrics, url, view, preview_input)
                 post_save = sporting_view(view)
                 evidence.append({
                     "completed": result["completed"],
@@ -81,6 +111,9 @@ def run_sequence(database, engine):
     assert {eid: len(row["matches"]) for eid, row in view["edition_evidence"].items()} == {
         "parallel-a": 3, "parallel-b": 3,
     }
+    ranking_metrics, proof = complete_ranked_week(database, options)
+    metrics.update(ranking_metrics)
+    evidence.append(proof)
     metrics["end_to_end"] = perf_counter() - overall
     return metrics, evidence
 
@@ -134,6 +167,7 @@ def engine_medians(rows, engine):
     samples = [row for row in rows if row["engine"] == engine]
     return {
         "portable_sequence_seconds": statistics.median(row["end_to_end"] for row in samples),
+        "ranking_section_seconds": statistics.median(row["ranking_section_seconds"] for row in samples),
         "including_materialization_seconds": statistics.median(
             row["end_to_end"] + row["materialize_seconds"] for row in samples
         ),

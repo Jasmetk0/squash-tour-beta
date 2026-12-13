@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/test-suite-selector-audit.yml'
       - 'docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md'
+      - 'tests/conftest.py'
 
 permissions:
   contents: read
@@ -72,7 +73,34 @@ jobs:
           mixed_critical = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
           all_explicit = collect("explicit-acceptance", "selector_acceptance", changed, unchanged)
           pr_explicit = collect("explicit-with-pr-event", "pull_request", changed, unchanged)
+          if mixed_critical != all_critical or pr_explicit != all_explicit:
+              raise SystemExit("The mixed PR or explicit acceptance lost cases")
+
+          from tests.conftest import _test_only_change_paths
+
+          assert _test_only_change_paths(f"M\0{changed}\0") == {changed}
+          for records in (
+              f"M\0{changed}\0M\0{production}\0",
+              f"M\0{changed}\0M\0tests/api/conftest.py\0",
+              f"M\0{changed}\0M\0.github/workflows/ci.yml\0",
+              f"D\0{unchanged}\0A\0{changed}\0",
+              f"T\0{changed}\0",
+              f"M\0{changed}",
+          ):
+              assert _test_only_change_paths(records) is None, repr(records)
+          subprocess.run(["git", "restore", "--source", head, "--", production], check=True)
+          subprocess.run(["git", "add", "--", production], check=True)
+          subprocess.run(
+              ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
+               "commit", "--amend", "--no-edit"],
+              check=True,
+          )
+          test_only = collect("critical-test-only-pr", "pull_request", "-m", "pr_critical")
+          if test_only != {node for node in all_critical if node.startswith(changed + "::")}:
+              raise SystemExit("A test-only PR no longer has the intended focused selection")
+
           summary = {
+              "critical_test_only_pr": len(test_only),
               "critical_reference": len(all_critical),
               "critical_mixed_pr": len(mixed_critical),
               "critical_omitted": len(all_critical - mixed_critical),

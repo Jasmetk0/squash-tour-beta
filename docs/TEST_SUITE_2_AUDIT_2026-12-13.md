@@ -29,11 +29,11 @@ Na starší revizi #2145 vybralo pět shardů 935, 921, 944, 1 354 a 944 přípa
 | Uzavření osmi výsledků z podepsané historie, W80 | 472 s | [shard 0](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798013) |
 | Stejný kontrakt pro W52 | 439 s | [shard 0](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798013) |
 | Dva Earth balíčky a Runy s 1 000 hráči, Save, restart a fork | 413 s | [shard 2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798010) |
-| Bodovaný osmihlavý knockout, W80 a W52 | 307 s a 278 s | [shard 3](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798018) |
-| Osmihlavý knockout s obnovou, W52 a W80 | 244 s a 217 s | [shard 4](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798046) |
+| Bodovaný vyřazovací turnaj pro osm hráčů, W80 a W52 | 307 s a 278 s | [shard 3](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798018) |
+| Vyřazovací turnaj pro osm hráčů s obnovou, W52 a W80 | 244 s a 217 s | [shard 4](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798046) |
 | Adopce populace ATP Earth, 1 000 hráčů | 197 s | [shard 4](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49096005397/job/151023798046) |
 
-Intervaly z logu zahrnují případný setup a teardown. Starší explicitní `--durations` z 6. a 7. prosince ukazuje přípravu `test_v2_run_has_identical_logical_history_and_responses` za 224 s a 155 s. V těchto dvou historických bězích se samostatně vykázal čas volání testu FIFA Earth s forkem 887 s a 735 s. Je to výchozí vzorek pro výběr kandidátů k měření. [6. prosince](https://github.com/Jasmetk0/squash-tour-beta/actions/jobs/146058675235) · [7. prosince](https://github.com/Jasmetk0/squash-tour-beta/actions/jobs/146377302314)
+Intervaly z logu zahrnují případný setup a teardown. Starší explicitní `--durations` z 6. a 7. prosince ukazuje přípravu `test_v2_run_has_identical_logical_history_and_responses` za 224 s a 155 s. V těchto dvou historických bězích se samostatně vykázal čas volání testu FIFA Earth s forkem 887 s a 735 s. Je to výchozí vzorek pro výběr kandidátů k měření. Jde o joby `146058675235` a `146377302314`, které používá i [plánovač shardů](https://github.com/Jasmetk0/squash-tour-beta/blob/423242eaa1f41991f7365f48de759251e5da34aa/tools/run_pr_critical_shard.py#L12).
 
 Plánovač odhaduje pro každý ze současných pěti shardů 3 159 s. Rovnost odhadů je výsledek balancování podle evidovaných modulů. U ostatních používá počet případů jako náhradu času. Pro posouzení skutečného vyvážení potřebujeme per-test a per-module data z dokončených běhů.
 

@@ -1118,7 +1118,7 @@ def next_schedule(state, checkpoint):
     return number, tuple((a, i, ids) for n, a, i, ids in due if n == number), None
 
 
-def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
+def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head, _decoder=None):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
         raise ValueError("No unresolved global match slot in the current week")
@@ -1201,14 +1201,14 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
     return _validated_slot_json(
-        initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
+        initial.model_copy(update={"scheduled": scheduled}).model_dump_json(), _decoder=_decoder
     )
 
 
 MAX_VALIDATED_SLOT_TEXTS = 8
 
 
-def _validated_slot_json(text):
+def _validated_slot_json(text, *, _decoder=None):
     """``GlobalSlot.model_validate_json(text)``, shared by exact text in one replay.
 
     Strict JSON validation is a pure function of the text: the same characters
@@ -1227,14 +1227,15 @@ def _validated_slot_json(text):
     known = memo.get(key)
     if known is not None:
         return known
-    slot = GlobalSlot.model_validate_json(text)
+    slot = GlobalSlot.model_validate_json(text) if _decoder is None else _decoder(GlobalSlot, text)
     memo[key] = slot
     while len(memo) > MAX_VALIDATED_SLOT_TEXTS:
         memo.pop(next(iter(memo)))
     return slot
 
 
-def calculate_match(slot, item):
+def slot_match_inputs(slot, item):
+    """Build the canonical evidence fields for a frozen scheduled match."""
     snapshot = slot.snapshot_fingerprint
     ctx = MatchContext(
         match_id=item.match_id,
@@ -1279,6 +1280,12 @@ def calculate_match(slot, item):
         "source_health_fingerprint": slot.source_health_fingerprint,
         "effective_health": item.health,
     }
+    return inputs
+
+
+def calculate_match(slot, item):
+    inputs = slot_match_inputs(slot, item)
+    ctx = inputs["input_context"]
     anchor = continuation_anchor(SimpleNamespace(**inputs))
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
     _, effects = continuation_effects(
@@ -1317,7 +1324,7 @@ def _simulate_slot_match(context, *, seed, anchor, health):
     return result
 
 
-def accept_slot(checkpoint, slot, *, match_id=None):
+def accept_slot(checkpoint, slot, *, match_id=None, _compute_matches=None):
     selected = tuple(
         s for s in slot.remaining if match_id is None or s.match_id == match_id
     )
@@ -1337,12 +1344,14 @@ def accept_slot(checkpoint, slot, *, match_id=None):
             raise ValueError(
                 f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
             )
-    accepted = tuple(
-        sorted(
-            (*slot.accepted, *(calculate_match(slot, s) for s in selected if s.match_id not in walkovers)),
-            key=lambda m: m.match_id,
-        )
-    )
+    playable = tuple(item for item in selected if item.match_id not in walkovers)
+    if _compute_matches is None or len(playable) < 2:
+        played = tuple(calculate_match(slot, item) for item in playable)
+    else:
+        played = _compute_matches(slot, playable)
+        if tuple(match.match_id for match in played) != tuple(item.match_id for item in playable):
+            raise ValueError("Computed matches differ from the selected slot schedule")
+    accepted = tuple(sorted((*slot.accepted, *played), key=lambda match: match.match_id))
     nonplayed = tuple(sorted((*slot.walkovers, *(walkovers[s.match_id] for s in selected
         if s.match_id in walkovers)), key=lambda m: m.match_id))
     successor = slot.model_copy(update={"accepted": accepted, 'walkovers': nonplayed,

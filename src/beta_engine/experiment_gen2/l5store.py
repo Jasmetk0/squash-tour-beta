@@ -85,6 +85,9 @@ class L5Store:
     def __init__(self, path, *, create=False, run_id="run"):
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
+        from beta_engine.experiment_gen2.parallel_slots import configured_pool
+
+        self.slot_pool = configured_pool()
         self.path, self.run_id = str(Path(path).resolve()), run_id
         self.db = sqlite3.connect(self.path, isolation_level=None)
         try:
@@ -127,12 +130,17 @@ class L5Store:
         reader = object.__new__(type(self))
         reader.path, reader.run_id = self.path, self.run_id
         reader.db = sqlite3.connect(Path(self.path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        reader.slot_pool = None
         reader.counters = self.counters
         reader.file_identity = self.file_identity
         return reader
 
     def close(self):
-        self.db.close()
+        try:
+            if self.slot_pool is not None:
+                self.slot_pool.close()
+        finally:
+            self.db.close()
 
     # ------------------------------------------------------------ blobs
     def put_blob(self, text: str, digest: str | None = None) -> str:

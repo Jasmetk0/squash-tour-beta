@@ -15,6 +15,9 @@ def configure_internal_runtime():
         if name.startswith("G2_"):
             del os.environ[name]
     os.environ.update(G2_L5="1", G2_INCR="1", G2_SHARE="1", G2_K27="1")
+    if os.environ.get("SQUASH_ENGINE_MODE") == "gen2":
+        os.environ["G2_PARALLEL"] = os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "0")
+        os.environ["G2_SLOT_RANKING"] = os.environ.get("SQUASH_GEN2_SHARE_RANKING", "0")
 
 
 def _read_only(path):
@@ -110,6 +113,10 @@ def main():
     serve.add_argument("--run")
     serve.add_argument("--branch")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--slot-workers", type=int, choices=range(33), default=0,
+                       help="Number of Gen II match processes (0 runs sequentially).")
+    serve.add_argument("--share-ranking", action="store_true",
+                       help="Reuse validated ranking rows within each Gen II slot command.")
 
     args = parser.parse_args()
     if args.action == "migrate":
@@ -135,7 +142,9 @@ def main():
             parser.error("Gen II requires --run and --branch.")
         os.environ.pop("SQUASH_GEN1_DATABASE_URL", None)
         os.environ.update(SQUASH_GEN2_DATABASE=str(database), SQUASH_GEN2_RUN_ID=args.run,
-                          SQUASH_GEN2_BRANCH_ID=args.branch)
+                          SQUASH_GEN2_BRANCH_ID=args.branch,
+                          SQUASH_GEN2_SLOT_WORKERS=str(args.slot_workers),
+                          SQUASH_GEN2_SHARE_RANKING="1" if args.share_ranking else "0")
     else:
         with closing(_read_only(database)) as db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='l5_meta'").fetchone():

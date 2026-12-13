@@ -120,3 +120,31 @@ def test_full_matches_retirements_health_and_stepwise_states(kernel, monkeypatch
     with native.active_sampler(sampler):
         assert bench.digest(bench.edge_case_outputs()) == "70b082cb3046a6b4d9e46fdb012e266fd1c7001d993a7eb73eaf56fa96e00a69"
     assert stats["segment_draws"] == stats["segment_verified"] > 0
+
+
+def test_packed_children_preserve_full_digest_and_parent_state():
+    from beta_engine.core.rng import derive_child_seed
+
+    paths = PATHS + ((), ("",), ("a|b", "c"), ("a", "b|c"), ("💚", "\x00"), PATHS[0])
+    for number in (-1, 0, 1, 2**96 - 1, 2**128 - 1, 10**80):
+        source = DeterministicRng(number)
+        reference = random.Random(number)
+        assert source.random() == reference.random()
+        for scope in SeedScope:
+            expected = b"".join(
+                derive_child_seed(number, scope, *path).value.to_bytes(16, "big")
+                for path in paths
+            )
+            assert source.child_digest_bytes(scope, paths) == expected
+            assert source.child_digest_bytes(scope, ()) == b""
+        assert source.random() == reference.random()
+
+
+def test_verification_checks_all_128_bits_before_exposing_a_value(monkeypatch, kernel):
+    source = DeterministicRng(231)
+    expected = source.child_digest_bytes(SeedScope.MATCH, PATHS)
+    bad = expected[:-1] + bytes([expected[-1] ^ 1])
+    monkeypatch.setattr(source, "child_digest_bytes", lambda *_: bad)
+    with pytest.raises(RuntimeError, match="seed material"):
+        native.SegmentSampler(kernel, {}, verify=True)(source, IDS)
+    assert native.SegmentSampler(kernel, {})(source, (1, 2)) is source

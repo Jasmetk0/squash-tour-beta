@@ -54,8 +54,10 @@ class SegmentSampler:
     def __call__(self, source, player_ids):
         paths = (("effort", player_ids[0]), ("effort", player_ids[1]), ("transition",),
                  ("pace",), ("shots",), ("duration",), ("closure",))
-        seeds = tuple(source.derive(SeedScope.MATCH, *path) for path in paths)
-        values = self.batch(b"".join(seed.value.to_bytes(16, "big") for seed in seeds))
+        if type(source) is not DeterministicRng or not all(type(pid) is str for pid in player_ids):
+            return source
+        packed = source.child_digest_bytes(SeedScope.MATCH, paths)
+        values = self.batch(packed)
         if values is None:
             self.stats["segment_fallback"] = self.stats.get("segment_fallback", 0) + 1
             return source
@@ -64,6 +66,9 @@ class SegmentSampler:
         ):
             raise RuntimeError("Invalid native segment values")
         if self.verify:
+            seeds = tuple(source.derive(SeedScope.MATCH, *path) for path in paths)
+            if packed != b"".join(seed.value.to_bytes(16, "big") for seed in seeds):
+                raise RuntimeError("Segment seed material differs from Python")
             expected = tuple(DeterministicRng(seed).random() for seed in seeds)
             if values != expected:
                 raise RuntimeError("Native segment values differ from Python")

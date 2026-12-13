@@ -77,6 +77,15 @@ class DeterministicRng:
         digest = hashlib.blake2b(material.encode("utf-8"), digest_size=16).digest()
         return Seed(int.from_bytes(digest, byteorder="big", signed=False))
 
+    def child_digest_bytes(self, scope: SeedScope, paths: tuple[tuple[str, ...], ...]) -> bytes:
+        """Pack independent v1 child digests in caller order without drawing from the parent."""
+        prefix = f"v1|{scope.value}|{self._seed.value}".encode("utf-8")
+        return b"".join(
+            hashlib.blake2b(prefix + (b"|" + "|".join(path).encode("utf-8") if path else b""),
+                            digest_size=16).digest()
+            for path in paths
+        )
+
     def branch(self, scope: SeedScope, *parts: object) -> "DeterministicRng":
         """Create a child RNG deterministically derived from this RNG's seed."""
 

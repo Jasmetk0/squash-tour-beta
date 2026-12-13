@@ -85,6 +85,7 @@ class Driver(_Driver):
 
         self.command = command
         self.args = args
+        cpu = process_time()
         started = perf_counter()
         self.store = L5Store(args.database)
         self.rt = L5Runtime.open(self.store, "run", "branch", semantic=True)
@@ -93,7 +94,7 @@ class Driver(_Driver):
             raise RuntimeError("Dirty or incompatible benchmark input")
         self.pool = getattr(self.store, "slot_pool", None)
         self.check_mode()
-        emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)
+        emit("open", wall=perf_counter() - started, cpu=process_time() - cpu, logical=state(self.rt), root=self.rt.head_root)
 
     def check_mode(self):
         if bool(self.pool) != bool(int(os.environ["G2_PARALLEL"])):
@@ -156,12 +157,17 @@ class Driver(_Driver):
 
     def save(self, record):
         self.counter += 1
+        cpu = process_time()
         started = perf_counter()
         self.rt.save(f"g2-drive-{self.counter:06d}")
-        self.timing["save"] += perf_counter() - started
+        wall, cpu = perf_counter() - started, process_time() - cpu
+        self.timing["save"] += wall
+        self.latencies.append(dict(action=record["action"], revision=self.rt.head_id, wall=wall, cpu=cpu,
+                                   through_commit=self.rt.timers.get("save")))
         self.saved.append([self.rt.head_id, self.rt.head_root])
 
     def measure(self, index):
+        self.latencies = []
         self.timing, self.phases = Counter(), Counter()
         self.commands, self.matches, self.saved, self.rankings = [], [], [], []
         started, cpu = perf_counter(), process_time()
@@ -180,7 +186,7 @@ class Driver(_Driver):
              inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
              saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-             pool=dict(self.pool.stats) if self.pool else {})
+             save_latencies=self.latencies, pool=store_stats(self.store, self.pool))
 
     def close(self):
         self.rt.close()
@@ -221,6 +227,12 @@ def reply_sizes(driver):
     return dict(accepted_bytes=replies, result_bytes=result_bytes, worker_reply_bytes=wire_bytes)
 
 
+def store_stats(store, pool):
+    if pool is not None:
+        return dict(pool.stats)
+    return dict(getattr(store, "serial_encoding_stats", {}))
+
+
 def replay_history(database):
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.runtime_l5 import L5Store
@@ -232,7 +244,7 @@ def replay_history(database):
         pool = getattr(store, "slot_pool", None)
         if pool:
             pool.close()
-        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
+        emit("replay", wall=perf_counter() - started, report=replay, pool=store_stats(store, pool))
     finally:
         store.close()
 

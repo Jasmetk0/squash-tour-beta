@@ -33,6 +33,10 @@ MODES = {
 }
 
 
+SERIAL = {arm: MODES[arm] for arm in "ABS"}
+SERIAL["C"] = MODES["S"]
+
+
 def sha(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
@@ -72,7 +76,7 @@ class Segment:
 
 
 def environment(args, arm):
-    engine, workers, transport, ranking = MODES[arm]
+    engine, workers, transport, ranking = args.modes[arm]
     tree = args.trees / engine
     env = {k: v for k, v in os.environ.items() if not k.startswith(("G2_", "BETA_ENGINE_"))}
     env.update(PYTHONHASHSEED="0", BETA_ENGINE_MATCH_WORKERS="0", BETA_ENGINE_NEW_RUN_SAVED_STORAGE="saved_v2",
@@ -80,6 +84,9 @@ def environment(args, arm):
                G2_L5="1", G2_SHARE="1", G2_INCR="1", G2_K27=str(int(arm != "A")),
                G2_PARALLEL=str(workers), G2_PARALLEL_INPUT=transport, G2_PARALLEL_TRANSFER="json",
                G2_SLOT_RANKING=str(ranking))
+    if args.serial_results:
+        env["G2_SERIAL_RESULT_BYTES"] = str(int(arm == "C"))
+        env["SQUASH_GEN2_SERIAL_RESULT_BYTES"] = env["G2_SERIAL_RESULT_BYTES"]
     return tree, env
 
 
@@ -185,13 +192,13 @@ def check_ownership(slot, sharing):
         raise RuntimeError(f"Unexpected ranking ownership: {slot}")
 
 
-def ranking_evidence(weeks, arm):
+def ranking_evidence(weeks, arm, modes):
     """A populated ranking must exercise the requested decoder on every dense slot."""
     samples = [slot for week in weeks for slot in week["rankings"] if slot["rows"]]
     if arm == "R" and not samples:
         raise RuntimeError("No nonempty ranking to verify in the sequential ranking arm")
     for slot in samples:
-        check_ownership(slot, MODES[arm][3])
+        check_ownership(slot, modes[arm][3])
     return samples
 
 
@@ -203,10 +210,15 @@ def summarize(args, trial, trace, processes):
     pool, timings, phases = totals(weeks, args.block)
     if args.weeks >= args.width and not timings["season-transition"]:
         raise RuntimeError("Season transition missing")
-    check_pool(pool, MODES[arm][1])
-    check_pool(replay["pool"], MODES[arm][1])
+    check_pool(pool, args.modes[arm][1])
+    check_pool(replay["pool"], args.modes[arm][1])
+    serial = {}
+    if args.serial_results:
+        from serial_evidence import evidence
+
+        serial = evidence(arm, weeks, records(trace, "open"), pool, replay["pool"])
     result = dict(trial=trial, arm=arm, sha256=args.input_hash, times=timings,
-                  rankings=ranking_evidence(weeks, arm),
+                  rankings=ranking_evidence(weeks, arm, args.modes), **serial,
                   runtime_phases=phases, replay=replay["wall"], pool=pool, replay_pool=replay["pool"],
                   first=trace[0]["logical"]["week"], **counts, **resource_totals(processes, trace),
                   **week_totals(weeks))
@@ -279,13 +291,17 @@ def parse_settings():
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--candidate")
+    parser.add_argument("--serial-results", action="store_true", help="use A/B/S/C with C serial result reuse only")
     parser.add_argument("--profile-next", action="store_true")
     parser.add_argument("--order", default="BA")
     for option in ("population", "width", "editions", "size", "weeks", "block"):
         parser.add_argument("--" + option, type=int, required=True)
     args = parser.parse_args()
     args.work, args.out, args.trees = args.work.resolve(), args.out.resolve(), args.trees.resolve()
-    if not args.order.startswith("B") or set(args.order).difference(MODES):
+    args.modes = SERIAL if args.serial_results else MODES
+    if args.serial_results and (args.profile_next or not args.candidate or "C" not in args.order):
+        raise ValueError("Serial reuse requires a pinned C and excludes the worker profiler")
+    if not args.order.startswith("B") or set(args.order).difference(args.modes):
         raise ValueError("Start with the integrated baseline and known modes")
     args.work.mkdir(exist_ok=False, parents=True)
     args.out.mkdir(exist_ok=False, parents=True)
@@ -303,7 +319,7 @@ def verified_pins(args):
 
 
 def metadata_for(args, pins, source):
-    return dict(args=vars(args), pins=pins, modes=MODES, sha256=args.input_hash, bytes=source.stat().st_size,
+    return dict(args=vars(args), pins=pins, modes=args.modes, sha256=args.input_hash, bytes=source.stat().st_size,
                     harness=sha(Path(__file__)), segment=sha(SEGMENT),
                     python=platform.python_version(), platform=platform.platform(), sqlite=sqlite3.sqlite_version,
                     cpus=sorted(os.sched_getaffinity(0)), cpu_model=next(line for line in
@@ -337,6 +353,10 @@ def main():
         profile_next(args)
     if sha(source) != args.input_hash:
         raise RuntimeError("Source changed during measurement")
+    if args.serial_results:
+        from serial_evidence import report
+
+        report(args.out, args.order)
     print("VERIFIED", args.order, args.input_hash)
 
 

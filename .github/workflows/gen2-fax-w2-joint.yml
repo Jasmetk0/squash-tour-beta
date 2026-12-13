@@ -21,7 +21,7 @@ jobs:
             artifact: '16627639243'
             digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 65
     env:
       PYTHONHASHSEED: '0'
       BETA_ENGINE_MATCH_WORKERS: '0'
@@ -76,14 +76,25 @@ jobs:
           mkdir -m 700 fax-verification
           cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
           python -u tools/gen2_fax_w2.py "$HISTORY"
-      - name: Advance v5 from W3 through W5 and audit in a new interpreter
+      - name: W3 simultaneous Qualification, Main, notices, two Draws and 004
+        run: python -u tools/gen2_fax_regular.py --until 3
+      - name: W4 and W5 overlap and the live 008
         run: python -u tools/gen2_fax_regular.py --until 5
+      - name: W6 opening Main crossing, frozen W1 cuts for 009 and 010
+        run: python -u tools/gen2_fax_regular.py --until 6
+      - name: W7 real 009 and 010 and live 011
+        run: python -u tools/gen2_fax_regular.py --until 7
+      - name: W8 through W10, first fully in-Run announcements and results
+        run: python -u tools/gen2_fax_regular.py --until 10
+      - name: Cold restart and complete unanchored replay
+        run: python -u tools/gen2_fax_regular.py --until 10 --replay
       - name: Verify source and tracked files
         if: always()
         run: |
           sha256sum --check "$RUNNER_TEMP/results/input.sha256"
           git diff --exit-code HEAD
       - name: Keep only calendar verification reports
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gen2-fax-joint-entry-${{ matrix.version }}

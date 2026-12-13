@@ -166,10 +166,17 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         week=event.season_week,
     )
     notice = canonical_announcement_week(binding)
+    live = binding.live_qualification
+    if live is not None and (
+        replay_plan is None or state.opening_finals_race is None
+        or getattr(getattr(cp, "competition_root", None), "schema_version", None) != "fax_sporting_root.v1"
+        or state.slot_cursor or live.draw != cp.week or live.play != week
+    ):
+        raise ValueError("A live FAX Draw needs the authenticated Entry and exact signed Draw week")
     if (
         clock != plan.calendar
         or week.ordinal < cp.week.ordinal
-        or (not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
+        or (live is None and not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
         or (
             week.ordinal == cp.week.ordinal
             and binding.schedule.qualification[0] <= state.slot_cursor

@@ -1865,7 +1865,10 @@ class CalendarTourService:
                 )
             from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
 
-            if not has_prestart_notice(authority) and not any(
+            live = getattr(authority.canonical_binding, "live_qualification", None)
+            if live is not None:
+                live.verify(authority.canonical_binding)
+            elif not has_prestart_notice(authority) and not any(
                 authority.edition.edition_id
                 in t.public_event.get("announced_edition_ids", [])
                 for t in state.transitions

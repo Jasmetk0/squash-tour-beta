@@ -48,7 +48,7 @@ def pending(runtime):
             "week": state.week.week,
             "operations": operations,
             "requires_live_decisions": True,
-            "supported": state.week.week <= 5,
+            "supported": all(key in operations for key in ("draw", "qualification", "main_close", "main_open", "announcement")),
             "command_id": regular_command(state.week),
         }
     }

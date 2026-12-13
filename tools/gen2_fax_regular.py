@@ -5,8 +5,6 @@ from contextlib import closing
 import json
 from pathlib import Path
 import resource
-import subprocess
-import sys
 import time
 from uuid import uuid4
 
@@ -118,6 +116,7 @@ def resolve(rt, due):
 
 def adopt(rt, required):
     for eid in required:
+        reject(rt, proposal(rt, "next-slot", "slot-before-complete-draw"))
         plans = adoption_inputs(rt)
         assert eid in {p["event_id"] for p in plans}, (eid, plans)
         plan, = [p for p in plans if p["event_id"] == eid]
@@ -125,7 +124,16 @@ def adopt(rt, required):
         result = apply(rt, proposal(rt, "adopt-saved-draw", f"v5-draw-{eid}", plan))
         assert result["adopted_source_plan_fingerprint"] == plan["source_plan_fingerprint"]
         save(rt)
-        assert rt.history_edition(eid).draw is not None
+        adopted = rt.history_edition(eid)
+        assert adopted.draw is not None
+        if int(eid[-3:]) >= 9:
+            binding = adopted.canonical_binding
+            proof = binding.live_qualification
+            assert proof.draw == rt.state.week and proof.verify(binding) == adopted.edition.announcement_week
+            assert proof.official_fingerprint == rt.ranking_at(proof.closing.ordinal).fingerprint
+            assert proof.qualification_receipt == canonical_hash(
+                previous(rt, proof.qualification).model_dump(mode="json")
+            )
         log("DRAW", eid)
 
 
@@ -211,7 +219,7 @@ def week(rt):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--until", type=int, default=5)
+    parser.add_argument("--until", type=int, default=10)
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     prior = json.loads((ROOT / "verified.json").read_text())
@@ -237,14 +245,18 @@ def main():
         return
     with closing(L5Store(STORE, run_id=run)) as store:
         with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
-            assert rt.head_id == prior["replay"]["head"] and rt.cp_fp == prior["play"]["checkpoint"]
-            assert rt.tour_fingerprint == prior["play"]["tour"] and rt.cp.week.week == 3
-            report = {"base_receipts": rt.receipts_total(), "weeks": []}
-            for number in range(3, args.until + 1):
+            if REPORT.is_file():
+                report = json.loads(REPORT.read_text())
+                assert state_hashes(rt) == report["weeks"][-1]["new_state"] and not rt.pending
+            else:
+                assert rt.head_id == prior["replay"]["head"] and rt.cp_fp == prior["play"]["checkpoint"]
+                assert rt.tour_fingerprint == prior["play"]["tour"] and rt.cp.week.week == 3
+                report = {"base_receipts": rt.receipts_total(), "weeks": []}
+            assert rt.cp.week.week == 3 + len(report["weeks"]) <= args.until
+            for number in range(rt.cp.week.week, args.until + 1):
                 assert rt.state.week.week == number
                 report["weeks"].append(week(rt))
                 REPORT.write_text(json.dumps(report, indent=2))
-    subprocess.run([sys.executable, "-u", __file__, "--until", str(args.until), "--replay"], check=True)
 
 
 if __name__ == "__main__":

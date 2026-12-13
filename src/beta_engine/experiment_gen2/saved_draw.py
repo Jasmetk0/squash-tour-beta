@@ -110,6 +110,25 @@ def require_resolved_entry(runtime):
         raise ValueError(f"Resolve the simultaneous W{runtime.state.week.week} opening Entry operations first")
 
 
+def required_draws(runtime):
+    """IDs still missing from the signed week, including a not-yet-Saved adoption."""
+    from beta_engine.domain.tournaments.opening_main import regular_receipt
+
+    state = runtime.state
+    if state.week.ordinal < 2 or not getattr(state, "opening_finals_race", None):
+        return ()
+    receipt = regular_receipt(state, state.week)
+    if receipt is None:
+        return ()
+    adopted = {a.edition.edition_id for a in runtime.signed.editions if a.canonical_binding}
+    return tuple(eid for eid in receipt.result["entry"]["draws"] if eid not in adopted)
+
+
+def require_signed_draws(runtime):
+    if missing := required_draws(runtime):
+        raise ValueError("Adopt and Save all due FAX Draws before play: " + ", ".join(missing))
+
+
 def _require_clean_review(runtime):
     if runtime.pointer_id != runtime.branch_id:
         raise ValueError("Saved Draw review requires the original sporting Branch")
@@ -144,6 +163,8 @@ def _following_sources(runtime):
     following = following_plan(packages) if plan else None
     if not following:
         raise ValueError("Saved Draw review requires a reviewed following FAX schedule")
+    if required_draws(runtime):
+        return {eid: plan["season"] for eid in required_draws(runtime)}, packages
     return {
         eid: plan["season"] for eid, row in following["editions"].items()
         if row["draw"] == runtime.signed.week.week
@@ -162,6 +183,14 @@ def plan_for(runtime, event_id, value, packages):
     root = runtime.saved.competition_root
     if root.package_fingerprint != packages.fingerprint:
         raise G2IntegrityError("Saved FAX packages differ from the owned checkpoint")
+    if event_id not in following_plan(packages)["editions"]:
+        from beta_engine.experiment_gen2.fax_regular_draw import saved_source
+
+        source = saved_source(runtime, event_id)
+        return freeze_knockout_feeder_plan(
+            source=source, source_saved_revision_id=runtime.head_id,
+            source_saved_content_hash=runtime.head_root, calendar=runtime.clock,
+        )
     week = runtime.signed.week
     receipts = [first_receipt(runtime).model_dump(mode="json")] if event_id == FIRST_LIVE else []
     content = {
@@ -213,6 +242,10 @@ class SavedDrawService(CalendarTourService):
             raise ValueError("Saved Draw requires the reviewed common Q/Main slots")
         life, prospect = runtime._native_inputs()
         receipt = first_receipt(runtime) if event_id == FIRST_LIVE else None
+        if plan.source.live_qualification is not None:
+            from beta_engine.experiment_gen2.fax_regular_sources import previous
+
+            receipt = previous(runtime, plan.source.live_qualification.qualification)
         self.inputs = (life, prospect, plan, receipt)
 
     def _apply(self, _session, ctx, state, authority, command, **kwargs):

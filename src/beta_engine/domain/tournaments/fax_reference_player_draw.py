@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Literal
 
 from pydantic import Field, model_validator
+from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualification
+
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -58,9 +60,12 @@ class FaxReferencePlayerDraw(FrozenInput):
     source_event: SeasonCalendarEvent
     draw_input: TournamentDrawInputAuthority
     draw: TournamentDrawAuthority
+    live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def validate_source_draw(self) -> FaxReferencePlayerDraw:
+        if self.live_qualification is not None:
+            self.live_qualification.verify(self)
         topology = build_fax_reference_bracket_topology(self.source_event)
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")

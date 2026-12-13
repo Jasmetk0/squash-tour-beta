@@ -952,6 +952,10 @@ class L5Runtime(L2Runtime):
                 _validate_planned=self._validate_tour,
             )
         self._require_entry()
+        if command.action != "adopt-saved-draw":
+            from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
+            require_signed_draws(self)
         if command.action == "adopt-saved-draw":
             from beta_engine.experiment_gen2 import saved_draw
 
@@ -1014,7 +1018,10 @@ class L5Runtime(L2Runtime):
         return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
 
     def _preview_slot(self, command):
+        from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
         self._require_entry()
+        require_signed_draws(self)
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)

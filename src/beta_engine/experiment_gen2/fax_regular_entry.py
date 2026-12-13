@@ -92,7 +92,7 @@ def resolve(runtime, command):
     ]
     return dict(
         schema_version="fax_regular_week.v1", week=week.model_dump(mode="json"),
-        fields=fields, main_closed=closed, main_opened=list(due["main_open"]),
+        draws=list(due["draw"]), fields=fields, main_closed=closed, main_opened=list(due["main_open"]),
         announcements=notices(entities, plans, week), prior_notices=known,
         previous_entry=canonical_hash(bulletin),
         validation=resolved.model_dump(mode="json"), submission_batch_fingerprint=batch.fingerprint,

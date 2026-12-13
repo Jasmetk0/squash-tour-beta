@@ -1,0 +1,27 @@
+name: Gen II benchmark advisory check
+on:
+  push:
+    branches:
+      - 'diagnostic/gen2-review-annotations-20261213'
+permissions: {}
+jobs:
+  advisory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      checks: read
+    steps:
+      - name: Identify the outstanding annotation on the two benchmark revisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for sha in 4251b06823b32a1e3359936ea31b8b03f31d3f83 6cb3f06e2d45e0bd2b54bc485c7d0912cc5d28e4; do
+            echo "Benchmark $sha"
+            gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs" \
+              --jq '.check_runs[] | select(.name == "SonarCloud Code Analysis" and .output.annotations_count > 0) | .id' | \
+            while read -r check; do
+              gh api "repos/$GITHUB_REPOSITORY/check-runs/$check/annotations" \
+                --jq '.[] | {path, start_line, title, message}'
+            done
+          done

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+
 import pytest
 
 pytestmark = pytest.mark.pr_critical

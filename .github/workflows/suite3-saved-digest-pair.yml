@@ -1,0 +1,82 @@
+name: Saved v2 HTTP digest seed paired measurement
+on:
+  push:
+    branches:
+      - measure/suite3-saved-digest-pair-20261213
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: df8bdef2c3311519f6656b5009dcdff9b7fc52aa
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c49b3275346eb072efc97b9dc446765766b5e4c4
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Require identical data and locked Python dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          for p in config src scripts tools pyproject.toml; do
+            test "$(git -C baseline rev-parse "HEAD:$p")" = "$(git -C candidate rev-parse "HEAD:$p")"
+          done
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Compare both real HTTP tests including setup and teardown
+        env:
+          PYTHONHASHSEED: '0'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONPATH: src:.
+        run: |
+          python - <<'PY'
+          import ast, json, statistics, subprocess, sys, time
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          module = 'tests/api/test_saved_v2_digest_reuse_http.py'
+          class StripSetup(ast.NodeTransformer):
+              def visit_Expr(self,node):
+                  if isinstance(node.value,ast.Call) and getattr(node.value.func,'id','') in {'setup','_private_copy'}:
+                      return None
+                  return node
+          def cases(root):
+              tree=StripSetup().visit(ast.parse((Path(root) / module).read_text()))
+              return {f.name:[ast.dump(x) for x in f.body] for f in tree.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_')}
+          assert len(cases('baseline'))==2 and cases('baseline')==cases('candidate')
+          rows={'baseline':[], 'candidate':[]}
+          for i,key in enumerate(('baseline','candidate','candidate','baseline')):
+              report=Path.cwd()/f'{i}.xml'
+              start=time.perf_counter()
+              subprocess.run([sys.executable,'-m','pytest','-q','-o','addopts=','--durations=8','--disable-warnings',module,'--junitxml='+str(report)],cwd=key,check=True)
+              seconds=time.perf_counter()-start
+              results=ET.parse(report).findall('.//testcase')
+              assert sorted(t.get('name') for t in results)==sorted(cases(key))
+              assert not any(t.find(tag) is not None for t in results for tag in ('failure','skipped','error'))
+              rows[key].append(seconds)
+              print('SAMPLE',key,seconds,flush=True)
+          print('PAIRED',json.dumps(rows),'ratio',statistics.mean(rows['candidate'])/statistics.mean(rows['baseline']))
+          PY
+      - name: Negative check rejects mutation of the actual shared seed
+        working-directory: candidate
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          cat >> tests/api/test_saved_v2_digest_reuse_http.py <<'PY'
+
+          def test_seed_guard_probe(digest_seed):
+              with digest_seed.open("ab") as stream:
+                  stream.write(b"x")
+          PY
+          result=0
+          python -m pytest -q -o addopts= tests/api/test_saved_v2_digest_reuse_http.py::test_seed_guard_probe >"$RUNNER_TEMP/guard" 2>&1 || result=$?
+          test "$result" = 1
+          grep -F 'AssertionError: Saved v2 digest seed changed' "$RUNNER_TEMP/guard"

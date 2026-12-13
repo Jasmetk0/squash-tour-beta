@@ -7,12 +7,26 @@ import pytest
 from tools.verify_critical_matrix import verify
 
 
-def artifact(root, index, nodes, *, attempt=1, head="head", omit_teardown=False):
+def phase_events(node, omit_teardown):
+    if node == "skip":
+        phases = [("setup", "skipped")]
+    else:
+        phases = [("setup", "passed"), ("call", "passed")]
+    if not omit_teardown:
+        phases.append(("teardown", "passed"))
+    return [
+        {"kind": "phase", "phase": phase, "node_id": node, "outcome": result}
+        for phase, result in phases
+    ]
+
+
+def artifact(root, index, nodes, **options):
     label = "collection" if index is None else f"shard-{index}"
+    attempt = options.get("attempt", 1)
     path = root / f"pytest-{label}-attempt-{attempt}"
     path.mkdir()
     summary = {
-        "schema_version": 1, "ci": {"run_id": "123"}, "pr_head_sha": head,
+        "schema_version": 1, "ci": {"run_id": "123"}, "pr_head_sha": options.get("head", "head"),
         "mode": "collection" if index is None else "execution", "partition": index,
         "partitions": 2, "exit_code": 0, "selected_cases": len(nodes),
         "cases_with_teardown_report": len(nodes),
@@ -21,13 +35,7 @@ def artifact(root, index, nodes, *, attempt=1, head="head", omit_teardown=False)
     rows = [{"kind": "selection", "node_ids": nodes}]
     if index is not None:
         for node in nodes:
-            skipped = node == "skip"
-            phases = ["setup"] if skipped else ["setup", "call"]
-            if not omit_teardown:
-                phases.append("teardown")
-            for phase in phases:
-                result = "skipped" if skipped and phase == "setup" else "passed"
-                rows.append({"kind": "phase", "phase": phase, "node_id": node, "outcome": result})
+            rows.extend(phase_events(node, options.get("omit_teardown", False)))
     (path / "events.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
 
 

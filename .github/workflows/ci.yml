@@ -233,7 +233,7 @@ jobs:
         with:
           name: pytest-collection-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pytest-collection/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
       # Keep the explicit environment baseline for dependency changes.
       - name: Verify the locked environment against the backend
@@ -364,7 +364,7 @@ jobs:
         with:
           name: pytest-shard-${{ matrix.partition }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pytest-shard/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
       - name: Reject test writes to tracked files
         if: always()

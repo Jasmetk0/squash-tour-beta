@@ -17,16 +17,23 @@ def latest(directory: Path, label: str) -> Path:
     return max(artifacts, key=lambda path: int(path.name.rsplit("-", 1)[1]))
 
 
-def read_artifact(path: Path, run: str, head: str, partition: int | None):
-    summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
+def check_identity(summary, run, head, partition):
     mode = "collection" if partition is None else "execution"
-    if (summary["schema_version"] != 1 or summary["ci"]["run_id"] != run
-            or summary["pr_head_sha"] != head or summary["mode"] != mode
-            or summary["partition"] != partition or summary["exit_code"] != 0):
-        raise ValueError(f"Unexpected run, revision, partition or exit code in {path.name}")
+    expected = {
+        "schema_version": 1, "pr_head_sha": head, "mode": mode,
+        "partition": partition, "exit_code": 0,
+    }
+    if summary["ci"]["run_id"] != run:
+        raise ValueError("Unexpected workflow run")
+    for field, value in expected.items():
+        if summary[field] != value:
+            raise ValueError(f"Unexpected {field} in {mode} telemetry for partition {partition}")
+
+
+def read_events(path):
     selections = []
     phases = defaultdict(list)
-    with (path / "events.jsonl").open(encoding="utf-8") as events:
+    with path.open(encoding="utf-8") as events:
         for line in events:
             row = json.loads(line)
             if row["kind"] == "selection":
@@ -34,22 +41,39 @@ def read_artifact(path: Path, run: str, head: str, partition: int | None):
             elif row["kind"] == "phase":
                 phases[row["node_id"]].append((row["phase"], row["outcome"]))
     nodes, = selections
-    if not nodes or len(nodes) != len(set(nodes)) or len(nodes) != summary["selected_cases"]:
-        raise ValueError(f"Empty, duplicate or incomplete selection in {path.name}")
-    if partition is not None and (set(phases) != set(nodes)
-                                  or summary["cases_with_teardown_report"] != len(nodes)):
-        raise ValueError(f"Incomplete execution in {path.name}")
-    return set(nodes), phases, summary["partitions"]
+    if not nodes or len(nodes) != len(set(nodes)):
+        raise ValueError(f"Empty or duplicate selection in {path}")
+    return set(nodes), phases
+
+
+def read_artifact(path: Path, run: str, head: str, partition: int | None):
+    summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
+    check_identity(summary, run, head, partition)
+    nodes, phases = read_events(path / "events.jsonl")
+    if len(nodes) != summary["selected_cases"]:
+        raise ValueError(f"Incomplete selection in {path.name}")
+    if partition is not None:
+        if set(phases) != nodes or summary["cases_with_teardown_report"] != len(nodes):
+            raise ValueError(f"Incomplete execution in {path.name}")
+    return nodes, phases, summary["partitions"]
 
 
 def outcome(node, phases):
-    if phases == [("setup", "skipped"), ("teardown", "passed")]:
-        return "skipped"
-    if (len(phases) == 3 and phases[0] == ("setup", "passed")
-            and phases[1] in (("call", "passed"), ("call", "skipped"))
-            and phases[2] == ("teardown", "passed")):
-        return phases[1][1]
-    raise ValueError(f"Missing, duplicate or unsuccessful test phase for {node}: {phases}")
+    match phases:
+        case [("setup", "skipped"), ("teardown", "passed")]:
+            return "skipped"
+        case [("setup", "passed"), ("call", "passed" | "skipped" as result), ("teardown", "passed")]:
+            return result
+        case _:
+            raise ValueError(f"Missing, duplicate or unsuccessful test phase for {node}: {phases}")
+
+
+def add_partition(results, nodes, phases):
+    overlap = nodes.intersection(results)
+    if overlap:
+        raise ValueError(f"Overlapping partitions: {sorted(overlap)[:5]}")
+    for node in nodes:
+        results[node] = outcome(node, phases[node])
 
 
 def verify(directory: Path, run: str, head: str, partitions: list[int]):
@@ -60,11 +84,7 @@ def verify(directory: Path, run: str, head: str, partitions: list[int]):
         nodes, phases, shard_count = read_artifact(path, run, head, index)
         if shard_count != count or not 0 <= index < count:
             raise ValueError(f"Inconsistent partition plan for {path.name}")
-        overlap = nodes.intersection(results)
-        if overlap:
-            raise ValueError(f"Overlapping partitions: {sorted(overlap)[:5]}")
-        for node in nodes:
-            results[node] = outcome(node, phases[node])
+        add_partition(results, nodes, phases)
     if reference != results.keys():
         raise ValueError(f"Critical node mismatch: {sorted(reference.symmetric_difference(results))[:5]}")
     return results

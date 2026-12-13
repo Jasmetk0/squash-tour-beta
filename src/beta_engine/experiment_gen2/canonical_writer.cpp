@@ -1,8 +1,9 @@
-// CPython 3.11 experiment. Only exact, private JSON values enter this writer.
+// Optional CPython 3.11/3.12 writer. Only exact, private JSON values enter this writer.
 // The GIL stays held. Every reference and ordering plan expires on return.
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <memory>
@@ -48,47 +49,64 @@ struct Layout {
             fields[i++] = {name, item};
         }
         if (i != count) throw Unsupported{};
-        if (!same) {
-            order.resize(count);
-            std::iota(order.begin(), order.end(), size_t{0});
-            std::sort(order.begin(), order.end(), [this](size_t a, size_t b) {
-                return fields[a].key < fields[b].key;
-            });
-        }
+        if (!same) sort_keys();
+    }
+
+    void sort_keys() {
+        order.resize(fields.size());
+        std::iota(order.begin(), order.end(), size_t{0});
+        std::sort(order.begin(), order.end(), [this](size_t a, size_t b) {
+            return fields[a].key < fields[b].key;
+        });
     }
 };
+
+// JSON uses a short escape for seven bytes. All remaining control bytes
+// are written as lowercase \u00xx. Valid UTF-8 bytes pass through unchanged.
+constexpr auto short_escapes() {
+    std::array<char, 256> table{};
+    table['"'] = '"';
+    table['\\'] = '\\';
+    table['\b'] = 'b';
+    table['\f'] = 'f';
+    table['\n'] = 'n';
+    table['\r'] = 'r';
+    table['\t'] = 't';
+    return table;
+}
+
+void append_escape(std::string& out, unsigned char c, char code) {
+    constexpr char hex[] = "0123456789abcdef";
+    out += '\\';
+    if (code) {
+        out += code;
+        return;
+    }
+    out += "u00";
+    out += hex[c >> 4];
+    out += hex[c & 15];
+}
+
+void quoted(std::string& out, View text) {
+    static constexpr auto escapes = short_escapes();
+    out += '"';
+    size_t start = 0;
+    for (size_t i = 0; i < text.size(); ++i) {
+        const unsigned char c = text[i];
+        const char code = escapes[c];
+        if (c >= 32 && !code) continue;
+        out.append(text.data() + start, i - start);
+        append_escape(out, c, code);
+        start = i + 1;
+    }
+    out.append(text.data() + start, text.size() - start);
+    out += '"';
+}
 
 class Encoder {
     static constexpr unsigned max_depth = 64;
     std::vector<Layout> levels;
     std::string out;
-
-    void quoted(View text) {
-        constexpr char hex[] = "0123456789abcdef";
-        out += '"';
-        size_t start = 0;
-        for (size_t i = 0; i < text.size(); ++i) {
-            const unsigned char c = text[i];
-            if (c >= 32 && c != '"' && c != '\\') continue;
-            out.append(text.data() + start, i - start);
-            out += '\\';
-            switch (c) {
-                case '"': case '\\': out += static_cast<char>(c); break;
-                case '\b': out += 'b'; break;
-                case '\f': out += 'f'; break;
-                case '\n': out += 'n'; break;
-                case '\r': out += 'r'; break;
-                case '\t': out += 't'; break;
-                default:
-                    out += "u00";
-                    out += hex[c >> 4];
-                    out += hex[c & 15];
-            }
-            start = i + 1;
-        }
-        out.append(text.data() + start, text.size() - start);
-        out += '"';
-    }
 
     void integer(PyObject* object) {
         int overflow = 0;
@@ -118,7 +136,7 @@ class Encoder {
             if (!first) out += ',';
             first = false;
             const auto& field = layer.fields[i];
-            quoted(field.key);
+            quoted(out, field.key);
             out += ':';
             write(field.value, depth + 1);
         }
@@ -134,17 +152,21 @@ class Encoder {
         out += ']';
     }
 
-    void write(PyObject* value, unsigned depth) {
-        if (depth >= max_depth) throw Unsupported{};
-        if (PyUnicode_CheckExact(value)) quoted(utf8(value));
+    void scalar(PyObject* value) {
+        if (PyUnicode_CheckExact(value)) quoted(out, utf8(value));
         else if (PyLong_CheckExact(value)) integer(value);
         else if (PyFloat_CheckExact(value)) floating(PyFloat_AS_DOUBLE(value));
         else if (value == Py_None) out += "null";
         else if (value == Py_True) out += "true";
         else if (value == Py_False) out += "false";
-        else if (PyDict_CheckExact(value)) dict(value, depth);
-        else if (PyList_CheckExact(value) || PyTuple_CheckExact(value)) array(value, depth);
         else throw Unsupported{};
+    }
+
+    void write(PyObject* value, unsigned depth) {
+        if (depth >= max_depth) throw Unsupported{};
+        if (PyDict_CheckExact(value)) dict(value, depth);
+        else if (PyList_CheckExact(value) || PyTuple_CheckExact(value)) array(value, depth);
+        else scalar(value);
     }
 
 public:

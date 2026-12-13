@@ -1676,7 +1676,9 @@ class CalendarTourService:
                         from beta_engine.application.prestart_draw import verify_saved_participation
 
                         verify_saved_participation(
-                            _rev.saved_revision.payload, adopted, lifecycle, tour=state
+                            _rev.saved_revision.payload, adopted, lifecycle, tour=state,
+                            opening_receipt=_native_inputs[3]
+                            if _native_inputs is not None and len(_native_inputs) > 3 else None,
                         )
                 else:
                     require_ranked_draw_tour_entry(adopted, state, lifecycle)

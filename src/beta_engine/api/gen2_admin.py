@@ -2,7 +2,6 @@
 
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
-import json
 import re
 from uuid import uuid4
 
@@ -52,36 +51,14 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
     @app.get(branch_path + "/packages/fax-opening/adoptions")
     async def opening_adoptions(expected_revision_id: str):
-        from beta_engine.application.canonical_knockout_feeders import CanonicalKnockoutFeederPlan
-        from beta_engine.application.fax_opening_play import opening_schedule
-        from beta_engine.experiment_gen2.saved_draw import KEY
+        from beta_engine.experiment_gen2.saved_draw import adoption_inputs
 
         try:
             runtime = app.state.gen2
             runtime._check_head()
-            facts = runtime.summary["facts"]
-            if (
-                runtime.pending
-                or expected_revision_id != runtime.head_id
-                or runtime.head_id != facts["migrated_from"]["revision_id"]
-                or KEY not in facts
-            ):
-                raise ValueError("Saved Draw review requires the exact clean migration revision")
-            plans = []
-            adopted = {item.edition.edition_id for item in runtime.state.editions}
-            for event_id, value in facts[KEY].items():
-                if event_id in adopted or runtime.closed_has("ed:" + event_id):
-                    continue
-                plan = CanonicalKnockoutFeederPlan.model_validate_json(json.dumps(value))
-                if plan.source_saved_revision_id != expected_revision_id:
-                    raise ValueError("Migrated Saved Draw plan names a foreign revision")
-                plans.append({
-                    "season": str(plan.source.source_event.season),
-                    "event_id": event_id,
-                    "source_plan_fingerprint": plan.fingerprint,
-                    "schedule": opening_schedule(plan.source).model_dump(mode="json"),
-                })
-            return plans
+            if expected_revision_id != runtime.head_id:
+                raise ValueError("Saved Draw review requires the current Saved revision")
+            return adoption_inputs(runtime)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 

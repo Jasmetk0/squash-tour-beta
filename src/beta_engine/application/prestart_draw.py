@@ -5,7 +5,7 @@ from beta_engine.domain.tournaments.prestart_participation import require_presta
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
-def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
+def verify_saved_participation(payload, authority, lifecycle, *, tour=None, opening_receipt=None):
     packages = load_saved_run_package_state(
         payload, run_id=lifecycle.run_id, branch_id=lifecycle.branch_id
     )
@@ -31,11 +31,15 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
         # The W1 replay already checked the complete slot against the original
         # Main ledger and the live v87 roster. The current roster was checked
         # again by require_professional_saved_draw at actual adoption.
-        if not tour or not tour.receipts:
-            raise ValueError("Missing earlier live Qualification receipt")
+        if tour is None:
+            raise ValueError("Missing Tour position for the live Qualification receipt")
+        if opening_receipt is None:
+            if not tour.receipts:
+                raise ValueError("Missing earlier live Qualification receipt")
+            opening_receipt = tour.receipts[0]
         _require_available_draw_players(lifecycle, draw)
         expected = live_draw_at_cutoff(
-            tour.receipts[0].model_dump(mode="json"), binding=binding,
+            opening_receipt.model_dump(mode="json"), binding=binding,
             week=tour.week, slot_cursor=tour.slot_cursor,
         )
         if (draw, authority.draw) != expected:

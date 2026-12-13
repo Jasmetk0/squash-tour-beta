@@ -25,6 +25,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -51,6 +52,7 @@ pytestmark = [
 ]
 
 _UNLIMITED = resource.RLIM_INFINITY
+_MEMORY_STOP_SECONDS = 60
 _BELOW_CURRENT = 32 * 2**20  # bytes under the current address-space size
 
 
@@ -90,8 +92,37 @@ def control(base, tmp_path_factory):
         return _finish(server, _start(server))
 
 
-def _assert_stopped_by_memory(server, task, before, *, started):
+def _failed_start(server, task, *, started):
+    # The worker releases its lease before recording the failed start. A GET
+    # between those transactions projects the still-active task as recoverable.
+    # Require the committed error within the original release deadline.
+    while task["state"] == "recoverable" and time.monotonic() - started < _MEMORY_STOP_SECONDS:
+        time.sleep(0.05)
+        task = _task(server, task["task_id"])
     assert task["state"] == "failed", task
+    return task
+
+
+def test_memory_failure_wait_requires_the_committed_record(monkeypatch):
+    server = object()
+    pending = {"task_id": "memory", "state": "recoverable", "revision": 2}
+    recorded = {**pending, "state": "failed", "revision": 3}
+    read = Mock(return_value=recorded)
+    monkeypatch.setattr(sys.modules[__name__], "_task", read)
+
+    assert _failed_start(server, pending, started=time.monotonic()) is recorded
+    read.assert_called_once_with(server, "memory")
+
+    read.reset_mock()
+    with pytest.raises(AssertionError):
+        _failed_start(server, pending, started=time.monotonic() - _MEMORY_STOP_SECONDS)
+    with pytest.raises(AssertionError):
+        _failed_start(server, {**pending, "state": "active"}, started=time.monotonic())
+    read.assert_not_called()
+
+
+def _assert_stopped_by_memory(server, task, before, *, started):
+    task = _failed_start(server, task, started=started)
     # Which of the two thread-start failures happens depends on the memory
     # layout: the OS refuses the thread, or creates it and its bootstrap dies
     # (that second form hung the dispatcher before V3 P2-3).
@@ -100,9 +131,10 @@ def _assert_stopped_by_memory(server, task, before, *, started):
     assert "committed state is unchanged" in task["error"], task["error"]
     assert task["lease_expires_at_unix"] is None and task["heartbeat_health"] == "inactive", task
     # Freed at once, not after the 180 s lease term.
-    assert time.monotonic() - started < 60
+    assert time.monotonic() - started < _MEMORY_STOP_SECONDS
     assert server.process.poll() is None  # the server survived the pressure
     assert inspect(server)["state"] == before["state"]  # no sporting step ran
+    return task
 
 
 def test_worker_under_a_real_memory_limit_frees_the_lease_and_recovers_to_control(
@@ -116,12 +148,12 @@ def test_worker_under_a_real_memory_limit_frees_the_lease_and_recovers_to_contro
         budget.tighten()
         started = time.monotonic()
         task = _start(server)
-        _assert_stopped_by_memory(server, task, before, started=started)
+        task = _assert_stopped_by_memory(server, task, before, started=started)
         # Repeated fault: recovery while the pressure persists fails the same way.
         started = time.monotonic()
         status, result, task = _recover(server, task, "recover-still-limited")
         assert status == 202, result
-        _assert_stopped_by_memory(server, task, before, started=started)
+        task = _assert_stopped_by_memory(server, task, before, started=started)
         budget.lift()
         assert ("task_failed_awaiting_recovery", task["task_id"]) in _preflight_codes(server)
         status, result, task = _recover(server, task, "recover-after-memory")
@@ -139,7 +171,7 @@ def test_server_killed_while_memory_limited_recovers_after_restart(base, control
         _MemoryBudget(server).tighten()
         started = time.monotonic()
         task = _start(server)
-        _assert_stopped_by_memory(server, task, before, started=started)
+        task = _assert_stopped_by_memory(server, task, before, started=started)
         server.process.kill()
         server.process.wait(timeout=30)
     assert integrity(database) == [("ok",)]

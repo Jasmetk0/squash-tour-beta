@@ -90,8 +90,11 @@ def history(server):
 
 
 @pytest.fixture(scope="module")
-def prepared(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("storage-faults")
+def prepared(storage_fault_seed):
+    return storage_fault_seed
+
+
+def build_storage_fault_seed(directory):
     source, base = directory / "prepared.db", directory / "base.db"
     with pytest.MonkeyPatch.context() as patch:
         import beta_engine.api.deps as deps

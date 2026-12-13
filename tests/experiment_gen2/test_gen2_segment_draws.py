@@ -148,3 +148,57 @@ def test_verification_checks_all_128_bits_before_exposing_a_value(monkeypatch, k
     with pytest.raises(RuntimeError, match="seed material"):
         native.SegmentSampler(kernel, {}, verify=True)(source, IDS)
     assert native.SegmentSampler(kernel, {})(source, (1, 2)) is source
+
+
+def test_internal_profile_requires_an_independent_explicit_opt_in():
+    import os
+    from unittest.mock import patch
+
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    for requested in (None, "off", "unknown", "ON", "verify", "on"):
+        with patch.dict(os.environ, {"G2_CPP_SEGMENT_DRAWS": "on"}, clear=True):
+            if requested is not None:
+                os.environ["SQUASH_GEN2_CPP_SEGMENT_DRAWS"] = requested
+            configure_internal_runtime()
+            expected = requested if requested in {"verify", "on"} else None
+            assert os.environ.get("G2_CPP_SEGMENT_DRAWS") == expected
+            assert "G2_CPP_CANONICAL" not in os.environ
+            os.environ.pop("SQUASH_GEN2_CPP_SEGMENT_DRAWS", None)
+            os.environ["SQUASH_GEN2_CPP_CANONICAL"] = "verify"
+            configure_internal_runtime()
+            assert "G2_CPP_SEGMENT_DRAWS" not in os.environ
+            assert os.environ["G2_CPP_CANONICAL"] == "verify"
+
+
+def test_full_match_consumes_all_seven_draws_in_every_accelerated_segment(kernel):
+    segments = []
+    stats = {}
+    sampler = native.SegmentSampler(kernel, stats, verify=True)
+
+    def capture(source, players):
+        segment = sampler(source, players)
+        if segment is not source:
+            segments.append(segment)
+        return segment
+
+    case = bench.match_set()[0]
+    reference = bench.production_match(*case)
+    with native.active_sampler(capture):
+        assert bench.production_match(*case) == reference
+    assert stats["segment_draws"] == stats["segment_verified"] == 7 * len(segments) > 0
+    assert all(s.index == 7 and s.child.value is None for s in segments)
+
+
+def test_combined_sampler_and_writer_recover_save_and_replay(tmp_path, kernel):
+    from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate, _roundtrip
+
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    source = _migrate(tmp_path)
+    forward = _roundtrip(
+        source, tmp_path / "combined-forward.sqlite", ("off", "verify", "off"), segments=True
+    )
+    reverse = _roundtrip(
+        source, tmp_path / "combined-reverse.sqlite", ("verify", "off", "on"), segments=True
+    )
+    assert forward == reverse

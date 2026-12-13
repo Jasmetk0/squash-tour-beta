@@ -22,6 +22,9 @@ def configure_internal_runtime():
     requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
     if requested in {"on", "verify"}:
         os.environ["G2_CPP_CANONICAL"] = requested
+    segment_mode = os.environ.get("SQUASH_GEN2_CPP_SEGMENT_DRAWS")
+    if segment_mode in {"on", "verify"}:
+        os.environ["G2_CPP_SEGMENT_DRAWS"] = segment_mode
 
 
 def _read_only(path):

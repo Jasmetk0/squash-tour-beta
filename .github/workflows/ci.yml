@@ -9,9 +9,6 @@ concurrency:
 
 permissions:
   contents: read
-# Collection and execution must use the same partition count.
-env:
-  PR_CRITICAL_PARTITIONS: '9'
 
 jobs:
   changes:
@@ -219,7 +216,7 @@ jobs:
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          python tools/run_pr_critical_shard.py --partitions "$PR_CRITICAL_PARTITIONS" --audit \
+          python tools/run_pr_critical_shard.py --audit \
             --github-output "$GITHUB_OUTPUT" --telemetry-dir "$RUNNER_TEMP/pytest-collection"
       - name: Upload critical selection and collection timing
         if: always() && (steps.critical-plan.outcome == 'success' || steps.critical-plan.outcome == 'failure' || steps.critical-plan.outcome == 'cancelled')
@@ -345,7 +342,7 @@ jobs:
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          python tools/run_pr_critical_shard.py --partitions "$PR_CRITICAL_PARTITIONS" --partition "$CRITICAL_PARTITION" \
+          python tools/run_pr_critical_shard.py --partition "$CRITICAL_PARTITION" \
             --telemetry-dir "$RUNNER_TEMP/pytest-shard"
       - name: Upload critical test telemetry
         if: always() && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')

@@ -132,7 +132,7 @@ def apply_partition(session: pytest.Session, modules: set[str]) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partition", type=int, default=0)
-    parser.add_argument("--partitions", type=int, required=True)
+    parser.add_argument("--partitions", type=int, default=9, help="number of critical partitions (default: 9)")
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")

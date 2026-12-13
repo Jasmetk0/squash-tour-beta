@@ -506,7 +506,7 @@ class MatchStaminaLog(BaseModel):
                 elapsed_seconds=source.elapsed_seconds,
                 workload_units=workload,
                 player_workloads=tuple(
-                    PlayerStaminaWorkload(player_id=player_id, workload_units=units)
+                    {"player_id": player_id, "workload_units": units}
                     for player_id, units in (player_workloads or {}).items()
                 ),
                 states_before=current,
@@ -643,18 +643,19 @@ class MatchStaminaLog(BaseModel):
     ) -> PlayerStaminaState:
         return PlayerStaminaState(
             player_id=state.player_id,
+            # Construct the bars through PlayerStaminaState's nested validator.
             bars=tuple(
-                StaminaBarState(
-                    dimension=bar.dimension,
-                    capacity=bar.capacity,
-                    current=_round(
+                {
+                    "dimension": bar.dimension,
+                    "capacity": bar.capacity,
+                    "current": _round(
                         _clamp(
                             bar.current + delta.for_dimension(bar.dimension),
                             0,
                             bar.capacity,
                         )
                     ),
-                )
+                }
                 for bar in state.bars
             ),
         )

@@ -410,3 +410,59 @@ def test_stamina_rebuild_with_live_memo_is_identical_and_misses_recompute():
     )
     assert updated.model_dump(mode="json") != plain.model_dump(mode="json")
     assert from_memo.model_dump(mode="json") == updated.model_dump(mode="json")
+
+
+def test_nested_stamina_inputs_validate_capacity_and_preserve_order(monkeypatch):
+    from pydantic import ValidationError
+
+    from beta_engine.domain.matches import stamina
+
+    state = stamina.PlayerStaminaState(
+        player_id="nested",
+        bars=tuple(
+            stamina.StaminaBarState(dimension=dimension, capacity=70.0, current=40.0)
+            for dimension in reversed(tuple(stamina.StaminaDimension))
+        ),
+    )
+    delta = stamina.PlayerStaminaDelta(
+        player_id="nested", explosive=1.0, rally=-2.0, match=3.0
+    )
+    updated = stamina.MatchStaminaLog._apply_delta(state, delta)
+    assert [bar.dimension for bar in updated.bars] == [bar.dimension for bar in state.bars]
+    for before, after in zip(state.bars, updated.bars, strict=True):
+        assert type(after) is stamina.StaminaBarState
+        assert after is not before
+        assert after.current == 40.0 + delta.for_dimension(before.dimension)
+    monkeypatch.setattr(stamina, "_clamp", lambda *_: 71.0)
+    with pytest.raises(ValidationError, match="cannot exceed capacity"):
+        stamina.MatchStaminaLog._apply_delta(state, delta)
+
+
+def test_nested_workloads_are_typed_and_reject_corruption():
+    from pydantic import ValidationError
+
+    from beta_engine.domain.matches.rallies import PlayerControlSegmentWorkload
+    from beta_engine.domain.matches.stamina import PlayerStaminaWorkload
+
+    _, result = _match()
+    control = next(
+        segment
+        for event in result.rally_log.events
+        if event.control_trace
+        for segment in event.control_trace.segments
+    )
+    physical = next(t for t in result.stamina_log.transitions if t.player_workloads)
+    for record, leaf_type in (
+        (control, PlayerControlSegmentWorkload),
+        (physical, PlayerStaminaWorkload),
+    ):
+        assert len(record.player_workloads) == 2
+        assert all(type(item) is leaf_type for item in record.player_workloads)
+        payload = record.model_dump(mode="json")
+        payload["player_workloads"][1]["workload_units"] = -0.5
+        with pytest.raises(ValidationError) as error:
+            type(record).model_validate(payload)
+        assert any(
+            e["loc"] == ("player_workloads", 1, "workload_units")
+            for e in error.value.errors()
+        )

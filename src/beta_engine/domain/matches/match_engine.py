@@ -33,7 +33,6 @@ from beta_engine.domain.matches.models import (
 )
 from beta_engine.domain.matches.rallies import (
     MatchRallyLog,
-    PlayerControlSegmentWorkload,
     PlayerRallyControlWorkload,
     PlayerRallyEffort,
     PlayerRallyStaminaImpact,
@@ -2620,7 +2619,9 @@ class MatchEngine:
             mean_state_value = (
                 cls.CONTROL_VALUE[current_state] + cls.CONTROL_VALUE[next_state]
             ) / 2.0
-            segment_player_workloads: list[PlayerControlSegmentWorkload] = []
+            # Pass raw leaf values to the nested Pydantic schema. The completed
+            # segment still owns two fully validated PlayerControlSegmentWorkloads.
+            segment_player_workloads: list[dict[str, object]] = []
             for player_index, effort in enumerate(efforts):
                 pressure_factor = cls._control_pressure_factor(
                     state_value=mean_state_value,
@@ -2645,13 +2646,13 @@ class MatchEngine:
                     (pressure_factor, segment_base_workload)
                 )
                 segment_player_workloads.append(
-                    PlayerControlSegmentWorkload(
-                        player_id=player_ids[player_index],
-                        effort_level=current_levels[player_index],
-                        intensity_multiplier=intensities[player_index],
-                        control_pressure_factor=round(pressure_factor, 8),
-                        workload_units=workload_units,
-                    )
+                    {
+                        "player_id": player_ids[player_index],
+                        "effort_level": current_levels[player_index],
+                        "intensity_multiplier": intensities[player_index],
+                        "control_pressure_factor": round(pressure_factor, 8),
+                        "workload_units": workload_units,
+                    }
                 )
 
             closure_probability = cls._segment_closure_probability(

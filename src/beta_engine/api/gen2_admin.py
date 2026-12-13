@@ -49,6 +49,19 @@ def create_gen2_admin_app(database, run_id, branch_id):
     async def health():
         return {"status": "ok", "engine": "gen2"}
 
+    @app.get(branch_path + "/packages/fax-opening/adoptions")
+    async def opening_adoptions(expected_revision_id: str):
+        from beta_engine.experiment_gen2.saved_draw import adoption_inputs
+
+        try:
+            runtime = app.state.gen2
+            runtime._check_head()
+            if expected_revision_id != runtime.head_id:
+                raise ValueError("Saved Draw review requires the current Saved revision")
+            return adoption_inputs(runtime)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
     @app.get(prefix)
     async def inspect():
         try:

@@ -944,7 +944,9 @@ class L2Runtime:
             raise ValueError("Source HEAD or sporting/Tour input changed; Save and review again")
         reserved = {e.command_id for e in (*cp.week_events, *cp.continuations, *cp.closures)}
         reserved.update(e.command_id for e in cp.played_continuations)
-        reserved.add(getattr(self.evidence, "knockout", self.evidence).command_id)
+        evidence = getattr(self.evidence, "knockout", self.evidence)
+        if evidence is not None:
+            reserved.add(evidence.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         slot, impact = prepare_global_slot(None, self._ctx(), state, command, signed=self.signed,
@@ -955,8 +957,13 @@ class L2Runtime:
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, slot
 
+    def _general_service(self, command):
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+
+        return CalendarTourService(None)
+
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
+        from beta_engine.application.calendar_tour_service import CalendarTourCommit
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         self._check_head()
@@ -983,7 +990,7 @@ class L2Runtime:
                 else:
                     try:
                         with self._patches(captured):
-                            planned, result = CalendarTourService(None)._apply(
+                            planned, result = self._general_service(command)._apply(
                                 self.mirror.session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
                         self.mirror.session.flush()

@@ -562,6 +562,12 @@ class CalendarTourState(FrozenInput):
             )
         ):
             raise ValueError("Tour v2 requires an actual Season Transition")
+        self._validate_initial_ranking()
+        if self.rankings[-1].week != ranking_week(self.week):
+            raise ValueError("Official ranking and global native clock differ")
+        return self
+
+    def _validate_initial_ranking(self):
         if self.opening_finals_race is not None:
             race = self.opening_finals_race
             initial = self.rankings[0]
@@ -577,9 +583,6 @@ class CalendarTourState(FrozenInput):
                 raise ValueError("Invalid opening Race or Official")
         elif self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None:
             raise ValueError("Native Tour must start with its empty initial ranking")
-        if self.rankings[-1].week != ranking_week(self.week):
-            raise ValueError("Official ranking and global native clock differ")
-        return self
 
     @property
     def fingerprint(self):

@@ -1,0 +1,163 @@
+"""Read authenticated Saved Draw plans for migrated and continuing FAX Runs."""
+
+from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.canonical_knockout_feeders import (
+    CanonicalKnockoutFeederPlan,
+    freeze_knockout_feeder_plan,
+)
+from beta_engine.application.fax_opening_history import CALENDAR, FIRST_LIVE, following_plan
+from beta_engine.application.fax_opening_play import opening_schedule
+from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+
+KEY = "saved_draw_plans"
+
+
+def capture_migration_plans(source, events):
+    """Derive plans from the L2 Saved bytes already authenticated at import."""
+    payload = {
+        **source.payload,
+        "content": {
+            **source.payload["content"],
+            "calendar_player_sporting_checkpoint": {
+                "fingerprint": source.cp_fp,
+                "state": source.cp.model_dump(mode="json"),
+            },
+        },
+    }
+    content_hash = source.compat_content_hash()
+    plans = {}
+    for season, event_id in events:
+        if event_id in plans:
+            raise ValueError("Duplicate Saved Draw migration event")
+        draw = read_saved_fax_draw(
+            payload, run_id=source.run_id, branch_id=source.branch_id,
+            season=season, event_id=event_id,
+        )
+        plan = freeze_knockout_feeder_plan(
+            source=draw, source_saved_revision_id=source.head_id,
+            source_saved_content_hash=content_hash, calendar=source.clock,
+        )
+        plans[event_id] = plan.model_dump(mode="json")
+    return plans
+
+
+def first_receipt(runtime):
+    """Read the first receipt by sequence position, including after L5 closes it."""
+    sequence = runtime.closed["tour.receipts"]
+    if not sequence.base:
+        if not runtime.signed.receipts:
+            raise ValueError("Missing earlier live Qualification receipt")
+        return runtime.signed.receipts[0]
+
+    if sequence.pages:
+        page = runtime.sink.get_json(sequence.pages[0])
+        digest = page["segments"][0]
+    else:
+        digest = sequence.tail[0]
+    segment = runtime.sink.get_json(digest)
+    sequence._check_segment(segment)
+    if segment["start"] != 0 or not segment["elements"]:
+        raise G2IntegrityError("Closed opening receipt has a foreign position")
+    return CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(segment["elements"][0]))
+
+
+def eligible_sources(runtime):
+    """Select reviewed Draws due at this clean, authenticated Saved position."""
+    if runtime.pending or runtime.state != runtime.signed:
+        raise ValueError("Saved Draw review requires a clean Saved Tour")
+    facts = runtime.summary["facts"]
+    if KEY not in facts or not facts["root_prefix_verified"]:
+        raise ValueError("Saved Draw review requires an authenticated migration")
+    if runtime.head_id == facts["migrated_from"]["revision_id"]:
+        return facts[KEY], None
+    if runtime.header["branch_id"] != runtime.branch_id:
+        raise ValueError("Saved Draw review requires a Branch-owned Saved revision")
+    if (
+        runtime.saved.competition_root.schema_version != "fax_sporting_root.v1"
+        or runtime.signed.week.season_index or runtime.signed.slot_cursor
+    ):
+        raise ValueError("Saved Draw review requires the start of the approved FAX week")
+    packages = load_saved_run_package_state(
+        runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
+    )
+    plan = opening_plan_for(packages, CALENDAR) if packages else None
+    following = following_plan(packages) if plan else None
+    if not following:
+        raise ValueError("Saved Draw review requires a reviewed following FAX schedule")
+    return {
+        eid: plan["season"] for eid, row in following["editions"].items()
+        if row["draw"] == runtime.signed.week.week
+    }, packages
+
+
+def plan_for(runtime, event_id, value, packages):
+    if packages is None:
+        plan = CanonicalKnockoutFeederPlan.model_validate_json(u_text(value))
+        if plan.source_saved_revision_id != runtime.head_id:
+            raise G2IntegrityError("Migrated Saved Draw plan names a foreign revision")
+        return plan
+
+    root = runtime.saved.competition_root
+    if root.package_fingerprint != packages.fingerprint:
+        raise G2IntegrityError("Saved FAX packages differ from the owned checkpoint")
+    week = runtime.signed.week
+    receipts = [first_receipt(runtime).model_dump(mode="json")] if event_id == FIRST_LIVE else []
+    content = {
+        **runtime.payload["content"],
+        "calendar_player_sporting_checkpoint": {"state": root.model_dump(mode="json")},
+        "calendar_tour_authority": {"state": {
+            "week": week.model_dump(mode="json"),
+            "slot_cursor": runtime.signed.slot_cursor,
+            "receipts": receipts,
+        }},
+    }
+    source = read_saved_fax_draw(
+        {**runtime.payload, "content": content}, run_id=runtime.run_id,
+        branch_id=runtime.branch_id, season=value, event_id=event_id,
+    )
+    return freeze_knockout_feeder_plan(
+        source=source, source_saved_revision_id=runtime.head_id,
+        source_saved_content_hash=runtime.head_root, calendar=runtime.clock,
+    )
+
+
+def adoption_inputs(runtime):
+    values, packages = eligible_sources(runtime)
+    planned = []
+    for event_id, value in values.items():
+        if runtime.history_edition(event_id) is not None:
+            continue
+        plan = plan_for(runtime, event_id, value, packages)
+        planned.append({
+            "season": str(plan.source.source_event.season),
+            "event_id": event_id,
+            "source_plan_fingerprint": plan.fingerprint,
+            "schedule": opening_schedule(plan.source).model_dump(mode="json"),
+        })
+    return planned
+
+
+class SavedDrawService(CalendarTourService):
+    """Reuse the production adoption reducer with a verified, frozen source."""
+
+    def __init__(self, runtime, command):
+        super().__init__(None)
+        values, packages = eligible_sources(runtime)
+        event_id = command.data.get("event_id")
+        if not isinstance(event_id, str) or event_id not in values:
+            raise ValueError("Saved Draw is not due at this revision")
+        plan = plan_for(runtime, event_id, values[event_id], packages)
+        if command.data.get("schedule") != opening_schedule(plan.source).model_dump(mode="json"):
+            raise ValueError("Saved Draw requires the reviewed common Q/Main slots")
+        life, prospect = runtime._native_inputs()
+        receipt = first_receipt(runtime) if event_id == FIRST_LIVE else None
+        self.inputs = (life, prospect, plan, receipt)
+
+    def _apply(self, _session, ctx, state, authority, command, **kwargs):
+        return super()._apply(
+            None, ctx, state, authority, command, _native_inputs=self.inputs, **kwargs
+        )

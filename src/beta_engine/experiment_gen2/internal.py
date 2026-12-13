@@ -38,7 +38,7 @@ def check_store(path, run_id, branch_id):
         raise ValueError("Gen II database does not own the selected Run and Branch")
 
 
-def migrate(source, target, *, run_id, branch_id, expected_head):
+def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_events=()):
     """Copy one clean, named native Saved head and publish only verified output."""
     configure_internal_runtime()
     from beta_engine.api.deps import build_runtime
@@ -75,7 +75,8 @@ def migrate(source, target, *, run_id, branch_id, expected_head):
             imported = import_run_l2(snapshot, store, run_id=run_id)
         if imported["heads"].get(branch_id) != expected_head:
             raise ValueError("Gen II import did not reproduce the selected Saved head")
-        evidence = migrate_from_l2(l2, candidate, run_id=run_id, branch_id=branch_id, semantic=True)
+        evidence = migrate_from_l2(l2, candidate, run_id=run_id, branch_id=branch_id,
+                                   semantic=True, saved_draw_events=saved_draw_events)
         with closing(L5Store(candidate, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
                 if runtime.head_id != expected_head or runtime.pending:
@@ -98,6 +99,8 @@ def main():
     copy.add_argument("--run", required=True)
     copy.add_argument("--branch", required=True)
     copy.add_argument("--saved-head", required=True)
+    copy.add_argument("--saved-draw", action="append", nargs=2, metavar=("SEASON", "EVENT"),
+                      help="Authenticate an existing FAX Saved Draw at migration. Repeat for each due event.")
 
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
@@ -114,7 +117,8 @@ def main():
     args = parser.parse_args()
     if args.action == "migrate":
         report = migrate(args.source, args.target, run_id=args.run,
-                         branch_id=args.branch, expected_head=args.saved_head)
+                         branch_id=args.branch, expected_head=args.saved_head,
+                         saved_draw_events=args.saved_draw or ())
         print(json.dumps(report, indent=2))
         return
 

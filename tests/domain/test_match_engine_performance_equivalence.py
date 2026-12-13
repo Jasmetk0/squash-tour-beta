@@ -323,7 +323,9 @@ def test_exact_scalar_never_merges_values_that_serialize_differently():
     assert _exact_scalar(1) != _exact_scalar(1.0)
     assert _exact_scalar(True) != _exact_scalar(1)
     assert _exact_scalar(0.1 + 0.2) != _exact_scalar(0.3)
-    assert _exact_scalar(2.5) == _exact_scalar(2.5)
+    expected = ("float", "0x1.4000000000000p+1")
+    assert _exact_scalar(2.5) == expected
+    assert _exact_scalar(float("2.50")) == expected
 
 
 def test_stamina_rebuild_with_live_memo_is_identical_and_misses_recompute():

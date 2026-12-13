@@ -69,11 +69,13 @@ def verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, path, pre_al
         if armed.is_set() and "FROM branch_working_drafts" in statement:
             armed.clear()
             captured.set()
-            assert committed.wait(10), "Concurrent writer did not commit"
+            if not committed.wait(10):
+                raise TimeoutError("Concurrent writer did not commit")
 
     def writer():
         try:
-            assert captured.wait(10), "Profile did not reach its captured draft"
+            if not captured.wait(10):
+                raise TimeoutError("Profile did not reach its captured draft")
             with repo._session_factory.begin() as session:
                 draft = session.scalar(select(BranchWorkingDraftModel).where(BranchWorkingDraftModel.branch_id == branch_id))
                 draft.status = "dirty"

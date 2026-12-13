@@ -1261,6 +1261,12 @@ class L5Runtime(L2Runtime):
             store.assert_same_file()
             if tuple(store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen and review again")
+            tail = db.execute(
+                "SELECT seq, base_root, link FROM l5_drafts WHERE branch_id=? ORDER BY seq DESC LIMIT 1",
+                (self.pointer_id,),
+            ).fetchone()
+            if tail != (len(self.pending), self.head_root, self.draft_link):
+                raise G2ConflictError("Working Draft journal changed; reopen and review again")
             self.sink.flush()
             store.index_put(index_rows)
             _fault("save_after_entries")

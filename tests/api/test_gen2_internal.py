@@ -104,15 +104,40 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
         assert call("POST", url + "/execute", 201, request) == result
         live = call("GET", url, 200)
         assert not live["saved"] and live["checkpoint_fingerprint"] == stock_view["checkpoint_fingerprint"]
-        new_head = gen2_save(url, live)
+        with serve(gen2, "--run", "run", "--branch", "branch") as (competing, _):
+            competing_url = competing + TOUR
+            recovered = call("GET", competing_url, 200)
+            assert recovered["checkpoint_fingerprint"] == live["checkpoint_fingerprint"]
+            assert not recovered["saved"]
+            second = command(recovered, "next-slot", name="concurrent-second-slot")
+            preview = call("POST", competing_url + "/preview", 200, second)
+            second_request = {
+                "command": second,
+                "expected_preview_fingerprint": preview["preview_fingerprint"],
+                "explicit_confirmation": True,
+            }
+            second_result = call("POST", competing_url + "/execute", 201, second_request)
+            assert second_result["impact"]["selected_match_ids"]
+            latest = call("GET", competing_url, 200)
+
+            status, rejection = _request("POST", url + "/save", {
+                "expected_draft_version": live["draft_version"],
+                "expected_calendar_tour_fingerprint": live["tour_fingerprint"],
+            })
+            assert status == 409, "A stale writer must not erase the competing journal"
+            assert "journal changed" in str(rejection)
+            assert call("GET", competing_url, 200) == latest
+            new_head = gen2_save(competing_url, latest)
+
         call("GET", base + TOUR.replace("/branch/", "/foreign/"), 404)
 
     with serve(gen2, "--run", "run", "--branch", "branch") as (base, _):
         url = base + TOUR
         saved = call("GET", url, 200)
         assert saved["saved"] and saved["saved_head_revision_id"] == new_head
-        assert saved["checkpoint_fingerprint"] == stock_view["checkpoint_fingerprint"]
+        assert saved["checkpoint_fingerprint"] == latest["checkpoint_fingerprint"]
         assert call("POST", url + "/execute", 201, request) == expected
+        assert call("POST", url + "/execute", 201, second_request) == second_result
 
     with serve(source, "--engine", "gen1") as (base, _):
         reference_view = call("GET", base + TOUR, 200)
@@ -121,4 +146,4 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
 
     audit = subprocess.run(invoke("audit", gen2, "--run", "run", "--branch", "branch"),
                            check=True, capture_output=True, text=True, timeout=120)
-    assert '"steps": 1' in audit.stdout
+    assert '"steps": 2' in audit.stdout

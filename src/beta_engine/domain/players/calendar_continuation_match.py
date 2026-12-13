@@ -130,10 +130,10 @@ def continuation_states(checkpoint, ids):
         long_term_fatigue=p.long_term_fatigue) for p in checkpoint.players if p.player_id in ids)
 
 
-def continuation_effects(checkpoint, context, result, policy):
+def continuation_effects(checkpoint, context, result, policy, *, _observe_result=None):
     ids = (context.player_a.player.player_id, context.player_b.player.player_id)
     return advance_played_slot(continuation_states(checkpoint, ids),
-        (SimpleNamespace(input_context=context, result=result),), policy)
+        (SimpleNamespace(input_context=context, result=result),), policy, _observe_result=_observe_result)
 
 
 def append_continuation(checkpoint, world, entry, *, _defer_checkpoint_validation=False):

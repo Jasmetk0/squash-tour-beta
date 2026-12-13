@@ -57,6 +57,7 @@ import heapq
 import json
 import os
 import time
+from threading import RLock
 from unittest import mock
 
 from beta_engine.experiment_gen2 import k27
@@ -303,6 +304,11 @@ class _MirrorMemo:
         return out
 
 
+# Existing L5 adapters temporarily patch imported production functions. Keep
+# independent stores from observing each other's adapters during a step.
+_STEP_LOCK = RLock()
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -312,6 +318,8 @@ class L5Runtime(L2Runtime):
         if not runtime_l2.INCR or runtime_l2.CHECK:
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
+        self._slot_encoding = None
+        self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -549,7 +557,7 @@ class L5Runtime(L2Runtime):
                 self.sink.put_blob(known[2], known[1])
                 self._digests[id(obj)] = (obj, known[1], None)
             return known[1]
-        text = u_text(obj.model_dump(mode="json"))
+        text = self._canonical_text(obj)
         digest = digest_text(text)
         if put:
             self.sink.put_blob(text, digest)
@@ -606,7 +614,17 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
-        return u_text(event.model_dump(mode="json"))
+        text = self._canonical_text(event)
+        if self._slot_encoding is not None:
+            self._slot_encoding.note_checkpoint(event, text)
+        return text
+
+    def _canonical_text(self, obj):
+        if self._slot_encoding is not None:
+            text = self._slot_encoding.compose(self, obj)
+            if text is not None:
+                return text
+        return u_text(obj.model_dump(mode="json"))
 
     def list_manifest(self, seq_name, objs):
         seq = self._seq_commit(seq_name, objs)
@@ -616,7 +634,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with super()._step_scope(), self._l5_patches():
+        with _STEP_LOCK, super()._step_scope(), self._l5_patches():
             yield
 
     @contextlib.contextmanager
@@ -909,9 +927,52 @@ class L5Runtime(L2Runtime):
     def transition_blockers(self, *, season):
         if self.k27_enabled and self.source is not None:
             # The prospect check needs the live lifecycle, just as Preview does.
-            with self._patches({}):
+            with _STEP_LOCK, self._patches({}):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
+
+    def execute(self, request_json, *, journal=True):
+        if not self.reuse_result_bytes:
+            return super().execute(request_json, journal=journal)
+
+        # Create evidence only after slot validation. It must survive through
+        # _accept but never cross a command boundary, even during draft replay.
+        with _STEP_LOCK:
+            previous, self._slot_encoding = self._slot_encoding, None
+            try:
+                return super().execute(request_json, journal=journal)
+            finally:
+                current, self._slot_encoding = self._slot_encoding, previous
+                if current is not None:
+                    self._release_slot_encoding(current)
+
+    def _release_slot_encoding(self, encoding):
+        # A failed journal never installed the staged text into the window.
+        key = id(encoding.checkpoint_event)
+        staged = self._digests.get(key)
+        if staged is not None and staged[2] is not None:
+            self._digests.pop(key)
+        encoding.clear()
+
+    def _verify_slot_encoding(self, event):
+        encoding = self._slot_encoding
+        if encoding is None or encoding.checkpoint_event is None:
+            return
+        if encoding.checkpoint_event is not event:
+            raise G2IntegrityError("Slot identity changed after checkpoint calculation")
+        # Stage the normal ledger encoding early, while the journal is untouched.
+        # _sync_lists consumes this exact digest and text through digest_of(put=True).
+        if self.digest_of(event) != encoding.checkpoint_digest:
+            raise G2IntegrityError("Slot content changed after checkpoint calculation")
+
+    def _apply_slot(self, command, preview, slot):
+        if not self.reuse_result_bytes or command.action != "next-slot" or slot.accepted:
+            return super()._apply_slot(command, preview, slot)
+
+        from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+        self._slot_encoding = SlotEncoding(self, self.store.serial_encoding_stats)
+        return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
 
     def _preview_slot(self, command):
         if self.closed_has("cmd:" + command.command_id):
@@ -923,6 +984,8 @@ class L5Runtime(L2Runtime):
         checkpoints = captured.get("checkpoint", ())
         if checkpoints:
             change[CP_KEY] = {"model": checkpoints[-1]}
+            if self._slot_encoding is not None:
+                self._verify_slot_encoding(checkpoints[-1].events[-1])
         change[TOUR_KEY] = {"model": tour}
         if captured.get("lifecycle"):
             change[LIFECYCLE_KEY] = {"states": tuple(captured["lifecycle"])}

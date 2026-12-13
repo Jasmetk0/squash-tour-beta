@@ -82,6 +82,7 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
     subprocess.run(invoke("migrate", source, gen2, "--run", "run", "--branch", "branch",
                           "--saved-head", before["saved_head_revision_id"]), check=True, timeout=120)
     assert hashlib.sha256(source.read_bytes()).hexdigest() == original
+    _compare_independent_stores(gen2, tmp_path)
     refused = subprocess.run(invoke("serve", source, "--run", "run", "--branch", "branch"),
                              text=True, capture_output=True, timeout=40)
     assert refused.returncode and "separately migrated" in refused.stderr
@@ -147,3 +148,221 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
     audit = subprocess.run(invoke("audit", gen2, "--run", "run", "--branch", "branch"),
                            check=True, capture_output=True, text=True, timeout=120)
     assert '"steps": 2' in audit.stdout
+
+
+def _compare_independent_stores(source, tmp_path):
+    """Same Run and command IDs in independently progressing SQLite copies."""
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import closing
+    from threading import Barrier
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2 import runtime_l2
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    def play(label, action, enabled, barrier=None):
+        database = tmp_path / f"{label}-{action}.sqlite"
+        copy_database(source, database)
+        with closing(L5Store(database, run_id="run")) as store:
+            with closing(L5Runtime.open(store, "run", "branch")) as rt:
+                rt.reuse_result_bytes = enabled
+                cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), action, name="same-id"))
+                if barrier:
+                    barrier.wait(timeout=60)
+                preview = rt.preview(cmd)[0]
+                request = {
+                    "command": cmd.model_dump(mode="json"),
+                    "expected_preview_fingerprint": preview["preview_fingerprint"],
+                    "explicit_confirmation": True,
+                }
+                if barrier:
+                    barrier.wait(timeout=60)
+                assert rt._slot_encoding is None and not store.serial_encoding_stats
+                if label == "corrupt":
+                    _reject_changed_slot_before_journal(rt, request)
+                    return None
+                result = rt.execute(request)
+                assert rt._slot_encoding is None
+                seen = store.serial_encoding_stats.copy()
+                assert bool(seen.get("reused_results")) == (enabled and action == "next-slot")
+                assert rt.execute(request) == result
+                assert rt._slot_encoding is None and store.serial_encoding_stats == seen
+                rt.save("same-revision")
+                expected = rt.cp_fp, rt.tour_fingerprint, rt.head_root
+            with closing(L5Runtime.open(store, "run", "branch")) as reopened:
+                assert (reopened.cp_fp, reopened.tour_fingerprint, reopened.head_root) == expected
+        return preview, result, expected
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("G2_L5", "G2_K27", "G2_SHARE", "G2_INCR"):
+            patch.setenv(name, "1")
+        patch.setattr(runtime_l2, "INCR", True)
+        patch.setattr(runtime_l2, "SHARE", True)
+        actions = ("next-match", "next-slot")
+        serial = {action: play("serial", action, False) for action in actions}
+        assert serial["next-match"][2] != serial["next-slot"][2]
+        play("corrupt", "next-slot", True)
+        barrier = Barrier(3)
+        with ThreadPoolExecutor(max_workers=3) as threads:
+            jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
+            twin = threads.submit(play, "independent", "next-slot", True, barrier)
+            assert {action: job.result() for action, job in jobs.items()} == serial
+            assert twin.result() == serial["next-slot"]
+
+
+def _reject_changed_slot_before_journal(rt, request):
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    original = rt._apply_slot
+    before = rt.head_id, rt.head_root
+    observed = []
+
+    def corrupt(*args, **kwargs):
+        planned, result, successor = original(*args, **kwargs)
+        event = successor.events[-1]
+        assert event is rt._slot_encoding.checkpoint_event
+        observed.append(id(event))
+        event.accepted[0].result.sets[0].winner_games += 1
+        return planned, result, successor
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rt, "_apply_slot", corrupt)
+        with pytest.raises(G2IntegrityError, match="Slot content changed"):
+            rt.execute(request)
+    assert rt._slot_encoding is None and not rt.pending and observed[0] not in rt._digests
+    assert tuple(rt.store.branch_head("run", "branch")) == before
+    assert rt.store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+
+
+@pytest.fixture(scope="module")
+def native_slot(prepared_slots, tmp_path_factory):
+    from sqlalchemy import text
+
+    from beta_engine.application.calendar_global_slot_service import prepare_global_slot
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
+
+    source = tmp_path_factory.mktemp("serial-evidence") / "source.db"
+    copy_database(prepared_slots, source)
+    with ApiServer(database_url=f"sqlite:///{source}") as server:
+        repository = server.app.state.runtime.repository
+        request = CalendarTourCommand.model_validate(command(inspect(server), "next-slot"))
+        with repository._session_factory() as session:
+            session.execute(text("BEGIN"))
+            context, state, signed = CalendarTourService(repository)._context(session, "run", "branch")
+            slot, _ = prepare_global_slot(session, context, state, request, signed=signed)
+    assert len(slot.authorities) == 2 and len(slot.remaining) == 4
+    return slot
+
+
+@pytest.mark.pr_critical
+def test_serial_result_bytes_are_exact_and_scoped(native_slot):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+    slot = native_slot
+    owner = SimpleNamespace(run_id=slot.run_id, branch_id=slot.branch_id)
+    stats = {}
+    encoding = SlotEncoding(owner, stats)
+    played = tuple(calculate_match(slot, item, _observe_match=encoding.capture)
+                   for item in reversed(slot.remaining))
+    standard = tuple(calculate_match(slot, item) for item in slot.remaining)
+    assert [m.model_dump_json() for m in played] == [m.model_dump_json() for m in reversed(standard)]
+    event = slot.model_copy(update={"accepted": played})
+    reference = u_text(event.model_dump(mode="json"))
+    assert encoding.compose(owner, event) == reference
+    assert encoding.compose(owner, event) == reference
+    assert stats == {"composed_slots": 2, "reused_results": 2 * len(played)}
+
+    assert encoding.compose(SimpleNamespace(**vars(owner)), event) is None
+    for field in ("run_id", "branch_id"):
+        assert encoding.compose(owner, event.model_copy(update={field: "foreign"})) is None
+    mixed = event.model_copy(update={"accepted": (standard[-1], *played[1:])})
+    assert encoding.compose(owner, mixed) is None
+    changed = event.model_copy(update={"number": event.number + 1})
+    assert encoding.compose(owner, changed) == u_text(changed.model_dump(mode="json"))
+
+    key = id(played[0])
+    entry = encoding.entries[key]
+    encoding.entries[key] = entry._replace(encoded=b"{}")
+    assert encoding.compose(owner, event) is None
+    encoding.entries[key] = entry
+    snapshot = played[0].result.model_dump(mode="json")
+    bounded = SlotEncoding(owner, {})
+    bounded.remaining = 1
+    bounded.capture(played[0], (snapshot, entry.encoded))
+    assert not bounded.entries
+
+    # Both subsequent mutation and mutation before capture must miss the guard.
+    target = played[0].result.sets[0]
+    target.winner_games += 1
+    assert u_text(event.model_dump(mode="json")) != reference
+    assert encoding.compose(owner, event) is None
+    delayed = SlotEncoding(owner, {})
+    delayed.capture(played[0], (snapshot, entry.encoded))
+    assert delayed.compose(owner, event.model_copy(update={"accepted": (played[0],)})) is None
+    target.winner_games -= 1
+    assert encoding.compose(owner, event) == reference
+    encoding.clear()
+    assert encoding.compose(owner, event) is None
+    assert not encoding.entries and encoding.owner is None
+
+
+@pytest.mark.pr_critical
+def test_serial_evidence_is_cleared_after_rejected_execution(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _STEP_LOCK
+
+    rt = object.__new__(L5Runtime)
+    rt.reuse_result_bytes = True
+    rt.store = SimpleNamespace(serial_encoding_stats={})
+    rt._digests = {}
+    rt._slot_encoding = None
+    seen = []
+
+    def competing_step():
+        acquired = _STEP_LOCK.acquire(blocking=False)
+        if acquired:
+            _STEP_LOCK.release()
+        return acquired
+
+    def execute(self, request_json, *, journal):
+        return self._apply_slot(SimpleNamespace(action="next-slot"), {}, SimpleNamespace(accepted=()))
+
+    def reject(self, command, preview, slot, *, observe_match):
+        encoding = self._slot_encoding
+        assert observe_match.__self__ is encoding and encoding.owner is rt
+        assert not threads.submit(competing_step).result(timeout=10)
+        encoding.entries[1] = object()
+        seen.append(encoding)
+        raise ValueError("invalid result")
+
+    monkeypatch.setattr(L2Runtime, "execute", execute)
+    monkeypatch.setattr(L2Runtime, "_apply_slot", reject)
+    with ThreadPoolExecutor(max_workers=1) as threads:
+        for _ in range(2):
+            with pytest.raises(ValueError, match="invalid result"):
+                rt.execute({})
+            assert rt._slot_encoding is None and not seen[-1].entries and seen[-1].owner is None
+            assert threads.submit(competing_step).result(timeout=10)
+    assert seen[0] is not seen[1]
+
+
+@pytest.mark.pr_critical
+def test_internal_serial_profile_has_an_explicit_rollback():
+    import os
+
+    script = (
+        "import os; from beta_engine.experiment_gen2.internal import configure_internal_runtime; "
+        "configure_internal_runtime(); print(os.environ.get('G2_SERIAL_RESULT_BYTES', '0'))"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "SQUASH_GEN2_SERIAL_RESULT_BYTES"}
+    for setting, expected in ((None, "1"), ("0", "0"), ("unexpected", "0")):
+        if setting is not None:
+            env["SQUASH_GEN2_SERIAL_RESULT_BYTES"] = setting
+        assert subprocess.check_output([sys.executable, "-c", script], env=env, text=True).strip() == expected

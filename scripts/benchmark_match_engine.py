@@ -36,7 +36,6 @@ import argparse
 import hashlib
 import json
 import os
-import resource
 import subprocess
 import sys
 import time
@@ -379,6 +378,7 @@ def http16():
 
 
 def run_scenario(name, repeats):
+    import resource
     from beta_engine.domain.matches import MatchEngine
 
     engine = {"seconds": 0.0, "calls": 0}

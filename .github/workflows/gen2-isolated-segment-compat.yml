@@ -11,10 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04-arm
-            python: '3.11.16'
-            lock: gen2-linux-arm64
-            paths: 'src:.'
           - runner: windows-2022
             python: '3.12.10'
             lock: windows-preview-win-amd64

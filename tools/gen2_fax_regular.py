@@ -114,9 +114,11 @@ def resolve(rt, due, persist):
     batch = batch_from(rt.state.receipts[-1], rt.state.week, rt.run_id, rt.branch_id)
     summary = {
         "validated": len(batch.submissions), "main_closed": {r["event_id"]: r["count"] for r in entry["main_closed"]},
-        "fields": {eid: (v["main"], v["qualification"]) for eid, v in entry["fields"].items()},
+        "fields": {eid: [v["main"], v["qualification"]] for eid, v in entry["fields"].items()},
         "notices": list(due["announcement"]), "entry": canonical_hash(entry),
     }
+    # Compare in-memory observations with the reloaded report without losing types.
+    assert json.loads(json.dumps(summary, allow_nan=False)) == summary
     persist()
     assert not pending_entry(rt)
     log("ENTRY", summary)
@@ -314,6 +316,9 @@ def play_segment(database, run, branch, *, prior, report, until, control=False):
                     assert observations(actual) == observations(expected), (
                         number, [k for k in observations(actual) if expected[k] != actual[k]]
                     )
+                    assert json.dumps(observations(actual), sort_keys=True, allow_nan=False) == json.dumps(
+                        observations(expected), sort_keys=True, allow_nan=False
+                    ), number
                 else:
                     report["weeks"].append(week(rt))
                     REPORT.write_text(json.dumps(report, indent=2))

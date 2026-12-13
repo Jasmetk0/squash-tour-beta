@@ -18,7 +18,7 @@ from tests.api.test_fax_native_opening import _restart
 RUN = "run-a76f936d4f174e168683f4d3dc4c19dc"
 BRANCH = "branch-13a9036558594c46944d73577a6da009"
 HEAD = "saved-revision-8efa3068db2f43d68b706e88845eef6f"
-TOUR = "ba5c9ae267e4d01a6ca6cf978dfd5a7136b358020683b1602b89926bb17111ce"
+TOUR = "4975ef29dcb91451b0fc68073b58d0ec2aa2a6acba5d8d4a379c1f3d74f489be"
 EVENT = "FAX-ACCEPT-WT-004"
 OPENING = "FAX-ACCEPT-WT-008"
 PATH = f"/admin/runs/{RUN}/branches/{BRANCH}"
@@ -38,6 +38,8 @@ def authenticated_input(database):
     tour = payload["content"]["calendar_tour_authority"]
     require(tour["fingerprint"] == TOUR, "W2 Tour differs from recorded input")
     receipt = tour["state"]["receipts"][0]
+    require(canonical_hash(receipt) == "5d9aa47aab2ce41c944b8b70b652aa418000db45507e003d357d988b39707163",
+            "W1 receipt differs from the original verification")
     entry = receipt["result"]["entry"]
     require(
         entry["event_id"] == OPENING and entry["main_count"] == 416

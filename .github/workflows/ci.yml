@@ -297,9 +297,15 @@ jobs:
         if: always() && steps.checkout.outcome == 'success'
         run: git -C "$GITHUB_WORKSPACE" diff --exit-code HEAD -- .
 
+  focused-backend-contracts:
+    name: Focused backend preflight
+    needs: changes
+    if: needs.changes.outputs.backend_core == 'true'
+    uses: ./.github/workflows/test-suite-preflight.yml
+
   backend-critical-shards:
     name: Backend critical shard ${{ matrix.partition }}
-    needs: [changes, backend-preflight]
+    needs: [changes, backend-preflight, focused-backend-contracts]
     if: needs.changes.outputs.backend_core == 'true'
     runs-on: ubuntu-latest
     strategy:
@@ -332,18 +338,22 @@ jobs:
 
   backend-tests:
     name: Backend PR critical
-    needs: [changes, backend-preflight, backend-critical-shards]
+    needs: [changes, backend-preflight, focused-backend-contracts, backend-critical-shards]
     if: always() && needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     env:
       PREFLIGHT_RESULT: ${{ needs.backend-preflight.result }}
+      FOCUSED_RESULT: ${{ needs.focused-backend-contracts.result }}
       CRITICAL_NEEDED: ${{ needs.changes.outputs.backend_core }}
       CRITICAL_RESULT: ${{ needs.backend-critical-shards.result }}
     steps:
       - name: Require preflight and every applicable critical partition
         run: |
           test "$PREFLIGHT_RESULT" = success
-          if [[ "$CRITICAL_NEEDED" == true ]]; then test "$CRITICAL_RESULT" = success; fi
+          if [[ "$CRITICAL_NEEDED" == true ]]; then
+            test "$FOCUSED_RESULT" = success
+            test "$CRITICAL_RESULT" = success
+          fi
 
   frontend-checks:
     name: Frontend build + critical tests

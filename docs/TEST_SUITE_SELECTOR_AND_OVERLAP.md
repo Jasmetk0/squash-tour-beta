@@ -1,32 +1,28 @@
 # Test Suite 2.0 selection and workflow overlap
 
 Baseline source is `buuk@580e8ffb6d095c5f932e9aa7b209dce547338a6f`.
-The accompanying workflow changes only a disposable checkout and collects tests
-without running the full suite. It records both the existing selector and the
-explicit event used by dedicated acceptance jobs.
+The accompanying workflow collects and compares exact pytest node IDs on
+disposable Git changes. The workflow retains the evidence as an artifact.
 
-## Changed-test selection
+## Critical selection and explicit acceptance
 
-The root `tests/conftest.py` compares the checked-out tree with the PR base, but
-only asks Git about paths under `tests`. If one changed module contains a
-selected `pr_critical` case, the hook discards other selected modules. This also
-applies when the PR changes engine source in the same commit, because the hook
-never considers that source edit. For explicit test file selection, the fallback
-only protects the exact `pr_critical` marker expression. An unchanged, explicitly
-requested test module can be deselected unless the job overrides the event name.
+On the baseline, the root `tests/conftest.py` looks only at changed paths under
+`tests/`. A mixed engine-and-test edit reduced critical collection from 5,098
+to three cases. An explicit two-file acceptance invocation selected three of
+its 27 requested cases. A test-only edit can also affect other modules. For
+example, three critical test modules import the `prepared` fixture from
+`test_storage_fault_resilience_http.py`.
 
-The concrete regression probe changes a match result test and
-`calendar_tour_service.py` in the same disposable commit. It also collects an
-unchanged tournament-config test file from an explicit two-file command with
-and without the acceptance event. A matching count of changed tests does not
-prove that every affected production contract ran.
+Remove the PR-specific pytest collection hook. Fast CI uses its existing
+`pr_critical` marker and partition planner for applicable backend changes.
+Dedicated acceptance jobs keep their own pytest paths and marker expressions.
+The separate manual Full Test Suite still covers the full regression inventory.
 
-Keep the full critical selection for source, workflow, dependency and
-test-support edits. Keep the explicit selection of dedicated acceptance jobs.
-If a later experiment retains narrowing for test-only PRs, prove it with the
-complete Git change set, including deletions, renames and unclassified paths.
-Measure the exact node-ID union and any runtime increase before changing the
-ordinary selector.
+The audit compares a mixed PR, a test-only edit of the shared fixture provider,
+and explicit invocations with and without the critical marker. It requires
+identical node-ID sets for each reference/candidate pair and checks that all
+three existing fixture consumers appear in the test-only critical collection.
+These checks supersede the unit tests for the deleted hook.
 
 ## Workflow references and actual execution
 

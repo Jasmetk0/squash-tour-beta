@@ -27,12 +27,7 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes \
             -r probe/.github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Verify ordinary discovery and explicit acceptance contracts
-        working-directory: probe
-        run: |
-          GITHUB_EVENT_NAME=selector_acceptance PYTHONPATH=src:. python -m pytest \
-            tests/application/test_pr_critical_collection_fallback.py --maxfail=1
-      - name: Exercise the actual pytest collection hook on a disposable mixed change
+      - name: Compare critical and explicit node IDs on disposable PR changes
         working-directory: probe
         shell: bash
         run: |
@@ -45,21 +40,19 @@ jobs:
           import sys
 
           output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
-          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          event = output / "event.json"
+          event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}), encoding="utf-8")
+
           changed = "tests/domain/test_match_result_outcome_integrity.py"
           unchanged = "tests/domain/test_tournament_config.py"
           production = "src/beta_engine/application/calendar_tour_service.py"
-          for name in (changed, production):
-              with Path(name).open("a", encoding="utf-8") as file:
-                  file.write("\n# Disposable selector audit edit.\n")
-          subprocess.run(["git", "add", "--", changed, production], check=True)
-          subprocess.run(
-              ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
-               "commit", "-m", "Build the disposable mixed change"],
-              check=True,
+          provider = "tests/api/test_storage_fault_resilience_http.py"
+          consumers = (
+              "tests/api/test_crash_phase_recovery_http.py",
+              "tests/api/test_resilience_v2_commit_boundary_http.py",
+              "tests/api/test_resilience_v2_crash_operations_http.py",
           )
-          event = output / "event.json"
-          event.write_text(json.dumps({"pull_request": {"base": {"sha": head}}}), encoding="utf-8")
 
           def collect(label, event_name, *selectors):
               proc = subprocess.run(
@@ -74,44 +67,68 @@ jobs:
               (output / f"{label}.json").write_text(json.dumps(nodes), encoding="utf-8")
               return set(nodes)
 
+          def edit(*paths):
+              for path in paths:
+                  with Path(path).open("a", encoding="utf-8") as file:
+                      file.write("\n# Disposable selector audit edit.\n")
+
+          def commit(*paths):
+              subprocess.run(["git", "add", "--", *paths], check=True)
+              subprocess.run(
+                  ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
+                   "commit", "-m", "Build the disposable PR change"],
+                  check=True,
+              )
+
+          def require_same(label, reference, candidate):
+              if reference != candidate:
+                  missing = sorted(reference - candidate)
+                  unexpected = sorted(candidate - reference)
+                  raise SystemExit(
+                      f"{label}: missing {len(missing)} cases {missing[:5]}, "
+                      f"unexpected {len(unexpected)} cases {unexpected[:5]}"
+                  )
+
           all_critical = collect("critical-reference", "selector_reference", "-m", "pr_critical")
-          mixed_critical = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
-          all_explicit = collect("explicit-acceptance", "selector_acceptance", changed, unchanged)
-          pr_explicit = collect("explicit-with-pr-event", "pull_request", changed, unchanged)
-          if mixed_critical != all_critical or pr_explicit != all_explicit:
-              raise SystemExit("The mixed PR or explicit acceptance lost cases")
+          edit(changed, production)
+          commit(changed, production)
+          mixed = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
+          require_same("Mixed PR", all_critical, mixed)
 
-          from tests.conftest import _test_only_change_paths
+          explicit = collect("explicit-reference", "selector_reference", changed, unchanged)
+          explicit_pr = collect("explicit-mixed-pr", "pull_request", changed, unchanged)
+          require_same("Explicit acceptance on mixed PR", explicit, explicit_pr)
 
-          assert _test_only_change_paths(f"M\0{changed}\0") == {changed}
-          for records in (
-              f"M\0{changed}\0M\0{production}\0",
-              f"M\0{changed}\0M\0tests/api/conftest.py\0",
-              f"M\0{changed}\0M\0.github/workflows/ci.yml\0",
-              f"D\0{unchanged}\0A\0{changed}\0",
-              f"T\0{changed}\0",
-              f"M\0{changed}",
-          ):
-              assert _test_only_change_paths(records) is None, repr(records)
-          subprocess.run(["git", "restore", "--source", head, "--", production], check=True)
-          subprocess.run(["git", "add", "--", production], check=True)
-          subprocess.run(
-              ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
-               "commit", "--amend", "--no-edit"],
-              check=True,
-          )
+          subprocess.run(["git", "restore", "--source", base, "--", changed, production], check=True)
+          edit(provider)
+          commit(changed, production, provider)
+          diff = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD"], text=True)
+          if diff.strip() != provider:
+              raise SystemExit(f"Expected a test-only edit to the shared fixture provider, found {diff!r}")
+
           test_only = collect("critical-test-only-pr", "pull_request", "-m", "pr_critical")
-          if test_only != {node for node in all_critical if node.startswith(changed + "::")}:
-              raise SystemExit("A test-only PR no longer has the intended focused selection")
+          require_same("Shared fixture edit", all_critical, test_only)
+          for path in consumers:
+              if not any(node.startswith(path + "::") for node in test_only):
+                  raise SystemExit(f"No critical cases collected for fixture consumer {path}")
+
+          explicit_critical = collect(
+              "explicit-critical-reference", "selector_reference", "-m", "pr_critical", provider, *consumers
+          )
+          explicit_critical_pr = collect(
+              "explicit-critical-test-only-pr", "pull_request", "-m", "pr_critical", provider, *consumers
+          )
+          require_same("Explicit critical acceptance on test-only PR", explicit_critical, explicit_critical_pr)
 
           summary = {
-              "critical_test_only_pr": len(test_only),
               "critical_reference": len(all_critical),
-              "critical_mixed_pr": len(mixed_critical),
-              "critical_omitted": len(all_critical - mixed_critical),
-              "explicit_reference": len(all_explicit),
-              "explicit_pr_event": len(pr_explicit),
-              "explicit_omitted": len(all_explicit - pr_explicit),
+              "critical_mixed_pr": len(mixed),
+              "critical_test_only_pr": len(test_only),
+              "shared_fixture_consumers": len(consumers),
+              "explicit_reference": len(explicit),
+              "explicit_mixed_pr": len(explicit_pr),
+              "explicit_critical_reference": len(explicit_critical),
+              "explicit_critical_test_only_pr": len(explicit_critical_pr),
           }
           payload = json.dumps(summary)
           (output / "summary.json").write_text(payload + "\n", encoding="utf-8")

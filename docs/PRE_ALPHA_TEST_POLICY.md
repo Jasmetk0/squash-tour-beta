@@ -190,8 +190,10 @@ During ordinary pre-alpha construction:
 - a PR must not be presented as merge-ready while any test that is required for that PR is red;
 - adding a new focused test for the changed behavior is preferred over re-running the entire historical suite.
 
-The repository currently enforces the backend part of this rule by selecting backend test
-modules changed by the PR. The complete `Full Test Suite` workflow is manual-only.
+Applicable Fast CI backend jobs run the full `pr_critical` selection, including
+for test-only changes. Test modules can share fixtures and helpers across files.
+Dedicated acceptance workflows use their explicit pytest paths and markers. The
+complete `Full Test Suite` workflow is manual-only.
 
 "Hidden" does not mean deleted. Deferred tests remain in the repository as regression
 coverage and can still be run explicitly when a change touches their behavior.

@@ -220,3 +220,15 @@ def test_checkpoint_continuation_verifies_abi_and_buffer_boundaries():
         CheckpointHash.from_json({**document, "state": "AA=="}, None)
     with pytest.raises(ValueError):
         CheckpointHash.from_json({**document, "state": document["state"] + "!"}, None)
+
+
+def test_lazy_nested_layout_retains_outer_field_order(native):
+    # The first dict can occur below multiple list levels. At each new depth
+    # a sibling must still be written after the nested object returns.
+    value = {"z": "last", "a": 42}
+    for level in range(30):
+        value = {"z": level, "a": [value], "m": {"empty": [], "last": -0.0}}
+    payload = [[value, {"different": 3}, {}, value]]
+    assert native(payload) == reference(payload)
+    for atom in ("", "player_id", "řádek\n" * 2048, 2**63 - 1, None):
+        assert native(atom) == reference(atom)

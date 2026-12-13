@@ -189,3 +189,74 @@ def test_w2_restores_distinct_w1_authorities_and_detects_replacement(change):
         rows[1]["ranking_publication_week"] = at(1).model_dump(mode="json")
     with pytest.raises(ValueError):
         restore_main_cuts(signed)
+
+
+def live_notice(nation, announcement, play):
+    return {"host_country": nation, "week": at(announcement).model_dump(mode="json"),
+            "play_week": at(play).model_dump(mode="json")}
+
+
+def second_week_tour():
+    host = live_notice("GBR", -1, 1)
+    first = dict(live_notice("CZE", 0, 3), kind="opening_edition_announced",
+                 announced_edition_ids=["012"], name="First", category="PLATINUM",
+                 main_open=at(1).model_dump(mode="json"))
+    opening = {"schema_version": "fax_opening_week.v1", "week": first["week"],
+               "preannounced_hosts": [host], "opening_public_event": first}
+    current = {"schema_version": "fax_second_week.v1", "week": at(1).model_dump(mode="json"),
+               "prior_notices": [host, first], "announcements": [live_notice("USA", 1, 4)]}
+    def receipt(scope, entry):
+        cmd = {"action": "resolve-live-entry", "data": {"scope": scope}}
+        return SimpleNamespace(request={"command": cmd}, result={"action": cmd["action"], "entry": entry})
+
+    return SimpleNamespace(
+        editions=(), opening_finals_race=object(), week=at(1),
+        receipts=(receipt("fax-opening-week.v1", opening), receipt("fax-second-week.v1", current)),
+    )
+
+
+def test_closed_w1_does_not_change_home_opportunities_for_w3():
+    from beta_engine.domain.tournaments.calendar_tour import turn_pro_home_opportunities
+
+    countries = {n: n for n in ("GBR", "CZE", "USA", "FRA")}
+    tour = second_week_tour()
+    assert turn_pro_home_opportunities(tour, at(1), countries) == {"GBR": True, "CZE": True}
+    active = turn_pro_home_opportunities(tour, at(2), countries)
+    assert active == {"CZE": True, "USA": True}
+    tour.receipts = tour.receipts[1:]
+    assert turn_pro_home_opportunities(tour, at(2), countries) == active
+
+
+@pytest.mark.parametrize("change", ["action", "scope", "publication", "duplicate"])
+def test_w2_bulletin_requires_an_unambiguous_original_command(change):
+    from beta_engine.domain.tournaments.opening_main import public_opening_notices
+
+    tour = second_week_tour()
+    receipt = tour.receipts[-1]
+    if change == "action":
+        receipt.result["action"] = "next-slot"
+    elif change == "scope":
+        receipt.request["command"]["data"]["scope"] = "fax-opening-week.v1"
+    elif change == "publication":
+        receipt.result["entry"]["week"] = at(2).model_dump(mode="json")
+    else:
+        tour.receipts += (receipt,)
+    with pytest.raises(ValueError):
+        public_opening_notices(tour, at(2))
+
+
+def test_unconfirmed_w2_slot_cannot_authorise_a_saved_draw():
+    from beta_engine.experiment_gen2.saved_draw import pending_entry, has_saved_draw_sources
+
+    tour = second_week_tour()
+    runtime = SimpleNamespace(
+        state=tour, pending=True, summary={"facts": {}},
+        signed=SimpleNamespace(week=at(1), receipts=tour.receipts[:1]),
+    )
+    assert not has_saved_draw_sources(runtime)
+    with pytest.raises(ValueError, match="Save the W2"):
+        pending_entry(runtime)
+    runtime.pending = False
+    runtime.signed = tour
+    assert has_saved_draw_sources(runtime)
+    assert pending_entry(runtime) == {}

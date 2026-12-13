@@ -106,3 +106,39 @@ def opening_publication(state):
         "kind", "week", "announced_edition_ids", "name", "host_country",
         "category", "play_week", "main_open",
     )}
+
+
+def second_week_receipt(state):
+    """Authenticate the simultaneous W2 operation from the verified Tour."""
+    if getattr(state, "opening_finals_race", None) is None:
+        return None
+    completed = [
+        r for r in state.receipts
+        if r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"
+    ]
+    if not completed:
+        return None
+    receipt, = completed
+    command = receipt.request["command"]
+    entry = receipt.result["entry"]
+    if (
+        command["action"] != "resolve-live-entry"
+        or command["data"] != {"scope": "fax-second-week.v1"}
+        or receipt.result["action"] != command["action"]
+        or entry["week"] != entry_position(state.week.calendar, 1).model_dump(mode="json")
+    ):
+        raise ValueError("Invalid live opening bulletin")
+    return receipt
+
+
+def public_opening_notices(state, target):
+    """Only notices known before the transition, including previous public hosts."""
+    if target.ordinal >= 2:
+        receipt = second_week_receipt(state)
+        if receipt is not None:
+            entry = receipt.result["entry"]
+            return (*entry["prior_notices"], *entry["announcements"])
+    opening = opening_publication(state)
+    if opening and target.ordinal > 0:
+        return (*state.receipts[0].result["entry"]["preannounced_hosts"], opening)
+    return ()

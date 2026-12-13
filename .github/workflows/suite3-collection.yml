@@ -1,0 +1,64 @@
+name: Full critical selection, collection and inspector integration probe
+on:
+  push:
+    branches:
+      - measure/suite3-full-collection-20261213
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostics
+          persist-credentials: false
+          sparse-checkout: tools/suite3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: current
+          ref: a48bf3de92e222b2eb9b15216d466e8362c0e60c
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          ref: df8bdef2c3311519f6656b5009dcdff9b7fc52aa
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: inspector
+          ref: bd44ee68d8d13c37e6af414c200e71c7805a75fc
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Require identical dependency locks and immutable copies
+        run: |
+          cmp current/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          cmp current/.github/requirements/fast-ci-linux.lock.txt inspector/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          git -C candidate worktree add --detach ../profile HEAD
+      - name: Measure the complete pytest collection in isolated processes
+        run: python diagnostics/tools/suite3/collect_profile.py
+      - name: Verify the two Admin modules with a private W52 source in the same process
+        working-directory: inspector
+        env:
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONPATH: src:.
+        run: |
+          GITHUB_EVENT_NAME=gen2_internal_acceptance python -m pytest -o addopts= -v --maxfail=1 --durations=15 \
+            tests/api/test_gen2_internal.py tests/api/test_gen2_closed_editions.py
+      - name: Reject writes to tracked files
+        if: always()
+        run: |
+          for tree in current candidate inspector profile; do
+            git -C "$tree" diff --exit-code HEAD -- .
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/results
+          name: phase3-complete-collection
+          if-no-files-found: error
+          retention-days: 30

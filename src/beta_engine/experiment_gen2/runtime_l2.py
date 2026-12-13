@@ -1004,12 +1004,15 @@ class L2Runtime:
         self.draft_version += 1
         return result
 
-    def _apply_slot(self, command, preview, slot):
+    def _apply_slot(self, command, preview, slot, *, observe_match=None):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot
         from beta_engine.domain.tournaments.calendar_global_slots import accept_slot
 
         match_id = preview["impact"]["selected_match_ids"][0] if command.action == "next-match" else None
-        successor, _completed = accept_slot(self.cp, slot, match_id=match_id)
+        if observe_match is None:
+            successor, _completed = accept_slot(self.cp, slot, match_id=match_id)
+        else:
+            successor, _completed = accept_slot(self.cp, slot, match_id=match_id, _observe_match=observe_match)
         life, source = self._native_inputs()
         planned, result = apply_global_slot(None, self._ctx(), self.state, command, persist=False,
                                             native_inputs=(life, source, (slot, successor)))

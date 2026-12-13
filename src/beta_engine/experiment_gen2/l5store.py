@@ -93,6 +93,7 @@ class L5Store:
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA journal_mode=WAL")
             self.counters = Counters()
+            self.serial_encoding_stats = {}
             if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
                 self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
             if create:
@@ -128,6 +129,7 @@ class L5Store:
         reader.path, reader.run_id = self.path, self.run_id
         reader.db = sqlite3.connect(Path(self.path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
         reader.counters = self.counters
+        reader.serial_encoding_stats = {}
         reader.file_identity = self.file_identity
         return reader
 

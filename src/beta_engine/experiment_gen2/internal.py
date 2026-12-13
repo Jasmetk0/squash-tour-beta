@@ -1,0 +1,144 @@
+"""Migration and process selection for the internal native Tour runtime."""
+
+import argparse
+from contextlib import closing
+import json
+import os
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+
+
+def configure_internal_runtime():
+    """Initialize the supported L5 profile before importing the ledger runtime."""
+    for name in tuple(os.environ):
+        if name.startswith("G2_"):
+            del os.environ[name]
+    os.environ.update(G2_L5="1", G2_INCR="1", G2_SHARE="1", G2_K27="1")
+
+
+def _read_only(path):
+    return sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True)
+
+
+def check_store(path, run_id, branch_id):
+    """Reject foreign or stock databases before opening a writable L5 connection."""
+    from beta_engine.experiment_gen2.l5store import FORMAT_L5
+
+    with closing(_read_only(path)) as db:
+        try:
+            meta = dict(db.execute("SELECT key, value FROM l5_meta"))
+            branch = db.execute(
+                "SELECT 1 FROM l5_branches WHERE branch_id=?",
+                (branch_id,),
+            ).fetchone()
+        except sqlite3.DatabaseError as exc:
+            raise ValueError("Gen II requires a separately migrated L5 database") from exc
+    if meta.get("format") != FORMAT_L5 or meta.get("run_id") != run_id or branch is None:
+        raise ValueError("Gen II database does not own the selected Run and Branch")
+
+
+def migrate(source, target, *, run_id, branch_id, expected_head):
+    """Copy one clean, named native Saved head and publish only verified output."""
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
+
+    source = source.resolve(strict=True)
+    target = target.absolute()
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(target)
+    with TemporaryDirectory(prefix="squash-gen2-", dir=target.parent) as temp:
+        temp = Path(temp)
+        snapshot = temp / "source.sqlite"
+        with closing(_read_only(source)) as original, closing(sqlite3.connect(snapshot)) as copy:
+            original.backup(copy)
+            row = copy.execute(
+                "SELECT b.saved_head_revision_id, d.base_revision_id, d.status, d.change_count "
+                "FROM run_branches b JOIN branch_working_drafts d "
+                "ON b.run_id=d.run_id AND b.branch_id=d.branch_id "
+                "WHERE b.run_id=? AND b.branch_id=?",
+                (run_id, branch_id),
+            ).fetchone()
+        if row != (expected_head, expected_head, "clean", 0):
+            raise ValueError("Migration requires the exact clean Saved Run/Branch head")
+
+        l2, candidate = temp / "import.sqlite", temp / "gen2.sqlite"
+        with closing(L2Store(l2, create=True, compress=True)) as store:
+            imported = import_run_l2(snapshot, store, run_id=run_id)
+        if imported["heads"].get(branch_id) != expected_head:
+            raise ValueError("Gen II import did not reproduce the selected Saved head")
+        evidence = migrate_from_l2(l2, candidate, run_id=run_id, branch_id=branch_id, semantic=True)
+        with closing(L5Store(candidate, run_id=run_id)) as store:
+            with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
+                if runtime.head_id != expected_head or runtime.pending:
+                    raise ValueError("Migrated database did not open at the clean Saved head")
+            if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise ValueError("Migrated database failed the SQLite integrity check")
+        # A same-filesystem link publishes the complete database without replacing
+        # any file, even if a concurrent process created the destination meanwhile.
+        os.link(candidate, target)
+    return evidence
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subcommands = parser.add_subparsers(dest="action", required=True)
+
+    copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
+    copy.add_argument("source", type=Path)
+    copy.add_argument("target", type=Path)
+    copy.add_argument("--run", required=True)
+    copy.add_argument("--branch", required=True)
+    copy.add_argument("--saved-head", required=True)
+
+    audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
+    audit.add_argument("database", type=Path)
+    audit.add_argument("--run", required=True)
+    audit.add_argument("--branch", required=True)
+
+    serve = subcommands.add_parser("serve", help="Open the internal Admin server. Gen II is preferred.")
+    serve.add_argument("database", type=Path)
+    serve.add_argument("--engine", choices=("gen2", "gen1"), default="gen2")
+    serve.add_argument("--run")
+    serve.add_argument("--branch")
+    serve.add_argument("--port", type=int, default=8000)
+
+    args = parser.parse_args()
+    if args.action == "migrate":
+        report = migrate(args.source, args.target, run_id=args.run,
+                         branch_id=args.branch, expected_head=args.saved_head)
+        print(json.dumps(report, indent=2))
+        return
+
+    database = args.database.resolve(strict=True)
+    if args.action == "audit":
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.l5audit import replay_audit
+        from beta_engine.experiment_gen2.l5store import L5Store
+
+        check_store(database, args.run, args.branch)
+        with closing(L5Store(database, run_id=args.run)) as store:
+            print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
+        return
+
+    os.environ["SQUASH_ENGINE_MODE"] = args.engine
+    if args.engine == "gen2":
+        if not args.run or not args.branch:
+            parser.error("Gen II requires --run and --branch.")
+        os.environ.pop("SQUASH_GEN1_DATABASE_URL", None)
+        os.environ.update(SQUASH_GEN2_DATABASE=str(database), SQUASH_GEN2_RUN_ID=args.run,
+                          SQUASH_GEN2_BRANCH_ID=args.branch)
+    else:
+        with closing(_read_only(database)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='l5_meta'").fetchone():
+                parser.error("Gen I needs the original Run database. Choose it with --engine gen1.")
+        os.environ["SQUASH_GEN1_DATABASE_URL"] = "sqlite:///" + database.as_posix()
+
+    import uvicorn
+
+    uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)
+
+
+if __name__ == "__main__":
+    main()

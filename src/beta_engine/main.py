@@ -1,6 +1,7 @@
 """FastAPI application entrypoint for the beta engine."""
 
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -117,4 +118,24 @@ def create_app(
     return app
 
 
-app = create_app()
+def _configured_app() -> FastAPI:
+    mode = os.environ.get("SQUASH_ENGINE_MODE", "gen1")
+    if mode == "gen1":
+        return create_app(database_url=os.environ.get("SQUASH_GEN1_DATABASE_URL"))
+    if mode != "gen2":
+        raise ValueError(f"Unknown Squash Engine mode: {mode}")
+    if os.environ.get("SQUASH_GEN1_DATABASE_URL"):
+        raise ValueError("A Gen I database cannot be configured in a Gen II process")
+
+    from beta_engine.api.gen2_admin import create_gen2_admin_app
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    return create_gen2_admin_app(
+        os.environ["SQUASH_GEN2_DATABASE"],
+        os.environ["SQUASH_GEN2_RUN_ID"],
+        os.environ["SQUASH_GEN2_BRANCH_ID"],
+    )
+
+
+app = _configured_app()

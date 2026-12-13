@@ -5,7 +5,6 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
-import sys
 
 from beta_engine.domain.players.calendar_continuation_match import continuation_states
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, accept_slot
@@ -78,28 +77,40 @@ class FaxSlotExport:
         }
 
 
-def compare_workers(path):
+def compare_workers():
     """Run in the unmodified candidate checkout with its own match engine."""
     from beta_engine.experiment_gen2.parallel_slots import SlotPool, SlotWorkerInput
 
     ids = set()
     full_bytes = 0
-    with path.open(encoding="utf-8") as stream, closing(SlotPool(4, worker_input="compact")) as pool:
+    result_bytes = 0
+    reply_bytes = 0
+    with Path("slots.jsonl").open(encoding="utf-8") as stream, closing(SlotPool(4, worker_input="compact")) as pool:
         for line in stream:
             record = json.loads(line)
             slot = SlotWorkerInput.model_validate_json(json.dumps(record["input"]))
             assert slot.scheduled
             matches = pool.compute(slot, slot.scheduled)
+            result_bytes += sum(len(m.result.model_dump_json().encode("utf-8")) for m in matches)
+            reply_bytes += sum(len(m.model_dump_json().encode("utf-8")) for m in matches)
             actual = match_hashes(matches)
             assert actual == record["expected"] and ids.isdisjoint(actual)
             ids.update(actual)
             full_bytes += record["full_json_bytes"] * min(pool.workers, len(slot.scheduled))
         assert pool.stats["matches"] == len(ids) == 258
         assert pool.stats["parent_fallback"] == 0
-        return {"equal_match_hashes": len(ids), "full_json_bytes_for_same_chunks": full_bytes, "workers": pool.stats}
+        assert reply_bytes == pool.stats["transfer_bytes"] - pool.stats["input_transfer_bytes"]
+        return {
+            "equal_match_hashes": len(ids),
+            "full_json_bytes_for_same_chunks": full_bytes,
+            "match_result_bytes": result_bytes,
+            "reply_bytes": reply_bytes,
+            "workers": pool.stats,
+        }
 
 
 if __name__ == "__main__":
-    data = compare_workers(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    data = compare_workers()
+    with Path("results/worker-comparison.json").open("x", encoding="utf-8") as output:
+        json.dump(data, output, indent=2)
     print("CANDIDATE_FAX_MATCHES", json.dumps(data), flush=True)

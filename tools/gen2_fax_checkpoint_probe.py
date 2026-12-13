@@ -115,7 +115,7 @@ def check(path, report, args):
         if args.check_rejection:
             require_foreign_root_rejection(store, report)
         elif args.export_slots:
-            export_slots(store, report, args.export_slots)
+            export_slots(store, report, Path("slots.jsonl"))
         else:
             verify_replay(store, report)
         assert store.branch_head(RUN, BRANCH) == (report["head"], report["root"])
@@ -124,19 +124,18 @@ def check(path, report, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("report", type=Path)
     parser.add_argument("--week", type=int, choices=(5, 7), required=True)
     parser.add_argument("--engine", required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-rejection", action="store_true", help="Assert rejection of the foreign FAX root")
-    mode.add_argument("--export-slots", type=Path, help="Export frozen subjects from verified FAX replay")
+    mode.add_argument("--export-slots", action="store_true", help="Export frozen inputs from verified FAX replay")
     args = parser.parse_args()
-    digest = sha(args.source)
-    copy = args.report.with_suffix(".db")
-    if copy.exists():
-        raise FileExistsError(copy)
-    shutil.copyfile(args.source, copy)
+    source = Path("source.db")
+    digest = sha(source)
+    copy = Path("engine.db") if args.check_rejection else Path("reference.db")
+    output = Path("results/engine.json") if args.check_rejection else Path("results/reference.json")
+    with source.open("rb") as src, copy.open("xb") as dst:
+        shutil.copyfileobj(src, dst)
     assert sha(copy) == digest
     report = {"week": args.week, "engine": args.engine, "input": digest}
     started = time.monotonic()
@@ -148,9 +147,10 @@ def main():
         raise
     finally:
         report["seconds"] = round(time.monotonic() - started, 3)
-        report["source_unchanged"] = sha(args.source) == digest
+        report["source_unchanged"] = sha(source) == digest
         report["copy_unchanged"] = sha(copy) == digest
-        args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        with output.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2)
         print("FAX_CHECKPOINT", json.dumps(report), flush=True)
         assert report["source_unchanged"] and report["copy_unchanged"]
 

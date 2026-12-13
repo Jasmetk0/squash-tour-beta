@@ -92,8 +92,10 @@ jobs:
           G2_PARALLEL_INPUT: compact
           G2_SLOT_RANKING: '1'
         run: |
-          PYTHONPATH=src:. python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
-            "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/results/engine.json" --week "$WEEK" --engine "$PIN" --check-rejection
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$GITHUB_WORKSPACE/engine/src:$GITHUB_WORKSPACE/engine" \
+            python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
+            --week "$WEEK" --engine "$PIN" --check-rejection
       - name: Export frozen inputs from an authenticated replay on the compatible FAX domain
         if: matrix.week == 7
         working-directory: reference
@@ -101,16 +103,18 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/adapters"
           cp "$GITHUB_WORKSPACE/engine/src/beta_engine/experiment_gen2/slot_ranking.py" "$RUNNER_TEMP/adapters/"
-          PYTHONPATH="src:.:$RUNNER_TEMP/adapters" python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
-            "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/results/reference.json" --week "$WEEK" --engine "$REFERENCE" \
-            --export-slots "$RUNNER_TEMP/slots.jsonl"
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$GITHUB_WORKSPACE/reference/src:$GITHUB_WORKSPACE/reference:$RUNNER_TEMP/adapters" \
+            python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
+            --week "$WEEK" --engine "$REFERENCE" --export-slots
       - name: Replay every frozen match using only the candidate and its compact workers
         if: matrix.week == 7
         working-directory: engine
         run: |
-          PYTHONPATH=src:. python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_worker_comparison.py" \
-            "$RUNNER_TEMP/slots.jsonl" "$RUNNER_TEMP/results/worker-comparison.json"
-          git diff --exit-code HEAD
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$GITHUB_WORKSPACE/engine/src:$GITHUB_WORKSPACE/engine" \
+            python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_worker_comparison.py"
+          git -C "$GITHUB_WORKSPACE/engine" diff --exit-code HEAD
           git -C "$GITHUB_WORKSPACE/reference" diff --exit-code HEAD
       - name: Bind the two reads to the same archived W7 authority
         if: matrix.week == 7

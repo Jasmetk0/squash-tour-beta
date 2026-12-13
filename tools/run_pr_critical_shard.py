@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
 MODULE_SECONDS = {
@@ -66,13 +67,22 @@ MODULE_SECONDS = {
 }
 
 
-def assign_modules(test_modules: Counter[str], partitions: int) -> tuple[set[str], ...]:
+def assign_modules(
+    test_modules: Counter[str],
+    partitions: int,
+    *,
+    measured: dict[str, tuple[int, float]] | None = None,
+) -> tuple[set[str], ...]:
     """Place complete modules on independent runners, largest estimated cost first."""
     if partitions < 1:
         raise ValueError("the partition count must be positive")
 
-    def estimated_seconds(module: str) -> int:
-        return max(test_modules[module], MODULE_SECONDS.get(module, 0))
+    def estimated_seconds(module: str) -> float:
+        cases = test_modules[module]
+        observed = measured.get(module) if measured is not None else None
+        if observed is not None and observed[0] == cases:
+            return max(observed[1], 0.001)
+        return max(cases, MODULE_SECONDS.get(module, 0))
 
     allocated: tuple[set[str], ...] = tuple(set() for _ in range(partitions))
     load = [0] * partitions
@@ -84,10 +94,14 @@ def assign_modules(test_modules: Counter[str], partitions: int) -> tuple[set[str
 
 
 class CriticalPartition:
-    def __init__(self, *, partition: int, partitions: int, audit: bool) -> None:
+    def __init__(
+        self, *, partition: int, partitions: int, audit: bool,
+        measured: dict[str, tuple[int, float]] | None = None,
+    ) -> None:
         self.partition = partition
         self.partitions = partitions
         self.audit = audit
+        self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
 
@@ -95,7 +109,7 @@ class CriticalPartition:
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
         modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
-        allocation = assign_modules(modules, self.partitions)
+        allocation = assign_modules(modules, self.partitions, measured=self.measured)
         totals = [sum(modules[module] for module in group) for group in allocation]
         if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
             raise RuntimeError("The partition plan does not cover the critical selection")
@@ -118,9 +132,11 @@ def apply_partition(session: pytest.Session, modules: set[str]) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partition", type=int, default=0)
-    parser.add_argument("--partitions", type=int, required=True)
+    parser.add_argument("--partitions", type=int, default=9, help="number of critical partitions (default: 9)")
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
+    parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
+    parser.add_argument("--legacy-weights", action="store_true", help="use pre-experiment shard weights")
     args = parser.parse_args()
     if args.github_output and not args.audit:
         parser.error("--github-output requires --audit")
@@ -137,10 +153,31 @@ def write_matrix(path: Path, partition_counts: list[int]) -> None:
 
 def main() -> int:
     args = parse_args()
-    plugin = CriticalPartition(partition=args.partition, partitions=args.partitions, audit=args.audit)
+    measured = None
+    if not args.legacy_weights:
+        weights_path = Path(__file__).with_name("fast_ci_observed_module_seconds.json")
+        weights = json.loads(weights_path.read_text(encoding="utf-8"))
+        if weights["schema_version"] != 1:
+            raise ValueError(f"Unsupported shard timing schema in {weights_path}")
+        measured = {module: (cases, seconds) for module, (cases, seconds) in weights["measurements"].items()}
+        print(f"Critical weights: {len(measured)} observed modules from run {weights['source_run']}")
+    plugin = CriticalPartition(
+        partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
+    )
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
     pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
-    result = pytest.main(pytest_args, plugins=[plugin])
+    if args.telemetry_dir is None:
+        result = pytest.main(pytest_args, plugins=[plugin])
+    else:
+        # The direct script puts tools/ on sys.path. Keep ordinary imports and
+        # runs of the planner independent of optional telemetry.
+        from pytest_telemetry import PytestTelemetry
+
+        telemetry = PytestTelemetry(
+            args.telemetry_dir, partition=args.partition, partitions=args.partitions,
+            audit=args.audit,
+        )
+        result = telemetry.run(pytest_args, plugins=[plugin])
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:

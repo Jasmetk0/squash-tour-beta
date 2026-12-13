@@ -208,11 +208,24 @@ jobs:
         run: |
           GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest \
             tests/tools/test_run_pr_critical_shard.py \
+            tests/tools/test_pytest_telemetry.py \
             tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan
         if: needs.changes.outputs.backend_core == 'true'
-        run: python tools/run_pr_critical_shard.py --partitions 5 --audit --github-output "$GITHUB_OUTPUT"
+        env:
+          TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python tools/run_pr_critical_shard.py --partitions 5 --audit \
+            --github-output "$GITHUB_OUTPUT" --telemetry-dir "$RUNNER_TEMP/pytest-collection"
+      - name: Upload critical selection and collection timing
+        if: always() && (steps.critical-plan.outcome == 'success' || steps.critical-plan.outcome == 'failure' || steps.critical-plan.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-collection-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pytest-collection/
+          if-no-files-found: warn
+          retention-days: 30
       # A dependency-only PR need not change any test modules. Bypass the
       # changed-test selector only for this explicit environment baseline.
       - name: Verify the locked environment against the backend
@@ -325,7 +338,20 @@ jobs:
           "$ci_python" -m pip check
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
       - name: Run this partition of the PR-critical selection
-        run: python tools/run_pr_critical_shard.py --partitions 5 --partition "$CRITICAL_PARTITION"
+        id: critical-tests
+        env:
+          TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python tools/run_pr_critical_shard.py --partitions 5 --partition "$CRITICAL_PARTITION" \
+            --telemetry-dir "$RUNNER_TEMP/pytest-shard"
+      - name: Upload critical test telemetry
+        if: always() && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-shard-${{ matrix.partition }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pytest-shard/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Reject test writes to tracked files
         if: always()
         run: git -C "$GITHUB_WORKSPACE" diff --exit-code HEAD -- .

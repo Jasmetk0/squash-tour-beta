@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
 MODULE_SECONDS = {
@@ -121,6 +122,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--partitions", type=int, required=True)
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
+    parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
     args = parser.parse_args()
     if args.github_output and not args.audit:
         parser.error("--github-output requires --audit")
@@ -140,7 +142,18 @@ def main() -> int:
     plugin = CriticalPartition(partition=args.partition, partitions=args.partitions, audit=args.audit)
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
     pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
-    result = pytest.main(pytest_args, plugins=[plugin])
+    if args.telemetry_dir is None:
+        result = pytest.main(pytest_args, plugins=[plugin])
+    else:
+        # The direct script puts tools/ on sys.path. Keep ordinary imports and
+        # runs of the planner independent of optional telemetry.
+        from pytest_telemetry import PytestTelemetry
+
+        telemetry = PytestTelemetry(
+            args.telemetry_dir, partition=args.partition, partitions=args.partitions,
+            audit=args.audit,
+        )
+        result = telemetry.run(pytest_args, plugins=[plugin])
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:

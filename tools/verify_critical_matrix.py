@@ -41,17 +41,21 @@ def read_events(path):
             elif row["kind"] == "phase":
                 phases[row["node_id"]].append((row["phase"], row["outcome"]))
     nodes, = selections
-    if not nodes or len(nodes) != len(set(nodes)):
-        raise ValueError(f"Empty or duplicate selection in {path}")
-    return set(nodes), phases
+    return nodes, phases
+
+
+def selected_nodes(path, nodes, expected_count):
+    selected = set(nodes)
+    if not selected or len(selected) != len(nodes) or len(nodes) != expected_count:
+        raise ValueError(f"Empty, duplicate or incomplete selection in {path.name}")
+    return selected
 
 
 def read_artifact(path: Path, run: str, head: str, partition: int | None):
     summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
     check_identity(summary, run, head, partition)
-    nodes, phases = read_events(path / "events.jsonl")
-    if len(nodes) != summary["selected_cases"]:
-        raise ValueError(f"Incomplete selection in {path.name}")
+    raw_nodes, phases = read_events(path / "events.jsonl")
+    nodes = selected_nodes(path, raw_nodes, summary["selected_cases"])
     if partition is not None:
         if set(phases) != nodes or summary["cases_with_teardown_report"] != len(nodes):
             raise ValueError(f"Incomplete execution in {path.name}")
@@ -85,24 +89,36 @@ def verify(directory: Path, run: str, head: str, partitions: list[int]):
         if shard_count != count or not 0 <= index < count:
             raise ValueError(f"Inconsistent partition plan for {path.name}")
         add_partition(results, nodes, phases)
-    if reference != results.keys():
-        raise ValueError(f"Critical node mismatch: {sorted(reference.symmetric_difference(results))[:5]}")
+    compare_selection(reference, results)
     return results
 
 
-def main():
+def compare_selection(reference, results):
+    missing = reference.difference(results)
+    extra = results.keys() - reference
+    if missing or extra:
+        raise ValueError(
+            f"Critical node mismatch: {len(missing)} missing {sorted(missing)[:5]}, "
+            f"{len(extra)} unexpected {sorted(extra)[:5]}"
+        )
+
+
+def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--run", required=True)
     parser.add_argument("--head", required=True)
     parser.add_argument("--partitions", type=json.loads, required=True)
-    args = parser.parse_args()
-    results = verify(args.directory, args.run, args.head, args.partitions)
+    return parser.parse_args()
+
+
+def report(directory, results):
     payload = json.dumps(results, sort_keys=True, separators=(",", ":")).encode()
-    (args.directory / "results.json").write_bytes(payload)
+    (directory / "results.json").write_bytes(payload)
     print(f"Critical coverage: {len(results)} distinct nodes, 0 overlaps, {dict(Counter(results.values()))}")
     print(f"Node and outcome SHA-256: {sha256(payload).hexdigest()}")
 
 
 if __name__ == "__main__":
-    main()
+    args = parse_args()
+    report(args.directory, verify(args.directory, args.run, args.head, args.partitions))

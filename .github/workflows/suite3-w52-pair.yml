@@ -1,0 +1,65 @@
+name: Isolated phase 3 SQLite preflight comparison
+on:
+  push:
+    branches:
+      - measure/suite3-w52-20261213
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [pair, contracts]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostics
+          persist-credentials: false
+          sparse-checkout: tools/suite3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e8fb488147ea606d6083334c53c3f381c972e970
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d9f732e4cae4499d3bcf0e6c08c414c2c7b04a6e
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install unchanged locked dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Measure complete internal HTTP migration module ABBA
+        if: matrix.scenario == 'pair'
+        run: python diagnostics/tools/suite3/compare.py
+      - name: Verify all PR-critical consumers of the default SQLite source
+        if: matrix.scenario == 'contracts'
+        working-directory: candidate
+        env:
+          PYTHONPATH: src:.
+          GITHUB_EVENT_NAME: pull_request
+        run: python ../diagnostics/tools/suite3/consumers.py
+      - name: Check external input separation, seed mutation and stale Save regression
+        if: matrix.scenario == 'contracts'
+        working-directory: candidate
+        run: python ../diagnostics/tools/suite3/control.py
+      - name: Reject writes to tracked files
+        if: always()
+        run: |
+          git -C baseline diff --exit-code HEAD -- .
+          git -C candidate diff --exit-code HEAD -- .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.scenario == 'pair'
+        with:
+          path: ${{ runner.temp }}/results
+          name: phase3-w52
+          if-no-files-found: error
+          retention-days: 30

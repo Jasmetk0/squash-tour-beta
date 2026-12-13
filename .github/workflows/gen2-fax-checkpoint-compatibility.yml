@@ -10,6 +10,19 @@ permissions:
   actions: read
 
 jobs:
+  advisory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      checks: read
+    steps:
+      - name: Identify the outstanding annotation on the previous FAX probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/151152347020/annotations" \
+            --jq '.[] | {path, start_line, title, message}'
+
   foreign-root:
     strategy:
       fail-fast: false

@@ -33,7 +33,11 @@ jobs:
             -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
       - name: Compare portable slot commands and measure each phase
-        run: python -m tools.gen2_portable_slots_pilot --pairs 2 --out "$RUNNER_TEMP/gen2-slots-pilot.json"
+        shell: bash
+        run: |
+          python -m tools.gen2_portable_slots_pilot --pairs 2 | tee "$RUNNER_TEMP/gen2-slots.log"
+          sed -n 's/^GEN2_PORTABLE_SLOTS //p' "$RUNNER_TEMP/gen2-slots.log" > "$RUNNER_TEMP/gen2-slots-pilot.json"
+          python -m json.tool "$RUNNER_TEMP/gen2-slots-pilot.json" > /dev/null
       - name: Upload the paired measurements
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

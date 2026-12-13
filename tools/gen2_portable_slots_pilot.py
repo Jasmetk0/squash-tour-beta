@@ -163,16 +163,12 @@ def benchmark(root, pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=2)
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("--pairs must be positive")
     with TemporaryDirectory(prefix="gen2-portable-slots-") as directory:
         report = benchmark(Path(directory), args.pairs)
-    payload = json.dumps(report, indent=2)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(payload + "\n", encoding="utf-8")
     print("GEN2_PORTABLE_SLOTS " + json.dumps(report, separators=(",", ":")))
 
 

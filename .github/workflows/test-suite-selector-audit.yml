@@ -1,0 +1,93 @@
+name: Test Suite 2.0 selector audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/test-suite-selector-audit.yml'
+      - 'docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: probe
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes \
+            -r probe/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Exercise the actual pytest collection hook on a disposable mixed change
+        working-directory: probe
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/selector-audit"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          changed = "tests/domain/test_match_result_outcome_integrity.py"
+          unchanged = "tests/domain/test_tournament_config.py"
+          production = "src/beta_engine/application/calendar_tour_service.py"
+          for name in (changed, production):
+              with Path(name).open("a", encoding="utf-8") as file:
+                  file.write("\n# Disposable selector audit edit.\n")
+          subprocess.run(["git", "add", "--", changed, production], check=True)
+          subprocess.run(
+              ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
+               "commit", "-m", "Build the disposable mixed change"],
+              check=True,
+          )
+          event = output / "event.json"
+          event.write_text(json.dumps({"pull_request": {"base": {"sha": head}}}), encoding="utf-8")
+
+          def collect(label, event_name, *selectors):
+              proc = subprocess.run(
+                  [sys.executable, "-m", "pytest", "-o", "addopts=", "--collect-only", "-q", *selectors],
+                  env={**os.environ, "PYTHONPATH": "src:.", "GITHUB_EVENT_PATH": str(event),
+                       "GITHUB_EVENT_NAME": event_name},
+                  check=True, capture_output=True, text=True,
+              )
+              nodes = [line for line in proc.stdout.splitlines() if line.startswith("tests/") and "::" in line]
+              if not nodes or len(set(nodes)) != len(nodes):
+                  raise SystemExit(f"Unexpected collection in {label}")
+              (output / f"{label}.json").write_text(json.dumps(nodes), encoding="utf-8")
+              return set(nodes)
+
+          all_critical = collect("critical-reference", "selector_reference", "-m", "pr_critical")
+          mixed_critical = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
+          all_explicit = collect("explicit-acceptance", "selector_acceptance", changed, unchanged)
+          pr_explicit = collect("explicit-with-pr-event", "pull_request", changed, unchanged)
+          summary = {
+              "critical_reference": len(all_critical),
+              "critical_mixed_pr": len(mixed_critical),
+              "critical_omitted": len(all_critical - mixed_critical),
+              "explicit_reference": len(all_explicit),
+              "explicit_pr_event": len(pr_explicit),
+              "explicit_omitted": len(all_explicit - pr_explicit),
+          }
+          payload = json.dumps(summary)
+          (output / "summary.json").write_text(payload + "\n", encoding="utf-8")
+          print("SELECTOR_AUDIT " + payload)
+          PY
+      - name: Upload the exact node IDs and counts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: selector-collection-audit
+          path: ${{ runner.temp }}/selector-audit/
+          if-no-files-found: error
+          retention-days: 30

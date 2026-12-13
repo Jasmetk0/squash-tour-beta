@@ -43,6 +43,14 @@ class OfficialPublication(HistoricalRecord):
     completed_through: PrestartWeek
     rows: tuple[Standing, ...]
 
+    def _require_consistent_rows(self):
+        if (
+            any(row.rank != i for i, row in enumerate(self.rows, 1))
+            or len({r.player_id for r in self.rows}) != len(self.rows)
+            or any(a.points < b.points for a, b in zip(self.rows, self.rows[1:]))
+        ):
+            raise ValueError("Inconsistent historical Official ranking")
+
     @model_validator(mode="after")
     def check_snapshot(self):
         if (
@@ -52,12 +60,7 @@ class OfficialPublication(HistoricalRecord):
             raise ValueError(
                 "Historical publication must use the preceding completed week"
             )
-        if (
-            any(row.rank != i for i, row in enumerate(self.rows, 1))
-            or len({r.player_id for r in self.rows}) != len(self.rows)
-            or any(a.points < b.points for a, b in zip(self.rows, self.rows[1:]))
-        ):
-            raise ValueError("Inconsistent historical Official ranking")
+        self._require_consistent_rows()
         return self
 
 
@@ -71,8 +74,7 @@ class PrestartBinding(FrozenInput):
     def fingerprint(self):
         return canonical_hash(self.model_dump(mode="json"))
 
-    def verify(self, *, run_id, branch_id, event_id, version, play):
-        dates = resolve_entry_timing(self.timing, play)
+    def _check_sources(self, run_id, branch_id, event_id, version):
         notice, publication = self.announcement, self.publication
         if (
             any(
@@ -81,7 +83,17 @@ class PrestartBinding(FrozenInput):
             )
             or notice.record_id == publication.record_id
             or (notice.event_id, notice.edition_version) != (event_id, version)
-            or notice.timing_fingerprint
+        ):
+            raise ValueError(
+                "Historical Entry records differ from the exact Edition or publication"
+            )
+
+    def verify(self, *, run_id, branch_id, event_id, version, play):
+        dates = resolve_entry_timing(self.timing, play)
+        notice, publication = self.announcement, self.publication
+        self._check_sources(run_id, branch_id, event_id, version)
+        if (
+            notice.timing_fingerprint
             != canonical_hash(self.timing.model_dump(mode="json"))
             or notice.effective != self.timing.announcement
             or publication.effective != dates["ranking_publication_week"]
@@ -129,19 +141,7 @@ def edition_version(entity):
     )
 
 
-def resolve_records(state, entity, timing, play):
-    dates = resolve_entry_timing(timing, play)
-    version = edition_version(entity)
-    notices = [
-        r
-        for r in historical_records(state, ANNOUNCEMENT, PublicAnnouncement)
-        if r.event_id == entity.source_entity_id and r.edition_version == version
-    ]
-    rankings = [
-        r
-        for r in historical_records(state, PUBLICATION, OfficialPublication)
-        if r.effective == dates["ranking_publication_week"]
-    ]
+def _missing_records(notices, rankings):
     if len(notices) > 1 or len(rankings) > 1:
         raise ValueError("Ambiguous historical announcement or Official publication")
     missing = []
@@ -159,6 +159,23 @@ def resolve_records(state, entity, timing, play):
                 "detail": "Missing exact historical Official publication",
             }
         )
+    return missing
+
+
+def resolve_records(state, entity, timing, play):
+    dates = resolve_entry_timing(timing, play)
+    version = edition_version(entity)
+    notices = [
+        r
+        for r in historical_records(state, ANNOUNCEMENT, PublicAnnouncement)
+        if r.event_id == entity.source_entity_id and r.edition_version == version
+    ]
+    rankings = [
+        r
+        for r in historical_records(state, PUBLICATION, OfficialPublication)
+        if r.effective == dates["ranking_publication_week"]
+    ]
+    missing = _missing_records(notices, rankings)
     if missing:
         return None, missing
     binding = PrestartBinding(
@@ -182,6 +199,16 @@ def confirmed_binding(state, entity, play):
     ) != binding.timing.model_dump(mode="json"):
         raise ValueError("Frozen historical Entry binding differs from its sources")
     return binding
+
+
+def _require_historical_draw(draw, overrides, timing, historical):
+    if (
+        "native_announcement_week" in overrides
+        or timing != historical.timing.model_dump(mode="json")
+        or draw.ranking_snapshot_fingerprint != historical.publication.fingerprint
+        or draw.tournament_ranking_authority_fingerprint != historical.fingerprint
+    ):
+        raise ValueError("Draw differs from the frozen historical Entry source")
 
 
 def canonical_announcement_week(binding):
@@ -213,13 +240,7 @@ def canonical_announcement_week(binding):
         version=historical.announcement.edition_version,
         play=play,
     )
-    if (
-        "native_announcement_week" in overrides
-        or timing != historical.timing.model_dump(mode="json")
-        or draw.ranking_snapshot_fingerprint != historical.publication.fingerprint
-        or draw.tournament_ranking_authority_fingerprint != historical.fingerprint
-    ):
-        raise ValueError("Draw differs from the frozen historical Entry source")
+    _require_historical_draw(draw, overrides, timing, historical)
     return historical.announcement.effective
 
 

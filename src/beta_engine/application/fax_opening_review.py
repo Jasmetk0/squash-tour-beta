@@ -31,21 +31,25 @@ from beta_engine.domain.tournaments.prestart_participation import (
 )
 
 
+def _diagnose_missing_timing(packages, entity, overrides, issues):
+    issues.append("entry_timing_missing")
+    if not any(
+        n.event_id == entity.source_entity_id
+        and n.edition_version == edition_version(entity)
+        for n in historical_records(packages, ANNOUNCEMENT, PublicAnnouncement)
+    ):
+        issues.append("announcement_missing")
+    # No date to look up yet. A YW31 record on the Branch proves nothing here.
+    issues.append("ranking_publication_unresolved")
+    if BINDING in overrides:
+        issues.append("orphaned_binding")
+
+
 def _binding(packages, entity, play, issues):
     overrides = entity.payload["event_level_overrides"]
     raw = overrides.get("entry_timing")
     if raw is None:
-        issues.append("entry_timing_missing")
-        if not any(
-            n.event_id == entity.source_entity_id
-            and n.edition_version == edition_version(entity)
-            for n in historical_records(packages, ANNOUNCEMENT, PublicAnnouncement)
-        ):
-            issues.append("announcement_missing")
-        # No date to look up yet. A YW31 record on the Branch proves nothing here.
-        issues.append("ranking_publication_unresolved")
-        if BINDING in overrides:
-            issues.append("orphaned_binding")
+        _diagnose_missing_timing(packages, entity, overrides, issues)
         return None, None
     try:
         timing = parse_entry_timing(raw)

@@ -6,9 +6,11 @@ and actually sample every eligible week until the first success. Never infer
 a decision week from the opening membership list.
 """
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players.prestart_turn_pro import HistoricalDecision
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
 from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
@@ -24,28 +26,36 @@ from beta_engine.domain.players.turn_pro_perception import perceive_self
 from beta_engine.domain.run_packages import canonical_hash
 
 
-def preseason_decisions(
-    *, run_id, branch_id, players, calendar, model, seed, bootstrap
-):
+@dataclass(frozen=True)
+class PreseasonSource:
+    """The simulation clock and random stream belong to the original Branch."""
+
+    run_id: str
+    branch_id: str
+    calendar: RunCalendar
+    seed: int
+
+
+def preseason_decisions(source: PreseasonSource, *, players, model, bootstrap):
     """Cache only the pure per-player simulation with all inputs in the key."""
     policy = model.model_dump_json()
     sport = PlayerSportingBootstrapPolicy.model_validate(bootstrap).model_dump_json()
     decisions = []
     for p in players:
-        result = _first_success(
-            run_id, branch_id, calendar, seed, policy, sport, p.model_dump_json()
-        )
+        result = _first_success(source, policy, sport, p.model_dump_json())
         if result is not None:
             decisions.append(HistoricalDecision.model_validate_json(result))
     return tuple(decisions)
 
 
 @lru_cache(maxsize=2048)
-def _first_success(run_id, branch_id, clock, seed, policy, sport, profile):
+def _first_success(source, policy, sport, profile):
     from beta_engine.application.calendar_initial_world import (
         CalendarSeasonActivePlayer,
     )
 
+    run_id, branch_id = source.run_id, source.branch_id
+    clock, seed = source.calendar, source.seed
     player = CalendarSeasonActivePlayer.model_validate_json(profile)
     model = TurnProModelPolicy.model_validate_json(policy)
     bootstrap = PlayerSportingBootstrapPolicy.model_validate_json(sport)

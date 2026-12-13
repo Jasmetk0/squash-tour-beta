@@ -1,6 +1,7 @@
 """Fresh test-only history. One native Run, real MatchEngine and cold W6."""
 
 import multiprocessing
+from dataclasses import dataclass
 
 import pytest
 
@@ -15,7 +16,15 @@ PLAY = (IDS[:2], IDS[2:3], IDS[3:4], IDS[4:6], IDS[6:])
 DRAW = (IDS[:3], IDS[3:4], IDS[4:6], IDS[6:], ())
 
 
-def _cold(tmp_path, scope, tables, head, ranking_input):
+@dataclass(frozen=True)
+class _SavedWeek:
+    head: str
+    ranking_input: str
+
+
+def _cold(tmp_path, scope, tables, saved):
+    head = saved.head
+    ranking_input = saved.ranking_input
     with _restart(tmp_path) as server:
         view = _http(_tour(server, scope))
         assert view["saved"] and view["saved_head_revision_id"] == head
@@ -62,7 +71,7 @@ def test_native_seven_editions(tmp_path):
             head = _play_week(url, view, week, due, expected=expected)
             print("Saved", week + 1, head, flush=True)
     child = multiprocessing.get_context("spawn").Process(
-        target=_cold, args=(tmp_path, scope, tables, head, ranking_input)
+        target=_cold, args=(tmp_path, scope, tables, _SavedWeek(head, ranking_input))
     )
     child.start()
     child.join()

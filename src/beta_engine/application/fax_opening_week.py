@@ -44,19 +44,7 @@ def _announced_hosts(packages, week, entities, bindings):
     ]
 
 
-def simultaneous_operations(payload, world, state, life, command, *, choices):
-    scope = {"run_id": state.run_id, "branch_id": state.branch_id}
-    packages = load_saved_run_package_state(payload, **scope)
-    week = state.week
-    entities, plans = regular_entry_sources(packages, week.calendar)
-    notice_id = "FAX-ACCEPT-WT-012"
-    main_id = OPENING_MAIN[2]
-    if week.ordinal != 0 or operations_due(plans, week) != {
-        "announcement": (notice_id,), "main_open": (main_id,),
-        "main_close": OPENING_MAIN[:2], "qualification": (FIRST_LIVE,),
-    }:
-        raise ValueError("Unexpected simultaneous opening operations")
-
+def _opening_announcement(entities, plans, notice_id, week):
     # W1 has no preceding in-Run transition. Publish its notice at the
     # opening boundary. The first possible action for 012 is in W2.
     entity, event = entities[notice_id]
@@ -73,10 +61,11 @@ def simultaneous_operations(payload, world, state, life, command, *, choices):
         "play_week": plan.play.model_dump(mode="json"),
         "main_open": plan.main_open.model_dump(mode="json"),
     }
-    # The replay position is the original W1, even if the physical payload
-    # already contains a later ranking. Never use the last available row.
-    proof = opening_main_evidence(payload, packages, state, command.expected_saved_head)
-    bindings = confirmed_opening_mains(packages, week.calendar)
+    return entity, public_event
+
+
+def _opening_closures(state, command, scope, proof, bindings):
+    week = state.week
     closures = []
     for row in proof["editions"][:2]:
         eid = row["event_id"]
@@ -96,6 +85,28 @@ def simultaneous_operations(payload, world, state, life, command, *, choices):
             **row, "adopted_by_command_id": command.command_id,
             "ranking_authority_fingerprint": authority.fingerprint,
         })
+    return closures
+
+
+def simultaneous_operations(payload, world, state, life, command, *, choices):
+    scope = {"run_id": state.run_id, "branch_id": state.branch_id}
+    packages = load_saved_run_package_state(payload, **scope)
+    week = state.week
+    entities, plans = regular_entry_sources(packages, week.calendar)
+    notice_id = "FAX-ACCEPT-WT-012"
+    main_id = OPENING_MAIN[2]
+    if week.ordinal != 0 or operations_due(plans, week) != {
+        "announcement": (notice_id,), "main_open": (main_id,),
+        "main_close": OPENING_MAIN[:2], "qualification": (FIRST_LIVE,),
+    }:
+        raise ValueError("Unexpected simultaneous opening operations")
+
+    entity, public_event = _opening_announcement(entities, plans, notice_id, week)
+    # The replay position is the original W1, even if the physical payload
+    # already contains a later ranking. Never use the last available row.
+    proof = opening_main_evidence(payload, packages, state, command.expected_saved_head)
+    bindings = confirmed_opening_mains(packages, week.calendar)
+    closures = _opening_closures(state, command, scope, proof, bindings)
     opening, play = bindings[main_id]
     candidates = choices(
         world, life, entities[main_id][1], packages, set(), target=EntryTarget.MAIN
@@ -120,6 +131,24 @@ def simultaneous_operations(payload, world, state, life, command, *, choices):
     ), operations
 
 
+def _saved_cut(signed, first, position, snapshot, row):
+    eid = row["event_id"]
+    authority = TournamentRankingSnapshotAuthority(
+        schema_version="tournament_ranking_snapshot_authority.v2",
+        run_id=signed.run_id, branch_id=signed.branch_id, event_id=eid,
+        ranking_week=position, ranking_snapshot=snapshot,
+        adopted_by_command_id=first.command_id,
+    )
+    if (
+        row["ranking_publication_week"] != position.model_dump(mode="json")
+        or row["adopted_by_command_id"] != first.command_id
+        or row["ranking_fingerprint"] != snapshot.fingerprint
+        or row["ranking_authority_fingerprint"] != authority.fingerprint
+    ):
+        raise ValueError("Opening Main lost its original W1 ranking authority")
+    return authority
+
+
 def restore_main_cuts(signed):
     """Recover the two W1 authorities from their signed command and publication."""
     first = signed.receipts[0]
@@ -129,24 +158,10 @@ def restore_main_cuts(signed):
         raise ValueError("Missing or repeated opening Main closure")
     position = entry_position(signed.week.calendar, 0)
     snapshot = exact_entry_publication(signed, position)
-    cuts = {}
-    for row in rows:
-        eid = row["event_id"]
-        authority = TournamentRankingSnapshotAuthority(
-            schema_version="tournament_ranking_snapshot_authority.v2",
-            run_id=signed.run_id, branch_id=signed.branch_id, event_id=eid,
-            ranking_week=position, ranking_snapshot=snapshot,
-            adopted_by_command_id=first.command_id,
-        )
-        if (
-            row["ranking_publication_week"] != position.model_dump(mode="json")
-            or row["adopted_by_command_id"] != first.command_id
-            or row["ranking_fingerprint"] != snapshot.fingerprint
-            or row["ranking_authority_fingerprint"] != authority.fingerprint
-        ):
-            raise ValueError("Opening Main lost its original W1 ranking authority")
-        cuts[eid] = authority
-    return cuts
+    return {
+        row["event_id"]: _saved_cut(signed, first, position, snapshot, row)
+        for row in rows
+    }
 
 
 def pending_operations(signed, payload):

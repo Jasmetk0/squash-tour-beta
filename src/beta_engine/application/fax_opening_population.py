@@ -14,6 +14,7 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
 )
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
@@ -44,38 +45,35 @@ class _ReviewedCopyAdoption(CalendarInitialWorldAdoptionService):
         )
 
 
-def prepare_opening_population(
-    service,
-    command,
-    *,
-    run_id,
-    branch_id,
-    revision,
-    calendar_document,
-    world_document,
-    draft_service,
-):
-    scope = {"run_id": run_id, "branch_id": branch_id}
+@dataclass(frozen=True)
+class OpeningDocuments:
+    calendar: CanonicalPackageDocument
+    world: CanonicalPackageDocument
+
+
+def _reviewed_packages(command, scope, revision, documents):
+    calendar_document, world_document = documents.calendar, documents.world
     packages = load_saved_run_package_state(revision.payload, **scope)
+    error = "Native opening requires the exact reviewed FAX World and Calendar"
     if (
         packages is None
         or not command.request.opening_plan
         or opening_plan_for(packages, calendar_document.package_id)
         != command.request.opening_plan
-        or {v.package_id: v.source_fingerprint for v in packages.package_versions}
-        != {
-            d.package_id: d.source_fingerprint
-            for d in (calendar_document, world_document)
-        }
     ):
-        raise ValueError(
-            "Native opening requires the exact reviewed FAX World and Calendar"
-        )
-    owner = _ReviewedCopyAdoption(
-        service.repository, service.world_adapter, packages.fingerprint
-    )
+        raise ValueError(error)
+    expected = {
+        doc.package_id: doc.source_fingerprint
+        for doc in (calendar_document, world_document)
+    }
+    if {v.package_id: v.source_fingerprint for v in packages.package_versions} != expected:
+        raise ValueError(error)
+    return packages
+
+
+def _population_request(service, command, scope, revision, packages, world_document):
     draft = service.repository.get_viewer_branch_working_draft(**scope)
-    request = CalendarInitialWorldReviewRequest(
+    return CalendarInitialWorldReviewRequest(
         command_id=service.id_factory("fax-native-opening"),
         expected_saved_head=revision.revision_id,
         expected_draft_version=draft.draft_version,
@@ -94,6 +92,23 @@ def prepare_opening_population(
         audit_label="FAX opening preparation",
         audit_reason="Generate native v87 population before Entry on the reviewed copy",
     )
+
+
+def prepare_opening_population(
+    service,
+    command,
+    *,
+    scope,
+    revision,
+    documents: OpeningDocuments,
+    draft_service,
+):
+    calendar_document, world_document = documents.calendar, documents.world
+    packages = _reviewed_packages(command, scope, revision, documents)
+    owner = _ReviewedCopyAdoption(
+        service.repository, service.world_adapter, packages.fingerprint
+    )
+    request = _population_request(service, command, scope, revision, packages, world_document)
     preview = owner.review(**scope, request=request)
     result = owner.confirm(
         **scope,

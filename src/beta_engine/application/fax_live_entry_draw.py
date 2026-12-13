@@ -12,12 +12,10 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 
 
-def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
-    """Both the physical Saved origin and chronological replay use this same field.
+_INVALID_FIELD = "Live field differs from its opening validation or ranking"
 
-    The native replay independently regenerates the first receipt from W1. Never
-    select a receipt from a later position or derive a new list from W5 rank.
-    """
+
+def _opening_receipt(receipt, binding, week, slot_cursor):
     command = receipt["request"]["command"]
     result = receipt["result"]
     if (
@@ -29,38 +27,58 @@ def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
         or result["command_id"] != command["command_id"]
     ):
         raise ValueError("Missing opening Entry receipt or wrong Draw position")
-    entry = result["entry"]
-    resolution = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
-    slot = resolution.slot
-    batch = resolution.to_validated_entry_slot().to_submission_batch()
-    field = TournamentEntryField.model_validate_json(json.dumps(entry["field"]))
-    wc = TournamentWildCardAuthority.model_validate_json(json.dumps(entry["wild_cards"]))
-    cut = HistoricalCut(binding)
+    return command, result["entry"]
+
+
+def _check_concurrent_main(entry, other):
+    opening = entry["main_opening"]
+    if (
+        opening["event_id"] != "FAX-ACCEPT-WT-011" or opening["application_count"] != len(other)
+        or any(v.event_id != opening["event_id"] or v.entry_window != "main" for v in other)
+    ):
+        raise ValueError("Invalid concurrent opening decisions")
+
+
+def _qualification_count(command, entry, resolution):
     joint = command.get("data") == {"scope": "fax-opening-week.v1"}
     q = [v for v in resolution.validations if v.event_id == FIRST_LIVE]
     other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
     if joint:
-        opening = entry["main_opening"]
-        if (
-            opening["event_id"] != "FAX-ACCEPT-WT-011" or opening["application_count"] != len(other)
-            or any(v.event_id != opening["event_id"] or v.entry_window != "main" for v in other)
-        ):
-            raise ValueError("Invalid concurrent opening decisions")
+        _check_concurrent_main(entry, other)
     if (
         entry["schema_version"] != ("fax_opening_week.v1" if joint else "fax_live_qualification.v1")
         or (not joint and other)
         or any(v.entry_window != "qualification" for v in q)
         or entry["event_id"] != FIRST_LIVE
-        or entry["draw_week"] != week.model_dump(mode="json")
+    ):
+        raise ValueError(_INVALID_FIELD)
+    return len(q)
+
+
+def _require_draw_owner(entry, slot, week, field, cut):
+    if (
+        entry["draw_week"] != week.model_dump(mode="json")
         or entry["week"] != slot.week.model_dump(mode="json")
         or slot.week.ordinal != 0 or slot.week.calendar != week.calendar
         or (slot.run_id, slot.branch_id) != (cut.run_id, cut.branch_id)
         or (field.run_id, field.branch_id, field.event_id)
         != (cut.run_id, cut.branch_id, cut.event_id)
-        or entry["entry_ranking_fingerprint"] != cut.ranking_snapshot_fingerprint
+    ):
+        raise ValueError(_INVALID_FIELD)
+
+
+def _check_frozen_ranking(entry, cut, field):
+    if (
+        entry["entry_ranking_fingerprint"] != cut.ranking_snapshot_fingerprint
         or field.tournament_ranking_authority_fingerprint != cut.fingerprint
         or field.ranking_snapshot_fingerprint != cut.ranking_snapshot_fingerprint
-        or entry["qualification_count"] != len(q)
+    ):
+        raise ValueError(_INVALID_FIELD)
+
+
+def _check_cut(entry, count, batch, wc, field, cut):
+    if (
+        entry["qualification_count"] != count
         or entry["submission_batch_fingerprint"] != (batch.fingerprint if batch else None)
         or entry["wc_policy"] != "fax-next-below-cut.v1"
         or wc != TournamentWildCardAuthorityBuilder.build(
@@ -70,5 +88,24 @@ def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
             ],
         )
     ):
-        raise ValueError("Live field differs from its opening validation or ranking")
+        raise ValueError(_INVALID_FIELD)
+
+
+def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
+    """Both the physical Saved origin and chronological replay use this same field.
+
+    The native replay independently regenerates the first receipt from W1. Never
+    select a receipt from a later position or derive a new list from W5 rank.
+    """
+    command, entry = _opening_receipt(receipt, binding, week, slot_cursor)
+    resolution = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    slot = resolution.slot
+    batch = resolution.to_validated_entry_slot().to_submission_batch()
+    field = TournamentEntryField.model_validate_json(json.dumps(entry["field"]))
+    wc = TournamentWildCardAuthority.model_validate_json(json.dumps(entry["wild_cards"]))
+    cut = HistoricalCut(binding)
+    count = _qualification_count(command, entry, resolution)
+    _require_draw_owner(entry, slot, week, field, cut)
+    _check_frozen_ranking(entry, cut, field)
+    _check_cut(entry, count, batch, wc, field, cut)
     return draw_from_field(cut, field, wc, entry["seed"])

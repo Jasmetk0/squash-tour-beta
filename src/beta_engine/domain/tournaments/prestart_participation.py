@@ -31,7 +31,7 @@ class PrestartParticipation(HistoricalRecord):
     policy_fingerprint: Digest
     generation_fingerprint: Digest
 
-    def verify(self, *, binding, play, lifecycle, professional):
+    def _require_announcement(self, binding):
         notice = binding.announcement
         if (
             (self.run_id, self.branch_id, self.event_id)
@@ -39,7 +39,14 @@ class PrestartParticipation(HistoricalRecord):
             or self.announcement_fingerprint != notice.fingerprint
             or self.effective.ordinal < notice.effective.ordinal + 1
             or self.effective.ordinal > binding.timing.draw.ordinal
-            or self.policy_fingerprint
+        ):
+            raise ValueError(
+                "Historical participation lacks matching announcement, identity or policy"
+            )
+
+    def _require_ownership(self, lifecycle, professional):
+        if (
+            self.policy_fingerprint
             != canonical_hash(lifecycle.policy.model_dump(mode="json"))
             or professional is None
             or self.generation_fingerprint != professional.generation_fingerprint
@@ -47,6 +54,10 @@ class PrestartParticipation(HistoricalRecord):
             raise ValueError(
                 "Historical participation lacks matching announcement, identity or policy"
             )
+
+    def verify(self, *, binding, play, lifecycle, professional):
+        self._require_announcement(binding)
+        self._require_ownership(lifecycle, professional)
         public = binding.public_at(self.effective, play=play)
         ranking = public["ranking"]
         if self.known_publication_fingerprint != (
@@ -70,6 +81,17 @@ def participation_index(packages):
     return actions
 
 
+def _required_action(actions, event_id, pid, kind):
+    # Master §15.1: Main covers the whole tournament. Falling below
+    # the cut cannot move the eligibility check to a later Q entry.
+    action = actions.get((event_id, pid, kind))
+    if kind == "qualification":
+        action = actions.get((event_id, pid, "main"), action)
+    if action is None:
+        raise ValueError(f"Missing historical {kind} for {pid}")
+    return action
+
+
 def require_prestart_draw(packages, lifecycle, binding, play, draw):
     pros = historical_professionals(packages)
     actions = participation_index(packages)
@@ -79,13 +101,7 @@ def require_prestart_draw(packages, lifecycle, binding, play, draw):
         (draw.wild_card_player_ids, "definitive_wc"),
     ):
         for pid in ids:
-            # Master §15.1: Main covers the whole tournament. Falling below
-            # the cut cannot move the eligibility check to a later Q entry.
-            action = actions.get((draw.event_id, pid, kind))
-            if kind == "qualification":
-                action = actions.get((draw.event_id, pid, "main"), action)
-            if action is None:
-                raise ValueError(f"Missing historical {kind} for {pid}")
+            action = _required_action(actions, draw.event_id, pid, kind)
             action.verify(
                 binding=binding,
                 play=play,

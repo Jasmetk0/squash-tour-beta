@@ -67,14 +67,7 @@ def _require_available_draw_players(lifecycle, draw):
             require_active_professional(lifecycle, players, pid)
 
 
-def inspect_saved_action(
-    repository, *, run_id, branch_id, package_id, event_id, player_id, action
-):
-    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-    from beta_engine.domain.players.prestart_turn_pro import historical_professionals
-    from beta_engine.domain.tournaments.prestart_participation import (
-        participation_index,
-    )
+def _saved_history(repository, run_id, branch_id):
     from beta_engine.infrastructure.db.player_lifecycle_state import (
         load_saved_lifecycle,
     )
@@ -89,6 +82,12 @@ def inspect_saved_action(
     if not packages or not lives or not lives[0].policy.requires_turn_pro:
         raise ValueError("Missing native Saved v87 player history")
     lifecycle = lives[0]
+    return state, scope, packages, lifecycle
+
+
+def _saved_binding(packages, package_id, event_id, lifecycle):
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
     matches = [
         e
         for e in packages.entities
@@ -104,7 +103,19 @@ def inspect_saved_action(
         - clock.start_year,
         week=entity.payload["start_season_week"],
     )
-    binding = confirmed_binding(packages, entity, play)
+    return confirmed_binding(packages, entity, play), play
+
+
+def inspect_saved_action(
+    repository, *, run_id, branch_id, package_id, event_id, player_id, action
+):
+    from beta_engine.domain.players.prestart_turn_pro import historical_professionals
+    from beta_engine.domain.tournaments.prestart_participation import (
+        participation_index,
+    )
+
+    state, scope, packages, lifecycle = _saved_history(repository, run_id, branch_id)
+    binding, play = _saved_binding(packages, package_id, event_id, lifecycle)
     record = participation_index(packages).get((event_id, player_id, action))
     if not record:
         raise ValueError("Missing actual participation evidence")

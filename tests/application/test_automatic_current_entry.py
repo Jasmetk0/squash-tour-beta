@@ -19,64 +19,74 @@ from tests.api.test_saved_revision_history_api import _request
 pytestmark = pytest.mark.pr_critical
 
 
+def _commit_timing(server, rid, bid, entry, save):
+    from beta_engine.application.run_package_service import RunPackageService
+    from beta_engine.domain.calendar.prestart_week import entry_position
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+
+    service = RunPackageService(server.app.state.runtime.repository)
+    state = service.get(run_id=rid, branch_id=bid)
+    event = next(e for e in state.entities if e.source_entity_id == EVENT)
+    payload = event.payload
+    version = state.fingerprint
+    payload["event_level_overrides"]["native_announcement_week"] = entry_position(
+        RunCalendar.fax_default(), 11
+    ).model_dump(mode="json")
+    service.edit_entity(
+        run_id=rid,
+        branch_id=bid,
+        run_local_id=event.run_local_id,
+        payload=payload,
+        expected_draft_version=1,
+        expected_state_fingerprint=version,
+    )
+    staged = stage_plan(server, entry, timing())
+    code, response = _request(
+        "POST", save, {"expected_draft_version": staged["draft_version"]}
+    )
+    assert code == 201, response
+    revision = response["saved_revision"]["revision_id"]
+    return revision
+
+
+def _freeze_slot(server, package, rid, bid):
+    package.season_week = 13
+    week = _install_owned_state(server, package, rid, bid)
+    scope = {"run_id": rid, "branch_id": bid}
+    with server.app.state.runtime.repository._session_factory.begin() as session:
+        life = get_lifecycle(session, week=week, **scope)
+        assert not life.policy.requires_turn_pro
+        decisions = tuple(
+            EntryDecisionEvidence(
+                event_id=EVENT,
+                player_id=p.player_id,
+                target="MAIN" if i == 0 else "QUALIFICATION",
+                source_decision_fingerprint=str(i) * 64,
+            )
+            for i, p in enumerate(life.players[:2])
+        )
+        slot = RunEntryDecisionSlotAuthority(
+            **scope,
+            week=week,
+            decision_slot_ordinal=1,
+            source_entry_batch_fingerprint="a" * 64,
+            source_application_decisions_fingerprint="b" * 64,
+            source_active_players_fingerprint="d" * 64,
+            decisions=decisions,
+        )
+        RunEntryDecisionSlotStore(session).append(
+            freeze_current_context(session, slot)
+        )
+    return week
+
+
 def test_legacy_recorded_policy_and_immutable_windows(tmp_path):
     server, package = _server_state(tmp_path)
     path = tmp_path / "api.sqlite"
     with server:
         rid, bid, root, entry, save = setup(server)
-        from beta_engine.application.run_package_service import RunPackageService
-        from beta_engine.domain.calendar.prestart_week import entry_position
-        from beta_engine.domain.calendar.run_calendar import RunCalendar
-
-        service = RunPackageService(server.app.state.runtime.repository)
-        state = service.get(run_id=rid, branch_id=bid)
-        event = next(e for e in state.entities if e.source_entity_id == EVENT)
-        payload = event.payload
-        version = state.fingerprint
-        payload["event_level_overrides"]["native_announcement_week"] = entry_position(
-            RunCalendar.fax_default(), 11
-        ).model_dump(mode="json")
-        service.edit_entity(
-            run_id=rid,
-            branch_id=bid,
-            run_local_id=event.run_local_id,
-            payload=payload,
-            expected_draft_version=1,
-            expected_state_fingerprint=version,
-        )
-        staged = stage_plan(server, entry, timing())
-        code, response = _request(
-            "POST", save, {"expected_draft_version": staged["draft_version"]}
-        )
-        assert code == 201, response
-        revision = response["saved_revision"]["revision_id"]
-        package.season_week = 13
-        week = _install_owned_state(server, package, rid, bid)
-        scope = {"run_id": rid, "branch_id": bid}
-        with server.app.state.runtime.repository._session_factory.begin() as session:
-            life = get_lifecycle(session, week=week, **scope)
-            assert not life.policy.requires_turn_pro
-            decisions = tuple(
-                EntryDecisionEvidence(
-                    event_id=EVENT,
-                    player_id=p.player_id,
-                    target="MAIN" if i == 0 else "QUALIFICATION",
-                    source_decision_fingerprint=str(i) * 64,
-                )
-                for i, p in enumerate(life.players[:2])
-            )
-            slot = RunEntryDecisionSlotAuthority(
-                **scope,
-                week=week,
-                decision_slot_ordinal=1,
-                source_entry_batch_fingerprint="a" * 64,
-                source_application_decisions_fingerprint="b" * 64,
-                source_active_players_fingerprint="d" * 64,
-                decisions=decisions,
-            )
-            RunEntryDecisionSlotStore(session).append(
-                freeze_current_context(session, slot)
-            )
+        revision = _commit_timing(server, rid, bid, entry, save)
+        week = _freeze_slot(server, package, rid, bid)
         url = (
             root.removesuffix("/packages")
             + "/authoritative-simulation/entry-decision-slot/validation/automatic/"

@@ -23,7 +23,7 @@ from beta_engine.infrastructure.db.run_package_state import (
 )
 from tests.api.test_calendar_tour_flow import command, inspect, setup
 from tests.api.test_native_canonical_knockout_turn_pro_v87 import _adoption, _v87
-from tests.api.test_prestart_eligibility import action, pro_record, save_packages
+from tests.api.test_prestart_eligibility import DecisionWindow, action, pro_record, save_packages
 from tests.api.test_prestart_entry import apply_history, dump, examples
 from tests.api.test_run_edition_entry_timing_api import EVENT, PACKAGE, reviewed
 from tests.api.test_saved_revision_history_api import ApiServer, _request
@@ -78,20 +78,17 @@ def _history(server, life, inputs, ranking, case):
         if pid in inputs.wild_card_player_ids:
             records.append(
                 action(
-                    player, life, qualification, notice, "definitive_wc", publication
+                    player, life, DecisionWindow(qualification, notice, "definitive_wc", publication)
                 )
             )
         else:
-            records.append(action(player, life, main, notice))
+            records.append(action(player, life, DecisionWindow(main, notice)))
             if pid == target and case == "late-with-second-entry":
                 records.append(
                     action(
                         player,
                         life,
-                        qualification,
-                        notice,
-                        "qualification",
-                        publication,
+                        DecisionWindow(qualification, notice, "qualification", publication),
                     )
                 )
     apply_history(root, records)

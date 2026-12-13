@@ -21,7 +21,7 @@ from beta_engine.domain.tournaments.prestart_entry import (
     edition_version,
 )
 from beta_engine.domain.tournaments.prestart_participation import PrestartParticipation
-from tests.api.test_prestart_eligibility import action, pro_record
+from tests.api.test_prestart_eligibility import DecisionWindow, action, pro_record
 from tests.api.test_prestart_entry import examples
 from tests.domain.test_turn_pro_opening import opening
 
@@ -46,12 +46,7 @@ def _entity(index, key, kind, payload):
     )
 
 
-def _review(case=""):
-    clock = RunCalendar(61, 37, 2000, 1)
-
-    def at(offset):
-        return entry_position(clock, offset)
-
+def _players(at):
     life = opening(pros=("a", "b"))
     a, b = [
         p.model_copy(update={"tour_entry_week": at(0), "birth_year": 1984})
@@ -60,6 +55,10 @@ def _review(case=""):
     life = type(life).model_validate_json(
         life.model_copy(update={"week": at(0), "players": (a, b)}).model_dump_json()
     )
+    return life, a, b
+
+
+def _approved_source(clock, life, at):
     entity = _entity(1, EVENT, "calendar.event.v1", {"event_level_overrides": {}})
     timing, notice, publication = examples(
         clock, life.run_id, life.branch_id, edition_version(entity), EVENT
@@ -83,23 +82,28 @@ def _review(case=""):
         )
     )
     overrides = {"entry_timing": timing, BINDING: frozen.model_dump(mode="json")}
-    main = action(a, life, at(-6), notice) | {"event_id": EVENT}
-    wc = action(b, life, at(-4), notice, "definitive_wc", publication) | {
-        "event_id": EVENT
-    }
-    records = [notice, publication]
-    decisions = [main, wc]
-    pros = {
-        "a": pro_record(life, a, at(-5 if case == "late" else -6)),
-        "b": pro_record(life, b, at(-3 if case == "late_wc" else -4)),
-    }
+    return entity, timing, notice, publication, overrides
+
+
+def _alter_actions(case, decisions, pros, publication):
+    main, wc = decisions
     if case == "missing_pro":
         del pros["a"]
     elif case == "no_wc":
         decisions.pop()
     elif case == "other_edition":
         wc["event_id"] = "FAX-ACCEPT-WT-004"
-    elif case == "foreign":
+    elif case == "future":
+        main["known_publication_fingerprint"] = canonical_hash(publication)
+    elif case == "policy":
+        wc["policy_fingerprint"] = "c" * 64
+    elif case == "wrong_window":
+        main["action"] = "qualification"
+
+
+def _alter_records(case, at, records, timing):
+    notice, publication = records
+    if case == "foreign":
         notice["branch_id"] = "elsewhere"
     elif case == "version":
         notice["edition_version"] = "a" * 64
@@ -114,17 +118,31 @@ def _review(case=""):
         records.append(dict(publication, record_id="second"))
     elif case == "rebound":
         publication["source_fingerprint"] = "c" * 64
-    elif case == "future":
-        main["known_publication_fingerprint"] = canonical_hash(publication)
-    elif case == "policy":
-        wc["policy_fingerprint"] = "c" * 64
-    elif case == "wrong_window":
-        main["action"] = "qualification"
-    elif case == "duplicate":
-        decisions.append(
-            action(a, life, at(-4), notice, "qualification", publication)
-            | {"event_id": EVENT}
-        )
+
+
+def _review(case=""):
+    clock = RunCalendar(61, 37, 2000, 1)
+
+    def at(offset):
+        return entry_position(clock, offset)
+
+    life, a, b = _players(at)
+    entity, timing, notice, publication, overrides = _approved_source(clock, life, at)
+    main = action(a, life, DecisionWindow(at(-6), notice)) | {"event_id": EVENT}
+    wc = action(b, life, DecisionWindow(at(-4), notice, "definitive_wc", publication)) | {
+        "event_id": EVENT
+    }
+    records = [notice, publication]
+    decisions = [main, wc]
+    pros = {
+        "a": pro_record(life, a, at(-5 if case == "late" else -6)),
+        "b": pro_record(life, b, at(-3 if case == "late_wc" else -4)),
+    }
+    _alter_actions(case, decisions, pros, publication)
+    _alter_records(case, at, records, timing)
+    if case == "duplicate":
+        second = DecisionWindow(at(-4), notice, "qualification", publication)
+        decisions.append(action(a, life, second) | {"event_id": EVENT})
     entity = entity.model_copy(update={"payload": {"event_level_overrides": overrides}})
     sources = tuple(
         _entity(n, r["record_id"], r["schema_version"], r)

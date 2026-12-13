@@ -25,19 +25,24 @@ class HistoricalRecord(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+def _read_original_record(entity, model):
+    if (
+        entity.provenance != "package"
+        or entity.content_fingerprint != entity.source_baseline_fingerprint
+        or entity.entity_schema_version != 1
+    ):
+        raise ValueError("Historical record differs from its reviewed Package")
+    record = model.model_validate_json(json.dumps(entity.payload))
+    if record.record_id != entity.source_entity_id:
+        raise ValueError("Historical record identity mismatch")
+    return record
+
+
 def historical_records(state, kind, model):
     """Only intact, separately applied Package records. No manual override payloads."""
     for entity in state.entities:
         if entity.entity_kind != kind:
             continue
-        if (
-            entity.provenance != "package"
-            or entity.content_fingerprint != entity.source_baseline_fingerprint
-            or entity.entity_schema_version != 1
-        ):
-            raise ValueError("Historical record differs from its reviewed Package")
-        record = model.model_validate_json(json.dumps(entity.payload))
-        if record.record_id != entity.source_entity_id:
-            raise ValueError("Historical record identity mismatch")
+        record = _read_original_record(entity, model)
         if (record.run_id, record.branch_id) == (state.run_id, state.branch_id):
             yield record

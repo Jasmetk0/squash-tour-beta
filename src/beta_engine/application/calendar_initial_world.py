@@ -168,13 +168,13 @@ def initial_turn_pro_evidence(
                      if sporting_bootstrap_policy is not None else PlayerSportingBootstrapPolicy())
 
     if history_branch_id is not None:
-        from beta_engine.application.fax_preseason import preseason_decisions
+        from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
 
         if bootstrap is None or model.decision_evidence is None:
             raise ValueError("Weekly Turn Pro requires the recorded self-perception policy")
         decisions = preseason_decisions(
-            run_id=run_id, branch_id=history_branch_id, players=players,
-            calendar=run_calendar, model=model, seed=seed, bootstrap=bootstrap,
+            PreseasonSource(run_id, history_branch_id, run_calendar, seed),
+            players=players, model=model, bootstrap=bootstrap,
         )
         return InitialTurnProEvidence(
             schema_version="initial_turn_pro.v3", model=model, seed=seed,

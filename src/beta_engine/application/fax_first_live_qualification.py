@@ -35,6 +35,14 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 )
 
 
+def _require_live_cut(binding, week, play):
+    public = binding.public_at(week, play=play)
+    if not public or public["window"] != "qualification" or not public["ranking"]:
+        raise ValueError("Qualification requires an open window and public Entry ranking")
+    if binding.publication.effective.ordinal != -1 or binding.timing.main_open.ordinal != -2:
+        raise ValueError("The W1 Qualification must use the YW36 Entry cutoff")
+
+
 def _source(packages, week, *, joint=False):
     if not packages or following_plan(packages) != (ELEVEN_NOTICE if joint else EIGHT_MAIN):
         raise ValueError("This Run has no reviewed transition from historical Main to live Q")
@@ -48,11 +56,7 @@ def _source(packages, week, *, joint=False):
     event = SeasonCalendarEvent.model_validate(original.payload)
     play = entry_position(week.calendar, event.start_season_week - 1)
     binding = confirmed_binding(packages, entity, play)
-    public = binding.public_at(week, play=play)
-    if not public or public["window"] != "qualification" or not public["ranking"]:
-        raise ValueError("Qualification requires an open window and public Entry ranking")
-    if binding.publication.effective.ordinal != -1 or binding.timing.main_open.ordinal != -2:
-        raise ValueError("The W1 Qualification must use the YW36 Entry cutoff")
+    _require_live_cut(binding, week, play)
     return event, binding
 
 

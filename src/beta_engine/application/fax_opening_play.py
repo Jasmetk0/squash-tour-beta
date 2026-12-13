@@ -112,6 +112,46 @@ def opening_schedule(source):
     )
 
 
+def _reviewed_draw(packages, expected, event, source_fp, projection):
+    (row,) = [
+        e.payload
+        for e in packages.entities
+        if e.source_package_id == expected.package_id
+        and e.source_entity_id == "draw-" + event.event_id
+    ]
+    return FaxReferencePlayerDraw.model_validate_json(
+        json.dumps(
+            {
+                "run_package_state_fingerprint": source_fp,
+                "calendar_projection_fingerprint": projection.fingerprint,
+                "source_event": event.model_dump(mode="json"),
+                "draw_input": row["draw_input"],
+                "draw": row["draw"],
+            }
+        )
+    )
+
+
+def _saved_edition(source, revision, life, event):
+    plan = freeze_knockout_feeder_plan(
+        source=source,
+        source_saved_revision_id=revision.revision_id,
+        source_saved_content_hash=revision.content_hash,
+        calendar=life.week.calendar,
+    )
+    schedule = opening_schedule(source)
+    binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
+    edition = edition_from_saved_plan(
+        plan,
+        binding,
+        life.week,
+        canonical_announcement_week(binding),
+        "adopt-" + event.event_id,
+    )
+    verify_saved_participation(revision.payload, edition, life)
+    return edition
+
+
 def _tour(revision, packages, world, life):
     expected = build_draws(revision.payload, packages, world, life)
     require_document(packages, expected)
@@ -121,40 +161,8 @@ def _tour(revision, packages, world, life):
     editions = []
     source_fp = packages.fingerprint
     for event, entity, _ in opening_events(packages, life.week):
-        (row,) = [
-            e.payload
-            for e in packages.entities
-            if e.source_package_id == expected.package_id
-            and e.source_entity_id == "draw-" + event.event_id
-        ]
-        source = FaxReferencePlayerDraw.model_validate_json(
-            json.dumps(
-                {
-                    "run_package_state_fingerprint": source_fp,
-                    "calendar_projection_fingerprint": projection.fingerprint,
-                    "source_event": event.model_dump(mode="json"),
-                    "draw_input": row["draw_input"],
-                    "draw": row["draw"],
-                }
-            )
-        )
-        plan = freeze_knockout_feeder_plan(
-            source=source,
-            source_saved_revision_id=revision.revision_id,
-            source_saved_content_hash=revision.content_hash,
-            calendar=life.week.calendar,
-        )
-        schedule = opening_schedule(source)
-        binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
-        edition = edition_from_saved_plan(
-            plan,
-            binding,
-            life.week,
-            canonical_announcement_week(binding),
-            "adopt-" + event.event_id,
-        )
-        verify_saved_participation(revision.payload, edition, life)
-        editions.append(edition)
+        source = _reviewed_draw(packages, expected, event, source_fp, projection)
+        editions.append(_saved_edition(source, revision, life, event))
         publication = confirmed_binding(packages, entity, life.week).publication
     tour = OpeningTour(
         life.run_id, life.branch_id, life.week, life.fingerprint, tuple(editions)
@@ -162,6 +170,25 @@ def _tour(revision, packages, world, life):
     for edition in editions:
         require_professional_saved_draw(edition, tour, life)
     return tour, publication
+
+
+def _slot_checkpoint(checkpoint, played):
+    if played.remaining or not played.accepted:
+        raise ValueError("Incomplete opening slot")
+    return checkpoint.model_copy(
+        update={
+            "players": terminal_players(checkpoint.players, played.accepted),
+            "fingerprint": canonical_hash(
+                {
+                    "previous": checkpoint.fingerprint,
+                    "slot": played.snapshot_fingerprint,
+                    "accepted": [
+                        m.model_dump(mode="json") for m in played.accepted
+                    ],
+                }
+            ),
+        }
+    )
 
 
 def _play(tour, world, life, health, head):
@@ -191,22 +218,7 @@ def _play(tour, world, life, health, head):
                 head=head,
             )
             checkpoint, played = accept_slot(checkpoint, slot)
-            if played.remaining or not played.accepted:
-                raise ValueError("Incomplete opening slot")
-            checkpoint = checkpoint.model_copy(
-                update={
-                    "players": terminal_players(checkpoint.players, played.accepted),
-                    "fingerprint": canonical_hash(
-                        {
-                            "previous": checkpoint.fingerprint,
-                            "slot": played.snapshot_fingerprint,
-                            "accepted": [
-                                m.model_dump(mode="json") for m in played.accepted
-                            ],
-                        }
-                    ),
-                }
-            )
+            checkpoint = _slot_checkpoint(checkpoint, played)
     return checkpoint
 
 
@@ -323,18 +335,7 @@ def _match_log(slot, replay):
     return encoded
 
 
-def play_opening(revision, packages, world, life, *, replay=None):
-    health = load_saved_health(
-        revision.payload, run_id=life.run_id, branch_id=life.branch_id
-    )
-    if (
-        not health
-        or len(health) != 1
-        or health[0].source_initial_world_fingerprint != world.fingerprint
-    ):
-        raise ValueError("Save the native opening health baseline before play")
-    tour, publication = _tour(revision, packages, world, life)
-    cp = _play(tour, world, life, health[0], revision.revision_id)
+def _completed_editions(tour, cp, life):
     results = []
     summaries = []
     for authority in tour.editions:
@@ -359,7 +360,10 @@ def play_opening(revision, packages, world, life, *, replay=None):
                 "stages": [a.model_dump(mode="json") for a in result.ranking_awards],
             }
         )
-    w1, w2 = _publish(life, publication, results)
+    return results, summaries
+
+
+def _opening_records(cp, replay, life, w1, w2, summaries):
     records = [
         {
             "schema_version": "fax_opening_slot.v1",
@@ -380,6 +384,24 @@ def play_opening(revision, packages, world, life, *, replay=None):
             "editions": summaries,
         }
     )
+    return records
+
+
+def play_opening(revision, packages, world, life, *, replay=None):
+    health = load_saved_health(
+        revision.payload, run_id=life.run_id, branch_id=life.branch_id
+    )
+    if (
+        not health
+        or len(health) != 1
+        or health[0].source_initial_world_fingerprint != world.fingerprint
+    ):
+        raise ValueError("Save the native opening health baseline before play")
+    tour, publication = _tour(revision, packages, world, life)
+    cp = _play(tour, world, life, health[0], revision.revision_id)
+    results, summaries = _completed_editions(tour, cp, life)
+    w1, w2 = _publish(life, publication, results)
+    records = _opening_records(cp, replay, life, w1, w2, summaries)
     return (
         document(
             RESULTS,

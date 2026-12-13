@@ -55,20 +55,34 @@ class FaxEntryDates:
         )
 
 
-def _check_fixture(event: SeasonCalendarEvent, number: int, play: RunWeekPosition) -> None:
+def _matches_play_week(event, play):
     position = play.calendar_position
+    return (
+        event.start_season_week == play.week == event.end_season_week
+        and event.season_week == play.week
+        and (event.calendar_year, event.year_week) == (position.calendar_year, position.year_week)
+    )
+
+
+def _matches_draw_shape(event, number):
+    category = "GOLD" if number % 2 else "PLATINUM"
+    return (
+        event.category == category
+        and (event.main_draw_size, event.qualification_draw_size) == _DRAW_SIZES[category]
+        and event.wild_cards == 2
+        and event.qualifier_spots == 4
+    )
+
+
+def _check_fixture(event: SeasonCalendarEvent, number: int, play: RunWeekPosition) -> None:
     expected_overrides = {"pre_alpha_release_fixture": True, "acceptance_ordinal": number}
     if (
         event.season != "2000/2001"
         or event.tour_level != "WORLD_TOUR" or not event.is_world_tour
         or event.ranking_status != "ranked"
         or event.event_level_overrides != expected_overrides
-        or event.start_season_week != play.week or event.end_season_week != play.week
-        or event.season_week != play.week
-        or (event.calendar_year, event.year_week) != (position.calendar_year, position.year_week)
-        or event.category != ("GOLD" if number % 2 else "PLATINUM")
-        or (event.main_draw_size, event.qualification_draw_size) != _DRAW_SIZES[event.category]
-        or event.wild_cards != 2 or event.qualifier_spots != 4
+        or not _matches_play_week(event, play)
+        or not _matches_draw_shape(event, number)
     ):
         raise ValueError(f"Changed regular FAX test Edition {event.event_id}")
 

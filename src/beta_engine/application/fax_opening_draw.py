@@ -77,6 +77,16 @@ class HistoricalCut:
         return self.binding.fingerprint
 
 
+def _intact_entity(entities, row):
+    entity = entities.get(row.source_entity_id)
+    return (
+        entity is not None
+        and entity.content_fingerprint == row.fingerprint
+        and entity.source_baseline_fingerprint == row.fingerprint
+        and entity.provenance == "package"
+    )
+
+
 def require_document(packages, doc):
     versions = [v for v in packages.package_versions if v.package_id == doc.package_id]
     entities = {
@@ -88,14 +98,7 @@ def require_document(packages, doc):
         len(versions) != 1
         or versions[0].source_fingerprint != doc.source_fingerprint
         or len(entities) != len(doc.entities)
-        or any(
-            row.source_entity_id not in entities
-            or entities[row.source_entity_id].content_fingerprint != row.fingerprint
-            or entities[row.source_entity_id].source_baseline_fingerprint
-            != row.fingerprint
-            or entities[row.source_entity_id].provenance != "package"
-            for row in doc.entities
-        )
+        or not all(_intact_entity(entities, row) for row in doc.entities)
     ):
         raise ValueError(f"Saved {doc.package_id} differs from its reproduced source")
 

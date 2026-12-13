@@ -79,7 +79,7 @@ def stable_application_identity(slot, decision, *, slot_fingerprint=None):
     )
 
 
-def _historical_slot(packages, lifecycle, week, ordinal):
+def _historical_actions(packages, week, ordinal):
     # The entire matching set is frozen in one hash-verified Saved revision.
     # An API client cannot select, omit or reschedule individual decisions.
     actions = sorted(
@@ -98,6 +98,11 @@ def _historical_slot(packages, lifecycle, week, ordinal):
         or len({a.source_fingerprint for a in actions}) != len(actions)
     ):
         raise ValueError("Missing or duplicate historical Entry decisions")
+    return actions
+
+
+def _historical_slot(packages, lifecycle, week, ordinal):
+    actions = _historical_actions(packages, week, ordinal)
     decisions = tuple(
         EntryDecisionEvidence(
             event_id=r.event_id,

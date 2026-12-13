@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
-from beta_engine.application.fax_preseason import preseason_decisions
+from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
 from beta_engine.application.fax_reference_entry_schedule import (
     REGULAR_IDS,
     plan_regular_entries,
@@ -295,12 +295,9 @@ def _professionals(world, life):
     evidence = _require_original_population(world, life)
     players = {p.player_id: p for p in life.players}
     decisions = preseason_decisions(
-        run_id=world.run_id,
-        branch_id=world.branch_id,
+        PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed),
         players=world.players,
-        calendar=world.run_calendar,
         model=evidence.model,
-        seed=evidence.seed,
         bootstrap=evidence.sporting_bootstrap_policy,
     )
     pros = {}

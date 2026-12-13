@@ -232,6 +232,56 @@ def _play_week(url, view, week, due, *, expected=None):
     return _save(url, view)
 
 
+def _verify_saved_edition(state, matches, eid):
+    (result,) = [
+        r["result"]["completed_editions"][eid]
+        for r in state["receipts"]
+        if eid in r["result"].get("completed_editions", {})
+    ]
+    (auth,) = [
+        a for a in state["editions"] if a["edition"]["edition_id"] == eid
+    ]
+    assert (
+        auth["result_confirmed"]
+        and auth["tournament_fingerprint"] == result["fingerprint"]
+    )
+    inp = auth["canonical_binding"]["draw_input"]
+    field = {
+        *inp["direct_main_player_ids"],
+        *inp["qualification_player_ids"],
+        *inp["wild_card_player_ids"],
+    }
+    awards = result["prepared_awards"]
+    assert field == {a["player_id"] for a in awards}
+    assert set(result["match_ids"]) == {
+        m for m in matches if m.startswith(eid + ":")
+    }
+    return {
+        "event_id": eid,
+        "stages": awards,
+        "awards": len(awards),
+        "matches": len(result["match_ids"]),
+        "winner": result["winner_player_id"],
+        "result_fingerprint": result["fingerprint"],
+    }
+
+
+def _verified_publication(official, life, all_awards, editions, previous):
+    current = {
+        (r["player_id"], x["edition_id"]): x
+        for r in official["rows"]
+        for x in r["counted_results"]
+    }
+    retired = {p["player_id"] for p in life["players"] if p["status"] == "retired"}
+    assert not retired.intersection(r["player_id"] for r in official["rows"])
+    all_awards.update(
+        (a["player_id"], e["event_id"]) for e in editions for a in e["stages"]
+    )
+    assert set(current) == {k for k in all_awards if k[0] not in retired}
+    assert all(current[k] == v for k, v in previous.items() if k[0] not in retired)
+    return current, retired
+
+
 def _verify_saved(server, scope, head, view, tables, weeks=FOUR_WEEKS):
     rev = server.app.state.runtime.repository.get_branch_saved_revision(
         revision_id=head
@@ -257,56 +307,10 @@ def _verify_saved(server, scope, head, view, tables, weeks=FOUR_WEEKS):
     previous = {}
     all_awards = set()
     for week, due in enumerate(weeks, 1):
-        editions = []
-        for eid in due:
-            (result,) = [
-                r["result"]["completed_editions"][eid]
-                for r in state["receipts"]
-                if eid in r["result"].get("completed_editions", {})
-            ]
-            (auth,) = [
-                a for a in state["editions"] if a["edition"]["edition_id"] == eid
-            ]
-            assert (
-                auth["result_confirmed"]
-                and auth["tournament_fingerprint"] == result["fingerprint"]
-            )
-            inp = auth["canonical_binding"]["draw_input"]
-            field = {
-                *inp["direct_main_player_ids"],
-                *inp["qualification_player_ids"],
-                *inp["wild_card_player_ids"],
-            }
-            awards = result["prepared_awards"]
-            assert field == {a["player_id"] for a in awards}
-            assert set(result["match_ids"]) == {
-                m for m in matches if m.startswith(eid + ":")
-            }
-            editions.append(
-                {
-                    "event_id": eid,
-                    "stages": awards,
-                    "awards": len(awards),
-                    "matches": len(result["match_ids"]),
-                    "winner": result["winner_player_id"],
-                    "result_fingerprint": result["fingerprint"],
-                }
-            )
+        editions = [_verify_saved_edition(state, matches, eid) for eid in due]
         official = state["rankings"][week]
-        current = {
-            (r["player_id"], x["edition_id"]): x
-            for r in official["rows"]
-            for x in r["counted_results"]
-        }
         life = content["player_lifecycle"]["states"][week]
-        retired = {p["player_id"] for p in life["players"] if p["status"] == "retired"}
-        assert not retired.intersection(r["player_id"] for r in official["rows"])
-        all_awards.update(
-            (a["player_id"], e["event_id"]) for e in editions for a in e["stages"]
-        )
-        assert set(current) == {k for k in all_awards if k[0] not in retired}
-        assert all(current[k] == v for k, v in previous.items() if k[0] not in retired)
-        previous = current
+        previous, retired = _verified_publication(official, life, all_awards, editions, previous)
         _verify_points(
             {
                 "week_one": state["rankings"][0],

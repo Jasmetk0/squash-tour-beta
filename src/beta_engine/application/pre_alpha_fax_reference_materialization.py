@@ -8,7 +8,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_serializer, model_validator
 
 from beta_engine.application.fax_opening_population import (
-    FaxOpeningPopulation, prepare_opening_population,
+    FaxOpeningPopulation, OpeningDocuments, prepare_opening_population,
 )
 from beta_engine.application.initial_official_ranking_publication import (
     InitialOfficialRankingPublicationService,
@@ -302,9 +302,9 @@ class PreAlphaFaxReferenceMaterializationService:
         )
         if command.request.opening_mode:
             return prepare_opening_population(
-                self, command, run_id=run.run_id, branch_id=branch_id,
+                self, command, scope={"run_id": run.run_id, "branch_id": branch_id},
                 revision=saved_calendar.saved_revision,
-                calendar_document=calendar_document, world_document=world_document,
+                documents=OpeningDocuments(calendar=calendar_document, world=world_document),
                 draft_service=draft_service,
             )
 

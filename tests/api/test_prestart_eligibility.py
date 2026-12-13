@@ -1,10 +1,11 @@
 """Authenticated native opening and synthetic imported historical evidence."""
 
 import json
+from dataclasses import dataclass
 
 import pytest
 
-from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.players.prestart_turn_pro import (
@@ -161,7 +162,17 @@ def prepare(server, clock):
     return life, package, entry, notice, publication
 
 
-def action(player, life, at, notice, kind="main", publication=None):
+@dataclass(frozen=True)
+class DecisionWindow:
+    at: PrestartWeek
+    notice: dict
+    kind: str = "main"
+    publication: dict | None = None
+
+
+def action(player, life, window: DecisionWindow):
+    at, notice = window.at, window.notice
+    kind, publication = window.kind, window.publication
     return {
         "schema_version": PARTICIPATION,
         "run_id": life.run_id,
@@ -205,13 +216,10 @@ def test_native_prestart_eligibility_http_sqlite(tmp_path):
         ][:2]
         at = entry_position(clock, -7)
         pro = pro_record(life, a, at)
-        actions = [action(p, life, at, notice) for p in (a, b)]
-        actions += [
-            action(
-                p, life, entry_position(clock, -4), notice, "definitive_wc", publication
-            )
-            for p in (a, b)
-        ]
+        main = DecisionWindow(at, notice)
+        wild_card = DecisionWindow(entry_position(clock, -4), notice, "definitive_wc", publication)
+        actions = [action(p, life, main) for p in (a, b)]
+        actions += [action(p, life, wild_card) for p in (a, b)]
         apply_history(package, actions + [pro.model_dump(mode="json")], "actions")
         saved = save_packages(server)
         route = entry.removeprefix(server.base_url) + "/participation/"
@@ -272,7 +280,7 @@ def test_wrong_window_policy_and_future_publication_fail():
             {"timing": timing, "announcement": notice, "publication": publication}
         )
     )
-    record = action(player, life, at, notice)
+    record = action(player, life, DecisionWindow(at, notice))
     for change in (
         {"action": "qualification"},
         {"known_publication_fingerprint": canonical_hash(publication)},

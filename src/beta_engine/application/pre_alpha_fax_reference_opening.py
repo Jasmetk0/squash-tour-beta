@@ -49,6 +49,28 @@ def _opening_shape(document: CanonicalPackageDocument) -> dict:
     return opening
 
 
+def _require_test_packages(world, calendar, plan):
+    if (
+        world.package_type != PackageType.WORLD
+        or world.package_id != "official_fax_world" or world.source_version != 1
+        or calendar.package_type != PackageType.CALENDAR
+        or calendar.package_id != CalendarPackageRunAdapter.package_id_for_season(plan["season"])
+        or calendar.source_version != 1
+        or calendar.provenance.get("non_canonical_release_fixture") is not True
+    ):
+        raise ValueError("The opening plan is restricted to the copied FAX V1 test Calendar")
+
+
+def _require_opening_pair(calendar, plan):
+    gold, platinum = plan["edition_ids"]
+    play = (plan["season"], plan["calendar_year"], plan["play_year_week"], 1, 1)
+    if _opening_shape(calendar) != {
+        gold: (*play, "GOLD", 24, 16, 4, "ranked"),
+        platinum: (*play, "PLATINUM", 32, 24, 4, "ranked"),
+    }:
+        raise ValueError("The approved FAX opening pair differs from the copied W1 Editions")
+
+
 def with_opening_plan(
     world: CanonicalPackageDocument, calendar: CanonicalPackageDocument, plan: dict | None,
 ) -> CanonicalPackageDocument:
@@ -59,22 +81,8 @@ def with_opening_plan(
         return calendar
     plan = deepcopy(plan)
     _require_approved_plan(plan)
-    if (
-        world.package_type != PackageType.WORLD
-        or world.package_id != "official_fax_world" or world.source_version != 1
-        or calendar.package_type != PackageType.CALENDAR
-        or calendar.package_id != CalendarPackageRunAdapter.package_id_for_season(plan["season"])
-        or calendar.source_version != 1
-        or calendar.provenance.get("non_canonical_release_fixture") is not True
-    ):
-        raise ValueError("The opening plan is restricted to the copied FAX V1 test Calendar")
-    gold, platinum = plan["edition_ids"]
-    play = (plan["season"], plan["calendar_year"], plan["play_year_week"], 1, 1)
-    if _opening_shape(calendar) != {
-        gold: (*play, "GOLD", 24, 16, 4, "ranked"),
-        platinum: (*play, "PLATINUM", 32, 24, 4, "ranked"),
-    }:
-        raise ValueError("The approved FAX opening pair differs from the copied W1 Editions")
+    _require_test_packages(world, calendar, plan)
+    _require_opening_pair(calendar, plan)
     return calendar.model_copy(update={
         "provenance": {**calendar.provenance, OPENING_KEY: plan},
     })

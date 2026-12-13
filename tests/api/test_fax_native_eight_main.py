@@ -46,11 +46,7 @@ def test_existing_histories_cannot_gain_an_extra_window():
     assert pending_live_entry(state, payload) == ("live_qualification_required:" + FIRST_LIVE,)
 
 
-def _check_saved(server, scope, head):
-    revision = server.app.state.runtime.repository.get_branch_saved_revision(revision_id=head)
-    packages = load_saved_run_package_state(revision.payload, **scope)
-    assert following_plan(packages) == EIGHT_MAIN
-    (life,) = load_saved_lifecycle(revision.payload, **scope)
+def _verify_publications(packages):
     pros = historical_professionals(packages)
     pubs = sorted(historical_records(packages, PUBLICATION, OfficialPublication),
                   key=lambda p: p.effective.ordinal)
@@ -67,6 +63,10 @@ def _check_saved(server, scope, head):
     assert {r.player_id for r in last.rows} == {
         pid for pid, pro in pros.items() if pro.effective.ordinal <= last.completed_through.ordinal
     }
+    return pubs
+
+
+def _main_applications(packages):
     relevant = [e for e in packages.entities if e.payload.get("event_id") == FIRST_LIVE]
     assert not any(e.entity_kind in {"fax_following_field.v1", "fax_opening_draw.v1"} for e in relevant)
     actions = [e.payload for e in relevant if e.entity_kind == "prestart_participation.v1"]
@@ -74,11 +74,26 @@ def _check_saved(server, scope, head):
         a["action"] == "main" and a["effective"]["year_week"] == 35
         and a["known_publication_fingerprint"] is None for a in actions
     )
+    return actions
+
+
+def _verify_submissions(revision, scope, actions):
     submissions = [s for s in load_saved_application_submissions(revision.payload, **scope)
                    if s.event_id == FIRST_LIVE]
     assert len(submissions) == len(actions) == len({s.player_id for s in submissions})
     assert {s.player_id for s in submissions} == {a["player_id"] for a in actions}
     assert all(s.entry_window == "main" and s.submission_week.ordinal == -2 for s in submissions)
+
+
+def _check_saved(server, scope, head):
+    revision = server.app.state.runtime.repository.get_branch_saved_revision(revision_id=head)
+    packages = load_saved_run_package_state(revision.payload, **scope)
+    assert following_plan(packages) == EIGHT_MAIN
+    (life,) = load_saved_lifecycle(revision.payload, **scope)
+    pubs = _verify_publications(packages)
+    last = pubs[-1]
+    actions = _main_applications(packages)
+    _verify_submissions(revision, scope, actions)
     print("008 Saved Main", len(actions), "YW36", len(last.rows), "previous", pubs[-2].fingerprint,
           "head", head, flush=True)
     return canonical_hash({"publication": last.fingerprint, "life": life.fingerprint})
@@ -217,9 +232,32 @@ def _commit_qualification(server, scope, head, digest, tmp_path, monkeypatch):
     return saved, entry
 
 
-def _verify_closed(tmp_path, scope, head, expected, ranking):
+def _verify_qualification(entry, revision, scope):
     from beta_engine.application.native_entry_validation import NativeEntryResolution
 
+    slot = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    batch = slot.to_validated_entry_slot().to_submission_batch()
+    assert batch.fingerprint == entry["submission_batch_fingerprint"]
+    main = {s.player_id for s in load_saved_application_submissions(revision.payload, **scope)
+            if s.event_id == FIRST_LIVE}
+    extra = {s.player_id for s in batch.submissions}
+    assert len(main) == entry["main_count"]
+    assert main.isdisjoint(extra) and len(extra) == entry["qualification_count"] > 0
+    assert all(s.entry_window == "qualification" and s.submission_week.ordinal == 0
+               for s in batch.submissions)
+    field = entry["field"]
+    direct = set(field["direct_main_player_ids"])
+    q = set(field["qualification_player_ids"])
+    below = field["below_qualification_cut_player_ids"]
+    assert direct <= main and len(direct) == 26 and len(q) == 24
+    assert (direct | q | set(below)) == main | extra
+    assert len(direct) + len(q) + len(below) == len(main) + len(extra)
+    assert entry["wild_cards"]["original_wild_card_player_ids"] == below[:2]
+    print("008 verified", len(main), "Main", len(extra), "Q applications",
+          len(direct), "direct", len(q), "Q", below[:2], "WC", flush=True)
+
+
+def _verify_closed(tmp_path, scope, head, expected, ranking):
     with _restart(tmp_path) as server:
         url = _tour(server, scope)
         view = _http(url)
@@ -230,27 +268,8 @@ def _verify_closed(tmp_path, scope, head, expected, ranking):
         entry = receipt["result"]["entry"]
         assert canonical_hash(entry) == expected
         assert entry["draw_week"]["week"] == 5 and "draw" not in entry
-        slot = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
-        batch = slot.to_validated_entry_slot().to_submission_batch()
-        assert batch.fingerprint == entry["submission_batch_fingerprint"]
         revision = server.app.state.runtime.repository.get_branch_saved_revision(revision_id=head)
-        main = {s.player_id for s in load_saved_application_submissions(revision.payload, **scope)
-                if s.event_id == FIRST_LIVE}
-        extra = {s.player_id for s in batch.submissions}
-        assert len(main) == entry["main_count"]
-        assert main.isdisjoint(extra) and len(extra) == entry["qualification_count"] > 0
-        assert all(s.entry_window == "qualification" and s.submission_week.ordinal == 0
-                   for s in batch.submissions)
-        field = entry["field"]
-        direct = set(field["direct_main_player_ids"])
-        q = set(field["qualification_player_ids"])
-        below = field["below_qualification_cut_player_ids"]
-        assert direct <= main and len(direct) == 26 and len(q) == 24
-        assert (direct | q | set(below)) == main | extra
-        assert len(direct) + len(q) + len(below) == len(main) + len(extra)
-        assert entry["wild_cards"]["original_wild_card_player_ids"] == below[:2]
-        print("008 verified", len(main), "Main", len(extra), "Q applications",
-              len(direct), "direct", len(q), "Q", below[:2], "WC", flush=True)
+        _verify_qualification(entry, revision, scope)
         _check_draw_contract(receipt, revision.payload, scope)
         _reject_changed_receipt(revision.payload)
         _http(url + "/preview", command(view, "resolve-live-entry", name="again"), 409)

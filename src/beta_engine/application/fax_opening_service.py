@@ -39,7 +39,7 @@ class FaxOpeningService:
             raise ValueError("Opening requires a fresh native v87 planned FAX copy")
         return revision, packages, world, lives[0]
 
-    def _saved_sources(self, scope, head):
+    def _checked_revision(self, scope, head):
         state = self.repository.get_branch_revision_state(branch_id=scope["branch_id"])
         revision = state.saved_revision
         if (
@@ -49,6 +49,11 @@ class FaxOpeningService:
             or state.working_draft.status != "clean"
         ):
             raise ValueError("FAX opening requires the exact clean Saved head")
+        return revision
+
+
+    def _saved_sources(self, scope, head):
+        revision = self._checked_revision(scope, head)
         payload = revision.payload
         packages = load_saved_run_package_state(payload, **scope)
         world = load_saved_initial_world(payload, **scope)
@@ -106,14 +111,8 @@ class FaxOpeningService:
     def history_seven(self, **kwargs):
         return self.history(**kwargs, following=SEVEN)
 
-    def history(self, *, run_id, branch_id, expected_revision_id, following=None):
-        scope = {"run_id": run_id, "branch_id": branch_id}
-        _, packages, world, life = self._load(scope, expected_revision_id)
-        if len(packages.package_versions) != 2:
-            raise ValueError("Opening history requires the initial two Packages")
-        doc, publications, counts = generate_history(
-            world, life, packages, load_entry_tuning_config(), following=following
-        )
+    @staticmethod
+    def _check_history(following, counts, publications):
         if following == ELEVEN_NOTICE and any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
             raise ValueError("Missing simultaneous YW36 Main submissions")
         publication = next(iter(publications.values()))
@@ -125,7 +124,9 @@ class FaxOpeningService:
             raise ValueError(
                 "Missing opening applications for one of the reviewed windows"
             )
-        version = self._install(scope, expected_revision_id, doc, packages)
+        return publication
+
+    def _stage_timings(self, scope, version, packages, life, following):
         owner = RunEditionEntryTimingService(RunPackageService(self.repository))
         for event, _, timing in opening_events(
             packages, life.week, following=following
@@ -143,6 +144,19 @@ class FaxOpeningService:
                 audit_reason="Apply the approved dates and exact historical publication",
             )
             version = receipt["draft_version"]
+        return version
+
+    def history(self, *, run_id, branch_id, expected_revision_id, following=None):
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        _, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 2:
+            raise ValueError("Opening history requires the initial two Packages")
+        doc, publications, counts = generate_history(
+            world, life, packages, load_entry_tuning_config(), following=following
+        )
+        publication = self._check_history(following, counts, publications)
+        version = self._install(scope, expected_revision_id, doc, packages)
+        version = self._stage_timings(scope, version, packages, life, following)
         saved = self._save(scope, version)
         return {
             "saved_revision_id": saved.revision_id,
@@ -243,19 +257,11 @@ class FaxOpeningService:
             "editions": summaries,
         }
 
-    def publication(self, *, run_id, branch_id, expected_revision_id):
-        """Read the actual Saved publication after verifying deterministic replay against its parent."""
-        from beta_engine.application.fax_opening_draw import require_document
-        from beta_engine.application.fax_opening_play import RESULTS, play_opening
-
-        scope = {"run_id": run_id, "branch_id": branch_id}
-        rev, packages, world, life = self._load(scope, expected_revision_id)
-        if len(packages.package_versions) != 5 or not rev.parent_revision_id:
-            raise ValueError("Missing opening publication")
+    def _publication_parent(self, rev, scope, world, life):
         parent = self.repository.get_branch_saved_revision(
             revision_id=rev.parent_revision_id
         )
-        if not parent or parent.branch_id != branch_id:
+        if not parent or parent.branch_id != scope["branch_id"]:
             raise ValueError("Missing opening source revision")
         source = load_saved_run_package_state(parent.payload, **scope)
         if (
@@ -267,6 +273,18 @@ class FaxOpeningService:
             )
         ):
             raise ValueError("Changed opening population")
+        return parent, source
+
+    def publication(self, *, run_id, branch_id, expected_revision_id):
+        """Read the actual Saved publication after verifying deterministic replay against its parent."""
+        from beta_engine.application.fax_opening_draw import require_document
+        from beta_engine.application.fax_opening_play import RESULTS, play_opening
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        rev, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 5 or not rev.parent_revision_id:
+            raise ValueError("Missing opening publication")
+        parent, source = self._publication_parent(rev, scope, world, life)
         rows = {
             e.source_entity_id: e.payload
             for e in packages.entities

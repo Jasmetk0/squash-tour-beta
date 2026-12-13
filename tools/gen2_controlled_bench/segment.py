@@ -72,6 +72,8 @@ class Driver(_Driver):
         self.pool = getattr(self.store, "slot_pool", None)
         if bool(self.pool) != bool(int(os.environ["G2_PARALLEL"])):
             raise RuntimeError("Requested worker configuration was not installed")
+        if self.pool and self.pool.compact_input != (os.environ["G2_PARALLEL_INPUT"] == "compact"):
+            raise RuntimeError("Requested transport mode was not installed")
         if bool(getattr(self.rt, "slot_ranking", False)) != (os.environ["G2_SLOT_RANKING"] == "1"):
             raise RuntimeError("Requested ranking mode was not installed")
         emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)

@@ -130,7 +130,10 @@ def run_trial(args, source, arm, trial, input_hash):
         timings.update(row["times"])
         phases.update(row["runtime_phases"])
         if (index + 1) % args.block == 0 or index + 1 == len(weeks):
-            pool.update(row["pool"])
+            stats = dict(row["pool"])
+            peak = stats.pop("worker_hwm_mb", 0)
+            pool["worker_hwm_mb"] = max(pool["worker_hwm_mb"], peak)
+            pool.update(stats)
     if pool["restarts"] or pool["parent_fallback"]:
         raise RuntimeError("Unexpected worker recovery")
     if MODES[arm][1] and (not pool["matches"] or not pool["input_transfer_bytes"]):

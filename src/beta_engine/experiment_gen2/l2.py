@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from pathlib import Path
 import zlib
 import time
 
@@ -178,7 +179,7 @@ class L2Store(G2Store):
 
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
-        self.path = str(path)
+        self.path = str(Path(path).resolve())
         self.db = sqlite3.connect(self.path, isolation_level=None)
         self.db.execute("PRAGMA synchronous=FULL")
         from beta_engine.experiment_gen2.ledger import SCHEMA, Counters
@@ -199,7 +200,7 @@ class L2Store(G2Store):
         """A new read-only connection to the same file (empty SQLite page cache)."""
         reader = object.__new__(type(self))
         reader.path = self.path
-        reader.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, isolation_level=None)
+        reader.db = sqlite3.connect(Path(self.path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
         reader.counters = self.counters
         reader.compressed = self.compressed
         reader.file_identity = self.file_identity
@@ -477,7 +478,7 @@ def import_run_l2(source_path, store: L2Store, *, run_id="run", check_production
     from beta_engine.experiment_gen2.migrate import _production_payload_text
 
     started = time.perf_counter()
-    conn = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
+    conn = sqlite3.connect(Path(source_path).resolve(strict=True).as_uri() + "?mode=ro", uri=True)
     rows = conn.execute(
         "SELECT revision_id, branch_id, sequence, parent_revision_id, kind, payload_schema_version, "
         "content_hash, payload_json, change_summary_json FROM branch_saved_revisions WHERE run_id=? "

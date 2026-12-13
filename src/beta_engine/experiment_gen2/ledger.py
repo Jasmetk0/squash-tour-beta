@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sqlite3
+from pathlib import Path
 from dataclasses import dataclass, field
 
 FORMAT = "g2.ledger.v1"
@@ -146,7 +147,7 @@ class G2Store:
     def __init__(self, path, *, create=False):
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
-        self.path = str(path)
+        self.path = str(Path(path).resolve())
         self.db = sqlite3.connect(self.path, isolation_level=None)
         self.db.execute("PRAGMA synchronous=FULL")
         self.counters = Counters()

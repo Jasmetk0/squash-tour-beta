@@ -130,7 +130,7 @@ class CheckpointHash:
         """The first ``count`` window events became closed history."""
         if not count:
             return
-        state = self._extend(events[:count]) if count else self.base
+        state = self._extend(events[:count])
         self.base, self.closed = state, self.closed + count
         self.chain = []
 

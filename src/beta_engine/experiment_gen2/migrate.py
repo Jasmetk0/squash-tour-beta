@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from pathlib import Path
 import time
 
 from beta_engine.experiment_gen2.ledger import (
@@ -46,7 +47,7 @@ def import_run(source_path, store: G2Store, *, run_id="run", check_production_ha
     from beta_engine.domain.run_revisions import saved_revision_content_hash
 
     started = time.perf_counter()
-    conn = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
+    conn = sqlite3.connect(Path(source_path).resolve(strict=True).as_uri() + "?mode=ro", uri=True)
     rows = conn.execute(
         "SELECT revision_id, branch_id, sequence, parent_revision_id, kind, payload_schema_version, "
         "content_hash, payload_json, change_summary_json FROM branch_saved_revisions WHERE run_id=?",

@@ -219,6 +219,25 @@ class _Receipts:
         pass  # the window Tour is the source
 
 
+GLOBAL_SLOT_SCHEMAS = frozenset(f"calendar_global_slot.v{i}" for i in range(1, 5))
+NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
+
+
+def _event_model(entry):
+    from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    if not isinstance(entry, dict):
+        raise TypeError("Global checkpoint event must be a versioned object")
+    if "schema_version" not in entry:
+        raise G2Unsupported("Checkpoint event without schema_version (legacy Union path)")
+    version = entry["schema_version"]
+    return (GlobalSlot if version in GLOBAL_SLOT_SCHEMAS
+            else CalendarNativeSportingWeek if version == NATIVE_WEEK_SCHEMA
+            else CalendarFollowupKnockout)
+
+
 class _MirrorMemo:
     """K-28: exact incremental capture of the mirrored components.
 
@@ -458,7 +477,6 @@ class L5Runtime(L2Runtime):
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
         )
-        from beta_engine.experiment_gen2.runtime_l4 import _event_model
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
@@ -1479,7 +1497,6 @@ class L5Runtime(L2Runtime):
         segment = self._segment_element("cp.events", "match:" + match_id)
         if segment is None:
             raise KeyError(match_id)
-        from beta_engine.experiment_gen2.runtime_l4 import _event_model
 
         for digest in segment["elements"]:
             text = self.sink.get_blob(digest)

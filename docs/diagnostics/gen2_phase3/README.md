@@ -1,0 +1,24 @@
+# Gen II · Phase 3 · předání 13. 12. 2026
+
+Pracovní stav, rozhodnutí o merge má Radim. Při pokračování ověřit aktuální `buuk`, SHA větví, výsledky všech stránek kontrol a rozpracované běhy. Čísla běhů odkazují na GitHub Actions tohoto repozitáře. Před novým během zkontrolovat artefakty a přesné vstupy.
+
+## Integrační pořadí
+
+- Základ C `e8fb488147ea606d6083334c53c3f381c972e970` po #2173 obsahuje #2158, #2166 a #2167. [Výsledky a původ](../gen2_phase2/README.md). Zahrnuté zdrojové PR znovu nezačleňovat, včetně #2163. Historii #2172 přebírá #2174.
+- #2168 `a48bf3de92e222b2eb9b15216d466e8362c0e60c` otevřený na C, 23 úspěšných a 4 přeskočené kontroly. [Agregace](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49162582825/job/151249549714) potvrdila 5 106 případů, 5 101 úspěchů, 5 přeskočení, 0 překryvů. SHA-256 `7e9b3383e2501edde6c5a91b3e44955a4691b57d390835abe10d9596fca3a0f2`. Celkem 45:24, nejdelší shard 18:23, starty shardů 8:49 až 28:04 od vytvoření, 210,75 runner-minut. Cíl pod 20 minut zůstává otevřený.
+- #2171 `2047d7b91530b10b4ef10f92072ae915ba5bf60c` na C. Interní migrace a kontrola historických edic 49164769947 prošla. Ověřit Fast CI 49164769917, globální sloty 49164769898, kariéry 49164769904 a plnou simulaci 49164769958.
+- #2174 `6c25b8b53279f75753b8b87efe826b9e59451675` na C. Volitelný C++17, výchozí Python, žádná kompilace při startu. 49164519231 prošel na x64 Linux, ARM64 Linux a x64 Windows. Dva zrušené běhy na tomto SHA nahradily úspěšné 49164683328 a 49164682842. Ověřit závěr 49164519272. Riziko GEN2-NATIVE-01 otevřené, pouze interní použití.
+- SonarCloud na C hlásí D za spolehlivost a C za bezpečnost nového kódu. Stejná dvojice byla na `1b78a51`, `8b3d824`, `e2389f0` a `b10869d`. Check 151235314949 neobsahuje jednotlivé nálezy. Počet ani totožnost problémů z toho nelze odvodit. Vyžádat aktuální export přiřazený ke konkrétnímu SHA. Kontroly zůstávají zapnuté.
+
+## Měření a závislé větve
+
+- [Matice 49162958971](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49162958971), pořadí BCDDCBA. A `02d8173b95afd7415e0ea51ad31add79e69d1a00`, B `580e8ffb6d095c5f932e9aa7b209dce547338a6f`, C výše, D `cf978b137d563ec4e8ae978e142594f44aaddd09` se zapnutým writerem. Hustý průchod s 1 040 hráči ověřil 290 příkazů, 342 zápasů, 194 Save a historii včetně vývoje. A 279,887 s jednou, průměry B 249,016, C 232,375, D 210,989 s. A/D = 1,33×. D zde není finální #2174. Kariéra ještě běží, job 151235916917.
+- 49164348546 při 53 týdnech nad starším hybridem `dc466d8` potvrdil 698 příkazů, 692 zápasů a 502 Save. Linux x64 445,011 → 404,075 s, ARM64 409,987 → 372,332 s. WinError 32 při odstranění native.sqlite. Samostatná oprava životnosti SQLAlchemy poolu testovacího API v `776e4d4b22be77ef7933b0d5a8fa22850e1a1e69`, pouze Windows nad finálním #2174 v 49169561692.
+- #2175 `5e719817e4905073b22b2e4ec53c7effcb441ecc` nad starším #2174. Jen experiment. 49163602208 samotný MatchEngine −5,84 %, 49163993058 hustý průchod −2,61 %, malý bez přínosu. 49164253619 prošel. Doplňková kontrola s finálním #2174 v 49169558185 nad `85cf952`.
+- #2176 `3e626dc58176fc1de673341bdad5722cbd56446e` nad #2171. [W7](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49164116503) na společném stromu `5e338ef6150d7e966092f53d5a6b759fc854b5c4` doložila 79,735 → 7,160 s za otevření a GET, stejný výstup. Vydání po plném replayi 239,080 s. Úspora až od 4. otevření stejného souboru. Vyžaduje oddělený klíč, nezměněný ověřený zdroj a validátor. Při změně plná cesta nebo odmítnutí. Žádné automatické vydání ani zrychlení hry.
+- Ranking [79ef97c](https://github.com/Jasmetk0/squash-tour-beta/commit/79ef97c76053802d26b40d47947f39cd785b2e17), 49164606411. Na 2 000 edicích, 104 000 příspěvcích a 1 040 hráčích opakované čtení 159 → 28 ms. [Starší varianta](https://github.com/Jasmetk0/squash-tour-beta/commit/668264dd49bc1e9d7d10673a0afbbae530aed1eb) v 49164239403 na 32 hráčích a 17 týdnech 97,686 → 98,111 s, 168 příkazů, 160 zápasů, 124 Save a replay. Nepřenášet důkaz na jiný kód. Ponechat jen jako hypotézu pro dlouhé husté historie s častým opakovaným čtením. Před rozhodnutím měřit i RAM, restart a invalidaci po změně.
+
+## FAX
+
+- #2169 `7739bebbf037872ca845c052d4bcd8ace7d7cfb3`, Draft. CodeScene 8872157 hlásí 35 nových souborů pod 10 a dvě kritické metody. Zachovat společnou projekci z #2171, #2167 i budoucí writer. V4 W7 zůstává pouze čtená, 54 příkazů a 21 revizí. Nedoplňovat původní přihlášky 009/010 zpětně.
+- `work/fax-phase3-v5-calendar-20261213` vychází z #2169. V 49164508028 po W2 a W3 selhal náhled druhého potvrzení W4. `42010077114205b6624a4317eb784b2a52f43d6a` ukládá explicitně každé potvrzení a ověřuje odmítnutí bez Save. Sledovat 49169491094 od W4 a následný replay. Cíl 1 000 hráčů, 61 týdnů a 80 skutečně odehraných edic zůstává otevřený.

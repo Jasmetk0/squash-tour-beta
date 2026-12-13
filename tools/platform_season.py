@@ -47,6 +47,11 @@ def setup():
     assert source.count("native=dict(") == 2
     source = source.replace('inspected=inspected["checkpoint_fingerprint"]',
                             'view_digest=digest(inspected), inspected=inspected["checkpoint_fingerprint"]')
+    # Adapt only our disposable fixture. Keep both pinned checkouts intact.
+    api_import = "from tests.api.test_saved_revision_history_api import ApiServer"
+    assert source.count(api_import) == 1
+    source = source.replace(api_import, "from platform_fixture import managed_server as ApiServer")
+    shutil.copyfile(ROOT / "probe/tools/platform_fixture.py", WORK / "platform_fixture.py")
     (WORK / "segment.py").write_text(source, encoding="utf-8")
     # The imported _Driver methods never call the Linux-only diagnostic functions.
     if WINDOWS:

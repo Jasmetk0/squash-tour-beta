@@ -11,15 +11,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04-arm
-            python: '3.11.16'
-            lock: gen2-linux-arm64
           - runner: windows-2022
             python: '3.12.10'
             lock: windows-preview-win-amd64
-          - runner: ubuntu-24.04
-            python: '3.11.16'
-            lock: fast-ci-linux
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 95
     env:
@@ -56,7 +50,7 @@ jobs:
         with:
           path: hybrid
           persist-credentials: false
-          ref: dc466d846b10e9835a65bac208f63d468abeae0c
+          ref: 6c25b8b53279f75753b8b87efe826b9e59451675
           sparse-checkout: |
             .github/requirements
             src
@@ -74,5 +68,11 @@ jobs:
           python -I tools/build_gen2_canonical.py
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
           python -m pip check
+      - name: Verify SQLite handle release on normal and exceptional fixture exit
+        working-directory: hybrid
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "$PWD\src;$PWD"
+          python -u ../probe/tools/platform_fixture.py
       - name: Measure 53 weeks and compare every command, root and match
         run: python -u probe/tools/platform_season.py

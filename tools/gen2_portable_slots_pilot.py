@@ -186,6 +186,19 @@ def database_digest(path):
         return hashlib.file_digest(database, "sha256").hexdigest()
 
 
+def differences(left, right, path="root"):
+    if left == right:
+        return
+    if isinstance(left, dict) and isinstance(right, dict):
+        for key in sorted(left.keys() | right.keys()):
+            yield from differences(left.get(key, "<left missing>"), right.get(key, "<right missing>"), f"{path}.{key}")
+    elif isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+        for index, (a, b) in enumerate(zip(left, right)):
+            yield from differences(a, b, f"{path}[{index}]")
+    else:
+        yield path, str(left)[:120], str(right)[:120]
+
+
 def run_pair(source, expected_head, pair, source_digest):
     engines = ("gen1", "gen2") if pair % 2 == 0 else ("gen2", "gen1")
     rows, evidence = [], []
@@ -195,6 +208,9 @@ def run_pair(source, expected_head, pair, source_digest):
         assert database_digest(source) == source_digest
         rows.append({"pair": pair, **sample})
         evidence.append(sporting_evidence)
+    if evidence[0] != evidence[1]:
+        delta = list(differences(*evidence))
+        print('UNMATCHED', len(delta), json.dumps(delta[:25]), flush=True)
     assert evidence[0] == evidence[1]
     return rows, evidence[0]
 
@@ -226,6 +242,9 @@ def benchmark(root, pairs):
         samples, evidence = run_pair(source, initial["saved_head_revision_id"], pair, digest)
         if reference is None:
             reference = evidence
+        if evidence != reference:
+            delta = list(differences(reference, evidence))
+            print('PAIR_DRIFT', len(delta), json.dumps(delta[:25]), flush=True)
         assert evidence == reference
         rows.extend(samples)
     proof = json.dumps(reference, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")

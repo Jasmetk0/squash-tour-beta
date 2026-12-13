@@ -16,7 +16,18 @@ from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import _request
 
 
+def _wait_for_signal(signal, message):
+    if not signal.wait(10):
+        raise TimeoutError(message)
+
+
 def verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, path, pre_alpha):
+    _reject_rehashed_inputs(repo, run_id, branch_id, profile, path, pre_alpha)
+    _reject_changed_revision(repo, saved_id, path, pre_alpha)
+    _verify_concurrent_profile(repo, run_id, branch_id, profile, pre_alpha)
+
+
+def _reject_rehashed_inputs(repo, run_id, branch_id, profile, path, pre_alpha):
     for model, parse, damage in (
         (InitialWorldStateModel, parse_initial_world_json, "world"),
         (RunPackageStateModel, RunPackageState.model_validate_json, "package"),
@@ -45,6 +56,8 @@ def verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, path, pre_al
             row.payload_json, row.fingerprint = original
         assert _request("GET", pre_alpha + "/fax-acceptance-profile") == (200, profile)
 
+
+def _reject_changed_revision(repo, saved_id, path, pre_alpha):
     with repo._session_factory.begin() as session:
         row = session.get(BranchSavedRevisionModel, saved_id)
         original = row.payload_json
@@ -58,6 +71,8 @@ def verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, path, pre_al
     with repo._session_factory.begin() as session:
         session.get(BranchSavedRevisionModel, saved_id).payload_json = original
 
+
+def _verify_concurrent_profile(repo, run_id, branch_id, profile, pre_alpha):
     captured, committed, armed = threading.Event(), threading.Event(), threading.Event()
     errors = []
     armed.set()
@@ -69,13 +84,11 @@ def verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, path, pre_al
         if armed.is_set() and "FROM branch_working_drafts" in statement:
             armed.clear()
             captured.set()
-            if not committed.wait(10):
-                raise TimeoutError("Concurrent writer did not commit")
+            _wait_for_signal(committed, "Concurrent writer did not commit")
 
     def writer():
         try:
-            if not captured.wait(10):
-                raise TimeoutError("Profile did not reach its captured draft")
+            _wait_for_signal(captured, "Profile did not reach its captured draft")
             with repo._session_factory.begin() as session:
                 draft = session.scalar(select(BranchWorkingDraftModel).where(BranchWorkingDraftModel.branch_id == branch_id))
                 draft.status = "dirty"

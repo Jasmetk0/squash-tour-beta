@@ -1,0 +1,122 @@
+name: Gen II isolated sampler candidate and HTTP comparison
+on:
+  push:
+    branches:
+      - diagnostic/phase3-match-sampler-handoff-20261213
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: 'src:.'
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: probe
+          persist-credentials: false
+          sparse-checkout: |
+            tools/sampler_candidate_http.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6c25b8b53279f75753b8b87efe826b9e59451675
+          path: control
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            scripts
+            tools
+            config
+            data
+            .github/requirements
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6e3d44e768e0f4ae8932de39d0ee641b2bb5dfc2
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            scripts
+            tools
+            config
+            data
+            .github/requirements
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Check both pins and exact production blob identity with measured F
+        run: |
+          set -euo pipefail
+          test "$(git -C control rev-parse HEAD)" = "6c25b8b53279f75753b8b87efe826b9e59451675"
+          test "$(git -C candidate rev-parse HEAD)" = "6e3d44e768e0f4ae8932de39d0ee641b2bb5dfc2"
+          cd candidate
+          python - <<'PY'
+          import subprocess
+          expected = {
+              "scripts/benchmark_match_engine.py": "e9b369145761c91bb61534af190d9ce6f035300e",
+              "src/beta_engine/core/rng.py": "a20640b6ca5988734622d2d9661ccf6dae97e8a5",
+              "src/beta_engine/domain/matches/match_engine.py": "d86c6169972397e2f8904ced843f6b5024b20078",
+              "src/beta_engine/domain/matches/segment_stream.py": "0f25e02814f828dbb207f205379387db9f563fee",
+              "src/beta_engine/experiment_gen2/native_sampling.py": "7db0b780b7e3753d226d90448160eb8bdeb75b1a",
+              "src/beta_engine/experiment_gen2/runtime_l5.py": "2905ccd2388ee3a5925fbd1f11c35567797fbff4",
+              "src/beta_engine/experiment_gen2/segment_sampler.cpp": "8fdabdb5274e891ef9971ee4af4b30dfe1611a5b",
+              "tools/build_gen2_canonical.py": "c89e2f58b237071aa7c979a138a314b228813d1a",
+              "tools/build_gen2_segment.py": "2589a667d719f6c9a2866644d27c59882fafa135",
+          }
+          for filename, digest in expected.items():
+              actual = subprocess.check_output(["git", "hash-object", filename], text=True).strip()
+              assert actual == digest, filename
+              print("F_BLOB", digest, filename)
+          PY
+      - name: Locked install and independent canonical builds
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          for tree in control candidate; do
+            python -I "$tree/tools/build_gen2_canonical.py"
+            python -I "$tree/tools/build_gen2_canonical.py" --check
+          done
+      - name: Preserve writer-only CI with no installed sampler
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          python -c "import importlib.util as u; assert u.find_spec('beta_engine.experiment_gen2._g2_segment') is None"
+          python -m pytest -o addopts= -sq --maxfail=1 --junitxml=writer.xml tests/experiment_gen2/test_gen2_hybrid_handoff.py
+      - name: Explicit sampler build, negative checks, full match output, combined recovery and replay
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          python -I tools/build_gen2_segment.py
+          python -c "from beta_engine.experiment_gen2.native_sampling import _load; assert _load()(bytes(112)) is None"
+          python -m pytest -o addopts= -sq --maxfail=1 --junitxml=combined.xml \
+            tests/core/test_rng.py \
+            tests/experiment_gen2/test_gen2_segment_draws.py tests/experiment_gen2/test_gen2_native_encoding.py \
+            tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_rally_control.py \
+            tests/domain/test_match_stamina.py tests/domain/test_match_health.py tests/domain/test_match_gameplans.py
+      - name: Internal Admin through HTTP with both verification modes
+        working-directory: candidate
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+          SQUASH_GEN2_CPP_SEGMENT_DRAWS: verify
+        run: |
+          set -euo pipefail
+          python -m pytest -o addopts= -sq --maxfail=1 --junitxml=api.xml tests/api/test_gen2_internal.py
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          for path, number in (("writer.xml", 1), ("combined.xml", 74), ("api.xml", 4)):
+              root = ET.parse(path)
+              count = len(root.findall(".//testcase"))
+              assert count == number and not root.findall(".//skipped"), (path, count)
+              print("VERIFIED_TESTS", path, count)
+          PY
+      - name: Real isolated D and candidate Admin timing in DFFD order
+        working-directory: candidate
+        run: python -s ../probe/tools/sampler_candidate_http.py "$RUNNER_TEMP/paired-admin"

@@ -28,6 +28,7 @@ import base64
 import ctypes
 import ctypes.util
 import json
+from pathlib import Path
 import sys
 
 CTX_BYTES = 112  # sizeof(SHA256_CTX): h[8], Nl, Nh, data[16], num, md_len (all 32-bit)
@@ -36,10 +37,22 @@ STATE_KIND = f"openssl.sha256_ctx.v1.{sys.byteorder}"
 _lib = None
 
 
+def _crypto_path():
+    if sys.platform != "win32":
+        return ctypes.util.find_library("crypto")
+    # Standard 64-bit CPython installers ship the OpenSSL 3 runtime with
+    # their own DLLs. Never resolve a bare DLL from the Run or current folder.
+    folder = Path(sys.base_prefix).resolve() / "DLLs"
+    library = folder / "libcrypto-3.dll"
+    if library.is_file() and library.resolve().parent == folder:
+        return str(library)
+    return None
+
+
 def _crypto():
     global _lib
     if _lib is None:
-        name = ctypes.util.find_library("crypto")
+        name = _crypto_path()
         if not name:
             raise RuntimeError("Gen II-L5 K-24 needs libcrypto for an exportable SHA-256 state")
         lib = ctypes.CDLL(name)
@@ -142,4 +155,13 @@ class CheckpointHash:
     def from_json(cls, data, text_of):
         if data.get("kind") != STATE_KIND:
             raise ValueError("Checkpoint hash state has a foreign encoding")
-        return cls(Sha256State(base64.b64decode(data["state"])), int(data["closed"]), text_of)
+        raw = base64.b64decode(data["state"], validate=True)
+        if len(raw) != CTX_BYTES:
+            raise ValueError("SHA-256 state has a foreign size")
+        # Only the standard, byte-aligned SHA256_CTX shape may reach OpenSSL.
+        partial = int.from_bytes(raw[104:108], sys.byteorder)
+        size = int.from_bytes(raw[108:112], sys.byteorder)
+        bits = int.from_bytes(raw[32:36], sys.byteorder)
+        if size != 32 or bits % 8 or partial != (bits // 8) % 64:
+            raise ValueError("Invalid checkpoint SHA-256 state")
+        return cls(Sha256State(raw), int(data["closed"]), text_of)

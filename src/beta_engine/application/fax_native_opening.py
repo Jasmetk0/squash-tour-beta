@@ -410,10 +410,10 @@ def _reviewed_following(calendar):
 
 
 def _live_entry_blocker(state, payload) -> str | None:
-    from beta_engine.domain.tournaments.opening_main import opening_publication
+    from beta_engine.domain.tournaments.opening_main import opening_publication, second_week_receipt
 
     if state.week.season_index == 0 and state.week.week == 2 and opening_publication(state):
-        return "opening_entry_required:W2"
+        return "opening_entry_required:W2" if second_week_receipt(state) is None else None
     if state.week.season_index != 0 or state.week.week != 1:
         return None
     calendar = payload["content"]["run_package_state"]["state"]

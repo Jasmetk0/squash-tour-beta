@@ -1,0 +1,134 @@
+name: Gen II combined v5 FAX through the calendar year boundary
+
+on:
+  push:
+    branches:
+      - 'diagnostic/phase3-v5-hybrid-year-20261213'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  opening:
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: v5
+            artifact: '16627639243'
+            digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+      SQUASH_GEN2_CPP_CANONICAL: 'on'
+      HISTORY: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Build and verify the optional module without changing the engine defaults
+        run: |
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Verify the shared qualification and timing contracts
+        run: |
+          python -m pytest -o addopts= -q --maxfail=1 \
+            tests/domain/test_edition_entry_timing.py tests/application/test_opening_main.py \
+            tests/application/test_native_entry_qualification.py tests/application/test_fax_opening_windows.py tools/test_migration_ownership.py
+      - name: Authenticate the archived native W2 database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              names = [name for name in archive.namelist() if Path(name).name == "pair.db"]
+              print("Native copies", names)
+              if os.environ["HISTORY"] == "v4":
+                  names = [name for name in names if "test_008_live_qualification_sa0/" in name]
+              else:
+                  names = [name for name in names if name == "test_eleven_notice_slot_and_li0/pair.db"]
+              member, = names
+              with archive.open(member) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          sha256sum "$RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+      - name: Migrate, inspect, exercise the actual Admin and restart
+        run: |
+          mkdir -m 700 fax-verification
+          cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
+          python -u tools/gen2_fax_w2.py "$HISTORY"
+      - name: Verify every accelerated byte across W3 through W5
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+        run: python -u tools/gen2_fax_regular.py --until 5
+      - name: Compare W3 through W5 against Python and original result serialization
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/gen2_fax_regular.py --until 5 --control
+      - name: Play through W7 with both original 009 and 010 sources
+        run: python -u tools/gen2_fax_regular.py --until 7
+      - name: Play W8 to W13 and check the previous v5 sporting results
+        run: |
+          python -u tools/gen2_fax_regular.py --until 13
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("fax-verification")
+          opening = json.loads((root / "verified.json").read_text())
+          assert opening["input"] == "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+          assert opening["play"]["checkpoint"] == "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700"
+          assert opening["play"]["players"] == "57484d2d48ccc68b3653f8d40e1f4986b02339c24ef7795e280a6ae608029556"
+          weeks = json.loads((root / "weeks.json").read_text())["weeks"]
+          assert [r["week"] for r in weeks] == list(range(3,14))
+          expected = [[51,2769,705,"dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4807,529,"382f9cb5e72d5a54b5cd9e76006d967531c5e6751e1cda0309c6752e779da31a","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2016,592,"fa09da9c53f2d654fd4b02bb2655baa7957cf0c9687e07c2c05b928518742c3e","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,2865,713,"c18b23bfac58ee765683501740099bd24cbd6f3886cd8c9820e290acf7cbf0c0","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4803,533,"2168650ce306965c1c09de329ac17e5e944a88a5713c95a8dbf50912e4fb1a09","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2283,584,"e3ce341e4eb3b12c160582df5d0fb3d4b63d0238e14be18b1d65677f38d626c5","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3042,563,"41369da3751f0a11a25ff4ebd01d78b3c3e60b1d8261f736fddbed46792ca473","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4974,692,"6a1631ee527e7d92470e8d5c56e7a31b00b5a7f4161753def78a7be04d62ab01","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2107,565,"450ba229d43dae43ee9efa24097624ba291b994d2ceca893b1ce1e4205fbb061","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3186,600,"1016f8109e16a33e7e90ffed7dbdd76ca69bc68862658cdae02dc711e0249823","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4696,709,"7497d3662979c16f8b3514ecbae74215c7e60d0f92d37b8a90de6b77a2aa31c9","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]]
+          for row, fields in zip(weeks, expected, strict=True):
+              assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
+          print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
+          PY
+      - name: Continue the same history through W18
+        run: python -u tools/gen2_fax_regular.py --until 18
+      - name: W19 to W25 including the last Year Week 61
+        run: python -u tools/gen2_fax_regular.py --until 25
+      - name: W26 in the new calendar year and open W27
+        run: python -u tools/gen2_fax_regular.py --until 26
+      - name: Reopen and replay every command from migration using Python
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/gen2_fax_regular.py --until 26 --replay
+      - name: Verify source and tracked files
+        if: always()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD
+      - name: Keep only calendar verification reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-year-boundary-${{ matrix.version }}
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30

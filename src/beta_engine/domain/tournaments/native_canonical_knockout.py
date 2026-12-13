@@ -7,6 +7,8 @@ from functools import cached_property
 from typing import Literal
 
 from pydantic import Field, model_validator
+from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualification
+
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -71,6 +73,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
     draw_input: TournamentDrawInputAuthority
     calendar: RunCalendar
     schedule: NativeCanonicalRoundSchedule
+    live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @classmethod
     def from_plan(cls, plan, schedule):
@@ -82,6 +85,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
             calendar_projection_fingerprint=plan.source.calendar_projection_fingerprint,
             source_event=plan.source.source_event,
             draw_input=plan.source.draw_input,
+            live_qualification=plan.source.live_qualification,
             calendar=plan.calendar,
             schedule=schedule,
         )
@@ -92,6 +96,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,
             source_event=self.source_event,
             draw_input=self.draw_input,
+            live_qualification=self.live_qualification,
             draw=draw,
         )
         plan = freeze_knockout_feeder_plan(

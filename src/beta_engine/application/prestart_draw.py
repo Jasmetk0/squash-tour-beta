@@ -20,6 +20,9 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None, open
     ]
     if len(matches) != 1:
         raise ValueError("Missing or ambiguous Saved Edition")
+    if authority.canonical_binding.live_qualification is not None:
+        _verify_crossing_entry(packages, authority, lifecycle, opening_receipt)
+        return
     binding = confirmed_binding(packages, matches[0], play)
     if binding.fingerprint != draw.tournament_ranking_authority_fingerprint:
         raise ValueError("Draw source differs from historical participation authority")
@@ -29,6 +32,24 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None, open
         _verify_live_draw(authority, lifecycle, tour, binding, opening_receipt)
         return
     require_prestart_draw(packages, lifecycle, binding, play, draw)
+
+
+def _verify_crossing_entry(packages, authority, lifecycle, receipt):
+    from beta_engine.application.fax_opening_history import confirmed_opening_mains
+    from beta_engine.domain.run_packages import canonical_hash
+
+    binding = authority.canonical_binding
+    proof = binding.live_qualification
+    source, play = confirmed_opening_mains(packages, lifecycle.week.calendar)[binding.draw_input.event_id]
+    if (
+        receipt is None or canonical_hash(receipt.model_dump(mode="json")) != proof.qualification_receipt
+        or source.announcement.fingerprint != proof.notice_fingerprint
+        or source.announcement.effective != proof.verify(binding)
+        or proof.draw != lifecycle.week or proof.play != play
+        or packages.fingerprint != proof.package_fingerprint
+    ):
+        raise ValueError("Live qualification requires its actual prestart notice and signed decisions")
+    _require_available_draw_players(lifecycle, binding.draw_input)
 
 
 def _verify_live_draw(authority, lifecycle, tour, binding, opening_receipt):

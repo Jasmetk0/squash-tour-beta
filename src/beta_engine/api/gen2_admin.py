@@ -20,15 +20,18 @@ def _with_pending_entry(runtime, view):
     """Expose the closed opening receipt to Admin only after its explicit Save."""
     if not view["saved"] or "pending_opening_entry" in view:
         return view
-    if runtime.state.week.ordinal != 1:
+    if runtime.state.week.ordinal < 1:
         return view
-    from beta_engine.experiment_gen2.saved_draw import pending_entry
+    from beta_engine.experiment_gen2.saved_draw import pending_entry, required_draws
 
     entry = pending_entry(runtime)
     if entry:
         view.update(entry)
         for key in ("transition_blockers", "season_transition_blockers"):
-            view[key] = list(dict.fromkeys(["opening_entry_required:W2", *view[key]]))
+            view[key] = list(dict.fromkeys([f"opening_entry_required:W{runtime.state.week.week}", *view[key]]))
+    elif draws := required_draws(runtime):
+        for key in ("transition_blockers", "season_transition_blockers"):
+            view[key] = list(dict.fromkeys([*view[key], *("saved_draw_required:" + eid for eid in draws)]))
     return view
 
 

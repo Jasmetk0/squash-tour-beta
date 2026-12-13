@@ -66,6 +66,7 @@ from beta_engine.domain.matches.rally_rules import (
     RallyRulesResolver,
     StandardRallyRuleContext,
 )
+from beta_engine.domain.matches.segment_stream import for_segment
 from beta_engine.domain.matches.stamina import (
     EffectiveMatchStaminaSnapshot,
     MatchStaminaLog,
@@ -2532,7 +2533,9 @@ class MatchEngine:
         cumulative_workloads = list(opening_workloads)
         current_state = opening_state
         for segment_index in range(1, calibration.maximum_control_segments + 1):
-            segment_rng = rng.branch(SeedScope.MATCH, "segment", segment_index)
+            segment_rng = for_segment(
+                rng.branch(SeedScope.MATCH, "segment", segment_index), player_ids
+            )
             effort_changes: list[RallyEffortChange] = []
             for player_index, participant in enumerate(participants):
                 perceived_reserve = cls._clamp(

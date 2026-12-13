@@ -1283,13 +1283,14 @@ def slot_match_inputs(slot, item):
     return inputs
 
 
-def calculate_match(slot, item):
+def calculate_match(slot, item, *, _observe_result=None):
     inputs = slot_match_inputs(slot, item)
     ctx = inputs["input_context"]
     anchor = continuation_anchor(SimpleNamespace(**inputs))
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
     _, effects = continuation_effects(
-        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"]
+        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"],
+        _observe_result=_observe_result,
     )
     return CalendarContinuationMatch(
         **inputs, result=result, effects=effects, log_anchor_hash=anchor

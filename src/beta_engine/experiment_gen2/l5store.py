@@ -88,6 +88,7 @@ class L5Store:
         from beta_engine.experiment_gen2.parallel_slots import configured_pool
 
         self.slot_pool = configured_pool()
+        self.serial_encoding_stats = {}
         self.path, self.run_id = str(Path(path).resolve()), run_id
         self.db = sqlite3.connect(self.path, isolation_level=None)
         try:
@@ -131,6 +132,7 @@ class L5Store:
         reader.path, reader.run_id = self.path, self.run_id
         reader.db = sqlite3.connect(Path(self.path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
         reader.slot_pool = None
+        reader.serial_encoding_stats = {}
         reader.counters = self.counters
         reader.file_identity = self.file_identity
         return reader

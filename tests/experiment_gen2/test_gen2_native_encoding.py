@@ -120,3 +120,103 @@ def test_native_recursion_limit_and_unicode_errors(native):
     for encode in (reference, native):
         with pytest.raises(UnicodeEncodeError):
             encode({"s": "\ud800"})
+
+
+@pytest.mark.pr_critical
+def test_copied_context_cannot_borrow_active_writer_across_threads():
+    from contextvars import copy_context
+
+    stats = {}
+    writer = LocalWriter(reference, True, stats)
+    with ThreadPoolExecutor(max_workers=1) as pool, active_writer(writer):
+        context = copy_context()
+        assert pool.submit(context.run, canonical_bytes, "remote").result(timeout=10) == b'"remote"'
+        assert stats == {}
+        assert canonical_bytes("local") == b'"local"'
+    assert stats["calls"] == stats["verified"] == 1
+
+
+@pytest.mark.pr_critical
+def test_unsupported_abi_and_stale_build_preserve_reference_path(monkeypatch):
+    from types import SimpleNamespace
+    from beta_engine import experiment_gen2
+    from beta_engine.experiment_gen2 import native_encoding
+
+    for supported, api, minor in ((False, 1, 11), (True, 0, 11), (True, 1, 100)):
+        monkeypatch.setattr(native_encoding, "supported_target", lambda current=supported: current)
+        fake = SimpleNamespace(WRITER_API=api, PY_MINOR=minor, encode=reference)
+        monkeypatch.setattr(experiment_gen2, "_g2_canonical", fake, raising=False)
+        monkeypatch.setenv("G2_CPP_CANONICAL", "on")
+        assert native_encoding.configured_writer(None) is None
+        monkeypatch.setenv("G2_CPP_CANONICAL", "verify")
+        with pytest.raises(RuntimeError, match="requires the compiled"):
+            native_encoding.configured_writer(None)
+
+
+@pytest.mark.pr_critical
+def test_internal_configuration_requires_explicit_request(monkeypatch):
+    from beta_engine.experiment_gen2 import internal
+    from types import SimpleNamespace
+
+    for selected in (None, "off", "1", "unknown", "on", "verify"):
+        environment = {"G2_CPP_CANONICAL": "on"}
+        if selected is not None:
+            environment["SQUASH_GEN2_CPP_CANONICAL"] = selected
+        monkeypatch.setattr(internal, "os", SimpleNamespace(environ=environment))
+        internal.configure_internal_runtime()
+        expected = selected if selected in {"on", "verify"} else None
+        assert environment.get("G2_CPP_CANONICAL") == expected
+        assert environment["G2_SERIAL_RESULT_BYTES"] == "1"
+
+
+@pytest.mark.pr_critical
+def test_failed_writer_does_not_leak_into_subsequent_work():
+    stats = {}
+    with pytest.raises(TypeError, match="result type"):
+        with active_writer(LocalWriter(lambda value: bytearray(b"1"), False, stats)):
+            canonical_bytes(1)
+    assert not stats and scoped_writer.get() is None
+    assert canonical_bytes(2) == b"2"
+
+
+def test_native_matches_extreme_and_adjacent_values(native):
+    import math
+    import struct
+
+    generator = random.Random(2172)
+    rows = []
+    for _ in range(4096):
+        x, = struct.unpack("!d", generator.getrandbits(64).to_bytes(8, "big"))
+        if math.isfinite(x):
+            rows.append([x, math.nextafter(x, 0.0), -x])
+    records = [{"\x00": rows, "\U00010000": "e\u0301", "\ufffe": "é"}]
+    assert native(records) == reference(records)
+    assert native([{}, {"k": 0}, {}, [], (), {"b": 0, "a": 2}]) == b'[{},{"k":0},{},[],[],{"a":2,"b":0}]'
+
+
+@pytest.mark.pr_critical
+def test_checkpoint_continuation_verifies_abi_and_buffer_boundaries():
+    import base64
+    import hashlib
+    import sys
+    from beta_engine.experiment_gen2.l5hash import CheckpointHash, Sha256State
+
+    for size in (0, 1, 55, 56, 63, 64, 65, 127, 128, 257):
+        prefix = bytes(i % 256 for i in range(size))
+        state = Sha256State().update(prefix)
+        document = CheckpointHash(state, 0, None).to_json()
+        resumed = CheckpointHash.from_json(document, None).base
+        tail = b"\x00\x01test"
+        assert resumed.update(tail).hexdigest() == hashlib.sha256(prefix + tail).hexdigest()
+        assert state.hexdigest() == hashlib.sha256(prefix).hexdigest()
+    for offset, value in ((32, 1), (104, 64), (104, 0), (108, 28), (108, 33)):
+        body = bytearray(state.raw())
+        body[offset:offset + 4] = value.to_bytes(4, sys.byteorder)
+        with pytest.raises(ValueError, match="Invalid checkpoint"):
+            CheckpointHash.from_json({**document, "state": base64.b64encode(body).decode()}, None)
+    with pytest.raises(ValueError, match="foreign encoding"):
+        CheckpointHash.from_json({**document, "kind": "other"}, None)
+    with pytest.raises(ValueError, match="foreign size"):
+        CheckpointHash.from_json({**document, "state": "AA=="}, None)
+    with pytest.raises(ValueError):
+        CheckpointHash.from_json({**document, "state": document["state"] + "!"}, None)

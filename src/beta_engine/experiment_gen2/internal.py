@@ -73,7 +73,11 @@ def migrate(source, target, *, run_id, branch_id, expected_head):
             raise ValueError("Migration requires the exact clean Saved Run/Branch head")
 
         stock = build_runtime(database_url="sqlite:///" + snapshot.as_posix())
-        view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+        try:
+            view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+        finally:
+            # Release pooled handles before importing or deleting the disposable Windows snapshot.
+            stock.repository._engine.dispose()
         if not view["saved"] or view["saved_head_revision_id"] != expected_head:
             raise ValueError("Migration requires the exact clean Saved Tour and sporting state")
 

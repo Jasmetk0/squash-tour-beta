@@ -151,16 +151,22 @@ def run_sample(source, path, engine, expected_head):
     return {"engine": engine, "materialize_seconds": materialize, **metrics}, evidence
 
 
-def run_pair(source, root, expected_head, pair):
+def database_digest(path):
+    with path.open("rb") as database:
+        return hashlib.file_digest(database, "sha256").hexdigest()
+
+
+def run_pair(source, root, expected_head, pair, source_digest):
     engines = ("gen1", "gen2") if pair % 2 == 0 else ("gen2", "gen1")
     rows, evidence = [], []
     for engine in engines:
         path = root / f"{pair}-{engine}.sqlite"
         sample, sporting_evidence = run_sample(source, path, engine, expected_head)
+        assert database_digest(source) == source_digest
         rows.append({"pair": pair, **sample})
         evidence.append(sporting_evidence)
     assert evidence[0] == evidence[1]
-    return rows
+    return rows, evidence[0]
 
 
 def engine_medians(rows, engine):
@@ -182,14 +188,20 @@ def benchmark(root, pairs):
         initial = inspect(admin)
         assert initial["saved"] and initial["next_slot"]["remaining"] == 4
     preparation = perf_counter() - prepare
-    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    digest = database_digest(source)
     rows = []
+    reference = None
     for pair in range(pairs):
-        rows.extend(run_pair(source, root, initial["saved_head_revision_id"], pair))
-        assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
+        samples, evidence = run_pair(source, root, initial["saved_head_revision_id"], pair, digest)
+        if reference is None:
+            reference = evidence
+        assert evidence == reference
+        rows.extend(samples)
+    proof = json.dumps(reference, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     medians = {engine: engine_medians(rows, engine) for engine in ("gen1", "gen2")}
     return {
         "schema_version": 1, "pairs": pairs, "stock_source_preparation_seconds": preparation,
+        "source_sha256": digest, "sporting_evidence_sha256": hashlib.sha256(proof).hexdigest(),
         "medians": medians, "samples": rows,
         "sporting_state_and_results_equal": True, "source_unchanged": True,
     }

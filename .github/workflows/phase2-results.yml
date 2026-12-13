@@ -1,0 +1,57 @@
+name: Check all 5094 Test Suite 2.0 outcomes against the integration candidate
+on:
+  push:
+    branches:
+      - diagnostic/phase2-results-20261213
+
+permissions:
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch two pinned outcome reports and authenticate both archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16687011159/zip" > before.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16692859567/zip" > after.zip
+          echo "508b8d7de58d9cbd39a88b1eac28892e3c4fa0f29abbba82d17672e869252902  before.zip" | sha256sum --check
+          echo "c710dd9c7a070cd788f56538c8a1f341e5c9e53e849b21a0cdfe81894b24e06f  after.zip" | sha256sum --check
+      - name: Fail on any lost node, changed outcome or unexpected new test
+        run: |
+          python - <<'PY'
+          from collections import Counter
+          from hashlib import sha256
+          import json
+          from zipfile import ZipFile
+
+          def unique(pairs):
+              result = dict(pairs)
+              if len(result) != len(pairs):
+                  raise ValueError("Duplicate outcome key")
+              return result
+
+          def read(name):
+              with ZipFile(name + ".zip") as data:
+                  assert data.namelist() == ["results.json"]
+                  payload = data.read("results.json")
+              result = json.loads(payload, object_pairs_hook=unique)
+              print(name, sha256(payload).hexdigest(), len(result), dict(Counter(result.values())))
+              return result
+
+          before, after = read("before"), read("after")
+          assert len(before) == 5094 and len(after) == 5103
+          assert Counter(before.values()) == {"passed": 5089, "skipped": 5}
+          different = [key for key, value in before.items() if after.get(key) != value]
+          assert not different, different[:8]
+          new = sorted(after.keys() - before.keys())
+          assert len(new) == 9 and all(after[key] == "passed" for key in new)
+          assert "tests/api/test_resilience_v2_memory_http.py::test_memory_failure_wait_requires_the_committed_record" in new
+          assert sum(key.startswith("tests/infrastructure/test_gen2_history_directory.py::") for key in new) == 8
+          print("PROOF 5094 identical outcomes and 9 additional successful contracts")
+          print("ADDITIONS", json.dumps(new))
+          PY

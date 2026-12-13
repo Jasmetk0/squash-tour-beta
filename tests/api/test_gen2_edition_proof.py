@@ -15,8 +15,8 @@ import pytest
 
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import inspect
-from tests.api.test_gen2_closed_editions import _publish
-from tests.api.test_gen2_internal import invoke
+from tests.api.test_gen2_closed_editions import _publish, _step
+from tests.api.test_gen2_internal import TOUR, call, invoke, serve
 from tests.api.test_saved_revision_history_api import ApiServer
 
 pytestmark = pytest.mark.skipif(os.name != "posix", reason="Pilot requires POSIX file permissions")
@@ -156,6 +156,11 @@ def _restore_and_refuse(store, proof):
         assert reader.attach(rt, blank) == strict
         with pytest.raises(G2ConflictError, match="another runtime"):
             reader.attach(object(), blank)
+        with patch.object(rt, "cp_fp", "changed"):
+            from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+            with pytest.raises(G2IntegrityError, match="loaded sporting state"):
+                reader.attach(rt, blank)
         # Even a Restore of identical sporting history has its own Saved root.
         rt.restore(rt.head_id, "restored-same-content")
         assert reader.attach(rt, blank) == strict
@@ -181,13 +186,42 @@ def _main(path, key, report):
         fresh = LocalProof(key, report.with_name("new-proof"))
         fresh.issue(store, "run", "branch")
         with fresh.open(store, "run", "branch") as (rt, reader):
+            saved = fresh.proof.read_bytes()
+            fresh.proof.unlink()
+            with pytest.raises(G2ConflictError, match="unavailable"):
+                reader.attach(rt, {"edition_evidence": {}, "contributions": {}})
+            fresh.proof.write_bytes(saved)
+            fresh.proof.chmod(0o600)
+        with fresh.open(store, "run", "branch") as (rt, reader):
             with closing(sqlite3.connect(path)) as writer, writer:
                 writer.execute("INSERT INTO l5_meta VALUES ('external','write')")
             with pytest.raises(G2ConflictError):
                 reader.attach(rt, {"edition_evidence": {}, "contributions": {}})
     with closing(L5Store(path)) as store:
         _reject(fresh, store, "does not match")
-    print("VERIFIED independent replay, Restore and external writes", flush=True)
+    _http_transition(path, LocalProof(key, report.with_name("after-write")))
+    print("VERIFIED independent replay, Restore, external writes and subsequent Save", flush=True)
+
+
+def _http_transition(path, proof):
+    def launch(*args):
+        return [sys.executable, "-m", "beta_engine.experiment_gen2.verified_admin",
+                *map(str, args), "--key", str(proof.key), "--proof", str(proof.proof)]
+
+    report = subprocess.run(launch("issue", path, "--run", "run", "--branch", "branch"),
+                            capture_output=True, text=True, timeout=120)
+    assert report.returncode == 0, report.stderr
+    assert json.loads(report.stdout)["revisions"] == 6
+    options = ("--run", "run", "--branch", "branch")
+    with serve(path, *options, launcher=launch) as (base, _):
+        view = call("GET", base + TOUR, 200)
+        later = _step(base + TOUR, view, "transition", "after-proof")
+        assert later["edition_evidence"] == view["edition_evidence"]
+        assert later["contributions"] == view["contributions"]
+    with serve(path, *options) as (base, _):
+        assert call("GET", base + TOUR, 200) == later
+    audit = subprocess.run(invoke("audit", path, *options), text=True, capture_output=True, timeout=120)
+    assert audit.returncode == 0 and json.loads(audit.stdout)["head"] == later["saved_head_revision_id"]
 
 
 if __name__ == "__main__":

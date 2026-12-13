@@ -21,10 +21,10 @@ def invoke(*args):
 
 
 @contextmanager
-def serve(database, *options):
+def serve(database, *options, launcher=invoke):
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
-    child = subprocess.Popen(invoke("serve", database, "--port", port, *options))
+    child = subprocess.Popen(launcher("serve", database, "--port", port, *options))
     try:
         until = time.monotonic() + 40
         while time.monotonic() < until and child.poll() is None:

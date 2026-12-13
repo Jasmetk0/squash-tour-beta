@@ -89,17 +89,20 @@ jobs:
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
         run: python -u tools/gen2_fax_regular.py --until 5
-      - name: Compare W3 through W5 against Python and original result serialization
-        env:
-          SQUASH_GEN2_CPP_CANONICAL: 'off'
-        run: python -u tools/gen2_fax_regular.py --until 5 --control
-      - name: Isolate the effect of only the original 004 source revision ID
-        run: python -u tools/gen2_fax_one_id.py
       - name: Play through W7 with both original 009 and 010 sources
         run: python -u tools/gen2_fax_regular.py --until 7
-      - name: Play W8 to W13 and check the previous v5 sporting results
+      - name: Play W8 to W13 on the fixed Saved inputs
         run: |
           python -u tools/gen2_fax_regular.py --until 13
+          cp fax-verification/weeks.json fax-verification/w13-window.json
+      - name: Compare W3 through W13 against Python and original result serialization
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/gen2_fax_regular.py --until 13 --control
+      - name: Isolate the effect of only the original 004 source revision ID
+        run: python -u tools/gen2_fax_one_id.py
+      - name: Verify all paired application and player observations from the same Saved origin
+        run: |
           python - <<'PY'
           import json
           from pathlib import Path
@@ -108,15 +111,21 @@ jobs:
           assert opening["input"] == "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
           assert opening["play"]["checkpoint"] == "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700"
           assert opening["play"]["players"] == "57484d2d48ccc68b3653f8d40e1f4986b02339c24ef7795e280a6ae608029556"
-          weeks = json.loads((root / "weeks.json").read_text())["weeks"]
-          assert [r["week"] for r in weeks] == list(range(3,14))
-          expected = [[51,2769,705,"dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4807,529,"382f9cb5e72d5a54b5cd9e76006d967531c5e6751e1cda0309c6752e779da31a","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2016,592,"fa09da9c53f2d654fd4b02bb2655baa7957cf0c9687e07c2c05b928518742c3e","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,2865,713,"c18b23bfac58ee765683501740099bd24cbd6f3886cd8c9820e290acf7cbf0c0","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4803,533,"2168650ce306965c1c09de329ac17e5e944a88a5713c95a8dbf50912e4fb1a09","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2283,584,"e3ce341e4eb3b12c160582df5d0fb3d4b63d0238e14be18b1d65677f38d626c5","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3042,563,"41369da3751f0a11a25ff4ebd01d78b3c3e60b1d8261f736fddbed46792ca473","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4974,692,"6a1631ee527e7d92470e8d5c56e7a31b00b5a7f4161753def78a7be04d62ab01","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2107,565,"450ba229d43dae43ee9efa24097624ba291b994d2ceca893b1ce1e4205fbb061","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3186,600,"1016f8109e16a33e7e90ffed7dbdd76ca69bc68862658cdae02dc711e0249823","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4696,709,"7497d3662979c16f8b3514ecbae74215c7e60d0f92d37b8a90de6b77a2aa31c9","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]]
-          for row, fields in zip(weeks, expected, strict=True):
-              assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
-          print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
+          report = json.loads((root / "weeks.json").read_text())
+          assert report["paired_through"] == 13
+          assert [r["week"] for r in report["weeks"]] == list(range(3,14))
+          assert report["weeks"][0]["new_state"]["players"] == "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944"
+          print("VERIFIED_PAIRED_W3_W13_ALL_FIELDS")
           PY
       - name: Authenticate the W13 end state in an independent Admin process
         run: python -u tools/gen2_fax_boundary.py 13
+      - name: Retain W13 verification inputs and seals if a later segment is interrupted
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-v5-verified-inputs-w13
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Continue the same history through W18
         run: python -u tools/gen2_fax_regular.py --until 18
       - name: W19 to W25 including the last Year Week 61
@@ -125,6 +134,13 @@ jobs:
         run: python -u tools/gen2_fax_regular.py --until 26
       - name: Verify W26 and reopen W27 on a copied database
         run: python -u tools/gen2_fax_boundary.py 26
+      - name: Retain W26 verification inputs and seals if a later segment is interrupted
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-v5-verified-inputs-w26
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Complete W27 through W39 with fresh processes and an Admin check
         run: |
           python -u tools/gen2_fax_regular.py --until 32
@@ -153,6 +169,32 @@ jobs:
         run: |
           last=$(python -c 'import json; print(json.load(open("fax-verification/weeks.json"))["weeks"][-1]["week"])')
           python -u tools/gen2_fax_regular.py --until "$last" --replay
+      - name: Strict cross-input regression against the earlier partial W2 ID archive
+        if: always() && hashFiles('fax-verification/w13-window.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("fax-verification")
+          opening = json.loads((root / "verified.json").read_text())
+          assert opening["input"] == "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+          assert opening["play"]["checkpoint"] == "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700"
+          assert opening["play"]["players"] == "57484d2d48ccc68b3653f8d40e1f4986b02339c24ef7795e280a6ae608029556"
+          weeks = json.loads((root / "w13-window.json").read_text())["weeks"]
+          assert [r["week"] for r in weeks] == list(range(3,14))
+          expected = [[51,2769,705,"dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4807,529,"382f9cb5e72d5a54b5cd9e76006d967531c5e6751e1cda0309c6752e779da31a","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2016,592,"fa09da9c53f2d654fd4b02bb2655baa7957cf0c9687e07c2c05b928518742c3e","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,2865,713,"c18b23bfac58ee765683501740099bd24cbd6f3886cd8c9820e290acf7cbf0c0","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4803,533,"2168650ce306965c1c09de329ac17e5e944a88a5713c95a8dbf50912e4fb1a09","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2283,584,"e3ce341e4eb3b12c160582df5d0fb3d4b63d0238e14be18b1d65677f38d626c5","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3042,563,"41369da3751f0a11a25ff4ebd01d78b3c3e60b1d8261f736fddbed46792ca473","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4974,692,"6a1631ee527e7d92470e8d5c56e7a31b00b5a7f4161753def78a7be04d62ab01","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2107,565,"450ba229d43dae43ee9efa24097624ba291b994d2ceca893b1ce1e4205fbb061","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3186,600,"1016f8109e16a33e7e90ffed7dbdd76ca69bc68862658cdae02dc711e0249823","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4696,709,"7497d3662979c16f8b3514ecbae74215c7e60d0f92d37b8a90de6b77a2aa31c9","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]]
+          differences = []
+          for row, fields in zip(weeks, expected, strict=True):
+              observed = [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]]
+              differences.append({"week": row["week"], "changed": [name for name, a, b in zip(
+                  ("matches", "rallies", "validated", "players", "opportunities"), observed, fields, strict=True
+              ) if a != b]})
+          print("ARCHIVE_CROSS_INPUT_DIFF", json.dumps(differences))
+          (root / "cross-input.json").write_text(json.dumps(differences, indent=2))
+          for row, fields in zip(weeks, expected, strict=True):
+              assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
+          print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
+          PY
       - name: Verify source and tracked files
         if: always()
         run: |

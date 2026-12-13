@@ -70,7 +70,7 @@ def checkpoint(through):
     report = json.loads(REPORT.read_text())
     opening = json.loads((ROOT / "verified.json").read_text())
     assert opening["input"] == sha(SOURCE) and opening["independent_trial"]
-    assert report["paired_through"] == 5
+    assert report["paired_through"] == 13
     with closing(L5Store(STORE, run_id=run)) as store:
         with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
             planned = validate_sport(rt, through, report)

@@ -936,11 +936,13 @@ class L2Runtime:
             raise ValueError("Source HEAD or sporting/Tour input changed; Save and review again")
         reserved = {e.command_id for e in (*cp.week_events, *cp.continuations, *cp.closures)}
         reserved.update(e.command_id for e in cp.played_continuations)
-        reserved.add(getattr(self.evidence, "knockout", self.evidence).command_id)
+        evidence = getattr(self.evidence, "knockout", self.evidence)
+        if evidence is not None:
+            reserved.add(evidence.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         slot, impact = prepare_global_slot(None, self._ctx(), state, command, signed=self.signed,
-                                           native_inputs=self._native_inputs(), _decoder=decoder)
+                                           native_inputs=self._native_inputs(), **({"_decoder": decoder} if decoder is not None else {}))
         preview = {"schema_version": "calendar_tour_command_preview.v1", "run_id": self.run_id,
                    "branch_id": self.branch_id, "command": command.model_dump(mode="json"),
                    "week": cp.week.model_dump(mode="json"), "edition": None, "impact": impact}
@@ -1013,7 +1015,8 @@ class L2Runtime:
         successor, _completed = accept(self.cp, slot, match_id=match_id)
         life, source = self._native_inputs()
         planned, result = apply_global_slot(None, self._ctx(), self.state, command, persist=False,
-                                            native_inputs=(life, source, (slot, successor)), _decoder=decoder)
+                                            native_inputs=(life, source, (slot, successor)),
+                                            **({"_decoder": decoder} if decoder is not None else {}))
         return planned, result, successor
 
     # ------------------------------------------------------------- increments

@@ -124,6 +124,8 @@ class Driver(_Driver):
                               rt.cp_fp, rt.tour_fingerprint])
         if action == "next-slot":
             accepted = rt.cp.events[-1].accepted
+            if self.args.mode == "profile":
+                self.profile_matches.extend(accepted)
             self.matches.extend([match.match_id, hashlib.sha256(match.model_dump_json().encode()).hexdigest()]
                                 for match in accepted)
         return {"action": action, "name": name, "execute": preview_seconds + execute_seconds}
@@ -170,6 +172,7 @@ def profile_week(driver, index):
     import cProfile
     import pstats
 
+    driver.profile_matches = []
     profiler = cProfile.Profile(timer=process_time)
     profiler.runcall(driver.measure, index)
     results = []
@@ -183,7 +186,15 @@ def profile_week(driver, index):
     results.sort(key=lambda row: row["own"], reverse=True)
     exclusive = results[:20]
     results.sort(key=lambda row: row["cumulative"], reverse=True)
-    emit("profile", exclusive=exclusive, cumulative=results[:30])
+    emit("profile", exclusive=exclusive, cumulative=results[:30], **reply_sizes(driver))
+
+
+def reply_sizes(driver):
+    replies = sum(len(match.model_dump_json().encode()) for match in driver.profile_matches)
+    result_bytes = sum(len(match.result.model_dump_json().encode()) for match in driver.profile_matches)
+    stats = driver.pool.stats
+    wire_bytes = stats["transfer_bytes"] - stats["input_transfer_bytes"]
+    return dict(accepted_bytes=replies, result_bytes=result_bytes, worker_reply_bytes=wire_bytes)
 
 
 def replay_history(database):

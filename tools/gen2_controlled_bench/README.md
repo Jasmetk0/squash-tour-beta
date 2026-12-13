@@ -74,3 +74,29 @@ bytes. One additional week runs in both. C's parent uses cProfile with
 process CPU time, including instrumentation overhead. Cumulative profiling
 times overlap. No profile time contributes to the paired measurements.
 The two additional weeks must also agree on ordered results and Saved roots.
+
+## Original measurement commands
+
+The manual workflow offers the scenarios below on the final validated
+candidate. The short push check also deliberately edits copies of real evidence
+to verify rejection of altered match, history, restart, replay and worker data.
+For historical timing reproduction, use the named harness commit and the
+candidate SHA from that row. Replace WORK, OUT and TREES with fresh absolute
+paths. Pass the options below after the common invocation.
+
+```sh
+python tools/gen2_controlled_bench/matrix.py --work WORK --out OUT --trees TREES
+```
+
+| Harness SHA | Candidate SHA | Scenario and additional arguments |
+|---|---|---|
+| `91c8068b7a90c281e1eded6f827e99ae20ea4ec3` | original/integrated only | compatibility · `--population 32 --width 8 --editions 2 --size 4 --weeks 8 --block 4 --order BA` |
+| `8f58bfdfeb8e91f6fa223f57b0ac921d26a97e8c` | `--candidate 6cd4dfe0599b6772bf0bd619ded60b398bffc442` | smoke · `--population 32 --width 8 --editions 2 --size 4 --weeks 8 --block 4 --order BC` |
+| `8f58bfdfeb8e91f6fa223f57b0ac921d26a97e8c` | `--candidate 6cd4dfe0599b6772bf0bd619ded60b398bffc442` | season · `--population 256 --width 52 --editions 2 --size 8 --weeks 53 --block 13 --order BCA` |
+| `8f58bfdfeb8e91f6fa223f57b0ac921d26a97e8c` | `--candidate 6cd4dfe0599b6772bf0bd619ded60b398bffc442` | dense · `--population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCSPKKPSCB` |
+| `465983020bcd96481dbafd3099bce499f0d6a757` | `--candidate ec7732f5d7f527d85648fe8fa580d45c57d0dc08` | validated · `--population 256 --width 8 --editions 8 --size 8 --weeks 8 --block 4 --order BCCB --profile-next` |
+| `465983020bcd96481dbafd3099bce499f0d6a757` | `--candidate ec7732f5d7f527d85648fe8fa580d45c57d0dc08` | dense-validated · `--population 1040 --width 52 --editions 16 --size 8 --weeks 4 --block 4 --order BC` |
+
+The verifier measures result and accepted-match JSON sizes only after the
+profile interval. Compare accepted bytes with actual worker return bytes before
+attributing any fraction of the transfer to result content.

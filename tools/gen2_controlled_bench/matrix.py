@@ -93,16 +93,21 @@ def sample_peak(child):
     return peak
 
 
+def child_arguments(args, database, segment):
+    values = ["-u", str(SEGMENT), segment.mode, str(database),
+              "--weeks", str(segment.weeks), "--offset", str(segment.offset)]
+    for name in ("population", "width", "editions", "size"):
+        values.extend(["--" + name, str(getattr(args, name))])
+    return values
+
+
 def launch(args, database, segment):
     tree, env = environment(args, segment.arm)
     output = args.out / (segment.label + ".jsonl")
-    command = [sys.executable, "-u", str(SEGMENT), segment.mode, str(database),
-               "--weeks", str(segment.weeks), "--offset", str(segment.offset)]
-    for name in ("population", "width", "editions", "size"):
-        command.extend(["--" + name, str(getattr(args, name))])
+    arguments = child_arguments(args, database, segment)
     started = time.perf_counter()
     with output.open("x") as stream:
-        with subprocess.Popen(command, cwd=tree, env=env, stdout=stream) as child:
+        with subprocess.Popen([sys.executable, *arguments], cwd=tree, env=env, stdout=stream, shell=False) as child:
             peak = sample_peak(child)
             if child.returncode:
                 raise RuntimeError(f"{segment.label} exited with {child.returncode}")
@@ -117,10 +122,9 @@ def records(trace, operation):
 
 
 def validate_segment(rows, previous, count):
-    if not rows or rows[0]["op"] != "open" or rows[-1]["op"] != "closed":
-        raise RuntimeError("Missing open or close evidence")
-    if len(records(rows, "week")) != count:
-        raise RuntimeError("Incomplete segment")
+    expected = ["week"] * count if count else ["restart_inspect", "replay"]
+    if [row["op"] for row in rows] != ["open", *expected, "closed"]:
+        raise RuntimeError("Incomplete or reordered segment")
     if previous:
         last = records(previous, "week")[-1]
         if (last["logical"], last["root"]) != (rows[0]["logical"], rows[0]["root"]):
@@ -128,12 +132,10 @@ def validate_segment(rows, previous, count):
 
 
 def check_pool(pool, parallel):
-    if pool.get("restarts") or pool.get("parent_fallback"):
+    if pool.get("restarts", 0) + pool.get("parent_fallback", 0):
         raise RuntimeError("Unexpected worker recovery")
-    if parallel and not pool.get("matches"):
-        raise RuntimeError("No parallel worker evidence")
-    if parallel and not pool.get("input_transfer_bytes"):
-        raise RuntimeError("No transport evidence")
+    if parallel and min(pool["matches"], pool["input_transfer_bytes"]) <= 0:
+        raise RuntimeError("Missing parallel worker or transport evidence")
 
 
 def totals(weeks, block):
@@ -222,19 +224,17 @@ def saved_ids(row):
     return [item[0] for item in row["saved"]]
 
 
-def compare_week(left, right, roots):
-    for field in ("logical", "inspected", "commands", "matches"):
-        if left[field] != right[field]:
-            raise RuntimeError(f"Sporting mismatch in week {left['n']}: {field}")
-    if saved_ids(left) != saved_ids(right):
-        raise RuntimeError(f"Saved identity mismatch in week {left['n']}")
-    if roots and left["saved"] != right["saved"]:
-        raise RuntimeError(f"Saved root mismatch in week {left['n']}")
+def proof(row, roots):
+    return dict(logical=row["logical"], inspected=row["inspected"], commands=row["commands"],
+                matches=row["matches"], saved=row["saved"] if roots else saved_ids(row))
 
 
 def compare(reference, candidate, *, roots):
     for left, right in zip(reference, candidate, strict=True):
-        compare_week(left, right, roots)
+        expected, observed = proof(left, roots), proof(right, roots)
+        for field in expected:
+            if expected[field] != observed[field]:
+                raise RuntimeError(f"Mismatch in week {left['n']}: {field}")
 
 
 def profile_next(args):
@@ -284,37 +284,37 @@ def verified_pins(args):
     return pins
 
 
+def metadata_for(args, pins, source):
+    return dict(args=vars(args), pins=pins, modes=MODES, sha256=args.input_hash, bytes=source.stat().st_size,
+                    harness=sha(Path(__file__)), segment=sha(SEGMENT),
+                    python=platform.python_version(), platform=platform.platform(), sqlite=sqlite3.sqlite_version,
+                    cpus=sorted(os.sched_getaffinity(0)), cpu_model=next(line for line in
+                    Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),
+                    deps={k: version(k) for k in ("sqlalchemy", "pydantic", "pydantic-core", "fastapi", "pytest")})
+
+
 def prepare(args):
     pins = verified_pins(args)
     source = args.work / "source.sqlite"
     launch(args, source, Segment("B", "prepare", mode="prepare"))
     if Path(str(source) + "-wal").exists():
         raise RuntimeError("Uncheckpointed input")
-    input_hash = sha(source)
-    metadata = dict(args=vars(args), pins=pins, modes=MODES, sha256=input_hash, bytes=source.stat().st_size,
-                    harness=sha(Path(__file__)), segment=sha(SEGMENT),
-                    python=platform.python_version(), platform=platform.platform(), sqlite=sqlite3.sqlite_version,
-                    cpus=sorted(os.sched_getaffinity(0)), cpu_model=next(line for line in
-                    Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),
-                    deps={k: version(k) for k in ("sqlalchemy", "pydantic", "pydantic-core", "fastapi", "pytest")})
+    args.input_hash = sha(source)
+    metadata = metadata_for(args, pins, source)
     (args.out / "settings.json").write_text(json.dumps(metadata, indent=2, default=str) + "\n")
     print("INPUT", json.dumps(metadata, default=str), flush=True)
-    args.input_hash = input_hash
     return source
 
 
 def main():
     args = parse_settings()
     source = prepare(args)
-    reference = None
-    for index, arm in enumerate(args.order):
-        trial = f"{index + 1}{arm}"
+    reference = run_trial(args, source, "B", "1B")
+    for index, arm in enumerate(args.order[1:], start=2):
+        trial = f"{index}{arm}"
         rows = run_trial(args, source, arm, trial)
-        if reference is None:
-            reference = rows
-        else:
-            compare(reference, rows, roots=arm != "A")
-            print("PROOF", trial, "logical agreement with B, roots compared:", arm != "A", flush=True)
+        compare(reference, rows, roots=arm != "A")
+        print("PROOF", trial, "logical agreement with B, roots compared:", arm != "A", flush=True)
     if args.profile_next:
         profile_next(args)
     if sha(source) != args.input_hash:

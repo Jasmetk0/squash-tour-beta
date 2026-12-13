@@ -11,6 +11,7 @@ from pathlib import Path
 import resource
 from shutil import copyfileobj
 import sqlite3
+import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter, process_time
 
@@ -76,6 +77,13 @@ def prepare(args):
     emit("source", migration=evidence, cp=checkpoint)
 
 
+def pending_sizes(pending):
+    return dict(pending_count=len(pending),
+                pending_utf8=sum(len(text) if text.isascii() else len(text.encode("utf-8"))
+                                 for text in pending.values()),
+                pending_text_memory=sum(map(sys.getsizeof, pending.values())))
+
+
 class Driver(_Driver):
     """Reuse the original entry, draw, match, confirmation and transition logic."""
 
@@ -85,6 +93,7 @@ class Driver(_Driver):
 
         self.command = command
         self.args = args
+        cpu = process_time()
         started = perf_counter()
         self.store = L5Store(args.database)
         self.rt = L5Runtime.open(self.store, "run", "branch", semantic=True)
@@ -93,7 +102,7 @@ class Driver(_Driver):
             raise RuntimeError("Dirty or incompatible benchmark input")
         self.pool = getattr(self.store, "slot_pool", None)
         self.check_mode()
-        emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)
+        emit("open", wall=perf_counter() - started, cpu=process_time() - cpu, logical=state(self.rt), root=self.rt.head_root)
 
     def check_mode(self):
         if bool(self.pool) != bool(int(os.environ["G2_PARALLEL"])):
@@ -156,12 +165,43 @@ class Driver(_Driver):
 
     def save(self, record):
         self.counter += 1
-        started = perf_counter()
-        self.rt.save(f"g2-drive-{self.counter:06d}")
-        self.timing["save"] += perf_counter() - started
+        # No persistence source changes. Time a bound observer on this one instance only.
+        # Count before timing. Retain neither the pending dict nor any of its strings.
+        rt = self.rt
+        size = pending_sizes(rt.sink.pending)
+        written = rt.store.counters.bytes_written
+        hook = rt._after_save
+        entered = exited = 0.0
+
+        def observe(*args, **kwargs):
+            nonlocal entered, exited
+            entered = perf_counter()
+            result = hook(*args, **kwargs)
+            exited = perf_counter()
+            return result
+
+        rt._after_save = observe
+        try:
+            cpu = process_time()
+            started = perf_counter()
+            rt.save(f"g2-drive-{self.counter:06d}")
+            end = perf_counter()
+            cpu = process_time() - cpu
+        finally:
+            del rt._after_save
+        wall = end - started
+        self.timing["save"] += wall
+        through = rt.timers["save"]
+        if not started <= entered <= exited <= end or rt.sink.pending:
+            raise RuntimeError("Missing Save observation or unflushed pending blobs")
+        self.latencies.append(dict(action=record["action"], revision=rt.head_id, wall=wall, cpu=cpu,
+                                   through_commit=through, entry_and_gap=entered - started - through,
+                                   after_save=exited - entered, tail=end - exited, **size,
+                                   stored_bytes=rt.store.counters.bytes_written - written))
         self.saved.append([self.rt.head_id, self.rt.head_root])
 
     def measure(self, index):
+        self.latencies = []
         self.timing, self.phases = Counter(), Counter()
         self.commands, self.matches, self.saved, self.rankings = [], [], [], []
         started, cpu = perf_counter(), process_time()
@@ -180,7 +220,7 @@ class Driver(_Driver):
              inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
              saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-             pool=dict(self.pool.stats) if self.pool else {})
+             save_latencies=self.latencies, pool=store_stats(self.store, self.pool))
 
     def close(self):
         self.rt.close()
@@ -221,6 +261,12 @@ def reply_sizes(driver):
     return dict(accepted_bytes=replies, result_bytes=result_bytes, worker_reply_bytes=wire_bytes)
 
 
+def store_stats(store, pool):
+    if pool is not None:
+        return dict(pool.stats)
+    return dict(getattr(store, "serial_encoding_stats", {}))
+
+
 def replay_history(database):
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.runtime_l5 import L5Store
@@ -232,7 +278,7 @@ def replay_history(database):
         pool = getattr(store, "slot_pool", None)
         if pool:
             pool.close()
-        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
+        emit("replay", wall=perf_counter() - started, report=replay, pool=store_stats(store, pool))
     finally:
         store.close()
 

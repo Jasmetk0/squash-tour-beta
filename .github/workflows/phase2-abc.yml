@@ -1,0 +1,102 @@
+name: Phase 2 serial L5 comparison
+
+on:
+  push:
+    branches:
+      - diagnostic/phase2-abc-*
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [save]
+    env:
+      PIN: 94ef50525058667ecd36d4afae1e8b2686dff354
+      SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 580e8ffb6d095c5f932e9aa7b209dce547338a6f
+          path: engines/integrated
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 02d8173b95afd7415e0ea51ad31add79e69d1a00
+          path: engines/original
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
+          path: engines/schedule
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/experiment_gen2_season.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.PIN }}
+          path: engines/candidate
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          test "$(git -C engines/integrated rev-parse HEAD:src)" = c176f97d67bbbf5305d7844ca3a928b099996cc0
+          cmp harness/.github/requirements/fast-ci-linux.lock.txt engines/candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r harness/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Measure and compare exact commands and stored history
+        run: |
+          case "$SCENARIO" in
+            save) set -- --population 256 --width 52 --editions 8 --size 8 --weeks 5 --block 5 --order BSCCS ;;
+            *) exit 2 ;;
+          esac
+          python harness/tools/gen2_controlled_bench/matrix.py \
+            --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
+            --candidate "$PIN" --serial-results "$@"
+          for target in engines/original engines/integrated engines/candidate engines/schedule harness; do
+            git -C "$target" diff --exit-code HEAD
+          done
+      - name: Retain timings, identities and proofs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-serial-${{ env.SCENARIO }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

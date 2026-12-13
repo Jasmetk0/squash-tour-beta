@@ -1,4 +1,4 @@
-name: Verify serial match and event bytes against FAX W7
+name: Verify strict FAX W7 slot decoding with the four prestart domain files
 
 on:
   push:
@@ -50,6 +50,18 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11.16'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: entry
+          ref: 18e84ee3160d51b730f3c593a8d79776beff6892
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            src/beta_engine/domain/calendar/prestart_week.py
+            src/beta_engine/domain/tournaments/calendar_tour.py
+            src/beta_engine/domain/tournaments/edition_entry_timing.py
+            src/beta_engine/domain/tournaments/prestart_entry.py
+            tests/domain/test_edition_entry_timing.py
       - name: Validate checkouts and dependencies
         run: |
           set -euo pipefail
@@ -102,12 +114,23 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/reference/src:$GITHUB_WORKSPACE/reference:$RUNNER_TEMP/adapters" \
             python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
             --week "$WEEK" --engine "$REFERENCE" --export-slots
+      - name: Prepare disposable candidate with four unchanged domain files from PR 2083
+        run: |
+          set -euo pipefail
+          test "$(git -C entry rev-parse HEAD)" = "18e84ee3160d51b730f3c593a8d79776beff6892"
+          mkdir "$RUNNER_TEMP/combined"
+          cp -a engine/src "$RUNNER_TEMP/combined/"
+          cp -a entry/src/. "$RUNNER_TEMP/combined/src/"
+          test "$(git -C entry ls-files -t src | grep -c '^H ')" = 4
+          export PYTHONPATH="$RUNNER_TEMP/combined/src:$GITHUB_WORKSPACE/engine"
+          cd "$RUNNER_TEMP/combined"
+          python -m pytest -o addopts= -q "$GITHUB_WORKSPACE/entry/tests/domain/test_edition_entry_timing.py"
       - name: Verify exact sequential results and both serializations of each complete event
         if: matrix.week == 7
         working-directory: engine
         run: |
           cd "$RUNNER_TEMP"
-          PYTHONPATH="$GITHUB_WORKSPACE/engine/src:$GITHUB_WORKSPACE/engine" \
+          PYTHONPATH="$RUNNER_TEMP/combined/src:$GITHUB_WORKSPACE/engine" \
             python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_worker_comparison.py"
           git -C "$GITHUB_WORKSPACE/engine" diff --exit-code HEAD
           git -C "$GITHUB_WORKSPACE/reference" diff --exit-code HEAD
@@ -134,7 +157,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gen2-fax-serial-w${{ matrix.week }}
+          name: gen2-fax-entry-serial-w${{ matrix.week }}
           path: |
             ${{ runner.temp }}/results/*.json
             ${{ runner.temp }}/results/input.sha256

@@ -156,11 +156,11 @@ def database_digest(path):
         return hashlib.file_digest(database, "sha256").hexdigest()
 
 
-def run_pair(source, root, expected_head, pair, source_digest):
+def run_pair(source, expected_head, pair, source_digest):
     engines = ("gen1", "gen2") if pair % 2 == 0 else ("gen2", "gen1")
     rows, evidence = [], []
     for engine in engines:
-        path = root / f"{pair}-{engine}.sqlite"
+        path = source.parent / f"{pair}-{engine}.sqlite"
         sample, sporting_evidence = run_sample(source, path, engine, expected_head)
         assert database_digest(source) == source_digest
         rows.append({"pair": pair, **sample})
@@ -192,7 +192,7 @@ def benchmark(root, pairs):
     rows = []
     reference = None
     for pair in range(pairs):
-        samples, evidence = run_pair(source, root, initial["saved_head_revision_id"], pair, digest)
+        samples, evidence = run_pair(source, initial["saved_head_revision_id"], pair, digest)
         if reference is None:
             reference = evidence
         assert evidence == reference

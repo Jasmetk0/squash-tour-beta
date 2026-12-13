@@ -37,15 +37,23 @@ def synthetic_rows(blocks=1, root_seed=42):
 
 
 def test_experiment_has_stable_identity_and_matched_seed_across_arms():
+    # Frozen v1 hierarchy for root 42, season 1, week 1, paired block 1.
+    expected = {
+        "x_left": 251109260773734659870991252902338518652,
+        "y_left": 193168977692002271429260882322034163331,
+    }
+    assert set(audit.SEATS) == set(expected)
     for seat in audit.SEATS:
         contexts = [audit._context(1, seat, arm) for arm in audit.ARMS]
         assert len({x.match_id for x in contexts}) == 1
         assert [x.player_a.player.player_id for x in contexts] == [
             "X" if seat == "x_left" else "Y"
         ] * 3
-        assert audit._seed(42, 1, seat) == audit._seed(42, 1, seat)
+        first_seed = audit._seed(42, 1, seat)
+        assert first_seed == expected[seat]
         assert audit._seed(42, 1, seat) != audit._seed(42, 2, seat)
         assert audit._seed(42, 1, "x_left") != audit._seed(42, 1, "y_left")
+        assert audit._seed(42, 1, seat) == first_seed
     assert audit._context(1, "x_left", "x_stronger").player_a.player.technique == 90
     assert audit._context(1, "x_left", "y_stronger").player_a.player.technique == 84
 

@@ -9,8 +9,11 @@ import sys
 import time
 
 from beta_engine.domain.run_packages import canonical_hash
-from experiment_gen2_fax_saved_draw_probe import BRANCH, RUN, connect_read, require
-from experiment_gen2_fax_w4_slot import CP, HEAD, TOUR
+from experiment_gen2_fax_saved_draw_probe import connect_read, require
+from experiment_gen2_fax_w4_slot import CP, TOUR
+
+RUN = "run-fc46c9acab8e436588112d6d601c3665"
+BRANCH = "branch-1e426e15aea740f69ddea6805fcf2d03"
 
 TARGET = "saved-revision-0b52b223ac0b452a99427f2adf8b8fc2"
 TARGET_FINGERPRINT = "7dcf0571ae3932c23cbc4bfb8c8e0bf6db91043197bacb4b54399d58de2d1b70"
@@ -24,6 +27,16 @@ def source_range(database):
             (RUN, BRANCH),
         ).fetchone()
         require(physical_head == TARGET, "W6 archive has a different Run, Branch or Saved head")
+        final = signed_revision(conn, TARGET)
+        require(final[TOUR]["fingerprint"] == TARGET_FINGERPRINT, "Wrong archived W6 authority")
+        first, = (r["request"]["command"] for r in final[TOUR]["state"]["receipts"]
+                  if r["command_id"] == "slot-4-1")
+        anchor = first["expected_saved_head"]
+        start = signed_revision(conn, anchor)
+        require(week_key(start[TOUR]["state"]["week"]) == (0, 4)
+                and start[TOUR]["state"]["slot_cursor"] == 0
+                and start[CP]["fingerprint"] == first["expected_checkpoint_fingerprint"],
+                "The first W4 slot does not identify a clean archived source")
         cursor, revisions = TARGET, []
         while cursor:
             parent, sequence = conn.execute(
@@ -31,11 +44,11 @@ def source_range(database):
                 "WHERE revision_id=? AND run_id=? AND branch_id=?",
                 (cursor, RUN, BRANCH),
             ).fetchone()
-            if cursor == HEAD:
-                return sequence, list(reversed(revisions))
+            if cursor == anchor:
+                return anchor, sequence, list(reversed(revisions))
             revisions.append(cursor)
             cursor = parent
-    raise ValueError("Archived W6 lacks the paired W4 ancestor")
+    raise ValueError("Archived W6 lacks the recorded W4 ancestor")
 
 
 def signed_revision(conn, revision):
@@ -111,17 +124,18 @@ def replay(database, output, report):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
 
     report["stage"] = "authenticate"
-    sequence, revisions = source_range(database)
+    anchor, sequence, revisions = source_range(database)
+    report["source_head"] = anchor
     report["source_saved_revisions"] = len(revisions)
     l2, l5 = output / "span-l2.db", output / "span-l5.db"
     with closing(L2Store(l2, create=True, compress=True)) as store:
         report["stage"] = "import"
         imported = import_run_l2(database, store, run_id=RUN, max_sequence=sequence)
-    require(imported["heads"][BRANCH] == HEAD, "Unexpected L2 source")
+    require(imported["heads"][BRANCH] == anchor, "Unexpected L2 source")
     report["stage"] = "migrate"
     migrate_from_l2(l2, l5, run_id=RUN, branch_id=BRANCH, semantic=True)
     with closing(connect_read(database)) as conn, closing(L5Store(l5, run_id=RUN)) as store:
-        base = signed_revision(conn, HEAD)[TOUR]["state"]["receipts"]
+        base = signed_revision(conn, anchor)[TOUR]["state"]["receipts"]
         before = len(base)
         report["commands"] = []
         report["saves"] = []

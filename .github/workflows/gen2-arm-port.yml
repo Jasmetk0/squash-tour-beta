@@ -1,0 +1,37 @@
+name: Gen II Linux ARM64 locked wheel inventory
+on:
+  push:
+    branches: [diagnostic/phase3-arm64-wheel-metadata-20261213]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/requirements
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Check published metadata and binary hashes without installing packages
+        run: |
+          python -I - <<'PY'
+          import hashlib, json, re, subprocess, sys
+          from pathlib import Path
+          from urllib.request import urlopen
+          lines = Path(".github/requirements/fast-ci-linux.lock.txt").read_text()
+          pins = re.findall(r"^([a-z0-9-]+)(?:\[standard\])?==([\d.]+)", lines, re.M)
+          for name,version in pins:
+              if name not in ("pydantic-core","httptools","pyyaml","sqlalchemy","uvloop","watchfiles","websockets"):
+                  continue
+              with urlopen(f"https://pypi.org/pypi/{name}/{version}/json", timeout=20) as res:
+                  hashes = {x["filename"]: x["digests"]["sha256"] for x in json.load(res)["urls"]}
+              subprocess.run([sys.executable, "-m","pip","download","-q","--disable-pip-version-check","--only-binary=:all:","--no-deps", f"{name}=={version}","-d", name], check=True)
+              wheel, = Path(name).glob("*.whl")
+              actual = hashlib.sha256(wheel.read_bytes()).hexdigest()
+              assert hashes[wheel.name] == actual
+              print("WHEEL", name, version, wheel.name, actual, flush=True)
+          PY

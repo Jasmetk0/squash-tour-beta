@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 import pytest
 
 pytestmark = pytest.mark.pr_critical
@@ -7,9 +8,18 @@ pytestmark = pytest.mark.pr_critical
 from scripts.build_fifa_country_evidence_index import build_index
 
 
-def test_country_evidence_index_partitions_all_canonical_fifa_facts() -> None:
-    index = build_index()
+@pytest.fixture(scope="module")
+def _index_source():
+    return build_index()
 
+
+@pytest.fixture
+def index(_index_source):
+    """Use a private copy for assertions over the same read-only evidence."""
+    return deepcopy(_index_source)
+
+
+def test_country_evidence_index_partitions_all_canonical_fifa_facts(index) -> None:
     assert index["observation_count"] >= 1494
     assert index["safe_country_evidence_count"] > 0
     assert index["manual_review_count"] >= 22
@@ -38,8 +48,7 @@ def test_country_evidence_index_partitions_all_canonical_fifa_facts() -> None:
     assert len(all_ids) == len(set(all_ids))
 
 
-def test_usa_evidence_combines_2006_participation_and_2023_professional_facts() -> None:
-    index = build_index()
+def test_usa_evidence_combines_2006_participation_and_2023_professional_facts(index) -> None:
     usa = index["countries"]["USA"]
 
     numeric_usa = [
@@ -71,8 +80,7 @@ def test_usa_evidence_combines_2006_participation_and_2023_professional_facts() 
     } == {"explicit_reviewed_event_to_earth"}
 
 
-def test_gbr_keeps_home_associations_as_components_not_synthetic_totals() -> None:
-    index = build_index()
+def test_gbr_keeps_home_associations_as_components_not_synthetic_totals(index) -> None:
     gbr = index["countries"]["GBR"]
 
     assert len(gbr) == 26
@@ -95,9 +103,7 @@ def test_gbr_keeps_home_associations_as_components_not_synthetic_totals() -> Non
     assert not any(fact["source_entity"] == "NORTHERN IRELAND" for fact in professional)
 
 
-def test_kuwait_page_37_is_safe_but_page_38_stays_manual() -> None:
-    index = build_index()
-
+def test_kuwait_page_37_is_safe_but_page_38_stays_manual(index) -> None:
     kuwait = index["countries"]["KWT"]
     safe_page_37 = [
         fact
@@ -126,9 +132,7 @@ def test_kuwait_page_37_is_safe_but_page_38_stays_manual() -> None:
     assert all(fact["source_page"] != 38 for fact in kgz_professional)
 
 
-def test_manual_big_count_historical_geographies_never_enter_safe_country_index() -> None:
-    index = build_index()
-
+def test_manual_big_count_historical_geographies_never_enter_safe_country_index(index) -> None:
     expected_manual_entities = {
         "Netherlands Antilles",
         "Curacao",
@@ -147,9 +151,7 @@ def test_manual_big_count_historical_geographies_never_enter_safe_country_index(
 
 
 
-def test_structural_events_enter_safe_country_evidence_without_fake_numeric_values() -> None:
-    index = build_index()
-
+def test_structural_events_enter_safe_country_evidence_without_fake_numeric_values(index) -> None:
     japan = [
         fact
         for fact in index["countries"]["JPN"]
@@ -169,9 +171,7 @@ def test_structural_events_enter_safe_country_evidence_without_fake_numeric_valu
     assert all(fact["identity_status"] == "direct" for fact in japan)
 
 
-def test_morocco_source_timing_conflict_is_preserved_as_two_safe_facts() -> None:
-    index = build_index()
-
+def test_morocco_source_timing_conflict_is_preserved_as_two_safe_facts(index) -> None:
     events = [
         fact
         for fact in index["countries"]["MAR"]
@@ -187,9 +187,7 @@ def test_morocco_source_timing_conflict_is_preserved_as_two_safe_facts() -> None
 
 
 
-def test_heldout_structural_facts_are_safe_but_explicitly_labelled() -> None:
-    index = build_index()
-
+def test_heldout_structural_facts_are_safe_but_explicitly_labelled(index) -> None:
     heldout_codes = {"DEU", "BRA", "ISL", "SMR"}
     heldout = [
         fact
@@ -206,8 +204,7 @@ def test_heldout_structural_facts_are_safe_but_explicitly_labelled() -> None:
     assert all(fact["identity_status"] == "direct" for fact in heldout)
 
 
-def test_explicit_reviewed_country_fact_is_admitted_without_global_identity_resolution() -> None:
-    index = build_index()
+def test_explicit_reviewed_country_fact_is_admitted_without_global_identity_resolution(index) -> None:
     nzl_ids = {item["observation_id"] for item in index["countries"]["NZL"]}
 
     assert (
@@ -216,9 +213,7 @@ def test_explicit_reviewed_country_fact_is_admitted_without_global_identity_reso
     )
 
 
-def test_pacific_association_identities_resolve_to_earth_territories_without_sovereign_collapse() -> None:
-    index = build_index()
-
+def test_pacific_association_identities_resolve_to_earth_territories_without_sovereign_collapse(index) -> None:
     expected = {
         "ASM": "fifa-big-count-2006-all-players-v2#american-samoa",
         "PYF": "fifa-big-count-2006-all-players-v2#tahiti",
@@ -245,9 +240,7 @@ def test_pacific_association_identities_resolve_to_earth_territories_without_sov
     assert not any("france" in observation_id.lower() for observation_id in pyf_ids | ncl_ids)
 
 
-def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence() -> None:
-    index = build_index()
-
+def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence(index) -> None:
     project_ids = {
         fact["observation_id"] for fact in index["project_assumptions"]
     }
@@ -261,8 +254,7 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
     assert "fifa-ala-ata-project-assumptions-v1#ala-baseline" not in safe_ids
 
 
-def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:
-    index = build_index()
+def test_territorial_context_is_partitioned_out_of_empirical_country_evidence(index) -> None:
     context_ids = {
         fact["observation_id"] for fact in index["context_only"]
     }

@@ -79,7 +79,7 @@ def environment(args, arm):
                PYTHONPATH=os.pathsep.join(map(str, (tree / "src", tree, args.trees / "schedule/scripts"))),
                G2_L5="1", G2_SHARE="1", G2_INCR="1", G2_K27=str(int(arm != "A")),
                G2_PARALLEL=str(workers), G2_PARALLEL_INPUT=transport, G2_PARALLEL_TRANSFER="json",
-               G2_SLOT_RANKING=str(ranking))
+               G2_SLOT_RANKING=str(ranking), G2_RESULT_BYTES=str(int(arm == "C")))
     return tree, env
 
 
@@ -205,6 +205,8 @@ def summarize(args, trial, trace, processes):
         raise RuntimeError("Season transition missing")
     check_pool(pool, MODES[arm][1])
     check_pool(replay["pool"], MODES[arm][1])
+    if arm == "C" and any(not stats.get("reused_results") for stats in (pool, replay["pool"])):
+        raise RuntimeError("Canonical reuse was not active in both simulation and replay")
     result = dict(trial=trial, arm=arm, sha256=args.input_hash, times=timings,
                   rankings=ranking_evidence(weeks, arm),
                   runtime_phases=phases, replay=replay["wall"], pool=pool, replay_pool=replay["pool"],

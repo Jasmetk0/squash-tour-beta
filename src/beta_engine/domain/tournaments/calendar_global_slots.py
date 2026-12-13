@@ -1234,7 +1234,8 @@ def _validated_slot_json(text, *, _decoder=None):
     return slot
 
 
-def calculate_match(slot, item):
+def slot_match_inputs(slot, item):
+    """Build the canonical evidence fields for a frozen scheduled match."""
     snapshot = slot.snapshot_fingerprint
     ctx = MatchContext(
         match_id=item.match_id,
@@ -1279,6 +1280,12 @@ def calculate_match(slot, item):
         "source_health_fingerprint": slot.source_health_fingerprint,
         "effective_health": item.health,
     }
+    return inputs
+
+
+def calculate_match(slot, item):
+    inputs = slot_match_inputs(slot, item)
+    ctx = inputs["input_context"]
     anchor = continuation_anchor(SimpleNamespace(**inputs))
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
     _, effects = continuation_effects(

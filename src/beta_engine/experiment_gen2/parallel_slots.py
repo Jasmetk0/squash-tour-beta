@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     FrozenSlotMatch,
     GlobalSlot,
     calculate_match,
+    slot_match_inputs,
 )
 
 
@@ -68,19 +69,9 @@ def _work(wire, ids, compact):
 
 def _validated_match(slot, item, text):
     match = CalendarContinuationMatch.model_validate_json(text)
-    if (
-        (match.run_id, match.branch_id, match.week) != (slot.run_id, slot.branch_id, slot.week)
-        or match.source_checkpoint_fingerprint != slot.snapshot_fingerprint
-        or match.source_health_fingerprint != slot.source_health_fingerprint
-        or match.source_saved_head != item.source_saved_head
-        or (match.match_id, match.seed, match.sequence) != (item.match_id, item.seed, item.sequence)
-        or match.canonical_projections != item.projections
-        or match.effective_health != item.health
-    ):
+    expected = slot_match_inputs(slot, item)
+    if any(getattr(match, field) != value for field, value in expected.items()):
         raise ValueError("Worker result differs from the frozen slot inputs")
-    best_of = item.effective_match_format.format.best_of if isinstance(item, FrozenGroupSlotMatch) else 5
-    if match.input_context.best_of != best_of:
-        raise ValueError("Worker result differs from the frozen match format")
     _, effects = continuation_effects(slot, match.input_context, match.result, match.state_policy)
     if match.effects != effects:
         raise ValueError("Worker result differs from the parent match effects")

@@ -82,6 +82,7 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
     subprocess.run(invoke("migrate", source, gen2, "--run", "run", "--branch", "branch",
                           "--saved-head", before["saved_head_revision_id"]), check=True, timeout=120)
     assert hashlib.sha256(source.read_bytes()).hexdigest() == original
+    _compare_independent_stores(gen2, tmp_path)
     refused = subprocess.run(invoke("serve", source, "--run", "run", "--branch", "branch"),
                              text=True, capture_output=True, timeout=40)
     assert refused.returncode and "separately migrated" in refused.stderr
@@ -227,6 +228,14 @@ def test_full_and_compact_workers_preserve_every_match_byte_and_parent_scope(nat
     with pytest.raises(ValueError, match="frozen slot inputs"):
         _validated_match(slot, items[1], expected[0])
 
+    # The v2 and v3 anchor hash uses the same domain for a best-of-five match.
+    # A well-formed v3 reply must still be rejected for this v2 slot.
+    original = "calendar_continuation_match.v2"
+    assert original in expected[0]
+    swapped = expected[0].replace(original, "calendar_continuation_match.v3", 1)
+    with pytest.raises(ValueError, match="frozen slot inputs"):
+        _validated_match(slot, items[0], swapped)
+
 
 @pytest.mark.pr_critical
 def test_broken_pool_replays_the_same_seeds_before_parent_fallback(native_slot, monkeypatch):
@@ -248,3 +257,52 @@ def test_broken_pool_replays_the_same_seeds_before_parent_fallback(native_slot, 
     assert len(attempts) == 2 and attempts[0] == attempts[1]
     assert pool.stats["restarts"] == 1 and pool.stats["parent_fallback"] == len(items)
     assert actual == tuple(calculate_match(native_slot, item) for item in items)
+
+
+def _compare_independent_stores(source, tmp_path):
+    """Same Run and command IDs in independently progressing SQLite copies."""
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import closing
+    from threading import Barrier
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2 import runtime_l2
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    def play(label, action, share, barrier=None):
+        database = tmp_path / f"{label}-{action}.sqlite"
+        copy_database(source, database)
+        with closing(L5Store(database, run_id="run")) as store:
+            with closing(L5Runtime.open(store, "run", "branch")) as rt:
+                rt.slot_ranking = share
+                cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), action, name="same-id"))
+                if barrier:
+                    barrier.wait(timeout=60)
+                preview = rt.preview(cmd)[0]
+                request = {
+                    "command": cmd.model_dump(mode="json"),
+                    "expected_preview_fingerprint": preview["preview_fingerprint"],
+                    "explicit_confirmation": True,
+                }
+                if barrier:
+                    barrier.wait(timeout=60)
+                result = rt.execute(request)
+                assert rt.execute(request) == result
+                rt.save("same-revision")
+                expected = rt.cp_fp, rt.tour_fingerprint, rt.head_root
+            with closing(L5Runtime.open(store, "run", "branch")) as reopened:
+                assert (reopened.cp_fp, reopened.tour_fingerprint, reopened.head_root) == expected
+        return preview, result, expected
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("G2_L5", "G2_K27", "G2_SHARE", "G2_INCR"):
+            patch.setenv(name, "1")
+        patch.setattr(runtime_l2, "INCR", True)
+        patch.setattr(runtime_l2, "SHARE", True)
+        actions = ("next-match", "next-slot")
+        serial = {action: play("serial", action, False) for action in actions}
+        assert serial["next-match"][2] != serial["next-slot"][2]
+        barrier = Barrier(2)
+        with ThreadPoolExecutor(max_workers=2) as threads:
+            jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
+            assert {action: job.result() for action, job in jobs.items()} == serial

@@ -909,6 +909,7 @@ class L5Runtime(L2Runtime):
         return super()._general_service(command)
 
     def _preview_general(self, command):
+        self._require_entry()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         if command.action == "adopt-saved-draw":
@@ -929,7 +930,14 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
+    def _require_entry(self):
+        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
+            from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
+
+            require_resolved_entry(self)
+
     def _preview_slot(self, command):
+        self._require_entry()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)

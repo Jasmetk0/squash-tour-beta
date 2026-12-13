@@ -65,10 +65,32 @@ def first_receipt(runtime):
     return CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(segment["elements"][0]))
 
 
+def pending_entry(runtime):
+    """Read the v5 W1 receipt even after the L5 window has closed it.
+
+    W2 still holds both ranking publications. Reconstruct only the read model
+    used by the native resolver, preserving the original physical sequences.
+    """
+    state = runtime.state
+    if state.week.ordinal != 1 or getattr(state, "opening_finals_race", None) is None:
+        return {}
+    from beta_engine.application.fax_opening_week import pending_operations
+
+    if runtime.closed["tour.receipts"].base:
+        state = state.model_copy(update={"receipts": (first_receipt(runtime), *state.receipts)})
+    return pending_operations(state, runtime.payload)
+
+
+def require_resolved_entry(runtime):
+    if pending_entry(runtime):
+        raise ValueError("Resolve the simultaneous W2 opening Entry operations first")
+
+
 def eligible_sources(runtime):
     """Select reviewed Draws due at this clean, authenticated Saved position."""
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("Saved Draw review requires a clean Saved Tour")
+    require_resolved_entry(runtime)
     facts = runtime.summary["facts"]
     if KEY not in facts or not facts["root_prefix_verified"]:
         raise ValueError("Saved Draw review requires an authenticated migration")

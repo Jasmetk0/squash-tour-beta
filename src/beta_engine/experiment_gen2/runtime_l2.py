@@ -729,7 +729,8 @@ class L2Runtime:
         rev = SimpleNamespace(
             saved_head_revision_id=self.head_id,
             saved_revision=SimpleNamespace(payload=self.payload),
-            working_draft=SimpleNamespace(draft_version=self.draft_version),
+            working_draft=SimpleNamespace(draft_version=self.draft_version,
+                                          status="dirty" if self.pending else "clean"),
         )
         return (self.clock, rev, self.world, self.health, self.cp, self.saved, self.evidence)
 

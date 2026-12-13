@@ -40,10 +40,21 @@ def create_gen2_admin_app(database, run_id, branch_id):
     def inspection(runtime):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
-            return CalendarTourService(None)._inspection_from_context(
+            view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
             )
+
+        if view["saved"] and runtime.state.week.ordinal == 1 and "pending_opening_entry" not in view:
+            from beta_engine.experiment_gen2.saved_draw import pending_entry
+
+            entry = pending_entry(runtime)
+            if entry:
+                view.update(entry)
+                for key in ("transition_blockers", "season_transition_blockers"):
+                    if "opening_entry_required:W2" not in view[key]:
+                        view[key] = ["opening_entry_required:W2", *view[key]]
+        return view
 
     @app.get("/health")
     async def health():

@@ -99,12 +99,22 @@ def verify(database, resume):
         record_lineage(store, report)
         assert report["commands"] == 54 and report["lineage"] == 22
         with closing(L5Runtime.open(store, RUN, BRANCH, semantic=True)) as runtime:
+            report["serial_result_bytes"] = runtime.reuse_result_bytes
             report["facts"] = verify_open(runtime)
         print("W7_OPEN", json.dumps(report), flush=True)
         if not resume:
+            prior = dict(store.serial_encoding_stats)
             replay = replay_audit(store, RUN, BRANCH, from_anchor=False)
             assert replay["head"] == report["head"] and replay["steps"] == report["commands"]
             assert replay["revisions"] == report["lineage"] - 1
+            if report["serial_result_bytes"]:
+                # Count only replay. Migration already owns W1 and no match is replayed twice.
+                usage = {
+                    key: store.serial_encoding_stats.get(key, 0) - prior.get(key, 0)
+                    for key in ("composed_slots", "reused_results")
+                }
+                assert usage["composed_slots"] > 0 and usage["reused_results"] > 0
+                report["replay_encoding"] = usage
             report["replay"] = replay
             print("W7_REPLAY", json.dumps(replay), flush=True)
         assert store.branch_head(RUN, BRANCH) == (report["head"], report["root"])

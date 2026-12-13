@@ -20,6 +20,7 @@ jobs:
       G2_SHARE: '1'
       G2_INCR: '1'
       G2_K27: '1'
+      G2_SERIAL_RESULT_BYTES: '1'
       PYTHONHASHSEED: '0'
       BETA_ENGINE_MATCH_WORKERS: '0'
       PYTHONPATH: src:.

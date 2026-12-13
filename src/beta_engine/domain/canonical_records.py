@@ -41,6 +41,7 @@ encoded in this replay. It is bounded by total retained bytes.
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 import hashlib
 import itertools
 import json
@@ -58,8 +59,17 @@ _PLAN_CACHE: dict = {}
 _PLANS_IN_PROGRESS: set = set()
 
 
+# Set only inside an explicitly configured internal L5 step.
+scoped_writer = ContextVar("scoped_canonical_writer", default=None)
+
+
 def canonical_bytes(value) -> bytes:
     """The project-wide canonical encoding (``canonical_hash`` input)."""
+    writer = scoped_writer.get()
+    if writer is not None:
+        data = writer(value)
+        if data is not None:
+            return data
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 

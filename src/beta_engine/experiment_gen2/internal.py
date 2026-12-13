@@ -19,6 +19,9 @@ def configure_internal_runtime():
     # migration. Unrecognized values conservatively use the full serializer.
     if os.environ.get("SQUASH_GEN2_SERIAL_RESULT_BYTES", "1") == "1":
         os.environ["G2_SERIAL_RESULT_BYTES"] = "1"
+    requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
+    if requested in {"on", "verify"}:
+        os.environ["G2_CPP_CANONICAL"] = requested
 
 
 def _read_only(path):

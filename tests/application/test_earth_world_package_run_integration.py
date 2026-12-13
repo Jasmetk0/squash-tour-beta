@@ -192,6 +192,7 @@ def _advance_empty_week(
     branch_id: str,
     revision: str,
     week: int,
+    position: dict | None = None,
 ) -> str:
     ranking_root = (
         f"{server.base_url}/admin/runs/{run_id}/branches/{branch_id}"
@@ -206,8 +207,9 @@ def _advance_empty_week(
         "/authoritative-simulation"
     )
 
-    status, position = _request("GET", sim_root + "/position")
-    assert status == 200, position
+    if position is None:
+        status, position = _request("GET", sim_root + "/position")
+        assert status == 200, position
     assert position["current_week"] == {"season_index": 0, "week": week}
 
     status, completed = _request(
@@ -530,12 +532,14 @@ def _verify_earth_post_transition_fork(
             # history through the *same production HTTP/SQLite boundaries*.
             # Weeks 1-3 were made truly event-free in the disposable fixture.
             # Source remains at Week 2 while the target transitions to Week 3.
+            # The reads since fork_position did not write the target Branch.
             continuation_revision = _advance_empty_week(
                 reopened,
                 run_id=run_id,
                 branch_id=target_branch_id,
                 revision=fork["saved_head_revision_id"],
                 week=weeks + 1,
+                position=fork_position,
             )
             assert continuation_revision != fork["saved_head_revision_id"]
 

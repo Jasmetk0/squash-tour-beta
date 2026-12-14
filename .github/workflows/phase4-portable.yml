@@ -1,0 +1,38 @@
+name: Phase 4 - portable scoped readers on ARM and Windows
+on:
+  push:
+    branches: ['diagnostic/phase4-reader-portability-20261214']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            python: '3.11.16'
+            lock: gen2-linux-arm64
+            paths: 'src:.'
+          - runner: windows-2022
+            python: '3.12.10'
+            lock: windows-preview-win-amd64
+            paths: 'src;.'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: ${{ matrix.paths }}
+      PYTHONUTF8: '1'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install locked dependencies and run the precise reader contracts
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
+          python -m pip check
+          python -m pytest -o addopts= -q tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_closed_editions.py::test_closed_prefix_checks_order_and_skips_payloads_on_a_warm_hit

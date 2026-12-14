@@ -80,7 +80,7 @@ def _catalog_row(rt, digest):
             "result_confirmed": True, "played_evidence_verified": False}
 
 
-def _lookup(rt, eid, digest):
+def _locate(rt, eid, digest):
     """The index can locate an authentic segment, never prove the absence of a match."""
     authority = history.CalendarEditionAuthority.model_validate_json(history._read(rt, digest))
     if not authority.canonical_binding or authority.edition.edition_id != eid:
@@ -96,6 +96,29 @@ def _lookup(rt, eid, digest):
     start, values = segment["start"], tuple(segment["elements"])
     if not values or start < 0 or events[start:start + len(values)] != values:
         raise G2IntegrityError("Changed event segment")
+    return start, values
+
+
+async def _dispatch(source, parts, count):
+    task = asyncio.create_task(asyncio.to_thread(workers.run_segments, source, parts, count))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # Keep the shared admission lock until all the child readers have exited.
+        await task
+        raise
+
+
+async def _lookup(rt, eid, digest):
+    start, values = _locate(rt, eid, digest)
+    if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
+        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
+                                 rt.store.file_identity, {eid: digest})
+        result = await _dispatch(source, [(start, values)], 1)
+        if result is not None:
+            if eid not in result:
+                raise G2ConflictError("Incomplete segment, use full inspection")
+            return result[eid]
     projection = history._Projection(rt, {eid: digest})
     if not history._scan(projection, values, require_boundary=start > 0) or eid not in projection.rows:
         raise G2ConflictError("Incomplete segment, use full inspection")
@@ -117,7 +140,11 @@ class ActiveRead:
         self.token = None
         self.cache = OrderedDict()
 
-    def detail(self, rt, reader, token, index):
+    async def detail(self, rt, reader, token, index):
+        async with self.lock:
+            return await self._detail(rt, reader, token, index)
+
+    async def _detail(self, rt, reader, token, index):
         _require_same(rt, self.version, token)
         if token != self.token:
             self.token = token
@@ -133,7 +160,7 @@ class ActiveRead:
         if full is not None:
             value = full[eid]
         else:
-            value = _lookup(rt, eid, digest)
+            value = await _lookup(rt, eid, digest)
         _require_same(rt, self.version, token)
         self.cache[index] = (eid, value)
         if len(self.cache) > 24:
@@ -165,12 +192,7 @@ async def _preload(rt, reader, version, token):
     count = workers._workers()
     if count < 2:
         return
-    task = asyncio.create_task(asyncio.to_thread(workers.run_segments, source, parts, count))
-    try:
-        rows = await asyncio.shield(task)
-    except asyncio.CancelledError:
-        await task
-        raise
+    rows = await _dispatch(source, parts, count)
     _require_same(rt, version, token)
     if rows is not None:
         projection = history._Projection(rt, ids)
@@ -219,7 +241,7 @@ def mount(app, prefix, inspect, conflict):
             raise HTTPException(404, "Outside closed history")
         rt, session = app.state.gen2, app.state.active_read
         try:
-            eid, (text, _) = session.detail(rt, app.state.edition_history, snapshot, index)
+            eid, (text, _) = await session.detail(rt, app.state.edition_history, snapshot, index)
             return _reply(rt, session.version, snapshot, "one_closed_edition",
                           {"index": index, "edition_id": eid, "evidence": json.loads(text)})
         except (KeyError, ValueError, TypeError) as exc:
@@ -234,7 +256,7 @@ def mount(app, prefix, inspect, conflict):
             total = rt.closed["tour.editions"].base
             counted, results = counted_sources(rt.state), {}
             for i in range(start, min(start + size, total)):
-                _, (_, rows) = session.detail(rt, app.state.edition_history, snapshot, i)
+                _, (_, rows) = await session.detail(rt, app.state.edition_history, snapshot, i)
                 append_contributions(results, rows, rt.state.week, counted)
             return _reply(rt, session.version, snapshot, "closed_edition_page",
                           _page(total, start, size, results.get(player_id, [])))

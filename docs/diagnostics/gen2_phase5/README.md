@@ -1,12 +1,16 @@
 # Gen II · Phase 5 · průběžné předání 14. 12. 2026
 
-Pátý kontrolní bod v 13.39 SEČ. Navazuje na [fázi 4](../gen2_phase4/README.md) v `09ca94130c1b62c8a15c8bf37cff24ad4e9b02f5`. Pouze interní pre-alpha. O merge rozhoduje Radim. Žádné produkční přepnutí, změna historických oprávnění, seedů či prahů. Žádná akceptace sezony.
+Šestý kontrolní bod ve 14.08 SEČ. Navazuje na [fázi 4](../gen2_phase4/README.md) v `09ca94130c1b62c8a15c8bf37cff24ad4e9b02f5`. Pouze interní pre-alpha. O merge rozhoduje Radim. Žádné produkční přepnutí, změna historických oprávnění, seedů či prahů. Žádná akceptace sezony.
 
-## Aktuální stav ve 13.39 SEČ
+## Aktuální stav ve 14.08 SEČ
 
 [Kompletní kontroly](checks.json), [ověření všech stránek GitHubu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49287336387/job/151645396077). Bez merge. #2185, #2186 a #2187 jsou Ready. Žádné otevřené základy se neposunuly. Na finálním #2186 `d409f68a1e9d6c643e99f835cceca9809ab11adb` prošlo 9/9 workflow, 63 úspěšných kontrol, 4 podmíněná přeskočení. [Souhrn Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49281261979/job/151645005953) uvádí 5 119 úspěchů, 5 přeskočení a žádný překryv. Pořadí #2171 → #2186 a #2183 → #2187. Po změně základů ověřit cílovou větev a skutečné kontroly znovu. SonarCloud na třech PR uspěl, na novém integrovaném buuk zatím nelze tvrdit výsledek. #2169 zůstává Draft s červeným CodeScene, 32 souborů pod doporučenou hodnotou. [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49276320862/job/151628670083) má 5 268 úspěchů a 5 přeskočení, žádný překryv.
 
-Obě historie jsou po W39 a pokračují samostatně k W52. Nový průchod s Finals ukládá jen doklady, W13 16748049719, W26 16750602016, W39 16752281583. [Identifikátory a ověřené kořeny po W13](https://github.com/Jasmetk0/squash-tour-beta/tree/1221bb20df5b5eabdc41de39639a93dd1d81de61/docs/diagnostics/gen2_phase5). U původní běžné v5 má W26 plný GET 50,474 s a opakovaný 0,986 s. Čeká se na W60 a replay, u nové historie na skutečné Finals a přechod. Níže je původní časový průběh.
+[Původní běžná v5](v5-http.md) byla dokončena do W60. [Úplný přehled před replayem](v5-http.json) zachycuje W5–W60, 12/12 standardních GET v limitu 120 s. W60 od startu k aktivním údajům 7,867 s, opakovaný aktivní GET 0,574 s, při ověřování historie 1,095 s, úplný první standardní GET 110,624 s. Cíl 30 s pro úplnou historii zůstává otevřený. Potvrzena správná blokace obyčejné Platinum 080. Nezaměnit se zcela novým Runem.
+
+[Nový skutečný FAX s Finals](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/job/151605836937) `a8b129234f449dd676c48413624edcc5b0e5580c` má potvrzených všech 80 edic včetně 080, 7 zápasů Finals a 5 600 bodů. Úspěšný přechod do S2, dokončení S2 W1, Save a samostatný restart do S2 W2. Archiv 16754240777 zachycuje hlavní větev před nezávislým replayem. Saved `gen2-saved-e83b69f28d685a6480f531ba85ef219a`, kořen `83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4`. Doklady bez veřejné databáze. Na obou bězích se čeká na nezávislý replay, u původního běhu také na přísnou kontrolu vůči jinému částečnému archivu. Žádné tvrzení o produktové akceptaci.
+
+Níže je chronologický průběh. Tento stav má při změně výsledků přednost.
 
 ## Základ a integrace
 

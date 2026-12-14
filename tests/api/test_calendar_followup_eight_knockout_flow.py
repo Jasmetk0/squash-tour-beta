@@ -36,12 +36,14 @@ def eight_command(view, name="real-eight", *, seed=841):
 def test_real_eight_knockout_save_replay_week_and_restore(tmp_path, width, saved_followup_week_two):
     path = tmp_path / "eight-players.db"
     db = f"sqlite:///{path}"
-    opening_id, week_id = saved_followup_week_two(width, path)
+    week = saved_followup_week_two(width, path)
+    week_id = week.week_id
     with ApiServer(database_url=db) as server:
         repo = server.app.state.runtime.repository
-        opening_saved = repo.get_branch_saved_revision(revision_id=opening_id)
+        opening_saved = repo.get_branch_saved_revision(revision_id=week.opening_id)
         code, view = _request("GET", root(server))
         assert code == 200 and view["saved_head_revision_id"] == week_id
+        assert view == week.inspection
         assert view["sporting_week"]["week"] == 2 and view["saved"]
         assert len(view["player_ids"]) >= 8
         command = eight_command(view)
@@ -84,7 +86,9 @@ def test_real_eight_knockout_save_replay_week_and_restore(tmp_path, width, saved
         checkpoint = stored["payload"]["content"][COMPONENT_KEY]
         assert checkpoint["state"]["schema_version"] == "calendar_sporting_checkpoint.v6"
         assert len(checkpoint["state"]["week_events"][-1]["matches"]) == 7
-        assert stored["payload"]["content"]["calendar_standalone_match"] == opening_saved.payload["content"]["calendar_standalone_match"]
+        opening_match = stored["payload"]["content"]["calendar_standalone_match"]
+        assert opening_match == week.opening_match
+        assert opening_match == opening_saved.payload["content"]["calendar_standalone_match"]
         assert _request("POST", eight_url(server), command) == (201, played)
         assert repo.verify_branch_saved_revision_hash(revision_id=week_id)
         for m in matches:

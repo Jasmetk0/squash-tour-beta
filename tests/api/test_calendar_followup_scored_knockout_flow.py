@@ -35,11 +35,12 @@ def scored_command(view):
 @pytest.mark.parametrize("width", [52, 80])
 def test_scored_later_knockout_authentic_points_save_and_recovery(tmp_path, width, saved_followup_week_two):
     database = f"sqlite:///{tmp_path / 'later-scored.db'}"
-    _, week_id = saved_followup_week_two(width, tmp_path / "later-scored.db")
+    week = saved_followup_week_two(width, tmp_path / "later-scored.db")
     with ApiServer(database_url=database) as server:
         repo = server.app.state.runtime.repository
         code, ready = _request("GET", root(server))
-        assert code == 200 and ready["saved_head_revision_id"] == week_id
+        assert code == 200 and ready["saved_head_revision_id"] == week.week_id
+        assert ready == week.inspection
         request = scored_command(ready)
         scored_url = tournament_url(server).replace("/simulate", "/simulate-scored")
 

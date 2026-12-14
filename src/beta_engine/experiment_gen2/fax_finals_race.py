@@ -17,6 +17,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt,
     professional_ranking_players,
 )
+from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.fax_finals_notice import publication
 from beta_engine.experiment_gen2.history_lookup import owned
@@ -101,7 +102,12 @@ def checked_awards(rt, eid, terminal, contributions, plan, planned_event):
 
 
 def winner(rt, eid, terminal):
-    """Resolve the actual final by the bracket topology. Never promote a runner-up."""
+    """Share exact, mutation-checked feeder plans only inside this one verification."""
+    with inspection_inputs():
+        return _verify_final(rt, eid, terminal)
+
+
+def _verify_final(rt, eid, terminal):
     authority = rt.history_edition(eid)
     if not authority or not authority.result_confirmed or not authority.canonical_binding:
         raise ValueError(f"No confirmed championship source for {eid}")

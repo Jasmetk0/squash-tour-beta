@@ -320,6 +320,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self._slot_encoding = None
+        self._finals_execution = None
         self._native_writer = configured_writer(store)
         self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
@@ -938,7 +939,7 @@ class L5Runtime(L2Runtime):
         if command.action == "resolve-live-entry" and self.state.week.ordinal == 60:
             from beta_engine.experiment_gen2.fax_finals_entry import FinalsEntry
 
-            return FinalsEntry(self)
+            return self._finals_execution or FinalsEntry(self)
         if command.action == "resolve-live-entry" and self.state.week.ordinal >= 2:
             from beta_engine.experiment_gen2.fax_regular_entry import RegularEntry
 
@@ -991,6 +992,13 @@ class L5Runtime(L2Runtime):
         return super().transition_blockers(season=season)
 
     def execute(self, request_json, *, journal=True):
+        if journal and self.state.week.ordinal == 60 and isinstance(request_json, dict):
+            command = request_json.get("command")
+            if isinstance(command, dict) and command.get("action") == "resolve-live-entry":
+                from beta_engine.experiment_gen2.finals_execution import confirming
+
+                with _STEP_LOCK, confirming(self):
+                    return super().execute(request_json, journal=True)
         if not self.reuse_result_bytes:
             return super().execute(request_json, journal=journal)
 
@@ -1302,6 +1310,8 @@ class L5Runtime(L2Runtime):
         db = self.store.db
         db.execute("BEGIN IMMEDIATE")
         try:
+            if self._finals_execution is not None:
+                self._finals_execution.require_same()
             if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen")
             try:
@@ -1607,7 +1617,7 @@ class L5Runtime(L2Runtime):
 
         for digest in segment["elements"]:
             text = history_lookup.read(self.sink, digest)
-            event = _event_model(json.loads(text)).model_validate_json(text)
+            event = history_lookup.decode_event(text, _event_model)
             history_lookup.owned(self, getattr(event, "advance", event))
             for m in getattr(event, "accepted", ()) or ():
                 if m.match_id == match_id:

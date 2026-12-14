@@ -120,6 +120,9 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
             second_result = call("POST", competing_url + "/execute", 201, second_request)
             assert second_result["impact"]["selected_match_ids"]
             latest = call("GET", competing_url, 200)
+            assert latest["saved_head_revision_id"] == live["saved_head_revision_id"]
+            assert latest["draft_version"] != live["draft_version"]
+            assert "journal changed" in str(call("GET", url, 409))
 
             status, rejection = _request("POST", url + "/save", {
                 "expected_draft_version": live["draft_version"],

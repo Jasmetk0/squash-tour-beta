@@ -14,6 +14,12 @@ Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f44
 
 Binární otisky obou nativních SQLite se liší. V JSON jsou uvedeny samostatně podle ID archivů. Ani po této shodě nelze pro znovuvytvořenou SQLite tvrdit fyzickou totožnost s první pracovní kopií.
 
+## Trvalý seznam vstupů a identit
+
+[Ověřené identity](fax_finals_identities.json) zachovávají v Gitu všechny generované nativní identifikátory v pořadí vystavení, všech 23 otisků Saved, zdrojové soubory s otisky i chronologii následujících kořenů. První řádek L5 obsahuje migraci. Celkový počet dalších revizí je počet řádků snížený o jednu. Otisk příkazů se počítá z posloupnosti jejich 64znakových otisků v pořadí uložení bez oddělovače v ASCII.
+
+První [kontrola celé posloupnosti do W13](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49283201870/job/151631048252) na `f628019d240bd893554f29a043df08dced3f56f0` ověřila archiv 16748049719. Na začátku W14 existuje od migrace 68 revizí a 148 příkazů. Nezávislý replay celé historie přijde až po posledním kroku. K porovnání s archivem stejné délky lze použít `--expect-index docs/diagnostics/gen2_phase5/fax_finals_identities.json`.
+
 ## Vstupy a návaznost
 
 * Nativní v87 používá seed 200001, základ 1 000 hráčů, původní referenční svět, verzované testovací body, sedm historických oken, 11 předstartovních oznámení a výslovný plán #2084 pro pozici 080. Otisk kalendáře je `8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51`. HTTP kontroly W1 zahrnují odmítnutí zastaralého náhledu i předčasné Race nebo kvalifikace, Save zdraví, losy, potvrzení 001 a 002 a otevření W2.

@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T12:01:56.445Z",
+  "as_of": "2026-12-14T12:12:31.930Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -103,8 +103,8 @@
     "run": 49275884700,
     "job": 151605836937,
     "status": "in_progress",
-    "last_verified": "W5 completed, W6 opened. Job advanced to the W13 segment.",
-    "next": "W13 and later regular segments, W60 public event, W61 Finals and S2",
+    "last_verified": "W13 completed, W14 opened. Job advanced to the W26 segment.",
+    "next": "W26 and later regular segments, W60 public event, W61 Finals and S2",
     "native": {
       "schema_version": "fax_opening_population.v1",
       "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
@@ -135,7 +135,20 @@
       "week": 2,
       "season_completed": false
     },
-    "migration_root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014"
+    "migration_root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+    "checkpoints": [
+      {
+        "week": 13,
+        "verified_by": 49283201870,
+        "job": 151631048252,
+        "verifier": "f628019d240bd893554f29a043df08dced3f56f0",
+        "artifact": 16748049719,
+        "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+        "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+        "commands": 148,
+        "revisions_after_migration": 68
+      }
+    ]
   },
   "artifact_columns": [
     "id",
@@ -194,6 +207,12 @@
         "phase5-fax-migration",
         "sha256:49096c1eb08b8d71a71ec5addfeeebe9427f9cda2f36e18f702dfdfdd91cb1cc",
         28266
+      ],
+      [
+        16748049719,
+        "phase5-fax-w13-checked",
+        "sha256:28307ebe7bf82089920f928375b4867b9089238ecf6e233dc295e2ba949f41f8",
+        67423
       ],
       [
         16747667642,

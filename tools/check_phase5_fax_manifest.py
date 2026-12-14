@@ -106,6 +106,70 @@ def compare(c1, c2):
     assert not (issue or raw or receipt or ids)
 
 
+def compact_index(contents):
+    """Retain the public recipe and checked revisions after archive expiry."""
+    spec = contents["inputs"]
+    assert spec["world_tree"] == "01ea1619cd705318d4294d37b50bb655070e0a1b4c18eeecb3807dee40c2cbc1"
+    assert all(re.fullmatch(r"[a-zA-Z0-9._/-]+", path) and not path.startswith("/")
+               and ".." not in path.split("/") and hex64(value) for path, value in spec["source_files"].items())
+    assert re.fullmatch("[0-9a-f]{40}", spec["sha"])
+    assert (spec["python"], spec["hashseed"], spec["workers"]) == ("3.11.16", "0", "0")
+    native_stages = {}
+    for stage in STAGES:
+        issued = contents[stage]["issued"]
+        assert all(re.fullmatch("[a-z0-9-]{1,60}", row["kind"]) for row in issued)
+        native_stages[stage] = [row["id"] for row in issued]
+    final = contents["seal"]
+    through = final["through"]
+    assert final["open"]["season_index"] * 61 + final["open"]["week"] - 1 == through
+    ledger = final["history"]
+    sequence = [contents["verify"]["receipts"]["new_checked"]["head"]]
+    assert ledger[0]["root"] == contents["migration"]["migration_root"] and not ledger[0]["commands"]
+    for week in range(2, min(through, 60) + 1):
+        record = contents[f"week-{week:02}"]
+        ids = record["revision_ids"]
+        assert record["week"] == week
+        assert ids and ids == [identity("gen2-saved", f"after-migration-week-{week}", i) for i in range(len(ids))]
+        sequence.extend(ids)
+        assert ledger[len(sequence)-1]["root"] == record["new_state"]["root"]
+        assert record["new_state"]["head"] == ids[-1]
+    closing = [identity("gen2-saved", "after-migration-week-61", i) for i in range(5)]
+    closing.append(identity("gen2-saved", "after-migration-week-62", 0))
+    remaining = len(ledger) - len(sequence)
+    assert 0 <= remaining <= 6 and (through >= 60 or remaining == 0)
+    sequence.extend(closing[:remaining])
+    assert sequence == [r["id"] for r in ledger] and len(sequence) == len(set(sequence))
+    assert all(hex64(r["root"]) and all(hex64(c) for c in r["commands"]) for r in ledger)
+    assert (ledger[-1]["root"], sequence[-1]) == (final["state"]["root"], final["state"]["head"])
+    steps = [c for r in ledger for c in r["commands"]]
+    assert len(steps) == final["commands"]
+    fields = ("spec", "sha", "label", "run", "branch", "gen2_seed", "population_seed", "size",
+              "mode", "package", "world_tree", "python", "hashseed", "workers", "source_files")
+    assert spec["schedule"] == dict(main=[2, 4, 6], qualification=[], policy="native_canonical_round_schedule.v2")
+    return {
+        "spec": "phase5-fax-identities.v1",
+        "inputs": {**{field: spec[field] for field in fields}, "schedule": spec["schedule"]},
+        "stages": list(STAGES),
+        "issued_native_ids": native_stages,
+        "native_revisions": [[r["id"], r["payload_sha256"]] for r in contents["verify"]["revisions"]],
+        "through": through,
+        "command_count": len(steps),
+        "command_digests_joined_sha256": hashlib.sha256("".join(steps).encode("ascii")).hexdigest(),
+        "ledger_columns": ["id", "root", "command_count"],
+        "ledger": [[r["id"], r["root"], len(r["commands"])] for r in ledger],
+    }
+
+
+def emit_index(contents):
+    index = compact_index(contents)
+    print("FAX5_IDENTITY_PROOF", index["through"], len(index["ledger"]), index["command_count"],
+          index["ledger"][-1][0], index["ledger"][-1][1])
+    ledger = index.pop("ledger")
+    print("IDENTITY_HEADER", json.dumps(index, sort_keys=True, separators=(",", ":")))
+    for start in range(0, len(ledger), 20):
+        print("IDENTITY_ROWS", json.dumps(ledger[start:start+20], separators=(",", ":")))
+
+
 def season(contents):
     saved = contents["seal"]
     history = saved["history"]
@@ -162,9 +226,15 @@ if __name__ == "__main__":
     cli.add_argument("--compare", nargs=3, metavar=("ZIP", "SHA256", "COMMIT"))
     cli.add_argument("--tree", type=Path)
     cli.add_argument("--season", action="store_true")
+    cli.add_argument("--emit-index", action="store_true")
+    cli.add_argument("--expect-index", type=Path)
     args = cli.parse_args()
     current = source(args.archive, args.digest)
     native(current, args.commit, tree=args.tree)
+    if args.emit_index:
+        emit_index(current)
+    if args.expect_index:
+        assert json.loads(args.expect_index.read_text()) == compact_index(current)
     if args.compare:
         path, digest, commit = args.compare
         other = source(path, digest)

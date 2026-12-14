@@ -1,0 +1,147 @@
+// Real browser actions only. Backend and its private database are owned by the caller.
+import assert from 'node:assert/strict'
+import {writeFile} from 'node:fs/promises'
+import {serve} from './phase6-serve.mjs'
+import {launch} from './phase6-chrome.mjs'
+
+const [port, run, branch, ...actions] = process.argv.slice(2)
+const env = process.env
+const light = env.PHASE6_LIGHT === '1'
+const started = Number(env.PHASE6_STARTED_MS || Date.now())
+const allowed = /^(resolve-live-entry|adopt-saved-draw|next-slot|next-match|confirm-result|transition|season-transition)\+?$/
+assert(actions.length && actions.every(action => allowed.test(action)), 'Provide at least one Tour operation')
+const app = await serve(port, run, branch)
+const report = {started, light, clock:env.PHASE6_STARTED_MS ? 'server start' : 'driver start',
+  actions:[], requests:app.requests, success:false}
+const elapsed = () => Date.now() - started
+function record(tag, data) {
+  console.log('GEN2_BROWSER_' + tag, JSON.stringify(data))
+}
+function summary(view) {
+  return {head:view.head, draft:Number(view.draft), saved:view.saved === 'true',
+    season:Number(view.season), week:Number(view.week), closed:Number(view.closed)}
+}
+async function inspect(page, initial) {
+  const count = test => page.evaluate('document.querySelectorAll(' + JSON.stringify(test) + ').length')
+  report.players = await count('[data-testid="players"] option')
+  report.ranking = await count('[data-testid="ranking"] tbody tr')
+  assert(report.players > 0)
+  if (env.PHASE6_EXPECT_PLAYERS) assert.equal(report.players, Number(env.PHASE6_EXPECT_PLAYERS))
+  if (light) return
+  const start = Date.now()
+  await page.click('refresh')
+  await page.until('repeat active', async () => {
+    const view = await page.get('active')
+    return view?.snapshot === initial.snapshot && app.requests.filter(x => x.route === 'active' && x.complete).length >= 2
+  })
+  report.repeat_active_ms = Date.now() - start
+  if (Number(initial.closed) > 0) {
+    assert(report.ranking > 0, 'Expected a published ranking')
+    await page.click('catalog')
+    await page.until('history list', () => page.get('edition-0'))
+    const begin = Date.now()
+    await page.click('edition-0')
+    const detail = await page.until('played evidence', () => page.get('edition'))
+    report.detail_ms = Date.now() - begin
+    report.detail_matches = Number(detail.matches)
+    assert(report.detail_matches > 0)
+    await page.click('contributions')
+    await page.until('player contributions', () => page.get('points'))
+  }
+}
+async function prepare(page, action) {
+  await page.click('reason')
+  await page.fill('Internal Gen II playability test · ' + action)
+  await page.until(action + ' available', () => page.available(action), 12000)
+}
+async function perform(page, index) {
+  const action = actions[index].replace(/\+$/, '')
+  const before = await page.get('active')
+  const item = {action, before:summary(before)}
+  report.actions.push(item)
+  if (index > 0 || !light) await prepare(page, action)
+  if (!light && index === 0) {
+    await page.click('verify')
+    await page.until('history request', () => app.requests.find(x => x.route === 'verified'))
+    if (before.mode === 'serial')
+      await page.until('serial verification', async () => (await page.get('history-state'))?.verified === 'true')
+  }
+  const start = Date.now()
+  await page.click(action, true)
+  const review = await page.until('Preview', () => page.get('review'))
+  assert.equal(review.action, action)
+  item.preview_ms = Date.now() - start
+  const preview = app.requests.filter(x => x.route === 'preview').at(-1)
+  const history = app.requests.find(x => x.route === 'verified')
+  item.preview_overlap = !!(history && history.start <= preview.start && (!history.end || history.end > preview.start))
+  if (index === 0 && env.PHASE6_REQUIRE_OVERLAP === '1') assert(item.preview_overlap, 'No Preview overlap')
+  await page.click('consent')
+  const executeStart = Date.now()
+  await page.click('execute')
+  const draft = await page.until('Execute and refreshed draft', async () => {
+    const next = await page.get('active')
+    return next && next.snapshot !== before.snapshot && next
+  }, 245000)
+  item.execute_refresh_ms = Date.now() - executeStart
+  item.draft = summary(draft)
+  assert.equal(draft.saved, 'false')
+  assert.equal(draft.head, before.head)
+  assert.equal(Number(draft.draft), Number(before.draft) + 1)
+  assert.equal((await page.get('history-state')).verified, 'false')
+  assert.equal(await page.get('review'), null)
+  if (!actions[index].endsWith('+')) {
+    await page.click('save-consent')
+    const saving = Date.now()
+    await page.click('save')
+    const saved = await page.until('Save and refreshed HEAD', async () => {
+      const next = await page.get('active')
+      return next?.saved === 'true' && next
+    }, 245000)
+    assert.notEqual(saved.head, draft.head)
+    assert.notEqual(saved.snapshot, draft.snapshot)
+    assert.equal((await page.get('history-state')).verified, 'false')
+    item.save_refresh_ms = Date.now() - saving
+    item.saved = summary(saved)
+  }
+  record('ACTION', item)
+}
+async function play(page) {
+  record('PID', page.pid)
+  await page.navigate(app.url)
+  const initial = await page.until('usable Admin', () => page.get('active'))
+  await page.rendered()
+  report.first_screen_ms = elapsed()
+  report.initial = summary(initial)
+  report.mode = initial.mode
+  if (env.PHASE6_EXPECT_HEAD) assert.equal(initial.head, env.PHASE6_EXPECT_HEAD)
+  assert.equal(initial.saved, 'true', 'Start on a clean private Saved copy')
+  await prepare(page, actions[0].replace(/\+$/, ''))
+  await page.rendered()
+  report.first_action_ms = elapsed()
+  record('OPEN', {initial:report.initial, screen_ms:report.first_screen_ms, action_ms:report.first_action_ms})
+  await inspect(page, initial)
+  for (const index of actions.keys()) await perform(page, index)
+  const last = await page.get('active')
+  report.final = summary(last)
+  report.saved_head_revision_id = last.head
+  if (!light) {
+    const start = Date.now()
+    await page.click('verify')
+    await page.until('complete history', async () => (await page.get('history-state'))?.verified === 'true')
+    assert.equal((await page.get('active')).snapshot, last.snapshot)
+    report.final_history_ms = Date.now() - start
+  }
+  report.success = true
+}
+
+let page
+try {
+  page = await launch()
+  await play(page)
+} finally {
+  app.close()
+  if (page) await page.close()
+  report.elapsed_ms = elapsed()
+  record('REPORT', report)
+  if (env.PHASE6_REPORT) await writeFile(env.PHASE6_REPORT, JSON.stringify(report) + '\n', {mode:0o600})
+}

@@ -22,6 +22,7 @@ from scripts.audit_fifa_prototype_against_signals import (
 from scripts.build_fifa_dimension_evidence_scores import (
     build_dimension_evidence_scores,
 )
+from scripts.fifa_review_evidence import calibration_evidence
 from scripts.review_fifa_dimension_evidence_v2 import (
     build_review as build_dimension_v2_review,
 )
@@ -42,14 +43,15 @@ from scripts.audit_fifa_competition_against_2023_ranking import (
 def export_review(output_dir: Path) -> dict[str, object]:
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    dimension_scores = build_dimension_evidence_scores()
-    signal_audit = build_signal_audit()
-    dimension_score_audit = build_dimension_score_audit()
-    dimension_v2_review = build_dimension_v2_review()
-    structural_features = build_structural_features()
-    structural_heldout_audit = build_structural_heldout_audit()
-    structural_hypothesis_audit = build_structural_hypothesis_audit()
-    competition_outcome_audit = build_competition_outcome_audit()
+    with calibration_evidence():
+        dimension_scores = build_dimension_evidence_scores()
+        signal_audit = build_signal_audit()
+        dimension_score_audit = build_dimension_score_audit()
+        dimension_v2_review = build_dimension_v2_review()
+        structural_features = build_structural_features()
+        structural_heldout_audit = build_structural_heldout_audit()
+        structural_hypothesis_audit = build_structural_hypothesis_audit()
+        competition_outcome_audit = build_competition_outcome_audit()
 
     files = {
         "dimension_scores": output_dir / "fifa_dimension_evidence_scores.json",

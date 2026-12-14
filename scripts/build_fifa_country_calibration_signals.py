@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from scripts.build_fifa_country_evidence_index import build_index
+from scripts.fifa_review_evidence import review_evidence
 from scripts.reconcile_fifa_big_count_identities import (
     DEFAULT_EARTH_ROOT,
     DEFAULT_OVERRIDES as BIG_COUNT_OVERRIDES,
@@ -251,7 +251,7 @@ def build_signals(
     *,
     earth_root: Path = DEFAULT_EARTH_ROOT,
 ) -> dict[str, Any]:
-    evidence = build_index()
+    evidence = review_evidence()
     countries = evidence["countries"]
     earth_index = json.loads((earth_root / "index.json").read_text(encoding="utf-8"))
     earth_codes = sorted(earth_index["country_codes"])

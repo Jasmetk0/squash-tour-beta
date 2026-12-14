@@ -992,13 +992,13 @@ class L5Runtime(L2Runtime):
         return super().transition_blockers(season=season)
 
     def execute(self, request_json, *, journal=True):
-        if journal and self.state.week.ordinal == 60 and isinstance(request_json, dict):
-            command = request_json.get("command")
-            if isinstance(command, dict) and command.get("action") == "resolve-live-entry":
-                from beta_engine.experiment_gen2.finals_execution import confirming
+        command = request_json.get("command") if isinstance(request_json, dict) else None
+        if (journal and isinstance(command, dict) and command.get("action") == "resolve-live-entry"
+                and self.state.week.ordinal == 60):
+            from beta_engine.experiment_gen2.finals_execution import confirming
 
-                with _STEP_LOCK, confirming(self):
-                    return super().execute(request_json, journal=True)
+            with _STEP_LOCK, confirming(self):
+                return super().execute(request_json, journal=True)
         if not self.reuse_result_bytes:
             return super().execute(request_json, journal=journal)
 

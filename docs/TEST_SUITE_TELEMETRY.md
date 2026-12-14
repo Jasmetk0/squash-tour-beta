@@ -130,3 +130,30 @@ separately. For the historical schedule use the planner and weights at
 `3e8c1f882df0a8fd355ae75592fabb74d9eebf09`. Setting nine partitions on the new
 planner retains the new weights and grouping. `--legacy-weights` instead uses
 the initial manual estimates and disables grouping.
+
+## Shared W2 for two follow-up knockout modules
+
+The eight-player unscored and four-player scored follow-up tests both establish
+the same initial 2030 calendar, play the same opening match and Save the W2
+transition before varying the tournament command. Reuse that setup only within
+one pytest session, with separate immutable seeds per calendar. Open each test
+on its own SQLite backup. Keep all commands, negative cases, normal Save,
+replay, restart, original history and Restore assertions in each body.
+The session checks both seed digests again at teardown.
+
+[Paired execution](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833/job/151741646810)
+on the same runner, using the exact two modules on f87a401d and on d533558a.
+The four executions retained all four node IDs and twelve phase outcomes per execution.
+
+| Order | Seconds including setup and teardown |
+|---|---:|
+| Original 1 | 690.622 |
+| Shared 1 | 668.482 |
+| Shared 2 | 668.258 |
+| Original 2 | 679.391 |
+
+The observed mean saving of 16.636 seconds is charged once when the two complete
+modules fit in one shard. Each width is independently initialized. Recalibration
+must account for the original cost already removed from a shared execution.
+This does not predict total Fast CI time. Different user-facing scenarios
+and the real W52/W80 closure tests remain separate.

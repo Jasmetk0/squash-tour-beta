@@ -12,14 +12,18 @@ from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCar
 _INVALID_FIELD = "Live field differs from its opening validation or ranking"
 
 
-def _opening_receipt(receipt, binding, week, slot_cursor):
-    command = receipt["request"]["command"]
-    result = receipt["result"]
-    error = "Missing opening Entry receipt or wrong Draw position"
+def _require_draw_position(binding, week, slot_cursor, error):
     if binding.announcement.event_id != FIRST_LIVE:
         raise ValueError(error)
     if week != binding.timing.draw or slot_cursor != 0:
         raise ValueError(error)
+
+
+def _opening_receipt(receipt, binding, week, slot_cursor):
+    command = receipt["request"]["command"]
+    result = receipt["result"]
+    error = "Missing opening Entry receipt or wrong Draw position"
+    _require_draw_position(binding, week, slot_cursor, error)
     if command["action"] != "resolve-live-entry" or result["action"] != command["action"]:
         raise ValueError(error)
     if receipt["command_id"] != command["command_id"]:
@@ -52,9 +56,16 @@ def _require_qualification_receipt(command, entry, other):
         raise ValueError(_INVALID_FIELD)
 
 
+def _split_validations(resolution):
+    qualification, other = [], []
+    for row in resolution.validations:
+        target = qualification if row.event_id == FIRST_LIVE else other
+        target.append(row)
+    return qualification, other
+
+
 def _qualification_count(command, entry, resolution):
-    q = [v for v in resolution.validations if v.event_id == FIRST_LIVE]
-    other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
+    q, other = _split_validations(resolution)
     _require_qualification_receipt(command, entry, other)
     if any(v.entry_window != "qualification" for v in q):
         raise ValueError(_INVALID_FIELD)

@@ -43,9 +43,7 @@ def _require_live_cut(binding, week, play):
         raise ValueError("The W1 Qualification must use the YW36 Entry cutoff")
 
 
-def _source(packages, week, *, joint=False):
-    if not packages or following_plan(packages) != (ELEVEN_NOTICE if joint else EIGHT_MAIN):
-        raise ValueError("This Run has no reviewed transition from historical Main to live Q")
+def _original_live_event(packages):
     (entity,) = [
         e for e in packages.entities
         if e.source_package_id == CALENDAR and e.source_entity_id == FIRST_LIVE
@@ -53,7 +51,13 @@ def _source(packages, week, *, joint=False):
     original = unbound_edition(entity)
     if original.content_fingerprint != entity.source_baseline_fingerprint:
         raise ValueError("The opening Edition was edited")
-    event = SeasonCalendarEvent.model_validate(original.payload)
+    return entity, SeasonCalendarEvent.model_validate(original.payload)
+
+
+def _source(packages, week, *, joint=False):
+    if not packages or following_plan(packages) != (ELEVEN_NOTICE if joint else EIGHT_MAIN):
+        raise ValueError("This Run has no reviewed transition from historical Main to live Q")
+    entity, event = _original_live_event(packages)
     play = entry_position(week.calendar, event.start_season_week - 1)
     binding = confirmed_binding(packages, entity, play)
     _require_live_cut(binding, week, play)
@@ -76,26 +80,34 @@ def _main_submissions(payload, scope):
     return rows, canonical_hash(sorted(item.fingerprint for item in rows))
 
 
-def _choices(world, life, event, packages, main, *, target=EntryTarget.QUALIFICATION):
-    (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
-    tuning = EntryTuningConfig.model_validate(version.provenance["tuning"])
-    countries = WorldPackageRunAdapter.project_countries(
-        packages, package_id=world.world_package_id
-    ).countries
-    engine = EntryEngine(rng=DeterministicRng(world.bootstrap_seed), tuning=tuning)
-    pros = historical_professionals(packages)
+def _live_candidates(life, event_id, main, choices):
     active = {p.player_id for p in life.players if p.status == "active"}
     proposals = {}
-    for player, decision, source in window_choices(
-        world, life, pros, {c.code: c for c in countries}, [event], engine, life.week,
-        target, main, check_retirement=True,
-    ):
+    for player, decision, source in choices:
         pid = player.player_id
-        if pid in main or pid in proposals or pid not in active or decision.event_id != event.event_id:
+        if pid in main or pid in proposals or pid not in active or decision.event_id != event_id:
             raise ValueError("Invalid live Entry candidate")
         require_professional_for_entry(life, pid, life.week)
         proposals[pid] = canonical_hash(source)
     return dict(sorted(proposals.items()))
+
+
+def _entry_engine(world, packages):
+    (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
+    tuning = EntryTuningConfig.model_validate(version.provenance["tuning"])
+    return EntryEngine(rng=DeterministicRng(world.bootstrap_seed), tuning=tuning)
+
+
+def _choices(world, life, event, packages, main, *, target=EntryTarget.QUALIFICATION):
+    engine = _entry_engine(world, packages)
+    countries = WorldPackageRunAdapter.project_countries(
+        packages, package_id=world.world_package_id
+    ).countries
+    choices = window_choices(
+        world, life, historical_professionals(packages), {c.code: c for c in countries},
+        [event], engine, life.week, target, main, check_retirement=True,
+    )
+    return _live_candidates(life, event.event_id, main, choices)
 
 
 def _is_unplayed(checkpoint, state):

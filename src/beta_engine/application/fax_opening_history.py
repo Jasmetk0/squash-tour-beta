@@ -761,6 +761,29 @@ def _recorded_actions(pros, notices, publications, decisions, crossing_main):
     return actions, records
 
 
+def _entry_provenance(world, tuning, following, plan):
+    provenance = {
+        "population": world.fingerprint,
+        "tuning": tuning.model_dump(mode="json"),
+        "seed": world.bootstrap_seed,
+        "schedule": "Main at YW30, qualification at YW32, best Entry score then event ID",
+    }
+    if following:
+        provenance["following"] = plan
+        provenance["schedule"] = (
+            "At each Main and Q opening, best Entry score then event ID per play week"
+        )
+    return provenance
+
+
+def _event_publications(groups, publications):
+    return {
+        event.event_id: publications[key]
+        for key, (_, events) in groups.items()
+        for event in events
+    }
+
+
 def generate_history(world, life, packages, tuning, *, following=None):
     # Existing disposable Saves must replay the exact selection they used.
     plan = reviewed_plan(following) if following else None
@@ -780,27 +803,13 @@ def generate_history(world, life, packages, tuning, *, following=None):
     sources, publications, decisions = _resolve_windows(simulation, groups, plan)
     crossing_main = simulation.crossing_main(packages) if plan == ELEVEN_NOTICE else []
     actions, records = _recorded_actions(pros, notices, publications, decisions, crossing_main)
-    provenance = {
-        "population": world.fingerprint,
-        "tuning": tuning.model_dump(mode="json"),
-        "seed": world.bootstrap_seed,
-        "schedule": "Main at YW30, qualification at YW32, best Entry score then event ID",
-    }
-    if following:
-        provenance["following"] = plan
-        provenance["schedule"] = (
-            "At each Main and Q opening, best Entry score then event ID per play week"
-        )
+    provenance = _entry_provenance(world, tuning, following, plan)
     return (
         document(
             HISTORY,
             [*sources, *(r.model_dump(mode="json") for r in records)],
             provenance,
         ),
-        {
-            eid: publications[key]
-            for key, (_, events) in groups.items()
-            for eid in [e.event_id for e in events]
-        },
+        _event_publications(groups, publications),
         Counter((a.event_id, a.action) for a in actions),
     )

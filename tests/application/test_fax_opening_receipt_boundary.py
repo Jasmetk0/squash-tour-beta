@@ -87,3 +87,59 @@ def test_cut_refuses_different_inputs_before_rebuilding_wild_cards(key, value):
     entry[key] = value
     with pytest.raises(ValueError, match="Live field differs"):
         _check_cut(entry, 1, Record(fingerprint="batch"), None, None, None)
+
+
+@pytest.mark.parametrize("change", ["edited", "foreign", "removed", "duplicate", "other_edition"])
+def test_opening_draw_binds_a_single_unchanged_source(change):
+    from beta_engine.application.fax_native_opening import DRAWS, _original_draw
+
+    original = Record(
+        source_package_id=DRAWS, source_entity_id="draw-001", provenance="package",
+        content_fingerprint="original", source_baseline_fingerprint="original", payload={"draw": {}},
+    )
+    packages = Record(entities=[original])
+    assert _original_draw(packages, "001") == original.payload
+    if change == "removed":
+        packages.entities.clear()
+    elif change == "duplicate":
+        packages.entities.append(original)
+    else:
+        changes = {
+            "edited": ("content_fingerprint", "changed"),
+            "foreign": ("provenance", "local"),
+            "other_edition": ("source_entity_id", "draw-002"),
+        }
+        setattr(original, *changes[change])
+    with pytest.raises(ValueError):
+        _original_draw(packages, "001")
+
+
+def test_first_live_q_is_not_a_prestart_authority_for_another_edition():
+    from collections import Counter
+
+    from beta_engine.application.fax_opening_service import FaxOpeningService
+
+    counts = Counter({(FIRST_LIVE, "main"): 1, ("other", "main"): 1})
+    publications = {FIRST_LIVE: "first", "other": "second"}
+    with pytest.raises(ValueError, match="Missing opening applications"):
+        FaxOpeningService._check_history(None, counts, publications)
+    counts[("other", "qualification")] = 1
+    assert FaxOpeningService._check_history(None, counts, publications) == "first"
+
+
+@pytest.mark.parametrize("change", ["wrong_event", "inactive", "main", "duplicate"])
+def test_live_entry_proposals_reject_conflicting_authorities(change, monkeypatch):
+    from beta_engine.application import fax_first_live_qualification as live
+
+    player = Record(player_id="p", status="active")
+    life = Record(players=[player], week=1)
+    choice = (player, Record(event_id=FIRST_LIVE), {"value": 1})
+    monkeypatch.setattr(live, "require_professional_for_entry", lambda *args: None)
+    if change == "wrong_event":
+        choice[1].event_id = "other"
+    if change == "inactive":
+        player.status = "retired"
+    proposals = [choice, choice] if change == "duplicate" else [choice]
+    main = {"p"} if change == "main" else set()
+    with pytest.raises(ValueError, match="Invalid live Entry candidate"):
+        live._live_candidates(life, FIRST_LIVE, main, proposals)

@@ -406,12 +406,27 @@ def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separa
         observations(tmp_path, record({**evidence, "checkout": "HEAD"}), critical)
     with pytest.raises(ValueError, match="identify a commit"):
         observations(tmp_path, record({**evidence, "checkout": previous["tree"]}), critical)
+    git("config", "status.showUntrackedFiles", "no")
+    assert not git("status", "--porcelain")
     with pytest.raises(ValueError, match="clean checkout"):
         checkout(tmp_path)
+    record(evidence)
     git("add", "input.json")
     git("commit", "-qm", "different source tree")
     with pytest.raises(ValueError, match="tree mismatch"):
-        observations(tmp_path, record(evidence), critical)
+        observations(tmp_path, path, critical)
+    clean = checkout(tmp_path)
+    assert clean["tree"] != previous["tree"]
+    original = path.read_bytes()
+    for flag in ("skip-worktree", "assume-unchanged"):
+        git("update-index", "--" + flag, "input.json")
+        path.write_bytes(b"{}")
+        assert not git("status", "--porcelain")
+        with pytest.raises(ValueError, match="hidden Git index"):
+            checkout(tmp_path)
+        path.write_bytes(original)
+        git("update-index", "--no-" + flag, "input.json")
+        assert checkout(tmp_path) == clean
 
 
 def test_annotations_are_revision_bound_and_cannot_recommend_retirement(tmp_path):

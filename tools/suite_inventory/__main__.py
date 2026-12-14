@@ -38,7 +38,12 @@ VERSION = "squash.test-inventory.v1"
 def checkout(root: Path) -> dict:
     if Path(git(root, "rev-parse", "--show-toplevel")).resolve() != root:
         raise ValueError("Point --root at the repository root")
-    if git(root, "status", "--porcelain"):
+    # A locally clean-looking status can conceal a changed assertion. Recheck
+    # both the index visibility and status before and after the collectors.
+    flags = subprocess.check_output(["git", "ls-files", "-v", "-z"], cwd=root)
+    if any(entry and not entry.startswith(b"H ") for entry in flags.split(b"\0")):
+        raise ValueError("Use a full checkout without hidden Git index entries")
+    if git(root, "status", "--porcelain", "--untracked-files=normal"):
         raise ValueError("Use a clean checkout for reproducible collection")
     return {"sha": git(root, "rev-parse", "HEAD"), "tree": git(root, "rev-parse", "HEAD^{tree}")}
 

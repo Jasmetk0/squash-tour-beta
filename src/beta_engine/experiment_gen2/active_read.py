@@ -185,11 +185,31 @@ class ActiveRead:
         async with self.lock:
             return await self._detail(rt, reader, token, index)
 
-    async def _detail(self, rt, reader, token, index):
+    async def page(self, rt, reader, token, indices):
+        """Share work only within the requested page. Preserve detail and cache semantics."""
+        async with self.lock:
+            self._position(rt, token)
+            missing = tuple(i for i in indices if i not in self.cache)
+            if (len(missing) > 1 and not rt.pending and not rt.sink.pending
+                    and workers._workers() >= 2 and _verified_rows(rt, reader, self.version) is None):
+                ready = await _shared_rows(rt, self.version, token, missing)
+                _require_same(rt, self.version, token)
+                self._remember(ready)
+            return [await self._detail(rt, reader, token, i) for i in indices]
+
+    def _remember(self, items):
+        self.cache.update(items)
+        while len(self.cache) > 24:
+            self.cache.popitem(last=False)
+
+    def _position(self, rt, token):
         _require_same(rt, self.version, token)
         if token != self.token:
             self.token = token
             self.cache.clear()
+
+    async def _detail(self, rt, reader, token, index):
+        self._position(rt, token)
         if index in self.cache:
             return self.cache[index]
         editions = history._directory(rt, "tour.editions")
@@ -203,9 +223,7 @@ class ActiveRead:
         else:
             value = await _lookup(rt, eid, digest)
         _require_same(rt, self.version, token)
-        self.cache[index] = (eid, value)
-        if len(self.cache) > 24:
-            self.cache.popitem(last=False)
+        self._remember({index: (eid, value)})
         return eid, value
 
     async def full(self, rt, reader, token, inspect):
@@ -242,6 +260,40 @@ async def _preload(rt, reader, version, token):
         _require_same(rt, version, token)
         reader.editions, reader.events, reader.rows = editions, events, ordered
         reader.source, reader.version = rt.closed, version
+
+
+def _group_requested(rt, indices):
+    """Match only requested, independently confirmed authorities with identical event ranges."""
+    editions = history._directory(rt, "tour.editions")
+    groups, seen = {}, set()
+    for index in indices:
+        digest = editions[index]
+        eid = _catalog_row(rt, digest)["edition_id"]
+        if eid in seen:
+            raise G2IntegrityError("Duplicate requested edition")
+        seen.add(eid)
+        locator = _locate(rt, eid, digest)
+        groups.setdefault(locator, {})[eid] = (index, digest)
+    return groups
+
+
+async def _shared_rows(rt, version, token, indices):
+    """Verify each shared segment once. Retain nothing from a failed batch."""
+    ready = {}
+    for part, requested in _group_requested(rt, indices).items():
+        if len(requested) < 2 or workers._workers() < 2:
+            continue
+        ids = {eid: digest for eid, (_, digest) in requested.items()}
+        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+        rows = await _dispatch(source, [part], 1)
+        _require_same(rt, version, token)
+        if rows is None:
+            continue  # Ordinary per-item lookup handles unavailable workers.
+        if rows.keys() != ids.keys():
+            raise G2ConflictError("Incomplete segment, use full inspection")
+        for eid, (index, _) in requested.items():
+            ready[index] = (eid, rows[eid])
+    return ready
 
 
 def _page(total, start, size, items):
@@ -299,11 +351,9 @@ def mount(app, prefix, inspect, conflict):
             total = rt.closed["tour.editions"].base
             counted, results = counted_sources(rt.state), {}
             # Keep the work bound independent of URL values, including the offset.
-            for offset in range(4):
-                i = start + offset
-                if offset >= size or i >= total:
-                    break
-                _, (_, rows) = await session.detail(rt, app.state.edition_history, snapshot, i)
+            indices = tuple(start + k for k in range(4) if k < size and start + k < total)
+            items = await session.page(rt, app.state.edition_history, snapshot, indices)
+            for _, (_, rows) in items:
                 append_contributions(results, rows, rt.state.week, counted)
             return _reply(rt, session.version, snapshot, "closed_edition_page",
                           _page(total, start, size, results.get(player_id, [])))

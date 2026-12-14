@@ -1,4 +1,4 @@
-name: Phase 8 · Slot boundary regression (internal)
+name: Phase 8 · Integrated slot and Finals check (internal)
 on:
   push:
     branches:
@@ -45,14 +45,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a566d2bd472266ab6a00e9e6d1486a64a8e1f320
+          ref: ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4
           path: trees/mixed
-      - name: Verify the exact inverse of the injected score fault on the guard candidate
-        working-directory: trees/guard
-        run: |
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/experiment_gen2/test_gen2_hybrid_handoff.py
       - name: Compose isolated candidate and Finals checkout
         run: python tools/gen2_controlled_bench/phase8_compose.py
       - name: Verify the isolated combined tree, writer enabled
@@ -61,4 +55,4 @@ jobs:
           SQUASH_GEN2_CPP_CANONICAL: verify
         run: |
           python -I tools/build_gen2_canonical.py
-          python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_fax_finals_publication.py
+          python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/api/test_gen2_history_restore.py

@@ -4,7 +4,7 @@ import subprocess
 
 root = Path("trees")
 base,guard,slot,mixed = (root/name for name in ("source","guard","candidate","mixed"))
-for directory,pin in ((base,"60c378bf209b559c3809a7a6c0225aba5ee52089"),(guard,"241f8bda435fbcc14e6ca7b215f2c65bbe35abdb"),(slot,"da8e9fc46f86ef4dda902adf30bc416d9361572e"),(mixed,"a566d2bd472266ab6a00e9e6d1486a64a8e1f320")):
+for directory,pin in ((base,"60c378bf209b559c3809a7a6c0225aba5ee52089"),(guard,"241f8bda435fbcc14e6ca7b215f2c65bbe35abdb"),(slot,"da8e9fc46f86ef4dda902adf30bc416d9361572e"),(mixed,"ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4")):
     assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=directory).strip()==pin
     print("PIN",directory,pin)
 runtime="src/beta_engine/experiment_gen2/runtime_l5.py"

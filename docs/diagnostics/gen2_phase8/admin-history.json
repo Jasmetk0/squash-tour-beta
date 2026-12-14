@@ -1,0 +1,921 @@
+{
+  "scope": "Generation II Phase 8. Closed tournament evidence in opt-in Admin, Linux internal evidence only.",
+  "base": {
+    "pr": 2189,
+    "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089"
+  },
+  "candidate": {
+    "pr": 2196,
+    "sha": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a"
+  },
+  "method": {
+    "inputs": "Identical restored SQLite bytes for every HTTP sample. Fresh process per sample. Candidate prepared the synthetic FAX prefix from clean prestart, checked 23 migration/ledger entries against Phase 6 and replayed all 48 steps without an anchor. Each engine independently created and restored a checkpoint for the same source. Only aggregates and synthetic identifiers leave the runner.",
+    "order": "ABBA for each writer and endpoint separately. Arithmetic means, then percent change relative to A. One separate B verify run. No cProfile in timed samples.",
+    "clock": "Linux perf_counter wall through HTTP JSON decode. health_s is elapsed to loopback health, active_s the next GET, first_s their sum. None is browser first-use timing.",
+    "vectors": "cold and warm = [seconds, server CPU seconds, joined-child CPU seconds, read_bytes, write_bytes, rchar, wchar]. Server /proc/PID/stat and /proc/PID/io immediately around each GET. CPU sample resolution is kernel ticks. I/O includes unrelated descriptor traffic such as network and pipes. Physical counters can be zero on cached data.",
+    "peaks": "peak = [server tree simultaneous RSS sum, server RSS, largest observed single child RSS] in KiB sampled every ~25 ms across the session. Includes shared pages per process and may miss spikes. cpu_all spans whole server lifetime via RUSAGE_CHILDREN and includes active reads, warm repeat and teardown.",
+    "identity": "SHA-256 of JSON for active state and entire requested result in order. Warm equality rechecked inside each session. No proof of Windows behavior, late-season performance, or cold OS caches."
+  },
+  "fax_w5": {
+    "run": 49410648932,
+    "job": 152084674179,
+    "diagnostic": "c1d8e84e08365f8a45f73acf667de59f62bb1ca3",
+    "probe": "tools/phase8_history.py",
+    "machine": {
+      "platform": "ubuntu-latest",
+      "python": "3.11.16",
+      "nproc": 4,
+      "memory_MiB": 15700,
+      "reader_cap": 4,
+      "match_workers": 0
+    },
+    "through": 5,
+    "live_week": 6,
+    "players": 1000,
+    "closed_editions": 7,
+    "population_seed": 200001,
+    "gen2_seed": 231,
+    "source_bytes": 50315264,
+    "source_sha256": "c662e2922af9cd5f3d07b073fddf7aea68530e1757f4f0cc21e215010bec6120",
+    "archive_database_bytes": 50315264,
+    "restored_sha256_both": "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5",
+    "capture_s": [
+      8.3242,
+      7.7946
+    ],
+    "restore_s": [
+      7.6496,
+      7.7587
+    ],
+    "control": "Single checkpoint observation per engine. No claim of restore speed change.",
+    "replay": {
+      "revisions_after_migration": 22,
+      "steps": 48,
+      "anchor": "not-used",
+      "matched_prefix_including_migration": 23
+    },
+    "endpoints": {
+      "full": "/v2/verified",
+      "detail": "/v2/history/0"
+    },
+    "means": {
+      "off/full": {
+        "A": {
+          "wall": 9.88377,
+          "cpu": 32.895,
+          "cpuParent": 0.595,
+          "cpuReaders": 32.3,
+          "readBytes": 0,
+          "writeBytes": 40960,
+          "rchar": 80362318,
+          "wchar": 2470277.5,
+          "warm": 0.571975,
+          "peakSum": 2710592,
+          "peakMain": 519088,
+          "peakChild": 805588,
+          "allCpu": 41.050335,
+          "health": 6.487145,
+          "active": 0.60943,
+          "first": 7.09658
+        },
+        "B": {
+          "wall": 9.230845,
+          "cpu": 31.105,
+          "cpuParent": 0.575,
+          "cpuReaders": 30.53,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 80350890,
+          "wchar": 2437820,
+          "warm": 0.611315,
+          "peakSum": 2523430,
+          "peakMain": 519142,
+          "peakChild": 648454,
+          "allCpu": 39.08386,
+          "health": 6.285645,
+          "active": 0.57107,
+          "first": 6.856715
+        },
+        "delta_pct": {
+          "wall": -6.606,
+          "cpu": -5.442,
+          "cpuParent": -3.361,
+          "cpuReaders": -5.48,
+          "readBytes": null,
+          "writeBytes": -100,
+          "rchar": -0.014,
+          "wchar": -1.314,
+          "warm": 6.878,
+          "peakSum": -6.905,
+          "peakMain": 0.01,
+          "peakChild": -19.506,
+          "allCpu": -4.79,
+          "health": -3.106,
+          "active": -6.294,
+          "first": -3.38
+        }
+      },
+      "on/full": {
+        "A": {
+          "wall": 9.801285,
+          "cpu": 32.895,
+          "cpuParent": 0.59,
+          "cpuReaders": 32.305,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 80344989,
+          "wchar": 2437867,
+          "warm": 0.637125,
+          "peakSum": 2722774,
+          "peakMain": 520564,
+          "peakChild": 793630,
+          "allCpu": 40.905395,
+          "health": 6.338225,
+          "active": 0.580345,
+          "first": 6.918565
+        },
+        "B": {
+          "wall": 7.83196,
+          "cpu": 26.085,
+          "cpuParent": 0.575,
+          "cpuReaders": 25.51,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 80357537,
+          "wchar": 2437811,
+          "warm": 0.56826,
+          "peakSum": 2518464,
+          "peakMain": 520318,
+          "peakChild": 651766,
+          "allCpu": 34.053805,
+          "health": 6.285965,
+          "active": 0.577485,
+          "first": 6.863455
+        },
+        "delta_pct": {
+          "wall": -20.093,
+          "cpu": -20.702,
+          "cpuParent": -2.542,
+          "cpuReaders": -21.034,
+          "readBytes": null,
+          "writeBytes": null,
+          "rchar": 0.016,
+          "wchar": -0.002,
+          "warm": -10.809,
+          "peakSum": -7.504,
+          "peakMain": -0.047,
+          "peakChild": -17.875,
+          "allCpu": -16.75,
+          "health": -0.825,
+          "active": -0.493,
+          "first": -0.797
+        }
+      },
+      "on/detail": {
+        "A": {
+          "wall": 5.17562,
+          "cpu": 5.17,
+          "cpuParent": 0.095,
+          "cpuReaders": 5.075,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 19688213,
+          "wchar": 51310,
+          "warm": 0.002165,
+          "peakSum": 1210432,
+          "peakMain": 519548,
+          "peakChild": 726884,
+          "allCpu": 12.621375,
+          "health": 6.31124,
+          "active": 0.588295,
+          "first": 6.899535
+        },
+        "B": {
+          "wall": 4.245535,
+          "cpu": 4.24,
+          "cpuParent": 0.085,
+          "cpuReaders": 4.155,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 19691350,
+          "wchar": 51296,
+          "warm": 0.001825,
+          "peakSum": 1117134,
+          "peakMain": 519798,
+          "peakChild": 634956,
+          "allCpu": 11.711605,
+          "health": 6.33742,
+          "active": 0.579895,
+          "first": 6.917315
+        },
+        "delta_pct": {
+          "wall": -17.971,
+          "cpu": -17.988,
+          "cpuParent": -10.526,
+          "cpuReaders": -18.128,
+          "readBytes": null,
+          "writeBytes": null,
+          "rchar": 0.016,
+          "wchar": -0.027,
+          "warm": -15.704,
+          "peakSum": -7.708,
+          "peakMain": 0.048,
+          "peakChild": -12.647,
+          "allCpu": -7.208,
+          "health": 0.415,
+          "active": -1.428,
+          "first": 0.258
+        }
+      },
+      "verify/full": {
+        "B": {
+          "wall": 10.20872,
+          "cpu": 34.77,
+          "cpuParent": 0.58,
+          "cpuReaders": 34.19,
+          "readBytes": 0,
+          "writeBytes": 0,
+          "rchar": 80357573,
+          "wchar": 2437847,
+          "warm": 0.63979,
+          "peakSum": 2530604,
+          "peakMain": 520648,
+          "peakChild": 654280,
+          "allCpu": 42.70326,
+          "health": 6.25826,
+          "active": 0.58156,
+          "first": 6.83982
+        }
+      }
+    },
+    "raw": [
+      {
+        "label": "A",
+        "writer": "off",
+        "detail": false,
+        "cold": [
+          9.7867,
+          0.58,
+          31.92,
+          0,
+          81920,
+          80379638,
+          2502679
+        ],
+        "warm": [
+          0.56015,
+          0.54,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2690796,
+          519408,
+          809016
+        ],
+        "cpu_all": 40.80556,
+        "health_s": 6.66106,
+        "active_s": 0.63841,
+        "first_s": 7.29947
+      },
+      {
+        "label": "B",
+        "writer": "off",
+        "detail": false,
+        "cold": [
+          9.1607,
+          0.57,
+          30.47,
+          0,
+          0,
+          80350890,
+          2437820
+        ],
+        "warm": [
+          0.65061,
+          0.56,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2525436,
+          519088,
+          648748
+        ],
+        "cpu_all": 38.99359,
+        "health_s": 6.25888,
+        "active_s": 0.56318,
+        "first_s": 6.82206
+      },
+      {
+        "label": "B",
+        "writer": "off",
+        "detail": false,
+        "cold": [
+          9.30099,
+          0.58,
+          30.59,
+          0,
+          0,
+          80350890,
+          2437820
+        ],
+        "warm": [
+          0.57202,
+          0.56,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2521424,
+          519196,
+          648160
+        ],
+        "cpu_all": 39.17413,
+        "health_s": 6.31241,
+        "active_s": 0.57896,
+        "first_s": 6.89137
+      },
+      {
+        "label": "A",
+        "writer": "off",
+        "detail": false,
+        "cold": [
+          9.98084,
+          0.61,
+          32.68,
+          0,
+          0,
+          80344998,
+          2437876
+        ],
+        "warm": [
+          0.5838,
+          0.57,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2730388,
+          518768,
+          802160
+        ],
+        "cpu_all": 41.29511,
+        "health_s": 6.31323,
+        "active_s": 0.58045,
+        "first_s": 6.89369
+      },
+      {
+        "label": "A",
+        "writer": "on",
+        "detail": false,
+        "cold": [
+          9.93453,
+          0.6,
+          32.29,
+          0,
+          0,
+          80344989,
+          2437867
+        ],
+        "warm": [
+          0.63887,
+          0.55,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2683452,
+          520904,
+          797376
+        ],
+        "cpu_all": 40.95516,
+        "health_s": 6.41493,
+        "active_s": 0.58158,
+        "first_s": 6.99651
+      },
+      {
+        "label": "B",
+        "writer": "on",
+        "detail": false,
+        "cold": [
+          7.82157,
+          0.58,
+          25.5,
+          0,
+          0,
+          80357537,
+          2437811
+        ],
+        "warm": [
+          0.5674,
+          0.55,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2510720,
+          520700,
+          652408
+        ],
+        "cpu_all": 34.0844,
+        "health_s": 6.313,
+        "active_s": 0.57727,
+        "first_s": 6.89028
+      },
+      {
+        "label": "B",
+        "writer": "on",
+        "detail": false,
+        "cold": [
+          7.84235,
+          0.57,
+          25.52,
+          0,
+          0,
+          80357537,
+          2437811
+        ],
+        "warm": [
+          0.56912,
+          0.56,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2526208,
+          519936,
+          651124
+        ],
+        "cpu_all": 34.02321,
+        "health_s": 6.25893,
+        "active_s": 0.5777,
+        "first_s": 6.83663
+      },
+      {
+        "label": "A",
+        "writer": "on",
+        "detail": false,
+        "cold": [
+          9.66804,
+          0.58,
+          32.32,
+          0,
+          0,
+          80344989,
+          2437867
+        ],
+        "warm": [
+          0.63538,
+          0.55,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2762096,
+          520224,
+          789884
+        ],
+        "cpu_all": 40.85563,
+        "health_s": 6.26152,
+        "active_s": 0.57911,
+        "first_s": 6.84062
+      },
+      {
+        "label": "A",
+        "writer": "on",
+        "detail": true,
+        "cold": [
+          5.22424,
+          0.1,
+          5.12,
+          0,
+          0,
+          19688213,
+          51310
+        ],
+        "warm": [
+          0.00236,
+          0,
+          0,
+          0,
+          0,
+          316,
+          21009
+        ],
+        "hash": "5fb91be17c648a52a357db7d76472685cb69a7ad001e07b97f9224139c183308",
+        "peak": [
+          1211332,
+          519952,
+          727016
+        ],
+        "cpu_all": 12.68172,
+        "health_s": 6.31226,
+        "active_s": 0.58566,
+        "first_s": 6.89792
+      },
+      {
+        "label": "B",
+        "writer": "on",
+        "detail": true,
+        "cold": [
+          4.24986,
+          0.09,
+          4.16,
+          0,
+          0,
+          19691350,
+          51296
+        ],
+        "warm": [
+          0.00181,
+          0,
+          0,
+          0,
+          0,
+          316,
+          21009
+        ],
+        "hash": "5fb91be17c648a52a357db7d76472685cb69a7ad001e07b97f9224139c183308",
+        "peak": [
+          1115884,
+          519640,
+          634932
+        ],
+        "cpu_all": 11.74956,
+        "health_s": 6.36359,
+        "active_s": 0.58505,
+        "first_s": 6.94864
+      },
+      {
+        "label": "B",
+        "writer": "on",
+        "detail": true,
+        "cold": [
+          4.24121,
+          0.08,
+          4.15,
+          0,
+          0,
+          19691350,
+          51296
+        ],
+        "warm": [
+          0.00184,
+          0,
+          0,
+          0,
+          0,
+          316,
+          21009
+        ],
+        "hash": "5fb91be17c648a52a357db7d76472685cb69a7ad001e07b97f9224139c183308",
+        "peak": [
+          1118384,
+          519956,
+          634980
+        ],
+        "cpu_all": 11.67365,
+        "health_s": 6.31125,
+        "active_s": 0.57474,
+        "first_s": 6.88599
+      },
+      {
+        "label": "A",
+        "writer": "on",
+        "detail": true,
+        "cold": [
+          5.127,
+          0.09,
+          5.03,
+          0,
+          0,
+          19688213,
+          51310
+        ],
+        "warm": [
+          0.00197,
+          0,
+          0,
+          0,
+          0,
+          316,
+          21009
+        ],
+        "hash": "5fb91be17c648a52a357db7d76472685cb69a7ad001e07b97f9224139c183308",
+        "peak": [
+          1209532,
+          519144,
+          726752
+        ],
+        "cpu_all": 12.56103,
+        "health_s": 6.31022,
+        "active_s": 0.59093,
+        "first_s": 6.90115
+      },
+      {
+        "label": "B",
+        "writer": "verify",
+        "detail": false,
+        "cold": [
+          10.20872,
+          0.58,
+          34.19,
+          0,
+          0,
+          80357573,
+          2437847
+        ],
+        "warm": [
+          0.63979,
+          0.56,
+          0,
+          0,
+          0,
+          315,
+          2200573
+        ],
+        "hash": "a20cfc0232e7b17a3c2d8e1acff4ad182316c74338bb6b1e79b4378acccfa27c",
+        "peak": [
+          2530604,
+          520648,
+          654280
+        ],
+        "cpu_all": 42.70326,
+        "health_s": 6.25826,
+        "active_s": 0.58156,
+        "first_s": 6.83982
+      }
+    ],
+    "limits": [
+      "Default-writer warm read rose from 0.572 to 0.611 s. Two samples per variant are not enough to establish a warm trend.",
+      "Cold detail remains above 3 s. Full W5 does not validate the W61 goal.",
+      "The first Python baseline wrote 81920 physical bytes, others zero. Do not infer a storage improvement."
+    ]
+  },
+  "synthetic_w52_prefix": {
+    "run": 49411449096,
+    "job": 152087550835,
+    "diagnostic": "937843b4f43674e90afed6499d1dca6a25066c1b",
+    "probe": "tools/phase8_integrity.py",
+    "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+    "population": 256,
+    "advanced_weeks": 3,
+    "closed_editions": 10,
+    "events": 9,
+    "serial": true,
+    "db_bytes": 8380416,
+    "db_sha256": "e59d51d90f69c192de39262e2836b31d822fb1db541b04ad55377234f5037b27",
+    "scope": "Serial directory and tail projection including ranking evidence in new processes. Not an HTTP, browser or full season result. A synthetic schedule with 8 planned additions and two initial editions.",
+    "columns": [
+      "variant",
+      "writer",
+      "closed_editions",
+      "events",
+      "[wall_s,cpu_s,read_bytes,write_bytes,rchar,wchar]",
+      "peak_process_KiB",
+      "result_sha256",
+      "writer_stats"
+    ],
+    "raw": [
+      [
+        "baseline",
+        "off",
+        10,
+        9,
+        [
+          5.80053,
+          5.79649,
+          0,
+          0,
+          6527184,
+          0
+        ],
+        503356,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "candidate",
+        "off",
+        10,
+        9,
+        [
+          5.74724,
+          5.74533,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        501776,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "candidate",
+        "off",
+        10,
+        9,
+        [
+          5.73587,
+          5.72987,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        501524,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "baseline",
+        "off",
+        10,
+        9,
+        [
+          5.83027,
+          5.82992,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        501440,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "baseline",
+        "on",
+        10,
+        9,
+        [
+          5.79264,
+          5.79224,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        503720,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "candidate",
+        "on",
+        10,
+        9,
+        [
+          4.91619,
+          4.91565,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        501280,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {
+          "calls": 17194,
+          "bytes": 91095453
+        }
+      ],
+      [
+        "candidate",
+        "on",
+        10,
+        9,
+        [
+          4.87656,
+          4.86306,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        501952,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {
+          "calls": 17194,
+          "bytes": 91095453
+        }
+      ],
+      [
+        "baseline",
+        "on",
+        10,
+        9,
+        [
+          5.98128,
+          5.96531,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        503356,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {}
+      ],
+      [
+        "candidate",
+        "verify",
+        10,
+        9,
+        [
+          6.46745,
+          6.46704,
+          0,
+          0,
+          6527179,
+          0
+        ],
+        504784,
+        "6eefc4d8b91460b734e6927fcd30eed240cc8e6c52568a4ce41a1cec35e64159",
+        {
+          "verified": 17194,
+          "calls": 17194,
+          "bytes": 91095453
+        }
+      ]
+    ],
+    "fresh_scan_controls": [
+      "Rejected changed old event",
+      "Rejected missing segment",
+      "Rejected one real segment substituted for another",
+      "Ignored stale positions in 62 untrusted match index entries",
+      "Rejected foreign Run and foreign Branch",
+      "Rejected wrong winner under newly calculated blob hash",
+      "After rollback all ten projected editions matched"
+    ],
+    "profile": "Separate cProfile with native writer requested. In B, 4.93 s of 6.02 s were inside week reads, including 4.75 s decoding. Cumulative values overlap."
+  },
+  "checks": {
+    "focused": {
+      "run": 49410648932,
+      "job": 152084674558,
+      "passed": 15,
+      "wall_s": 113.95
+    },
+    "internal": {
+      "run": 49410750931,
+      "job": 152085043187,
+      "directory": 11,
+      "api": 27
+    },
+    "fast": {
+      "run": 49410750942,
+      "job": 152097726084,
+      "passed": 5393,
+      "skipped": 5,
+      "overlap": 0
+    },
+    "transient_tree": {
+      "run": 49412625533,
+      "job": 152091733099,
+      "diagnostic": "add4fd0308e5b5869e10a5a87d4d02db371d58b5",
+      "pr2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "two_tree": "5a0c227e5140adcc6e41f6a1f76c5b5b1fa89045",
+      "page": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "three_tree": "d1b0d23b6eb597eca3df690170bc1c62437e5d60",
+      "three_tree_tests": 45,
+      "wall_s": 113.25
+    },
+    "caveat": "Overlapping selections. Do not add test counts. Only the combined three-way tree was exercised in the compatibility job. No independent external quality or release acceptance inferred."
+  }
+}

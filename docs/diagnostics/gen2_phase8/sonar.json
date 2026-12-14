@@ -468,6 +468,14 @@
         "job": 152090066652,
         "result": "success",
         "scope": "Repository PR integration workflow on temporary merge, real CS/EN Chromium Save, restart and retry."
+      },
+      "codeql": {
+        "id": 152092941574,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49412159384,
+        "result": "pending full matrix"
       }
     },
     "synthetic_merge": {
@@ -512,8 +520,27 @@
         "id": 152099529594,
         "result": "success",
         "gates_passed": 3
+      },
+      "codeql": {
+        "id": 152103549585,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49414839702,
+        "result": "pending full matrix"
+      },
+      "fax_80_geometry": {
+        "run": 49414839667,
+        "job": 152099546084,
+        "result": "success"
+      },
+      "fax_80_operability": {
+        "run": 49414839722,
+        "job": 152099545236,
+        "result": "success"
       }
     }
   },
-  "check_scope": "External and targeted checks are recorded for the specific heads shown. Consult live status before review. Synthetic merge trees match each standalone head. These are not joint integration checks."
+  "check_scope": "External and scoped checks are recorded for the specific heads shown. Consult live status before review. Synthetic merge trees match each standalone head. These are not joint integration checks. No file overlaps among these three candidate diffs or with #2189 at 60c378bf209b559c3809a7a6c0225aba5ee52089. No claim that passing the FAX audit means 80 editions are playable.",
+  "as_of_utc": "2026-12-14T23:22:45.545Z"
 }

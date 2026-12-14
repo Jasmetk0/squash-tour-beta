@@ -1,11 +1,20 @@
 # Generation II · Phase 8
 
-Interní průběžné předání. [Stav](status.json) · [Připnutý základ](foundation.json) · [Sonar na buuk](sonar.json) · [Phase 7](https://github.com/Jasmetk0/squash-tour-beta/blob/038348c85d13369fbbd9b2c5f1c0adb5c29e003b/docs/diagnostics/gen2_phase7/README.md)
+Průběžné interní předání. [Stav a přesná SHA](status.json) · [Základ a výstup kontrol](foundation.json) · [Phase 7](https://github.com/Jasmetk0/squash-tour-beta/blob/038348c85d13369fbbd9b2c5f1c0adb5c29e003b/docs/diagnostics/gen2_phase7/README.md)
 
-Základ je buuk 642e209574408af660c8c44713e6e6133812aad9. #2189 obsahuje #2169 a navazuje na stejný obsah stromu jako začleněné #2192. Devět základních změn znovu nepřidávat. GitHub uvádí u #2189 i starší pomocný merge commit nad 43fb8b90. Jeho kontroly nejsou akceptací současné dvojice. O merge rozhoduje výhradně vlastník.
+Základ `642e209574408af660c8c44713e6e6133812aad9` obsahuje devět základních změn z #2192. #2189 na `60c378bf209b559c3809a7a6c0225aba5ee52089` již obsahuje #2169. Žádnou z nich podruhé nepřidávat. GitHub u #2189 vrací i dřívější pomocný commit nad 43fb8b90. Jeho kontroly nedokládají akceptaci aktuální dvojice. Všechny nové PR jsou návrhy. Rozhodnutí o merge zůstává vlastníkovi.
 
-- [#2198](https://github.com/Jasmetk0/squash-tour-beta/pull/2198) nad #2189 kontroluje historii po Restore, vlastnictví a titulový zápas. [34 cílených kontrol a jedna skutečná migrace s obnovou a replayem](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49411023274) prošly.
-- [#2202](https://github.com/Jasmetk0/squash-tour-beta/pull/2202) nad #2198 používá výsledek jediné interní přípravy při potvrzení Finals. [46 kontrol a samostatná integrace](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49411672869) prošly. Skutečné [porovnání W5 a W61](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49412062325) zatím bez výsledku.
-- [SonarCloud](sonar.json) zachycuje hodnocení C na buuk. Zelený výsledek dílčího PR nezavírá nález na základní větvi.
+## Pořadí technické revize
 
-Zůstávají otevřené společné kontroly, CodeScene na #2189, celková bezpečnost buuk, další kandidáti Phase 8 a cílové Windows. Žádné zveřejnění dat, změna výchozího režimu nebo víceletá akceptace.
+1. #2206 řeší záměnu HEAD mezi větvemi se shodným sportovním stavem a cizí rozpracovaný zápis při Restore a Fork. #2200 a #2212 ověřují původ přihlášek a odmítají opakování nad neúplným nebo změněným stavem. [Důkazy přihlášek, včetně #2201](entry.json).
+2. #2198 → #2202 → #2210 pokrývají kontrolu vítěze po Restore, nové ověření původu historie, jediné použití interního důkazu ve stejném potvrzovaném příkazu a autorizaci kvalifikace, hlavní soutěže a Finals. [Rozpad W5](champions.json) ukazuje náklady dekódování a validace, samotný lokátor je levný. Bez nového trvalého indexu. [Párový běh meziverze](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49412062325) nezastupuje test opraveného SHA.
+3. [#2199 a #2208](match.json) chrání před změněným výsledkem při předávání slotu a omezují kopie. Při kombinaci #2202 s #2208 je v execute nutné ponechat ochranu transakce a současně odebrat starou zkratku. [Jiný experiment s hashem](event-probe.json) nebyl vybrán. [#2214 a ranking](ranking.json) zrychluje výpočet žebříčku, bez prokázaného zrychlení celého týdne.
+4. [#2204 a souběh](overlap.json) měří frontu a příkaz přes skutečné handlery se SQLite bez síťové vrstvy. [#2196 a historie](admin-history.json), [#2215 a stránkování](admin-page.json) a [#2213 a start v Chromu](startup.json) mají odlišné vstupy. Zisky nelze sčítat. Při velikosti stránky 1 nelze očekávat přínos vícepoložkového dávkování.
+5. [#2205 → #2211](fax.json) zavádějí samostatnou variantu S2 a řízenou kontrolu kolizí ve W61. Zatím chybí živé zpracování obou kalendářů a společné ukotvení před W54. Nepřidávat zpětně k rozehrané W61. Původní reference zůstává na 80 edicích.
+6. [Bezpečnost buuk](sonar.json) obsahuje rozpad všech 30 hlášení a rozsah #2197, #2203 a #2209. Vyžaduje novou analýzu cílové větve. Návrhy pro autory úložiště a testovací infrastruktury jsou v poli handoff v [záznamu](status.json).
+
+## Společné ověření
+
+[První složení](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49414765946) potvrdilo strom #2189 nad buuk `fdfbb63e2f63b77333fb778e349cec45630c5d37` a 230 testů nad dočasným stromem `bc98dd4e31bfee388508e014df0c37d25013dbcd`. Neobsahovalo #2208, #2211 ani #2212. [Rozšířené složení a sezona](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49416803741) přidávají tyto změny. Přesné vstupy a vyloučené větve jsou v poli expanded. Běh ještě není dokončený.
+
+Otevřené zůstávají CodeScene na #2189, bezpečnost buuk, samostatné závěrečné kontroly, cílová Windows a živá S2. Využíváme dočasné lokální stromy na runneru. Žádné zveřejnění databází, úprava výchozího režimu nebo víceletá akceptace.

@@ -99,5 +99,59 @@
     "Older W61 precursor breaks one malformed-command contract in all three platform jobs. Corrected on ffc0d4a5.",
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
-  ]
+  ],
+  "as_of_utc": "2026-12-14T23:40:58.881Z",
+  "expanded": {
+    "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
+    "run": 49416803741,
+    "job": 152106400790,
+    "pins": {
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "unified": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "original": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "finals": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "rank": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "boot": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "pr2196": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "pr2199": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "pr2200": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "pr2201": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "pr2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "pr2206": "035ac929f3ef9250922310291663be6db131c1bf",
+      "pr2211": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "pr2212": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "pr2208": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb"
+    },
+    "stacked": {
+      "2210": [
+        "0bfae841d59289550a29edc6058f0b4d830bad7f",
+        "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4"
+      ],
+      "2211": [
+        "c55f9b23071dc9417a2f8160ca363ea79d30b29d"
+      ]
+    },
+    "status": "composition, standalone 2210, combined tests and W0 restore passed. In progress. No remote integration branch.",
+    "resolution": "Keep the 2202 transaction guard and remove the 2208 bypass in runtime_l5.execute. Both exact preimages are checked in the diagnostic.",
+    "excludes": [
+      2197,
+      2203,
+      2209,
+      2215,
+      2194,
+      2207
+    ]
+  },
+  "evidence_sources": {
+    "sonar.json": "fe7d3e2cedcf66ac6f2585d83378a3dda83e6a4a",
+    "entry.json": "d393d908e121865b69e033646c07c4300b187a35",
+    "match.json": "a7ce699283051afdfbc303ab1bae8ba39abfbda5",
+    "fax.json": "f86cd0124e66ccac0c9a0a155764868278e2dbba",
+    "admin-history.json": "f8b9a52d40c3e234583022e96d6eee01dbe226fc",
+    "admin-page.json": "755bbd7bb4e9b964fb17868c7509b613c2d800f7"
+  },
+  "handoff": {
+    "storage": "Do not add production DB files to any of these branches. Check PoolEvents.reset callback _drop_pooled_snapshot in src/beta_engine/infrastructure/db/saved_v2_hooks.py (216 warnings in the focused migration run, SQLAlchemy signature change). Preserve the snapshot bump on checkouts and rollback. Validate using the existing real SQLite migration and Save/restart tests.",
+    "suite": "Check 18 workflow and one lock finding in sonar.json. Ensure the non-fast tests for phase5_active, phase5_overlap, cooperative_history, branch_ownership and history_restore are explicitly covered in gen2-internal or another required lane. Run the separate multi-item test for 2215. Keep existing coverage. No CI selection change here."
+  }
 }

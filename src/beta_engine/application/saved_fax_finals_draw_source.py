@@ -1,11 +1,12 @@
 """Resolve Finals dependencies from the exact authenticated Saved component."""
 
+from beta_engine.application.saved_fax_finals_replacements import verify_replacements
 from beta_engine.domain.finals import (
     WorldTourFinalsEffectiveParticipantState,
     WorldTourFinalsParticipantSelectionConfiguration,
     WorldTourFinalsParticipantSelectionSnapshot,
     WorldTourFinalsRaceConfiguration,
-    WorldTourFinalsReplacementAuthority,
+    WorldTourFinalsRaceSnapshot,
 )
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     build_fax_finals_bracket_topology,
@@ -75,28 +76,18 @@ def validate_saved_fax_finals_draw_source(
         for row in sorted(season_rows("finals_effective_states"), key=lambda row: row["sequence"])
         if row["finals_event_id"] == event.event_id
     )
-    replacements = {
-        row["vacancy_id"]: WorldTourFinalsReplacementAuthority.model_validate_json(row["payload_json"])
-        for row in sorted(season_rows("finals_replacement_authorities"), key=lambda row: row["sequence"])
+    offers = [
+        row for row in season_rows("finals_replacement_authorities")
         if row["finals_event_id"] == event.event_id
-    }
-    if any(value.status != "accepted" for value in replacements.values()):
-        raise ValueError("Saved Finals Draw has an unresolved participant replacement")
+    ]
+    snapshot = one(season_rows("finals_race_snapshots"), "Race snapshot", WorldTourFinalsRaceSnapshot)
+    verify_replacements(snapshot, selection, states, offers)
 
     effective = None
     if draw_input.source_kind == "finals_effective_participant_state":
         if not states or states[-1].fingerprint != draw_input.finals_effective_participant_state_fingerprint:
             raise ValueError("Saved Finals Draw does not reference the latest effective field")
         effective = states[-1]
-        accepted_withdrawals = {item.withdrawn_player_id for item in replacements.values()}
-        if set(effective.withdrawn_player_ids) != accepted_withdrawals or (
-            accepted_withdrawals
-            and not any(
-                item.resulting_effective_state_fingerprint == effective.fingerprint
-                for item in replacements.values()
-            )
-        ):
-            raise ValueError("Saved Finals field lacks accepted replacement evidence")
     elif states and states[-1].withdrawn_player_ids:
         raise ValueError("Saved initial Finals Draw is stale after replacement")
 

@@ -20,6 +20,7 @@ args = matrix.parse_settings()
 source = matrix.prepare(args)
 reference = None
 restored = None
+checkpoint = None
 for i, arm in enumerate(args.order, 1):
     trial = f"{i}{arm}"
     tree, env = environment(args,arm)
@@ -48,6 +49,8 @@ for i, arm in enumerate(args.order, 1):
     assert {**info["logical"],"head":target["head"]} == target
     if restored is None:
         restored = info["root"]
+        checkpoint = info["checkpoint"]
+    assert checkpoint == info["checkpoint"]
     assert restored == info["root"]
     db.unlink()
 assert matrix.sha(source) == args.input_hash

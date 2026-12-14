@@ -1,0 +1,74 @@
+name: Phase 8 Entry combined checks
+on:
+  push:
+    branches: ['work/phase8-entry-combined-20261214']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: src:.:tests/api:tests/application
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Confirm independent checkout and pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b"
+          git log --oneline -2
+          git diff --check HEAD~1 HEAD
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: phase8-a
+          ref: 007fcb8c23fb70b6dcddd2ee201cea4bd910d604
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: phase8-b
+          ref: 05f599fa8f58d7370dfb031e5e7d1a90e6389582
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Apply exact independent deltas to a disposable detached 2189 worktree
+        run: |
+          set -euo pipefail
+          umask 077
+          base=60c378bf209b559c3809a7a6c0225aba5ee52089
+          out="$RUNNER_TEMP/combined"
+          git worktree add --detach "$out" "$base"
+          apply_delta() {
+            test "$(git -C "$1" rev-parse HEAD)" = "$2"
+            git -C "$1" diff --binary "$base" "$2" -- src tests | git -C "$out" apply --index
+          }
+          apply_delta phase8-a 007fcb8c23fb70b6dcddd2ee201cea4bd910d604
+          apply_delta phase8-b 05f599fa8f58d7370dfb031e5e7d1a90e6389582
+          apply_delta . 8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b
+          cd "$out"
+          git diff --cached --check
+          git diff --cached --stat
+          echo "PHASE8_ENTRY_TREE $(git write-tree)"
+          git write-tree > "$RUNNER_TEMP/expected-tree"
+      - name: New transaction and ownership regressions on their combined tree
+        run: |
+          cd "$RUNNER_TEMP/combined"
+          python -m pytest -o addopts="" -q --tb=short tests/api/test_fax_opening_ledger.py \
+            tests/api/test_prestart_public_evidence.py tests/api/test_prestart_entry_retry.py \
+            tests/api/test_automatic_prestart_validation.py tests/api/test_prestart_draw_adoption.py \
+            tests/application/test_automatic_current_entry.py
+      - name: Real isolated 1000-player Main 008 and W1 Qualification, rollback, cold restart and receipt replay
+        run: |
+          cd "$RUNNER_TEMP/combined"
+          /usr/bin/time -v python -m pytest -o addopts="" -q -s --tb=short tests/api/test_fax_native_eight_main.py
+          git diff --exit-code
+          test "$(git write-tree)" = "$(cat "$RUNNER_TEMP/expected-tree")"

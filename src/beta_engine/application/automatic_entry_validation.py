@@ -132,26 +132,33 @@ def _historical_slot(packages, lifecycle, week, ordinal):
     return slot, {(r.event_id, r.player_id): r for r in actions}
 
 
-def _edition(packages, event_id, clock):
+def _owned_event(packages, event_id):
     matches = [
-        e
-        for e in packages.entities
+        e for e in packages.entities
         if e.entity_kind == "calendar.event.v1" and e.source_entity_id == event_id
     ]
     if len(matches) != 1:
         raise ValueError("Missing or ambiguous Run-owned Edition")
-    entity = matches[0]
+    entity, = matches
     if entity.payload["event_id"] != event_id:
         raise ValueError("Entry decision differs from Edition identity")
-    year, following = map(int, str(entity.payload["season"]).split("/"))
+    return entity
+
+
+def _edition_position(payload, clock):
+    year, following = map(int, str(payload["season"]).split("/"))
     if following != year + 1:
         raise ValueError("Invalid Entry season")
-    play = RunWeekPosition(
+    return RunWeekPosition(
         calendar=clock,
         season_index=year - clock.start_year,
-        week=entity.payload["start_season_week"],
+        week=payload["start_season_week"],
     )
-    return entity, play
+
+
+def _edition(packages, event_id, clock):
+    entity = _owned_event(packages, event_id)
+    return entity, _edition_position(entity.payload, clock)
 
 
 def current_context(slot, packages, lifecycle):

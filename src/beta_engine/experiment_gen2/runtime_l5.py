@@ -63,6 +63,7 @@ from unittest import mock
 from beta_engine.experiment_gen2 import k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5,
     ClosedSeq,
@@ -319,6 +320,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self._slot_encoding = None
+        self._native_writer = configured_writer(store)
         self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
@@ -634,7 +636,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with _STEP_LOCK, super()._step_scope(), self._l5_patches():
+        with _STEP_LOCK, active_writer(self._native_writer), super()._step_scope(), self._l5_patches():
             yield
 
     @contextlib.contextmanager
@@ -919,9 +921,32 @@ class L5Runtime(L2Runtime):
             # Reopen at a chosen Saved head. Do not recover another writer's in-memory draft.
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
+    def _require_entry(self):
+        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
+            from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
+
+            require_resolved_entry(self)
+
+    def _general_service(self, command):
+        from beta_engine.experiment_gen2 import saved_draw
+
+        if command.action == "adopt-saved-draw" and saved_draw.KEY in self.summary["facts"]:
+            return saved_draw.SavedDrawService(self, command)
+        return super()._general_service(command)
+
     def _preview_general(self, command):
+        self._require_entry()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
+        if command.action == "adopt-saved-draw":
+            from beta_engine.experiment_gen2 import saved_draw
+
+            if saved_draw.KEY in self.summary["facts"]:
+                self._check_head()
+                return self._general_service(command)._prepare_from_context(
+                    None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                    _validate_planned=self._validate_tour,
+                )
         return super()._preview_general(command)
 
     def transition_blockers(self, *, season):
@@ -975,6 +1000,7 @@ class L5Runtime(L2Runtime):
         return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
 
     def _preview_slot(self, command):
+        self._require_entry()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)
@@ -1676,8 +1702,8 @@ def l5_validate_state(self, runtime):
                 raise ValueError("Native transition kind disagrees with Run calendar")
     if self.schema_version == "calendar_tour_authority.v2":
         raise G2Unsupported("Tour v2 under L5")
-    if closed_r == 0 and (self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None):
-        raise ValueError("Native Tour must start with its empty initial ranking")
+    if closed_r == 0:
+        self._validate_initial_ranking()
     if self.rankings[-1].week != ranking_week(self.week):
         raise ValueError("Official ranking and global native clock differ")
     return self
@@ -1708,7 +1734,7 @@ def l5_unchanged_root(self, runtime):
 
 # ==================================================================== migration L4 -> L5
 
-def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True, saved_draw_events=()):
     """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
 
     The source HEAD is opened with the complete production verification
@@ -1721,15 +1747,30 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
 
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
-    source_store = L2Store(l2_path)
-    src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
-    if src.pending:
-        raise G2Unsupported("Migrate a clean Saved HEAD only")
+    if saved_draw_events and not semantic:
+        raise G2Unsupported("Saved Draw migration requires semantic verification")
+    with contextlib.ExitStack() as stack:
+        source_store = stack.enter_context(contextlib.closing(L2Store(l2_path)))
+        src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
+        stack.callback(src.close)
+        if src.pending:
+            raise G2Unsupported("Migrate a clean Saved HEAD only")
+        draw_plans = None
+        if saved_draw_events:
+            from beta_engine.experiment_gen2 import saved_draw
+
+            draw_plans = saved_draw.capture_migration_plans(src, saved_draw_events)
+        store = stack.enter_context(contextlib.closing(L5Store(l5_path, create=True, run_id=run_id)))
+        # Retain Run numbering across the migration boundary.
+        count = source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]
+        store.set_revision_offset(count - 1)
+        rt = stack.enter_context(contextlib.closing(L5Runtime(store, run_id, branch_id)))
+        return _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans)
+
+
+def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
+    store = rt.store
     full_events = src.cp.events
-    store = L5Store(l5_path, create=True, run_id=run_id)
-    # The migration header replaces the source HEAD: later revisions keep the Run's numbering.
-    store.set_revision_offset(source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0] - 1)
-    rt = L5Runtime(store, run_id, branch_id)
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
     root = state.competition_root_tour
     facts = {"initial_ranking_ordinal": src.clock.ordinal(state.rankings[0].week.season_index,
@@ -1737,6 +1778,10 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
              "root_prefix_verified": bool(semantic), "migrated_from": {"revision_id": src.head_id,
                                                                     "root": src.head_root, "format": "g2.l2"},
              "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
+    if draw_plans is not None:
+        from beta_engine.experiment_gen2 import saved_draw
+
+        facts[saved_draw.KEY] = draw_plans
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
@@ -1800,8 +1845,4 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     except BaseException:
         db.execute("ROLLBACK")
         raise
-    src.close()
-    source_store.close()
-    rt.close()
-    store.close()
     return {"revision_id": src.head_id, "root": root_digest, "closings": rt.closings}

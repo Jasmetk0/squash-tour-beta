@@ -21,6 +21,11 @@ from beta_engine.application.calendar_sporting_week_service import (
     CalendarSportingWeekCommand,
     CalendarSportingWeekService,
 )
+from beta_engine.application.calendar_tour_evidence import (
+    append_contributions,
+    counted_sources,
+    project_edition,
+)
 from beta_engine.application.calendar_tour_season_summary import (
     compare_completed_seasons,
     completed_season_indices,
@@ -50,10 +55,6 @@ from beta_engine.domain.players.turn_pro_model import (
 from beta_engine.domain.players.calendar_sporting_week import age_in_run_years
 from beta_engine.domain.rankings.calendar_official import (
     calculate_calendar_official_ranking,
-)
-from beta_engine.domain.rankings.calendar_terminal_result import (
-    CalendarTerminalRankingResult,
-    result_activation_ordinal,
 )
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
@@ -170,6 +171,7 @@ class CalendarTourCommand(FrozenInput):
         "initialize",
         "create-edition",
         "adopt-saved-draw",
+        "resolve-live-entry",
         "submit",
         "approve",
         "draw",
@@ -364,7 +366,7 @@ class CalendarTourService:
             raise ValueError("Native sporting owner exceeds the available Run horizon")
         context = (clock, revision, world, health, checkpoint, saved, evidence)
         if not native and (state != signed or checkpoint != saved):
-            verify_tour(state, checkpoint, world)
+            verify_tour(state, checkpoint, world, _native_payload=payload)
         global_prefix = (
             signed if state is not None and signed is not None
             and state.schema_version == signed.schema_version == 'calendar_tour_authority.v5'
@@ -648,74 +650,29 @@ class CalendarTourService:
         evidence = {}
         contributions = {}
         if state and cp:
+            counted = counted_sources(state)
+            slots = getattr(cp, "history_global_slots", getattr(cp, "events", ()))
             for a in state.editions:
-                event = next(
-                    (
-                        t
-                        for t in cp.tournaments
-                        if t.tournament_id == a.edition.edition_id
-                    ),
-                    None,
-                )
+                event = next((t for t in cp.tournaments if t.tournament_id == a.edition.edition_id), None)
                 if event is None or not a.tournament_fingerprint:
                     continue
-                from beta_engine.domain.players.calendar_native_competition import (
-                    native_match_slot,
-                )
-
-                evidence[a.edition.edition_id] = {
-                    "results": [
-                        {**r.model_dump(mode="json"), "stage": award.reached_stage}
-                        for r, award in zip(
-                            edition_results(a, event),
-                            event.ranking_awards
-                            if event.schema_version == "native_canonical_tournament_result.v2"
-                            else event.prepared_awards,
-                            strict=True,
-                        )
-                    ],
-                    "matches": [
-                        {
-                            "match_id": m.match_id,
-                            "slot": next((slot.number for slot in getattr(cp, "history_global_slots", getattr(cp, "events", ())) if hasattr(slot, "accepted") and any(x.match_id == m.match_id for x in slot.accepted)), None) if a.edition.schema_version in {"calendar_tournament_edition.v3", "calendar_tournament_edition.v4"} else native_match_slot(a, i)
-                            if event.schema_version
-                            in {"calendar_followup_knockout.v6", "calendar_followup_knockout.v7", "calendar_followup_knockout.v8"}
-                            else a.edition.start_slot + 3 + i,
-                            "player_a_id": m.result.player_a_id,
-                            "player_b_id": m.result.player_b_id,
-                            "winner_player_id": m.result.winner_player_id,
-                            "rally_count": len(m.result.rally_log.events),
-                        }
-                        for i, m in enumerate(event.matches)
-                    ],
-                }
+                evidence[a.edition.edition_id], results = project_edition(a, event, slots)
                 if a.result_confirmed:
-                    counted = {
-                        r.source_fingerprint
-                        for row in state.rankings[-1].rows
-                        for r in row.counted_results
-                    }
-                    for r in edition_results(a, event):
-                        age = state.week.ordinal - result_activation_ordinal(r, state.week.calendar)
-                        status = (
-                            "closing_only"
-                            if isinstance(r, CalendarTerminalRankingResult) and age < 0
-                            else "awaiting_activation"
-                            if age < 0
-                            else "expired"
-                            if age >= r.validity_weeks
-                            else "counted"
-                            if r.source_fingerprint in counted
-                            else "excluded_best_n"
-                        )
-                        contributions.setdefault(r.player_id, []).append(
-                            {**r.model_dump(mode="json"), "status": status}
-                        )
+                    append_contributions(contributions, results, state.week, counted)
         from beta_engine.application.calendar_global_slot_service import (
             slot_inspection,
         )
         from beta_engine.application.calendar_native_groups import inspect_groups
+        entry = {}
+        if (
+            state is not None and state.week.ordinal == 1
+            and getattr(state, "opening_finals_race", None) is not None
+            and rev.working_draft.status == "clean" and signed == state and cp == saved
+        ):
+            from beta_engine.application.fax_opening_week import pending_operations
+            entry = pending_operations(signed, rev.saved_revision.payload)
         return {
+            **entry,
             "groups": inspect_groups(state, cp),
             "schema_version": "calendar_tour_inspection.v1",
             "run_id": run_id,
@@ -876,6 +833,20 @@ class CalendarTourService:
             raise ValueError(
                 "Manual Save of the configured Tour authority is required first"
             )
+        if command.action == "resolve-live-entry" and (
+            cp.schema_version != "fax_sporting_root.v1" or state != signed
+            or rev.working_draft.status != "clean"
+        ):
+            raise ValueError("Live Entry needs the clean Saved opening Tour")
+        if cp.schema_version == "fax_sporting_root.v1":
+            from beta_engine.application.fax_native_opening import pending_live_entry
+
+            if command.action not in {"adopt-saved-draw", "resolve-live-entry"}:
+                raise ValueError("Adopt the reviewed W1 Draws before starting the FAX Tour")
+            if command.action == "adopt-saved-draw" and pending_live_entry(
+                state, rev.saved_revision.payload
+            ):
+                raise ValueError("Resolve and Save the opening live Entry slot first")
         if command.action != "initialize" and state is None:
             raise ValueError("Initialize the native Tour authority first")
         if command.action == "initialize" and (state is not None or cp.week.week < 2):
@@ -902,7 +873,8 @@ class CalendarTourService:
         }
         reserved.update(e.command_id for e in cp.played_continuations)
         root = getattr(evidence, "knockout", evidence)
-        reserved.add(root.command_id)
+        if root is not None:
+            reserved.add(root.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         if state and command.action in {"transition", "season-transition"}:
@@ -1261,6 +1233,17 @@ class CalendarTourService:
     ):
         clock, _rev, _world, health, cp, _saved, _evidence = ctx
         blockers = []
+        if getattr(state, "opening_finals_race", None) is not None:
+            from beta_engine.application.fax_native_opening import (
+                missing_opening_editions,
+                pending_live_entry,
+            )
+            blockers.extend(pending_live_entry(state, _rev.saved_revision.payload))
+
+            blockers.extend(
+                "saved_draw_required:" + eid
+                for eid in missing_opening_editions(state, _rev.saved_revision.payload)
+            )
         if season:
             if cp.week.week != clock.weeks_per_year:
                 blockers.append("season_transition_requires_last_week")
@@ -1500,6 +1483,11 @@ class CalendarTourService:
         if authority is not None and authority.canonical_binding is not None and command.action != "confirm-result":
             raise ValueError("Adopted Saved Draw cannot acquire new Entry or Draw mutations")
         clock, _rev, world, _health, cp, _saved, evidence = ctx
+        if state is not None and state.week.ordinal == 1 and getattr(state, "opening_finals_race", None):
+            from beta_engine.domain.tournaments.opening_main import opening_publication
+
+            if opening_publication(state):
+                raise ValueError("Resolve the simultaneous W2 opening Entry operations first")
         result = {
             "command_id": command.command_id,
             "action": command.action,
@@ -1529,13 +1517,32 @@ class CalendarTourService:
                 replace_checkpoint(session, previous=previous_cp, successor=cp, _verified_previous=previous_cp, _repository=self.repository)
             state = state.model_copy(update={"checkpoint_fingerprint": cp.fingerprint})
             ctx = (*ctx[:4], cp, *ctx[5:])
-        if (command.action == "adopt-saved-draw" or (command.action == "create-edition" and command.data.get("schema_version") in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"})) and state.schema_version != "native_fork_tour.v1":
+        if command.action == "resolve-live-entry":
+            from beta_engine.application.fax_first_live_qualification import (
+                resolve_opening_qualification,
+            )
+
+            result["entry"] = resolve_opening_qualification(
+                ctx, state, command, native_inputs=_native_inputs
+            )
+        if state is not None and state.schema_version != "native_fork_tour.v1" and (
+            command.action in {"adopt-saved-draw", "resolve-live-entry"}
+            or (
+                command.action == "create-edition"
+                and command.data.get("schema_version") in {
+                    "calendar_tournament_edition.v2", "calendar_tournament_edition.v3",
+                    "calendar_tournament_edition.v4",
+                }
+            )
+        ):
             from beta_engine.domain.tournaments.calendar_global_slots import upgrade
             previous_cp = cp
             state, cp = upgrade(state, cp, command.expected_saved_head)
             if persist and cp != previous_cp:
                 replace_checkpoint(session, previous=previous_cp, successor=cp, _verified_previous=previous_cp, _repository=self.repository)
             ctx = (*ctx[:4], cp, *ctx[5:])
+        if command.action == "resolve-live-entry":
+            return state, result
         if command.action in {"resolve-group-tie", "withdraw-group"}:
             from beta_engine.application.calendar_native_groups import apply_group_tie, apply_group_withdrawal
             apply = apply_group_tie if command.action == 'resolve-group-tie' else apply_group_withdrawal
@@ -1608,6 +1615,11 @@ class CalendarTourService:
                 replay_plan=_native_inputs[2] if session is None and _native_inputs else None,
             )
             turn_pro_rule = world is not None and world.lifecycle_policy.requires_turn_pro
+            from beta_engine.domain.calendar.prestart_week import PrestartWeek
+
+            prestart = isinstance(adopted.edition.announcement_week, PrestartWeek)
+            if prestart and not turn_pro_rule:
+                raise ValueError("Historical Draw requires a native v87 lifecycle")
             if adopted.edition.ranked or turn_pro_rule:
                 lifecycle = (
                     _native_inputs[0]
@@ -1620,6 +1632,14 @@ class CalendarTourService:
                 if turn_pro_rule:
                     # Master v87: Ranked or not, only professionals may play.
                     require_professional_saved_draw(adopted, state, lifecycle)
+                    if prestart:
+                        from beta_engine.application.prestart_draw import verify_saved_participation
+
+                        verify_saved_participation(
+                            _rev.saved_revision.payload, adopted, lifecycle, tour=state,
+                            opening_receipt=_native_inputs[3]
+                            if _native_inputs is not None and len(_native_inputs) > 3 else None,
+                        )
                 else:
                     require_ranked_draw_tour_entry(adopted, state, lifecycle)
             state = state.model_copy(update={"editions": (*state.editions, adopted)})
@@ -1669,7 +1689,7 @@ class CalendarTourService:
                     "Edition global slots overlap; shared simultaneous cross-Edition authority is unsupported"
                 )
             if edition.edition_id in {
-                getattr(evidence, "knockout", evidence).match_id,
+                getattr(getattr(evidence, "knockout", evidence), "match_id", None),
                 *(t.tournament_id for t in cp.tournaments),
             }:
                 raise ValueError(
@@ -1840,7 +1860,9 @@ class CalendarTourService:
                 raise ValueError(
                     "Edition operation is outside its scheduled current week"
                 )
-            if not any(
+            from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
+
+            if not has_prestart_notice(authority) and not any(
                 authority.edition.edition_id
                 in t.public_event.get("announced_edition_ids", [])
                 for t in state.transitions

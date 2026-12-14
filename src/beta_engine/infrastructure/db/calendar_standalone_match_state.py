@@ -524,6 +524,39 @@ def load_saved_calendar_match(payload: dict, *, run_id: str, branch_id: str, _sp
         _payload_proof=_payload_proof)[0]
 
 
+def _sporting_dependencies(content, opening, leaf):
+    raw_checkpoint = content.get("calendar_player_sporting_checkpoint") or {}
+    state = raw_checkpoint.get("state") if isinstance(raw_checkpoint, dict) else None
+    schemas = {
+        "calendar_sporting_checkpoint.v11",
+        "calendar_sporting_checkpoint.v12",
+        "calendar_sporting_checkpoint.v13",
+    }
+    dependencies = {}
+    if isinstance(state, dict) and state.get("schema_version") in schemas:
+        keys = ("calendar_tour_authority", "player_lifecycle", "player_health_state", "run_prospect_source")
+        dependencies = {key: leaf(("content", key), content.get(key)) for key in keys}
+    dependencies.update({key: leaf(("content", key), content.get(key)) for key in opening})
+    return dependencies
+
+
+def _match_root(payload, run_id, branch_id, proofs, leaf, key_hash):
+    if proofs is None:
+        return _parse_saved_calendar_match_evidence(payload, run_id=run_id, branch_id=branch_id)
+    roots = proofs.setdefault("_opening_roots", {})
+    key = key_hash({
+        "run_id": run_id, "branch_id": branch_id,
+        "run": leaf(("run",), payload.get("run")),
+        "match": leaf(
+            ("content", "calendar_standalone_match"),
+            payload.get("content", {}).get("calendar_standalone_match"),
+        ),
+    })
+    if key not in roots:
+        roots[key] = _parse_saved_calendar_match_evidence(payload, run_id=run_id, branch_id=branch_id)
+    return roots[key]
+
+
 def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
                                 _sporting_component_proofs=None,
                                 _verified_saved_prefix=None, _verified_global_prefix=None,
@@ -546,6 +579,9 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
 
     def key_hash(value):
         return composite_proven_hash(value) if _payload_proof is not None else canonical_hash(value)
+    from beta_engine.infrastructure.db.calendar_native_competition import opening_dependencies
+
+    opening = opening_dependencies(payload.get("content", {}))
     # Exact content-addressed proof reuse is private to a single validated
     # lineage walk. Never retain it across requests/transactions. Tour authority
     # remains independently validated for each revision even on a sporting hit.
@@ -553,31 +589,13 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
     verified = None
     if _sporting_component_proofs is not None:
         content = payload.get('content', {})
-        raw_checkpoint = content.get('calendar_player_sporting_checkpoint') or {}
-        raw_checkpoint_state = raw_checkpoint.get('state') if isinstance(raw_checkpoint,dict) else None
-        native_dependencies = (
-            {k:leaf(('content',k),content.get(k)) for k in ('calendar_tour_authority','player_lifecycle','player_health_state','run_prospect_source')}
-            if isinstance(raw_checkpoint_state,dict) and raw_checkpoint_state.get('schema_version') in {'calendar_sporting_checkpoint.v11', 'calendar_sporting_checkpoint.v12', 'calendar_sporting_checkpoint.v13'}
-            else {}
-        )
+        native_dependencies = _sporting_dependencies(content, opening, leaf)
         key = key_hash({'run_id':run_id,'branch_id':branch_id,'run':leaf(('run',),payload.get('run')),
             'components':{k:leaf(('content',k),content.get(k)) for k in ('initial_world','calendar_standalone_match','calendar_player_sporting_checkpoint')},
             'native_dependencies':native_dependencies})
         verified = _sporting_component_proofs.get(key)
     if verified is None:
-        root_key = None
-        root_proofs = None
-        if _sporting_component_proofs is not None:
-            root_proofs = _sporting_component_proofs.setdefault('_opening_roots', {})
-            root_key = key_hash({'run_id':run_id,'branch_id':branch_id,
-                'run':leaf(('run',),payload.get('run')),
-                'match':leaf(('content','calendar_standalone_match'),payload.get('content',{}).get('calendar_standalone_match'))})
-        if root_proofs is not None and root_key in root_proofs:
-            state = root_proofs[root_key]
-        else:
-            state = _parse_saved_calendar_match_evidence(payload,run_id=run_id,branch_id=branch_id)
-            if root_proofs is not None:
-                root_proofs[root_key] = state
+        state = _match_root(payload, run_id, branch_id, _sporting_component_proofs, leaf, key_hash)
         checkpoint = saved_checkpoint(payload, state, run_id=run_id, branch_id=branch_id,
             _prefix_proofs=_sporting_component_proofs.setdefault('_prefixes',{}) if _sporting_component_proofs is not None else None,
             _verified_saved_prefix=_verified_saved_prefix, _verified_global_prefix=_verified_global_prefix,
@@ -605,6 +623,7 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
     if tour_proofs is not None:
         content = payload.get("content", {})
         tour_key = key_hash({
+            **{k: leaf(("content", k), content.get(k)) for k in opening},
             "run_id": run_id,
             "branch_id": branch_id,
             "run": leaf(("run",), payload.get("run")),

@@ -55,11 +55,33 @@ jobs:
           python3 -I - <<'PY'
           import hashlib, io, json, os, subprocess, zipfile
           root="repos/Jasmetk0/squash-tour-beta/actions/artifacts/"
-          for archive,signature in [[16736826166,"89708034de44809bfa82624f826a13948649dd8be823c18c9787f5d44f3f2eb9"]]:
+          for archive,signature in [[16739776933,"0b0c7b3336871bb22a6e6524873e8aca4ed719cdc7ef7d44f363653c7d995024"]]:
               payload=subprocess.check_output(["gh","api",root+str(archive)+"/zip"],env=dict(os.environ,GH_TOKEN=os.environ["GH_READ"]))
               assert hashlib.sha256(payload).hexdigest()==signature
               with zipfile.ZipFile(io.BytesIO(payload)) as z:
                   print("ARCHIVE",archive,[n for n in z.namelist() if "finals" in n or "compare" in n or "wire-" in n])
+                  weeks = json.loads(z.read("weeks.json"))
+                  replay = weeks["replay"]
+                  assert (replay["steps"], replay["revisions"], replay["anchor"]) == (722, 330, "not-used")
+                  assert replay["head"] == "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e"
+                  assert weeks["weeks"][-1]["new_state"]["root"] == "6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb"
+                  assert weeks["paired_through"] == 13
+                  seq = []
+                  for w in (5,13,26,39,52,60):
+                      current = json.loads(z.read(f"boundary-{w:02}.json"))
+                      comp = json.loads(z.read(f"compare-{w:02}.json"))
+                      assert comp["same_sqlite"] and comp["admin"]["view"] == comp["before"]["view"]
+                      assert current["history"][:len(seq)] == seq
+                      seq = current["history"]
+                      assert current["database"] == comp["database"] and len(seq) == comp["saved"]
+                      for mode in ("cold","warm"):
+                          timing = json.loads(z.read(f"admin-get-{w:02}-{mode}.json"))
+                          assert not timing["over_120"] and timing["seconds"] <= 120
+                  assert len(seq) == 331 and seq[-1]["revision"] == replay["head"]
+                  assert seq[-1]["root"] == weeks["weeks"][-1]["new_state"]["root"]
+                  assert sum(len(row["commands"]) for row in seq) == 722
+                  print("INDEPENDENT_FINAL",json.dumps([len(seq),replay,seq[-1]["root"]]))
+                  print("ARCHIVE_STATUS",json.dumps(json.loads(z.read("cross-input.json"))))
                   for n in z.namelist():
                       if not n.startswith(("compare-","wire-","finals-","paired-before.","boundary-")):
                           continue

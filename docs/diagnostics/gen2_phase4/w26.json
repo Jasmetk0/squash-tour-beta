@@ -1,0 +1,76 @@
+{
+  "run": 49240997012,
+  "sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a",
+  "artifact": 16733132086,
+  "archive_sha256": "sha256:08bc0c7e4db731600522b80cb525e1430b8e0670e69bb814d0292ce50a1af679",
+  "checked": 49249505946,
+  "results": {
+    "boundary-26.json": {
+      "completed": 26,
+      "open": 27,
+      "confirmed": 35,
+      "admin": {
+        "startup": 7.7696514120002576,
+        "first_get": 49.54063040999972,
+        "second_get": 1.0644063529998675,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "bytes": 248053760,
+      "report": "27d824182964756306c7648789b14158d8168780dd8c27c49aa3f47090d028d5",
+      "previous": "b8224df22427e3715ab5e2a49e7d1282dc70c72f7a38ca16721de77db0a4a57d",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+    },
+    "compare-26.json": {
+      "week": 26,
+      "saved": 142,
+      "confirmed": 35,
+      "original_bytes": 248053760,
+      "original_sha": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "same_sqlite": true,
+      "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "size": 248053760,
+      "state": {
+        "head": "gen2-saved-2bd47ad7a614504e8dda0daca8123071",
+        "root": "cfc13816f818f6df3a0a6452ce6a7a424030d97621fd719b8a06bc802c106f9c",
+        "checkpoint": "44dcfe7085b85f01c4e3968df8f34d68ba30f2821cbe5c2e0a6518cc4accc486",
+        "tour": "93809852562cee22777503e801e44af8963ca086867ae19feee7656ce939e684",
+        "ranking": "a6149af4239adb52b97b2cca2622f5ecdcba9913543880200322944c16bcf81a",
+        "players": "f0b210f8c542aff3b15817d158939d56b38bb2d1092e02720f0130e73350bde0",
+        "lifecycle": "ce35dc74910375074f66d02d9c2518889d8a0f34641feb330fe5cb0452b29c3b",
+        "health": "edd8f4efb9182c7bf953efa537f9051f2b589db199b3ad8d398d05fd710b900b",
+        "turn_pro": "43c2311b49b264da9ef46673bc66bdba30a4a5892b90b99060a7049b866fca28"
+      },
+      "admin": {
+        "startup": 7.7696514120002576,
+        "first_get": 49.54063040999972,
+        "second_get": 1.0644063529998675,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "before": {
+        "startup": 9.272466483000244,
+        "first_get": 332.53204926800026,
+        "second_get": 1.274936436999269,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      }
+    },
+    "wire-26.json": [
+      {
+        "headers": 49.354826998000135,
+        "transfer": 0.0022229549999792653,
+        "decode": 0.18284192300006907,
+        "bytes": 4505682
+      },
+      {
+        "headers": 1.0240947309998774,
+        "transfer": 0.002497257999948488,
+        "decode": 0.037138931000299635,
+        "bytes": 4505682
+      }
+    ]
+  }
+}

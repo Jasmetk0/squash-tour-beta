@@ -1,0 +1,64 @@
+name: Phase 6 pinned checks and Fast CI timings
+on:
+  push:
+    branches: ['diagnostic/phase6-evidence-20261214']
+permissions: {}
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Read exact check results and CodeScene locations
+        env:
+          GH_READ: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import collections, json, os, urllib.request
+          root = "https://api.github.com/repos/Jasmetk0/squash-tour-beta/"
+          def read(path):
+              req = urllib.request.Request(root + path, headers={"Authorization":"Bearer "+os.environ["GH_READ"],"Accept":"application/vnd.github+json"})
+              with urllib.request.urlopen(req,timeout=25) as res:
+                  return json.load(res)
+          print("BUUK",read("commits/buuk")["sha"])
+          for n,sha in {"2169":"20b8119a72dd0ce2ebe922263025906d889dbcfe","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"d409f68a1e9d6c643e99f835cceca9809ab11adb","2187":"f87a401d3c399ce05a7054649ca3984274cba6cf","2189":"7d69b5991d586cf0fd2c324ef5836071c025561a","buuk":"e8fb488147ea606d6083334c53c3f381c972e970"}.items():
+              detail = {}
+              if n != "buuk":
+                  pr = read("pulls/"+n)
+                  detail = {k:pr[k] for k in ("draft","merged","mergeable_state")}
+                  detail.update(head=pr["head"]["sha"],base=pr["base"]["sha"])
+              rows = []
+              for i in range(1,16):
+                  result=read("commits/"+sha+"/check-runs?filter=all&per_page=100&page="+str(i))
+                  rows.extend(result["check_runs"])
+                  if len(rows) == result["total_count"]:
+                      break
+              assert len(rows) == len({row["id"] for row in rows}) == result["total_count"]
+              detail["counts"] = collections.Counter(r["conclusion"] or r["status"] for r in rows)
+              detail["external"] = [[r["name"], r["id"],r["conclusion"]] for r in rows
+                                  if "sonar" in r["name"].lower() or "codescene" in r["name"].lower()]
+              detail["red"] = [[r["name"], r["id"],r["conclusion"]] for r in rows
+                               if r["conclusion"] not in (None, "skipped", "success", "neutral")]
+              print("QUALITY",n,json.dumps(detail))
+              if n != "2169":
+                  continue
+              for row in rows:
+                  if "codescene" in row["name"].lower() and row["conclusion"] == "failure":
+                      print("CS_SUMMARY",json.dumps((row["output"]["summary"] or "")[:14000]))
+                      for page in range(1,10):
+                          data = read("check-runs/"+str(row["id"])+"/annotations?per_page=100&page="+str(page))
+                          for c in data:
+                              print("LOCATION",c["path"],c["start_line"],json.dumps([c["title"],c["message"][:140]]))
+                          if len(data)<100:
+                              break
+          for run,sha in ((49313079210,"7d69b5991d586cf0fd2c324ef5836071c025561a"),(49312036850,"20b8119a72dd0ce2ebe922263025906d889dbcfe")):
+              action = read("actions/runs/"+str(run))
+              assert action["head_sha"] == sha
+              tasks = read("actions/runs/"+str(run)+"/jobs?per_page=100")["jobs"]
+              print("COST",run,json.dumps([action["created_at"],action["updated_at"],action["conclusion"],
+                    [[j["name"], j["id"], j["started_at"], j["completed_at"], j["conclusion"]] for j in tasks]]))
+          PY

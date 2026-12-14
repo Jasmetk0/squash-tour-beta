@@ -18,6 +18,7 @@ from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorit
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from beta_engine.domain.tournaments.opening_main import regular_command, regular_receipt
 from beta_engine.experiment_gen2 import fax_finals_entry as finals
+from beta_engine.experiment_gen2 import fax_finals_race
 from beta_engine.experiment_gen2 import fax_regular_entry as regular
 from beta_engine.experiment_gen2.fax_regular_draw import _current_players, _notice, _qualified
 from beta_engine.experiment_gen2.fax_second_preview import boundary_work, reviewed_calendar
@@ -73,7 +74,7 @@ def _check_regular(rt, row, review, packages, entities, due):
 
 def _check_finals(rt, row, first):
     calendar, plan, transition, _ = finals.publication(rt)
-    frozen = finals.qualification(rt, finals.COMMAND)
+    frozen = fax_finals_race.qualification(rt, finals.COMMAND)
     config, race, _, selected = frozen
     publication = canonical_hash(transition.model_dump(mode="json"))
     if (calendar.fingerprint != first.fingerprint or config.calendar_content_fingerprint != first.content_fingerprint

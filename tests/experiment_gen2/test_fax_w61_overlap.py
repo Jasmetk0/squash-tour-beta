@@ -24,7 +24,7 @@ from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorit
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from beta_engine.domain.tournaments.opening_main import regular_command
 from beta_engine.experiment_gen2 import fax_finals_entry as finals
-from beta_engine.experiment_gen2 import fax_finals_notice
+from beta_engine.experiment_gen2 import fax_finals_notice, fax_finals_race
 from beta_engine.experiment_gen2.fax_second_preview import reviewed_calendar
 from beta_engine.experiment_gen2.fax_w61_overlap import inspect_w61, require_w61_complete
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -48,14 +48,23 @@ def cutoff(plan, event, official):
         command_id="transition-59", completed_week=at(0, 59), target_week=at(0, 60),
         ranking_fingerprint=official.fingerprint, sporting_advance_fingerprint="a" * 64,
         health_fingerprint="b" * 64, retired_player_ids=(), ages=(), public_event={
-            "source_command_id": "transition-59", "week": notice["week"],
+            "kind": "week_transition_completed", "source_command_id": "transition-59", "week": notice["week"],
             "announced_edition_ids": [FINALS_ID], "fax_finals_announcement": notice,
             "ranking_fingerprint": official.fingerprint,
         },
     )
     receipt = CalendarTourReceipt(
-        command_id=transition.command_id, request={},
-        result={"action": "transition", "impact": {"fax_finals_announcement": notice}},
+        command_id=transition.command_id,
+        request={
+            "explicit_confirmation": True, "expected_preview_fingerprint": "c" * 64,
+            "command": {
+                "command_id": transition.command_id, "action": "transition", "operator_label": "Admin",
+                "expected_saved_head": "before-w60", "expected_checkpoint_fingerprint": "b" * 64,
+                "audit_reason": "Advance W59 to publish Finals",
+            },
+        },
+        result={"action": "transition", "command_id": transition.command_id,
+                "impact": {"fax_finals_announcement": notice}},
     )
     return transition, receipt
 
@@ -133,7 +142,7 @@ def prepared(pair):
         life, _ = rt.history_at(W61.ordinal)
         frozen = nominations(pair, first, plan, transition, life.players)
         patches.setattr(fax_finals_notice, "planned", lambda _: (first, plan, pair.first[FINALS_ID]))
-        patches.setattr(finals, "qualification", lambda *_: frozen)
+        patches.setattr(fax_finals_race, "qualification", lambda *_: frozen)
         final, source = finals_record(rt, frozen, plan)
         draws = (adoption(first, pair.first[FINALS_ID], W61, source),) + tuple(
             adoption(second, pair.second[eid], at(1, 1), rebuild(rt, entities, pair, eid)) for eid in OPENING

@@ -106,7 +106,7 @@ def _apply_source_package(
     branch_id: str,
     source_suffix: str,
     command_id: str,
-) -> tuple[dict, str]:
+) -> str:
     base = f"{server.base_url}/admin/runs/{run_id}/branches/{branch_id}/packages"
     source = base + source_suffix
     status, preview = _request("POST", source + "/preview")
@@ -124,10 +124,11 @@ def _apply_source_package(
         },
     )
     assert status == 200, applied
-    revision = _save_package_draft(
-        server, run_id, branch_id, applied["draft_version"]
-    )
-    return applied, revision
+    # Confirmation returns the entire Run package, including every historical
+    # rating. Release that decoded response before Save reads its own snapshot.
+    draft_version = applied["draft_version"]
+    del applied, preview
+    return _save_package_draft(server, run_id, branch_id, draft_version)
 
 
 def _assert_historical_rating_weighting(pool_preview: dict, country_payload: dict) -> None:
@@ -285,14 +286,14 @@ def _verify_earth_post_transition_fork(
             display_name=f"{world_id} Earth integration",
         )
 
-        _, revision = _apply_source_package(
+        revision = _apply_source_package(
             server,
             run_id=run_id,
             branch_id=branch_id,
             source_suffix=f"/source-world/{world_id}",
             command_id=f"apply-{world_id}",
         )
-        _, revision = _apply_source_package(
+        revision = _apply_source_package(
             server,
             run_id=run_id,
             branch_id=branch_id,
@@ -311,6 +312,10 @@ def _verify_earth_post_transition_fork(
         qatar = next(
             country for country in countries["countries"] if country["code"] == "QAT"
         )
+
+        # Subsequent checks need only the fingerprint and the Qatar projection.
+        source_world_fingerprint = countries["fingerprint"]
+        del countries
 
         generation = {
             "world_package_id": world_id,
@@ -334,6 +339,7 @@ def _verify_earth_post_transition_fork(
         status, replay_pool = _request("POST", pool_url, generation)
         assert status == 200, replay_pool
         assert replay_pool == pool_preview
+        del replay_pool, pool_preview
 
         world_root = (
             f"{server.base_url}/admin/players/runs/{run_id}/branches/{branch_id}"
@@ -363,6 +369,7 @@ def _verify_earth_post_transition_fork(
         )
         assert status == 201, adopted
         assert len(adopted["players"]) == target_pool_size
+        del world_preview
         revision = _save_initial_world(world_root)
 
         ranking_root = (
@@ -423,9 +430,7 @@ def _verify_earth_post_transition_fork(
                 )
                 assert changed > 0
 
-        source_world_fingerprint = countries["fingerprint"]
-
-    # Restart the API process against the exact same SQLite Run.
+    # Recreate the API server against the exact same SQLite Run in this process.
     reopened = ApiServer(database_url=database_url)
     _measure_requests(reopened)
     reopened.app.state.world_packages_root = world_packages_root
@@ -438,6 +443,7 @@ def _verify_earth_post_transition_fork(
         )
         assert status == 200, reopened_countries
         assert reopened_countries["fingerprint"] == source_world_fingerprint
+        del reopened_countries
 
         world_root = (
             f"{reopened.base_url}/admin/players/runs/{run_id}/branches/{branch_id}"

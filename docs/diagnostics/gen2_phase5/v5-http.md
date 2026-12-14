@@ -31,6 +31,12 @@ Zkušební cesta po aktivním stavu požádala o jednu edici, potom o úplný po
 
 Na W60 má aktivní odpověď 120 915 B, běžná úplná 6 884 957 B. Čtyři procesy čtečky, po ukončení nezůstal žádný potomek. RSS je vzorkovaný součet všech procesů po 80 ms, sdílené stránky může počítat víckrát. Zkoušku s jedním a dvěma jádry zachycuje [W5](w5-and-checks.json). Tato čísla nejsou garancí latence pro počítač s jinými prostředky.
 
+## Replay a rozdílné vstupy
+
+[Ověření závěrečného archivu 16759436264](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49300749713/job/151692081646) porovnalo digest ZIP. Všech 29 jednotlivých reportů je po dekódování identických s měřením před replayem. Nezávislý replay v Pythonu bez kotvy trval 2 392,634 s, 722 příkazů, 330 revizí. Hlava `gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e`, kořen `6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb`, SHA-256 SQLite `6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae`, 573 505 536 B.
+
+Přísná archivní kontrola zůstala jedinou červenou kontrolou workflow. Na shodném vstupu Python a hybrid W3–W13 souhlasí. Proti jinému archivu se shodla W3, ve W4–W8 se lišily otisky hráčů, ve W9–W13 i počty výměn. Podrobné odlišení najdete v [experimentu s identitou historie](https://github.com/Jasmetk0/squash-tour-beta/tree/a93496de0961380eb3feda3bbaef4d284027ec25/docs/diagnostics/gen2_phase5_seeds). Zachovat obě samostatná porovnání a původní algoritmus.
+
 ## Interpretace
 
 - Pod 10 s od startu k aktivním datům a pod 1 s pro samostatné opakované čtení na všech třech měřených hranicích. Při souběžné úplné kontrole nebyl sekundový cíl splněn. Neodečítat procenta mezi pohledy s rozdílným rozsahem ověření.

@@ -837,5 +837,100 @@
   ],
   "prototype": "a0f5331e3fecbe768b374985bc1ca7b22e75b41e",
   "conditions": "Legacy full GET on its own process. v2 first active, repeat, Preview, requested page, detail, simultaneous active request and two full requests in a separate fresh process. V5 with ordinary Platinum 080. No season completion claim.",
-  "status": "pre-replay"
+  "status": "pre-replay",
+  "final": {
+    "verificationSha": "d3a769f4d4a7234b58fc13684132d575059f38b8",
+    "verificationRun": 49300749713,
+    "verificationJob": 151692081646,
+    "artifact": {
+      "name": "phase5-full-restart-v5",
+      "id": 16759436264,
+      "digest": "sha256:9a1caebfaa6416813372f3dc71163e879407efd727273857472a8be6592aa86f",
+      "expired": false,
+      "bytes": 363596
+    },
+    "unchangedReports": 29,
+    "archive": [
+      {
+        "week": 3,
+        "changed": []
+      },
+      {
+        "week": 4,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 5,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 6,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 7,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 8,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 9,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 10,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 11,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 12,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 13,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      }
+    ],
+    "replay": {
+      "revisions": 330,
+      "steps": 722,
+      "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+      "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "anchor": "not-used"
+    },
+    "replaySeconds": 2392.634416349,
+    "failed": [
+      "Strict cross-input regression against the earlier partial W2 ID archive"
+    ]
+  }
 }

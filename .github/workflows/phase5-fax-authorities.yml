@@ -46,11 +46,15 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16746821194/zip" > "$RUNNER_TEMP/older.zip"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16754240777/zip" > "$RUNNER_TEMP/current.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16757562164/zip" > "$RUNNER_TEMP/current.zip"
       - name: Compare original native identity, receipt bytes, official publications and migration
         run: |
           set -euo pipefail
-          python -I tools/check_phase5_fax_manifest.py "$RUNNER_TEMP/current.zip" 21771b0c8c731cce3e4e9152bd38f3366eaa0d6e15d092c375c07d69f94d4951 a8b129234f449dd676c48413624edcc5b0e5580c --tree producer --emit-index --expect-index reference/docs/diagnostics/gen2_phase5/fax_finals_identities.json --compare "$RUNNER_TEMP/older.zip" cb6ecfb95df278728eef08ee93193fd0693e9878e6f700448ba891f1ee598279 b86e9b69d12bbc7db335913694a0ec272a1da66d
+          python -I tools/check_phase5_fax_manifest.py "$RUNNER_TEMP/current.zip" ac00b6bfee73408c744b7f5533972181169c67ea9fefe9bb60cfbb076b1ee687 a8b129234f449dd676c48413624edcc5b0e5580c --tree producer --emit-index --expect-index reference/docs/diagnostics/gen2_phase5/fax_finals_identities.json --compare "$RUNNER_TEMP/older.zip" cb6ecfb95df278728eef08ee93193fd0693e9878e6f700448ba891f1ee598279 b86e9b69d12bbc7db335913694a0ec272a1da66d
+      - name: Verify the full sequence and independently recorded replay
+        if: always() && !cancelled()
+        run: |
+          python -I tools/check_phase5_fax_manifest.py "$RUNNER_TEMP/current.zip" ac00b6bfee73408c744b7f5533972181169c67ea9fefe9bb60cfbb076b1ee687 a8b129234f449dd676c48413624edcc5b0e5580c --tree producer --season
       - name: Check ledger, cross-edition counts and local champion verifier helpers
         run: |
           python -I tools/check_phase5_fax_finish.py --help

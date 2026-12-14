@@ -41,24 +41,20 @@ jobs:
           def digest(x):
               return hashlib.sha256(x.encode("utf8")).hexdigest()
 
-          history = report("project_analyses/search", project=project, branch="buuk", ps=5)
-          for analysis in history.get("analyses", []):
-              print("analysis", slug(analysis.get("key")), slug(analysis.get("revision")), analysis.get("revision") == head)
-          gate = report("qualitygates/project_status", projectKey=project, branch="buuk").get("projectStatus", {})
-          for cond in gate.get("conditions", []):
-              if cond.get("status") == "ERROR":
-                  print("failed", slug(cond.get("metricKey")), slug(cond.get("actualValue")))
-          params = dict(componentKeys=project, branch="buuk", resolved="false", sinceLeakPeriod="true", ps=100, additionalFields="rules")
-          result = report("issues/search", **params, types="VULNERABILITY")
-          if not result.get("issues"):
-              result = report("issues/search", **params, impactSoftwareQualities="SECURITY")
-          print("count", result.get("total"))
-          for rule in result.get("rules", []):
-              title = re.sub(r"[^a-zA-Z0-9 .-]", " ", rule.get("name", ""))
-              print("rule", slug(rule.get("key")), title[:180])
-          # Do not publish file names, code snippets, user accounts or issue descriptions.
-          for issue in result.get("issues", []):
-              if issue.get("type") == "VULNERABILITY" or any(i.get("softwareQuality") == "SECURITY" for i in issue.get("impacts", [])):
-                  path = issue.get("component","").removeprefix(project + ":")
-                  print("finding", slug(issue.get("rule")), slug(issue.get("severity")), slug(issue.get("key")), slug(issue.get("status")), digest(path), digest(path + ":" + str(issue.get("line"))))
+          pr = "2197"
+          params = dict(projectKey=project, pullRequest=pr)
+          status = report("qualitygates/project_status", **params).get("projectStatus", {})
+          print("quality gate", slug(status.get("status")))
+          for item in status.get("conditions", []):
+              if item.get("metricKey") == "new_security_rating":
+                  print("security", slug(item.get("status")), slug(item.get("actualValue")))
+          params = dict(component=project, pullRequest=pr, metricKeys="new_security_rating,new_vulnerabilities")
+          measures = report("measures/component", **params).get("component", {}).get("measures", [])
+          for measure in measures:
+              value = measure.get("period", {}).get("value")
+              print("measure", slug(measure.get("metric")), slug(value))
+          result = report("issues/search", componentKeys=project, pullRequest=pr, types="VULNERABILITY", resolved="false", ps=1)
+          print("open vulnerabilities", result.get("total"))
+          baseline = report("project_analyses/search", project=project, branch="buuk", ps=1)
+          print("base still pinned", baseline.get("analyses", [{}])[0].get("revision") == head)
           PY

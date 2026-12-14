@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../../utils/compareCodeUnits'
 import type { ViewerPlayer, ViewerPlayers } from '../../../api/types'
 
 // viewer_players.v1 is a Saved-Revision read model. This helper never
@@ -94,7 +95,7 @@ export type PlayerDirectoryFilters = {
 }
 
 export function playerDirectoryCountries(players: ViewerPlayers): string[] {
-  return [...new Set(players.players.map(player => player.country_code))].sort()
+  return [...new Set(players.players.map(player => player.country_code))].sort(compareCodeUnits)
 }
 
 function identityOrder(a: ViewerPlayer, b: ViewerPlayer): number {

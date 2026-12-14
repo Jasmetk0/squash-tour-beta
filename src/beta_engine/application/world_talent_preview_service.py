@@ -8,6 +8,9 @@ from beta_engine.application.countries_service import CountriesConfigService, Co
 from beta_engine.domain.players import AnnualTalentClassPlanner, TalentQualityBand
 
 
+MAX_PREVIEW_YEARS = 100
+
+
 def _empty_band_counts() -> dict[str, int]:
     return {band.value: 0 for band in TalentQualityBand}
 
@@ -144,6 +147,8 @@ class WorldTalentPreviewService:
         )
 
     def summary(self, *, year_start: int, years: int, seed: int) -> TalentClassSummaryPreview:
+        if type(years) is not int or not 1 <= years <= MAX_PREVIEW_YEARS:
+            raise ValueError(f"years must be an integer from 1 to {MAX_PREVIEW_YEARS}")
         config = self.countries_service.get_config()
         metadata = self.countries_service.get_metadata()
         country_names = {country.code: country.name for country in config.countries}

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import type { GlobalFullSimulationOperations } from '../api/types'
 import type { ServerTask } from '../api/fullSimulationTasks'
 
@@ -105,7 +106,7 @@ export function buildTaskCenterRecoveryDiagnostics(
     const key=tuple(r.run_id,r.branch_id,r.command_id)
     if(seenReceipts.has(key)) throw Error('Duplicate legacy Full Simulation receipt')
     seenReceipts.add(key)
-    const matching=(tasksByParent.get(key)??[]).map(t=>t.task_id).sort()
+    const matching=(tasksByParent.get(key)??[]).map(t=>t.task_id).sort(compareCodeUnits)
     return {
       run_id:r.run_id,branch_id:r.branch_id,command_id:r.command_id,
       control_state:r.control_state,lease_state:r.lease_state,

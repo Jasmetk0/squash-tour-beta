@@ -19,6 +19,9 @@ def configure_internal_runtime():
     # migration. Unrecognized values conservatively use the full serializer.
     if os.environ.get("SQUASH_GEN2_SERIAL_RESULT_BYTES", "1") == "1":
         os.environ["G2_SERIAL_RESULT_BYTES"] = "1"
+    requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
+    if requested in {"on", "verify"}:
+        os.environ["G2_CPP_CANONICAL"] = requested
 
 
 def _read_only(path):
@@ -70,7 +73,11 @@ def migrate(source, target, *, run_id, branch_id, expected_head):
             raise ValueError("Migration requires the exact clean Saved Run/Branch head")
 
         stock = build_runtime(database_url="sqlite:///" + snapshot.as_posix())
-        view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+        try:
+            view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+        finally:
+            # Release pooled handles before importing or deleting the disposable Windows snapshot.
+            stock.repository._engine.dispose()
         if not view["saved"] or view["saved_head_revision_id"] != expected_head:
             raise ValueError("Migration requires the exact clean Saved Tour and sporting state")
 

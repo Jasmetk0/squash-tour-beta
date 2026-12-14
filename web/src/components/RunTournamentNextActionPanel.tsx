@@ -49,9 +49,9 @@ export function RunTournamentNextActionPanel({
           : (cs?'Odpovídající další krok zde zatím není dostupný nebo čeká na další předpoklady.':'The corresponding next action is not mounted here or is awaiting prerequisites.')}</p>
       )}
       <ul aria-label={cs?'Doložený postup turnaje':'Verified tournament milestones'}>
-        <li>{cs?'Ranking Snapshot':'Ranking Snapshot'}: {review.rankingPublished ? (cs?'potvrzený':'confirmed') : (cs?'nepotvrzený':'not confirmed')}</li>
-        <li>{cs?'Entry Field':'Entry Field'}: {review.entryFieldStored ? (cs?'uložený':'stored') : (cs?'nepotvrzený':'not confirmed')}</li>
-        <li>{cs?'Draw':'Draw'}: {review.drawStored ? (cs?'uložený':'stored') : (cs?'nepotvrzený':'not confirmed')}</li>
+        <li>Ranking Snapshot: {review.rankingPublished ? (cs?'potvrzený':'confirmed') : (cs?'nepotvrzený':'not confirmed')}</li>
+        <li>Entry Field: {review.entryFieldStored ? (cs?'uložený':'stored') : (cs?'nepotvrzený':'not confirmed')}</li>
+        <li>Draw: {review.drawStored ? (cs?'uložený':'stored') : (cs?'nepotvrzený':'not confirmed')}</li>
         <li>{cs?'Příprava rozpisu':'Schedule preparation'}: {review.scheduleReady ? (cs?'potvrzená':'confirmed') : (cs?'nepotvrzená':'not confirmed')}</li>
       </ul>
       {review.sourceBlockers.length > 0 && <>

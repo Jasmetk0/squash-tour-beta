@@ -125,12 +125,29 @@ class L5Store:
             raise G2ConflictError("Gen II-L5 store file was replaced underneath this runtime; reopen")
 
     def fresh_reader(self):
-        reader = object.__new__(type(self))
-        reader.path, reader.run_id = self.path, self.run_id
-        reader.db = sqlite3.connect(Path(self.path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        reader = self._reader(self.path, self.run_id, self.file_identity)
         reader.counters = self.counters
+        return reader
+
+    @classmethod
+    def inspection_reader(cls, path, run_id, identity):
+        reader = cls._reader(path, run_id, identity)
+        try:
+            reader.assert_same_file()
+            reader._require_format()
+        except BaseException:
+            reader.close()
+            raise
+        return reader
+
+    @classmethod
+    def _reader(cls, path, run_id, identity):
+        reader = object.__new__(cls)
+        reader.path, reader.run_id = path, run_id
+        reader.file_identity = identity
+        reader.counters = Counters()
         reader.serial_encoding_stats = {}
-        reader.file_identity = self.file_identity
+        reader.db = sqlite3.connect(Path(path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
         return reader
 
     def close(self):

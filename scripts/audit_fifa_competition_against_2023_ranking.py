@@ -9,7 +9,7 @@ import json
 import math
 from typing import Any
 
-from scripts.build_fifa_country_evidence_index import build_index
+from scripts.fifa_review_evidence import review_evidence
 from scripts.build_fifa_dimension_evidence_scores import build_dimension_evidence_scores
 
 RANKING_MEASUREMENT = "fifa_mens_year_end_world_rank"
@@ -95,7 +95,7 @@ def _pairwise_concordance(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_audit() -> dict[str, Any]:
-    evidence = build_index()
+    evidence = review_evidence()
     scores = build_dimension_evidence_scores()
 
     rows_by_role: dict[str, list[dict[str, Any]]] = {

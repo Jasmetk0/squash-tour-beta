@@ -6,6 +6,9 @@ The only test-side change is a direct SQLite edit of one stored node (after
 dropping its insert-only triggers, as a tamperer would).
 """
 
+from contextlib import closing
+from hashlib import file_digest
+from shutil import copyfileobj
 import sqlite3
 
 import pytest
@@ -18,17 +21,48 @@ from tests.api.test_saved_revision_history_api import ApiServer, _request
 pytestmark = pytest.mark.pr_critical
 
 
+def _fingerprint(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").digest()
+
+
+@pytest.fixture(scope="module")
+def digest_seed(tmp_path_factory):
+    """Make one real Saved v2 Run. Consumers never open its live database."""
+    root = tmp_path_factory.mktemp("v2-digest")
+    live, seed = root / "live.db", root / "seed.db"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
+        st.TEXT_DIGESTS.clear()
+        with ApiServer(database_url=f"sqlite:///{live}") as server:
+            setup(server, RunCalendar(52, 35, 2030, 3))
+        server.app.state.runtime.repository._engine.dispose()
+    with closing(sqlite3.connect(live)) as source, closing(sqlite3.connect(seed)) as target:
+        source.backup(target)
+    fingerprint = _fingerprint(seed)
+    yield seed
+    assert _fingerprint(seed) == fingerprint, "Saved v2 digest seed changed"
+
+
+def _private_copy(seed, database):
+    # The backup has no external journal. Exclusive creation also guards against
+    # a consumer accidentally selecting the shared seed as the destination.
+    with seed.open("rb") as source, database.open("xb") as target:
+        copyfileobj(source, target)
+    assert _fingerprint(database) == _fingerprint(seed)
+
+
 def _stored(database, sql, *args):
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection:
         return connection.execute(sql, args).fetchall()
 
 
-def test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node(tmp_path, monkeypatch):
+def test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node(tmp_path, monkeypatch, digest_seed):
     monkeypatch.setenv("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
     st.TEXT_DIGESTS.clear()
     database = tmp_path / "digest-reuse.db"
+    _private_copy(digest_seed, database)
     with ApiServer(database_url=f"sqlite:///{database}") as server:
-        setup(server, RunCalendar(52, 35, 2030, 3))
         view = inspect(server)
         week = view["state"]["week"]
         execute(server, command(view, "create-edition", name="digest-edition", data={
@@ -83,14 +117,14 @@ def test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node(tmp_path, 
         assert code != 200
 
 
-def test_warm_tour_reads_do_not_materialize_every_historical_payload(tmp_path, monkeypatch):
+def test_warm_tour_reads_do_not_materialize_every_historical_payload(tmp_path, monkeypatch, digest_seed):
     from sqlalchemy import event
 
     monkeypatch.setenv("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
     st.TEXT_DIGESTS.clear()
     database = tmp_path / "deferred-lineage.db"
+    _private_copy(digest_seed, database)
     with ApiServer(database_url=f"sqlite:///{database}") as server:
-        setup(server, RunCalendar(52, 35, 2030, 3))
         for name in ("deferred-1", "deferred-2"):
             execute(server, command(inspect(server), "transition", name=name))
             save_tour(server)

@@ -10,7 +10,7 @@ from beta_engine.api.schemas import (TalentCalibrationCompareRequest,
     TalentCalibrationMultiSeedResponse, TalentCalibrationResponse,
     TalentClassSummaryResponse, TalentClassYearPreviewResponse)
 from beta_engine.application.talent_calibration_service import BAND_ORDER, TalentCalibrationService
-from beta_engine.application.world_talent_preview_service import WorldTalentPreviewService
+from beta_engine.application.world_talent_preview_service import MAX_PREVIEW_YEARS, WorldTalentPreviewService
 
 router = APIRouter(prefix="/world/talent-class", tags=["world"])
 
@@ -69,7 +69,7 @@ def preview_talent_class_for_year(
 @router.get("/summary", response_model=TalentClassSummaryResponse)
 def preview_talent_class_summary(
     year_start: int = Query(ge=1900),
-    years: int = Query(default=10, ge=1, le=100),
+    years: int = Query(default=10, ge=1, le=MAX_PREVIEW_YEARS),
     seed: int = Query(default=0),
     service: WorldTalentPreviewService = Depends(get_world_talent_preview_service),
 ) -> TalentClassSummaryResponse:

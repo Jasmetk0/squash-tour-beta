@@ -24,4 +24,7 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
       - name: Check commits, cancellation and ownership during real spawned reads
-        run: python -m pytest -o addopts= -sq tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_phase5_restore.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+        run: python -m pytest -o addopts= -sq tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+
+      - name: Configure the Gen II runtime before importing the L5 modules
+        run: python -m pytest -o addopts= -sq tests/api/test_phase5_restore.py

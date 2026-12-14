@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T12:12:31.930Z",
+  "as_of": "2026-12-14T12:54:27.339Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -103,8 +103,8 @@
     "run": 49275884700,
     "job": 151605836937,
     "status": "in_progress",
-    "last_verified": "W13 completed, W14 opened. Job advanced to the W26 segment.",
-    "next": "W26 and later regular segments, W60 public event, W61 Finals and S2",
+    "last_verified": "W52 segment completed, workflow advanced to W59",
+    "next": "W59 to W60 publication, W60 to W61, Finals, S2, full no-anchor Python replay",
     "native": {
       "schema_version": "fax_opening_population.v1",
       "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
@@ -190,6 +190,24 @@
       ]
     ],
     "49275884700": [
+      [
+        16752281583,
+        "phase5-fax-w39-checked",
+        "sha256:6017a21be0d9fb8808b44948caa8d4dfd13160e6c0e9ad120a965847ed5f835e",
+        169053
+      ],
+      [
+        16752142253,
+        "phase5-fax-w52-checked",
+        "sha256:f80255fe9ab61d64b7b86e265b96cdb08d7bb3e6a8a6c6083fd309f5c9191e48",
+        235035
+      ],
+      [
+        16750602016,
+        "phase5-fax-w26-checked",
+        "sha256:537ed82df9a921db7796ce0d60ef5f97b7aa3e56bb4e0e5e599d0a576d4fae6f",
+        113169
+      ],
       [
         16749055556,
         "phase5-fax-w5-checked",

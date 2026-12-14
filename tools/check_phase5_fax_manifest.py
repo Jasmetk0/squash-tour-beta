@@ -175,6 +175,8 @@ def annual_receipts(contents):
     confirmed = week["confirmed"]
     assert sorted(confirmed) == [f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 80)]
     assert all(len(row) == 3 and hex64(row[2]) for row in confirmed.values())
+    for index, event in enumerate(sorted(confirmed), 1):
+        assert tuple(confirmed[event][:2]) == ((35, 36) if index % 2 else (51, 52))
     assert sum(row[0] for row in confirmed.values()) == 3389
     assert sum(row[1] for row in confirmed.values()) == 3468
     assert sum(row[1] for k, row in confirmed.items() if not k.endswith("079")) == 3432

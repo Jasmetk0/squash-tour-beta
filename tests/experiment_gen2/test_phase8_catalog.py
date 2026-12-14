@@ -247,6 +247,7 @@ def test_recover_ambiguous_transfer_without_replacing_prior(sample,monkeypatch,f
     counter = s.remote.counter
     latest, _ = _publish(s,name="next",parent=old)
     assert latest != old and s.remote.counter == counter
+    assert len(s.remote.puts) == len(set(s.remote.puts))
     assert len(s.remote.items) == counter
     assert catalog.trusted(s.state,s.remote.folder_id) == latest
 
@@ -329,3 +330,45 @@ def test_real_save_restart_from_independent_local_transport(tmp_path):
     print("P8LIVE", json.dumps(dict(bytes=total, files=len(remote.items), second=cost2["delta_bytes"],
         cold_reads=new["packs"]+2, cold_seconds=round(duration,5), cold_restart=True,
         slot_saved=True, replay_steps=1, database_equal=True, network=False)))
+
+
+def test_publication_requires_inventory_of_all_older_objects(sample,monkeypatch):
+    s = sample
+    _simulate(monkeypatch)
+    pin, _ = _publish(s)
+    count = s.remote.counter
+    for omit in (pin["id"], next(iter(s.remote.items))):
+        inv = s.remote.inventory()
+        inv["files"] = [row for row in inv["files"] if row["id"] != omit]
+        with pytest.raises(ValueError,match="Earlier generation"):
+            _publish(s,name="other",parent=pin,inventory=lambda:inv)
+        assert s.remote.counter == count
+        assert catalog.trusted(s.state,s.remote.folder_id) == pin
+
+
+def test_unreferenced_slice_not_sent_to_new_destination(sample,monkeypatch):
+    s = sample
+    _simulate(monkeypatch)
+    first = packs.pack(s.archive, s.store, s.receipt["manifest"])
+    db = s.archive / cp.DATABASE
+    db.write_bytes(db.read_bytes()[:v1.BLOCK])
+    m = {**s.index.manifest, "database": cp._description(db)}
+    (s.archive / cp.MANIFEST).write_bytes(cp._encode(m))
+    s.receipt = packs.pack(s.archive,s.store,v1.digest(cp._encode(m)),
+                           previous=(first["index"], first["manifest"]))
+    with pytest.raises(ValueError, match="Repack"):
+        _publish(s)
+    assert not s.remote.counter
+    s.receipt = packs.pack(s.archive,s.store,v1.digest(cp._encode(m)))
+    _publish(s)
+    assert catalog.trusted(s.state,s.remote.folder_id)
+
+
+def test_cold_cache_space_checked_before_first_write(sample,monkeypatch):
+    s = sample
+    _simulate(monkeypatch)
+    free = 3 * s.index.size + 16 * packs.MIB
+    monkeypatch.setattr(packs.shutil, "disk_usage", lambda _: SimpleNamespace(free=free))
+    with pytest.raises(OSError,match="space"):
+        _publish(s)
+    assert not s.remote.counter

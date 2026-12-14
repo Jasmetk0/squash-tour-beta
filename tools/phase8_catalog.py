@@ -177,18 +177,59 @@ def _preflight(evidence, index, catalog, new):
     _plan(evidence, candidates, index, {})
 
 
-def _reservations(state, remote, expected, name, index, new, receipt):
+def _reconcile(expected, catalog, evidence):
+    # A complete-looking inventory is not enough if any previously published
+    # dependency has disappeared, changed, or moved to trash.
+    rows = {r["id"]: r for r in evidence.get("files", [])}
+    if expected:
+        for digest, item in [*catalog["objects"].items(), (expected["sha256"], expected["id"])]:
+            row = rows.get(item)
+            if (row is None or row.get("sha256") != digest or row.get("kind") == "trash"
+                    or not row.get("size")):
+                raise ValueError("Earlier generation missing or changed")
+    return rows
+
+
+def _dense(index, new):
+    # Older packs can contain unrelated slices. Never send such bytes to a
+    # destination where that pack is not already in the trusted namespace.
+    covered = dict.fromkeys(index.packs, 0)
+    for p, _, n in index.locations.values():
+        covered[p] += n
+    for p in index.packs.keys() & new:
+        if covered[p] != index.packs[p]:
+            raise ValueError("Repack locally without unrelated slices")
+
+
+def _reservations(state, remote, expected, name, index, new, receipt, evidence, catalog):
     # The journal is out of band. On retry reuse the same IDs, even if a PUT timed out.
     request = dict(parent=expected, name=name, index=receipt["index"], manifest=receipt["manifest"])
     path = state / ("reserved-" + v1.digest(packs.encoded(request)))
     if not os.path.lexists(path):
+        _preflight(evidence, index, catalog, new)
         record = dict(ids={k: remote.reserve() for k in sorted(new)}, catalog=remote.reserve())
         packs._number(len(packs.encoded(record)), 1, MAX_CATALOG)
         _write(path, record)
     record = _read(path)
-    if set(record["ids"]) != new or record["catalog"] in record["ids"].values():
+    if (set(record["ids"]) != new or record["catalog"] in record["ids"].values()
+            or record["catalog"] in catalog["objects"].values()):
         raise ValueError("Different reservation")
     return record["ids"], _identifier(record["catalog"])
+
+
+def _pending(remote, rows, ids, candidates):
+    """Credit only reserved IDs found in the refreshed inventory and re-read."""
+    pending = set()
+    for key, item in ids.items():
+        if item not in rows:
+            pending.add(key)
+            continue
+        row = rows[item]
+        size = candidates[key]
+        if (row.get("kind") == "trash" or row.get("size") != size or row.get("sha256") != key
+                or v1.digest(remote.get(item, size)) != key):
+            raise ValueError("Conflicting staged bytes")
+    return pending
 
 
 def _send(remote, local, index, catalog, new):
@@ -221,8 +262,8 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
     """One explicit, serialized publication. Requires an external inventory callback.
 
     All project writers must share this lock and the accounting authority. The
-    inventory is sampled inside the lock. A retry charges uncertain objects a
-    second time conservatively until the operator reconciles the reservation.
+    inventory is sampled inside the lock. Resolve unknown transfers in the
+    inventory before retry. The journal binds completed objects to exact IDs.
     """
     state, workspace = packs.private(state), packs.private(workspace)
     local = v1.LocalObjects(packs.private(directory))
@@ -236,11 +277,14 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         _add(catalog, name, receipt, index)
         new = index.objects.keys() - catalog["objects"].keys()
         reused = {k: catalog["objects"][k] for k in index.objects if k not in new}
+        _dense(index, new)
+        packs.space(workspace, 3 * index.size + 16 * packs.MIB + sum(index.packs.values()))
         with tempfile.TemporaryDirectory(dir=workspace) as temp:
             _verify_source(local, index, Path(temp))
         evidence = inventory()
-        _preflight(evidence, index, catalog, new)
-        ids, file_id = _reservations(state, remote, expected, name, index, new, receipt)
+        _plan(evidence, {}, index, {})
+        rows = _reconcile(expected, catalog, evidence)
+        ids, file_id = _reservations(state, remote, expected, name, index, new, receipt, evidence, catalog)
         catalog["objects"].update(ids)
         _validate(catalog, remote.folder_id)
         if file_id in catalog["objects"].values():
@@ -248,13 +292,20 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         data = packs.encoded(catalog)
         pin = {"id": file_id, "sha256": v1.digest(data)}
         candidates = {**index.objects, pin["sha256"]: len(data)}
-        report = _plan(evidence, candidates, index, reused)
-        _send(remote, local, index, catalog, new)
+        journal = {**ids, pin["sha256"]: file_id}
+        pending = _pending(remote, rows, journal, candidates)
+        completed = journal.keys() - pending
+        to_charge = {k: v for k,v in candidates.items() if k not in completed}
+        report = _plan(evidence, to_charge, index, reused)
+        report["resumed_bytes"] = sum(candidates[k] for k in completed)
+        _send(remote, local, index, catalog, pending)
         with tempfile.TemporaryDirectory(dir=workspace) as temp:
             cache = Path(temp) / "empty"
             cache.mkdir(mode=0o700)
             _recover(remote, catalog, name, cache, Path(temp) / "independent.sqlite")
-        if remote.put(data, file_id=file_id) != file_id or catalog_at(remote, pin) != catalog:
+        if pin["sha256"] in pending and remote.put(data, file_id=file_id) != file_id:
+            raise ValueError("Different catalog ID")
+        if catalog_at(remote, pin) != catalog:
             raise ValueError("Unverified catalog")
         _promote(state, remote, expected, pin)
         return pin, report

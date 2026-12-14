@@ -100,6 +100,8 @@ class Drive:
         self._token = token
         self.folder_id = _identifier(folder_id)
         self._root = self.folder_id if project_id is None else _identifier(project_id)
+        if write_enabled is True and (project_id is None or project_id == folder_id):
+            raise PermissionError("Pin a separate trusted project root for writes")
         self._write = write_enabled is True
 
     def _exchange(self, method, route, limit=_META, *, body=None, headers=None):

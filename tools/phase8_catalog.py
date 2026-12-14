@@ -15,6 +15,7 @@ import tempfile
 
 from tools import phase8_budget as budget
 from tools import phase8_packs as packs
+from tools.phase8_inventory import Snapshot
 from tools.phase7_reference import _identifier, _unique, MAX_CATALOG
 
 v1 = packs.v1
@@ -159,6 +160,14 @@ def _add(catalog, name, receipt, index):
 
 
 def _plan(inventory, candidates, index, reused):
+    if getattr(inventory.source, "local_only", False):
+        # The local copy uses local free space, never the global project quota.
+        totals, _, files = budget._count(inventory["files"])
+        delta, reused_bytes = budget._changes(candidates, reused, files)
+        if delta > budget._amount(inventory["account_free_bytes"]):
+            raise OSError("Insufficient local vault space")
+        return dict(projected_bytes=sum(totals.values()) + delta, delta_bytes=delta,
+                    reused_bytes=reused_bytes)
     report = budget.plan(inventory, candidates, logical_bytes=index.size,
                          local_bytes=sum(index.objects.values()), reuse_ids=reused)
     if not report["allowed"]:
@@ -184,7 +193,7 @@ def _reconcile(expected, catalog, evidence):
     if expected:
         for digest, item in [*catalog["objects"].items(), (expected["sha256"], expected["id"])]:
             row = rows.get(item)
-            if (row is None or row.get("sha256") != digest or row.get("kind") == "trash"
+            if (item not in evidence.direct_ids or row is None or row.get("sha256") != digest or row.get("kind") == "trash"
                     or not row.get("size")):
                 raise ValueError("Earlier generation missing or changed")
     return rows
@@ -217,7 +226,7 @@ def _reservations(state, remote, expected, name, index, new, receipt, evidence, 
     return record["ids"], _identifier(record["catalog"])
 
 
-def _pending(remote, rows, ids, candidates):
+def _pending(remote, rows, ids, candidates, direct):
     """Credit only reserved IDs found in the refreshed inventory and re-read."""
     pending = set()
     for key, item in ids.items():
@@ -226,7 +235,7 @@ def _pending(remote, rows, ids, candidates):
             continue
         row = rows[item]
         size = candidates[key]
-        if (row.get("kind") == "trash" or row.get("size") != size or row.get("sha256") != key
+        if (item not in direct or row.get("kind") == "trash" or row.get("size") != size or row.get("sha256") != key
                 or v1.digest(remote.get(item, size)) != key):
             raise ValueError("Conflicting staged bytes")
     return pending
@@ -282,6 +291,9 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         with tempfile.TemporaryDirectory(dir=workspace) as temp:
             _verify_source(local, index, Path(temp))
         evidence = inventory()
+        if not isinstance(evidence, Snapshot):
+            raise PermissionError("Unbound inventory")
+        evidence.verify(remote)
         _plan(evidence, {}, index, {})
         rows = _reconcile(expected, catalog, evidence)
         ids, file_id = _reservations(state, remote, expected, name, index, new, receipt, evidence, catalog)
@@ -293,7 +305,7 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         pin = {"id": file_id, "sha256": v1.digest(data)}
         candidates = {**index.objects, pin["sha256"]: len(data)}
         journal = {**ids, pin["sha256"]: file_id}
-        pending = _pending(remote, rows, journal, candidates)
+        pending = _pending(remote, rows, journal, candidates, evidence.direct_ids)
         completed = journal.keys() - pending
         to_charge = {k: v for k,v in candidates.items() if k not in completed}
         report = _plan(evidence, to_charge, index, reused)

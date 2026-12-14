@@ -254,3 +254,10 @@ def test_unbounded_or_untrusted_size_denied_before_media(wire, size):
     with pytest.raises(ValueError):
         _client().get("pack", 4)
     assert wire.downloads
+
+
+def test_publication_needs_a_pinned_project(wire):
+    for project in (None, "runs"):
+        with pytest.raises(PermissionError):
+            drive.Drive("placeholder", "runs", write_enabled=True, project_id=project)
+    assert not wire.requests

@@ -25,6 +25,20 @@ _FIELDS = ("id,parents,ownedByMe,shared,trashed,driveId,mimeType,permissions(typ
            "version,headRevisionId,size,quotaBytesUsed,sha256Checksum")
 
 
+class Snapshot(dict):
+    """Ephemeral provenance. JSON round-trips are useful only for dry runs."""
+
+    def __init__(self, source, direct_ids, report):
+        super().__init__(report)
+        self.source = source
+        self.folder = source.folder_id
+        self.direct_ids = frozenset(direct_ids)
+
+    def verify(self, source):
+        if self.source is not source or self.folder != source.folder_id:
+            raise PermissionError("Mismatched inventory source")
+
+
 def _pages(drive, path, key, fields, **params):
     params.update(pageSize=100, fields=fields)
     seen = set()
@@ -79,7 +93,19 @@ def _previous(drive, item, size):
     return total
 
 
-def _record(drive, item, kind):
+def _document_bytes(item, documents):
+    # A launcher may supply independently reconciled history, never infer it
+    # from a missing field or from the current revision size alone.
+    row = documents.get(item["id"])
+    if (item.get("mimeType") != "application/vnd.google-apps.document" or not isinstance(row, dict)
+            or set(row) != {"version", "size", "previous_bytes"}
+            or _number(item["version"]) != row["version"]
+            or _number(item.get("size")) != row["size"]):
+        raise ValueError("Unverified native file history or shortcut")
+    return budget._amount(row["size"]), budget._amount(row["previous_bytes"])
+
+
+def _record(drive, item, kind, documents):
     mime = item.get("mimeType")
     if not isinstance(mime, str) or not mime:
         raise ValueError("Unknown file type")
@@ -91,10 +117,11 @@ def _record(drive, item, kind):
         size = previous = 0
     else:
         if mime.startswith("application/vnd.google-apps."):
-            raise ValueError("Unverified native file history or shortcut")
+            size, previous = _document_bytes(item, documents)
+        else:
+            size = _number(item.get("size"))
+            previous = _previous(drive, item, size)
         charge = _number(item.get("quotaBytesUsed"))
-        size = _number(item.get("size"))
-        previous = _previous(drive, item, size)
     row = dict(id=item["id"], kind="trash" if item["trashed"] else kind,
                size=size, previous_bytes=previous, charged_bytes=charge)
     if "sha256Checksum" in item:
@@ -112,16 +139,20 @@ def _mapping(mapping):
     return mapping
 
 
-def _scan(drive, roots, detached, kinds):
+def _scan(drive, roots, detached, kinds, documents):
     pending = [(_stat(drive, key), key, None, kind) for key, kind in {**roots, **detached}.items()]
     seen = set()
     files = []
+    direct = set()
     while pending:
         item, key, parent, inherited = pending.pop()
         if key == "root" or key in seen:
             raise ValueError("Unscoped search, overlapping roots or cycle")
         seen.add(key)
         _private(item, key, parent)
+        if (parent == drive.folder_id and not item["trashed"]
+                and item.get("mimeType") == "application/octet-stream"):
+            direct.add(key)
         kind = kinds.get(key, inherited)
         folder = item.get("mimeType") == _FOLDER
         if key in roots and (not folder or item["trashed"]):
@@ -131,14 +162,14 @@ def _scan(drive, roots, detached, kinds):
             for child in _pages(drive, _FILES, "files", fields, q=f"'{key}' in parents",
                                 spaces="drive", corpora="user"):
                 pending.append((child, _identifier(child.get("id")), key, kind))
-        row = _record(drive, item, kind)
+        row = _record(drive, item, kind, documents)
         if _stat(drive, key) != item:
             raise ValueError("Project changed during inventory")
         if row is not None:
             files.append(row)
-    if drive.folder_id not in seen or kinds.keys() - seen:
+    if drive.folder_id not in seen or kinds.keys() - seen or documents.keys() - seen:
         raise ValueError("Missing destination or known project item")
-    return files
+    return files, direct
 
 
 def _space(drive):
@@ -149,7 +180,8 @@ def _space(drive):
     return usage, max(0, _number(quota.get("limit")) - usage)
 
 
-def collect(drive, roots, *, coverage, reserved_bytes, staging_bytes, kinds=None, detached=None):
+def collect(drive, roots, *, coverage, reserved_bytes, staging_bytes, kinds=None, detached=None,
+            documents=None):
     """Return a private inventory. Pass the result through budget.plan before use.
 
     roots maps disjoint project folder IDs to default accounting categories.
@@ -163,13 +195,15 @@ def collect(drive, roots, *, coverage, reserved_bytes, staging_bytes, kinds=None
     if not roots or roots.keys() & detached.keys() or not isinstance(coverage, dict):
         raise ValueError("Invalid project inventory scope")
     drive.check_folder()
-    files = _scan(drive, roots, detached, kinds)
+    if getattr(drive, "_root", None) is not None and drive._root not in roots:
+        raise ValueError("Inventory excludes the trusted project root")
+    files, direct = _scan(drive, roots, detached, kinds, {} if documents is None else documents)
     drive.check_folder()
     _, free = _space(drive)
     inventory = dict(files=files, coverage=coverage.copy(), account_free_bytes=free,
                      reserved_bytes=reserved_bytes, staging_bytes=staging_bytes)
     budget.plan(inventory, {}, logical_bytes=0, local_bytes=0)  # validate private records
-    return inventory
+    return Snapshot(drive, direct, inventory)
 
 
 def plan_ceiling(drive, candidates, *, coverage, reserved_bytes, staging_bytes,

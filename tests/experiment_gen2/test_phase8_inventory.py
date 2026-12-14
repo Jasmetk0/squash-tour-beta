@@ -157,3 +157,26 @@ def test_ceiling_requires_authoritative_extra_bound_and_never_reports_exact_usag
     assert estimate(budget.LIMIT - 1520)["reason"] == "project_limit"
     reader.quota["limit"] = "1519"
     assert estimate(60)["reason"] == "account_space"
+
+
+def test_out_of_band_document_history_is_bound_to_size_and_version():
+    reader = _Reader()
+    doc = _item("locator", "refs", 1024)
+    doc.update(mimeType="application/vnd.google-apps.document")
+    del doc["headRevisionId"]
+    reader.items["locator"] = doc
+    with pytest.raises(ValueError):
+        _collect(reader)
+    ledger = dict(version=2, size=1024, previous_bytes=88)
+    for wrong in (dict(version=3), dict(size=1), dict(previous_bytes=-1), dict(previous_bytes=None)):
+        with pytest.raises(ValueError):
+            _collect(reader, documents={"locator": {**ledger, **wrong}})
+    report = _collect(reader, documents={"locator": ledger})
+    report.verify(reader)
+    assert report.direct_ids == {"pack"}
+    assert next(r for r in report["files"] if r["id"]=="locator")["previous_bytes"] == 88
+    with pytest.raises(PermissionError):
+        report.verify(_Reader())
+    reader._root = "other"
+    with pytest.raises(ValueError):
+        _collect(reader)

@@ -50,8 +50,9 @@ class Memory:
     def inventory(self):
         files = [dict(id=key, size=len(value), previous_bytes=0, charged_bytes=len(value),
                       sha256=v1.digest(value), kind="pack") for key,value in self.items.items()]
-        return dict(coverage=dict.fromkeys(catalog.budget.SCOPES, True), files=files,
+        report = dict(coverage=dict.fromkeys(catalog.budget.SCOPES, True), files=files,
                     reserved_bytes=0, staging_bytes=0, account_free_bytes=catalog.budget.LIMIT)
+        return catalog.Snapshot(self, self.items, report)
 
 
 def _paths(tmp_path):
@@ -255,7 +256,9 @@ def test_recover_ambiguous_transfer_without_replacing_prior(sample,monkeypatch,f
 def test_unknown_inventory_or_over_budget_sends_nothing(sample, monkeypatch):
     _simulate(monkeypatch)
     s = sample
-    for inventory in ({}, {**s.remote.inventory(),"reserved_bytes":catalog.budget.LIMIT}):
+    full = s.remote.inventory()
+    full["reserved_bytes"] = catalog.budget.LIMIT
+    for inventory in ({}, full, Memory().inventory()):
         with pytest.raises(PermissionError):
             _publish(s, inventory=lambda: inventory)
     assert not s.remote.counter and not s.remote.items
@@ -372,3 +375,14 @@ def test_cold_cache_space_checked_before_first_write(sample,monkeypatch):
     with pytest.raises(OSError,match="space"):
         _publish(s)
     assert not s.remote.counter
+
+def test_inventory_checks_membership_and_origin(sample,monkeypatch):
+    s = sample
+    _simulate(monkeypatch)
+    pin, _ = _publish(s)
+    count = s.remote.counter
+    inv = s.remote.inventory()
+    wrong = catalog.Snapshot(s.remote, [], inv)
+    with pytest.raises(ValueError,match="Earlier generation"):
+        _publish(s,name="other",parent=pin,inventory=lambda:wrong)
+    assert s.remote.counter == count and catalog.trusted(s.state,s.remote.folder_id) == pin

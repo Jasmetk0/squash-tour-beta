@@ -23,6 +23,8 @@ v1 = packs.v1
 class Vault:
     """A local, immutable binary store for offline operation, never a synced mount."""
 
+    local_only = True
+
     def __init__(self, path):
         self.path = packs.private(path)
         self.folder_id = _identifier(v1.bounded_file(packs.private(self.path / "namespace"), 256).decode("ascii"))
@@ -61,9 +63,8 @@ class Vault:
             size = path.stat().st_size
             rows.append(dict(id=path.name, size=size, charged_bytes=size, previous_bytes=0,
                              sha256=packs.cp._sha(path), kind="pack"))
-        return dict(coverage=dict.fromkeys(catalog.budget.SCOPES, True), files=rows,
-                    account_free_bytes=packs.shutil.disk_usage(self.path).free,
-                    reserved_bytes=0, staging_bytes=0)
+        usage = dict(files=rows, account_free_bytes=packs.shutil.disk_usage(self.path).free)
+        return catalog.Snapshot(self, (r["id"] for r in rows), usage)
 
 
 def initialize(path, state):

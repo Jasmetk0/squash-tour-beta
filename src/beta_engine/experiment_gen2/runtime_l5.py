@@ -922,7 +922,7 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
     def _require_entry(self):
-        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
+        if self.state.week.ordinal >= 1 and getattr(self.state, "opening_finals_race", None) is not None:
             from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
 
             require_resolved_entry(self)
@@ -930,24 +930,57 @@ class L5Runtime(L2Runtime):
     def _general_service(self, command):
         from beta_engine.experiment_gen2 import saved_draw
 
-        if command.action == "adopt-saved-draw" and saved_draw.KEY in self.summary["facts"]:
+        if command.action == "transition" and self.state.week.ordinal == 58:
+            from beta_engine.experiment_gen2.fax_finals_notice import FinalsPublisher
+
+            return FinalsPublisher(self)
+        if command.action == "resolve-live-entry" and self.state.week.ordinal == 60:
+            from beta_engine.experiment_gen2.fax_finals_entry import FinalsEntry
+
+            return FinalsEntry(self)
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 2:
+            from beta_engine.experiment_gen2.fax_regular_entry import RegularEntry
+
+            return RegularEntry(self)
+
+        if command.action == "resolve-live-entry" and self.state.week.ordinal == 1:
+            from beta_engine.experiment_gen2.fax_week_two import SecondWeekEntry
+
+            return SecondWeekEntry(self)
+
+        if command.action == "adopt-saved-draw" and saved_draw.has_saved_draw_sources(self):
             return saved_draw.SavedDrawService(self, command)
         return super()._general_service(command)
 
     def _preview_general(self, command):
-        self._require_entry()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 1:
+            self._check_head()
+            return self._general_service(command)._prepare_from_context(
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_tour,
+            )
+        self._require_entry()
+        if command.action != "adopt-saved-draw":
+            from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
+            require_signed_draws(self)
         if command.action == "adopt-saved-draw":
             from beta_engine.experiment_gen2 import saved_draw
 
-            if saved_draw.KEY in self.summary["facts"]:
+            if saved_draw.has_saved_draw_sources(self):
                 self._check_head()
                 return self._general_service(command)._prepare_from_context(
                     None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
                     _validate_planned=self._validate_tour,
                 )
-        return super()._preview_general(command)
+        prepared = super()._preview_general(command)
+        if command.action == "transition" and self.state.week.ordinal == 58:
+            from beta_engine.experiment_gen2.fax_finals_notice import include_preview
+
+            return include_preview(self, prepared)
+        return prepared
 
     def transition_blockers(self, *, season):
         if self.k27_enabled and self.source is not None:
@@ -1000,7 +1033,10 @@ class L5Runtime(L2Runtime):
         return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
 
     def _preview_slot(self, command):
+        from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
         self._require_entry()
+        require_signed_draws(self)
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)
@@ -1152,6 +1188,11 @@ class L5Runtime(L2Runtime):
         transitions = state.transitions
         k = len(transitions) - 1 if transitions else 0
         for i, t in enumerate(transitions):
+            # Keep the W60 announcement in the window until the W61 Draw
+            # has been taken up and all seven matches and confirmations finish.
+            if t.target_week.ordinal + 1 == week and "fax_finals_announcement" in t.public_event:
+                k = min(k, i)
+                break
             if open_ids & set(t.public_event.get("announced_edition_ids", [])) and t.target_week.ordinal <= week:
                 k = min(k, i)
                 break

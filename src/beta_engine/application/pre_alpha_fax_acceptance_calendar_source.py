@@ -18,6 +18,10 @@ from beta_engine.application.calendar_package_run_adapter import (
     CALENDAR_SCOPE,
     CalendarPackageRunAdapter,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_KEY,
+    FaxReferenceFinalsPlan,
+)
 from beta_engine.application.season_calendar_service import (
     SeasonCalendarService,
     SeasonCategoryPointsPrerequisiteError,
@@ -187,7 +191,8 @@ class PreAlphaFaxAcceptanceCalendarSource:
         )
 
     def build_calendar(
-        self, season: str = PRE_ALPHA_FAX_ACCEPTANCE_SEASON
+        self, season: str = PRE_ALPHA_FAX_ACCEPTANCE_SEASON, *,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> SeasonCalendar:
         if season != PRE_ALPHA_FAX_ACCEPTANCE_SEASON:
             raise ValueError(
@@ -214,8 +219,22 @@ class PreAlphaFaxAcceptanceCalendarSource:
                     templates[index % len(templates)].category, {}
                 ),
             )
-            for index in range(PRE_ALPHA_FAX_ACCEPTANCE_EDITION_COUNT)
+            for index in range(PRE_ALPHA_FAX_ACCEPTANCE_EDITION_COUNT - int(finals_plan is not None))
         ]
+        if finals_plan is not None:
+            template = finals_plan.template()
+            templates = (*templates, template)
+            final = self._event(
+                season=season, index=len(events), template=template,
+                ranking_points_table=finals_plan.ranking_points_table,
+            )
+            final.event_id = finals_plan.finals_event_id
+            final.event_level_overrides[FINALS_KEY] = finals_plan.model_dump(mode="json")
+            final.event_level_overrides["native_announcement_week"] = (
+                finals_plan.planned_announcement().model_dump(mode="json")
+            )
+            events.append(final)
+            finals_plan.validate_calendar(events)
         warnings, errors = self.calendar_validation_service.validate_calendar_events(
             events
         )
@@ -259,9 +278,10 @@ class PreAlphaFaxAcceptanceCalendarSource:
         )
 
     def build_document(
-        self, season: str, *, source_version: int = 1
+        self, season: str, *, source_version: int = 1,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> CanonicalPackageDocument:
-        calendar = self.build_calendar(season)
+        calendar = self.build_calendar(season, finals_plan=finals_plan)
         package_id = CalendarPackageRunAdapter.package_id_for_season(season)
         metadata_payload = {
             "season": season,
@@ -302,6 +322,7 @@ class PreAlphaFaxAcceptanceCalendarSource:
                     calendar.model_dump(mode="json")
                 ),
                 "non_canonical_release_fixture": True,
+                **({FINALS_KEY: finals_plan.model_dump(mode="json")} if finals_plan else {}),
             },
             explicit_scope=(CALENDAR_SCOPE,),
             entities=tuple(entities),

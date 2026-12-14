@@ -110,3 +110,76 @@ def opening_publication(state):
         "kind", "week", "announced_edition_ids", "name", "host_country",
         "category", "play_week", "main_open",
     )}
+
+
+def second_week_receipt(state):
+    """Authenticate the simultaneous W2 operation from the verified Tour."""
+    if getattr(state, "opening_finals_race", None) is None:
+        return None
+    completed = [
+        r for r in state.receipts
+        if r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"
+    ]
+    if not completed:
+        return None
+    receipt, = completed
+    command = receipt.request["command"]
+    entry = receipt.result["entry"]
+    if (
+        command["action"] != "resolve-live-entry"
+        or command["data"] != {"scope": "fax-second-week.v1"}
+        or receipt.result["action"] != command["action"]
+        or entry["week"] != entry_position(state.week.calendar, 1).model_dump(mode="json")
+    ):
+        raise ValueError("Invalid live opening bulletin")
+    return receipt
+
+
+def public_opening_notices(state, target):
+    """Only notices known before the transition, including previous public hosts."""
+    if target.season_index == 0 and target.ordinal >= 3 and getattr(state, "opening_finals_race", None):
+        completed = entry_position(target.calendar, target.ordinal - 1)
+        receipt = regular_receipt(state, completed)
+        if receipt is not None:
+            entry = receipt.result["entry"]
+            return (*entry["prior_notices"], *entry["announcements"])
+    if target.ordinal >= 2:
+        receipt = second_week_receipt(state)
+        if receipt is not None:
+            entry = receipt.result["entry"]
+            return (*entry["prior_notices"], *entry["announcements"])
+    opening = opening_publication(state)
+    if opening and target.ordinal > 0:
+        return (*state.receipts[0].result["entry"]["preannounced_hosts"], opening)
+    return ()
+
+
+REGULAR_SCOPE = {"scope": "fax-regular-week.v1"}
+
+
+def regular_command(week):
+    return f"fax-regular-entry-w{week.week}"
+
+
+def regular_receipt(state, week):
+    """Select the receipt for this exact week in a verified Tour projection."""
+    if getattr(state, "opening_finals_race", None) is None:
+        return None
+    matches = [
+        r for r in state.receipts if r.command_id == regular_command(week)
+    ]
+    if not matches:
+        return None
+    receipt, = matches
+    command = receipt.request["command"]
+    result = receipt.result
+    entry = result.get("entry", {})
+    if (
+        command["action"] != "resolve-live-entry" or command["data"] != REGULAR_SCOPE
+        or command["command_id"] != receipt.command_id
+        or result["action"] != command["action"] or result["command_id"] != receipt.command_id
+        or entry.get("schema_version") != "fax_regular_week.v1"
+        or entry.get("week") != week.model_dump(mode="json")
+    ):
+        raise ValueError("Invalid FAX regular receipt")
+    return receipt

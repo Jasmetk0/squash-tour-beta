@@ -219,6 +219,11 @@ def canonical_announcement_week(binding):
         canonical_announcement_week as ordinary_announcement,
     )
 
+    live = getattr(binding, "live_qualification", None)
+    if live is not None:
+        if live.play.calendar != binding.calendar:
+            raise ValueError("Foreign live notice calendar")
+        return live.verify(binding)
     event = binding.source_event
     overrides = event.event_level_overrides
     timing = overrides.get("entry_timing") or {}

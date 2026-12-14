@@ -1,0 +1,61 @@
+name: Phase 8 public quality gate metadata
+on:
+  push:
+    branches: ['work/phase8-sonar-metadata-20261214']
+permissions: {}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Correlate existing SonarCloud report to the pinned buuk check
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+
+          project = "Jasmetk0_squash-tour-beta"
+          head = "642e209574408af660c8c44713e6e6133812aad9"
+
+          def report(name, **params):
+              url = "https://sonarcloud.io/api/" + name + "?" + urlencode(params)
+              try:
+                  with urlopen(url, timeout=15) as result:
+                      body = json.load(result)
+                      print(name, result.status)
+                      return body
+              except HTTPError as exc:
+                  print(name, "http", exc.code)
+              except (ValueError, URLError, TimeoutError) as exc:
+                  print(name, type(exc).__name__)
+              return {}
+
+          def slug(x):
+              return x if isinstance(x,str) and re.fullmatch(r"[a-zA-Z0-9_:.-]{1,70}",x) else "unknown"
+
+          def digest(x):
+              return hashlib.sha256(x.encode("utf8")).hexdigest()
+
+          history = report("project_analyses/search", project=project, branch="buuk", ps=5)
+          for analysis in history.get("analyses", []):
+              print("analysis", slug(analysis.get("key")), slug(analysis.get("revision")), analysis.get("revision") == head)
+          gate = report("qualitygates/project_status", projectKey=project, branch="buuk").get("projectStatus", {})
+          for cond in gate.get("conditions", []):
+              if cond.get("status") == "ERROR":
+                  print("failed", slug(cond.get("metricKey")), slug(cond.get("actualValue")))
+          params = dict(componentKeys=project, branch="buuk", resolved="false", sinceLeakPeriod="true", ps=100)
+          result = report("issues/search", **params, types="VULNERABILITY")
+          if not result.get("issues"):
+              result = report("issues/search", **params, impactSoftwareQualities="SECURITY")
+          print("count", result.get("total"))
+          # Do not publish file names, code snippets, user accounts or issue descriptions.
+          for issue in result.get("issues", []):
+              if issue.get("type") == "VULNERABILITY" or any(i.get("softwareQuality") == "SECURITY" for i in issue.get("impacts", [])):
+                  path = issue.get("component","").removeprefix(project + ":")
+                  print("finding", slug(issue.get("rule")), slug(issue.get("severity")), digest(path), digest(path + ":" + str(issue.get("line"))))
+          PY

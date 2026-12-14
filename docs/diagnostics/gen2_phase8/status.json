@@ -100,7 +100,7 @@
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
   ],
-  "as_of_utc": "2026-12-14T23:40:58.881Z",
+  "as_of_utc": "2026-12-14T23:51:42.619Z",
   "expanded": {
     "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
     "run": 49416803741,
@@ -148,10 +148,31 @@
     "match.json": "a7ce699283051afdfbc303ab1bae8ba39abfbda5",
     "fax.json": "f86cd0124e66ccac0c9a0a155764868278e2dbba",
     "admin-history.json": "f8b9a52d40c3e234583022e96d6eee01dbe226fc",
-    "admin-page.json": "755bbd7bb4e9b964fb17868c7509b613c2d800f7"
+    "admin-page.json": "755bbd7bb4e9b964fb17868c7509b613c2d800f7",
+    "ownership.json": "93d2776fbdea72be474c9b57eb544fe1125a3715"
   },
   "handoff": {
     "storage": "Do not add production DB files to any of these branches. Check PoolEvents.reset callback _drop_pooled_snapshot in src/beta_engine/infrastructure/db/saved_v2_hooks.py (216 warnings in the focused migration run, SQLAlchemy signature change). Preserve the snapshot bump on checkouts and rollback. Validate using the existing real SQLite migration and Save/restart tests.",
     "suite": "Check 18 workflow and one lock finding in sonar.json. Ensure the non-fast tests for phase5_active, phase5_overlap, cooperative_history, branch_ownership and history_restore are explicitly covered in gen2-internal or another required lane. Run the separate multi-item test for 2215. Keep existing coverage. No CI selection change here."
+  },
+  "exploratory": {
+    "closed_inputs": {
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "first": "494687fa72364dc49e5768043f2f6678d17b09e3",
+      "run": 49422259829,
+      "proposal": "819d433d357fc3ce72f7c052ec1fb86c925a6eb8",
+      "joint_summary": 49423313333,
+      "diagnostics": [
+        "be1a7f6b87f520346f6d2c2d9d6186e958135181",
+        "02fc13c9e12db9932eeb257068ecfead0827db86"
+      ]
+    },
+    "membership": {
+      "base": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "proposal": "56fd0c540f0dac0261f221aa3a466d34ec0f58df",
+      "run": 49423033234,
+      "diagnostics": "574bda154461fb4047cc93cb68966ba9de67c67a"
+    },
+    "scope": "Queued independent trials. Neither proposal is part of the season run."
   }
 }

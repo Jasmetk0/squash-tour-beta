@@ -1,12 +1,12 @@
 # Generation II · Phase 8
 
-Průběžné interní předání. [Stav a přesná SHA](status.json) · [Základ a výstup kontrol](foundation.json) · [Phase 7](https://github.com/Jasmetk0/squash-tour-beta/blob/038348c85d13369fbbd9b2c5f1c0adb5c29e003b/docs/diagnostics/gen2_phase7/README.md)
+Průběžné interní předání. [Stav a přesná SHA](status.json) · [Základ a výstup kontrol](foundation.json) · [Revize #2189](integration.md) · [Phase 7](https://github.com/Jasmetk0/squash-tour-beta/blob/038348c85d13369fbbd9b2c5f1c0adb5c29e003b/docs/diagnostics/gen2_phase7/README.md)
 
 Základ `642e209574408af660c8c44713e6e6133812aad9` obsahuje devět základních změn z #2192. #2189 na `60c378bf209b559c3809a7a6c0225aba5ee52089` již obsahuje #2169. Žádnou z nich podruhé nepřidávat. GitHub u #2189 vrací i dřívější pomocný commit nad 43fb8b90. Jeho kontroly nedokládají akceptaci aktuální dvojice. Všechny nové PR jsou návrhy. Rozhodnutí o merge zůstává vlastníkovi.
 
 ## Pořadí technické revize
 
-1. #2206 řeší záměnu HEAD mezi větvemi se shodným sportovním stavem a cizí rozpracovaný zápis při Restore a Fork. #2200 a #2212 ověřují původ přihlášek a odmítají opakování nad neúplným nebo změněným stavem. [Důkazy přihlášek, včetně #2201](entry.json).
+1. [#2206](ownership.json) řeší záměnu HEAD mezi větvemi se shodným sportovním stavem a cizí rozpracovaný zápis při Restore a Fork. #2200 a #2212 ověřují původ přihlášek a odmítají opakování nad neúplným nebo změněným stavem. [Důkazy přihlášek, včetně #2201](entry.json).
 2. #2198 → #2202 → #2210 pokrývají kontrolu vítěze po Restore, nové ověření původu historie, jediné použití interního důkazu ve stejném potvrzovaném příkazu a autorizaci kvalifikace, hlavní soutěže a Finals. [Rozpad W5](champions.json) ukazuje náklady dekódování a validace, samotný lokátor je levný. Bez nového trvalého indexu. [Párový běh meziverze](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49412062325) nezastupuje test opraveného SHA.
 3. [#2199 a #2208](match.json) chrání před změněným výsledkem při předávání slotu a omezují kopie. Při kombinaci #2202 s #2208 je v execute nutné ponechat ochranu transakce a současně odebrat starou zkratku. [Jiný experiment s hashem](event-probe.json) nebyl vybrán. [#2214 a ranking](ranking.json) zrychluje výpočet žebříčku, bez prokázaného zrychlení celého týdne.
 4. [#2204 a souběh](overlap.json) měří frontu a příkaz přes skutečné handlery se SQLite bez síťové vrstvy. [#2196 a historie](admin-history.json), [#2215 a stránkování](admin-page.json) a [#2213 a start v Chromu](startup.json) mají odlišné vstupy. Zisky nelze sčítat. Při velikosti stránky 1 nelze očekávat přínos vícepoložkového dávkování.

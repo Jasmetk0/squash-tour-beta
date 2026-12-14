@@ -1,14 +1,14 @@
-name: Phase 7 bounded W5 FAX profiling
+name: Phase 7 paired W6 end to end and sync worker attribution
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
 permissions: {}
 jobs:
-  prefix:
+  pair:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 44
+    timeout-minutes: 38
     env:
       PYTHONPATH: src:.:tests/api
       PYTHONHASHSEED: '0'
@@ -27,59 +27,96 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
-          path: engine
-      - name: Build fixed FAX in private temporary storage
+          ref: 642e209574408af660c8c44713e6e6133812aad9
+          path: parent
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 4acf9c70b3b65f9cc916b7a31c79a8665c822e95
+          path: candidate
+      - name: Record hardware and source ownership
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
           nproc
           free -m
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          for stage in create restart history check; do python -u tools/phase5_fax_inputs.py "$stage"; done
-          python -u tools/phase6_reference.py prestart
-      - name: Use the verified prestart restore through W1 only
+          python -V
+          git -C parent rev-parse HEAD
+          git -C candidate rev-parse HEAD
+          git -C candidate grep -n 'native_season_archive_wide' -- '*.py' | head -40
+      - name: W6 1 parent
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
-          for stage in validate draw native joint play verify; do python -u tools/phase5_fax_inputs.py "$stage"; done
-      - name: Migrate and verify the W2 checkpoint
+          cd parent
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 2 candidate
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
-          python -u tools/phase5_fax_chain.py migrate
-          python -u tools/phase6_reference.py W2-open
-      - name: Stop after W5 and independently verify the reference prefix
+          cd candidate
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 3 candidate
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
-          SQUASH_GEN2_CPP_CANONICAL=verify python -u tools/phase5_fax_chain.py 2
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 5
-          python -I - <<'PY'
-          import json,pathlib
-          seal=json.loads(pathlib.Path("fax-proof/seal.json").read_bytes())
-          gold=json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
-          rows=[[x["id"],x["root"],len(x["commands"])] for x in seal["history"]]
-          assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
-          print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
-          PY
-      - name: Compare authenticated reads, process and disk cost
+          cd candidate
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 4 parent
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
-          python -u ../tools/phase7_prefix.py history
-      - name: Time actual early Finals evidence validators without fabricating a season
-        if: "!cancelled()"
+          cd parent
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+
+  profile:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked environment
         run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test -f fax-proof/through-05.json
-          python -u ../tools/phase7_prefix.py awards
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Profile the actual sync worker in the parent
+        run: |
+          P7_CPU=1 python -u tools/phase7_pair.py 6
+
+  contracts:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 4acf9c70b3b65f9cc916b7a31c79a8665c822e95
+          path: candidate
+      - name: Real legacy W6, stale receipt guard, v2 child failure and restore identity
+        run: |
+          cd candidate
+          unset GITHUB_EVENT_NAME
+          python -m pytest -o addopts="" -q --tb=short tests/api/test_saved_v2_long_seasons.py::test_save_inspection_rejects_another_saved_head tests/api/test_saved_v2_long_seasons.py::test_saved_v2_phase_reports_child_exit_without_a_message tests/api/test_saved_v2_long_seasons.py::test_saved_v2_restore_recaptures_tour_with_the_authenticated_target
+          python -m pytest -o addopts="" -q --tb=short "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]"
           git diff --exit-code
 

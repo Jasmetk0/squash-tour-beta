@@ -48,14 +48,17 @@ jobs:
           for cond in gate.get("conditions", []):
               if cond.get("status") == "ERROR":
                   print("failed", slug(cond.get("metricKey")), slug(cond.get("actualValue")))
-          params = dict(componentKeys=project, branch="buuk", resolved="false", sinceLeakPeriod="true", ps=100)
+          params = dict(componentKeys=project, branch="buuk", resolved="false", sinceLeakPeriod="true", ps=100, additionalFields="rules")
           result = report("issues/search", **params, types="VULNERABILITY")
           if not result.get("issues"):
               result = report("issues/search", **params, impactSoftwareQualities="SECURITY")
           print("count", result.get("total"))
+          for rule in result.get("rules", []):
+              title = re.sub(r"[^a-zA-Z0-9 .-]", " ", rule.get("name", ""))
+              print("rule", slug(rule.get("key")), title[:180])
           # Do not publish file names, code snippets, user accounts or issue descriptions.
           for issue in result.get("issues", []):
               if issue.get("type") == "VULNERABILITY" or any(i.get("softwareQuality") == "SECURITY" for i in issue.get("impacts", [])):
                   path = issue.get("component","").removeprefix(project + ":")
-                  print("finding", slug(issue.get("rule")), slug(issue.get("severity")), digest(path), digest(path + ":" + str(issue.get("line"))))
+                  print("finding", slug(issue.get("rule")), slug(issue.get("severity")), slug(issue.get("key")), slug(issue.get("status")), digest(path), digest(path + ":" + str(issue.get("line"))))
           PY

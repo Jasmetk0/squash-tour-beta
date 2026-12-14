@@ -33,6 +33,11 @@ def checked_inputs():
     actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
     if actual != os.environ["GITHUB_SHA"]:
         raise ValueError("The tested Git checkout differs from the event SHA")
+    # git diff can silently omit modified or missing files marked
+    # assume-unchanged or skip-worktree. Only pytest needs a full checkout.
+    tracked = subprocess.check_output(["git", "ls-files", "-v", "-z", "--", "."])
+    if not tracked.endswith(b"\0") or any(not entry.startswith(b"H ") for entry in tracked[:-1].split(b"\0")):
+        raise ValueError("Critical pytest requires a complete Git index without hidden files")
     subprocess.run(["git", "diff", "--exit-code", "--quiet", "HEAD", "--", "."], check=True)
     if subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"]):
         raise ValueError("Untracked files in the tested checkout")

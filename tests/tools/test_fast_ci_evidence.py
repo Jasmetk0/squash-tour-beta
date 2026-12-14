@@ -417,6 +417,26 @@ def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(che
         fast_ci_identity()
 
 
+@pytest.mark.parametrize("flag", ["assume-unchanged", "skip-worktree"])
+def test_hidden_or_missing_tracked_inputs_fail_even_when_git_diff_is_clean(checkout, flag):
+    head, base, merge, _ = checkout
+    path = Path("test_example.py")
+    original = path.read_bytes()
+    subprocess.run(["git", "update-index", f"--{flag}", "--", str(path)], check=True)
+    path.write_text("def test_replacement(): pass\n")
+    for missing in (False, True):
+        if missing:
+            path.unlink()
+        subprocess.run(["git", "diff", "--exit-code", "--quiet", "HEAD", "--", "."], check=True)
+        with pytest.raises(ValueError, match="complete Git index"):
+            fast_ci_identity()
+        # The aggregate verifier deliberately checks out only its own inputs.
+        assert checkout_proof(head, base, merge, 1).checkout == merge
+    path.write_bytes(original)
+    subprocess.run(["git", "update-index", f"--no-{flag}", "--", str(path)], check=True)
+    assert fast_ci_identity()["checkout_sha"] == merge
+
+
 def step(job, **match):
     return next(s for s in JOBS[job]["steps"] if all(s.get(k) == v for k, v in match.items()))
 

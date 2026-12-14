@@ -1,0 +1,251 @@
+"""Private experimental Admin reads, never mounted on a Viewer or stock server."""
+import asyncio
+from collections import OrderedDict
+import json
+
+from fastapi import HTTPException, Query
+from fastapi.responses import JSONResponse
+
+from beta_engine.application.calendar_tour_evidence import append_contributions, counted_sources
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2 import edition_inspection as history
+from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+
+
+def _version(rt):
+    return rt.store.db.execute("PRAGMA data_version").fetchone()[0]
+
+
+def _snapshot(rt, version):
+    rt._check_head()
+    db = rt.store.db
+    tail = db.execute(
+        "SELECT seq, base_root, link FROM l5_drafts WHERE branch_id=? ORDER BY seq DESC LIMIT 1",
+        (rt.pointer_id,),
+    ).fetchone()
+    expected = (len(rt.pending), rt.head_root, rt.draft_link) if rt.pending else None
+    if tail != expected or _version(rt) != version:
+        raise G2ConflictError("Reopen the Admin after an external write")
+    return canonical_hash([rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
+                           rt.draft_version, rt.draft_link, rt.cp_fp, rt.tour_fingerprint])
+
+
+def _require_same(rt, version, token):
+    if token != _snapshot(rt, version):
+        raise G2ConflictError("Stale Admin snapshot, reload active state")
+
+
+def _identity(rt, token):
+    return {"schema_version": "gen2_admin_read.v2", "snapshot": token,
+            "run_id": rt.run_id, "branch_id": rt.pointer_id,
+            "saved_head_revision_id": rt.head_id, "draft_version": rt.draft_version,
+            "checkpoint_fingerprint": rt.cp_fp, "tour_fingerprint": rt.tour_fingerprint}
+
+
+def _reply(rt, version, token, scope, data):
+    body = {**_identity(rt, token), "verification": scope,
+            "complete_edition_history": scope == "all_edition_evidence",
+            "full_replay_performed": False, "data": data}
+    response = JSONResponse(body)
+    _require_same(rt, version, token)
+    return response
+
+
+def _active(view):
+    state = view["state"]
+    keys = ("saved", "run_calendar", "next_slot", "transition_blockers",
+            "season_transition_blockers", "pending_opening_entry", "players",
+            "post_birth_competition_supported", "sporting_saved")
+    result = {k: view[k] for k in keys if k in view}
+    result["week"] = state["week"]
+    result["live_editions"] = [
+        {"edition_id": a["edition"]["edition_id"], "week": a["edition"]["week"],
+         "name": a["edition"]["name"], "confirmed": a["result_confirmed"]}
+        for a in state["editions"]
+    ]
+    result["leaders"] = [
+        {key: row.get(key) for key in ("player_id", "rank", "points")}
+        for row in state["rankings"][-1]["rows"][:20]
+    ] if state["rankings"] else []
+    return result
+
+
+def _catalog_row(rt, digest):
+    authority = history.CalendarEditionAuthority.model_validate_json(history._read(rt, digest))
+    ed = authority.edition
+    if not authority.result_confirmed:
+        raise G2IntegrityError("Non-terminal closed authority")
+    return {"edition_id": ed.edition_id, "name": ed.name, "week": ed.week.model_dump(mode="json"),
+            "result_confirmed": True, "played_evidence_verified": False}
+
+
+def _lookup(rt, eid, digest):
+    """The index can locate an authentic segment, never prove the absence of a match."""
+    authority = history.CalendarEditionAuthority.model_validate_json(history._read(rt, digest))
+    if not authority.canonical_binding or authority.edition.edition_id != eid:
+        raise G2ConflictError("Use full inspection for a noncanonical edition")
+    plan = authority.canonical_binding.plan(authority.draw)
+    if not plan.topology.plans:
+        raise G2IntegrityError("No played tournament plan")
+    key = "match:" + plan.topology.plans[0].match_id
+    segment = rt._segment_element("cp.events", key)
+    if segment is None:
+        raise G2ConflictError("Use full inspection for cross-window evidence")
+    events = history._directory(rt, "cp.events")
+    start, values = segment["start"], tuple(segment["elements"])
+    if not values or start < 0 or events[start:start + len(values)] != values:
+        raise G2IntegrityError("Changed event segment")
+    projection = history._Projection(rt, {eid: digest})
+    if not history._scan(projection, values, require_boundary=start > 0) or eid not in projection.rows:
+        raise G2ConflictError("Incomplete segment, use full inspection")
+    return projection.rows[eid]
+
+
+def _verified_rows(rt, reader, version):
+    if reader._same_source(rt, version) and len(reader.editions) == rt.closed["tour.editions"].base:
+        return reader.rows
+    return None
+
+
+class ActiveRead:
+    """One bounded private cache per Admin lifetime. No snapshot shared between branches."""
+
+    def __init__(self, rt):
+        self.version = _version(rt)
+        self.lock = asyncio.Lock()
+        self.token = None
+        self.cache = OrderedDict()
+
+    def detail(self, rt, reader, token, index):
+        _require_same(rt, self.version, token)
+        if token != self.token:
+            self.token = token
+            self.cache.clear()
+        if index in self.cache:
+            return self.cache[index]
+        editions = history._directory(rt, "tour.editions")
+        if index >= len(editions):
+            raise HTTPException(404, "Outside closed history")
+        digest = editions[index]
+        eid = _catalog_row(rt, digest)["edition_id"]
+        full = _verified_rows(rt, reader, self.version)
+        if full is not None:
+            value = full[eid]
+        else:
+            value = _lookup(rt, eid, digest)
+        _require_same(rt, self.version, token)
+        self.cache[index] = (eid, value)
+        if len(self.cache) > 24:
+            self.cache.popitem(last=False)
+        return eid, value
+
+    async def full(self, rt, reader, token, inspect):
+        async with self.lock:
+            _require_same(rt, self.version, token)
+            if _verified_rows(rt, reader, self.version) is None:
+                await _preload(rt, reader, self.version, token)
+            _require_same(rt, self.version, token)
+            return reader.attach(rt, inspect(rt))
+
+
+async def _preload(rt, reader, version, token):
+    """Run only independent, read-only work away from the owner SQLite thread."""
+    if reader._same_source(rt, version) or rt.pending or rt.sink.pending:
+        return
+    if rt.closed["cp.events"].base < 24 or workers._workers() < 2:
+        return
+    editions = history._directory(rt, "tour.editions")
+    events = history._directory(rt, "cp.events")
+    ids = history._identities(rt, editions)
+    parts = workers._segments(rt, events)
+    if len(parts) < 3:
+        return
+    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+    count = workers._workers()
+    if count < 2:
+        return
+    task = asyncio.create_task(asyncio.to_thread(workers.run_segments, source, parts, count))
+    try:
+        rows = await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await task
+        raise
+    _require_same(rt, version, token)
+    if rows is not None:
+        projection = history._Projection(rt, ids)
+        projection.rows = rows
+        ordered = projection.finish()
+        _require_same(rt, version, token)
+        reader.editions, reader.events, reader.rows = editions, events, ordered
+        reader.source, reader.version = rt.closed, version
+
+
+def _page(total, start, size, items):
+    stop = min(total, start + size)
+    return {"from": start, "next": stop if stop < total else None,
+            "closed_editions": total, "items": items}
+
+
+def mount(app, prefix, inspect, conflict):
+    route = prefix + "/v2"
+
+    @app.get(route + "/active")
+    async def active():
+        rt, session = app.state.gen2, app.state.active_read
+        try:
+            token = _snapshot(rt, session.version)
+            data = _active(inspect(rt))
+            data["closed_edition_count"] = rt.closed["tour.editions"].base
+            return _reply(rt, session.version, token, "active_window_only", data)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.get(route + "/history")
+    async def catalog(snapshot: str, start: int = Query(0, ge=0), size: int = Query(20, ge=1, le=50)):
+        rt, session = app.state.gen2, app.state.active_read
+        try:
+            _require_same(rt, session.version, snapshot)
+            editions = history._directory(rt, "tour.editions")
+            items = [_catalog_row(rt, d) for d in editions[start:start + size]]
+            return _reply(rt, session.version, snapshot, "closed_authorities_only",
+                          _page(len(editions), start, size, items))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.get(route + "/history/{index}")
+    async def details(snapshot: str, index: int):
+        if index < 0:
+            raise HTTPException(404, "Outside closed history")
+        rt, session = app.state.gen2, app.state.active_read
+        try:
+            eid, (text, _) = session.detail(rt, app.state.edition_history, snapshot, index)
+            return _reply(rt, session.version, snapshot, "one_closed_edition",
+                          {"index": index, "edition_id": eid, "evidence": json.loads(text)})
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.get(route + "/players/{player_id}/contributions")
+    async def contributions(player_id: str, snapshot: str, start: int = Query(0, ge=0),
+                            size: int = Query(1, ge=1, le=4)):
+        rt, session = app.state.gen2, app.state.active_read
+        try:
+            _require_same(rt, session.version, snapshot)
+            total = rt.closed["tour.editions"].base
+            counted, results = counted_sources(rt.state), {}
+            for i in range(start, min(start + size, total)):
+                _, (_, rows) = session.detail(rt, app.state.edition_history, snapshot, i)
+                append_contributions(results, rows, rt.state.week, counted)
+            return _reply(rt, session.version, snapshot, "closed_edition_page",
+                          _page(total, start, size, results.get(player_id, [])))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.get(route + "/verified")
+    async def verified(snapshot: str):
+        rt, session = app.state.gen2, app.state.active_read
+        try:
+            complete = await session.full(rt, app.state.edition_history, snapshot, inspect)
+            return _reply(rt, session.version, snapshot, "all_edition_evidence", complete)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc

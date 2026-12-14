@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
+import os
 import re
 from uuid import uuid4
 
@@ -22,6 +23,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
     if not all(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", value or "") for value in (run_id, branch_id)):
         raise ValueError("Gen II Admin needs an explicit Run and Branch identity")
+    experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     path = Path(database).resolve(strict=True)
     check_store(path, run_id, branch_id)
 
@@ -31,6 +33,9 @@ def create_gen2_admin_app(database, run_id, branch_id):
             with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
                 app.state.gen2 = runtime
                 app.state.edition_history = EditionInspection()
+                if experimental:
+                    from beta_engine.experiment_gen2.active_read import ActiveRead
+                    app.state.active_read = ActiveRead(runtime)
                 yield
 
     # The runtime and its SQLite connection belong to the event-loop thread.
@@ -46,6 +51,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
                 runtime.mirror.session, run_id, branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
             )
+
+    if experimental:
+        from beta_engine.experiment_gen2.active_read import mount
+        mount(app, prefix, inspection, conflict)
 
     @app.get("/health")
     async def health():

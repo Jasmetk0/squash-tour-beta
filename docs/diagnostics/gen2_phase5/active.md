@@ -4,7 +4,7 @@ Původní rozhraní zůstává celé. Nová cesta je určena výhradně pro lok�
 
 ## Reprodukce
 
-Na [prototypu](https://github.com/Jasmetk0/squash-tour-beta/tree/9b18ba9eb14aacfe4112d2e7a598c1362d49079b) `9b18ba9eb14aacfe4112d2e7a598c1362d49079b` nad #2186 `c25435ea039ad49252b588aa253afbbfe8d2d9f0` spustit po běžné ověřené migraci, v izolovaném prostředí se zamčenými závislostmi. Použít vlastní čistou kopii důvěryhodné SQLite a původní hodnoty `RUN` a `BRANCH`. Zastavit ostatní zapisovatele.
+Na [prototypu](https://github.com/Jasmetk0/squash-tour-beta/tree/a0f5331e3fecbe768b374985bc1ca7b22e75b41e) `a0f5331e3fecbe768b374985bc1ca7b22e75b41e` nad #2186 `c25435ea039ad49252b588aa253afbbfe8d2d9f0` spustit po běžné ověřené migraci, v izolovaném prostředí se zamčenými závislostmi. Použít vlastní čistou kopii důvěryhodné SQLite a původní hodnoty `RUN` a `BRANCH`. Zastavit ostatní zapisovatele.
 
 ```sh
 PYTHONPATH=src:. SQUASH_GEN2_READ_V2=1 python -m beta_engine.experiment_gen2.internal serve "$DB" --run "$RUN" --branch "$BRANCH" --port 8012

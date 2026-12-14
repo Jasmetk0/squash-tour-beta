@@ -1,0 +1,215 @@
+{
+  "format": "fax_v5_native_w2_with_planned_finals.v1",
+  "base": "210ce9a500e1c5bf6709f18f9367790054ab8f78",
+  "source": "587c523e0b81d835c7e26cffbfeee4526cd1101b",
+  "workflow": ".github/workflows/phase4-fax-opening.yml",
+  "branch": "work/phase4-fax-with-finals-opening-20261214",
+  "run": 49243113552,
+  "job": 151494239338,
+  "role": "Native HTTP and SQLite, prior to Gen II migration",
+  "trial": "one new season week with planned Finals",
+  "old_copy": {
+    "artifact": 16627639243,
+    "sha256": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+    "reviewed": "Original v5 without Finals"
+  },
+  "accepted_season": false,
+  "finals_played": false,
+  "new_sqlite_distributed": false,
+  "artifact": {
+    "id": 16731088831,
+    "size": 4398,
+    "digest": "sha256:6ab4ac8f6d87cd13a69ddc53450511020854bae83ab07e6b9761194768df0ff6"
+  },
+  "calendar_contracts": 16,
+  "status": "success",
+  "receipts": {
+    "population": {
+      "schema_version": "fax_opening_population.v1",
+      "run_id": "run-43e05864fe9048778e6b47d6c88073a7",
+      "branch_id": "branch-0ae4851792d34f20ad68da85c82d31a9",
+      "saved_revision_id": "saved-revision-39989109bf0741368c5bd220274290e6",
+      "world_source_fingerprint": "e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c",
+      "calendar_source_fingerprint": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "initial_world_fingerprint": "e0f51cdc8d1d955d38b7ceb70f589c90e0cf979721d9b6813c6fdbdd59c5337b",
+      "player_count": 1000,
+      "opening_professional_count": 882,
+      "ready_for_long_acceptance": false,
+      "preview": "9f180ae8db02ffe4afc5a6fc3fe0f02a388df65c0684d0306e222fde23ce7d34",
+      "rejected_stale_inputs": 2
+    },
+    "reopened": {
+      "verified_saved": "saved-revision-39989109bf0741368c5bd220274290e6",
+      "players": 1000,
+      "packages": "218d94c7d649c936cc568029357b496447b6204b5a42e58b216a925ac9755b3a",
+      "schedule": "d92673835dbf3cdb1ad6d561fd8408a2e2ed1ed0dc9c322deb326cc951abed85",
+      "events": 80,
+      "regular_schedules": 75,
+      "notices": 0,
+      "planned_finals_week": 61,
+      "finals_announced": false,
+      "race_frozen": false,
+      "field_confirmed": false,
+      "issues": [
+        "FAX_PRESTART_EVIDENCE_REQUIRED",
+        "FAX_FINALS_PLANNED",
+        "FAX_FINALS_MAIN_ONLY_UNSUPPORTED",
+        "FAX_ACCEPTANCE_LOWER_TOURS_ABSTRACT"
+      ],
+      "ready_for_long_acceptance": false
+    },
+    "history": {
+      "saved_revision_id": "saved-revision-275822113f134d2daa98f10740b5465d",
+      "ranked": 876,
+      "applications": {
+        "FAX-ACCEPT-WT-001:main": 425,
+        "FAX-ACCEPT-WT-002:main": 154,
+        "FAX-ACCEPT-WT-001:qualification": 127,
+        "FAX-ACCEPT-WT-002:qualification": 47,
+        "FAX-ACCEPT-WT-003:main": 412,
+        "FAX-ACCEPT-WT-003:qualification": 104,
+        "FAX-ACCEPT-WT-004:main": 424,
+        "FAX-ACCEPT-WT-004:qualification": 123,
+        "FAX-ACCEPT-WT-005:main": 417,
+        "FAX-ACCEPT-WT-006:main": 168,
+        "FAX-ACCEPT-WT-006:qualification": 59,
+        "FAX-ACCEPT-WT-005:qualification": 109,
+        "FAX-ACCEPT-WT-007:main": 439,
+        "FAX-ACCEPT-WT-007:qualification": 116,
+        "FAX-ACCEPT-WT-008:main": 414,
+        "FAX-ACCEPT-WT-009:main": 430,
+        "FAX-ACCEPT-WT-010:main": 159
+      },
+      "application_count": 4127,
+      "receipt": "1d0abeb7d99eb67a833299e52c29bd071c70b596e020aa3a90ee063db63a804a"
+    },
+    "reopened_history": {
+      "verified_saved": "saved-revision-275822113f134d2daa98f10740b5465d",
+      "players": 1000,
+      "packages": "252c287d7edd2aba428139b972f9b69a21bf388e2a94b208cb1de7ca4034eef5",
+      "schedule": "d92673835dbf3cdb1ad6d561fd8408a2e2ed1ed0dc9c322deb326cc951abed85",
+      "events": 80,
+      "regular_schedules": 75,
+      "notices": 11,
+      "planned_finals_week": 61,
+      "finals_announced": false,
+      "race_frozen": false,
+      "field_confirmed": false,
+      "issues": [
+        "FAX_PRESTART_EVIDENCE_REQUIRED",
+        "FAX_FINALS_PLANNED",
+        "FAX_FINALS_MAIN_ONLY_UNSUPPORTED",
+        "FAX_ACCEPTANCE_LOWER_TOURS_ABSTRACT"
+      ],
+      "ready_for_long_acceptance": false
+    },
+    "validated": {
+      "counts": {
+        "-7": 579,
+        "-5": 598,
+        "-6": 412,
+        "-4": 689,
+        "-3": 562,
+        "-2": 582,
+        "-1": 705
+      },
+      "saved": [
+        "saved-revision-1659be2ed86648a6bea8037b2bd398cd",
+        "saved-revision-c9c4166a223544f7bf85423d73545d76",
+        "saved-revision-8c919e8738464835b9aa0366cd575947",
+        "saved-revision-d76b7ac540ea44f49e95144d1af0c175",
+        "saved-revision-7e2955a7d1684abf82cb2c4ddecedff1",
+        "saved-revision-47e0c1a544c24a76bcbcd5df09d7708d",
+        "saved-revision-4baad1282d2746e181ada1f8c1c0ac3e"
+      ],
+      "total": 4127
+    },
+    "draw_and_health": {
+      "draw": "saved-revision-1eef226cfefb4560b38b1b03a6f51621",
+      "health": "saved-revision-6d11069fd333455ea7c26343f8b5ed42",
+      "health_fingerprint": "48759be4f3451e9859464ed4963cbccd0d4b0ded541eb1d9ed731aa1b59e1b26"
+    },
+    "w1": {
+      "head": "saved-revision-4b1477dafd7540769d2f54b836d16de0",
+      "proof": "fb97d319ade557f3eb6a87f5ed0b0d679d3e40e7f03e683bbf1cf8520d9c9b23"
+    },
+    "entry": {
+      "head": "saved-revision-c602f0ef941a4b498a13e9e17e53be85",
+      "digest": "5e86a6a9e0509448348646b2c39e2ec8995307c4a3086694f763e2366359b022"
+    },
+    "w2": {
+      "head": "saved-revision-af74598161e34b58a04c4ec9824b05bd",
+      "entry": "5e86a6a9e0509448348646b2c39e2ec8995307c4a3086694f763e2366359b022"
+    },
+    "new_checked": {
+      "head": "saved-revision-af74598161e34b58a04c4ec9824b05bd",
+      "calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "planned_finals": true,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19482,
+      "official_w2": "ea0729aa2c9448fb80d7ecca2442c91945632a54c5aa0f319af3272dacc5bd2f",
+      "tour": "ba500a9424a376f37f3da2814ad6bbdb163ff7f2e58c6cc0a39d15feb861d866",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false
+    },
+    "original_checked": {
+      "head": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "calendar": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+      "planned_finals": false,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19613,
+      "official_w2": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+      "tour": "ac3415033d0aeb66e4f36341bafceeb640eca06f9c0b3cac5635cf8d88f513eb",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false,
+      "source": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+    }
+  },
+  "terminals": {
+    "new": [
+      {
+        "edition": "FAX-ACCEPT-WT-001",
+        "points": 6270,
+        "hash": "4ccce0e0b8e4547d2a416976475a9a0d9b36574e387e9d06cea5b51b15a28d7b"
+      },
+      {
+        "edition": "FAX-ACCEPT-WT-002",
+        "points": 13212,
+        "hash": "480da1bbd61256d90eda5fc4a3dddeebff430736c03e1d9a77937727b3b4a7d6"
+      }
+    ],
+    "original": [
+      {
+        "edition": "FAX-ACCEPT-WT-001",
+        "points": 6410,
+        "hash": "6133467fc9703fc0cba9f1639ac9317463ba785cbaba15602385ec559341cfb8"
+      },
+      {
+        "edition": "FAX-ACCEPT-WT-002",
+        "points": 13203,
+        "hash": "19d08dc342c5e51d87101e29ed659cb71b0ea4296d32d296b928d1b037d209ab"
+      }
+    ]
+  },
+  "native_w2_http_seconds": {
+    "new": 98,
+    "original": 99.7
+  },
+  "joint": {
+    "q008": 126,
+    "main009": 430,
+    "main010": 159,
+    "main011": 427,
+    "notice012": true
+  }
+}

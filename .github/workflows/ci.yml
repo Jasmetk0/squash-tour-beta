@@ -469,6 +469,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/verify_critical_matrix.py
+            tools/fast_ci_critical_witness.json
             .github/requirements/fast-ci-linux.lock.txt
           sparse-checkout-cone-mode: false
       - name: Collect telemetry for this workflow run

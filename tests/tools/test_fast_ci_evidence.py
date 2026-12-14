@@ -20,10 +20,12 @@ from tools.verify_critical_matrix import (
     MIN_CRITICAL,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
+    WITNESS,
     Proof,
     check_collection,
     check_plan,
     checkout_proof,
+    critical_witness,
     outcome,
     read_events,
     verify,
@@ -61,17 +63,17 @@ def write_trace(path, summary, rows):
     (path / "summary.json").write_text(json.dumps(summary))
 
 
-def artifact(root, partition, nodes, attempt=1):
+def artifact(root, partition, nodes, attempt=1, *, roster=REQUIRED_CRITICAL):
     audit = partition is None
     label = "collection" if audit else f"shard-{partition}"
     path = root / f"pytest-{label}-attempt-{attempt}"
     path.mkdir()
-    api_count = sum(node.startswith("tests/api/") for node in REQUIRED_CRITICAL)
+    api_count = sum(node.startswith("tests/api/") for node in roster)
     summary = {
         "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
         "mode": "collection" if audit else "execution", "partition": partition,
         "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
-        "partition_counts": [api_count, len(REQUIRED_CRITICAL) - api_count],
+        "partition_counts": [api_count, len(roster) - api_count],
         "cases_with_teardown_report": 0 if audit else len(nodes),
         "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
                "event_name": "pull_request", "workflow": "Fast CI",
@@ -95,6 +97,7 @@ def matrix(tmp_path, monkeypatch):
     # Keep every named case in this tiny disposable replay, without emitting
     # another 15,400 synthetic phases for each independent fault mutation.
     monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(REQUIRED_CRITICAL))
+    monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: REQUIRED_CRITICAL)
     api = sorted(node for node in REQUIRED_CRITICAL if node.startswith("tests/api/"))
     other = sorted(REQUIRED_CRITICAL - set(api))
     artifact(tmp_path, None, api + other)
@@ -124,13 +127,46 @@ def test_critical_minimum_is_independent_of_named_sentinels():
     assert MIN_CRITICAL == 5159
     with pytest.raises(ValueError, match="minimum"):
         check_collection(REQUIRED_CRITICAL)
-    sample = REQUIRED_CRITICAL | {f"demo::{i}" for i in range(MIN_CRITICAL)}
+    sample = critical_witness() | {"demo::added"}
     check_collection(sample)
     with pytest.raises(ValueError, match="Missing"):
         check_collection(sample - {CASE})
     warm = "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload"
     with pytest.raises(ValueError, match="Missing"):
         check_collection((sample - {warm}) | {"unrelated::test_replacement"})
+
+
+def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replacement(tmp_path):
+    original = critical_witness()
+    assert len(original) == 5159 and REQUIRED_CRITICAL <= original
+    check_collection(original)
+    roster = original | {"tests/tools/test_example.py::test_new"}
+    api = sorted(node for node in roster if node.startswith("tests/api/"))
+    other = sorted(roster - set(api))
+    audit = artifact(tmp_path, None, api + other, roster=roster)
+    shard = artifact(tmp_path, 0, api, roster=roster)
+    artifact(tmp_path, 1, other, roster=roster)
+    assert set(run_matrix(tmp_path)) == roster
+
+    lost = "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]"
+    assert lost in original - REQUIRED_CRITICAL
+    for path in (audit, shard):
+        summary, rows = load(path)
+        changed = json.loads(json.dumps(rows).replace(lost, "tests/api/test_example.py::test_unrelated"))
+        write_trace(path, summary, changed)
+    with pytest.raises(ValueError, match="Missing IDs from the reviewed critical witness") as error:
+        run_matrix(tmp_path)
+    assert f"- {lost}" in str(error.value)
+
+
+def test_replacing_the_witness_alone_cannot_authorize_retirement(tmp_path, monkeypatch):
+    changed = tmp_path / "different.json"
+    record = json.loads(WITNESS.read_text())
+    record["node_ids"].pop()
+    changed.write_text(json.dumps(record, indent=2) + "\n")
+    monkeypatch.setattr("tools.verify_critical_matrix.WITNESS", changed)
+    with pytest.raises(ValueError, match="witness SHA-256"):
+        critical_witness()
 
 
 def test_a_genuine_execution_can_replace_a_conditional_skip(matrix):
@@ -370,6 +406,8 @@ def test_preflight_execution_and_aggregation_bind_the_same_event():
         assert '--attempt "$GITHUB_RUN_ATTEMPT"' in script
         assert "--head" in script and "--base" in script
     assert '--partitions "$PARTITIONS"' in final
+    sparse = next(s["with"]["sparse-checkout"] for s in GATE["steps"] if "sparse-checkout" in s.get("with", {}))
+    assert WITNESS.relative_to(ROOT).as_posix() in sparse.splitlines()
     assert "needs.changes.result != 'success'" in GATE["if"]
 
 
@@ -417,6 +455,7 @@ def filters_for(*paths):
 @pytest.mark.parametrize("path", [
     "pyproject.toml", ".github/requirements/fast-ci-linux.lock.txt", "tools/check_fast_ci_python_lock.py",
     "tools/saved_v2_impact.py", "tools/critical_costs.py", "tools/verify_critical_matrix.py",
+    "tools/fast_ci_critical_witness.json",
     "tools/pytest_telemetry.py", "tools/tests/test_audit_earth_packages.py", "tools/audit_earth_packages.py",
     ".github/workflows/ci.yml", "tests/conftest.py", "tests/api/support.py", "tests/api/test_changed.py",
     ".gitignore",

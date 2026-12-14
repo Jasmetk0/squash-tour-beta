@@ -14,6 +14,10 @@ from pathlib import Path
 # Fast CI run 49381009552 is the audited minimum on the locked Linux path.
 # A lower bound catches a collapsed selector. It cannot catch replacements.
 MIN_CRITICAL = 5159
+WITNESS = Path(__file__).with_name("fast_ci_critical_witness.json")
+# Fresh runs may add cases. Any intentional retirement or rename should be
+# visible in a reviewed change to the roster and this independent pin.
+WITNESS_SHA256 = "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5"
 
 # These cases must remain selected. Only these phase/reason pairs may skip.
 # A machine that can actually exercise a conditional case must still pass it.
@@ -184,12 +188,34 @@ def selected_nodes(path, nodes, expected_count):
     return selected
 
 
+def critical_witness():
+    # Normalize checkout line endings. There is no update mode in the verifier.
+    text = WITNESS.read_text(encoding="utf-8")
+    if sha256(text.encode()).hexdigest() != WITNESS_SHA256:
+        raise ValueError("Critical witness SHA-256 differs from its reviewed pin")
+    record = json.loads(text)
+    check_fields(record, {"schema_version": 1})
+    nodes = record["node_ids"]
+    if len(nodes) < MIN_CRITICAL or nodes != sorted(set(nodes)):
+        raise ValueError("Incomplete, unsorted or duplicate critical witness")
+    return set(nodes)
+
+
 def check_collection(nodes):
+    witness = critical_witness()
+    errors = []
     if len(nodes) < MIN_CRITICAL:
-        raise ValueError(f"Critical collection below reviewed minimum of {MIN_CRITICAL} cases")
+        errors.append(f"Critical collection below reviewed minimum of {MIN_CRITICAL} cases")
     missing = REQUIRED_CRITICAL - nodes
     if missing:
-        raise ValueError(f"Missing required critical cases: {sorted(missing)}")
+        errors.append(f"Missing required critical cases: {sorted(missing)}")
+    lost = witness - nodes
+    if lost:
+        errors.append(f"Missing IDs from the reviewed critical witness (total {len(lost)})")
+        errors.extend(f"- {node}" for node in sorted(lost))
+    if errors:
+        raise ValueError("\n".join(errors))
+    print(f"Critical witness {WITNESS_SHA256} retained {len(witness)} IDs with {len(nodes - witness)} additions")
 
 
 def read_artifact(path: Path, run: str, head: str, partition: int | None, proof=None, *, audit_only=False):

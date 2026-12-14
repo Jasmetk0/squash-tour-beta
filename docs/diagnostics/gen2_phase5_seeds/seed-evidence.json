@@ -1,0 +1,224 @@
+{
+  "entry": {
+    "events": 2,
+    "decisions": 589,
+    "reversed_events_equal": true,
+    "seed_change_different_choices": 375,
+    "selection": "6cf96522dc144a46f02f202cae9a9b804bbea057ad2a383042dea355ea85530d"
+  },
+  "original": {
+    "roots": [
+      "aaa5542608a2682749c10eaecfe250f29bf9e14ccaf0f23e24fb53cea194517c",
+      "0edcb938c86bcf0ae8d320e3a4ca4a806f165bda98d0d7b9ddfac1ce05af28dd"
+    ],
+    "tested_wrong_owners_and_roots": 4,
+    "draw_004": {
+      "pre": "a0d6e72e38dea3ce0dd866fe99b7f5e8dcdc3676dc0a457d11801d49cd969f8f",
+      "post": [
+        "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944",
+        "4deb0dfefe85335fc60f6c21ffaccbe94de3d9bf1505bf139727a91f519f5e96"
+      ],
+      "kernel_comparisons": 4,
+      "players": 141,
+      "changed_attributes": 156,
+      "example": {
+        "attribute": "Toughness",
+        "threshold": 1098,
+        "modulus": 610000,
+        "rolls": [
+          821,
+          531142
+        ],
+        "before": 89,
+        "after": [
+          90,
+          89
+        ]
+      }
+    }
+  },
+  "matrix": {
+    "legacy_turn_pro": {
+      "reference": {
+        "candidates": 119,
+        "observations": "79d6930cf8877b282dfb7685fe0516863a264fb4bf5abbc314dd66ab54c42a70",
+        "draws": "2754cc110a09629593be4d604d3f7af27d1e1196d01de4c76422b15a45f3c3b8",
+        "decisions": 0,
+        "entrants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "other_saved": {
+        "candidates": 119,
+        "observations": "79d6930cf8877b282dfb7685fe0516863a264fb4bf5abbc314dd66ab54c42a70",
+        "draws": "2754cc110a09629593be4d604d3f7af27d1e1196d01de4c76422b15a45f3c3b8",
+        "decisions": 0,
+        "entrants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "other_run": {
+        "candidates": 119,
+        "observations": "e063252b56b4025e334e7ebd5a557e725fe45fb105a6389e4db1dc33f534d6e5",
+        "draws": "d45f9707eca712f066d4f2152c129287370ad5b04ec01f2d8e7ffa821f9ce4b5",
+        "decisions": 1,
+        "entrants": "647e921e08c9737ab76d67a9415a582352b9bac1a1177f0e8895e0172b61c324"
+      },
+      "independent": {
+        "candidates": 119,
+        "observations": "e063252b56b4025e334e7ebd5a557e725fe45fb105a6389e4db1dc33f534d6e5",
+        "draws": "80905171a41bef424ba40ce6459f26b25f3001b8ce25404488c75fd977a3e8d3",
+        "decisions": 1,
+        "entrants": "e83426c8d409aab15c2a9c4b28212cf218dd8766d84f6e1733673fd5f3ba2776"
+      },
+      "fork": {
+        "candidates": 119,
+        "observations": "79d6930cf8877b282dfb7685fe0516863a264fb4bf5abbc314dd66ab54c42a70",
+        "draws": "6a790cabb1e516ce97785735e6d5a8c0aa14fd5d01f62066545451a0386493cf",
+        "decisions": 0,
+        "entrants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "candidate": {
+      "reference": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "1a9d433ceb3a5a8d09fa96582c13ece5273d637ef39f723e0e1b03734eb55629",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "exact"
+      },
+      "other_saved": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "fc3ca1d23b7c45ca39d4b6362c1905229d3d82f6ed04a357a2bd729b19f2b5a9",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "technical-delta-only"
+      },
+      "other_run": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "05ff967a6768b312f64b389a564ed6d332e8d009b0856c2d098aa9a4f336d134",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "technical-delta-only"
+      },
+      "independent": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "348016f1984b60c784609d072776b5cc2e23c9cc0856cfa875db3f33b9ce1717",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "technical-delta-only"
+      },
+      "fork": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "ec17a3596eb27578409819a170dbcc875e29002a63fb658da4fd766b037644cd",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "technical-delta-only"
+      },
+      "retry": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "13786314a53952829f4577cfbcc1c9693dddebbcb51e18523a97ec2233db735d",
+        "audit": "1a9d433ceb3a5a8d09fa96582c13ece5273d637ef39f723e0e1b03734eb55629",
+        "result": "345218d40f4b30ff178b34b9540f3051b8c15a7cb1d991515f984464290f3065",
+        "comparison": "exact"
+      },
+      "reroll": {
+        "version": "diagnostic.sporting-transition.v2",
+        "sport": "f3e775bc9cae061cb17f73b294c5248514a4a77cd017edcb44bf87f13db29de7",
+        "audit": "e249544e7be9a53c40154ff6ad497c871efd07b695e71c6e2f36c14418ed5078",
+        "result": "12ab3f579923f8f33f1d8006d883c0e6ce6a154b4c7dd10834d6377c57ac159a",
+        "comparison": "different-sport-input"
+      }
+    },
+    "reference": {
+      "development": "87f1f4c9ede947658f43e1115a9344b5227717d8741450cdd205910f5e05d712",
+      "recovery": "61d3de745fbc74c68854611d9ec0871d024469c87858bdcdf8eccb59a723c587",
+      "turn_pro": {
+        "candidates": 119,
+        "observations": "834102d9dfc81a8de9f2f5b0dfa2cee4694e8436dee98665290f6bd449639dc1",
+        "draws": "2a0bd0941bfdb5b8245437235872ebfd14cc81c804da96863dd04c32626a6b84",
+        "decisions": 1,
+        "entrants": "28c6e5cf909469b827c3eec1304f443d9ef1f7cd0d4aadf939c48cca5997ff0e"
+      }
+    },
+    "reroll": {
+      "development": "69d06906ff92ae204479a866293c22b3dc34d977ccb84b4020036db4172d3d67",
+      "recovery": "4241032e472f739d52e40e7edefbdf6a302cedd290730b5d2e7c8dced753d29b",
+      "turn_pro": {
+        "candidates": 119,
+        "observations": "e97ae8b11cb339590014f128609c794b1da2f6c2918873a7953f08b756fa5f3a",
+        "draws": "635d006f7dfbe44f68712e611ef3802794326f338ccf9f56c0d5f5d82774507c",
+        "decisions": 2,
+        "entrants": "5ed8ca3c7c4077d7d5af0f1833e9881f1a979064557eacf1007453d1b24fe80d"
+      }
+    },
+    "changed_development_players_on_reroll": 137,
+    "deliberately_corrupted_observations_rejected": 2
+  },
+  "negative": {
+    "other_saved": true,
+    "other_branch": true,
+    "stale_root": true,
+    "forged_sport": true,
+    "stale_seed": true,
+    "unknown_policy": true,
+    "boolean_seed": true,
+    "unknown_domain": true,
+    "duplicate_player": true,
+    "stale_form": true,
+    "unaffected_players": 999
+  },
+  "ranking_ties": {
+    "legacy_opening": {
+      "reference": 0,
+      "other_saved": 0,
+      "other_run": 32,
+      "independent": 32,
+      "fork": 0
+    },
+    "legacy_weekly": {
+      "reference": 0,
+      "other_saved": 0,
+      "other_run": 32,
+      "independent": 30,
+      "fork": 30
+    },
+    "candidate_opening": {
+      "reference": 0,
+      "other_saved": 0,
+      "other_run": 0,
+      "independent": 0,
+      "fork": 0
+    },
+    "candidate_weekly": {
+      "reference": 0,
+      "other_saved": 0,
+      "other_run": 0,
+      "independent": 0,
+      "fork": 0
+    }
+  },
+  "health": {
+    "exact_carry": true,
+    "players": 1000,
+    "foreign_owner_rejected": true,
+    "stale_predecessor_rejected": true
+  },
+  "draw": {
+    "command_only_same_brackets": true,
+    "changed_seed_different_brackets": true
+  },
+  "match": {
+    "exact_replay": true,
+    "changed_anchor_equal_points": true,
+    "changed_anchor_different_log": true,
+    "changed_seed_different_points": true,
+    "health_order_rejected": true,
+    "numeric_health": false,
+    "rally_counts": [
+      53,
+      77
+    ]
+  },
+  "profile": {
+    "weekly_seed_does_not_reroll": true,
+    "family_seed_changes_profile": true,
+    "athlete_key_changes_profile": true
+  }
+}

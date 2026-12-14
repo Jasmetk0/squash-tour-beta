@@ -1,0 +1,40 @@
+{
+  "saved_ids": [
+    "saved-revision-797102ff78a15fbbb1b7fd9dab1d9eca",
+    "saved-revision-f19ba24df995583a9c9bdc11ce48ce7d"
+  ],
+  "distinct_world_hashes": true,
+  "seed": 200001,
+  "opening_players": 1000,
+  "common_player_facts": "36524aaf8ff396de3c619459302b57ca8fbea748ca75fdcff01c4d8c3527b8bc",
+  "original_professionals": [
+    881,
+    878
+  ],
+  "original_different_membership": 89,
+  "original_different_dates_common_members": 831,
+  "isolated_professionals": [
+    879,
+    879
+  ],
+  "isolated_member_dates": "82c0ee4620bb6b6a86d814b0b76c5b7b4485928e532514deb4baeaa85119fa24",
+  "original_cohort_totals": [
+    184,
+    187
+  ],
+  "original_different_weeks": 46,
+  "isolated_cohort_totals": [
+    193,
+    193
+  ],
+  "isolated_equal_records": "5cafa649ccbf865c1b13c3f67af9f1f614b766620a86f36fc35bc09faf88b8eb",
+  "fork": {
+    "revision": "saved-revision-f859bad24a8d5bf3ba06bca7bc811fc0",
+    "shared_preseason": true,
+    "exact_retry": true,
+    "unchanged_parent": true,
+    "unchanged_viewer": true
+  },
+  "reopened_worlds": 3,
+  "source_unchanged": true
+}

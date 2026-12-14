@@ -2039,12 +2039,1398 @@
           },
           "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e"
         }
-      ]
+      ],
+      "prepare_s": 49.026
     },
     "dense": {
+      "level": "L2",
       "run": 49412221448,
       "job": 152090287872,
       "harness": "8a7af5bff3adf3c58a887df44b25ed7e92c3f4c9",
+      "input": {
+        "args": {
+          "trees": "/home/runner/work/squash-tour-beta/squash-tour-beta/trees",
+          "work": "/home/runner/work/_temp/work",
+          "out": "/home/runner/work/_temp/out",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+          "profile_next": false,
+          "order": "BSSB",
+          "population": 1040,
+          "width": 52,
+          "editions": 16,
+          "size": 8,
+          "weeks": 5,
+          "block": 5,
+          "input_hash": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751"
+        },
+        "pins": {
+          "original": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "integrated": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e"
+        },
+        "modes": {
+          "A": [
+            "original",
+            0,
+            "full",
+            0
+          ],
+          "B": [
+            "integrated",
+            0,
+            "full",
+            0
+          ],
+          "S": [
+            "candidate",
+            0,
+            "full",
+            0
+          ],
+          "R": [
+            "candidate",
+            0,
+            "full",
+            1
+          ],
+          "P": [
+            "candidate",
+            4,
+            "full",
+            0
+          ],
+          "K": [
+            "candidate",
+            4,
+            "compact",
+            0
+          ],
+          "C": [
+            "candidate",
+            4,
+            "compact",
+            1
+          ]
+        },
+        "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+        "bytes": 3559424,
+        "harness": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+        "segment": "50f20a41fe1744c13b5885f98663be239a96f76b7916446231683905dfc49447",
+        "native_fixture": "b0d0ba7ecf23e2d77d8f951a808f741fa348eb6f203e30fd9fef8cf17d1b8dbc",
+        "python": "3.11.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "sqlite": "3.46.1",
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_model": "model name\t: AMD EPYC 7763 64-Core Processor",
+        "deps": {
+          "sqlalchemy": "2.1.6",
+          "pydantic": "2.14.2",
+          "pydantic-core": "2.50.2",
+          "fastapi": "0.162.0",
+          "pytest": "9.2.0"
+        }
+      },
+      "means": {
+        "total": [
+          203.9655,
+          200.88756,
+          -1.509
+        ],
+        "cpu": [
+          201.83733,
+          198.68614,
+          -1.561
+        ],
+        "opening": [
+          2.07816,
+          2.14882,
+          3.4
+        ],
+        "restart": [
+          2.25346,
+          2.30087,
+          2.104
+        ],
+        "play": [
+          99.57001,
+          97.58623,
+          -1.992
+        ],
+        "slots": [
+          69.90027,
+          67.94998,
+          -2.79
+        ],
+        "preview": [
+          8.08616,
+          8.0709,
+          -0.189
+        ],
+        "execute": [
+          82.32738,
+          80.34534,
+          -2.408
+        ],
+        "inspect": [
+          0.38687,
+          0.40542,
+          4.795
+        ],
+        "save": [
+          6.27115,
+          6.26023,
+          -0.174
+        ],
+        "replay": [
+          89.65594,
+          87.63964,
+          -2.249
+        ],
+        "restore": [
+          3.54286,
+          3.54125,
+          -0.045
+        ],
+        "restore_cpu": [
+          3.5375,
+          3.5369,
+          -0.017
+        ],
+        "parent_hwm_mib": [
+          1107.70508,
+          1094.98438,
+          -1.148
+        ],
+        "tree_peak_mib": [
+          1107.00781,
+          1094.92188,
+          -1.092
+        ],
+        "play_tree_mib": [
+          1027.10742,
+          1019.91797,
+          -0.7
+        ],
+        "db_wal": [
+          58491256,
+          58491256,
+          0
+        ],
+        "db": [
+          49291264,
+          49291264,
+          0
+        ],
+        "read": [
+          4096,
+          0,
+          -100
+        ],
+        "write": [
+          110360576,
+          117200896,
+          6.198
+        ],
+        "logical_read": [
+          118801191.5,
+          117484853.5,
+          -1.108
+        ],
+        "logical_write": [
+          108026164,
+          114236143,
+          5.749
+        ],
+        "blobs_read": [
+          148,
+          148,
+          0
+        ],
+        "blobs_written": [
+          1763,
+          1763,
+          0
+        ],
+        "compositions": [
+          22,
+          22,
+          0
+        ]
+      },
+      "raw": [
+        {
+          "trial": "1B",
+          "arm": "B",
+          "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+          "times": {
+            "inspect": 0.3862566569999899,
+            "preview": 8.104081052999618,
+            "execute": 82.47774465099951,
+            "next-slot": 69.955177972,
+            "save": 6.267218757999558,
+            "confirm-result": 2.72322172799943,
+            "create-edition": 0.5969988820003209,
+            "transition": 7.500400943999921,
+            "submit": 6.551650187999371,
+            "approve": 1.585207328000024,
+            "draw": 1.669168662000061
+          },
+          "rankings": [
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            }
+          ],
+          "runtime_phases": {
+            "preview": 5.277715960999785,
+            "apply": 64.361314676,
+            "increment": 6.03559320699992,
+            "journal": 0.09308833000034156,
+            "validate": 2.2571543489995065,
+            "life_history": 0.4083721430000651,
+            "close": 0.11503365199996551
+          },
+          "replay": 89.67406785200001,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 290,
+          "saves": 194,
+          "matches": 342,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 107.09809869499998,
+              "tree_peak_kib": 1052220
+            },
+            {
+              "offset": 5,
+              "wall": 97.06589363700004,
+              "tree_peak_kib": 1132316
+            }
+          ],
+          "total_wall": 204.16399233200002,
+          "parent_cpu": 202.120728315,
+          "child_cpu": 0.001586,
+          "parent_hwm_kib": 1133828,
+          "tree_peak_kib": 1132316,
+          "db_bytes": 49291264,
+          "initial_open": 2.087261074999901,
+          "cold_reopen": [
+            2.2671436570000196
+          ],
+          "play_wall": 99.75227460600001,
+          "peak_db_wal_bytes": 58491256,
+          "early": [
+            3.4652638319998914,
+            1.67397146899998,
+            28.822197932999984,
+            31.055036355000084,
+            34.735805017000075
+          ],
+          "late": [
+            3.4652638319998914,
+            1.67397146899998,
+            28.822197932999984,
+            31.055036355000084,
+            34.735805017000075
+          ],
+          "end": [
+            0,
+            9
+          ],
+          "io": [
+            {
+              "rchar": 80188610,
+              "wchar": 108018403,
+              "syscr": 14874,
+              "syscw": 40999,
+              "read_bytes": 8192,
+              "write_bytes": 110333952,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 38593941,
+              "wchar": 63210,
+              "syscr": 4713,
+              "syscw": 37,
+              "read_bytes": 0,
+              "write_bytes": 90112,
+              "cancelled_write_bytes": 32768
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 148,
+              "blobs_written": 1763,
+              "bloom_positive": 0,
+              "bytes_read": 15620012,
+              "bytes_written": 43842990,
+              "headers_read": 195,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 9
+            },
+            {
+              "blobs_read": 84,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 15559219,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 264224,
+            "bytes": 1180402527,
+            "composed_slots": 22,
+            "reused_results": 684
+          },
+          "slots": [
+            {
+              "matches": 4,
+              "wall": 0.8721138600000131,
+              "cumulative_hwm_kib": 421348
+            },
+            {
+              "matches": 2,
+              "wall": 0.48985607899999195,
+              "cumulative_hwm_kib": 432180
+            },
+            {
+              "matches": 64,
+              "wall": 10.858209792000025,
+              "cumulative_hwm_kib": 799876
+            },
+            {
+              "matches": 32,
+              "wall": 5.76242760599996,
+              "cumulative_hwm_kib": 823580
+            },
+            {
+              "matches": 16,
+              "wall": 4.986150898999995,
+              "cumulative_hwm_kib": 907672
+            },
+            {
+              "matches": 64,
+              "wall": 11.604016064999996,
+              "cumulative_hwm_kib": 907672
+            },
+            {
+              "matches": 32,
+              "wall": 5.338759116000006,
+              "cumulative_hwm_kib": 907672
+            },
+            {
+              "matches": 16,
+              "wall": 5.349726379999879,
+              "cumulative_hwm_kib": 951540
+            },
+            {
+              "matches": 64,
+              "wall": 12.506511922999948,
+              "cumulative_hwm_kib": 1032524
+            },
+            {
+              "matches": 32,
+              "wall": 6.296064498000078,
+              "cumulative_hwm_kib": 1032524
+            },
+            {
+              "matches": 16,
+              "wall": 5.891341754000109,
+              "cumulative_hwm_kib": 1055024
+            }
+          ],
+          "restore": {
+            "wall": 3.538354484000024,
+            "cpu": 3.536799053,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "80b9d9fde0724c7fe32436443cf7112fdfe83fea07496e572787236290537aab",
+              "tour": "7a2e320509382a0c7a297538f6706930d765e60c774d3be26db63afc180ef66e",
+              "week": [
+                0,
+                8
+              ],
+              "events": 14,
+              "receipts": 217,
+              "history": {
+                "lifecycle.states": [
+                  8,
+                  "8df9abcc463034291dbf88812b28bd413019abff5ad18ace7229d41f46605153"
+                ],
+                "health.states": [
+                  8,
+                  "1f756e0e0c9ebae255993a873a68f42aecc68df2c3f07d6c627a10f61f761ec4"
+                ]
+              }
+            },
+            "root": "eefcb8e5b0bcd9250fd8fff12c7b2d19890f9f7d4bd9cbd303af489e45bb0756",
+            "checkpoint": {
+              "manifest_stored": 375,
+              "manifest_raw": 564,
+              "event_count": 18,
+              "unique_events_stored": 40794926,
+              "ordered_event_digest": "bc5379e7d65870a0bb6ab20226fabe0fafc242d7c71cd13c9af2c8f7a17bc19b"
+            }
+          },
+          "proof": "66588a2328d90d98006eb60879cfdc5331b25306a9a54005435e7f645697b90c"
+        },
+        {
+          "trial": "2S",
+          "arm": "S",
+          "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+          "times": {
+            "inspect": 0.3997698320001746,
+            "preview": 8.062500937999744,
+            "execute": 79.7013762889992,
+            "next-slot": 67.3514625370002,
+            "save": 6.255266925000228,
+            "confirm-result": 2.7008283439998877,
+            "create-edition": 0.5948443689989062,
+            "transition": 7.479660188000025,
+            "submit": 6.386287366000374,
+            "approve": 1.582647268000187,
+            "draw": 1.6681471549993603
+          },
+          "rankings": [
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            }
+          ],
+          "runtime_phases": {
+            "preview": 5.293497760000264,
+            "apply": 62.63547801499965,
+            "increment": 4.994349831002182,
+            "journal": 0.0978242450006519,
+            "validate": 2.2369663440000522,
+            "life_history": 0.3968882550000217,
+            "close": 0.1146087009999519
+          },
+          "replay": 87.72325022399991,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 290,
+          "saves": 194,
+          "matches": 342,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 105.60007111700008,
+              "tree_peak_kib": 1047664
+            },
+            {
+              "offset": 5,
+              "wall": 95.26815227999998,
+              "tree_peak_kib": 1121448
+            }
+          ],
+          "total_wall": 200.86822339700007,
+          "parent_cpu": 198.630744264,
+          "child_cpu": 0.001444,
+          "parent_hwm_kib": 1121164,
+          "tree_peak_kib": 1121448,
+          "db_bytes": 49291264,
+          "initial_open": 2.1469216049999886,
+          "cold_reopen": [
+            2.238957762000041
+          ],
+          "play_wall": 96.92062598900009,
+          "peak_db_wal_bytes": 58491256,
+          "early": [
+            3.4753256589999637,
+            1.6760132760000488,
+            28.106089911000026,
+            29.701488968000035,
+            33.96170817500001
+          ],
+          "late": [
+            3.4753256589999637,
+            1.6760132760000488,
+            28.106089911000026,
+            29.701488968000035,
+            33.96170817500001
+          ],
+          "end": [
+            0,
+            9
+          ],
+          "io": [
+            {
+              "rchar": 77556163,
+              "wchar": 120438370,
+              "syscr": 14874,
+              "syscw": 41616,
+              "read_bytes": 0,
+              "write_bytes": 124014592,
+              "cancelled_write_bytes": 24576
+            },
+            {
+              "rchar": 38593865,
+              "wchar": 63210,
+              "syscr": 4713,
+              "syscw": 37,
+              "read_bytes": 0,
+              "write_bytes": 90112,
+              "cancelled_write_bytes": 32768
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 148,
+              "blobs_written": 1763,
+              "bloom_positive": 0,
+              "bytes_read": 15620012,
+              "bytes_written": 43842990,
+              "headers_read": 195,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 9
+            },
+            {
+              "blobs_read": 84,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 15559219,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 264224,
+            "bytes": 1180402527,
+            "composed_slots": 22,
+            "reused_results": 684
+          },
+          "slots": [
+            {
+              "matches": 4,
+              "wall": 0.8716155210000807,
+              "cumulative_hwm_kib": 425088
+            },
+            {
+              "matches": 2,
+              "wall": 0.48741605300006086,
+              "cumulative_hwm_kib": 435904
+            },
+            {
+              "matches": 64,
+              "wall": 10.37232911600006,
+              "cumulative_hwm_kib": 716468
+            },
+            {
+              "matches": 32,
+              "wall": 5.660539374999871,
+              "cumulative_hwm_kib": 774268
+            },
+            {
+              "matches": 16,
+              "wall": 4.871914070999878,
+              "cumulative_hwm_kib": 869800
+            },
+            {
+              "matches": 64,
+              "wall": 10.902828885999952,
+              "cumulative_hwm_kib": 908384
+            },
+            {
+              "matches": 32,
+              "wall": 5.173672757000077,
+              "cumulative_hwm_kib": 908384
+            },
+            {
+              "matches": 16,
+              "wall": 5.013213905000043,
+              "cumulative_hwm_kib": 913736
+            },
+            {
+              "matches": 64,
+              "wall": 11.960659444000044,
+              "cumulative_hwm_kib": 994652
+            },
+            {
+              "matches": 32,
+              "wall": 6.286430628000062,
+              "cumulative_hwm_kib": 994652
+            },
+            {
+              "matches": 16,
+              "wall": 5.750842781000074,
+              "cumulative_hwm_kib": 1014968
+            }
+          ],
+          "restore": {
+            "wall": 3.5767515629999025,
+            "cpu": 3.5688976439999998,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "80b9d9fde0724c7fe32436443cf7112fdfe83fea07496e572787236290537aab",
+              "tour": "7a2e320509382a0c7a297538f6706930d765e60c774d3be26db63afc180ef66e",
+              "week": [
+                0,
+                8
+              ],
+              "events": 14,
+              "receipts": 217,
+              "history": {
+                "lifecycle.states": [
+                  8,
+                  "8df9abcc463034291dbf88812b28bd413019abff5ad18ace7229d41f46605153"
+                ],
+                "health.states": [
+                  8,
+                  "1f756e0e0c9ebae255993a873a68f42aecc68df2c3f07d6c627a10f61f761ec4"
+                ]
+              }
+            },
+            "root": "eefcb8e5b0bcd9250fd8fff12c7b2d19890f9f7d4bd9cbd303af489e45bb0756",
+            "checkpoint": {
+              "manifest_stored": 375,
+              "manifest_raw": 564,
+              "event_count": 18,
+              "unique_events_stored": 40794926,
+              "ordered_event_digest": "bc5379e7d65870a0bb6ab20226fabe0fafc242d7c71cd13c9af2c8f7a17bc19b"
+            }
+          },
+          "proof": "66588a2328d90d98006eb60879cfdc5331b25306a9a54005435e7f645697b90c"
+        },
+        {
+          "trial": "3S",
+          "arm": "S",
+          "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+          "times": {
+            "inspect": 0.4110698349999211,
+            "preview": 8.079304820998914,
+            "execute": 80.9893100159967,
+            "next-slot": 68.54849114899969,
+            "save": 6.265183451001803,
+            "confirm-result": 2.708488352998984,
+            "create-edition": 0.5889668349998374,
+            "transition": 7.481858902000226,
+            "submit": 6.455166574998771,
+            "approve": 1.6029508129987562,
+            "draw": 1.6826922099993453
+          },
+          "rankings": [
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            }
+          ],
+          "runtime_phases": {
+            "preview": 5.281026954000254,
+            "apply": 63.688114361000316,
+            "increment": 5.095634842002596,
+            "journal": 0.09548092700219968,
+            "validate": 2.256008555999756,
+            "life_history": 0.40349266599992006,
+            "close": 0.11342365799998788
+          },
+          "replay": 87.55603685300002,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 290,
+          "saves": 194,
+          "matches": 342,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 105.805907348,
+              "tree_peak_kib": 1041128
+            },
+            {
+              "offset": 5,
+              "wall": 95.10099751300004,
+              "tree_peak_kib": 1120952
+            }
+          ],
+          "total_wall": 200.90690486100004,
+          "parent_cpu": 198.738441168,
+          "child_cpu": 0.001645,
+          "parent_hwm_kib": 1121364,
+          "tree_peak_kib": 1120952,
+          "db_bytes": 49291264,
+          "initial_open": 2.150716932000023,
+          "cold_reopen": [
+            2.3627902850000737
+          ],
+          "play_wall": 98.25182850099986,
+          "peak_db_wal_bytes": 58491256,
+          "early": [
+            3.462435391999975,
+            1.6739032770000222,
+            28.42676234700002,
+            30.345983971999885,
+            34.34274351299996
+          ],
+          "late": [
+            3.462435391999975,
+            1.6739032770000222,
+            28.42676234700002,
+            30.345983971999885,
+            34.34274351299996
+          ],
+          "end": [
+            0,
+            9
+          ],
+          "io": [
+            {
+              "rchar": 80221333,
+              "wchar": 107921582,
+              "syscr": 14874,
+              "syscw": 40993,
+              "read_bytes": 0,
+              "write_bytes": 110223360,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 38598346,
+              "wchar": 49124,
+              "syscr": 4712,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 73728,
+              "cancelled_write_bytes": 32768
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 148,
+              "blobs_written": 1763,
+              "bloom_positive": 0,
+              "bytes_read": 15620012,
+              "bytes_written": 43842990,
+              "headers_read": 195,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 9
+            },
+            {
+              "blobs_read": 84,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 15559219,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 264224,
+            "bytes": 1180402527,
+            "composed_slots": 22,
+            "reused_results": 684
+          },
+          "slots": [
+            {
+              "matches": 4,
+              "wall": 0.8590634319999708,
+              "cumulative_hwm_kib": 421520
+            },
+            {
+              "matches": 2,
+              "wall": 0.4957855779999818,
+              "cumulative_hwm_kib": 432368
+            },
+            {
+              "matches": 64,
+              "wall": 10.546204160000002,
+              "cumulative_hwm_kib": 711828
+            },
+            {
+              "matches": 32,
+              "wall": 5.708956483000065,
+              "cumulative_hwm_kib": 783768
+            },
+            {
+              "matches": 16,
+              "wall": 4.976373330999877,
+              "cumulative_hwm_kib": 865032
+            },
+            {
+              "matches": 64,
+              "wall": 11.204289199000186,
+              "cumulative_hwm_kib": 903636
+            },
+            {
+              "matches": 32,
+              "wall": 5.323402611999882,
+              "cumulative_hwm_kib": 903636
+            },
+            {
+              "matches": 16,
+              "wall": 5.128088251999998,
+              "cumulative_hwm_kib": 908972
+            },
+            {
+              "matches": 64,
+              "wall": 12.174690904999807,
+              "cumulative_hwm_kib": 996212
+            },
+            {
+              "matches": 32,
+              "wall": 6.267743496000094,
+              "cumulative_hwm_kib": 996212
+            },
+            {
+              "matches": 16,
+              "wall": 5.863893700999824,
+              "cumulative_hwm_kib": 1008216
+            }
+          ],
+          "restore": {
+            "wall": 3.5057522380000137,
+            "cpu": 3.5049121919999995,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "80b9d9fde0724c7fe32436443cf7112fdfe83fea07496e572787236290537aab",
+              "tour": "7a2e320509382a0c7a297538f6706930d765e60c774d3be26db63afc180ef66e",
+              "week": [
+                0,
+                8
+              ],
+              "events": 14,
+              "receipts": 217,
+              "history": {
+                "lifecycle.states": [
+                  8,
+                  "8df9abcc463034291dbf88812b28bd413019abff5ad18ace7229d41f46605153"
+                ],
+                "health.states": [
+                  8,
+                  "1f756e0e0c9ebae255993a873a68f42aecc68df2c3f07d6c627a10f61f761ec4"
+                ]
+              }
+            },
+            "root": "eefcb8e5b0bcd9250fd8fff12c7b2d19890f9f7d4bd9cbd303af489e45bb0756",
+            "checkpoint": {
+              "manifest_stored": 375,
+              "manifest_raw": 564,
+              "event_count": 18,
+              "unique_events_stored": 40794926,
+              "ordered_event_digest": "bc5379e7d65870a0bb6ab20226fabe0fafc242d7c71cd13c9af2c8f7a17bc19b"
+            }
+          },
+          "proof": "66588a2328d90d98006eb60879cfdc5331b25306a9a54005435e7f645697b90c"
+        },
+        {
+          "trial": "4B",
+          "arm": "B",
+          "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+          "times": {
+            "inspect": 0.3874794019998262,
+            "preview": 8.068230539002343,
+            "execute": 82.17701914300096,
+            "next-slot": 69.84536966100018,
+            "save": 6.275084087997811,
+            "confirm-result": 2.7277974290009297,
+            "create-edition": 0.5850520000012693,
+            "transition": 7.481486193000137,
+            "submit": 6.3352216089997455,
+            "approve": 1.5870807169994805,
+            "draw": 1.6832420730015656
+          },
+          "rankings": [
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 136,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 64,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 32,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            },
+            {
+              "authorities": 16,
+              "matches": 16,
+              "rows": 141,
+              "row_groups": 16,
+              "calendars": 16
+            }
+          ],
+          "runtime_phases": {
+            "preview": 5.278189051001846,
+            "apply": 64.10201884399953,
+            "increment": 5.966744743000618,
+            "journal": 0.09908699400170917,
+            "validate": 2.2592764279979747,
+            "life_history": 0.39896910000061325,
+            "close": 0.11417428399977325
+          },
+          "replay": 89.63781542900006,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 290,
+          "saves": 194,
+          "matches": 342,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 106.72761215900005,
+              "tree_peak_kib": 1051296
+            },
+            {
+              "offset": 5,
+              "wall": 97.03939696799989,
+              "tree_peak_kib": 1134836
+            }
+          ],
+          "total_wall": 203.76700912699994,
+          "parent_cpu": 201.550901699,
+          "child_cpu": 0.001441,
+          "parent_hwm_kib": 1134752,
+          "tree_peak_kib": 1134836,
+          "db_bytes": 49291264,
+          "initial_open": 2.0690557049999825,
+          "cold_reopen": [
+            2.239770255999929
+          ],
+          "play_wall": 99.38774704399998,
+          "peak_db_wal_bytes": 58491256,
+          "early": [
+            3.4344448659999216,
+            1.6665749219998816,
+            28.84579957400001,
+            30.551575448999984,
+            34.88935223300018
+          ],
+          "late": [
+            3.4344448659999216,
+            1.6665749219998816,
+            28.84579957400001,
+            30.551575448999984,
+            34.88935223300018
+          ],
+          "end": [
+            0,
+            9
+          ],
+          "io": [
+            {
+              "rchar": 80221409,
+              "wchar": 107921579,
+              "syscr": 14873,
+              "syscw": 40993,
+              "read_bytes": 0,
+              "write_bytes": 110223360,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 38598423,
+              "wchar": 49136,
+              "syscr": 4713,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 73728,
+              "cancelled_write_bytes": 32768
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 148,
+              "blobs_written": 1763,
+              "bloom_positive": 0,
+              "bytes_read": 15620012,
+              "bytes_written": 43842990,
+              "headers_read": 195,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 9
+            },
+            {
+              "blobs_read": 84,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 15559219,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 264224,
+            "bytes": 1180402527,
+            "composed_slots": 22,
+            "reused_results": 684
+          },
+          "slots": [
+            {
+              "matches": 4,
+              "wall": 0.8544662730000709,
+              "cumulative_hwm_kib": 421628
+            },
+            {
+              "matches": 2,
+              "wall": 0.48631386500005647,
+              "cumulative_hwm_kib": 432484
+            },
+            {
+              "matches": 64,
+              "wall": 10.874996618000068,
+              "cumulative_hwm_kib": 800172
+            },
+            {
+              "matches": 32,
+              "wall": 5.81149356800006,
+              "cumulative_hwm_kib": 824888
+            },
+            {
+              "matches": 16,
+              "wall": 5.001125457999933,
+              "cumulative_hwm_kib": 907824
+            },
+            {
+              "matches": 64,
+              "wall": 11.416651251999838,
+              "cumulative_hwm_kib": 907824
+            },
+            {
+              "matches": 32,
+              "wall": 5.319676744000162,
+              "cumulative_hwm_kib": 907824
+            },
+            {
+              "matches": 16,
+              "wall": 5.1300078700000995,
+              "cumulative_hwm_kib": 952168
+            },
+            {
+              "matches": 64,
+              "wall": 12.612711952999916,
+              "cumulative_hwm_kib": 1035692
+            },
+            {
+              "matches": 32,
+              "wall": 6.391319883000051,
+              "cumulative_hwm_kib": 1035692
+            },
+            {
+              "matches": 16,
+              "wall": 5.9466061769999214,
+              "cumulative_hwm_kib": 1054900
+            }
+          ],
+          "restore": {
+            "wall": 3.5473594569998568,
+            "cpu": 3.538209537,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "80b9d9fde0724c7fe32436443cf7112fdfe83fea07496e572787236290537aab",
+              "tour": "7a2e320509382a0c7a297538f6706930d765e60c774d3be26db63afc180ef66e",
+              "week": [
+                0,
+                8
+              ],
+              "events": 14,
+              "receipts": 217,
+              "history": {
+                "lifecycle.states": [
+                  8,
+                  "8df9abcc463034291dbf88812b28bd413019abff5ad18ace7229d41f46605153"
+                ],
+                "health.states": [
+                  8,
+                  "1f756e0e0c9ebae255993a873a68f42aecc68df2c3f07d6c627a10f61f761ec4"
+                ]
+              }
+            },
+            "root": "eefcb8e5b0bcd9250fd8fff12c7b2d19890f9f7d4bd9cbd303af489e45bb0756",
+            "checkpoint": {
+              "manifest_stored": 375,
+              "manifest_raw": 564,
+              "event_count": 18,
+              "unique_events_stored": 40794926,
+              "ordered_event_digest": "bc5379e7d65870a0bb6ab20226fabe0fafc242d7c71cd13c9af2c8f7a17bc19b"
+            }
+          },
+          "proof": "66588a2328d90d98006eb60879cfdc5331b25306a9a54005435e7f645697b90c"
+        }
+      ],
+      "first64_parent_hwm_mib": [
+        781.2734375,
+        697.41015625,
+        -10.734177974660764
+      ],
+      "notes": "Slot high-water mark refers to maximum process RSS up to and including that command. Checkpoint size in Restore record refers to the measured final HEAD before Restore, excluding directory, root and metadata overhead from the unique event subtotal. Extra OS writes concentrated in first S. B preparation imported its own source modules first. Follow-up import-only control is separate.",
+      "prepare_s": 223.066
+    },
+    "initial_imports": {
+      "harness": "9b38aa815a84fa56322c53909114b4b99ba313f8",
       "status": "pending"
     }
   },
@@ -2127,14 +3513,28 @@
         "run": 49413331362,
         "job": 152094234606,
         "harness": "c9144f1b8cdbf683af802283c4368a5a97d486f9",
-        "standalone_step": "success"
+        "standalone_step": "success",
+        "standalone_tests": 5,
+        "standalone_seconds": 216.89,
+        "job_result": "failure",
+        "old_combined": {
+          "finals": "a566d2bd472266ab6a00e9e6d1486a64a8e1f320",
+          "tree": "a779946ee2428645d9ed39ba3521c74fbbee20fd",
+          "passed": 3,
+          "failed": 1,
+          "cause": "Old Finals hook accessed state before checking request type and action. Reproduced in mock-only failure path."
+        }
       },
       "combined": {
         "run": 49414325009,
         "job": 152097751366,
         "harness": "607893d0a5526d98cf1cae2644f013e573b4cea4",
         "finals": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
-        "status": "pending"
+        "status": "success",
+        "tree": "528395b149a9a1f9089f4fd1b6e4929c2cd8d58d",
+        "tests": 41,
+        "seconds": 145.28,
+        "composition": "Temporary worktree from #2202 (includes #2198), #2199, #2208. One runtime_l5.py conflict. Keep #2202 confirming block then remove the disabled reuse early return per #2208. See tools/gen2_controlled_bench/phase8_compose.py on harness."
       },
       "fast": {
         "run": 49414781352,
@@ -2142,7 +3542,48 @@
       },
       "internal": {
         "run": 49414781361,
-        "status": "pending"
+        "job": 152099354811,
+        "status": "success",
+        "tests": [
+          11,
+          24
+        ]
+      },
+      "hybrid": {
+        "run": 49414781380,
+        "status": "success",
+        "jobs": [
+          {
+            "id": 152099355515,
+            "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          },
+          {
+            "id": 152099355947,
+            "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          },
+          {
+            "id": 152099356210,
+            "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          }
+        ]
       }
     }
   },

@@ -11,7 +11,9 @@ from contextlib import closing
 from dataclasses import dataclass
 import multiprocessing
 import os
+import logging
 
+from beta_engine.experiment_gen2.inspection_budget import reader_limit
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
@@ -40,17 +42,14 @@ def _worker(source, part):
         reader = _Read(source.run_id, source.branch_id, _Sink(store))
         projection = _Projection(reader, source.ids)
         # A physical segment is a hint, never permission to split a week.
-        if not _scan(projection, part[1], require_boundary=part[0] != 0):
+        if not _scan(projection, part[1], require_boundary=part[0] != 0, private_process=True):
             return None
         store.assert_same_file()
-        return projection.rows
+        return os.getpid(), projection.rows
 
 
 def _workers():
-    if multiprocessing.current_process().daemon:
-        return 1
-    cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
-    return min(4, cpus or 1)
+    return reader_limit()
 
 
 def _segments(runtime, events):
@@ -82,6 +81,16 @@ def _collect(chunks):
     return result
 
 
+def _payloads(chunks, pids):
+    for item in chunks:
+        if item is None:
+            yield None
+            return
+        pid, rows = item
+        pids.add(pid)
+        yield rows
+
+
 def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
@@ -97,7 +106,14 @@ def parallel_rows(runtime, ids, events):
     try:
         with ProcessPoolExecutor(max_workers=min(workers, len(parts)),
                                  mp_context=multiprocessing.get_context("spawn")) as pool:
-            return _collect(pool.map(_worker, [source] * len(parts), parts))
+            pids = set()
+            chunks = pool.map(_worker, [source] * len(parts), parts)
+            result = _collect(_payloads(chunks, pids))
+            logging.getLogger(__name__).info(
+                "Gen II closed prefix: requested=%d actual=%d segments=%d complete=%s",
+                workers, len(pids), len(parts), result is not None,
+            )
+            return result
     except (BrokenProcessPool, OSError):
         # Resource limits can prevent child creation. Retry the full verification
         # serially. Domain, integrity and conflict errors are never partial hits.

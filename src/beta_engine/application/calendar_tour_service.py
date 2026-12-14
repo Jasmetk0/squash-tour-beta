@@ -21,6 +21,11 @@ from beta_engine.application.calendar_sporting_week_service import (
     CalendarSportingWeekCommand,
     CalendarSportingWeekService,
 )
+from beta_engine.application.calendar_tour_evidence import (
+    append_contributions,
+    counted_sources,
+    project_edition,
+)
 from beta_engine.application.calendar_tour_season_summary import (
     compare_completed_seasons,
     completed_season_indices,
@@ -50,10 +55,6 @@ from beta_engine.domain.players.turn_pro_model import (
 from beta_engine.domain.players.calendar_sporting_week import age_in_run_years
 from beta_engine.domain.rankings.calendar_official import (
     calculate_calendar_official_ranking,
-)
-from beta_engine.domain.rankings.calendar_terminal_result import (
-    CalendarTerminalRankingResult,
-    result_activation_ordinal,
 )
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
@@ -648,69 +649,15 @@ class CalendarTourService:
         evidence = {}
         contributions = {}
         if state and cp:
+            counted = counted_sources(state)
+            slots = getattr(cp, "history_global_slots", getattr(cp, "events", ()))
             for a in state.editions:
-                event = next(
-                    (
-                        t
-                        for t in cp.tournaments
-                        if t.tournament_id == a.edition.edition_id
-                    ),
-                    None,
-                )
+                event = next((t for t in cp.tournaments if t.tournament_id == a.edition.edition_id), None)
                 if event is None or not a.tournament_fingerprint:
                     continue
-                from beta_engine.domain.players.calendar_native_competition import (
-                    native_match_slot,
-                )
-
-                evidence[a.edition.edition_id] = {
-                    "results": [
-                        {**r.model_dump(mode="json"), "stage": award.reached_stage}
-                        for r, award in zip(
-                            edition_results(a, event),
-                            event.ranking_awards
-                            if event.schema_version == "native_canonical_tournament_result.v2"
-                            else event.prepared_awards,
-                            strict=True,
-                        )
-                    ],
-                    "matches": [
-                        {
-                            "match_id": m.match_id,
-                            "slot": next((slot.number for slot in getattr(cp, "history_global_slots", getattr(cp, "events", ())) if hasattr(slot, "accepted") and any(x.match_id == m.match_id for x in slot.accepted)), None) if a.edition.schema_version in {"calendar_tournament_edition.v3", "calendar_tournament_edition.v4"} else native_match_slot(a, i)
-                            if event.schema_version
-                            in {"calendar_followup_knockout.v6", "calendar_followup_knockout.v7", "calendar_followup_knockout.v8"}
-                            else a.edition.start_slot + 3 + i,
-                            "player_a_id": m.result.player_a_id,
-                            "player_b_id": m.result.player_b_id,
-                            "winner_player_id": m.result.winner_player_id,
-                            "rally_count": len(m.result.rally_log.events),
-                        }
-                        for i, m in enumerate(event.matches)
-                    ],
-                }
+                evidence[a.edition.edition_id], results = project_edition(a, event, slots)
                 if a.result_confirmed:
-                    counted = {
-                        r.source_fingerprint
-                        for row in state.rankings[-1].rows
-                        for r in row.counted_results
-                    }
-                    for r in edition_results(a, event):
-                        age = state.week.ordinal - result_activation_ordinal(r, state.week.calendar)
-                        status = (
-                            "closing_only"
-                            if isinstance(r, CalendarTerminalRankingResult) and age < 0
-                            else "awaiting_activation"
-                            if age < 0
-                            else "expired"
-                            if age >= r.validity_weeks
-                            else "counted"
-                            if r.source_fingerprint in counted
-                            else "excluded_best_n"
-                        )
-                        contributions.setdefault(r.player_id, []).append(
-                            {**r.model_dump(mode="json"), "status": status}
-                        )
+                    append_contributions(contributions, results, state.week, counted)
         from beta_engine.application.calendar_global_slot_service import (
             slot_inspection,
         )

@@ -91,3 +91,15 @@ def test_private_admin_v2(prepared_slots, tmp_path, monkeypatch):
         _corrupt_closed_edition(db)
         call("GET", url + "/v2/active", 409)
         call("GET", url, 409)
+
+    # Corruption predates the new connection. An active-only response is not a
+    # health certificate for the closed prefix. Even a catalog page that
+    # needs the first authority must refuse those bytes.
+    with serve(db, "--run", "run", "--branch", "branch") as (base, _):
+        url = base + TOUR
+        active = _read(url)
+        assert not active["complete_edition_history"]
+        suffix = "?snapshot=" + active["snapshot"]
+        for path in ("/history", "/history/0", "/verified", "/players/p/contributions"):
+            call("GET", url + "/v2" + path + suffix, 409)
+        call("GET", url, 409)

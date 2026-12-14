@@ -156,7 +156,7 @@
       "id": 49318977861,
       "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
       "scope": "direct FAX with Chrome and independent replay",
-      "result": "running"
+      "result": "failure: browser interrupted command. Nine restores and independent replay successful."
     },
     {
       "id": 49319238039,
@@ -205,14 +205,33 @@
       "head": "1706ae6d1c74952b332e859b13111fa3c93119ba",
       "scope": "external prestart to W2-open to W13 across directories",
       "result": "running"
+    },
+    {
+      "id": 49344100062,
+      "head": "ad6bd37b61bfa33288b9ddb5dbe80e0955ccf84d",
+      "scope": "deadline control, parent vs patch",
+      "result": "success"
+    },
+    {
+      "id": 49352456193,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "late FAX 1000, Chrome, replay",
+      "result": "running"
+    },
+    {
+      "id": 49352462480,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "targeted integration",
+      "result": "running"
+    },
+    {
+      "id": 49352475009,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "Fast CI",
+      "result": "running"
     }
   ],
   "checkpoints": [
-    {
-      "label": "prestart",
-      "status": "restore succeeded in temporary runner",
-      "retained": false
-    },
     {
       "label": "W2-open",
       "status": "restore and play through W5 succeeded",
@@ -263,51 +282,57 @@
     },
     {
       "label": "prestart",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "W2-open",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "W13",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "W26",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "W39",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "W52",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "before-finals",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     },
     {
       "label": "after-finals",
-      "status": "restored in temporary job",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
+    },
+    {
+      "label": "S2-W2",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "status": "restored in temporary job"
     }
   ],
   "browser": {
@@ -315,13 +340,14 @@
     "players": 8,
     "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
     "result": "two real next-slot commands with two Saves and a new process",
-    "late_fax": "Chrome failed on aa7b74a3. Retrieve log after replay.",
-    "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    "late_fax": "aa7b74a3 failed after Preview, interrupted Execute at 75.196 s. 60c378bf retest in progress.",
+    "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "retry": "60c378bf209b559c3809a7a6c0225aba5ee52089"
   },
-  "full_season": "7d69b599 browser to S2 W1 and independent fixed-ID replay through S2 W2 passed. aa7b74a3 fixed-ID Finals and after-finals restore passed.",
+  "full_season": "7d69b599 browser to S2 W1. Both 7d69b599 and aa7b74a3 reached S2 W2 independently with exact native, ledger and command matches, no anchor.",
   "unified": {
     "pr": 2189,
-    "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "draft": true,
     "source_heads": [
@@ -332,12 +358,12 @@
       "a0f5331e3fecbe768b374985bc1ca7b22e75b41e"
     ],
     "ancestors_verified": true,
-    "previous": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+    "previous": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "authority_delta": "924b982acc7e7f914aa6549c239429609c2a69d7",
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "Inspect 49318977861 job 151756643830 after audit. Analyse failing browser step 17. Check 49343451837 for external restore through W13.",
+  "next": "Check private FAX 49352456193, focused 49352462480 and Fast CI 49352475009 at 60c378bf. Verify independent reboot via 49343451837 on aa7b74a3.",
   "local_recovery": {
     "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
@@ -353,16 +379,8 @@
       "security": "C"
     },
     "pr2189": {
-      "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "sonar": "success",
-      "check": 151772330635,
-      "codescene": "not reported for this non-buuk base",
-      "fast_ci": {
-        "passed": 5390,
-        "skipped": 5,
-        "overlap": 0,
-        "seconds": 1238
-      }
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "checks": "pending"
     },
     "pr2169": {
       "sha": "924b982acc7e7f914aa6549c239429609c2a69d7",
@@ -380,6 +398,18 @@
         "overlap": 0,
         "seconds": 1367
       }
+    }
+  },
+  "previous_pr2189_gates": {
+    "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "sonar": "success",
+    "check": 151772330635,
+    "codescene": "not reported for this non-buuk base",
+    "fast_ci": {
+      "passed": 5390,
+      "skipped": 5,
+      "overlap": 0,
+      "seconds": 1238
     }
   }
 }

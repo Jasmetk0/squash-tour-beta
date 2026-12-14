@@ -4,7 +4,7 @@
 
 ## Stav pro pokračování
 
-Na [#2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) v revizi `aa7b74a3049066e662030af0f52ab79a4ac47466` prošla Fast CI, SonarCloud a menší zkouška přímého Adminu. V [pozdním FAX](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861/job/151756643830) je červený krok 17. Vlastní přehrání s pevnými technickými identitami po obnovení před Finals na samostatné větvi výpočtu prošlo výběrem, losem, sedmi zápasy a obnovou po Finals. Zbývá získat podrobný log po skončení nezávislého replaye, lokalizovat první chybu v Chromu a zkontrolovat [obnovu mezi adresáři](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49343451837). Starší úspěch z 7d69b599 na tento SHA nepřenášet.
+[Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `60c378bf209b559c3809a7a6c0225aba5ee52089` odděluje vypršení limitu historie od čekání na zápis. [Vynucený souběh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49344100062) na původním klientu skutečně přerušil Execute. Stejná zkouška nad opravou a všech osm kontrol webu včetně poškozených dat prošlo. Limit 120 s zůstává. Změny vůči aa7b74a3 jsou pouze v TourHistory a v testech této obrazovky. Nyní ověřit [nový pozdní FAX](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352456193), [cílené kontroly](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352462480) a [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352475009) na přesné hlavě.
 
 ## 1. Složení a hranice integrace
 
@@ -32,6 +32,8 @@ První aktivní GET 1,427 s, opakovaný 1,375 s, detail v UI 5,051 s, nový úpl
 
 ### Přímý Admin na aa7b74a3
 
+[Pozdní FAX](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861/job/151756643830) · [síťové události a devět obnov](fax-direct.json). První použitelná obrazovka 16,187 s, výběr osmi účastníků v Preview 44,701 s při potvrzeném serverovém čtení historie. Kontrola historie vyčerpala 120,001 s. O 1 ms později klient přerušil vlastní čekání na Execute po 75,196 s bez potvrzené odpovědi. Nelze z toho určit, zda server stihl zapsat Draft. V tomto pokusu se v prohlížeči neprovedly Save a restart. Celý workflow skončil chybou. Samostatná pevná reprodukce přesto dokončila Finals i obnovu S2 W2, 730 kroků přes 336 revizí bez kotvy a přesnou shodu všech tří archivních kontrol.
+
 [Menší akceptace](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239/job/151769818830) · [přesné časy](browser-verified.json). Test W52 ve W4 s osmi hráči, dvěma živými a žádnou uzavřenou edicí. Dva příkazy next-slot, dva Save, nové čtení historie po obou operacích a nový proces. První obrazovka 5,564 s, po restartu 5,328 s.
 
 [Další kontroly](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239) zahrnují 229 backendových testů, samostatné proložení skutečného zápisu s drženým čtením a šest testů webu. Souběžné změny Saved, Working Draft a Restore byly zkoušeny řízeně. Staré odpovědi nesmí přepsat nové identity. Zrušení čekání klientem může nechat pracovní procesy bezpečně doběhnout. Při omezení prostředků se čtení řadí za sebe. Úplná kontrola edic v klientovi se liší od replaye všech příkazů.
@@ -44,7 +46,7 @@ První aktivní GET 1,427 s, opakovaný 1,375 s, detail v UI 5,051 s, nový úpl
 
 ## 4. CI a kvalita
 
-- [Fast CI #2189](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322658832) 20:38, 5 390 úspěchů, 5 přeskočení, nula překryvů. Shard 9 měl 17:39. [Kontrola podle SHA](quality.json) · [porovnání výstupů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302). SonarCloud #2189 prošel. CodeScene na této základní větvi nehlášeno. Na nezměněném buuk SonarCloud selhal se spolehlivostí D a bezpečností C.
+- [Fast CI #2189 na aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322658832) 20:38, 5 390 úspěchů, 5 přeskočení, nula překryvů. Shard 9 měl 17:39. [Kontrola podle SHA](quality.json) · [porovnání výstupů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302). SonarCloud #2189 prošel. CodeScene na této základní větvi nehlášeno. Na nezměněném buuk SonarCloud selhal se spolehlivostí D a bezpečností C.
 - [#2169](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49324906843) prošlo Fast CI s 5 279 úspěchy, 5 přeskočeními a bez překryvu. SonarCloud prošel. Po úpravě verify_root, _require_original_main, _edition a kontrole duplicit stále [31 souborů pod prahem CodeScene](codescene-final.json), původně 32. Neobcházet kontrolu.
 - [Draft #2190](https://github.com/Jasmetk0/squash-tour-beta/pull/2190) navazuje pouze na #2187. [Párové A/B/B/A](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833) pro dva moduly W2 zkrátilo 685,006 na 668,370 s. [Opačné pořadí](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49325006846) potvrdilo nezávislost. [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49327686198) 22:47, 5 111 úspěchů, 5 přeskočení, žádný překryv. Stejné výsledky testů jako na #2187. Úspora 2,43 % platí pouze pro vybrané moduly. #2189 ji neobsahuje.
 - Devět výstupů FIFA #2189 a #2187 má stejné SHA-256. Čtenáři přes read_review respektují stejnou rezervaci jako vydavatel. Při přímém čtení souborů mimo tento protokol je nutné výměnu koordinovat.

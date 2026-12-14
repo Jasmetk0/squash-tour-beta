@@ -1,0 +1,59 @@
+name: Phase 8 report source preservation
+on:
+  push:
+    branches: ['work/phase8-report-proof-20261214']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af929bcb4a899af0e2e4933b860847d81f7e70fd
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm baseline and use reviewed binary dependencies
+        run: |
+          test "$(git rev-parse HEAD^)" = "642e209574408af660c8c44713e6e6133812aad9"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          git show HEAD^:tools/preview_fax_reference_brackets.py > "$RUNNER_TEMP/previous.py"
+      - name: Compare original and checked previews on disposable FAX points data
+        run: |
+          python - <<'PY'
+          import os
+          import runpy
+          from pathlib import Path
+          from tools.preview_fax_reference_brackets import main
+          folder = Path(os.environ["RUNNER_TEMP"])
+          source = folder / "test-points.json"
+          source.write_text('{"seasons": {}}', encoding="utf-8")
+          original = source.read_bytes()
+          output = folder / "alias.json"
+          output.symlink_to(source)
+          args = ["--category-points", str(source), "--output", str(output)]
+          previous = runpy.run_path(str(folder / "previous.py"))
+          assert previous["main"](args) == 0
+          assert source.read_bytes() != original
+          source.write_bytes(original)
+          try:
+              main(args)
+          except ValueError as exc:
+              assert "differ" in str(exc)
+          else:
+              raise AssertionError("Candidate missed the alias")
+          assert source.read_bytes() == original and output.is_symlink()
+          print("parent replaced the disposable input, candidate preserved it")
+          PY
+      - name: Direct script entry points, scoped FAX and Signed report tests
+        run: |
+          python tools/preview_fax_reference_brackets.py --help
+          python tools/audit_native_signed_seasons.py --help
+          python tools/audit_fax_native_playability.py --help
+          python -m pytest -o addopts="" tests/tools/test_report_output.py tests/tools/test_native_signed_season_evidence.py tests/tools/test_fax_native_playability.py tests/domain/test_fax_reference_bracket_topology.py

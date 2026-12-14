@@ -1,75 +1,20 @@
 {
-  "run": 49247106657,
-  "job": 151507676222,
-  "sha": "a7f8191519df46942e9a2622d379e95f11b6dc96",
-  "keys": [
-    "number",
-    "sha",
-    "merged",
-    "draft",
-    "state",
-    "checks",
-    "quality_and_pending"
-  ],
-  "rows": [
-    [
-      "2169",
-      "245c026515fb572f66d2b77018112fc2c1b8b01d",
-      false,
-      true,
-      "unstable",
-      {
+  "run": 49257759474,
+  "job": 151543655751,
+  "sha": "8f98a9a74b237c9fe203c01cf1b5862317e24adc",
+  "pr_rows": [
+    {
+      "number": "2169",
+      "sha": "245c026515fb572f66d2b77018112fc2c1b8b01d",
+      "merged": false,
+      "draft": true,
+      "state": "unstable",
+      "counts": {
+        "success": 32,
         "skipped": 43,
-        "in_progress": 9,
-        "success": 22,
         "failure": 1
       },
-      [
-        [
-          "Backend critical shard 8",
-          151501898355,
-          null
-        ],
-        [
-          "Backend critical shard 7",
-          151501898346,
-          null
-        ],
-        [
-          "Backend critical shard 1",
-          151501898343,
-          null
-        ],
-        [
-          "Backend critical shard 5",
-          151501898319,
-          null
-        ],
-        [
-          "Backend critical shard 0",
-          151501898305,
-          null
-        ],
-        [
-          "Backend critical shard 6",
-          151501898297,
-          null
-        ],
-        [
-          "Backend critical shard 4",
-          151501898295,
-          null
-        ],
-        [
-          "Backend critical shard 2",
-          151501898287,
-          null
-        ],
-        [
-          "Backend critical shard 3",
-          151501898248,
-          null
-        ],
+      "quality": [
         [
           "SonarCloud Code Analysis",
           151501458273,
@@ -81,36 +26,185 @@
           "failure"
         ]
       ]
-    ],
-    [
-      "2184",
-      "5c8df0689457e68bb11fd31630ee317cb44bfb07",
-      false,
-      true,
-      "clean",
-      {
+    },
+    {
+      "number": "2171",
+      "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 91,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151242207344,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151241602255,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2174",
+      "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 77,
+        "skipped": 29,
+        "cancelled": 2
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151241409249,
+          "success"
+        ],
+        [
+          "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          151240819555,
+          "cancelled"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151240819427,
+          "cancelled"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151240802907,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2178",
+      "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 10,
+        "skipped": 6
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151260799039,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151260310407,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2179",
+      "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 16,
+        "skipped": 6
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151261631958,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151261269222,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2182",
+      "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 11,
+        "skipped": 7
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151275624017,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151275315467,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2183",
+      "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 29,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151276568833,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151276232002,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2184",
+      "sha": "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
         "success": 18,
         "skipped": 4
       },
-      [
+      "quality": [
         [
           "SonarCloud Code Analysis",
           151481705769,
           "success"
         ]
       ]
-    ],
-    [
-      "2185",
-      "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
-      false,
-      true,
-      "clean",
-      {
+    },
+    {
+      "number": "2185",
+      "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
         "success": 19,
         "skipped": 4
       },
-      [
+      "quality": [
         [
           "SonarCloud Code Analysis",
           151489358256,
@@ -122,26 +216,28 @@
           "success"
         ]
       ]
-    ],
-    [
-      "2186",
-      "a2ff8f68107c52fb036cb67bc71837eea31b5c0f",
-      false,
-      true,
-      "clean",
-      {
+    },
+    {
+      "number": "2186",
+      "sha": "a2ff8f68107c52fb036cb67bc71837eea31b5c0f",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
         "success": 16,
         "skipped": 24
       },
-      [
+      "quality": [
         [
           "SonarCloud Code Analysis",
           151488399000,
           "success"
         ]
       ]
-    ]
+    }
   ],
+  "buuk": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "at_utc": "2026-12-14T09:46:46Z",
   "codescene2169": {
     "check": 151500412404,
     "columns": [
@@ -377,5 +473,39 @@
         "_joint"
       ]
     ]
-  }
+  },
+  "fast_ci": [
+    {
+      "pr": 2169,
+      "run": 49244960045,
+      "job": 151516927066,
+      "passed": 5258,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2184,
+      "run": 49239056771,
+      "job": 151496562666,
+      "passed": 5106,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2185,
+      "run": 49241417227,
+      "job": 151504818288,
+      "passed": 5121,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2186,
+      "run": 49241092627,
+      "job": 151504033988,
+      "passed": 5105,
+      "skipped": 5,
+      "overlap": 0
+    }
+  ]
 }

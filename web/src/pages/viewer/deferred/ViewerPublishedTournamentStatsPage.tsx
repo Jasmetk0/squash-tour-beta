@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../../utils/compareCodeUnits'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -143,10 +144,10 @@ function TournamentStats({ catalog, runId, branchId, t }: {
   const [page, setPage] = useState(1)
   const seasons = useMemo(() => catalogSeasonsNewestFirst(catalog), [catalog])
   const categories = useMemo(() =>
-    [...new Set(catalog.entries.map(({ event }) => event.category))].sort(), [catalog]
+    [...new Set(catalog.entries.map(({ event }) => event.category))].sort(compareCodeUnits), [catalog]
   )
   const hosts = useMemo(() =>
-    [...new Set(catalog.entries.map(({ event }) => event.host_country))].sort(), [catalog]
+    [...new Set(catalog.entries.map(({ event }) => event.host_country))].sort(compareCodeUnits), [catalog]
   )
   const rows = useMemo(() => savedTournamentStatsRows(catalog, season, category, host),
     [catalog, season, category, host])

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../../utils/compareCodeUnits'
 import type { SignedSeasonSummary, TourCareerRecords, TourSeasonComparison } from '../../../api/calendarTour'
 
 const positiveId = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0
@@ -121,7 +122,7 @@ export function verifiedSignedSeasonComparison(
 
   const left = new Map(selected.countries.map(c => [c.country_code, c]))
   const right = new Map(comparison.countries.map(c => [c.country_code, c]))
-  const expectedCodes = [...new Set([...left.keys(), ...right.keys()])].sort()
+  const expectedCodes = [...new Set([...left.keys(), ...right.keys()])].sort(compareCodeUnits)
   if (v.country_deltas.length !== expectedCodes.length) return null
   for (const [i, code] of expectedCodes.entries()) {
     const row = v.country_deltas[i]

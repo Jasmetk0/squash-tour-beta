@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from tests.api.test_calendar_global_slots import copy_database, ready
+from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, execute, inspect
 from tests.api.test_saved_revision_history_api import ApiServer, _free_port, _request
 
@@ -61,12 +61,11 @@ def gen2_save(url, view):
     })["saved_revision"]["revision_id"]
 
 
-def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
+def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path, prepared_slots_w52):
     source, gen2, reference = (tmp_path / name for name in ("source.sqlite", "gen2.sqlite", "reference.sqlite"))
-    with ApiServer(database_url=f"sqlite:///{source}") as server:
-        ready(server)
-        before = inspect(server)
-        assert before["saved"] and len(before["players"]) == 8
+    seed, before = prepared_slots_w52
+    assert before["saved"] and len(before["players"]) == 8
+    copy_database(seed, source)
     original = hashlib.sha256(source.read_bytes()).hexdigest()
     copy_database(source, reference)
 
@@ -120,6 +119,9 @@ def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path):
             second_result = call("POST", competing_url + "/execute", 201, second_request)
             assert second_result["impact"]["selected_match_ids"]
             latest = call("GET", competing_url, 200)
+            assert latest["saved_head_revision_id"] == live["saved_head_revision_id"]
+            assert latest["draft_version"] != live["draft_version"]
+            assert "journal changed" in str(call("GET", url, 409))
 
             status, rejection = _request("POST", url + "/save", {
                 "expected_draft_version": live["draft_version"],

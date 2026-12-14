@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -182,7 +183,7 @@ export function SavedBranchArchiveExportPanel({
       const data: ArchiveExportPreview = mode === 'compact'
         ? await previewCompactSnapshot(...args)
         : mode === 'custom'
-          ? await previewSavedBranchArchive(...args, mode, [selected.branch_id, ...extras].sort())
+          ? await previewSavedBranchArchive(...args, mode, [selected.branch_id, ...extras].sort(compareCodeUnits))
           : mode === 'full_run' ? await previewSavedBranchArchive(...args, mode)
             : await previewSavedBranchArchive(...args)
       if (generation.current !== token || currentScope.current !== key) return
@@ -273,7 +274,7 @@ export function SavedBranchArchiveExportPanel({
               <input type="checkbox" checked={extras.includes(item.branch_id)}
                 disabled={!extras.includes(item.branch_id) && extras.length >= MAX_CUSTOM_BRANCHES - 1}
                 onChange={event => setCustom({owner: selectionOwner, extras: event.target.checked
-                  ? [...extras, item.branch_id].sort() : extras.filter(id => id !== item.branch_id)})}
+                  ? [...extras, item.branch_id].sort(compareCodeUnits) : extras.filter(id => id !== item.branch_id)})}
               /> {item.display_name}
             </label>)}
     </fieldset>}

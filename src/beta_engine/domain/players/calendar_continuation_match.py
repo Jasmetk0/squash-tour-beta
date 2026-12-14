@@ -89,7 +89,9 @@ class CalendarContinuationMatch(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode='json'))
+        from beta_engine.domain.tournaments.inspection_inputs import match_digest
+
+        return match_digest(self) or canonical_hash(self.model_dump(mode='json'))
 
 
 def continuation_anchor(value):

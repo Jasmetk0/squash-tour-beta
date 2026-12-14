@@ -63,6 +63,7 @@ from unittest import mock
 from beta_engine.experiment_gen2 import k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5,
     ClosedSeq,
@@ -319,6 +320,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self._slot_encoding = None
+        self._native_writer = configured_writer(store)
         self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
@@ -634,7 +636,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with _STEP_LOCK, super()._step_scope(), self._l5_patches():
+        with _STEP_LOCK, active_writer(self._native_writer), super()._step_scope(), self._l5_patches():
             yield
 
     @contextlib.contextmanager
@@ -1721,15 +1723,23 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
 
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
-    source_store = L2Store(l2_path)
-    src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
-    if src.pending:
-        raise G2Unsupported("Migrate a clean Saved HEAD only")
+    with contextlib.ExitStack() as stack:
+        source_store = stack.enter_context(contextlib.closing(L2Store(l2_path)))
+        src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
+        stack.callback(src.close)
+        if src.pending:
+            raise G2Unsupported("Migrate a clean Saved HEAD only")
+        store = stack.enter_context(contextlib.closing(L5Store(l5_path, create=True, run_id=run_id)))
+        # Retain Run numbering across the migration boundary.
+        count = source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]
+        store.set_revision_offset(count - 1)
+        rt = stack.enter_context(contextlib.closing(L5Runtime(store, run_id, branch_id)))
+        return _materialize_migration(src, rt, run_id, branch_id, semantic)
+
+
+def _materialize_migration(src, rt, run_id, branch_id, semantic):
+    store = rt.store
     full_events = src.cp.events
-    store = L5Store(l5_path, create=True, run_id=run_id)
-    # The migration header replaces the source HEAD: later revisions keep the Run's numbering.
-    store.set_revision_offset(source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0] - 1)
-    rt = L5Runtime(store, run_id, branch_id)
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
     root = state.competition_root_tour
     facts = {"initial_ranking_ordinal": src.clock.ordinal(state.rankings[0].week.season_index,
@@ -1800,8 +1810,4 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     except BaseException:
         db.execute("ROLLBACK")
         raise
-    src.close()
-    source_store.close()
-    rt.close()
-    store.close()
     return {"revision_id": src.head_id, "root": root_digest, "closings": rt.closings}

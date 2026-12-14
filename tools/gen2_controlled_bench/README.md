@@ -6,6 +6,13 @@ then migrates its clean Saved head once. Every arm receives a private copy
 of the same checkpointed file and verifies its SHA-256. Opening, measuring,
 closing and replaying use the real L5 implementations from the pinned trees.
 
+The preparation step owns its temporary HTTP server. After the worker stops,
+it disposes the SQLAlchemy pool before migration and cleanup, also on failure.
+Keep `native_fixture.py` next to `segment.py` when copying the harness. The
+settings include the helper's digest. The focused fixture workflow checks
+pool cleanup on Linux and Windows and runs the pinned preparation on Linux.
+The full matrix still uses Linux-specific process accounting.
+
 ## Coordinates
 
 | Arm | Runtime | Workers | Input | Local ranking |

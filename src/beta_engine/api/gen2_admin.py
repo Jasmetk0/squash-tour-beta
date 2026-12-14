@@ -16,6 +16,34 @@ from beta_engine.application.calendar_tour_service import (
 )
 
 
+def _inspection_version(runtime):
+    """Treat the Working Draft as part of the read position even before Save."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    runtime._check_head()
+    db = runtime.store.db
+    version = db.execute("PRAGMA data_version").fetchone()[0]
+    tail = db.execute(
+        "SELECT seq, base_root, link FROM l5_drafts WHERE branch_id=? ORDER BY seq DESC LIMIT 1",
+        (runtime.pointer_id,),
+    ).fetchone()
+    expected = (len(runtime.pending), runtime.head_root, runtime.draft_link) if runtime.pending else None
+    if tail != expected:
+        raise G2ConflictError("Draft journal changed. Restart on the current draft")
+    return version
+
+
+def _consistent_inspection(runtime, reader, inspect):
+    """Cover both the live projection and closed evidence, including an empty prefix."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    version = _inspection_version(runtime)
+    result = reader.attach(runtime, inspect(runtime))
+    if _inspection_version(runtime) != version:
+        raise G2ConflictError("Saved source changed during inspection")
+    return result
+
+
 def create_gen2_admin_app(database, run_id, branch_id):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -55,7 +83,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
     async def inspect():
         try:
             runtime = app.state.gen2
-            return app.state.edition_history.attach(runtime, inspection(runtime))
+            return _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
@@ -78,7 +106,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
             return {
                 "schema_version": "calendar_tour_execution_inspection.v1",
                 "result": result,
-                "inspection": app.state.edition_history.attach(runtime, inspection(runtime)),
+                "inspection": _consistent_inspection(runtime, app.state.edition_history, inspection),
             }
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc

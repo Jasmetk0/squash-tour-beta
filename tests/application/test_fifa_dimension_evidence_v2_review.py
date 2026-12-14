@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pytest
 
 pytestmark = pytest.mark.pr_critical
@@ -7,9 +9,18 @@ pytestmark = pytest.mark.pr_critical
 from scripts.review_fifa_dimension_evidence_v2 import build_review
 
 
-def test_v2_review_reproduces_measured_v1_to_v2_improvement() -> None:
-    review = build_review()
+@pytest.fixture(scope="module")
+def _review_source():
+    return build_review()
 
+
+@pytest.fixture
+def review(_review_source):
+    """Use a private copy for assertions over the same read-only evidence."""
+    return deepcopy(_review_source)
+
+
+def test_v2_review_reproduces_measured_v1_to_v2_improvement(review) -> None:
     assert review["schema_version"] == "fifa_dimension_evidence_v2_review.v1"
     assert review["baseline_model_id"] == "fifa-dimension-evidence-v1"
     assert review["candidate_model_id"] == "fifa-dimension-evidence-v2"
@@ -24,8 +35,7 @@ def test_v2_review_reproduces_measured_v1_to_v2_improvement() -> None:
     }
 
 
-def test_v2_competition_recipe_is_review_passed_but_not_authoring_approved() -> None:
-    review = build_review()
+def test_v2_competition_recipe_is_review_passed_but_not_authoring_approved(review) -> None:
     competition = review["recipes"]["competition_quality@2023"]
 
     assert competition["decision"] == "quantitative_review_passed"
@@ -40,8 +50,7 @@ def test_v2_competition_recipe_is_review_passed_but_not_authoring_approved() -> 
     assert competition["v2_metrics"]["review_country_codes"] == ["ZAF"]
 
 
-def test_v2_elite_support_stays_context_blocked_despite_large_improvement() -> None:
-    review = build_review()
+def test_v2_elite_support_stays_context_blocked_despite_large_improvement(review) -> None:
     elite = review["recipes"]["elite_support@2023"]
 
     assert elite["decision"] == "context_required"
@@ -57,8 +66,7 @@ def test_v2_elite_support_stays_context_blocked_despite_large_improvement() -> N
     assert any("systematically below" in blocker for blocker in elite["blockers"])
 
 
-def test_access_is_retained_provisional_and_known_review_outliers_remain_visible() -> None:
-    review = build_review()
+def test_access_is_retained_provisional_and_known_review_outliers_remain_visible(review) -> None:
     access = review["recipes"]["squash_access@2006"]
 
     assert access["decision"] == "retain_provisional"
@@ -70,9 +78,7 @@ def test_access_is_retained_provisional_and_known_review_outliers_remain_visible
     assert access["v2_metrics"]["review_country_codes"] == ["IND", "USA"]
 
 
-def test_review_policy_explicitly_forbids_overfitting_same_prototype() -> None:
-    review = build_review()
-
+def test_review_policy_explicitly_forbids_overfitting_same_prototype(review) -> None:
     assert any(
         "Do not tune V2 weights further" in safeguard
         for safeguard in review["safeguards"]

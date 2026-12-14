@@ -30,10 +30,23 @@ def _with_pending_entry(runtime, view):
         view.update(entry)
         for key in ("transition_blockers", "season_transition_blockers"):
             view[key] = list(dict.fromkeys([f"opening_entry_required:W{runtime.state.week.week}", *view[key]]))
-    elif draws := required_draws(runtime):
+    elif draws := _due_draws(runtime, required_draws):
         for key in ("transition_blockers", "season_transition_blockers"):
             view[key] = list(dict.fromkeys([*view[key], *("saved_draw_required:" + eid for eid in draws)]))
     return view
+
+
+def _due_draws(runtime, required_draws):
+    if runtime.state.week.ordinal != 1:
+        return required_draws(runtime)
+    if getattr(runtime.state, "opening_finals_race", None) is None or runtime.state.slot_cursor:
+        return ()
+    from beta_engine.domain.tournaments.opening_main import second_week_receipt
+    from beta_engine.experiment_gen2.saved_draw import adoption_inputs
+
+    if second_week_receipt(runtime.signed) is None:
+        return ()
+    return tuple(item["event_id"] for item in adoption_inputs(runtime))
 
 
 def _inspection_version(runtime):

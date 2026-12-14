@@ -64,13 +64,16 @@ def _source(packages, week, *, joint=False):
     return event, binding
 
 
+def _is_original_main(item):
+    return item.entry_window == "main" and item.submission_week.ordinal == -2
+
+
 def _require_original_main(rows):
     error = "Expected distinct original YW35 Main submissions"
     if not rows or len({item.player_id for item in rows}) != len(rows):
         raise ValueError(error)
-    for item in rows:
-        if item.entry_window != "main" or item.submission_week.ordinal != -2:
-            raise ValueError(error)
+    if not all(map(_is_original_main, rows)):
+        raise ValueError(error)
 
 
 def _main_submissions(payload, scope):

@@ -132,7 +132,7 @@ def test_reference_backup_restore_real_continuation(tmp_path):
         db.commit()
     rejected = tmp_path / "damaged"
     cli("create", source, rejected, *OWNER, "--saved-head", receipt["saved_head"],
-        "--root", receipt["root"], reject="does not inflate")
+        "--root", receipt["root"], reject="is truncated or has trailing bytes")
     assert not rejected.exists()
     _reject_changes(archive, restored, digest)
 

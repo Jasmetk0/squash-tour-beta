@@ -152,23 +152,25 @@ def initial_root(head, world, packages, life, health):
     return cp, tour
 
 
+_ROOT_MISMATCH = "Native FAX root differs from its Saved W1 sources"
+
+
+def _opening_record(rows):
+    if not rows or len(rows) != 1:
+        raise ValueError(_ROOT_MISMATCH)
+    return rows[0]
+
+
 def verify_root(state, cp, world, payload):
+    if not world or payload["content"].get("calendar_standalone_match") is not None:
+        raise ValueError(_ROOT_MISMATCH)
     scope = {"run_id": cp.run_id, "branch_id": cp.branch_id}
-    life = load_saved_lifecycle(payload, **scope)
-    health = load_saved_health(payload, **scope)
+    life = _opening_record(load_saved_lifecycle(payload, **scope))
+    health = _opening_record(load_saved_health(payload, **scope))
     packages = load_saved_run_package_state(payload, **scope)
-    if (
-        not world
-        or not life
-        or len(life) != 1
-        or not health
-        or len(health) != 1
-        or payload["content"].get("calendar_standalone_match") is not None
-        or (cp, state)
-        != initial_root(cp.source_saved_head, world, packages, life[0], health[0])
-    ):
-        raise ValueError("Native FAX root differs from its Saved W1 sources")
-    require_document(packages, build_draws(payload, packages, world, life[0]))
+    if (cp, state) != initial_root(cp.source_saved_head, world, packages, life, health):
+        raise ValueError(_ROOT_MISMATCH)
+    require_document(packages, build_draws(payload, packages, world, life))
 
 
 def _original_draw(packages, event_id):

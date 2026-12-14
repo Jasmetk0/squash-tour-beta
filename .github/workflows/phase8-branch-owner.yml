@@ -1,0 +1,76 @@
+name: Phase 8 Saved Branch ownership
+on:
+  push:
+    branches: ['diagnostic/phase8-saved-branch-owner-20261214']
+permissions: {}
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 035ac929f3ef9250922310291663be6db131c1bf
+          path: candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          path: base
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ce1e4263f2aa360abaf096f2aee02c63167c8517
+          path: joint
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Pinned inputs and hashed wheels
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "035ac929f3ef9250922310291663be6db131c1bf"
+          test "$(git -C base rev-parse HEAD)" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          test "$(git -C joint rev-parse HEAD)" = "ce1e4263f2aa360abaf096f2aee02c63167c8517"
+          cmp candidate/.github/requirements/fast-ci-linux.lock.txt joint/.github/requirements/fast-ci-linux.lock.txt
+          cd candidate
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Reproduce on the original engine with the same tests
+        run: |
+          cp candidate/tests/api/test_gen2_branch_ownership.py base/tests/api/
+          cd base
+          python -m pytest -q -o addopts="" --tb=short tests/api/test_gen2_branch_ownership.py --junitxml="$RUNNER_TEMP/parent.xml" || test "$?" = 1
+          python -I - <<'PY'
+          import os,xml.etree.ElementTree as ET
+          suite=ET.parse(os.environ['RUNNER_TEMP']+'/parent.xml')
+          errors=suite.findall('.//error')
+          failures=suite.findall('.//failure')
+          assert not errors and len(failures)==5, [e.attrib.get('message') for e in errors+failures]
+          print("ORIGINAL_REJECTS",len(failures))
+          PY
+      - name: Verify genuine competing draft, migration, sibling ownership and replay
+        if: success() || failure()
+        run: |
+          cd candidate
+          python -m pytest -q -s -o addopts="" --tb=short tests/api/test_gen2_branch_ownership.py tests/api/test_gen2_internal.py tests/experiment_gen2/test_phase6_checkpoint.py
+          git diff --exit-code
+      - name: Real Restore during a pending read
+        if: success() || failure()
+        env:
+          SQUASH_GEN2_READ_V2: '1'
+        run: cd candidate && python -u tools/phase6_interleave.py
+      - name: Isolated common tree over the corrected Finals fixture
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          GIT_ALTERNATE_OBJECT_DIRECTORIES="$GITHUB_WORKSPACE/base/.git/objects" git -C candidate diff --binary 60c378bf209b559c3809a7a6c0225aba5ee52089 035ac929f3ef9250922310291663be6db131c1bf | git -C joint apply --index -
+          cd joint
+          git diff --cached --stat
+          echo "COMMON_TREE $(git write-tree)"
+          python -m pytest -q -o addopts="" --tb=short tests/api/test_gen2_branch_ownership.py tests/experiment_gen2/test_finals_execution.py

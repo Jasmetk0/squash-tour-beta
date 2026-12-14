@@ -1,0 +1,300 @@
+{
+  "input_sha256": "aa2635f143c8f68dbd12c1ea7fff272b1a5fb368b66a2fa956c45baa3556704c",
+  "pins": {
+    "control": "6c25b8b53279f75753b8b87efe826b9e59451675",
+    "candidate": "ef2ee1b091c22e917c92f721ee6cf85a99685824",
+    "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+    "benchmark": "2be5d39e682824e14a43f304174f6880659f87dc"
+  },
+  "runs": [
+    {
+      "trial": "1D",
+      "times": {
+        "total_wall": 40.05804770899999,
+        "parent_cpu": 38.137474577999996,
+        "child_cpu": 0.001343,
+        "tree_peak_kib": 617336,
+        "parent_hwm_kib": 623068,
+        "play_wall": 15.974212340000065,
+        "replay": 14.98966356699998,
+        "initial_open": 0.9921799840000176,
+        "db_bytes": 14315520,
+        "peak_db_wal_bytes": 18935816,
+        "save": 1.1148182669999755,
+        "slots": 12.065376799000148,
+        "preview": 0.9441808460003926,
+        "execute": 13.33614070599981,
+        "reopen": 1.1429079810000076,
+        "packed": 11436491,
+        "without_save": 14.85939407300009
+      },
+      "proof": "f2f4308b67476631a093a43743cbccf7e5d622ddf23902e885185fce5bc5cbab",
+      "root": "62128e9e6ade865745a4c03483512137ce53b6a7c82cdd1f17a3bd7f8c1eee81",
+      "storage": {
+        "catalog": "2fb893f2e512c3fe6c4a42f1d4117d860f15dfa5bc75db8f4eb3d900f70128ea",
+        "large": 27,
+        "raw": 102887668,
+        "packed": 11436491
+      },
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        8
+      ],
+      "replay": {
+        "revisions": 78,
+        "steps": 110,
+        "head": "g2-drive-000091",
+        "started_at": "saved-revision-2edaac8be8815f379309949c578c8e5c",
+        "anchor": "not-used"
+      },
+      "commands": 110,
+      "saves": 78,
+      "matches": 118
+    },
+    {
+      "trial": "2H",
+      "times": {
+        "total_wall": 40.38798103600004,
+        "parent_cpu": 38.61143788,
+        "child_cpu": 0.001412,
+        "tree_peak_kib": 606896,
+        "parent_hwm_kib": 615364,
+        "play_wall": 15.756023873999993,
+        "replay": 15.168609231000005,
+        "initial_open": 0.9980828909999673,
+        "db_bytes": 17862656,
+        "peak_db_wal_bytes": 24759000,
+        "save": 0.7206627779995642,
+        "slots": 12.260103847999915,
+        "preview": 0.9451735110000641,
+        "execute": 13.508051895000165,
+        "reopen": 1.142854600000021,
+        "packed": 14978376,
+        "without_save": 15.035361096000429
+      },
+      "proof": "f2f4308b67476631a093a43743cbccf7e5d622ddf23902e885185fce5bc5cbab",
+      "root": "62128e9e6ade865745a4c03483512137ce53b6a7c82cdd1f17a3bd7f8c1eee81",
+      "storage": {
+        "catalog": "2fb893f2e512c3fe6c4a42f1d4117d860f15dfa5bc75db8f4eb3d900f70128ea",
+        "large": 27,
+        "raw": 102887668,
+        "packed": 14978376
+      },
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        8
+      ],
+      "replay": {
+        "revisions": 78,
+        "steps": 110,
+        "head": "g2-drive-000091",
+        "started_at": "saved-revision-2edaac8be8815f379309949c578c8e5c",
+        "anchor": "not-used"
+      },
+      "commands": 110,
+      "saves": 78,
+      "matches": 118
+    },
+    {
+      "trial": "3H",
+      "times": {
+        "total_wall": 38.31078888900004,
+        "parent_cpu": 36.566124879,
+        "child_cpu": 0.001382,
+        "tree_peak_kib": 607104,
+        "parent_hwm_kib": 623400,
+        "play_wall": 15.30459606799991,
+        "replay": 14.534557803000041,
+        "initial_open": 1.022662811000032,
+        "db_bytes": 17862656,
+        "peak_db_wal_bytes": 24759000,
+        "save": 0.7199067180000043,
+        "slots": 11.808959064999897,
+        "preview": 0.9622179939996727,
+        "execute": 13.049585995999962,
+        "reopen": 1.015573700999994,
+        "packed": 14978376,
+        "without_save": 14.584689349999906
+      },
+      "proof": "f2f4308b67476631a093a43743cbccf7e5d622ddf23902e885185fce5bc5cbab",
+      "root": "62128e9e6ade865745a4c03483512137ce53b6a7c82cdd1f17a3bd7f8c1eee81",
+      "storage": {
+        "catalog": "2fb893f2e512c3fe6c4a42f1d4117d860f15dfa5bc75db8f4eb3d900f70128ea",
+        "large": 27,
+        "raw": 102887668,
+        "packed": 14978376
+      },
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        8
+      ],
+      "replay": {
+        "revisions": 78,
+        "steps": 110,
+        "head": "g2-drive-000091",
+        "started_at": "saved-revision-2edaac8be8815f379309949c578c8e5c",
+        "anchor": "not-used"
+      },
+      "commands": 110,
+      "saves": 78,
+      "matches": 118
+    },
+    {
+      "trial": "4D",
+      "times": {
+        "total_wall": 38.84669689200007,
+        "parent_cpu": 37.204963477,
+        "child_cpu": 0.001353,
+        "tree_peak_kib": 607320,
+        "parent_hwm_kib": 617444,
+        "play_wall": 15.625315849999936,
+        "replay": 14.580341292999947,
+        "initial_open": 1.0454855250000037,
+        "db_bytes": 14315520,
+        "peak_db_wal_bytes": 18935816,
+        "save": 1.093400440000039,
+        "slots": 11.726614833000156,
+        "preview": 0.9374836790003656,
+        "execute": 13.012740346999749,
+        "reopen": 1.0235124540000697,
+        "packed": 11436491,
+        "without_save": 14.531915409999897
+      },
+      "proof": "f2f4308b67476631a093a43743cbccf7e5d622ddf23902e885185fce5bc5cbab",
+      "root": "62128e9e6ade865745a4c03483512137ce53b6a7c82cdd1f17a3bd7f8c1eee81",
+      "storage": {
+        "catalog": "2fb893f2e512c3fe6c4a42f1d4117d860f15dfa5bc75db8f4eb3d900f70128ea",
+        "large": 27,
+        "raw": 102887668,
+        "packed": 11436491
+      },
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        8
+      ],
+      "replay": {
+        "revisions": 78,
+        "steps": 110,
+        "head": "g2-drive-000091",
+        "started_at": "saved-revision-2edaac8be8815f379309949c578c8e5c",
+        "anchor": "not-used"
+      },
+      "commands": 110,
+      "saves": 78,
+      "matches": 118
+    }
+  ],
+  "D": {
+    "total_wall": 39.45237230050003,
+    "parent_cpu": 37.6712190275,
+    "child_cpu": 0.001348,
+    "tree_peak_kib": 612328,
+    "parent_hwm_kib": 620256,
+    "play_wall": 15.799764095,
+    "replay": 14.785002429999963,
+    "initial_open": 1.0188327545000107,
+    "db_bytes": 14315520,
+    "peak_db_wal_bytes": 18935816,
+    "save": 1.1041093535000073,
+    "slots": 11.895995816000152,
+    "preview": 0.9408322625003791,
+    "execute": 13.17444052649978,
+    "reopen": 1.0832102175000387,
+    "packed": 11436491,
+    "without_save": 14.695654741499993
+  },
+  "H": {
+    "total_wall": 39.34938496250004,
+    "parent_cpu": 37.5887813795,
+    "child_cpu": 0.001397,
+    "tree_peak_kib": 607000,
+    "parent_hwm_kib": 619382,
+    "play_wall": 15.530309970999951,
+    "replay": 14.851583517000023,
+    "initial_open": 1.0103728509999996,
+    "db_bytes": 17862656,
+    "peak_db_wal_bytes": 24759000,
+    "save": 0.7202847479997843,
+    "slots": 12.034531456499906,
+    "preview": 0.9536957524998684,
+    "execute": 13.278818945500063,
+    "reopen": 1.0792141505000075,
+    "packed": 14978376,
+    "without_save": 14.810025223000167
+  },
+  "percent": {
+    "total_wall": -0.261,
+    "parent_cpu": -0.2188,
+    "child_cpu": 3.635,
+    "tree_peak_kib": -0.8701,
+    "parent_hwm_kib": -0.1409,
+    "play_wall": -1.7054,
+    "replay": 0.4503,
+    "initial_open": -0.8304,
+    "db_bytes": 24.7783,
+    "peak_db_wal_bytes": 30.7522,
+    "save": -34.7633,
+    "slots": 1.1646,
+    "preview": 1.3672,
+    "execute": 0.7923,
+    "reopen": -0.3689,
+    "packed": 30.97,
+    "without_save": 0.7783
+  },
+  "pairs": [
+    {
+      "total_wall": 0.8236,
+      "parent_cpu": 1.2428,
+      "child_cpu": 5.1378,
+      "tree_peak_kib": -1.6911,
+      "parent_hwm_kib": -1.2365,
+      "play_wall": -1.3659,
+      "replay": 1.1938,
+      "initial_open": 0.5949,
+      "db_bytes": 24.7783,
+      "peak_db_wal_bytes": 30.7522,
+      "save": -35.356,
+      "slots": 1.6139,
+      "preview": 0.1051,
+      "execute": 1.2891,
+      "reopen": -0.0047,
+      "packed": 30.97,
+      "without_save": 1.1842
+    },
+    {
+      "total_wall": -1.3795,
+      "parent_cpu": -1.7171,
+      "child_cpu": 2.1434,
+      "tree_peak_kib": -0.0356,
+      "parent_hwm_kib": 0.9646,
+      "play_wall": -2.0526,
+      "replay": -0.314,
+      "initial_open": -2.183,
+      "db_bytes": 24.7783,
+      "peak_db_wal_bytes": 30.7522,
+      "save": -34.1589,
+      "slots": 0.7022,
+      "preview": 2.6384,
+      "execute": 0.2832,
+      "reopen": -0.7756,
+      "packed": 30.97,
+      "without_save": 0.3632
+    }
+  ]
+}

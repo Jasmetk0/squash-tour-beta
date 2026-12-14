@@ -1,0 +1,405 @@
+{
+  "commit": "f0c2965b503d151adf39589c9ddce5cfc74ace2b",
+  "run": 49276005999,
+  "job": 151606256021,
+  "artifact": 16745876538,
+  "artifact_digest": "sha256:b9ff5e4fbdcb48fddec8bede652b5355283dc513358ed9d4fa656516078a2301",
+  "tree": "6c25b8b53279f75753b8b87efe826b9e59451675",
+  "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+  "fixture": "synthetic, ready at W4, profile S1W6 and S1W7",
+  "input_sha256": "0996a9d6a4b3273fe1b5f81447b23005f88959994e00637b22c3a2ae79ce1027",
+  "measurements": [
+    {
+      "measured_week": 3,
+      "commands": 44,
+      "matches": 56,
+      "saves": 28,
+      "root": "4864f8e1f4718f6bd3c1515c2f3b1ab39042ee692dddc9dbb65ab66d8e8cf7d9"
+    },
+    {
+      "measured_week": 4,
+      "commands": 44,
+      "matches": 56,
+      "saves": 28,
+      "root": "20f8903cd7ec2d680e4901cac6bc70ac7dd237207b9880a37ad66b320ecc1fc2"
+    }
+  ],
+  "columns": [
+    "python_location",
+    "calls",
+    "exclusive_seconds",
+    "inclusive_seconds"
+  ],
+  "exclusive": [
+    [
+      "~:0:<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+      81620,
+      3.0499,
+      4.26452
+    ],
+    [
+      "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.encode>",
+      75224,
+      1.49705,
+      1.49705
+    ],
+    [
+      "~:0:<built-in method pydantic_core._pydantic_core.to_json>",
+      9544,
+      1.47072,
+      1.76966
+    ],
+    [
+      "enum.py:193:__get__",
+      3906325,
+      1.41892,
+      1.77374
+    ],
+    [
+      "~:0:<built-in method zlib.compress>",
+      561,
+      0.981,
+      0.981
+    ],
+    [
+      "~:0:<function Random.seed at 0x7096d16caf20>",
+      268069,
+      0.95104,
+      0.95104
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:2323:_simulate_hidden_control_rally",
+      5639,
+      0.90853,
+      6.03428
+    ],
+    [
+      "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+      432338,
+      0.89516,
+      5.15691
+    ],
+    [
+      "~:0:<built-in method _hashlib.openssl_sha256>",
+      95315,
+      0.87567,
+      0.87567
+    ],
+    [
+      "beta_engine/core/rng.py:68:derive",
+      348872,
+      0.79875,
+      1.26139
+    ],
+    [
+      "~:0:<method 'to_json' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+      3693,
+      0.7253,
+      0.88222
+    ],
+    [
+      "encoder.py:205:iterencode",
+      15060,
+      0.60236,
+      0.60236
+    ],
+    [
+      "~:0:<built-in method gc.collect>",
+      414,
+      0.5389,
+      0.5389
+    ],
+    [
+      "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+      2684,
+      0.45798,
+      0.45798
+    ],
+    [
+      "random.py:128:seed",
+      268069,
+      0.40007,
+      1.41705
+    ],
+    [
+      "~:0:<built-in method builtins.round>",
+      1178586,
+      0.39993,
+      0.39993
+    ],
+    [
+      "enum.py:1257:value",
+      3906325,
+      0.35482,
+      0.35482
+    ],
+    [
+      "beta_engine/core/rng.py:80:branch",
+      348872,
+      0.31113,
+      1.71636
+    ],
+    [
+      "beta_engine/domain/matches/stamina.py:340:validate_transition",
+      22332,
+      0.27654,
+      0.9793
+    ],
+    [
+      "beta_engine/domain/matches/rallies.py:441:validate_event",
+      11278,
+      0.2512,
+      1.13111
+    ],
+    [
+      "beta_engine/domain/matches/rallies.py:269:validate_trace",
+      11278,
+      0.2259,
+      0.40742
+    ],
+    [
+      "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+      4552,
+      0.21549,
+      0.85103
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:1057:_simulate_set",
+      379,
+      0.21462,
+      11.59889
+    ],
+    [
+      "beta_engine/domain/matches/rallies.py:198:validate_transition",
+      52980,
+      0.19468,
+      0.26998
+    ],
+    [
+      "~:0:<built-in method builtins.max>",
+      1164609,
+      0.19393,
+      0.19546
+    ],
+    [
+      "beta_engine/core/rng.py:30:_random",
+      301413,
+      0.19189,
+      1.71244
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:2934:_next_control_state",
+      26490,
+      0.17768,
+      0.52023
+    ],
+    [
+      "main.py:270:__init__",
+      430394,
+      0.17189,
+      5.12345
+    ],
+    [
+      "~:0:<built-in method builtins.sum>",
+      239067,
+      0.16936,
+      0.31904
+    ],
+    [
+      "~:0:<method 'join' of 'bytes' objects>",
+      548,
+      0.16678,
+      0.41647
+    ]
+  ],
+  "inclusive": [
+    [
+      "segment.py:164:measure",
+      2,
+      0.00012,
+      29.3665
+    ],
+    [
+      "experiment_gen2_season.py:510:play_week",
+      2,
+      0.00017,
+      29.26978
+    ],
+    [
+      "segment.py:124:step",
+      88,
+      0.00218,
+      27.75973
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l5.py:936:execute",
+      88,
+      0.00166,
+      25.5225
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l2.py:958:execute",
+      88,
+      0.00475,
+      25.52067
+    ],
+    [
+      "experiment_gen2_season.py:467:play_slots",
+      2,
+      0.00018,
+      24.66391
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l5.py:970:_apply_slot",
+      6,
+      0.00009,
+      20.48396
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l2.py:1007:_apply_slot",
+      6,
+      0.00013,
+      20.48385
+    ],
+    [
+      "beta_engine/domain/tournaments/calendar_global_slots.py:1324:accept_slot",
+      6,
+      0.00033,
+      17.27809
+    ],
+    [
+      "beta_engine/domain/tournaments/calendar_global_slots.py:1348:<genexpr>",
+      118,
+      0.028,
+      17.27618
+    ],
+    [
+      "beta_engine/domain/tournaments/calendar_global_slots.py:1236:calculate_match",
+      112,
+      0.00436,
+      17.24818
+    ],
+    [
+      "beta_engine/domain/tournaments/calendar_global_slots.py:1296:_simulate_slot_match",
+      112,
+      0.00959,
+      15.31848
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:762:simulate",
+      112,
+      0.00843,
+      15.30827
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:1057:_simulate_set",
+      379,
+      0.21462,
+      11.59889
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:2323:_simulate_hidden_control_rally",
+      5639,
+      0.90853,
+      6.03428
+    ],
+    [
+      "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+      432338,
+      0.89516,
+      5.15691
+    ],
+    [
+      "main.py:270:__init__",
+      430394,
+      0.17189,
+      5.12345
+    ],
+    [
+      "main.py:472:model_dump",
+      81620,
+      0.03535,
+      4.29987
+    ],
+    [
+      "~:0:<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+      81620,
+      3.0499,
+      4.26452
+    ],
+    [
+      "beta_engine/domain/matches/match_engine.py:986:_build_result",
+      112,
+      0.00188,
+      3.60318
+    ],
+    [
+      "beta_engine/application/calendar_global_slot_service.py:181:apply_global_slot",
+      6,
+      0.00044,
+      3.20544
+    ],
+    [
+      "beta_engine/domain/matches/content_hash.py:43:create_with_validated_hash",
+      27971,
+      0.07997,
+      2.94068
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l5.py:624:_canonical_text",
+      372,
+      0.01332,
+      2.792
+    ],
+    [
+      "experiment_gen2_season.py:436:enter_due_editions",
+      2,
+      0.00077,
+      2.56394
+    ],
+    [
+      "beta_engine/experiment_gen2/slot_encoding.py:140:compose",
+      66,
+      0.00711,
+      2.47295
+    ],
+    [
+      "beta_engine/experiment_gen2/slot_encoding.py:150:_slot",
+      12,
+      0.10388,
+      2.46548
+    ],
+    [
+      "beta_engine/domain/replay_scope.py:38:identity_value",
+      3726,
+      0.00488,
+      1.94473
+    ],
+    [
+      "beta_engine/experiment_gen2/runtime_l5.py:608:cp_fingerprint",
+      302,
+      0.00088,
+      1.83072
+    ],
+    [
+      "beta_engine/experiment_gen2/l5hash.py:139:fingerprint",
+      302,
+      0.00118,
+      1.82984
+    ],
+    [
+      "beta_engine/experiment_gen2/l5hash.py:126:_extend",
+      304,
+      0.02701,
+      1.81026
+    ]
+  ],
+  "benchmark_checkout": "2be5d39e682824e14a43f304174f6880659f87dc",
+  "driver": {
+    "checkout": "probe",
+    "tree": "f0c2965b503d151adf39589c9ddce5cfc74ace2b",
+    "matrix_sha256": "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08",
+    "segment_sha256": "ebbbee5da41f84d44f7726e0cd3c2f9a209f48504564f8fc51d826a23ad56640",
+    "note": "The Python script directory precedes PYTHONPATH during profiling. Only pool telemetry differs from the external segment. The later paired trial sets -P and asserts both benchmark paths and digests before preparation."
+  }
+}

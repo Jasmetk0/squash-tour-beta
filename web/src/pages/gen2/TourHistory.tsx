@@ -48,7 +48,12 @@ export function TourHistory({ scope, current, locked, onBusy, onError }: Props) 
       if (!handle.signal.aborted) show(result)
     } catch (error) {
       if (handle.signal.aborted) return
-      if (String(error).includes('Use full inspection') || String(error).includes('use full inspection')) {
+      // A history GET has its own deadline. Its timeout must never abort
+      // an in-flight command or claim that the requested data were verified.
+      if (error instanceof DOMException && error.name === 'TimeoutError') {
+        setNotice(cs ? 'Čtení historie překročilo 120 s. Kontrolu můžete opakovat.' :
+          'History read exceeded 120 s. You can retry verification.')
+      } else if (String(error).includes('Use full inspection') || String(error).includes('use full inspection')) {
         setNotice(cs ? 'Nejdřív ověřte celou historii edic.' : 'Verify the entire edition history first.')
       } else onError(error)
     } finally {

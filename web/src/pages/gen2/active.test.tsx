@@ -108,6 +108,49 @@ describe('Gen II active Admin', () => {
     expect(screen.queryByTestId('execute')).toBeNull()
     expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
   })
+  it.each(['timeout', 'corruption'])('keeps the write deadline independent of history %s', async fault => {
+    let rejectRead!: (error: Error) => void
+    let finishWrite!: (value: Response) => void
+    let writeSignal!: AbortSignal
+    let current = first
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/active')) return response(current)
+      if (url.includes('/verified')) return new Promise<Response>((_, reject) => { rejectRead = reject })
+      if (url.endsWith('/preview')) return response({
+        schema_version: 'calendar_tour_command_preview.v1', command: JSON.parse(String(init.body)),
+        impact: {}, run_id: 'run', branch_id: 'branch', preview_fingerprint: 'f'.repeat(64)
+      })
+      expect(url.endsWith('/execute')).toBe(true)
+      writeSignal = init.signal!
+      return new Promise<Response>(resolve => { finishWrite = resolve })
+    })
+    mount()
+    const preview = await propose()
+    fireEvent.click(screen.getByTestId('verify'))
+    fireEvent.click(preview)
+    fireEvent.click(await screen.findByTestId('consent'))
+    fireEvent.click(screen.getByTestId('execute'))
+    await waitFor(() => expect(writeSignal.aborted).toBe(false))
+    if (fault === 'corruption') {
+      rejectRead(new Error('Invalid segment'))
+      expect(await screen.findByTestId('gen2-error')).toHaveTextContent('Invalid segment')
+      expect(screen.queryByTestId('active')).toBeNull()
+      expect(writeSignal.aborted).toBe(true)
+      return
+    }
+    rejectRead(new DOMException('Deadline reached', 'TimeoutError'))
+    await waitFor(() => expect(screen.queryByTestId('gen2-error') || screen.queryByText(/120 s/)).toBeTruthy())
+    expect(writeSignal.aborted, 'history timeout cancelled the foreground write').toBe(false)
+    expect(screen.getByTestId('history-state')).toHaveTextContent('120 s')
+    expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
+    expect(screen.getByTestId('execute')).toBeDisabled()
+    current = {...first, snapshot: 'e'.repeat(64), draft_version: 1, data: {...first.data, saved: false}}
+    finishWrite(response({command_id: 'from-service', action: 'resolve-live-entry'}))
+    expect(await screen.findByTestId('save')).toBeDisabled()
+    expect(screen.getByTestId('active')).toHaveAttribute('data-saved', 'false')
+    expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
+    expect(screen.queryByTestId('gen2-error')).toBeNull()
+  })
   it('fails closed if Save acknowledges a different Branch', async () => {
     vi.stubGlobal('fetch', async () => response({ run_id: 'run', branch_id: 'other' }))
     await expect(save(scope, first, new AbortController().signal)).rejects.toThrow('Foreign')

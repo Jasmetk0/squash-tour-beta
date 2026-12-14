@@ -1,0 +1,84 @@
+"""Exercise process boundaries, malformed payloads and private reuse lifetimes."""
+
+import gc
+from contextlib import closing
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.domain.tournaments.inspection_inputs import verified_plan
+from beta_engine.experiment_gen2 import edition_inspection as history
+from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.runtime_l5 import _Sink
+
+
+class _Input:
+    def __init__(self, value):
+        self.value = value
+
+    def model_dump_json(self):
+        return self.value
+
+
+@pytest.mark.pr_critical
+def test_changed_plan_inputs_and_week_failure_do_not_share_success():
+    initial = gc.isenabled()
+    binding, draw = _Input("a"), _Input("b")
+    calls = []
+
+    def build(value):
+        if value.value == "bad":
+            raise ValueError("invalid draw")
+        calls.append((binding.value, value.value))
+        return object()
+
+    with pytest.raises(ValueError, match="invalid draw"), history._closed_week():
+        first = verified_plan(binding, draw, build)
+        assert verified_plan(_Input("a"), _Input("b"), build) is first
+        binding.value = "other"
+        assert verified_plan(binding, draw, build) is not first
+        draw.value = "bad"
+        verified_plan(binding, draw, build)
+    assert gc.isenabled() == initial
+    with history._closed_week():
+        assert verified_plan(_Input("a"), _Input("b"), build) is not first
+    assert len(calls) == 3
+
+
+@pytest.mark.pr_critical
+def test_no_worker_rows_survive_duplicate_or_split_week():
+    with pytest.raises(G2IntegrityError, match="Duplicated"):
+        workers._collect([{"a": 1}, {"a": 1}])
+    assert workers._collect([{"a": 1}, None]) is None
+
+
+def _markers(store):
+    sequence = ClosedSeq("cp.events")
+    for group in range(3):
+        digests = [store.put_blob('{"schema_version":"calendar_native_sporting_week.v1","i":%d}' % i)
+                   for i in range(group * 8, group * 8 + 8)]
+        sequence.append(store, digests, [], start=sequence.base)
+    runtime = SimpleNamespace(run_id="run", branch_id="branch", store=store,
+                              closed={"cp.events": sequence}, sink=_Sink(store))
+    return runtime, tuple(sequence.element_digests(store))
+
+
+def test_spawned_readers_authenticate_payloads_and_never_see_drafts(tmp_path, monkeypatch):
+    monkeypatch.setattr(workers, "_workers", lambda: 2)
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        assert workers.parallel_rows(runtime, {}, events) == {}
+        assert workers.parallel_rows(runtime, {}, events[1:]) is None
+        with pytest.raises(G2IntegrityError, match="segments differ"):
+            workers.parallel_rows(runtime, {}, events[::-1])
+        runtime.sink.pending["new"] = "draft"
+        assert workers.parallel_rows(runtime, {}, events) is None
+        runtime.sink.pending.clear()
+        with store.db:
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", events[10]))
+        with pytest.raises(G2IntegrityError, match="inflate"):
+            workers.parallel_rows(runtime, {}, events)
+        with pytest.raises(G2ConflictError, match="replaced"):
+            L5Store.inspection_reader(store.path, store.run_id, (-1, -1))

@@ -91,6 +91,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
         )
 
     def plan(self, draw: TournamentDrawAuthority) -> CanonicalKnockoutFeederPlan:
+        from beta_engine.domain.tournaments.inspection_inputs import verified_plan
+
+        return verified_plan(self, draw, self._build_plan)
+
+    def _build_plan(self, draw):
         source = FaxReferencePlayerDraw(
             run_package_state_fingerprint=self.run_package_state_fingerprint,
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,

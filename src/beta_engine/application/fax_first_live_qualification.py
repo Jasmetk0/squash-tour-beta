@@ -3,7 +3,7 @@
 from sqlalchemy import text
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
-from beta_engine.application.fax_opening_draw import HistoricalCut
+from beta_engine.application.fax_opening_draw import HistoricalCut, first_live_mains
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
@@ -30,9 +30,6 @@ from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding, unbound_edition
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
-from beta_engine.infrastructure.db.tournament_application_submissions import (
-    load_saved_application_submissions,
-)
 
 
 def _require_live_cut(binding, week, play):
@@ -79,9 +76,8 @@ def _require_original_main(rows):
         raise ValueError(error)
 
 
-def _main_submissions(payload, scope):
-    saved = load_saved_application_submissions(payload, **scope) or ()
-    rows = tuple(item for item in saved if item.event_id == FIRST_LIVE)
+def _main_submissions(payload, packages, life):
+    rows = first_live_mains(payload, packages, life)
     _require_original_main(rows)
     return rows, canonical_hash(sorted(item.fingerprint for item in rows))
 
@@ -155,7 +151,7 @@ def _review(payload, world, signed, life, expected_revision_id, *, joint=False):
     event, binding = _source(packages, signed.week, joint=joint)
     if life.week != signed.week or life.fingerprint != signed.lifecycle_fingerprint:
         raise ValueError("The W1 roster differs from its Saved lifecycle")
-    main, main_fp = _main_submissions(payload, scope)
+    main, main_fp = _main_submissions(payload, packages, life)
     proposals = _choices(world, life, event, packages, {s.player_id for s in main})
     report = {
         "schema_version": "fax_first_live_qualification_preview.v1",

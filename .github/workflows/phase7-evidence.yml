@@ -1,14 +1,14 @@
-name: Phase 7 W6 authenticated copy attribution
+name: Phase 7 bounded defensive copy experiment
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
 permissions: {}
 jobs:
-  types:
+  short:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       PYTHONPATH: src:.:tests/api
       PYTHONHASHSEED: '0'
@@ -24,7 +24,19 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Account for copied model shapes in one real Saved Inspect
+      - name: Private alias, foreign input and original copy contracts
         run: |
-          python -u tools/phase7_census.py
+          python -m pytest -o addopts='' -q --tb=short tests/infrastructure/test_native_fork_source_projection.py tests/domain/test_player_sporting_week_state.py tests/infrastructure/test_saved_checkpoint_admission_bound.py tests/infrastructure/test_committed_global_source_oversize.py
+      - name: Warm inspections, real command, Save and restart from independent SQLite copies
+        run: |
+          python -u tools/phase7_copy.py prepare
+          for turn in A1 B1 B2 A2; do python -u tools/phase7_copy.py "$turn"; done
+          python -I - <<'PY'
+          import os,json,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"private-source-copies"
+          rows=[json.loads((root/(turn+".json")).read_bytes()) for turn in ("A1","B1","B2","A2")]
+          for key in ("start","final","history","nodes","count","copy_reads"):
+              assert len({r[key] for r in rows})==1,key
+          print("IDENTICAL_PAYLOADS")
+          PY
 

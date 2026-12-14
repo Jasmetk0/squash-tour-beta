@@ -6,7 +6,7 @@ Jde o interní diagnostickou větev. Integraci, produktovou akceptaci i vydání
 
 Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f449dd676c48413624edcc5b0e5580c) je na `work/phase5-fax-full-20261214`. Navazuje na experiment #2169 `91a0d79e3863424b7a30bc9ca1b4381595c98148` přes volitelný start #2084 `587c523e0b81d835c7e26cffbfeee4526cd1101b`, převod losu bez kvalifikace `2c5b7a51e045fd12ca268ec3065bee4fff447d2a` a předání fáze 4 `a2abfb0bbedbfb3535e5d5b3dffc7c92534d8d6a`. Nepoužívá #2186.
 
-[Průběžný běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/job/151605836937) má pro každý úsek samostatné doklady. [Strojově čitelný souhrn](fax_finals_runs.json) eviduje poslední ověřený bod, blokátory, čísla běhů i otisky archivů. Samotné naplánování kroku nedokládá jeho dokončení.
+[Úspěšný běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/job/151605836937) má pro každý úsek samostatné doklady. [Strojově čitelný souhrn](fax_finals_runs.json) eviduje poslední ověřený bod, blokátory, čísla běhů i otisky archivů. Samotné naplánování kroku nedokládá jeho dokončení.
 
 ## Odehráno až do otevření S2 W2
 
@@ -22,7 +22,17 @@ Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f44
 * W60 zaznamenala veřejné oznámení. Počet příležitostí domácích hráčů v tomto konkrétním přechodu byl nulový. Pozitivní případ vlivu pořadatele proto z této historie nelze dovodit.
 * Pozice 080 má ID `FAX-ACCEPT-WT-FINALS`. Sedm zápasů s 382 výměnami proběhlo ve slotech 2, 4 a 6. Jedinému vítězi náleží 1 800 bodů, finalistovi 1 100, dvěma semifinalistům 650 a čtyřem čtvrtfinalistům 350. Všech osm příspěvků v hodnotě 5 600 bylo publikováno pro S2 W1 a ověřeno i po restartu v S2 W2. Otisk výsledku je `78a80f78594610a2b766adbc371817d5650b3d8fe654a1d9d9eb05560c9a99d9`.
 * `NativeCanonicalTournamentResult.winner_player_id` čte vítěze přesně z `topology.terminal_group_id`. `calendar_global_slot_service` ukládá hráče i příděly do lokálního potvrzení. Veřejný doklad nese otisky a částky, identitu vítěze z něj nelze přečíst. Původní SQLite se nezveřejňuje.
-* S2 W2 má 1 000 hráčů, HEAD `gen2-saved-e83b69f28d685a6480f531ba85ef219a` a kořen `83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4`. Úplný nezávislý replay od migrace stále probíhá.
+* S2 W2 má 1 000 hráčů, HEAD `gen2-saved-e83b69f28d685a6480f531ba85ef219a` a kořen `83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4`. Nezávislý replay od migrace prošel.
+
+### Doložený konec průchodu
+
+Python od výchozího `saved-revision-11974f2b2c6f57e4ab9a1cc3724728df` přehrál všech **730 příkazů a 336 revizí** L5 bez kotvy a se stejnou konečnou identitou. W1 pokrývá oddělená dvojí reprodukce od založení. Pro W2–W5 běžel volitelný nativní zapisovač v režimu kontroly proti Pythonu, do W60 v režimu on. W61, přechod sezony, pokračování i replay použily Python. Audit od spuštění kroku po výpis výsledku včetně kontrol trval 2 259,496 s. Krok výběru a uložení Finals včetně restartu, opakovaných náhledů, negativních kontrol a zápisu trval 125,770 s. Tento čas nelze srovnávat se studeným GET Adminu.
+
+* Závěrečná lokální SQLite měla **575 021 056 B**. `PRAGMA integrity_check` vrátilo `ok`. Uložený otisk fyzického souboru je `0d85b49fb5c846e9623b9bc99819935aaed454724041e9eba6c948665a130e84`.
+* Závěrečný archiv dokladů [16757562164](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/artifacts/16757562164) má SHA-256 `ac00b6bfee73408c744b7f5533972181169c67ea9fefe9bb60cfbb076b1ee687`. Obsahuje záznam o otisku databáze. Samotný soubor zůstal na pracovním stroji.
+* [Finální čtecí kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49300873850/job/151692521973) na `e27593fd15f58bc55095d0bfd8227f73d7226527` prošla včetně porovnání původních nativních vstupů, všech 80 edic, konečného indexu revizí a dokladu replaye. Z archivu bez databáze nelze nezávisle přepočítat SHA-256 fyzického souboru.
+
+Větev proto dokládá skutečný technický průchod novou historií FAX v5. Zůstává oddělená od rozhodnutí o akceptaci, případné změně produkčního kontraktu nebo vydání.
 
 ### Počty po edicích a vítěz
 
@@ -46,9 +56,9 @@ Binární otisky obou nativních SQLite se liší. V JSON jsou uvedeny samostatn
 
 ## Trvalý seznam vstupů a identit
 
-[Ověřené identity](fax_finals_identities.json) zachovávají v Gitu všechny generované nativní identifikátory v pořadí vystavení, všech 23 otisků Saved, zdrojové soubory s otisky i chronologii následujících kořenů. První řádek L5 obsahuje migraci. Celkový počet dalších revizí je počet řádků snížený o jednu. Otisk příkazů se počítá z posloupnosti jejich 64znakových otisků v pořadí uložení bez oddělovače v ASCII.
+[Ověřené identity](fax_finals_identities.json) zachovávají v Gitu všechny generované nativní identifikátory v pořadí vystavení, všech 23 otisků Saved, zdrojové soubory s otisky i chronologii následujících kořenů. První řádek L5 obsahuje migraci. Celkový počet dalších revizí je počet řádků snížený o jednu. Index je úplný do S2 W2. Otisk příkazů se počítá z posloupnosti jejich 64znakových otisků v pořadí uložení bez oddělovače v ASCII.
 
-První [kontrola celé posloupnosti do W13](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49283201870/job/151631048252) na `f628019d240bd893554f29a043df08dced3f56f0` ověřila archiv 16748049719. Na začátku W14 existuje od migrace 68 revizí a 148 příkazů. Nezávislý replay celé historie přijde až po posledním kroku. K porovnání s archivem stejné délky lze použít `--expect-index docs/diagnostics/gen2_phase5/fax_finals_identities.json`.
+První [kontrola celé posloupnosti do W13](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49283201870/job/151631048252) na `f628019d240bd893554f29a043df08dced3f56f0` ověřila archiv 16748049719. Na začátku W14 existuje od migrace 68 revizí a 148 příkazů. Tato dílčí kontrola předcházela dokončení celé historie. K porovnání s archivem stejné délky lze použít `--expect-index docs/diagnostics/gen2_phase5/fax_finals_identities.json`.
 
 ## Vstupy a návaznost
 

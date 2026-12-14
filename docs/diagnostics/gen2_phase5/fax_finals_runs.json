@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T13:11:49.679Z",
+  "as_of": "2026-12-14T13:47:46.300Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -141,9 +141,9 @@
   "annual": {
     "run": 49275884700,
     "job": 151605836937,
-    "status": "in_progress",
-    "last_verified": "S2 W2 reopened after a full W1 through W61 and S2 W1. Independent full replay pending.",
-    "next": "Unanchored Python replay from migration, SQLite integrity and final receipt checks.",
+    "status": "success",
+    "last_verified": "Independent unanchored Python replay of all 730 post-migration commands and 336 revisions through S2 W2, integrity_check ok, archive and full identity index verified",
+    "next": "Technical handoff only. The optional W61 private diagnostic is not an approved production or release contract.",
     "native": {
       "schema_version": "fax_opening_population.v1",
       "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
@@ -290,7 +290,569 @@
       "replacement_events": 0,
       "champion_id_exported": false
     },
-    "season_archive": 16754240777
+    "season_archive": 16754240777,
+    "ledger_milestones": [
+      {
+        "open_week_ordinal": 1,
+        "post_migration_revisions": 0,
+        "commands": 0,
+        "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+        "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014"
+      },
+      {
+        "open_week_ordinal": 2,
+        "post_migration_revisions": 5,
+        "commands": 11,
+        "head": "gen2-saved-3f02e1d3b1df5e408ef982564fbc41a4",
+        "root": "b2f1a5e05385ef24ae5929946879bb9cd85439e145e420b0e40a19d9ade49a2b"
+      },
+      {
+        "open_week_ordinal": 3,
+        "post_migration_revisions": 11,
+        "commands": 24,
+        "head": "gen2-saved-266c8bbcd1aa5c358d6c6d4c3fdc5c42",
+        "root": "5509d0124b47237218d461d1c796159011f1a6a25acf8caccd26930fedd61567"
+      },
+      {
+        "open_week_ordinal": 4,
+        "post_migration_revisions": 17,
+        "commands": 37,
+        "head": "gen2-saved-f8a66a8b5b3655989eaead2ad2599400",
+        "root": "e52c9f383cc6e9aba0cc240d0db793b0274ac44fe4bce0e6bf78d1439010a0f0"
+      },
+      {
+        "open_week_ordinal": 5,
+        "post_migration_revisions": 22,
+        "commands": 48,
+        "head": "gen2-saved-ea89ac41582e5e2196e9d779273a6072",
+        "root": "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182"
+      },
+      {
+        "open_week_ordinal": 6,
+        "post_migration_revisions": 28,
+        "commands": 61,
+        "head": "gen2-saved-19ba83b1674259a398391839de09e647",
+        "root": "d3140545d8591bdf44b43ae0b4ad070b54a6d5d988612fb6cc0ab127aa8e999f"
+      },
+      {
+        "open_week_ordinal": 7,
+        "post_migration_revisions": 34,
+        "commands": 74,
+        "head": "gen2-saved-92f714519f975d9e804b38b51b97daeb",
+        "root": "84392af2977536e1385c7da2a33c9394da5662b4c0bc3246b5c5658b91d3909d"
+      },
+      {
+        "open_week_ordinal": 8,
+        "post_migration_revisions": 39,
+        "commands": 85,
+        "head": "gen2-saved-d962ebd921f455839becf016e3ba0912",
+        "root": "46389e96c5ddf8e1f5420d741d3625ff254e7ae4decc2754b7e0026dd4e3b2fa"
+      },
+      {
+        "open_week_ordinal": 9,
+        "post_migration_revisions": 45,
+        "commands": 98,
+        "head": "gen2-saved-c87ad64a6b445728a0d7863b70a3c551",
+        "root": "4a462aa6a1a33c7d90602dff623f97188766a1055ec7adf62bcb6fbd5f401002"
+      },
+      {
+        "open_week_ordinal": 10,
+        "post_migration_revisions": 51,
+        "commands": 111,
+        "head": "gen2-saved-d1a045aeb7fa5ba9bae5f8809a486f5e",
+        "root": "f42bd9b283090c871102c9cb948f01479b1158734b98af60b5c888ac249e5227"
+      },
+      {
+        "open_week_ordinal": 11,
+        "post_migration_revisions": 56,
+        "commands": 122,
+        "head": "gen2-saved-ed94926243bf533db64c1f6e283f2ecd",
+        "root": "185e0e96fbe42cbb21ba2b55d5fc8494e75b0ac42a44f3ee35212b5c192f270e"
+      },
+      {
+        "open_week_ordinal": 12,
+        "post_migration_revisions": 62,
+        "commands": 135,
+        "head": "gen2-saved-cc25b47533265b20bede13b9fae34139",
+        "root": "f3bcca36c59d6fd155e61553f5f1618753c5cf24d14b911570736e4928ba7999"
+      },
+      {
+        "open_week_ordinal": 13,
+        "post_migration_revisions": 68,
+        "commands": 148,
+        "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+        "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf"
+      },
+      {
+        "open_week_ordinal": 14,
+        "post_migration_revisions": 73,
+        "commands": 159,
+        "head": "gen2-saved-0a1e5ec3ec4255b3a36e761fa8bdbc2e",
+        "root": "488518689b5079ce87de1c794764400da1b6ed80dcba9e1da364b2bf431a56a2"
+      },
+      {
+        "open_week_ordinal": 15,
+        "post_migration_revisions": 78,
+        "commands": 171,
+        "head": "gen2-saved-661341bf00c85bc7a2fd471b132fee94",
+        "root": "75ccd2df61148ba11157dd7c33e76f69d5cab92ad66774336259385ea1f1026b"
+      },
+      {
+        "open_week_ordinal": 16,
+        "post_migration_revisions": 84,
+        "commands": 183,
+        "head": "gen2-saved-a6c7159f452a550882b39dd87eb4067e",
+        "root": "b51001306b0833bf915af1a32dc5d478e7c724fb5313ebca9e2df38eb528c6da"
+      },
+      {
+        "open_week_ordinal": 17,
+        "post_migration_revisions": 90,
+        "commands": 196,
+        "head": "gen2-saved-b2e6b2d368585eef9b5c2e029657aaa5",
+        "root": "78fbf387d0f487206a7b1eeac3d8e1100a1eb9a8c1cca54d07cd532a9569cf5c"
+      },
+      {
+        "open_week_ordinal": 18,
+        "post_migration_revisions": 95,
+        "commands": 208,
+        "head": "gen2-saved-f50d41aebbfd59108fb32026adcc9095",
+        "root": "69f678c299302e09923dc6df4bb410a67f9debbf959ada77bd497a3fe4adf339"
+      },
+      {
+        "open_week_ordinal": 19,
+        "post_migration_revisions": 101,
+        "commands": 220,
+        "head": "gen2-saved-45214addc1ce5ea3b947b43820ab8be1",
+        "root": "ecb1e5a6dbc709466fc76d6d70ab699af0f25c7ff98a0214c26a756998558a19"
+      },
+      {
+        "open_week_ordinal": 20,
+        "post_migration_revisions": 107,
+        "commands": 233,
+        "head": "gen2-saved-3ddaa09c141b51e6a4ad6860538cfcb9",
+        "root": "4db11fc690c4cdf4bca33418f18e62c8b5e04349a817b7f64a1ccf4918ac3f7a"
+      },
+      {
+        "open_week_ordinal": 21,
+        "post_migration_revisions": 112,
+        "commands": 245,
+        "head": "gen2-saved-4667beac76e05e8488b34e3a3f130fe3",
+        "root": "d434648a27d1984ae9091a11cd4afc01638b6ca7631787f41583b233a843d012"
+      },
+      {
+        "open_week_ordinal": 22,
+        "post_migration_revisions": 118,
+        "commands": 257,
+        "head": "gen2-saved-fb12794cd3f65ed9a978e7431a29a108",
+        "root": "78118457914cc2b2eab7ccbfb2ee511f1c2bf5658c2eba1382bfa9f1f32267e7"
+      },
+      {
+        "open_week_ordinal": 23,
+        "post_migration_revisions": 124,
+        "commands": 270,
+        "head": "gen2-saved-72395430ff045e648b804e21bdf4f13c",
+        "root": "eb30d3d5d3b1442b91537084b893befb47712a360b04c83c77eab80ba2a222ff"
+      },
+      {
+        "open_week_ordinal": 24,
+        "post_migration_revisions": 129,
+        "commands": 282,
+        "head": "gen2-saved-a5f98f782be95c77b5fc1fc577470b45",
+        "root": "4e8f88092d243d13051bfc513f0b770c2493484cacf287dc4a421ba3ff7dca04"
+      },
+      {
+        "open_week_ordinal": 25,
+        "post_migration_revisions": 135,
+        "commands": 294,
+        "head": "gen2-saved-25b233dd675f57beb8b5d4e56a822fc7",
+        "root": "905bc7d46b2c1855008bcf87e7ee56a554774aa189e7e9e88812a9717f089665"
+      },
+      {
+        "open_week_ordinal": 26,
+        "post_migration_revisions": 141,
+        "commands": 307,
+        "head": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+        "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3"
+      },
+      {
+        "open_week_ordinal": 27,
+        "post_migration_revisions": 146,
+        "commands": 319,
+        "head": "gen2-saved-31562c35a8fb5099b5c9f421bb673cae",
+        "root": "97cd6117b4d96351737046c813493d8fed9c98a3c63b5762b23a695d6d8ec11d"
+      },
+      {
+        "open_week_ordinal": 28,
+        "post_migration_revisions": 152,
+        "commands": 331,
+        "head": "gen2-saved-75acd74d04085f628091b22977b4a596",
+        "root": "9f049ae0a59ed9b4f77dbdbbf87e934ab208bae5a1a9fd84a9e1af3d4fe4a7ca"
+      },
+      {
+        "open_week_ordinal": 29,
+        "post_migration_revisions": 158,
+        "commands": 344,
+        "head": "gen2-saved-f6e30ab49a595cefb7a9c4339cf8d4bd",
+        "root": "d136f0afaf26d698d3ea7d5a2976e9a5039593b83e79249e05c307d4a4584569"
+      },
+      {
+        "open_week_ordinal": 30,
+        "post_migration_revisions": 163,
+        "commands": 356,
+        "head": "gen2-saved-dd2abda24d6b52e1a89eba6a7919050a",
+        "root": "4da170b2a571b6c1ae224f538ede37d076973df442ea9ecddc2b348562efb7e3"
+      },
+      {
+        "open_week_ordinal": 31,
+        "post_migration_revisions": 168,
+        "commands": 367,
+        "head": "gen2-saved-415f0809b7ab598396fd691727737ec9",
+        "root": "bb53344eca785872caa9482e6c054523fb710f796d4d5630635fb98ad3d9d0ce"
+      },
+      {
+        "open_week_ordinal": 32,
+        "post_migration_revisions": 174,
+        "commands": 380,
+        "head": "gen2-saved-6a180912baaa598ca9feefc6eecae5c8",
+        "root": "e585c75dc93d3a7c9a0fcf1082978c9d68610e0bb3cab575650f2732719e24b7"
+      },
+      {
+        "open_week_ordinal": 33,
+        "post_migration_revisions": 180,
+        "commands": 393,
+        "head": "gen2-saved-fd62f6e2e623587faa7a700351a9d026",
+        "root": "3b208053457b16cc7ce39f5ffb082173f851b8b406ae3697531a578d8983db69"
+      },
+      {
+        "open_week_ordinal": 34,
+        "post_migration_revisions": 185,
+        "commands": 404,
+        "head": "gen2-saved-44014ac6153a5472b1aea0ac5bf17395",
+        "root": "6910cfc1c81e9045892c1a45a48320453b567786c0ad3cb9f8de2ebc563defdf"
+      },
+      {
+        "open_week_ordinal": 35,
+        "post_migration_revisions": 191,
+        "commands": 417,
+        "head": "gen2-saved-109e01df35185321a64c45f6667ba135",
+        "root": "9b5b7c5992252a1773350688344b963923310f95fceb3184de3c5194a80da5f2"
+      },
+      {
+        "open_week_ordinal": 36,
+        "post_migration_revisions": 197,
+        "commands": 430,
+        "head": "gen2-saved-706724f240a55e50a81dadd61f23560f",
+        "root": "43aa10d40cbb18cb1161e372478994de5bc58737da28163edc1db3ab87915be1"
+      },
+      {
+        "open_week_ordinal": 37,
+        "post_migration_revisions": 202,
+        "commands": 441,
+        "head": "gen2-saved-9de19156c9365d998301134ea7e177b8",
+        "root": "b8b049eee905c52a6310f56682374c96c8389d7c58fe4b61369682c07c737f25"
+      },
+      {
+        "open_week_ordinal": 38,
+        "post_migration_revisions": 208,
+        "commands": 454,
+        "head": "gen2-saved-29d3c126e3245c10941bd6befc2531c7",
+        "root": "49082f7ce10a4486b82835580cdf1b24e6b382e110b79edb6b6fb9f878c5517d"
+      },
+      {
+        "open_week_ordinal": 39,
+        "post_migration_revisions": 214,
+        "commands": 467,
+        "head": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+        "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a"
+      },
+      {
+        "open_week_ordinal": 40,
+        "post_migration_revisions": 219,
+        "commands": 478,
+        "head": "gen2-saved-29d24b0fdec05d2c81fd00f4af9ee9c4",
+        "root": "266958a41542435acfb5750d0174a548df84717dcb69289599ba10a8502359a7"
+      },
+      {
+        "open_week_ordinal": 41,
+        "post_migration_revisions": 225,
+        "commands": 491,
+        "head": "gen2-saved-194a25bfacd253edb7b2fe0236d7f95a",
+        "root": "c0b40131527d5622f46ec7c5c9bd918b3caabfe0efcfb73f712c6336fdd3e6a0"
+      },
+      {
+        "open_week_ordinal": 42,
+        "post_migration_revisions": 231,
+        "commands": 504,
+        "head": "gen2-saved-40724886e8065f4e93a3932c8aca32ef",
+        "root": "100644289b99318496afde30389f0eecbcbcae3555365ee66e73fbb9fa679929"
+      },
+      {
+        "open_week_ordinal": 43,
+        "post_migration_revisions": 236,
+        "commands": 515,
+        "head": "gen2-saved-daa9d157938c59daa406b9deb808f385",
+        "root": "4a499335f640dbb79a186da0d50d5e71270e3ffa15cf6e0550ab6cb04848022b"
+      },
+      {
+        "open_week_ordinal": 44,
+        "post_migration_revisions": 242,
+        "commands": 528,
+        "head": "gen2-saved-a941163623325b4aa8f20c371b13ee04",
+        "root": "0ff51d223da2e27e71ffa55869831cea88a1fd9294cd84c41b108b2de7d99d7d"
+      },
+      {
+        "open_week_ordinal": 45,
+        "post_migration_revisions": 248,
+        "commands": 541,
+        "head": "gen2-saved-e8a6b63916bd52498352ce679f146f2a",
+        "root": "1fba05852f45d9c16cfcf73b35acecb9dee6d7d71476653b74ac9af18fbd6ebe"
+      },
+      {
+        "open_week_ordinal": 46,
+        "post_migration_revisions": 253,
+        "commands": 552,
+        "head": "gen2-saved-7f2dc71705a25ef68de4c72411ba2fb4",
+        "root": "ab1f135cbbedc0517fc65b6d5dc76762bddbb3e39681064f8427490e9542afa3"
+      },
+      {
+        "open_week_ordinal": 47,
+        "post_migration_revisions": 258,
+        "commands": 564,
+        "head": "gen2-saved-2ffc531d6dd95419b3ade59df11e2187",
+        "root": "7e262372326c13d7f9b4723a1279c11080961f584f174f1c9a688c5ed8f38713"
+      },
+      {
+        "open_week_ordinal": 48,
+        "post_migration_revisions": 264,
+        "commands": 576,
+        "head": "gen2-saved-a3827713eb155ed5abb4204d4f2c4a4e",
+        "root": "23da3c8056220d644964a41cb579a99bd7fd72e883fa095a489290543fa73c1a"
+      },
+      {
+        "open_week_ordinal": 49,
+        "post_migration_revisions": 270,
+        "commands": 589,
+        "head": "gen2-saved-c6443dc97a7553d6a7dbe55780fe301a",
+        "root": "0b5f0b6fb381ebd83a70c5ce89b427bee61a37c7c0afb9a0d00571be79723951"
+      },
+      {
+        "open_week_ordinal": 50,
+        "post_migration_revisions": 275,
+        "commands": 601,
+        "head": "gen2-saved-042fde37fdee5df48f8872b9f1b936a7",
+        "root": "7af26980cd36349552ecdbb74198d246df7a242d92e1f3ef5c2233f23860d3ce"
+      },
+      {
+        "open_week_ordinal": 51,
+        "post_migration_revisions": 281,
+        "commands": 613,
+        "head": "gen2-saved-d9b7379736f45bceb83380fd12d081c8",
+        "root": "ba2c78f87e1af94491e15987f6a2477c7e1751be8e3cc0da31f388f593767b1e"
+      },
+      {
+        "open_week_ordinal": 52,
+        "post_migration_revisions": 287,
+        "commands": 626,
+        "head": "gen2-saved-c5d62c2955df558d805f340e72549421",
+        "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3"
+      },
+      {
+        "open_week_ordinal": 53,
+        "post_migration_revisions": 292,
+        "commands": 638,
+        "head": "gen2-saved-fa9ec912f5d85f719eb24812e0c4aed4",
+        "root": "f4c5e232c6b9fc9502c3248f611e22513286a4710ff4bec593b1360727803f56"
+      },
+      {
+        "open_week_ordinal": 54,
+        "post_migration_revisions": 298,
+        "commands": 650,
+        "head": "gen2-saved-2db13151f9375b1d85c05db6079383ed",
+        "root": "a5a3ff273a3e047e65718cb178bfa7a8bb63e54032e2491dfcbdf4ccdb270f30"
+      },
+      {
+        "open_week_ordinal": 55,
+        "post_migration_revisions": 304,
+        "commands": 663,
+        "head": "gen2-saved-6414e398bfea5edaacf19d4840953d09",
+        "root": "7326b014fb7d3c7332a0f8d6838ad1c69a8fab4d047c002ea82bd27177f81b9e"
+      },
+      {
+        "open_week_ordinal": 56,
+        "post_migration_revisions": 309,
+        "commands": 675,
+        "head": "gen2-saved-db3935527a5c51628639f00790cde521",
+        "root": "91a4faf569efa2fee5e2cc34abe80537b2a9d72516385811c531aa0dd498e2f7"
+      },
+      {
+        "open_week_ordinal": 57,
+        "post_migration_revisions": 315,
+        "commands": 687,
+        "head": "gen2-saved-29d5351e25f45d10a5666fc372d30458",
+        "root": "fe1fbd48133c356fce43cfbb05831bfa800924aa5638045f2f9d60d6ece69bf3"
+      },
+      {
+        "open_week_ordinal": 58,
+        "post_migration_revisions": 321,
+        "commands": 700,
+        "head": "gen2-saved-6195f59e99df5a91a2f4923a895806a6",
+        "root": "521d9463114c245c50319a01d9a6e8489abce45dc0a07715fcb91d28b9cc8a29"
+      },
+      {
+        "open_week_ordinal": 59,
+        "post_migration_revisions": 326,
+        "commands": 712,
+        "head": "gen2-saved-979b56f5be265599a9260de0d4bc69e3",
+        "root": "35c825402d06e439de1eaa4ede6987a9a06715588a8e3435bf5b9f0f08e97d16"
+      },
+      {
+        "open_week_ordinal": 60,
+        "post_migration_revisions": 330,
+        "commands": 722,
+        "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+        "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1"
+      },
+      {
+        "open_week_ordinal": 60,
+        "post_migration_revisions": 331,
+        "commands": 723,
+        "head": "gen2-saved-5ebe628f6c3953459e57242c662fe9e7",
+        "root": "d0aab1167cb506494b372d19d1d269642019ffecf03914de264b159d0193e617"
+      },
+      {
+        "open_week_ordinal": 60,
+        "post_migration_revisions": 332,
+        "commands": 724,
+        "head": "gen2-saved-0c5905c9cc945737b6ea73eb47b88519",
+        "root": "617947cd2014b3588c80815406796570dcd29a1293656edb8e7ed6f3cca8a42c"
+      },
+      {
+        "open_week_ordinal": 60,
+        "post_migration_revisions": 334,
+        "commands": 728,
+        "head": "gen2-saved-d3f5ae9d4a8f55bfa7064d86ca100992",
+        "root": "ad1d85e348bd3c452e31602acd10090102a3f54ca5405c137602e380cb0faa2c"
+      },
+      {
+        "open_week_ordinal": 61,
+        "post_migration_revisions": 335,
+        "commands": 729,
+        "head": "gen2-saved-5f28b4805deb5cb2b71fa01a468f5ad2",
+        "root": "099c015c9b6d67ba239b5d936cf5ed735fc93ea7354d799460627f43dedab9fc"
+      },
+      {
+        "open_week_ordinal": 62,
+        "post_migration_revisions": 336,
+        "commands": 730,
+        "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+        "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4"
+      },
+      {
+        "open_week_ordinal": 62,
+        "post_migration_revisions": 336,
+        "commands": 730,
+        "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+        "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4"
+      }
+    ],
+    "replay": {
+      "revisions": 336,
+      "steps": 730,
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "anchor": "not-used",
+      "audit_step_elapsed_seconds_to_receipt": 2259.496
+    },
+    "writer_segments": [
+      {
+        "through": 2,
+        "mode": "verify",
+        "verified": 42838,
+        "calls": 42838,
+        "bytes": 145880785,
+        "composed_slots": 12,
+        "reused_results": 68
+      },
+      {
+        "through": 5,
+        "mode": "verify",
+        "verified": 168076,
+        "calls": 168076,
+        "bytes": 588582647,
+        "composed_slots": 42,
+        "reused_results": 340
+      },
+      {
+        "through": 13,
+        "mode": "on",
+        "calls": 478814,
+        "bytes": 1682581022,
+        "composed_slots": 114,
+        "reused_results": 952
+      },
+      {
+        "through": 26,
+        "mode": "on",
+        "calls": 750188,
+        "bytes": 2634228896,
+        "composed_slots": 180,
+        "reused_results": 1428
+      },
+      {
+        "through": 39,
+        "mode": "on",
+        "calls": 753272,
+        "bytes": 2640633049,
+        "composed_slots": 182,
+        "reused_results": 1460
+      },
+      {
+        "through": 52,
+        "mode": "on",
+        "calls": 750456,
+        "bytes": 2640266232,
+        "composed_slots": 180,
+        "reused_results": 1428
+      },
+      {
+        "through": 59,
+        "mode": "on",
+        "calls": 396956,
+        "bytes": 1414096999,
+        "composed_slots": 98,
+        "reused_results": 780
+      },
+      {
+        "through": 60,
+        "mode": "on",
+        "calls": 42606,
+        "bytes": 147034582,
+        "composed_slots": 12,
+        "reused_results": 68
+      }
+    ],
+    "selection_step_elapsed_seconds_to_receipt": 125.77,
+    "sqlite": {
+      "bytes": 575021056,
+      "sha256": "0d85b49fb5c846e9623b9bc99819935aaed454724041e9eba6c948665a130e84",
+      "copied_to_archive": false,
+      "integrity_check": "ok",
+      "hash_scope": "Producer's final local SQLite. The archive verifies the receipt, not the physical file."
+    },
+    "final_review": {
+      "artifact": 16757562164,
+      "sha256": "ac00b6bfee73408c744b7f5533972181169c67ea9fefe9bb60cfbb076b1ee687",
+      "verifier_sha": "e27593fd15f58bc55095d0bfd8227f73d7226527",
+      "run": 49300873850,
+      "job": 151692521973,
+      "status": "success",
+      "matches": 3396,
+      "confirmed": 80,
+      "post_migration_revisions": 336,
+      "commands": 730,
+      "anchor": "not-used",
+      "full_index_matched": true
+    }
   },
   "artifact_columns": [
     "id",
@@ -332,6 +894,12 @@
       ]
     ],
     "49275884700": [
+      [
+        16757562164,
+        "phase5-fax-review",
+        "sha256:ac00b6bfee73408c744b7f5533972181169c67ea9fefe9bb60cfbb076b1ee687",
+        633533
+      ],
       [
         16754240777,
         "phase5-fax-finals-reopen",

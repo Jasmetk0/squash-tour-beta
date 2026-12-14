@@ -5906,19 +5906,9 @@ Následující body byly zaznamenány na výslovnou žádost Radima jako **[SMĚ
 
 **[ODLOŽENO K PROJEDNÁNÍ S VLASTNÍKEM]** Zachovat současný vývojový plán a všechny existující požadavky FAX/ATP, W30/W52/W61/W80 a 25sezonní FAX akceptace. Atypické scénáře by je v budoucnu doplňovaly, nikoli nahrazovaly. Po dokončení rozpracovaných priorit vyhodnotit skutečné výsledky, dostupné prostředky, existující Test Suite a smysluplný minimální rozsah; teprve poté rozhodnout, co z návrhu přijmout do pre-alphy a co odložit do dalších verzí.
 
-### 30.1.3 Squash Engine Archive — využití paměti vývoje projektu
+### 30.1.3 Squash Engine Archive — pracovní metodika
 
-**[SMĚR][OTEVŘENO]** Prozkoumat, jak využít samostatný repozitář [Squash Engine Archive](https://github.com/Jasmetk0/squash-engine-archive) při dalším vývoji Squash Enginu. Jde o archiv historie a postupů vývoje softwaru, nikoli o herní historii nebo zálohování uživatelských Runů. Archiv má umožnit lépe využívat dříve získané poznatky a navazovat na předchozí práci.
-
-Možné způsoby využití (návrhy k diskusi, ne schválené funkce):
-
-- Dohledat původ a důvody starších návrhů, rozhodnutí, změn a experimentů pomocí dostupných commitů, PR, diskusí, testovacích důkazů a jejich provenience.
-- Porovnávat jednotlivé generace enginu a postupy optimalizace nad srovnatelnými historickými benchmarky; odhalovat opakované neúspěšné přístupy, regrese a místa, kde dřívější experiment poskytl využitelný poznatek.
-- Usnadnit předávání kontextu mezi Work/Codex/ChatGPT a obnovu návaznosti po ukončení chatu: odkazovat na přesné historické zdroje, známé limity a aktuální stav namísto opakování práce či domýšlení chybějících informací.
-- Z historických poznatků navrhovat další vývojové směry, testovací scénáře a dokumentační konsolidace, vždy odděleně od definitivních rozhodnutí vlastníka.
-
-**[OTEVŘENO]** Konkrétní rozsah, forma přístupu (ruční dotazy, index, reporty či případná automatizace), proces využití ve vývoji, pravidla aktualizace Masteru a priority. Master zůstává jediným produktovým canonem podle 36.1–36.2; archiv je zdrojem historických důkazů, nikoli paralelní autoritou. Aktuální implementaci nadále ověřovat v přesném zdrojovém commitu, kódu a testech. Nepovažovat indexovanou položku za důkaz zachovaného originálu, nevyvozovat neviděná rozhodnutí, respektovat pravidla soukromých dat a výslovného oprávnění k originálům podle dokumentace archivu. Tento zápis nepotvrzuje úplnost ani aktivaci archivačního provozu a neukládá žádné nové povinnosti pro release.
-
+**[ROZHODNUTO – PRACOVNÍ POKYN, 14. 12. 2026]** Využívání archivu vývoje je metodika práce agentů, nikoli produktová funkce. Vlastní stručný pokyn je v [`AGENTS.md`](AGENTS.md) v části Start here and working model; Master zde ponechává pouze odkaz. Rozšíření archivačního systému a automatizace zůstávají otevřené. Úplnost archivu není podmínkou pre-alphy.
 
 ### 30.1.4 Nastavitelné využití výkonu zařízení — výpočetní profily
 

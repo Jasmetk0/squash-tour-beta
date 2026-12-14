@@ -18,6 +18,21 @@ Otisk 080 je `6fd7dbefd8716c6d0f853d146bf3a385dee2606037d5fc26562d89e5a399f126`.
 
 [Zkouška migrace W2 a projekce na 812c1547](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239181159/job/151481273877) prošla ve čtyřech případech. Původní W2 obsahuje 881 hráčů způsobilých pro publikaci, 88 bodových příspěvků edic 001 a 002 a celkem 19 613 bodů. Diagnostický Race má otisk `9218b765aba831ea961e2690b3bb2220ac95de693e35d5458ac519787047ee2a`. Výběr účastníků na W2 se odmítá.
 
+[Na finálním kódu 1ab777a2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239912488/job/151483671610) prošlo šest testů. I při novém vnitřním otisku odpojené kopie s přejmenovanou 080 odmítla produkční kontrola nesoulad s kořenem soutěže. Migrace reprodukovala stejný výsledek W2. Samostatný syntetický test ověřil jedno místo pro dvojnásobného vítěze, pořadí podle Race, odmítnutí první nabídky, přijetí druhé a zákaz potvrzení zastaralé nabídky. Žádné rozhodnutí z této zkoušky nevstoupilo do v5.
+
+## Změna kalendáře před založením Runu
+
+[Párová kontrola 49240192486 / 151484565861](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49240192486/job/151484565861) na `99c5861857fefa9e418c5c12cafdc078f8a50ac7` použila na oddělené kopii zdrojů jen generátor kalendáře a definici plánu ze #2084 na `93cf1df39367698039c2abce27f6866e83771097`. Vstupy zahrnují původní testovací bodování kvalifikace a plán úvodu FAX.
+
+Původní varianta reprodukovala přesný otisk 080 načtený z v5. Se zapnutou volbou Finals se shoduje všech 75 plánů pro 005–079. U prvních 79 edic zůstaly uspořádání i hodnoty stejné s jedinou výjimkou. Každá edice obsahuje `calendar_fingerprint` celé sezony. Při výměně 080 se proto změnilo **79 ze 79 dřívějších otisků**. Porovnání neříká, jak by dopadly samotné zápasy na nových vstupech.
+
+| Předstartovní dokument | Zdrojový otisk |
+| --- | --- |
+| Běžná 080 | `5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94` |
+| Varianta s Finals | `8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51` |
+
+Párová kontrola končí před vznikem nového Runu. Jde o předstartovní dokumenty, které mají jiný rozsah než otisk celého uloženého balíčku. [Přesné vstupy, skripty a výsledky](fax_finals.json).
+
 ## Reprodukce na izolované kopii
 
 Základ je `91a0d79e3863424b7a30bc9ca1b4381595c98148` a [původní běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49181250025/job/151294422772). Z jeho workflow zachovat stejné vstupy, ID i běh po W60. Se zavřenou databází v adresáři `fax-verification` se soubory `seed.db`, `migrated.db` a `weeks.json` spustit příslušnou variantu v okamžiku daného checkpointu.

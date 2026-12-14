@@ -1,0 +1,62 @@
+{
+  "reference": "642e209574408af660c8c44713e6e6133812aad9",
+  "vitest": "4.1.12",
+  "files": {
+    "src/App.runtimeSmoke.test.tsx": {
+      "cases": 4,
+      "namesSha256": "40e057d1c12041376441597d3da28ffe14f9942d8c3f2bab04ad3ff77eb39566"
+    },
+    "src/admin/AdminBranchContext.test.tsx": {
+      "cases": 13,
+      "namesSha256": "bd4ed435d9c64ccf2710d0b45c6f0655cff4205de11c4eaed21758475ff7d08a"
+    },
+    "src/admin/AdminTimeContext.test.tsx": {
+      "cases": 14,
+      "namesSha256": "2991c4c28c7ff31f7b7c57a076d6e03d4811b4271153cc69c116ba22b5f201b5"
+    },
+    "src/api/rankingPreparation.test.ts": {
+      "cases": 5,
+      "namesSha256": "5f83f552855280b2b14998fbd0cbfb3694576532cd28c21ac6516c513efdb473"
+    },
+    "src/components/Layout.test.tsx": {
+      "cases": 15,
+      "namesSha256": "ed4b1e17be4e8a8db4382b1531e32e88c1d5787ceff84024ad1274b256656b22"
+    },
+    "src/pages/AdminRankingCandidatesPage.test.tsx": {
+      "cases": 63,
+      "namesSha256": "c6108a527071ff3eec10ed10c697dff3092a13433f8340359c50807318767f24"
+    },
+    "src/pages/AdminRunBranchesPage.test.tsx": {
+      "cases": 97,
+      "namesSha256": "80906ef4043ecedb01fdc5bb5a8c9908d3f1074caa1d64b6439d548964fbea0d"
+    },
+    "src/pages/MatchTestLabPage.test.tsx": {
+      "cases": 15,
+      "namesSha256": "6e5aa863617d94e8a6dfe0f19915cf1ba572194b39e2734a9b6645cfba9e7e0c"
+    },
+    "src/pages/RankingPreparationPanel.test.tsx": {
+      "cases": 9,
+      "namesSha256": "fe98930ebb5003196284488942cdb7a70cccd8e3e5de08f1a7fb78b7f4d22263"
+    },
+    "src/pages/RankingSavePanel.test.tsx": {
+      "cases": 3,
+      "namesSha256": "989f9f0ebcf28c85f6573a53428237ef4a39a33ff9a5096527ec59903affb524"
+    },
+    "src/pages/RunSimulationPage.historical.test.tsx": {
+      "cases": 2,
+      "namesSha256": "039a0a65e05a84f495f9d5e8ece58eebc0d91a4e6ab6001a5acad5c592a6f830"
+    },
+    "src/pages/admin/AdminHomePage.test.tsx": {
+      "cases": 9,
+      "namesSha256": "86e0c5400c3d7de6cd5efe97546005bb6637aa1b27611c28a510a0141f77e7ab"
+    },
+    "src/test/faxReferenceFixture.test.ts": {
+      "cases": 3,
+      "namesSha256": "0cd734ee94410eafe8cfb5d336ad22468ff269c0e9daa50f1c0cbb122da92e35"
+    },
+    "src/viewer/ViewerProductRunRouteContext.test.tsx": {
+      "cases": 2,
+      "namesSha256": "f0f06ef015e0473e6844d5f5281272f75d1d07a8a0c0ce98d15a60b2ee14607d"
+    }
+  }
+}

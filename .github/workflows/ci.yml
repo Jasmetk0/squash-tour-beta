@@ -119,6 +119,8 @@ jobs:
               - 'requirements*.txt'
             frontend:
               - '.github/workflows/ci.yml'
+              # Both viewer QA tests read this document directly.
+              - 'docs/viewer_phase_1_manual_qa.md'
               # Canonical World Package changes affect API contracts consumed by the UI.
               - 'config/world_packages/**'
               - 'web/**'
@@ -419,6 +421,9 @@ jobs:
 
   frontend-checks:
     name: Frontend build + critical tests
+    permissions:
+      contents: read
+      pull-requests: read
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -428,6 +433,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         id: checkout
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
@@ -435,9 +443,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install web dependencies
         run: npm ci --ignore-scripts
-      - name: Run stable critical frontend baseline
+      - name: Validate frontend test selection
+        run: node --test scripts/ciFrontendTests.test.mjs
+      - name: Run stable critical frontend baseline and affected Vitest tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
         run: |
-          npm run test -- \
+          node scripts/ciFrontendTests.mjs \
             src/test/faxReferenceFixture.test.ts \
             src/components/Layout.test.tsx \
             src/pages/admin/AdminHomePage.test.tsx \
@@ -452,43 +466,32 @@ jobs:
             src/App.runtimeSmoke.test.tsx \
             src/pages/RunSimulationPage.historical.test.tsx \
             src/pages/MatchTestLabPage.test.tsx
-      - name: Run frontend tests changed by this PR
-        shell: bash
-        run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          git -C .. fetch --no-tags --depth=1 origin "$BASE_SHA"
-          mapfile -t changed_files < <(
-            git -C .. diff --name-only "$BASE_SHA" HEAD -- web/src |
-              grep -E '^web/src/.*\.(ts|tsx)$' || true
-          )
-
-          declare -a tests=()
-          for repo_path in "${changed_files[@]}"; do
-            rel="${repo_path#web/}"
-            if [[ "$rel" =~ \.test\.(ts|tsx)$ ]]; then
-              tests+=("$rel")
-              continue
-            fi
-
-            if [[ "$rel" == *.tsx ]]; then
-              candidate="${rel%.tsx}.test.tsx"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
-            elif [[ "$rel" == *.ts ]]; then
-              candidate="${rel%.ts}.test.ts"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
-            fi
-          done
-
-          if (( ${#tests[@]} == 0 )); then
-            echo "No changed or colocated frontend tests found."
-            exit 0
-          fi
-
-          mapfile -t unique_tests < <(printf '%s\n' "${tests[@]}" | sort -u)
-          printf 'Running changed/colocated frontend tests:\n%s\n' "${unique_tests[*]}"
-          npm run test -- "${unique_tests[@]}"
       - name: Run web build
         run: npm run build
+
+      - name: Reject obsolete frontend evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          if [[ "$pr" != "open"$'\t'"$GITHUB_BASE_REF"$'\t'"$HEAD_SHA" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR head or base changed. Require a fresh run on the current pair."
+            exit 1
+          fi
+
+      - name: Record frontend scope and same-job evidence
+        if: always() && steps.checkout.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: frontend-selection-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frontend-selection.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Reject test writes to tracked files
         if: always() && steps.checkout.outcome == 'success'

@@ -1,0 +1,134 @@
+name: FAX Main-only compatibility with v5
+on:
+  push:
+    branches:
+      - 'work/phase4-fax-main-only-bridge-20261214'
+    paths:
+      - 'tools/check_phase4_fax_draw.py'
+      - '.github/workflows/phase4-fax-draw-compatibility.yml'
+      - 'src/beta_engine/**'
+      - 'tests/domain/test_native_canonical_knockout_contracts.py'
+
+permissions: {}
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Check native Q and Main-only contracts before loading any external fixture
+        run: |
+          python -m pytest -o addopts= -q --tb=short tests/domain/test_native_canonical_knockout_contracts.py \
+            tests/application/test_canonical_knockout_feeders.py tests/infrastructure/test_gen2_saved_draw.py \
+            tests/application/test_fax_reference_entry_schedule.py tests/infrastructure/test_fax_reference_player_draw.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: always() && !cancelled()
+        with:
+          ref: 93cf1df39367698039c2abce27f6866e83771097
+          path: candidate_fixture
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/beta_engine/application/pre_alpha_fax_native_finals_race.py
+            /tests/application/test_pre_alpha_fax_finals_race.py
+            /tests/support/fax_reference.py
+            /tests/support/fax_finals_acceptance.py
+            /tests/support/fax_finals_lab.py
+            /tests/support/verify_saved_fax_finals.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: always() && !cancelled()
+        with:
+          ref: c098f3d8e7e761e14d54ec21152ad16d9a977aa9
+          path: candidate_summary
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/beta_engine/application/calendar_tour_season_summary.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: always() && !cancelled()
+        with:
+          ref: fe6f197465d9d654e3881e5d727c5206a683215a
+          path: candidate_controls
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/support/check_fax_finals_candidates.py
+      - name: Restore SQLite and run separate synthetic v10, v11 and chained replacement controls
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          temp="$RUNNER_TEMP/combined"
+          mkdir "$temp"
+          cp -R src tests "$temp/"
+          cp tools/check_phase4_fax_draw.py "$temp/tests/support/"
+          ln -s "$GITHUB_WORKSPACE/config" "$temp/config"
+          ln -s "$GITHUB_WORKSPACE/tools" "$temp/tools"
+          cp candidate_fixture/src/beta_engine/application/pre_alpha_fax_native_finals_race.py "$temp/src/beta_engine/application/pre_alpha_fax_native_finals_race.py"
+          cp candidate_fixture/tests/application/test_pre_alpha_fax_finals_race.py "$temp/tests/application/test_pre_alpha_fax_finals_race.py"
+          cp candidate_fixture/tests/support/fax_reference.py "$temp/tests/support/fax_reference.py"
+          cp candidate_fixture/tests/support/fax_finals_acceptance.py "$temp/tests/support/fax_finals_acceptance.py"
+          cp candidate_fixture/tests/support/fax_finals_lab.py "$temp/tests/support/fax_finals_lab.py"
+          cp candidate_fixture/tests/support/verify_saved_fax_finals.py "$temp/tests/support/verify_saved_fax_finals.py"
+          cp candidate_summary/src/beta_engine/application/calendar_tour_season_summary.py "$temp/src/beta_engine/application/calendar_tour_season_summary.py"
+          cp candidate_controls/tests/support/check_fax_finals_candidates.py "$temp/tests/support/check_fax_finals_candidates.py"
+          cd "$temp"
+          python -m pytest -s -q -o addopts= --tb=short tests/support/check_phase4_fax_draw.py tests/support/check_fax_finals_candidates.py
+      - name: Authenticate the archived native W2 database
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: '16627639243'
+          DIGEST: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              name = "test_eleven_notice_slot_and_li0/pair.db"
+              if archive.namelist().count(name) != 1:
+                  raise ValueError("Expected exactly one v5 database")
+              with archive.open(name) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          echo "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c  $RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+      - name: Reopen the original W2 on the unmodified candidate tree
+        if: always() && !cancelled()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.phase4_fax_bootstrap import server, configure_fax_test_points
+          from tools.phase4_fax_play import original
+          work = Path(os.environ["RUNNER_TEMP"]) / "tables"
+          work.mkdir()
+          with server(work) as api:
+              tables = configure_fax_test_points(api, work)
+          (work / "points.json").write_text(json.dumps(tables))
+          original(work)
+          PY
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD

@@ -28,34 +28,43 @@ from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
 )
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
+    build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
+    FINALS_DRAW_INPUT_VERSIONS,
     FaxReferencePlayerDraw,
 )
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 
 class NativeCanonicalRoundSchedule(FrozenInput):
-    schema_version: Literal["native_canonical_round_schedule.v1"] = (
-        "native_canonical_round_schedule.v1"
-    )
+    schema_version: Literal[
+        "native_canonical_round_schedule.v1", "native_canonical_round_schedule.v2"
+    ] = "native_canonical_round_schedule.v1"
     qualification: tuple[int, ...]
     main: tuple[int, ...]
 
     @model_validator(mode="after")
     def chronology(self):
         slots = (*self.qualification, *self.main)
+        main_only = self.schema_version == "native_canonical_round_schedule.v2"
         if (
-            not self.qualification
-            or not self.main
+            not self.main
+            or (not main_only and not self.qualification)
             or any(type(s) is not int or s < 1 for s in slots)
             or slots != tuple(sorted(set(slots)))
         ):
             raise ValueError(
                 "Explicit Q/Main round slots must be positive, unique and strictly chronological"
             )
+        if main_only and self.qualification:
+            raise ValueError("The v2 round schedule is Main only")
         return self
+
+    @property
+    def first_slot(self) -> int:
+        return (self.qualification or self.main)[0]
 
 
 class NativeCanonicalDrawBinding(FrozenInput):
@@ -75,6 +84,16 @@ class NativeCanonicalDrawBinding(FrozenInput):
     schedule: NativeCanonicalRoundSchedule
     live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
 
+    @model_validator(mode="after")
+    def validate_schedule_source(self):
+        finals_input = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
+        main_only = self.schedule.schema_version == "native_canonical_round_schedule.v2"
+        if main_only and self.live_qualification is not None:
+            raise ValueError("A Main-only schedule cannot carry live Qualification")
+        if main_only != finals_input:
+            raise ValueError("Native Main-only scheduling requires a Finals Draw Input")
+        return self
+
     @classmethod
     def from_plan(cls, plan, schedule):
         return cls(
@@ -91,7 +110,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
         )
 
     def plan(self, draw: TournamentDrawAuthority) -> CanonicalKnockoutFeederPlan:
+        finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
+            schema_version=(
+                "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+            ),
             run_package_state_fingerprint=self.run_package_state_fingerprint,
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,
             source_event=self.source_event,
@@ -131,7 +154,12 @@ def saved_ranked_point_table(event):
     """Validate the exact reachable stages; never infer awards from defaults."""
     if event.ranking_status != "ranked":
         raise ValueError("Native canonical point projection requires a Ranked source")
-    required = build_fax_reference_bracket_topology(event).ranked_point_stages
+    geometry = (
+        build_fax_finals_bracket_topology(event)
+        if "fax_reference_finals" in event.event_level_overrides
+        else build_fax_reference_bracket_topology(event)
+    )
+    required = geometry.ranked_point_stages
     table = event.ranking_points_table
     missing = [stage for stage in required if stage not in table]
     invalid = [

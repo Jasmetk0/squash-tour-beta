@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
+    FINALS_DRAW_INPUT_VERSIONS,
     FaxReferencePlayerDraw,
 )
 from beta_engine.infrastructure.db.repositories import (
@@ -142,6 +143,33 @@ class SavedFaxKnockoutFeederService:
         )
 
 
+def _planned_finals(packages, calendar, event, entity, root):
+    """Only the verified optional Finals plan can use v10/v11 on a v5 root."""
+    from beta_engine.application.pre_alpha_fax_reference_finals import (
+        FINALS_KEY, FaxReferenceFinalsPlan,
+    )
+
+    raw = event.event_level_overrides.get(FINALS_KEY)
+    if raw is None:
+        return False
+    plan = FaxReferenceFinalsPlan.model_validate(raw)
+    plan.validate_calendar(calendar.calendar.events)
+    versions = [
+        v for v in packages.package_versions if v.package_id == calendar.package_id
+        and v.source_version == entity.source_package_version
+    ]
+    if (
+        plan.finals_event_id != event.event_id or len(versions) != 1
+        or versions[0].provenance.get(FINALS_KEY) != raw
+        or BINDING in event.event_level_overrides
+    ):
+        raise ValueError("Saved Finals must match the original Calendar plan")
+    if root.get("schema_version") == "fax_sporting_root.v1":
+        if root.get("package_fingerprint") != packages.fingerprint:
+            raise ValueError("Saved Finals do not match the v5 competition root")
+    return True
+
+
 def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
     """Restore-grade source extraction; caller authenticates physical Saved envelope."""
     packages = load_saved_run_package_state(payload, run_id=run_id, branch_id=branch_id)
@@ -192,8 +220,9 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
     )
     if root.get("schema_version") == "calendar_sporting_checkpoint.v13":
         root = root["competition_root"]
+    planned_finals = _planned_finals(packages, calendar, event, entity, root)
     if (
-        root.get("schema_version") == "fax_sporting_root.v1"
+        not planned_finals and root.get("schema_version") == "fax_sporting_root.v1"
         and root.get("package_fingerprint") == packages.fingerprint
     ):
         if inputs or draw:
@@ -206,13 +235,27 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
         )
     if inputs is None or draw is None:
         raise ValueError("Manual Save of canonical Draw Input and Draw is required")
+    draw_input = TournamentDrawInputAuthority.model_validate_json(inputs["payload_json"])
+    finals = draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
+    if finals != planned_finals:
+        raise ValueError("Finals Draw Input and reviewed Calendar plan disagree")
+    if finals:
+        from beta_engine.application.saved_fax_finals_draw_source import (
+            validate_saved_fax_finals_draw_source,
+        )
+
+        validate_saved_fax_finals_draw_source(
+            component, inputs, draw_input,
+            event=event, calendar_content_fingerprint=calendar.content_fingerprint,
+        )
     source = FaxReferencePlayerDraw(
+        schema_version=(
+            "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+        ),
         run_package_state_fingerprint=packages.fingerprint,
         calendar_projection_fingerprint=calendar.fingerprint,
         source_event=event,
-        draw_input=TournamentDrawInputAuthority.model_validate_json(
-            inputs["payload_json"]
-        ),
+        draw_input=draw_input,
         draw=TournamentDrawAuthority.model_validate_json(draw["payload_json"]),
     )
     return source

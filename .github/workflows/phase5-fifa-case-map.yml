@@ -1,51 +1,23 @@
-name: Phase 5 FIFA original outcome continuity
+name: Phase 5 FIFA check status after Ready
 on:
   push:
     branches: ['diagnostic/phase5-fifa-case-map-20261214']
 permissions:
   actions: read
   checks: read
+  statuses: read
+  pull-requests: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Read original result map
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49175587748
-          name: critical-results-attempt-1
-          path: base
-      - name: Read current result map
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49274636754
-          name: critical-results-attempt-1
-          path: candidate
-      - name: Compare original coverage, activation and timing
+      - name: Verify the exact Ready head and all reported checks
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python -I - <<'PY'
-          from collections import Counter
-          from datetime import datetime
-          import hashlib, json, os, pathlib, urllib.request
-
-          original = pathlib.Path("base/results.json").read_bytes()
-          current = pathlib.Path("candidate/results.json").read_bytes()
-          old, new = json.loads(original), json.loads(current)
-          expected = set(["tests/application/test_fifa_review_publication.py::test_only_one_exporter_owns_a_destination_across_processes","tests/application/test_fifa_review_publication.py::test_partial_or_mutated_staging_cannot_replace_the_previous_report","tests/application/test_fifa_review_publication.py::test_destination_edit_and_unrelated_files_survive","tests/application/test_fifa_review_publication.py::test_failure_between_renames_restores_or_preserves_backup[False]","tests/application/test_fifa_review_publication.py::test_failure_between_renames_restores_or_preserves_backup[True]","tests/application/test_fifa_review_publication.py::test_payload_change_is_detected_even_if_source_bytes_are_restored","tests/application/test_fifa_review_publication.py::test_source_edit_during_staging_is_rejected_and_retry_reads_new_value","tests/application/test_fifa_review_evidence.py::test_consumers_have_independent_nested_data_and_a_bounded_lifetime","tests/application/test_fifa_review_evidence.py::test_failed_validation_cannot_publish_or_poison_the_next_export","tests/application/test_fifa_review_evidence.py::test_exception_expires_copied_context_and_revalidates"])
-          old_hash = hashlib.sha256(original).hexdigest()
-          assert old_hash == "7e9b3383e2501edde6c5a91b3e44955a4691b57d390835abe10d9596fca3a0f2"
-          assert len(old) == 5106 and len(new) == 5116
-          assert all(new.get(node) == outcome for node, outcome in old.items())
-          assert set(new) - set(old) == expected
-          assert all(new[n] == "passed" for n in expected)
-          print("MAP_OK", json.dumps(dict(
-              base_hash=old_hash, head_hash=hashlib.sha256(current).hexdigest(),
-              retained=len(old), count=len(new), added=sorted(expected), outcomes=Counter(new.values()))))
+          import json, os, urllib.request
           repo = os.environ["GITHUB_REPOSITORY"]
           def fetch(path):
               req = urllib.request.Request("https://api.github.com/repos/" + repo + "/" + path)
@@ -56,28 +28,19 @@ jobs:
           def pages(path, key):
               found = []
               for i in range(1,11):
-                  body = fetch(path + f"?per_page=100&page={i}")
+                  body = fetch(path + ("&" if "?" in path else "?") + f"per_page=100&page={i}")
                   found.extend(body[key])
                   if len(found) == body["total_count"]:
                       return found
               raise ValueError("Incomplete job or check list")
-          def duration(start,end):
-              return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
-          for run, head in [(49175587748,"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3"),(49274636754,"f87a401d3c399ce05a7054649ca3984274cba6cf")]:
-              metadata = fetch(f"actions/runs/{run}")
-              assert metadata["head_sha"] == head and metadata["conclusion"] == "success"
-              jobs = pages(f"actions/runs/{run}/jobs","jobs")
-              active = [j for j in jobs if j["conclusion"] != "skipped"]
-              assert all(j["conclusion"]=="success" for j in active)
-              report = dict(run=run, sha=head, wall=duration(metadata["created_at"],metadata["updated_at"]),jobs=[])
-              for job in active:
-                  item = dict(name=job["name"], id=job["id"], runtime=duration(job["started_at"],job["completed_at"]),
-                              queue=duration(job["created_at"],job["started_at"]))
-                  for step in job["steps"]:
-                      if "Generate FIFA calibration" in step["name"]:
-                          item["fifa_cli"] = duration(step["started_at"],step["completed_at"])
-                  report["jobs"].append(item)
-              print("WORKFLOW",json.dumps(report))
-          checks = pages("commits/f87a401d3c399ce05a7054649ca3984274cba6cf/check-runs","check_runs")
-          print("CHECKS",json.dumps([[r["name"],r["conclusion"],r["id"]] for r in checks]))
+          target = fetch("pulls/2187")
+          head = target["head"]["sha"]
+          print("READY_PR", json.dumps([head, target["base"]["sha"], target["draft"], target["state"]]))
+          assert head == "f87a401d3c399ce05a7054649ca3984274cba6cf" and not target["draft"]
+          checks = pages(f"commits/{head}/check-runs", "check_runs")
+          statuses = pages(f"commits/{head}/status", "statuses")
+          workflows = pages(f"actions/runs?head_sha={head}&event=pull_request","workflow_runs")
+          print("READY_CHECKS",json.dumps([[r["name"],r["conclusion"],r["id"]] for r in checks]))
+          print("READY_STATUSES",json.dumps([[r["context"],r["state"]] for r in statuses]))
+          print("READY_WORKFLOWS",json.dumps([[r["name"],r["conclusion"],r["id"]] for r in workflows]))
           PY

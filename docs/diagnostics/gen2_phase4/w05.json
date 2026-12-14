@@ -1,0 +1,122 @@
+{
+  "run": 49240997012,
+  "sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a",
+  "artifact": 16730421162,
+  "archive_sha256": "sha256:ebb8be2ef4da63afd1422568578052b1cedce1b4109b6f01e9bd7310140029c9",
+  "checked": 49243371918,
+  "results": {
+    "boundary-05.json": {
+      "completed": 5,
+      "open": 6,
+      "confirmed": 7,
+      "admin": {
+        "startup": 8.020471755000017,
+        "first_get": 12.012785367999982,
+        "second_get": 1.038064163999934,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "bytes": 50286592,
+      "report": "cec078940d4d790a19708af79c662012b94191abfc064162e19788396a36b5be",
+      "previous": null,
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+    },
+    "compare-05.json": {
+      "week": 5,
+      "saved": 23,
+      "confirmed": 7,
+      "original_bytes": 50286592,
+      "original_sha": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "same_sqlite": true,
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "size": 50286592,
+      "state": {
+        "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+        "root": "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "checkpoint": "f7fc94f0432e2c6d99c3c693d4740efebf17681003921be8b4fae50801fe18fd",
+        "tour": "991b726fd9012c7f21c29af6de63befab9a3741cb88f956d194e4dcaf9776493",
+        "ranking": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "players": "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b",
+        "lifecycle": "c0be564c68255ae21568532951243ed2abfac917f2f5c688aa02d05c7decc129",
+        "health": "946952b500e575f26448936d5b561f12e148ffc9679b7f214a4972b67692ec45",
+        "turn_pro": "5196b61f4eaf84d0ddc9a34d6214651d2d74bc40ee8cc52b243b0bacad17332a"
+      },
+      "admin": {
+        "startup": 8.020471755000017,
+        "first_get": 12.012785367999982,
+        "second_get": 1.038064163999934,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "before": {
+        "startup": 9.022079860000076,
+        "first_get": 60.641267116999984,
+        "second_get": 1.1212921250000818,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      }
+    },
+    "finals-check-w5.json": {
+      "schema": "v5_finals_prerequisites.v1",
+      "calendar": {
+        "packages": "a4937b64897990487217d5e64659bc37dfdfc4a87523d2e65d6972b02e795001",
+        "source": "6fd7dbefd8716c6d0f853d146bf3a385dee2606037d5fc26562d89e5a399f126",
+        "id": "FAX-ACCEPT-WT-080",
+        "category": "PLATINUM",
+        "week": 61,
+        "main": 32,
+        "qualification": 24,
+        "overrides": {
+          "acceptance_ordinal": 80,
+          "pre_alpha_release_fixture": true
+        },
+        "has_finals": false
+      },
+      "open_week": 6,
+      "season_count": 50,
+      "diagnostic_projection": {
+        "what_if_only": true,
+        "plan": "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b",
+        "cutoff_week": 6,
+        "publication": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "transition": "v5-transition-w5",
+        "cutoff_closing_notice": false,
+        "roster": 881,
+        "confirmed": 7,
+        "excluded_late": [],
+        "eligible_awards": 300,
+        "eligible_points": 65170,
+        "race": "9a504c5eb7a87efb0fd31e9b0d6db364a65e22112b0b1bac28db96a7dc04f754",
+        "eligibility": "8285e9b3ee8ec1f2279c92428aeb30cfeb42ef32ffc4038bde6514aa81a00205"
+      },
+      "finals_played": false,
+      "season_transition": false,
+      "approved_field": false,
+      "official_race_frozen": false,
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0"
+    },
+    "paired-before.json": {
+      "startup": 8.519207026999993,
+      "first_get": 60.43137004799996,
+      "second_get": 0.9433762959999967,
+      "players": 1000,
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+    },
+    "wire-05.json": [
+      {
+        "headers": 11.992491129999962,
+        "transfer": 0.0009958730000789728,
+        "decode": 0.018521845000009307,
+        "bytes": 2209928
+      },
+      {
+        "headers": 0.8534577290000698,
+        "transfer": 0.001074744999982613,
+        "decode": 0.18263007799998832,
+        "bytes": 2209928
+      }
+    ]
+  }
+}

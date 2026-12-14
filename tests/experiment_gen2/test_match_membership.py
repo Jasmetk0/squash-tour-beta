@@ -1,0 +1,128 @@
+"""Membership evidence is never a substitute for reading saved bytes."""
+
+from contextlib import closing
+from types import SimpleNamespace as Record
+
+import pytest
+
+from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _Sink
+
+pytestmark = pytest.mark.pr_critical
+
+
+@pytest.fixture
+def saved(tmp_path, monkeypatch):
+    with closing(L5Store(tmp_path / "m.db", create=True)) as store:
+        rt = object.__new__(L5Runtime)
+        rt.store, rt.counters, rt.sink = store, store.counters, _Sink(store)
+        rt.run_id, rt.pointer_id, rt.branch_id = "run", "ptr", "branch"
+        rt.head_id, rt.head_root, rt.draft_version = "s", "root", 0
+        rt.cp, rt.pending = Record(events=()), []
+        rt._check_head = lambda: None
+        seq = ClosedSeq("cp.events")
+        rt.closed = {seq.name: seq}
+        bodies = [store.put_blob(k) for k in ("a", "b", "c")]
+        segment = seq.append(store, bodies, ["match:" + key for key in "abc"], start=0)
+        calls = []
+
+        def decode(text, select):
+            calls.append(text)
+            owner = dict(run_id="run", branch_id="branch")
+            match = Record(**owner, match_id=text, result={"winner": text})
+            return Record(**owner, accepted=(match,))
+
+        monkeypatch.setattr(history_lookup, "decode_event", decode)
+        yield rt, calls, (*bodies, segment)
+
+
+def test_absences_belong_to_one_query_and_never_supply_the_result(saved):
+    rt, calls, _ = saved
+    rt.match_detail("c").result["winner"] = "modified"
+    assert rt.match_detail("c").result["winner"] == "c"
+    assert calls == list("abcc")
+    assert rt.match_detail("a").match_id == "a"
+    assert rt.match_detail("b").match_id == "b"
+    assert len(rt._absent_matches[1]) == 2
+    calls.clear()
+    rt.match_detail("c")
+    assert calls == list("abc")
+
+
+@pytest.mark.parametrize("index", range(4))
+@pytest.mark.parametrize("writer", ["external", "local", "staged"])
+def test_damage_to_earlier_event_or_target_after_success(saved, index, writer):
+    rt, _, keys = saved
+    rt.match_detail("c")
+    rt.match_detail("c")
+    digest = keys[index]
+    if writer == "staged":
+        rt.sink.pending[digest] = "changed"
+    else:
+        with closing(L5Store(rt.store.path)) as second:
+            db = rt.store.db if writer == "local" else second.db
+            assert db.execute("DELETE FROM l5_blobs WHERE digest=?", (digest,)).rowcount == 1
+    with pytest.raises(G2IntegrityError):
+        rt.match_detail("c")
+    assert not rt._absent_matches
+
+
+@pytest.mark.parametrize("change", ["rollback", "committed", "draft", "replay", "pointer", "revision"])
+def test_position_and_transaction_invalidation(saved, change):
+    rt, calls, _ = saved
+    rt.match_detail("c")
+    calls.clear()
+    if change == "rollback":
+        rt.store.db.execute("BEGIN")
+        rt.store.db.execute("DELETE FROM l5_blobs")
+        rt.store.db.rollback()
+    elif change == "committed":
+        with closing(L5Store(rt.store.path)) as other:
+            other.put_blob("unrelated")
+    elif change == "draft":
+        rt.pending.append("draft")
+    elif change == "replay":
+        rt._replay = True
+    elif change == "pointer":
+        rt.pointer_id = "fork"
+    else:
+        rt.head_id = "another"
+    rt.match_detail("c")
+    assert calls == list("abc")
+
+
+@pytest.mark.parametrize("attr", ("run_id", "branch_id"))
+def test_owner_is_checked_again_after_switch(saved, attr):
+    rt, calls, _ = saved
+    rt.match_detail("c")
+    setattr(rt, attr, "other")
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        rt.match_detail("c")
+    assert calls[-1] == "a" and not rt._absent_matches
+
+
+def test_change_during_warm_read_drops_proof(saved, monkeypatch):
+    rt, _, _ = saved
+    rt.match_detail("c")
+    original = history_lookup.decode_event
+    with closing(L5Store(rt.store.path)) as other:
+        def update(text, select):
+            other.put_blob("concurrent")
+            return original(text, select)
+
+        monkeypatch.setattr(history_lookup, "decode_event", update)
+        with pytest.raises(G2ConflictError):
+            rt.match_detail("c")
+        assert not rt._absent_matches
+
+
+def test_prior_good_read_cannot_authorize_foreign_locator(saved):
+    rt, _, keys = saved
+    rt.match_detail("c")
+    rt.store.index_put([("match", "c", keys[0], 0)])
+    assert rt.match_detail("c").match_id == "c"
+    rt.closed["cp.events"].tail[0] = rt.store.put_blob('{"kind":"foreign"}')
+    with pytest.raises(G2IntegrityError):
+        rt.match_detail("c")

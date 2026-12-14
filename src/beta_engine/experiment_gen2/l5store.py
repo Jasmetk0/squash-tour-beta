@@ -140,7 +140,10 @@ class L5Store:
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = zlib.compress(raw, 6)
+        # Phase 5, diagnostic only. Change the physical encoding of new large
+        # records. Their canonical text and authenticated digest stay identical.
+        fast = len(raw) >= 65536 and os.environ.get("G2_L5_FAST_BLOBS") == "1"
+        body = zlib.compress(raw, 3 if fast else 6)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
             self.counters.blobs_written += 1

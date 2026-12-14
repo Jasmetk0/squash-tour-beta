@@ -1,83 +1,50 @@
-# Generation II · Phase 6 · interní integrace
+# Squash Engine · Generation II · Phase 6
 
-Rozhodnutí o merge zůstává Radimovi. Výchozí režim, sportovní pravidla, seedy, Viewer, požadavky na vydání a nezávislý replay zůstávají v platnosti.
+**Interní integrační kandidát.** O merge rozhoduje Radim. [Aktuální strojový stav](status.json) · [lokální obnova](local.md) · [dřívější postup](https://github.com/Jasmetk0/squash-tour-beta/blob/1bf0cfe7dc24c71c95b2fe67ace32a30774f71ca/docs/diagnostics/gen2_phase6/README.md) · [předání Phase 5](../gen2_phase5/README.md).
 
-**Aktuální návod.** [Lokální program a bezpečná obnova](local.md) jsou nyní připnuté na [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/tree/aa7b74a3049066e662030af0f52ab79a4ac47466), který používá přímý interní server s volbou --web. [Druhé nezávislé ověření nativní obnovy na tomto SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) prošlo. Zápisy níže jsou chronologické. Postup jednotlivých verzí nekombinovat.
+## Stav pro pokračování
 
-## Uzavřený průchod staršího kandidáta
+Na [#2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) v revizi `aa7b74a3049066e662030af0f52ab79a4ac47466` prošla Fast CI, SonarCloud a menší zkouška přímého Adminu. V [pozdním FAX](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861/job/151756643830) je červený krok 17. Vlastní přehrání s pevnými technickými identitami po obnovení před Finals na samostatné větvi výpočtu prošlo výběrem, losem, sedmi zápasy a obnovou po Finals. Zbývá získat podrobný log po skončení nezávislého replaye, lokalizovat první chybu v Chromu a zkontrolovat [obnovu mezi adresáři](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49343451837). Starší úspěch z 7d69b599 na tento SHA nepřenášet.
 
-[7d69b599](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) dokončil devět obnov, webové Finals ze skutečného uloženého W61 a nezávislý replay pevně připnuté kariéry včetně 730 kroků a 336 revizí. [Souhrn a otisky](fax-first.json). Ověřeno přesných 23 nativních Saved, posloupnost ledgeru a všechny otisky příkazů. Na původním pomocném serveru před výběrem bylo 79 uzavřených edic, 1 000 hráčů, obrazovka 12,603 s, Preview 37,789 s, Execute včetně aktualizace 78,338 s, Save s obnovením 0,150 s. První kontrolu klient přestal přijímat po změně. Nové ověření dokončil za 92,717 s. Ze samotné doby nelze odvodit poměr času procesů ani úsporu oproti nesrovnatelnému staršímu měření bez Finals. Přímý klient na aa7b74a3 zatím pokračuje po ověřené W52.
+## 1. Složení a hranice integrace
 
-## Průběh dlouhých testů a kontrol
+- Ověřený buuk `e8fb488147ea606d6083334c53c3f381c972e970` zůstává beze změny. [Společný strom devíti PR](https://github.com/Jasmetk0/squash-tour-beta/commit/43fb8b9019f3cdd877044fa1971e23da84304231) má 85 změněných cest. GitHub porovnáním potvrdil všech devět hlav v historii. [Podrobné piny](status.json). #2183 zahrnuje #2168, #2180 a #2181. #2174 obsahuje #2172.
+- Pořadí pro vlastníka je #2171 → #2186, #2174, #2182, #2178, #2179, #2185, #2183 → #2187. Po skutečném začlenění rodičů přesměrovat #2186 a #2187 na buuk a ověřit rozdíl, CodeScene a ostatní kontroly. Na finální hlavě buuk vyžadovat vlastní výsledky. Společný strom podruhé neslučovat.
+- #2189 nad společným stromem zahrnuje [#2169](https://github.com/Jasmetk0/squash-tour-beta/pull/2169) na `924b982acc7e7f914aa6549c239429609c2a69d7`, vybranou implementaci [Finals](https://github.com/Jasmetk0/squash-tour-beta/tree/a8b129234f449dd676c48413624edcc5b0e5580c) a [aktivního okna](https://github.com/Jasmetk0/squash-tour-beta/tree/a0f5331e3fecbe768b374985bc1ca7b22e75b41e) nad #2186. Identifikátory pro přesné porovnání generuje pouze diagnostika. Seedová politika, sportovní pravidla a samostatný replay zůstávají. Kandidáty E–H, alternativní ranking ani #2176 nezačleňovat.
+- [Přímý Admin](https://github.com/Jasmetk0/squash-tour-beta/blob/aa7b74a3049066e662030af0f52ab79a4ac47466/docs/GEN2_ACTIVE_WEB.md) vyžaduje místní server s volbami SQUASH_GEN2_READ_V2=1 a --web i parametr gen2=active v URL. Původní API a výchozí klient zůstávají. Uživatelský režim, oprávnění a viditelnost vyžadují schválení. Interní data se nepřipojují k Vieweru. Jde o lokální vývojový nástroj, bez schválení pro veřejné vystavení.
 
-[Ověřené výsledky](quality.json) · [kontrola archivů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302/job/151806480727). Všech devět výstupů FIFA na #2189 má stejné SHA-256 jako #2187. Všechny výsledky #2187 a #2190 jsou totožné bajt po bajtu. Totéž platí pro párové výsledky f119bb2c a aa7b74a3. #2190 dokončilo Fast CI za 22:47, 5 111 úspěchů, 5 přeskočení, nula překryvů. SonarCloud uspěl. #2169 na 924b982a prošlo Fast CI s 5 279 úspěchy a pěti přeskočeními. Trvá blokace 31 soubory v CodeScene.
+## 2. Skutečné hraní
 
-[První prohlížečový průchod](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) na původním 7d69b599 prošel na obnoveném S1 W61. Výběr osmi účastníků, překryv Preview se čtením historie, Execute, Save, restart a převzetí losu, tři sloty, potvrzení a přechod do S2 W1. Samostatná pevná reprodukce prošla obnovou po Finals i v S2 W2. Probíhá nezávislý replay. Přímý Admin na aa7b74a3 prošel obnovou W26 a pokračuje. Výsledky staršího serveru mu nepřičítat.
+### Pozdní FAX na 7d69b599 s pomocným serverem
 
-## Poslední ověřený integrační stav
+[Skutečný Chrome](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) · [síť, časy obrazovky, otisky, replay](fax-first.json). Obnova S1 W61 s 1 000 hráči a 79 uzavřenými edicemi. Otevření žebříčku, hráčů, zápasů a příspěvků, spuštění úplné kontroly a skutečný výběr osmi účastníků. První čtení klient přestal přijímat po změně. Nové ověření po Save uspělo. Po restartu převzetí losu, tři sloty, potvrzení výsledků a přechod do S2 W1.
 
-**[Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `aa7b74a3049066e662030af0f52ab79a4ac47466`** nad `43fb8b9019f3cdd877044fa1971e23da84304231` je kandidát před rozhodnutím o merge. Předkem je i aktuální #2169 `924b982acc7e7f914aa6549c239429609c2a69d7`. Neintegrovat zdrojové PR dvakrát. Časy níže patří [skutečnému Chromu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239/job/151769818830) na tomto SHA, W52 W4, 8 hráčů, dvě rozehrané edice, žádná uzavřená. [Síťové výsledky, čas UI, paměť](browser-verified.json).
+| Úsek v sekundách | Výběr | Po restartu, převzetí losu |
+|---|---:|---:|
+| Server | 6,266 | 6,268 |
+| První použitelná obrazovka od startu | 12,603 | 6,857 |
+| První dostupná akce | 12,654 | 6,891 |
+| Preview včetně zobrazení | 37,789 | 4,697 |
+| Execute včetně aktualizace | 78,338 | 4,666 |
+| Save včetně aktualizace | 0,150 | 0,127 |
 
-| Proces | Server s | Obrazovka od startu s | První možná akce s | Preview s | Execute s obnovením s | Save s obnovením s |
-|---|---:|---:|---:|---:|---:|---:|
-| První | 4,220 | 5,564 | 5,629 | 0,055 | 0,687 | 0,064 |
-| Po restartu | 4,545 | 5,328 | 5,378 | 0,059 | 0,923 | 0,092 |
+První aktivní GET 1,427 s, opakovaný 1,375 s, detail v UI 5,051 s, nový úplný pohled po Save 92,717 s. Potvrzení výsledků včetně aktualizace 0,428 s. Maximum součtu RSS současně 5,49 GiB včetně Chromu. Vzorkování po 150 ms může započítat sdílené stránky vícekrát. Linux, čtyři dostupné procesory, 15 700 MiB RAM. Referenční Windows se 4 jádry, 8 GB RAM a SSD zatím chybí. Nedokládá dvojnásobek L5.
 
-- [229 backendových kontrol, skutečná změna při čtení, šest komponentových kontrol a prohlížeč](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239) prošly. Obě akce skutečně změnily draft, následovaly potvrzení Save a nový úplný pohled. Nejvyšší pozorovaná souběžná paměť 1 951 387 648 B včetně prohlížeče a ovladače. Nejde o referenční počítač s Windows.
-- [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322658832) trvala 20:38, 5 390 úspěchů, 5 přeskočení a žádný překryv. Nejpomalejší shard 9 trval 17:39. [Kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49327306762) potvrzuje SonarCloud na hlavě #2189. CodeScene se na tomto základu samostatně nehlásí. Na #2169 SonarCloud prošel, CodeScene stále blokuje 31 souborů oproti předchozím 32. [Přesné nálezy](codescene-final.json).
-- [Párový test W2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833) prokázal úsporu 2,43 % pro dva konkrétní moduly. [Opačné pořadí](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49325006846) potvrdilo nezávislost a osm kontrol plánovače. [Draft #2190](https://github.com/Jasmetk0/squash-tour-beta/pull/2190) navazuje pouze na #2187. Do výsledku #2189 se úspora nezapočítává.
-- Dlouhé běhy oddělit podle přesné verze. [7d69b599](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236) pokračuje po obnově W39. [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861) pokračuje po W5. Tyto průběžné výsledky neposkytují důkaz hry na konci sezony. Úplná data po doběhnutí zaniknou. Následující starší zápisy jsou průběžná historie.
+### Přímý Admin na aa7b74a3
 
-## 1. Převzetí a společný základ
+[Menší akceptace](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239/job/151769818830) · [přesné časy](browser-verified.json). Test W52 ve W4 s osmi hráči, dvěma živými a žádnou uzavřenou edicí. Dva příkazy next-slot, dva Save, nové čtení historie po obou operacích a nový proces. První obrazovka 5,564 s, po restartu 5,328 s.
 
-Ověřený buuk `e8fb488147ea606d6083334c53c3f381c972e970`. [Předání Phase 5](../gen2_phase5/README.md) na `355fa7455111c62d397fa92c6ebcf6521be31d94`. [Strojový stav a piny](status.json).
+[Další kontroly](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239) zahrnují 229 backendových testů, samostatné proložení skutečného zápisu s drženým čtením a šest testů webu. Souběžné změny Saved, Working Draft a Restore byly zkoušeny řízeně. Staré odpovědi nesmí přepsat nové identity. Zrušení čekání klientem může nechat pracovní procesy bezpečně doběhnout. Při omezení prostředků se čtení řadí za sebe. Úplná kontrola edic v klientovi se liší od replaye všech příkazů.
 
-- [Společný strom devíti PR](https://github.com/Jasmetk0/squash-tour-beta/commit/43fb8b9019f3cdd877044fa1971e23da84304231) má 85 změněných cest. U všech devíti hlav GitHub potvrdil nulový počet chybějících commitů. Test migrace zachovává sdílenou přípravu i odmítnutí konkurenčního draftu. Dokumentace obsahuje oba dodatky.
-- Doporučené pořadí pro vlastníka je #2171 → #2186, #2174, #2182, #2178, #2179, #2185, #2183 → #2187. Po každé změně cíle ověřit rozdíl a všechny povinné kontroly nového páru, zejména CodeScene po obou přesměrováních. #2168, #2180 a #2181 jsou předky #2183, #2172 je předkem #2174. Ověřeno přes compare. Zdroje zůstávají otevřené. Izolovaný společný strom neslučovat podruhé.
-- [Interní kandidát Adminu a Finals](https://github.com/Jasmetk0/squash-tour-beta/commit/ada1fb6b340bd09518a92804eb857a7ee83e30c7) zachovává navíc předky #2169, vybrané Finals z [diagnostiky](https://github.com/Jasmetk0/squash-tour-beta/tree/a8b129234f449dd676c48413624edcc5b0e5580c) a čtení [aktivního okna](https://github.com/Jasmetk0/squash-tour-beta/tree/a0f5331e3fecbe768b374985bc1ca7b22e75b41e). Zachovává finální kontrolu vstupů do plánu losu, poslední verzi deníku a původní GET. Nový klient může vázat příkaz na X-Gen2-Snapshot. Testovací identifikátory zůstávají pouze v samostatných nástrojích.
-- [První cílený běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49310556954) byl spuštěn. Ověření webu, praktická obnova a dlouhý běh jsou další kroky. Původní archiv Phase 5 obsahuje pouze doklady. Na tomto bodě není k dispozici trvalá kopie SQLite ani výsledky nové sezony.
+## 3. FAX, archiv a další sezona
 
-## 2. Aktivní Admin, Finals a ověření obnovy
+- Na 7d69b599 nezávislá diagnostika dosáhla S2 W2, 80 potvrzených edic, 3 396 zápasů a 3 476 přídělů bodů. Race k publikaci W60 použila 3 432 přídělů a 914 profesionálů, Best 15, dvě přímá a šest dalších míst. Bez odhlášení, náhradníci zkoušeni samostatně. Finals měly sloty 2, 4 a 6, 382 výměn a 5 600 bodů. Od migrace replay bez kotvy provedl 730 příkazů přes 336 revizí. Souhlasí 23 původních nativních Saved, posloupnost revizí i otisky příkazů.
+- [Lokální obnova](local.md) používá samostatnou čistou kopii jediné kariéry a větve, konzistentní SQLite backup, kontrolu WAL, manifest, samostatný důvěryhodný otisk a ověření po obnově. Working Draft je překážkou archivace. [Předstartovní obnova mezi složkami](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) na aa7b74a3 ověřila 145 711 104 B a odmítnutí změněných dokladů. Testovací prostředí zaniká. Žádná SQLite není v Gitu ani ve veřejných artefaktech. Bez lokální soukromé kopie jsou k dispozici jen doklady.
+- S2 W2 je pokračování kalendářního času, žádné odehrané turnaje druhé sezony. Před novou hrou musí vlastník potvrdit další kalendář, edice, autority a pravidla. Připravit oznámení a přihlášky ve správném předstihu už v S1, upravit plan_regular_entries, omezení v fax_regular_sources.pending a kolize identit příkazů v dalším ročníku. Nevkládat zpětně chybějící údaje. Odložit 25 sezon, přepnutí z Gen I i vydání do produktové akceptace.
 
-[Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `7d69b5991d586cf0fd2c324ef5836071c025561a` míří do dočasného základu devíti PR. Všechny hlavy včetně #2169 `20b8119a72dd0ce2ebe922263025906d889dbcfe`, nové validace náhradníků a ovládání Adminu jsou jeho předky. K provedení testu se žádný zdrojový PR neuzavřel. Interní větev se nesmí začlenit duplicitně s jednotlivými PR. Veřejný repozitář není soukromé úložiště kariér.
+## 4. CI a kvalita
 
-[Cílené testy](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312635237) na rodiči `68a47a27192263a7e893e5cef623cefc5f78496b` prošly. Liší se pouze podmínky spuštění a kontrola počátečního stavu ve workflow dlouhého běhu. 163 společných kontrol včetně obou stran výměny adresáře FIFA, 48 kontrol Finals, 7 integračních scénářů HTTP a 2 testy archivace. Frontend prošel 6 testy a sestavením. Negativní test vstupu X'00' na prvním pokusu očekával jiný text chyby. Zkrácený blok byl odmítnut a test nyní vyžaduje správnou příčinu.
-
-### [První měření v Chromu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312635237/job/151734036746)
-
-Ubuntu, 8 hráčů, W52, první sezona W4, dvě živé edice a žádná uzavřená. Gen I vytvořila skutečnou SQLite, migrace proběhla před měřením. V každém okně provedl prohlížeč náhled, explicitní potvrzení, Execute dalšího slotu, kontrolu draftu a samostatný Save. Druhý proces vyžadoval přesně hlavu z prvního uložení. [Přesné údaje](browser-small.json).
-
-| Proces | Start s | První vykreslení od startu s | První akce od startu s | Preview s | Execute s obnovením s | Save s obnovením s |
-|---|---:|---:|---:|---:|---:|---:|
-| První | 3,807 | 13,798 | 14,064 | 0,277 | 0,478 | 0,163 |
-| Nový | 4,375 | 5,050 | 5,082 | 0,051 | 0,742 | 0,077 |
-
-Spouští se i nový Chrome. Součet RSS po 150 ms může započítat sdílené stránky opakovaně. Tento scénář neobsahuje pozdní FAX ani souběžné dlouhé čtení.
-
-### Soukromá obnova a reprodukce
-
-[Postup archivace a obnovy](https://github.com/Jasmetk0/squash-tour-beta/blob/7d69b5991d586cf0fd2c324ef5836071c025561a/docs/diagnostics/gen2_phase6/checkpoints.md) a [workflow se všemi příkazy](https://github.com/Jasmetk0/squash-tour-beta/blob/7d69b5991d586cf0fd2c324ef5836071c025561a/.github/workflows/phase6-fax.yml). Nativní obnova, migrace, Save s dosud otevřeným WAL, nezávislá obnova Gen II, replay od migrace, další slot a Save po restartu prošly na malé testovací kariéře. U cizího vlastníka, draftu, poškození nebo obsazeného cíle se obnova či archivace zastaví. Rozsah je jedna samostatná kariéra s jedinou Branch. Žádné zálohy na GitHubu ani stav trvalého uchování.
-
-[Soukromý běh 1 000 hráčů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) přímo na HEAD potvrdil zálohu a obnovu před startem. Pokračuje W1. Řízená hra má svůj obnovený soubor. Původní technické identity z [Phase 5](https://github.com/Jasmetk0/squash-tour-beta/blob/978db16018a57aa2e3444e3ca9e67a9fddb245f6/docs/diagnostics/gen2_phase5/fax_finals_identities.json) patří oddělené reprodukci. Případná chyba prohlížeče nesmí skrýt výsledek pravidel nebo replaye. Archivní porovnání kontroluje 23 nativních revizí, celou posloupnost L5 a otisk všech příkazů. Neuznávat pouhý součet zápasů.
-
-### Kvalita a otevřená rozhodnutí
-
-- [Ověření přesných hlav](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49313356100) potvrdilo SonarCloud na #2169 a chybu SonarCloud na dosavadním buuk. Na #2169 po oddělení validací změnil CodeScene hodnocení fax_native_opening z 6,90 na 7,55, fax_first_live_qualification z 6,90 na 7,11 a automatic_entry_validation z 7,79 na 8,03. Pod 10 zůstává 32 souborů. Další místa jsou _require_opening_sources, _require_live_cut a _require_distinct_actions. Nejsou zavedena žádná potlačení.
-- Lokální pilot vyžaduje SQUASH_GEN2_READ_V2=1 a volbu gen2=active v konkrétní Branch. Přepnutí výchozí obrazovky, rozšíření viditelnosti a případná změna důvěry v dílčí čtení vyžadují souhlas vlastníka. Neověřený zbytek historie nelze označit za ověřený.
-- Pro S2 chybí schválené vydání kalendáře, přecházející okna oznámení a přihlášek a příslušné autority. build_calendar, CALENDAR, plan_regular_entries, pending a Finals mají vazbu na první ročník. Je potřeba oddělit identity opakujících se týdnů a zachovat staré příkazy. Nevkládat zpětně chybějící oznámení do průchodu, který je nezahrnoval. S2 W2 neznamená odehranou druhou sezonu.
-
-## 3. Stabilizace a místní uchování
-
-[Kontrola při pozastaveném čtení](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314695714/job/151741394898) nad stejným stromem src jako #2189 prošla. Test přidržel poslední asynchronní hranici a provedl skutečné Execute, Save i Restore. Všechny tři staré odpovědi se zastavily před vykreslením. Fork zachoval vlastní novější stav, obnovená větev novou hlavu i původní hodnoty. Nový server ověřil hráče, týden, slot, otisk checkpointu a oba otisky L5. Původní pokus porovnával otisk celé nativní Tour s odlišným otiskem manifestu L5. Opravený test kontroluje shodu po obnově vůči skutečnému L5 před prvním zápisem a stejný sportovní otisk i přes migraci. Řízené přidržení nedokládá čas přirozeného souběhu na pozdní historii.
-
-[Lokální postup a další spuštění](local.md) doplňuje samostatný [ověřený pomocný program](https://github.com/Jasmetk0/squash-tour-beta/blob/3c95ac1381891e3633acefa1864cfc572b55771b/tools/phase6_private_run.py). [Dva soukromé adresáře](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49315283203/job/151743497803) a nezávislé obnovení předstartovní databáze FAX s 1 000 hráči. Shoda 145 711 104 B, zdrojového světa a dokladů. Úprava doprovodné evidence zastavila obnovu. Otisk manifestu a otisk balíčku pro pokračování jsou odlišné. Runner už soubor neuchovává.
-
-[Stav kvality na 7d69b599](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49315875823) je červený. SonarCloud na původním buuk hlásí spolehlivost D a bezpečnost C. U #2189 jsou to E a D. [Samostatná změna](https://github.com/Jasmetk0/squash-tour-beta/commit/9d280d92fd9b1f6fbd40162a1bede28ffa2b4250) řeší čtyři připomínky odstraněním přeposílání HTTP, použitím společného lokálního původu, pevnou mezí pro stránku příspěvků a čekáním na ukončení procesu. Vyžaduje nové ověření. [Rozpis CodeScene](codescene.json) uvádí příklady metod z #2169 a počet dotčených pravidel v každém souboru.
-
-### Přímé webové rozhraní
-
-[Kontroly na f119bb2c](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318012156) zahrnují 229 backendových testů, samostatné proložení čtení zápisem a obnovou, 6 komponentových testů, produkční sestavení webu a hraní v Chrome na skutečném serveru. Po obou Save byl navíc ověřen úplný pohled. [Přesné časy](browser-direct.json). W4 má 8 hráčů, 2 živé edice a žádnou uzavřenou. První vykreslení od spuštění 11,937 s, po restartu 5,113 s. Server 4,014 s a 4,418 s. Otevření zahrnuje i nový Chrome. Nevyvozovat z toho výkon W61. Na tomto SHA byly vyřešeny původní čtyři připomínky, ale [SonarCloud](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318661267) znovu selhal na dvou chybějících kontrolách měřicích dat v ovladači Chromu.
-
-[Přísná kontrola tří záznamů na každou akci](https://github.com/Jasmetk0/squash-tour-beta/commit/aa7b74a3049066e662030af0f52ab79a4ac47466) mění pouze ovladač. Na tomto SHA běží [samostatný průchod přímým Adminem](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861). Původní 7d69b599 úspěšně obnovilo předstartovní stav i migrovanou W2, prošlo W2–W5 v režimu kontroly Python/C++ a pokračuje. Protože jsou soubory lokální, průchod jinou verzí vyžaduje samostatný běh.
-
-[Fast CI prvního společného SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49313079210) trvala 21:49 a nevynechala žádný přidělený případ. Z 5 392 různých uzlů 5 387 průchodů, pět plánovaných přeskočení, nula překryvů. Nejdelší shard 3 měl 19:08, samostatný modul dvou kontrol uzavření výsledků měl 968,52 s v tělech testů. Připravované [párové měření společného vstupu W2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833) je oddělené od této akceptace. [Další ochrana přihlášek](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49315799647) na 924b982a ověřila 144 kontrol a jednu nativní zkoušku jedenácti oznámení. Je obsažena v novém #2189, původní #2169 zůstává na 20b8119a.
+- [Fast CI #2189](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322658832) 20:38, 5 390 úspěchů, 5 přeskočení, nula překryvů. Shard 9 měl 17:39. [Kontrola podle SHA](quality.json) · [porovnání výstupů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302). SonarCloud #2189 prošel. CodeScene na této základní větvi nehlášeno. Na nezměněném buuk SonarCloud selhal se spolehlivostí D a bezpečností C.
+- [#2169](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49324906843) prošlo Fast CI s 5 279 úspěchy, 5 přeskočeními a bez překryvu. SonarCloud prošel. Po úpravě verify_root, _require_original_main, _edition a kontrole duplicit stále [31 souborů pod prahem CodeScene](codescene-final.json), původně 32. Neobcházet kontrolu.
+- [Draft #2190](https://github.com/Jasmetk0/squash-tour-beta/pull/2190) navazuje pouze na #2187. [Párové A/B/B/A](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833) pro dva moduly W2 zkrátilo 685,006 na 668,370 s. [Opačné pořadí](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49325006846) potvrdilo nezávislost. [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49327686198) 22:47, 5 111 úspěchů, 5 přeskočení, žádný překryv. Stejné výsledky testů jako na #2187. Úspora 2,43 % platí pouze pro vybrané moduly. #2189 ji neobsahuje.
+- Devět výstupů FIFA #2189 a #2187 má stejné SHA-256. Čtenáři přes read_review respektují stejnou rezervaci jako vydavatel. Při přímém čtení souborů mimo tento protokol je nutné výměnu koordinovat.

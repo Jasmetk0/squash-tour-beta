@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4d9d5f43a208eca8420543417ff713f3a578f320
+          ref: 8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -94,7 +94,7 @@ jobs:
       - name: Controlled S1-S2
         if: success() || failure()
         run: |
-          test "$(git rev-parse HEAD)" = "4d9d5f43a208eca8420543417ff713f3a578f320"
+          test "$(git rev-parse HEAD)" = "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04"
           python -m pytest -o addopts="" --tb=short -q --durations=8 \
             tests/experiment_gen2/test_fax_w61_overlap.py \
             tests/experiment_gen2/test_fax_second_season.py \

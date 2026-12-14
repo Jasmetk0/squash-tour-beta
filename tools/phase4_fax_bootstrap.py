@@ -62,7 +62,8 @@ def create(root):
         repository_root=Path.cwd(), destination=root / "world-packages/official_fax_world",
     )
     with server(root) as api:
-        configure_fax_test_points(api, root)
+        tables = configure_fax_test_points(api, root)
+        (root / "points.json").write_text(json.dumps(tables))
         base = api.base_url + "/run-containers/pre-alpha/fax-reference"
         request = {
             "display_name": "Separate v5 Finals test", "world_package_id": source.world_id,
@@ -196,6 +197,7 @@ def prepare_history(root):
         assert not any(key.startswith(FINALS_ID) for key in result["applications"])
         log(root, "history", {
             "saved_revision_id": result["saved_revision_id"], "ranked": result["ranked"],
+            "applications": result["applications"],
             "application_count": sum(result["applications"].values()), "receipt": canonical_hash(result),
         })
 

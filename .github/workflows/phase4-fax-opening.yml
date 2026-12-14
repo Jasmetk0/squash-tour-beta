@@ -1,0 +1,107 @@
+name: FAX v5 one real week with planned Finals and archived W2 verification
+on:
+  push:
+    branches:
+      - 'work/phase4-fax-with-finals-opening-20261214'
+    paths:
+      - 'tools/phase4_fax_play.py'
+      - '.github/workflows/phase4-fax-opening.yml'
+
+permissions: {}
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Check existing Calendar tests on the combined source
+        run: python -m pytest -o addopts= -q tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_fax_reference_entry_schedule.py
+      - name: Preview the two variants and save one new native population
+        run: python -u tools/phase4_fax_bootstrap.py create "$RUNNER_TEMP/new-run"
+      - name: Reopen the Saved population and deny premature Race and participant snapshots
+        run: python -u tools/phase4_fax_bootstrap.py restart "$RUNNER_TEMP/new-run"
+      - name: Install only the actual v5 pre-start history
+        run: python -u tools/phase4_fax_bootstrap.py history "$RUNNER_TEMP/new-run"
+      - name: Verify the new Saved history from another interpreter
+        run: python -u tools/phase4_fax_bootstrap.py check "$RUNNER_TEMP/new-run"
+      - name: Validate the seven actual windows and save their decisions
+        run: python -u tools/phase4_fax_play.py validate "$RUNNER_TEMP/new-run"
+      - name: Verify the first Draw and Health commits
+        run: python -u tools/phase4_fax_play.py draw "$RUNNER_TEMP/new-run"
+      - name: Open native W1 explicitly, save and verify the W1 Official
+        run: python -u tools/phase4_fax_play.py native "$RUNNER_TEMP/new-run"
+      - name: Reopen and verify simultaneous Entry on public and private routes
+        run: python -u tools/phase4_fax_play.py joint "$RUNNER_TEMP/new-run"
+      - name: Play W1 and confirm the two results before the Week Transition
+        run: python -u tools/phase4_fax_play.py play "$RUNNER_TEMP/new-run"
+      - name: Reopen W2 and verify player, match, award, Viewer and Entry evidence
+        run: python -u tools/phase4_fax_play.py verify "$RUNNER_TEMP/new-run"
+      - name: Authenticate the archived native W2 database
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: '16627639243'
+          DIGEST: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              name = "test_eleven_notice_slot_and_li0/pair.db"
+              if archive.namelist().count(name) != 1:
+                  raise ValueError("Expected exactly one v5 database")
+              with archive.open(name) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          echo "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c  $RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+      - name: Check the original non-Finals W2 on an authenticated disposable copy
+        if: always() && !cancelled()
+        run: |
+          python -u tools/phase4_fax_play.py original "$RUNNER_TEMP/new-run"
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+      - name: Check that the source tree is unchanged
+        if: always()
+        run: git diff --exit-code HEAD
+      - name: Retain only receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fax-v5-one-week-finals
+          path: |
+            ${{ runner.temp }}/new-run/population.json
+            ${{ runner.temp }}/new-run/reopened.json
+            ${{ runner.temp }}/new-run/history.json
+            ${{ runner.temp }}/new-run/reopened_history.json
+            ${{ runner.temp }}/new-run/validated.json
+            ${{ runner.temp }}/new-run/draw_and_health.json
+            ${{ runner.temp }}/new-run/w1.json
+            ${{ runner.temp }}/new-run/entry.json
+            ${{ runner.temp }}/new-run/w2.json
+            ${{ runner.temp }}/new-run/new_checked.json
+            ${{ runner.temp }}/new-run/original_checked.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,497 @@
+{
+  "source": {
+    "sha": "91a0d79e3863424b7a30bc9ca1b4381595c98148",
+    "run": 49181250025,
+    "job": 151294422772,
+    "artifacts": [
+      {
+        "id": 16713153341,
+        "name": "gen2-fax-regular-restart-v5",
+        "size_in_bytes": 353028,
+        "digest": "sha256:3b405e3d8c2fae4532339429b98bb6d59cf88b2dd6e22b7a96df63ffdefe360a"
+      },
+      {
+        "id": 16707611244,
+        "name": "gen2-fax-v5-verified-inputs-w26",
+        "size_in_bytes": 95726,
+        "digest": "sha256:5d3ee4db3978857efe7951c11b4bbd82c3761aaa5aa337ab29d0127cfc127607"
+      },
+      {
+        "id": 16706226797,
+        "name": "gen2-fax-v5-verified-inputs-w13",
+        "size_in_bytes": 46724,
+        "digest": "sha256:df552073a7bfe8591bef855a5cc482d8615873acf81eae3623b4bbd8bee2f2e0"
+      },
+      {
+        "id": 16705850459,
+        "name": "gen2-fax-v5-early-inputs-w13",
+        "size_in_bytes": 25550,
+        "digest": "sha256:9d9335adafac15fb2617d44d08a2fc3ac2baab04b9c7d2ad8384e39b1c9b3683"
+      },
+      {
+        "id": 16704443928,
+        "name": "gen2-fax-v5-early-restart-w5",
+        "size_in_bytes": 12895,
+        "digest": "sha256:e40525e91dca26d9087ac8cde28ef84dda4d5d48c85c27ea74f0b5c685fb5b45"
+      }
+    ]
+  },
+  "baseline": [
+    {
+      "completed": 5,
+      "open": 6,
+      "confirmed": 7,
+      "admin": {
+        "startup": 9.022079860000076,
+        "first_get": 60.641267116999984,
+        "second_get": 1.1212921250000818,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "bytes": 50286592,
+      "report": "efd6e764b694e75a4b31973da4a598c9e0ac2fa964ea4281166a3e978fb2a482",
+      "previous": null,
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+        "root": "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "checkpoint": "f7fc94f0432e2c6d99c3c693d4740efebf17681003921be8b4fae50801fe18fd",
+        "tour": "991b726fd9012c7f21c29af6de63befab9a3741cb88f956d194e4dcaf9776493",
+        "ranking": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "players": "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b",
+        "lifecycle": "c0be564c68255ae21568532951243ed2abfac917f2f5c688aa02d05c7decc129",
+        "health": "946952b500e575f26448936d5b561f12e148ffc9679b7f214a4972b67692ec45",
+        "turn_pro": "5196b61f4eaf84d0ddc9a34d6214651d2d74bc40ee8cc52b243b0bacad17332a"
+      }
+    },
+    {
+      "completed": 13,
+      "open": 14,
+      "confirmed": 18,
+      "admin": {
+        "startup": 9.274563168999975,
+        "first_get": 178.38136778199987,
+        "second_get": 1.1044731739998497,
+        "players": 1000,
+        "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+      },
+      "database": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "bytes": 127733760,
+      "report": "a965f1e69d0e94d3da968591f2204f946648179dcc26ceead0b2f503b42af9b2",
+      "previous": "cc305574f874851af7c772d6ecece2da5849cbe5179fd7313a9c7266fbf0aaea",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+        "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+        "checkpoint": "282c0723cec0d9d2aae9820f3bbf804624b2d308c15f2f9d6c387193a9556fba",
+        "tour": "34ad3b0f08f4fbc07db066a3defe9d1c24dfebdf84b117ecf442eeeddcb19601",
+        "ranking": "34b3e5b7475c222f50ac1fe4663d4ca076720ba9d7446ac12bc36ecd4da9b5cb",
+        "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+        "lifecycle": "ff4304432e4a77c6c997ce13093ae440d5bd888a18bcbbe4f0901f7dc688dbea",
+        "health": "1423d1cdb052efa8c838fd8ee3ee73ecdb31343a5bdc14f3d5a064e1440f5d72",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "completed": 26,
+      "open": 27,
+      "confirmed": 35,
+      "admin": {
+        "startup": 9.272466483000244,
+        "first_get": 332.53204926800026,
+        "second_get": 1.274936436999269,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "bytes": 248053760,
+      "report": "c316b2273a04bd0b8cb46d110512e51fde25ab4c7929c5a2906986be4b36a498",
+      "previous": "4b5c735a674c398d667069f16d41d53d53e301aa8b72af5ecd6c5c0fa477031b",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-2bd47ad7a614504e8dda0daca8123071",
+        "root": "cfc13816f818f6df3a0a6452ce6a7a424030d97621fd719b8a06bc802c106f9c",
+        "checkpoint": "44dcfe7085b85f01c4e3968df8f34d68ba30f2821cbe5c2e0a6518cc4accc486",
+        "tour": "93809852562cee22777503e801e44af8963ca086867ae19feee7656ce939e684",
+        "ranking": "a6149af4239adb52b97b2cca2622f5ecdcba9913543880200322944c16bcf81a",
+        "players": "f0b210f8c542aff3b15817d158939d56b38bb2d1092e02720f0130e73350bde0",
+        "lifecycle": "ce35dc74910375074f66d02d9c2518889d8a0f34641feb330fe5cb0452b29c3b",
+        "health": "edd8f4efb9182c7bf953efa537f9051f2b589db199b3ad8d398d05fd710b900b",
+        "turn_pro": "43c2311b49b264da9ef46673bc66bdba30a4a5892b90b99060a7049b866fca28"
+      }
+    },
+    {
+      "completed": 39,
+      "open": 40,
+      "confirmed": 52,
+      "admin": {
+        "startup": 9.525295491999714,
+        "first_get": 536.212927558,
+        "second_get": 1.5997741230003157,
+        "players": 1000,
+        "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+      },
+      "database": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+      "bytes": 373587968,
+      "report": "14c6ae6f77bc24ea9ee2008752f1db4c5d27af20775d912029c8eba62ba7ce44",
+      "previous": "6074c5e011caccdeed5f7a4cea4f21c304c100636a165e5aadc5b5e70e138351",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-0bf07a6fbd4151ef9332c2cd04b78680",
+        "root": "e479db50522276231e00032539dfc70eed11c097e709488bd4e3f0c2c5116d96",
+        "checkpoint": "e17f7a2b3f4bd87215bc64b3559a09a5fca583a3ff1a7492e6dc8a5a22e94299",
+        "tour": "3cf2ebec512f2b472e661fa93c651d2952618591ee6a4a7aa3cc1ceeec08cf61",
+        "ranking": "ce5d95d51d5c51c470973c399de3f020dac1008ae490ab931d6ba6154633542c",
+        "players": "39f9e1c3b6ee859aa368418aed2f29c5d073fc579327b5a6f0420382e013e904",
+        "lifecycle": "65c1b7afd0a932083263e9b13b67b18fe2ef56550aa486dcba68e506c2eecb7d",
+        "health": "bb959f528b019f94a12dfc55d840bf0661327f05028ea7e78e9a864163459d70",
+        "turn_pro": "9055797ff89bf945ab061ad604739a35c61d3d3ab31be0bc57095944b2234f9f"
+      }
+    },
+    {
+      "completed": 52,
+      "open": 53,
+      "confirmed": 69,
+      "admin": {
+        "startup": 9.525449775999732,
+        "first_get": 705.1308505180004,
+        "second_get": 1.4730102299999999,
+        "players": 1000,
+        "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+      },
+      "database": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+      "bytes": 498270208,
+      "report": "717ab2918661e07271f671f0216f434ec9270cb1ff6d9f24ffe2c2401fca388f",
+      "previous": "21b7cf5ce23d632b44b10802489b935617bd10262262ad00eb56a307eaf2d6dd",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-0600b780af235a0385b8f8e5fd240183",
+        "root": "83afe73cb54b1078421987e361baf16a0f2080ed66b595aae62b4da8d5c90a76",
+        "checkpoint": "30fbc86b10d077b451aa41182a0ab5c73e64d1586400b9d171e2236ccafe95c1",
+        "tour": "a34378d871cd8b7dc0d23040028e551da909c411ce68b7d99e5d4effe4aed561",
+        "ranking": "200202bc8287397590a7d0525a436011d26babdb3466d5fd9294d141849180ba",
+        "players": "65f7d2a3b477cb97312d6cc5457ea295c73e47fd92807778ba529e6dfe9188fa",
+        "lifecycle": "f651a63d9f223f1b5468830aa67fbfc619513883e30c4f08313b7478e8a95f22",
+        "health": "ea544473c0d6e6b7318babe99076b89fa09029d4f2f2f7316dcc3faed12b52f1",
+        "turn_pro": "b936b473f232f484e96966557ce9f96defbd7b07f8f05801b874dff04a120ae7"
+      }
+    },
+    {
+      "completed": 60,
+      "open": 61,
+      "confirmed": 79,
+      "admin": {
+        "startup": 9.52309431499998,
+        "first_get": 812.4037584750004,
+        "second_get": 1.8193859279999742,
+        "players": 1000,
+        "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+      },
+      "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "bytes": 573505536,
+      "report": "b4acbb8f5ef3c971171f5c6a505962a8c5d0baa894a6a1a23f5285dc2c14b8b8",
+      "previous": "d71ab07a08c8a7d6cd4b21ad73a09894172814f4c79eec606fe694aa20573265",
+      "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+      "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e",
+      "state": {
+        "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+        "root": "6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb",
+        "checkpoint": "00b34c899131bac909eaa1e8cc650769d9116bd825383d61570b792a94d9974c",
+        "tour": "2c3b308750c587a61dfe935b291e66e4eaabd032de88203847fa1b2978cec8ff",
+        "ranking": "6a9b2704dfbf769abc0955c13cca092592f9899c1b9ac6ad57c9f2bb2aaaa236",
+        "players": "207d7f28c4abe08b67c6f45b200d735d4cf2de650ad7c870fef7bdf371ee5e7d",
+        "lifecycle": "310e40964568f68c4d99fea3f5c71a7e505a2fa473332518aef0c55cf1d14465",
+        "health": "460cb5db9935b9baff4684622fa3f0b321deda0e706ccf46cf560a4e34618874",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  ],
+  "replay": {
+    "revisions": 330,
+    "steps": 722,
+    "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+    "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+    "anchor": "not-used"
+  },
+  "archive": [
+    {
+      "week": 3,
+      "changed": []
+    },
+    {
+      "week": 4,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 5,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 6,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 7,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 8,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 9,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 10,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 11,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 12,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 13,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    }
+  ],
+  "paired": {
+    "input": "4d068128848eeeb487a88cb207d2ff1a161e9f4d4ac41a89c545a33be3126cd8",
+    "through": 13,
+    "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+    "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+    "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+    "verified": [
+      "week",
+      "population",
+      "entry",
+      "revision_ids",
+      "draws",
+      "matches",
+      "slots",
+      "results",
+      "rallies",
+      "slot_hash",
+      "opportunities",
+      "opportunity_hash",
+      "new_pros",
+      "new_state"
+    ]
+  },
+  "integration": {
+    "buuk": "e8fb488147ea606d6083334c53c3f381c972e970",
+    "run": 49239224644,
+    "job": 151481413230,
+    "observed_utc": "2026-12-14T07:54:32Z",
+    "checks": [
+      {
+        "number": "2169",
+        "sha": "e38b0e289964cceb4a1f144d88d46d041fc3daee",
+        "merged": false,
+        "draft": true,
+        "state": "unstable",
+        "counts": {
+          "success": 32,
+          "skipped": 43,
+          "failure": 1
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151282858091,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151282110424,
+            "failure"
+          ]
+        ]
+      },
+      {
+        "number": "2171",
+        "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 91,
+          "skipped": 4
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151242207344,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151241602255,
+            "success"
+          ]
+        ]
+      },
+      {
+        "number": "2174",
+        "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 77,
+          "skipped": 29,
+          "cancelled": 2
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151241409249,
+            "success"
+          ],
+          [
+            "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+            151240819555,
+            "cancelled"
+          ],
+          [
+            "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+            151240819427,
+            "cancelled"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151240802907,
+            "success"
+          ]
+        ]
+      },
+      {
+        "number": "2178",
+        "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 10,
+          "skipped": 6
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151260799039,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151260310407,
+            "success"
+          ]
+        ]
+      },
+      {
+        "number": "2179",
+        "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 16,
+          "skipped": 6
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151261631958,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151261269222,
+            "success"
+          ]
+        ]
+      },
+      {
+        "number": "2182",
+        "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 11,
+          "skipped": 7
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151275624017,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151275315467,
+            "success"
+          ]
+        ]
+      },
+      {
+        "number": "2183",
+        "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+        "merged": false,
+        "draft": false,
+        "state": "clean",
+        "counts": {
+          "success": 29,
+          "skipped": 4
+        },
+        "quality": [
+          [
+            "SonarCloud Code Analysis",
+            151276568833,
+            "success"
+          ],
+          [
+            "CodeScene Code Health Review (buuk)",
+            151276232002,
+            "success"
+          ]
+        ]
+      }
+    ]
+  }
+}

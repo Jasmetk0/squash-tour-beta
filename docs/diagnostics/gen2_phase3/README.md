@@ -1,5 +1,7 @@
 # Gen II · předání nočního bloku 13.–14. 12. 2026
 
+**Aktualizace 14. 12.** [Předání fáze 4 a dokončená W60](../gen2_phase4/README.md) má přednost před zdejšími průběžnými stavy.
+
 **Začni zde.** Souhrn níže nahrazuje starší průběžné stavy v tomto souboru. `buuk` zůstal na `e8fb488147ea606d6083334c53c3f381c972e970`. Bez merge, změny výchozího enginu, pravidel nebo bezpečnostních prahů. Produktové rozhodnutí a merge patří Radimovi. [Kontrola všech stránek na konkrétních SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49181315963/job/151294632647) k 14. 12. 00:52 v Praze.
 
 ## Pořadí pro Radima

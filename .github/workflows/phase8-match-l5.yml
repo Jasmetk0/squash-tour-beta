@@ -31,7 +31,7 @@ jobs:
         run: |
           echo "python version $(python -V)"
           lscpu | head -22
-          cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max
+          grep MemTotal /proc/meminfo
           python scripts/benchmark_match_engine.py set --repeats 2
           python scripts/benchmark_match_engine.py set --repeats 1 --profile "$RUNNER_TEMP/set.prof"
           python - <<'PY'

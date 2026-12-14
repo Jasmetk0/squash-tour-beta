@@ -51,9 +51,40 @@ def _lineage(path):
             "WHERE run_id='run'")}
     lineage, current = [], head
     while current is not None:
-        lineage.append(rows[current])
-        current = rows[current][2]
+        # Each revision can be visited once. A missing or cyclic link must
+        # fail before Restore, even when Python assertions are disabled.
+        if current not in rows:
+            raise AssertionError(f"Missing or repeated Saved revision: {current}")
+        revision = rows.pop(current)
+        lineage.append(revision)
+        current = revision[2]
     return lineage[::-1]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("oldest_parent", [None, "r1", "r2", "r3", "missing"])
+def test_restore_target_lineage_is_finite_and_complete(tmp_path, oldest_parent):
+    """Synthetic SQLite metadata isolates the harness from the real HTTP acceptance."""
+    path = tmp_path / "lineage.db"
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript("""
+            CREATE TABLE run_branches (branch_id, saved_head_revision_id);
+            CREATE TABLE branch_saved_revisions (
+                run_id, revision_id, sequence, parent_revision_id, content_hash
+            );
+            INSERT INTO run_branches VALUES ('branch', 'r3');
+        """)
+        db.executemany("INSERT INTO branch_saved_revisions VALUES ('run', ?, ?, ?, ?)", [
+            ("r1", 1, oldest_parent, "a"), ("r2", 2, "r1", "b"), ("r3", 3, "r2", "c"),
+        ])
+        db.commit()
+    before = path.read_bytes()
+    if oldest_parent is None:
+        assert _lineage(path) == [("r1", 1, None, "a"), ("r2", 2, "r1", "b"), ("r3", 3, "r2", "c")]
+    else:
+        with pytest.raises(AssertionError, match="Missing or repeated Saved revision"):
+            _lineage(path)
+    assert path.read_bytes() == before
 
 
 def _assert_v2_storage(path):

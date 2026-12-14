@@ -24,6 +24,20 @@ Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f44
 * `NativeCanonicalTournamentResult.winner_player_id` čte vítěze přesně z `topology.terminal_group_id`. `calendar_global_slot_service` ukládá hráče i příděly do lokálního potvrzení. Veřejný doklad nese otisky a částky, identitu vítěze z něj nelze přečíst. Původní SQLite se nezveřejňuje.
 * S2 W2 má 1 000 hráčů, HEAD `gen2-saved-e83b69f28d685a6480f531ba85ef219a` a kořen `83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4`. Úplný nezávislý replay od migrace stále probíhá.
 
+### Počty po edicích a vítěz
+
+[Druhá kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49293921208/job/151668195630) na `1b5d11287d947a74e8260934fe05bdaf3c5f2660` ověřila každý řádek 001–079 samostatně proti uloženému přehledu, dále potvrzené Finals a shodu celého indexu v Gitu.
+
+| Edice | Počet | Zápasů na edici | Přídělů na edici |
+| --- | ---: | ---: | ---: |
+| Liché 001–079 | 40 | 35 | 36 |
+| Sudé 002–078 | 39 | 51 | 52 |
+| Finals 080 | 1 | 7 | 8 |
+
+Pro soukromou kontrolu nad již existující kopií databáze S2 W2 slouží `PYTHONPATH=src:. python tools/check_phase5_fax_finish.py /cesta/phase5.db --show-player-id`. Spusť ji na předávací větvi se soubory v tomto adresáři. Zdroj otevírá pouze ke čtení a pracuje s dočasnou kopií. Kontroluje celý řetězec revizí, příkazy, oba přímé postupy, výběr, los, vítěze skutečného terminálního uzlu a jeho 1 800 bodů v S2. Bez volby `--show-player-id` se identita nevypisuje. Nehraje žádný zápas.
+
+Tento dodatečný nástroj má ověřenou strukturu skutečného řetězce a izolované kontroly odmítnutí chybného vítěze, hráče mimo pole, částky a publikace. Neměl přístup k původní dočasné databázi, takže se jím konkrétní ID vítěze v tomto běhu neověřilo. V souhrnu zůstává pouze doložený výsledek.
+
 ## Nezávislé založení stejné historie
 
 [Párová kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49280926780/job/151623249442) na `d97f485e4b9b8d580a5b6f14fc5bf9a2f6cbbf85` porovnala dvě založení od nuly, doložená archivy 16746821194 a 16748444432. Shodují se všechny vydané identity, 23 nativních Saved revizí, jejich jednotlivé otisky uložených payloadů, souhrny všech deseti kroků, Tour, Official W2 a kořen migrace `e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014`. Shoda zachovává identitu vstupu včetně Runu, Branch a Saved. O zakládání s jinou identitou a původním archivu nic dalšího nedokazuje.

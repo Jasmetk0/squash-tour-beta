@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T13:08:55.392Z",
+  "as_of": "2026-12-14T13:11:49.679Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -105,6 +105,37 @@
       "job": 151665542039,
       "status": "failure",
       "cause": "The reporting allowlist rejected the adopted source Saved ID. The corrected report checks the reference against the exact selection Save, then omits it from the aggregate record."
+    },
+    {
+      "name": "full-index-and-per-edition-verification",
+      "sha": "1b5d11287d947a74e8260934fe05bdaf3c5f2660",
+      "run": 49293921208,
+      "job": 151668195630,
+      "status": "success",
+      "checked_artifact": 16754240777,
+      "reviewed_ledger": "b0d7e2abc28b0300053c009893583e780985bdad",
+      "actual_sport_simulated": false,
+      "verified_edition_counts": {
+        "odd_001_through_079": {
+          "editions": 40,
+          "matches_each": 35,
+          "awards_each": 36
+        },
+        "even_002_through_078": {
+          "editions": 39,
+          "matches_each": 51,
+          "awards_each": 52
+        },
+        "finals": {
+          "editions": 1,
+          "matches_each": 7,
+          "awards_each": 8
+        }
+      },
+      "champion_checker": {
+        "helpers": "passed",
+        "database_check": "not run; database is private to the original ephemeral job and not uploaded"
+      }
     }
   ],
   "annual": {

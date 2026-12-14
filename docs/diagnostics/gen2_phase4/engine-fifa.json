@@ -75,7 +75,9 @@
       "schedule_sha": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
       "e_against_d_pct": -3.890409788859628,
       "f_against_e_pct": -0.3364501515597751,
-      "decision": "F changes sign versus E between ordered pairs. Keep E's existing Python derivation. No new comparison of full-game time on the PR head."
+      "decision": "F changes sign versus E between ordered pairs. E preserves the existing Python seed derivation. Only the separate paired run below compares the final PR SHA.",
+      "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+      "native_draws_per_E_or_F_phase": 593537
     },
     "platform": {
       "run": 49239057294,
@@ -146,8 +148,173 @@
       "preflight_job": 151480939128,
       "partition_count": 9,
       "collected": 5111,
-      "status_at_checkpoint": "in_progress",
-      "tested_merge_ref": "850858053ed10a52f393411e2dfa9b73c904901f"
+      "status_at_checkpoint": "success",
+      "tested_merge_ref": "850858053ed10a52f393411e2dfa9b73c904901f",
+      "aggregation_job": 151496562666,
+      "distinct_nodes": 5111,
+      "passed": 5106,
+      "skipped": 5,
+      "overlaps": 0
+    },
+    "final_dense": {
+      "run": 49244122667,
+      "job": 151497627118,
+      "artifact": 16731492886,
+      "workflow_sha": "358e565b9c918a4e90deeebd97d06529d1c61d70",
+      "forked_from_driver": "2be5d39e682824e14a43f304174f6880659f87dc",
+      "pins": {
+        "control": "6c25b8b53279f75753b8b87efe826b9e59451675",
+        "trial": "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+        "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db"
+      },
+      "byte_identical_with_49173180122": false,
+      "input_sha256": "e80c79c282c00b359fab5beab1a1097a57c9fc6b420e9196b3c189a2be449c5f",
+      "input_bytes": 3559424,
+      "python": "3.11.16",
+      "sqlite": "3.46.1",
+      "cpu": "model name\t: AMD EPYC 7763 64-Core Processor",
+      "harness_sha256": "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08",
+      "segment_sha256": "7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e",
+      "wrapper_sha256": "cdc98f9109557713aba07ef133e9d1ee65d457ad08e39697a202c89c290b3ffb",
+      "order": "DEED",
+      "route": {
+        "players": 1040,
+        "editions": 16,
+        "weeks": 5,
+        "calendar": 52,
+        "draw_size": 8,
+        "block": 5
+      },
+      "mode": "D writer on, E writer plus opt-in sampler on. L5, K-27, serial result reuse, zero workers. Separate full Python branch comparisons run in the verification tests, outside this timing.",
+      "proof": {
+        "ordered_commands_matches_roots_sha256": "56518e398b3bf3a6452f47d587822b4435e7ab4a4b6ac874a6f8500b78632429",
+        "last_saved_root": "d08212ca186291ad07baefe5a523d4d92bcdfdbe6fdfa07a71a5eeeb7cb92a85",
+        "replay_anchor": "not-used"
+      },
+      "trials": [
+        {
+          "trial": "1D",
+          "total_s": 216.39039447799996,
+          "cpu_s": 213.85324777099999,
+          "opening_s": 2.306757300000015,
+          "play_s": 105.05335188499993,
+          "slots_s": 74.5506780209999,
+          "save_s": 6.338752945000465,
+          "reopen_s": 2.1661562400000207,
+          "replay_s": 95.92910099599999,
+          "tree_peak_mib": 1097.92578125,
+          "db_bytes": 49295360,
+          "draws_play": 0,
+          "draws_replay": 0,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "2E",
+          "total_s": 215.13566559199995,
+          "cpu_s": 212.538811407,
+          "opening_s": 2.414054978000024,
+          "play_s": 104.52851362899997,
+          "slots_s": 73.23981903400028,
+          "save_s": 6.367351954000469,
+          "reopen_s": 2.1764559650000592,
+          "replay_s": 93.40176813300002,
+          "tree_peak_mib": 1099.56640625,
+          "db_bytes": 49295360,
+          "draws_play": 593502,
+          "draws_replay": 593502,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "3E",
+          "total_s": 215.0852083709999,
+          "cpu_s": 212.52759854800001,
+          "opening_s": 2.324198260000003,
+          "play_s": 105.50866706300008,
+          "slots_s": 73.98506422199966,
+          "save_s": 6.367236559000162,
+          "reopen_s": 2.212952251000047,
+          "replay_s": 93.88066297900002,
+          "tree_peak_mib": 1094.9140625,
+          "db_bytes": 49295360,
+          "draws_play": 593502,
+          "draws_replay": 593502,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "4D",
+          "total_s": 217.70016521800017,
+          "cpu_s": 214.932789751,
+          "opening_s": 2.352780273999997,
+          "play_s": 105.44250174400008,
+          "slots_s": 74.69995351199998,
+          "save_s": 6.3690867349995415,
+          "reopen_s": 2.2632886610001606,
+          "replay_s": 96.313530549,
+          "tree_peak_mib": 1095.26171875,
+          "db_bytes": 49295360,
+          "draws_play": 0,
+          "draws_replay": 0,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        }
+      ],
+      "means": {
+        "total_s": {
+          "D": 217.04527984800006,
+          "E": 215.11043698149993,
+          "delta_pct": -0.8914466455364201
+        },
+        "cpu_s": {
+          "D": 214.393018761,
+          "E": 212.53320497750002,
+          "delta_pct": -0.8674787053459365
+        },
+        "opening_s": {
+          "D": 2.329768787000006,
+          "E": 2.3691266190000135,
+          "delta_pct": 1.6893449779060488
+        },
+        "play_s": {
+          "D": 105.2479268145,
+          "E": 105.01859034600002,
+          "delta_pct": -0.21790117434254963
+        },
+        "slots_s": {
+          "D": 74.62531576649994,
+          "E": 73.61244162799997,
+          "delta_pct": -1.3572795345606514
+        },
+        "save_s": {
+          "D": 6.353919840000003,
+          "E": 6.367294256500315,
+          "delta_pct": 0.21049079681672023
+        },
+        "reopen_s": {
+          "D": 2.2147224505000906,
+          "E": 2.194704108000053,
+          "delta_pct": -0.9038759008162534
+        },
+        "replay_s": {
+          "D": 96.1213157725,
+          "E": 93.64121555600002,
+          "delta_pct": -2.5801771402816365
+        },
+        "tree_peak_mib": {
+          "D": 1096.59375,
+          "E": 1097.240234375,
+          "delta_pct": 0.05895386281382642
+        }
+      },
+      "decision": "Keep the opt-in candidate in Draft. A 0.89% mean total reduction and 0.22% mean play reduction on one machine do not support general adoption. Both totals favor E. The second play comparison favors D. Retain the Python fallback.",
+      "limit": "The two dense jobs used different source databases and runner CPU models. Compare arms only within each job. Matching schedule and hashes of the two harness components do not establish matching inputs across jobs.",
+      "status": "success"
     }
   },
   "fifa": {
@@ -749,5 +916,5 @@
       }
     }
   },
-  "captured_utc": "2026-12-14T08:13:20.515Z"
+  "captured_utc": "2026-12-14T08:47:05.338Z"
 }

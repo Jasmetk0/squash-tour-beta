@@ -1,0 +1,40 @@
+{
+  "run": 49243113552,
+  "job": 151494239338,
+  "sha": "587c523e0b81d835c7e26cffbfeee4526cd1101b",
+  "independent": [
+    {
+      "head": "saved-revision-af74598161e34b58a04c4ec9824b05bd",
+      "calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "planned_finals": true,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19482,
+      "official_w2": "ea0729aa2c9448fb80d7ecca2442c91945632a54c5aa0f319af3272dacc5bd2f",
+      "tour": "ba500a9424a376f37f3da2814ad6bbdb163ff7f2e58c6cc0a39d15feb861d866",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false
+    },
+    {
+      "head": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "calendar": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+      "planned_finals": false,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19613,
+      "official_w2": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+      "tour": "ac3415033d0aeb66e4f36341bafceeb640eca06f9c0b3cac5635cf8d88f513eb",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false,
+      "source": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+    }
+  ]
+}

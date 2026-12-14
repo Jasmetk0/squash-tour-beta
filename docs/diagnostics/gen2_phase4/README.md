@@ -2,6 +2,19 @@
 
 Předání v #2177, navazuje na [fázi 3](../gen2_phase3/README.md) na `409dd17b02e029babc286e33f27a8426a5e986b8` a [měření fáze 2](../gen2_phase2/README.md). O merge rozhoduje Radim. Interní vývoj bez povolení k externímu vydání.
 
+## Stav v 09:50 SEČ
+
+**Běží W19–W25**, [49240997012 / 151487207767](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49240997012/job/151487207767), SHA `1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a`. Pro další práci použít nejnovější ověřený bod, číst porovnání a plný replay odděleně. Nespouštět nový rok, pokud tento běh pokračuje. Ověřená W13 má stejnou SQLite, všech 69 položek historie a celou odpověď Adminu jako 49181250025. Prvních 11 týdnů od W3 opět prošlo proti Pythonu. [Doklady W13](w13.json) a [ověření archivu 16731277516](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49247106657/job/151507676222). Čas 178,381 → 28,032 s, opakování 0,920 s. Při W13 načteno 3 124 329 B, transfer 0,0018 s a dekódování 0,0244 s. Diagnostika průběžného Race ověřila 18 edic a 792 příspěvků, 177 034 bodů. Není to rozhodná publikace.
+
+- **Admin [#2186](https://github.com/Jasmetk0/squash-tour-beta/pull/2186)** `a2ff8f68107c52fb036cb67bc71837eea31b5c0f` nad #2171. Fast CI 49241092627/151504033988, 5 105 prošlo, 5 přeskočeno, žádný překryv. [Technický rozbor](inspection.md).
+- **Determinismus.** [Důkaz W3–W7 a návrh verzování](https://github.com/Jasmetk0/squash-tour-beta/tree/f8109f1e2a61d820532a24a3f001ba2217ceb09a/docs/diagnostics/gen2_phase4_identity). Beze změny modelu.
+- **Nový samostatný Run s Finals.** [49243113552](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49243113552/job/151494239338) `587c523e0b81d835c7e26cffbfeee4526cd1101b` skutečně odehrál W1, 86 zápasů, 88 příspěvků, 19 482 bodů. [Obě ověřené W2](w2-contrast.json). Na 2c5b7a51 prošlo zvlášť 108 kontraktů a 9 komponentních zkoušek zúžené cesty #2089/#2091. [Podklady a omezení](fax_main_only.md). Bez zpětné změny 080. Neuzavřena S1.
+- **FAX [#2169](https://github.com/Jasmetk0/squash-tour-beta/pull/2169)** nově `245c026515fb572f66d2b77018112fc2c1b8b01d`, jediný potomek dřívějšího e38b0e28. 150 kontrol a samostatný W2 prošly na 49241902216. CodeScene 151500412404 snížila počet dotčených souborů z 33 na 32. Native Entry 6,40 → 8,28. [Zbývající konkrétní pravidla a stav CI](quality.json). Draft zůstává blokovaný, Fast CI 49244960045 běží.
+- **MatchEngine [#2184](https://github.com/Jasmetk0/squash-tour-beta/pull/2184)** `5c8df0689457e68bb11fd31630ee317cb44bfb07`, Fast CI 49239056771/151496562666 5 106 prošlo, 5 přeskočeno, žádný překryv. [DEED 49244122667](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49244122667/job/151497627118) pro skutečný konečný kandidát má přednost před dřívějším prototypem. Na 1 040 hráčích, 16 edicích a 5 týdnech je změna celku 217,045 → 215,110 s (−0,89 %), hraní −0,22 %, replay −2,58 %. Všechny kořeny, 290 příkazů, 342 zápasů, 194 Save a restart se shodují v tomto páru. Vstup i CPU se liší od DEFFED. Kandidáta ponechat vypnutého mimo integrační frontu. [Strojové podklady](engine-fifa.json).
+- **Bezpečnost [#2185](https://github.com/Jasmetk0/squash-tour-beta/pull/2185)** `a98b396b29dc716fcf044d4eeb2d149cd28a0911`, Fast CI 49241417227/151504818288 5 121 prošlo, 5 přeskočeno, žádný překryv. CodeScene i Sonar PR zelené. Čeká na vlastníka a pozdější kontrolu buuk. FIFA `df560161101bb88196b87d33f204bfa0c0c6fe7c` je kandidát ve větvi bez samostatné PR matice. Vedle ABBA a 16 kontrol prošlo [dalších 66 kontrol](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49244001941/job/151497207628) včetně oddělení validačních dat na `72af0c678324a30f130168d3d4603ef12da8e822`.
+
+<details><summary>Průběžné stavy před 09:50 a zdroje měření</summary>
+
 ## Převzetí v 08:54 SEČ
 
 [Úplné stránky kontrol a SonarCloud](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239224644/job/151481413230) na `e9faa4279f839842a22c48394f3f1737c4705454`. [Strojově čitelné SHA, výsledky a kontrolní body](baseline.json).
@@ -39,3 +52,5 @@ Předání v #2177, navazuje na [fázi 3](../gen2_phase3/README.md) na `409dd17b
 ### W5 ověřena, W13 a pozdější kontrolní body dosud běží
 
 [Kontrola 49243371918](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49243371918/job/151495082879) na `a465567c84283ad227f46a7ee1499157b5efe245` znovu ověřila archiv 16730421162 ze živého běhu 49240997012. [Přesné naměřené hodnoty W5](w05.json). Reference 60,431 s → kandidát 12,013 s, stejný stroj a stejných 50 286 592 bajtů SQLite. Opakování 0,943 s → 1,038 s. Potvrzeno všech 23 stavů včetně migrace, úplný otisk odpovědi a všechna pozorování W3–W5. Na stejné kopii bylo nezávisle zkontrolováno 300 příspěvků, 65 170 bodů, sedm edic. Výběr Finals se zde neprovádí. Kontroly CodeScene a Sonar na novém #2185 prošly.
+
+</details>

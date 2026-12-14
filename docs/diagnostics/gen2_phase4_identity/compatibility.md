@@ -28,6 +28,6 @@ Samostatně schválit, zda má u nových Runů pouhá výměna technických iden
 
 - Starý v5 včetně známého W60 a všech negativních kontrol musí zůstat čitelný a přehratelný se shodnými kořeny a původními ID. V4 samostatně pouze z doložených vstupů.
 - U nové politiky porovnat dvě samostatně zapsané historie s jedinou kontrolovanou změnou ID. Vyžadovat odlišné otisky původu, ale totožná sportovní fakta, včetně vývoje, příspěvků, pořadí, bodů ve výměnách a vítězů. V každé historii samostatně ověřit úplné logy včetně jejich vlastních kotev.
-- Ověřit pořadí souběžných slotů, retry, Save, restart, Restore, Fork a úplný replay bez kotvy v Pythonu. Ověřit i záporné případy se změnou identity na disku bez nového podpisového řetězce, cizím zápisem, záměnou politiky a manipulací se sportovním klíčem.
+- Ověřit pořadí souběžných slotů, retry, Save, restart, Restore, Fork a úplný replay bez kotvy v Pythonu. Ověřit i záporné případy se změnou identity na disku bez platné návaznosti otisků, cizím zápisem, záměnou politiky a manipulací se sportovním klíčem.
 - Archivní bránu zachovat přísnou. Zvlášť doložit shodu nad totožnými vstupy a odlišnost neúplného archivu. Žádné vypuštění otisků, přeskočení kontroly ani přeznačení původního selhání.
 - Změnu sportovního kontraktu a verzí nenasazovat bez výslovného souhlasu vlastníka. Externí vydání podléhá samostatné kontrole projektu.

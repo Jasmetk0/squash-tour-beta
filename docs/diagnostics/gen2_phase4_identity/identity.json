@@ -1,0 +1,215 @@
+{
+  "input": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+  "w3_start": "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700",
+  "weeks": [
+    {
+      "head": "gen2-saved-a6bb5dc861d34d389741d29e3b0c5e78",
+      "roots": [
+        "aaa5542608a2682749c10eaecfe250f29bf9e14ccaf0f23e24fb53cea194517c",
+        "0edcb938c86bcf0ae8d320e3a4ca4a806f165bda98d0d7b9ddfac1ce05af28dd"
+      ],
+      "matches": [
+        51,
+        51
+      ],
+      "comparable": 51,
+      "different_contexts": 0,
+      "different_points": 0,
+      "different_scores": 0,
+      "rallies": [
+        2769,
+        2769
+      ],
+      "score_witness": null,
+      "week": 3
+    },
+    {
+      "head": "gen2-saved-de35a0dbf2a3489ea13bf83fd7718942",
+      "roots": [
+        "5118d28d32e9cc79693f87a3f9ef596800651c9a3d46b08768925188d18432e3",
+        "f8eb74f4df6847724742cd34e509ee34d7e33a8d5827b89251bf4708bec11e17"
+      ],
+      "matches": [
+        86,
+        86
+      ],
+      "comparable": 86,
+      "different_contexts": 5,
+      "different_points": 0,
+      "different_scores": 0,
+      "rallies": [
+        4807,
+        4807
+      ],
+      "score_witness": null,
+      "week": 4
+    },
+    {
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "roots": [
+        "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "952672366fe9028dc76920587809cf43bdb0f7f73ee62303b55c6d0831e696c6"
+      ],
+      "matches": [
+        35,
+        35
+      ],
+      "comparable": 35,
+      "different_contexts": 3,
+      "different_points": 0,
+      "different_scores": 0,
+      "rallies": [
+        2016,
+        2016
+      ],
+      "score_witness": null,
+      "week": 5
+    },
+    {
+      "head": "gen2-saved-26eca3fce2104f28809dac0478375b27",
+      "roots": [
+        "2628e47e6b72fbbd9570ed586913bba5edb20a6952d553ad6915415bde9d9f38",
+        "c699f48cfc81ff786a94032d515c582ebc0d96acc9db52013407d07fb6060d5a"
+      ],
+      "matches": [
+        51,
+        51
+      ],
+      "comparable": 51,
+      "different_contexts": 0,
+      "different_points": 0,
+      "different_scores": 0,
+      "rallies": [
+        2865,
+        2865
+      ],
+      "score_witness": null,
+      "week": 6
+    },
+    {
+      "head": "gen2-saved-44b4ae43407a4525bc39eeb0040edc74",
+      "roots": [
+        "3bf505cadc36e04b93942fa3de091510d3614f2adddf5742456de73d9dc86b15",
+        "b7a4975d56fe878722fdb1cce42ae149f129363b87073e7f7656827dbede2eb4"
+      ],
+      "matches": [
+        86,
+        86
+      ],
+      "comparable": 86,
+      "different_contexts": 6,
+      "different_points": 1,
+      "different_scores": 1,
+      "rallies": [
+        4803,
+        4801
+      ],
+      "score_witness": {
+        "match": "be89211e790a89d7e8a824fa6d0b68e7ebf8920927bee2a321c55577761bc95f",
+        "seed": 808948645916688646,
+        "projected_deltas": [
+          {},
+          {
+            "mental": [
+              77,
+              78
+            ],
+            "clutch": [
+              79,
+              80
+            ]
+          }
+        ],
+        "scores": [
+          [
+            [
+              false,
+              11,
+              9
+            ],
+            [
+              false,
+              11,
+              5
+            ],
+            [
+              false,
+              11,
+              5
+            ]
+          ],
+          [
+            [
+              false,
+              11,
+              9
+            ],
+            [
+              false,
+              11,
+              5
+            ],
+            [
+              false,
+              11,
+              3
+            ]
+          ]
+        ],
+        "rallies": [
+          53,
+          51
+        ],
+        "winner_changed": false,
+        "same_anchor_replays": 2
+      },
+      "week": 7
+    }
+  ],
+  "provenance": [
+    {
+      "source": "gen2-saved-49533f5672cd456793d68afe3111c6b7",
+      "plan": "4df4b64b00ba65d037ba67521aa847c92dab45a680ba81a4505195c566f289cd",
+      "binding": "0c9eee788c8fe8ae2b37aefb89c289d6d459eff47f9b816a5d319f9edb97421a",
+      "execution": "4a3516dc50102779aa36c4076629dbb4ee85fd9c2f8b062e8c0aefe5deb4751e",
+      "snapshot": "adcc3c311be3ce241f12eb47ae6eeb323c314a7b4d61f859ce021f6b441797d9",
+      "request": "03a536fb7e5d376ff437de7a7b5a607dd76674c49f77d9a7df9ceeb93858fac2",
+      "anchor": "bab101a3e4ae1181a8cbaff906a79c3cce76a1748be98957248be1ceeb40a2f6",
+      "checkpoint": "d3d65b9b79c27e26ebf6f4adf00398270e7846b92aeb46f44ab34ad6d3e94dfa"
+    },
+    {
+      "source": "gen2-saved-7c5a6dcb830b538e9bdf58b27d851368",
+      "plan": "c155e0dfaeef763cc22e8a346df0c1d06985affa5754e0c1aeedd131beb66122",
+      "binding": "9a08ba8cc16c77c855410d869bf5be086467cfba2eaa0243878a699951bcb697",
+      "execution": "b09ec8067ec33d55d4bf386ab068d332a9b7d21168eea9e6feeb34d0c5f3a655",
+      "snapshot": "0be3084b80624ce18665d004f58b472cf6a2691b9042844362ce756df4c1132a",
+      "request": "958247f7066cc52044f442e1041f6e886dc71817deb863374ba86a1de3e79280",
+      "anchor": "5c5ac3be6b73e349ddeda929687392b5ce619bfa773160b72063091e39e307ac",
+      "checkpoint": "e85ea6e5f3442a90a8f4ff6a4bef94e64c3d035cf702e1c8ab52d4a693328094"
+    }
+  ],
+  "development": {
+    "pre": "a0d6e72e38dea3ce0dd866fe99b7f5e8dcdc3676dc0a457d11801d49cd969f8f",
+    "post": [
+      "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944",
+      "4deb0dfefe85335fc60f6c21ffaccbe94de3d9bf1505bf139727a91f519f5e96"
+    ],
+    "kernel_comparisons": 4,
+    "players": 141,
+    "changed_attributes": 156,
+    "example": {
+      "attribute": "Toughness",
+      "threshold": 1098,
+      "modulus": 610000,
+      "rolls": [
+        821,
+        531142
+      ],
+      "before": 89,
+      "after": [
+        90,
+        89
+      ]
+    }
+  }
+}

@@ -18,7 +18,7 @@ Následující odkazy míří do nezměněných zdrojových souborů této větv
 2. [Nativní převzetí](../../../src/beta_engine/application/native_canonical_draw_adoption.py#L209-L238) uloží `canonical_binding`, `created_saved_head` a `played_saved_head`. [Binding](../../../src/beta_engine/domain/tournaments/native_canonical_knockout.py#L80-L123) chrání ID, obsah zdroje a plán. [Otisk provedení](../../../src/beta_engine/domain/tournaments/calendar_tour.py#L188-L207) zahrnuje binding i zdrojové ID.
 3. [Slot](../../../src/beta_engine/domain/tournaments/calendar_global_slots.py#L669-L700) má ve svém otisku autority edic. [Zmrazení a výpočet zápasu](../../../src/beta_engine/domain/tournaments/calendar_global_slots.py#L1204-L1323) dále zapisují zdrojový head, otisk vstupu a příkazu. [Kotva](../../../src/beta_engine/domain/players/calendar_continuation_match.py#L95-L110) svazuje původ s logem zápasu. Jiný otisk logu sám o sobě nedokazuje jiné skóre. [Seed zápasu v tomto typu losu](../../../src/beta_engine/domain/tournaments/canonical_knockout_feeders.py#L61-L78) vychází z draw seedu, edice, sezony a uzlu zápasu.
 4. [CheckpointHash](../../../src/beta_engine/experiment_gen2/l5hash.py#L97-L148) zahrnuje kanonické události včetně těchto slotů. Za W3 se v původním pokusu lišily před vývojem checkpointy `d3d65b9b…` a `e85ea6e5…`. Otisk hráčů byl na obou stranách `a0d6e72e…`, odehrálo se 51 zápasů a 2 769 výměn.
-5. [Nativní týdenní přechod](../../../src/beta_engine/domain/players/calendar_native_sporting_intake.py#L168-L181) volá [develop_and_recover](../../../src/beta_engine/domain/players/calendar_sporting_week.py#L166-L223). Vstupem pro [`_roll`](../../../src/beta_engine/domain/players/sporting.py#L228-L233) je posloupnost ID politiky, otisku checkpointu, seedu příkazu, ID hráče a jména atributu spojená znakem `|`. Z BLAKE2b o 8 bajtech, čteného jako celé číslo v pořadí big-endian, se vezme zbytek po dělení `10000 × W`. U W61 je dělitel 610 000. Při nenulovém směru změny a zbytku roční sazby dostane krok jednotku navíc, pokud je los pod tímto zbytkem. Seed 231 se nezměnil, ale jiný otisk mění los. Po přechodu se liší hráči `dabf4b81…` a `4deb0dfe…`.
+5. [Nativní týdenní přechod](../../../src/beta_engine/domain/players/calendar_native_sporting_intake.py#L168-L181) volá [develop_and_recover](../../../src/beta_engine/domain/players/calendar_sporting_week.py#L166-L223). Vstupem pro [`_roll`](../../../src/beta_engine/domain/players/sporting.py#L228-L233) je posloupnost ID politiky, otisku checkpointu, seedu příkazu, ID hráče a jména atributu spojená znakem `|`. Z BLAKE2b o 8 bajtech, čteného jako celé číslo v pořadí big-endian, se vezme zbytek po dělení `10000 × W`. Při 61 týdnech v roce je dělitel 610 000. Při nenulovém směru změny a zbytku roční sazby dostane krok jednotku navíc, pokud je los pod tímto zbytkem. Seed 231 se nezměnil, ale jiný otisk mění los. Po přechodu se liší hráči `dabf4b81…` a `4deb0dfe…`.
 6. [Projekce hráče](../../../src/beta_engine/domain/simulation_slots.py#L181-L265) převádí 57 atributů přes zaokrouhlené skupinové průměry na sedm hodnot MatchEnginu. Mnoho jednotlivých rozdílů se tím ještě neprojeví. Teprve rozdílný vstup do zápasu může při stejném seedu změnit průběh bodů, délku nebo výsledek. Počty výměn nejsou úplný záznam skóre.
 
 ## Přísná archivní kontrola
@@ -50,4 +50,31 @@ node docs/diagnostics/gen2_phase4_identity/archive-delta.mjs 151261231114.log 15
 
 [Kontroly](../../../tools/gen2_identity_witness.py) zkoumají vazbu prvního slotu až po kotvu výměn, průběh bodů všech zápasů 004, čtyři kombinace čisté funkce týdenního vývoje a nezávislý výpočet hodů pro změněné atributy. Pro případný pozdější rozdíl skóre vyžadují totožné hráče, zdravotní vstupy a seed a zkouší ještě oba skutečné kontexty u téže kotvy. Tyto izolované výpočty se do žádného Runu nezapisují. Výstupem je pouze shrnutí v JSON. Celé databáze zůstávají na dočasném runneru. Samostatný pokus nenahrazuje úplný replay ani sezonní akceptaci.
 
-[První cílený běh 49239110745 / 151481042344](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239110745/job/151481042344) používá `502713fb91b4fa4b9e7c644e22af18fd5e41a9fa`. Při tomto checkpointu je ověřen stažený vstup, výsledky dvou kopií čekají na dokončení.
+[První cílený běh 49239110745 / 151481042344](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239110745/job/151481042344) používá `502713fb91b4fa4b9e7c644e22af18fd5e41a9fa`. Všechny kroky prošly. [Artefakt 16729748067](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49239110745/artifacts/16729748067) má SHA-256 ZIP `26efc98efcc1dc5073edff442edcadf3a4745f86734d83ea37a3381b83e71eab`. [Trvalé shrnutí](identity.json) je sestaveno z řádků `OBSERVED` v logu tohoto jobu. Číslo seedu čtěte jako celé číslo bez zaokrouhlení.
+
+### Výsledek jediného změněného ID
+
+Při výpočtu po W3 se lišilo **156 atributů u 141 z 1 000 hráčů**. Výchozí záznamy všech hráčů, počty odehraných zápasů, týden, pravidla, seed i otisk životního cyklu byly shodné. Obě sady vstupů jsme znovu předali čisté funkci vývoje se zdrojem A a se zdrojem B. Všechny čtyři kombinace přesně reprodukovaly vývoj i obnovu příslušného cíle. Výsledek přepnula samotná změna otisku checkpointu. U jednoho atributu `Toughness` byl práh 1 098 ze 610 000. Hod 821 způsobil růst z 89 na 90, hod 531 142 ponechal 89.
+
+| Týden | Páry zápasů | Odlišný MatchContext | Odlišný průběh bodů | Odlišné výsledné skóre | Výměny A / B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W3 | 51 | 0 | 0 | 0 | 2 769 / 2 769 |
+| W4 | 86 | 5 | 0 | 0 | 4 807 / 4 807 |
+| W5 | 35 | 3 | 0 | 0 | 2 016 / 2 016 |
+| W6 | 51 | 0 | 0 | 0 | 2 865 / 2 865 |
+| W7 | 86 | 6 | 1 | 1 | 4 803 / 4 801 |
+| Celkem | 309 | 14 | 1 | 1 | 17 260 / 17 258 |
+
+Párovat šlo všech 309 zápasů podle uzlu, hráčů ve stejném pořadí, seedu a zdravotního vstupu. **První odlišné skóre v tomto pokusu přišlo ve W7.** U druhého hráče se lišily projekce `mental` 77 → 78 a `clutch` 79 → 80. Vyhrál na obou stranách 3:0. Z jeho pohledu skončily první dva sety shodně 11:9 a 11:5, třetí 11:5 oproti 11:3. Zápas trval 53 oproti 51 výměnám. Seed byl `808948645916688646`. Při obou izolovaných přehráních se stejnou kotvou, seedem a zdravím stačila záměna skutečného MatchContextu k reprodukci příslušného průběhu bodů a skóre. Test neurčuje oddělený účinek každé z těchto dvou hodnot. Příklad s `Toughness` ukazuje rozhodování na prahu a neidentifikuje příčinu konkrétního bodu.
+
+Ve všech pěti týdnech souhlasí kořeny první kopie s během 49181250025. Experiment končí na W7 podle předem určené podmínky. Nový pokus vysvětluje mechanismus, nikoli konkrétní chybějící údaje z archivního srovnání.
+
+## Reprodukce a hranice důkazu
+
+S připnutým vstupem `fax-verification/seed.db` z uvedeného členu ZIP, prázdným zbytkem pracovního adresáře `fax-verification`, Pythonem 3.11.16 a uzamčenými závislostmi z workflow spustit z kořene repozitáře
+
+```sh
+PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0 PYTHONPATH=src:. SQUASH_GEN2_CPP_CANONICAL=off python -u -m tools.gen2_identity_trial
+```
+
+Porovnat výstup s `identity.json` v tomto adresáři. Výpočet nepoužívá C++. Porovnání archivů proběhlo zvlášť. Skript pro archiv byl ověřen v JavaScriptu V8 nad oběma úplnými logy, včetně ověření záporného výsledku, a odmítl pět pozměněných vstupů. Žádné původní workflow ani práh se nezměnily. Diagnostika nevytváří produktové oprávnění k distribuci dat nebo k vydání enginu.

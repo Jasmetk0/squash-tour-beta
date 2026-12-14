@@ -46,13 +46,67 @@
   },
   "candidate": {
     "pr": 2197,
-    "head": "277e89a14376f619eca0eb7fefd719f4bfb586c3",
-    "scope": "pythonsecurity:S7044, two acceptance clients. Does not close the branch gate."
+    "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+    "tree": "610ede34343ce880c6dc7ec92228cd47df1d9d20",
+    "scope": "pythonsecurity:S7044 in two acceptance clients. Only the PR has been reanalyzed. The buuk gate remains C until the owner merges and a new branch analysis reports otherwise.",
+    "proof": {
+      "ref": "51da0596ecf12b536c7e4e1d5036fd3d9d9404d5",
+      "run": 49411222180,
+      "job": 152086734318,
+      "command": "python -m pytest tools/tests/test_desktop_preview.py -k 'bad_identity or portable_created or loopback or unsupported_write' -o addopts=''",
+      "environment": "Linux x86_64, CPython 3.12",
+      "passed": 16,
+      "deselected": 10,
+      "seconds": 0.27,
+      "comparison": "Original desktop client built an extra path segment with a two-word ID containing a slash. Candidate rejected the same ID before connection. Transport intercepted in both cases. Local HTTP fixture exercised JSON methods, redirects, encoding, errors and timeouts."
+    },
+    "checks": {
+      "codescene": {
+        "id": 152086695446,
+        "result": "success",
+        "gates_passed": 3
+      },
+      "sonar": {
+        "id": 152087447911,
+        "result": "success",
+        "introduced": 0,
+        "accepted": 0,
+        "hotspots": 0,
+        "rating": "A",
+        "numeric": 1,
+        "open_vulnerabilities": 0,
+        "run": 49411480714,
+        "job": 152087669462
+      },
+      "codeql": {
+        "id": 152087034010,
+        "result": "success"
+      },
+      "windows": {
+        "run": 49411221661,
+        "job": 152086782257,
+        "result": "success",
+        "tests": 95,
+        "scope": "Hosted Windows build, frozen application exercise, backup and restart. Not the reference performance machine."
+      },
+      "cross_run": {
+        "run": 49411221666,
+        "job": 152086731860,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49411221691,
+        "result": "success",
+        "frontend_tests": 254,
+        "backend_matrix": "not selected"
+      }
+    }
   },
   "handoff": [
     "Route the 18 workflow and one lock-file findings to Test Suite/dependency owners. Preserve all test coverage and review existing platform-specific locks before changing installation.",
-    "Assess the eight local command and path reports under their intended invocation model. Preserve authorized worktree and output paths.",
-    "Review the single desktop cleartext flag against the intentionally local-only transport and explicit binding contract. Do not silently change the desktop protocol or suppress reports."
+    "Two S8707 reads remain owner-supplied local paths. The archive profiler hashes the chosen SQLite input. The report comparator parses the chosen JSON report. Neither defines an approved root for an untrusted caller. Enforce an operator-authorized file list at any future agent invocation boundary, not a current-directory restriction on the CLI.",
+    "Review the single desktop cleartext flag against the intentionally local-only transport and explicit binding contract. Do not silently change the desktop protocol or suppress reports.",
+    "Recheck both S7044 issue keys against the next buuk analysis. PR-only success does not prove that earlier records are closed."
   ],
   "columns": [
     "rule",
@@ -303,5 +357,109 @@
       "AaItqhBu2mVAkOzn-xAC",
       "OPEN"
     ]
-  ]
+  ],
+  "diagnostic_arguments": {
+    "pr": 2203,
+    "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+    "tree": "ef3b163202c3cabb3290ab0b8b89c993faa00f84",
+    "scope": "S8705. Approved CLI selectors, single-scenario sampling, positive integer repeats/rounds, fixed interpreter argument position, validated numeric entry ports. Worktrees remain explicitly trusted executable inputs and can be selected using relative or absolute paths. AB 'all' expands to one result per registered scenario.",
+    "proof": {
+      "ref": "0710bf2bbc76fc762966ece508f49db54cf9c557",
+      "run": 49411938514,
+      "job": 152089311011,
+      "tests": 34,
+      "seconds": 4.44,
+      "description": "Intercepted parent forwarded an unknown scenario and duplicated the relative root. Fixed child invocation used a relative script path and operator-selected cwd. Real single-match ABBA compared parent and candidate using fresh Python processes with PYTHONHASHSEED=0. Only an identity check. No performance claim. Seconds, MiB. No disk or joint RSS observations.",
+      "sample": {
+        "scenario": "single",
+        "fingerprint": "7ef71261c0027218d76b9bc507bb637634871d73138382bbf29e2f424fca29cc",
+        "n": 2,
+        "wall": {
+          "A_median": 0.162,
+          "B_median": 0.166,
+          "change": 0.0279,
+          "A": [
+            0.157,
+            0.166
+          ],
+          "B": [
+            0.164,
+            0.168
+          ]
+        },
+        "cpu": {
+          "A_median": 0.162,
+          "B_median": 0.166,
+          "change": 0.0279,
+          "A": [
+            0.157,
+            0.166
+          ],
+          "B": [
+            0.164,
+            0.168
+          ]
+        },
+        "engine": {
+          "A_median": 0.136,
+          "B_median": 0.141,
+          "change": 0.0369,
+          "A": [
+            0.134,
+            0.137
+          ],
+          "B": [
+            0.14,
+            0.141
+          ]
+        },
+        "infrastructure": {
+          "A_median": 0.026,
+          "B_median": 0.026,
+          "change": 0.0196,
+          "A": [
+            0.023,
+            0.028
+          ],
+          "B": [
+            0.025,
+            0.027
+          ]
+        },
+        "peak_rss_mb": {
+          "A_median": 52.6,
+          "B_median": 52.05,
+          "change": -0.0105,
+          "A": [
+            53.3,
+            51.9
+          ],
+          "B": [
+            52,
+            52.1
+          ]
+        }
+      }
+    },
+    "checks": {
+      "sonar": {
+        "id": 152091432761,
+        "result": "success",
+        "introduced": 0,
+        "accepted": 0,
+        "hotspots": 0
+      },
+      "codescene": {
+        "id": 152090051691,
+        "result": "success",
+        "gates_passed": 3
+      },
+      "entry_timing": {
+        "run": 49412159371,
+        "job": 152090066652,
+        "result": "success",
+        "scope": "Repository PR integration workflow on temporary merge, real CS/EN Chromium Save, restart and retry."
+      }
+    }
+  }
 }

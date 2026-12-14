@@ -687,7 +687,8 @@
             17.061
           ]
         ],
-        "note": "One unchanged isolated case. Different runner from the Fast CI reference. Middleware timings cover the interval around call_next, without client response transfer. Group totals are disjoint."
+        "note": "One unchanged isolated case. Different runner from the Fast CI reference. Middleware timings cover the interval around call_next, without client response transfer. Group totals are disjoint.",
+        "next": "Profile repeated package and Saved validation inside Save and position reads. Retain the independent branch and all real HTTP/SQLite and rollback checks."
       }
     },
     "candidate": {
@@ -717,8 +718,36 @@
         "restored_fixture": "accepted",
         "tracked_sources": "unchanged"
       },
-      "limit": "Paired measurements cover CLI export on a single runner. Whole-suite timing is unmeasured. No PR matrix launched."
+      "limit": "Paired measurements cover CLI export on a single runner. Whole-suite timing is unmeasured. No PR matrix launched.",
+      "isolation": {
+        "source": "Only the default canonical FIFA evidence index is shared. Standalone build_index calls, user-supplied research paths, prototype inputs, model versions, evaluation policies and population readings are independent.",
+        "lifetime": "A synchronous export binds a ContextVar reader to its owning thread. Every consumer gets a deep copy. Nested scopes restore their predecessor. Exiting resets the binding and invalidates captured readers even on error. A copied context on another thread or used after exit falls back to fresh validation.",
+        "source_edits": "Each export rebuilds the checked index on entry. During an export readers intentionally see copies of that entry snapshot. After all builders return, an independent canonical index is loaded and compared as JSON before the report files are written. A stale manifest, failed fingerprint or changed projected index aborts before those writes.",
+        "limitations": [
+          "Revalidation compares the projected index, including dataset and resolution digests. It is not a byte-level lock on every input file.",
+          "Transient rewrites restored before the second validation or edits after that check are not guaranteed to be noticed.",
+          "Other model, population and policy files retain their previous independent read behavior. Export into a private destination. Publication of nine files is not an atomic filesystem transaction."
+        ]
+      },
+      "before_pr": [
+        "Recheck the current #2183 base and supporting branches. Carry only the six-file export candidate, with no diagnostic workflows or edits to data.",
+        "Run the full relevant script and integration suites on the chosen base, preserve all original node IDs and outcomes and account separately for three added tests. Verify standalone custom-path builders, held-out structural data, v1/v2 disagreement gates and failed validation.",
+        "Review mutation policy for inputs outside the evidence index and concurrent writers. Decide separately if the exporter should require a single transaction over unrelated input files.",
+        "Verify the final CI timing including concurrent focused preflight, partition selection and the generated nine-file artifact. Apply CodeScene, SonarCloud and release review. No external publication of FIFA data is authorized."
+      ],
+      "same_process_edits": {
+        "run": 49241697098,
+        "job": 151489520007,
+        "workflow_sha": "ea01a40ee1b7af808c399fffaf68fcb5b8a6f785",
+        "status": "success",
+        "path": "config/earth_research/observation_manifests/fifa_earth/fifa-afghanistan-history-v1.json",
+        "fixture": "Private copied config tree. Same source and destination paths in one interpreter.",
+        "initial": "All nine output hashes match the reference.",
+        "between": "Changed the semantic hash in the same manifest. A second export rejected the mismatch and preserved all nine files.",
+        "during": "After restoring the manifest, a test callback edited the same hash after scoring and delegated to the real signal audit. Independent readers saw distinct copies of the original evidence. Final validation rejected the mismatch before any report was replaced.",
+        "restored": "Restoring the original bytes and exporting again reproduced all nine outputs byte for byte."
+      }
     }
   },
-  "captured_utc": "2026-12-14T08:09:59.976Z"
+  "captured_utc": "2026-12-14T08:13:20.515Z"
 }

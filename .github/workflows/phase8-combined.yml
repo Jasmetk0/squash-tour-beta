@@ -1,0 +1,93 @@
+name: Phase 8 isolated integrated tree
+on:
+  push:
+    branches: ['diagnostic/phase8-combined-20261214']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Verify parents and combine only pinned deltas in a disposable checkout
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-14T22:32:00Z" GIT_COMMITTER_DATE="2026-12-14T22:32:00Z"
+          git init -q engine
+          cd engine
+          base=642e209574408af660c8c44713e6e6133812aad9
+          unified=60c378bf209b559c3809a7a6c0225aba5ee52089
+          original=43fb8b9019f3cdd877044fa1971e23da84304231
+          finals=0d03e4b8b432517d38436e838887ffdec8cdec4b
+          rank=5930010650a2b7ae5192f34dbc58e1e84027f3a3
+          boot=2b676f9aa73dd7faddd8913d08e78df44992b8f7
+          pr2196=8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          pr2199=da8e9fc46f86ef4dda902adf30bc416d9361572e
+          pr2200=007fcb8c23fb70b6dcddd2ee201cea4bd910d604
+          pr2201=05f599fa8f58d7370dfb031e5e7d1a90e6389582
+          pr2204=7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          pr2205=c55f9b23071dc9417a2f8160ca363ea79d30b29d
+          pr2206=035ac929f3ef9250922310291663be6db131c1bf
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$unified" "$original" "$finals" "$rank" "$boot" "$pr2196" "$pr2199" "$pr2200" "$pr2201" "$pr2204" "$pr2205" "$pr2206"
+          test "$(git rev-parse "$base^{tree}")" = 53382478a6d29c74a7f6ad8339449f47194ab633
+          git diff --exit-code "$original" "$base"
+          tree=$(git merge-tree --write-tree --merge-base="$original" "$base" "$unified")
+          test "$tree" = "$(git rev-parse "$unified^{tree}")"
+          echo "P8_UNIFIED $tree"
+          git diff --name-only "$base" "$unified" | wc -l
+          current=$unified
+          append_diff() {
+            local reference=$1 proposed=$2 label=$3
+            git merge-tree --write-tree --merge-base="$reference" "$current" "$proposed" | tee "$RUNNER_TEMP/combined"
+            tree=$(head -n1 "$RUNNER_TEMP/combined")
+            current=$(git commit-tree "$tree" -p "$current" -m "Private check only $label $proposed")
+            echo "P8_TREE $label $proposed $current $tree"
+          }
+          append_diff "$unified" "$finals" finals
+          append_diff "$base" "$rank" rank
+          append_diff "$unified" "$boot" boot
+          append_diff "$unified" "$pr2196" pr2196
+          append_diff "$unified" "$pr2199" pr2199
+          append_diff "$unified" "$pr2200" pr2200
+          append_diff "$unified" "$pr2201" pr2201
+          append_diff "$unified" "$pr2204" pr2204
+          append_diff "$unified" "$pr2205" pr2205
+          append_diff "$unified" "$pr2206" pr2206
+          git diff --check "$unified" "$current"
+          git checkout -q --detach "$current"
+          git status --porcelain
+          git diff --stat "$unified" "$current"
+          echo "P8_COMBINED $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
+      - name: Evidence, ownership, seeded rankings and real restore checks
+        run: |
+          cd engine
+          python -m pytest -ra --tb=short -m 'smoke or not smoke' \
+             tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py \
+             tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_fax_second_season.py \
+             tests/api/test_gen2_startup.py tests/api/test_gen2_branch_ownership.py \
+             tests/api/test_gen2_cooperative_history.py tests/api/test_gen2_history_restore.py \
+             tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_gen2_internal.py \
+             tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_closed_editions.py \
+             tests/api/test_gen2_inspection_integrity.py tests/api/test_phase6_host.py \
+             tests/api/test_prestart_public_evidence.py tests/api/test_fax_opening_ledger.py \
+             tests/domain/test_calendar_official_ranking.py tests/application/test_fax_saved_authorities.py \
+             tests/domain/test_native_canonical_knockout_contracts.py tests/infrastructure/test_gen2_history_directory.py
+          git diff --exit-code

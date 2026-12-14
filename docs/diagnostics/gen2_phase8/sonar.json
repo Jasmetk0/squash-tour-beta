@@ -1,0 +1,307 @@
+{
+  "source": "SonarQube Cloud public new-code issues",
+  "project": "Jasmetk0_squash-tour-beta",
+  "branch": "buuk",
+  "head": "642e209574408af660c8c44713e6e6133812aad9",
+  "analysis": "b1a852b6-5524-40a6-9b3c-749144fc9efe",
+  "github_check": 152032191759,
+  "completed_utc": "2026-12-14T21:21:30Z",
+  "captured_utc": "2026-12-14T22:35:44Z",
+  "metric": "new_security_rating",
+  "rating": "C",
+  "required": "A",
+  "dashboard": "https://sonarcloud.io/dashboard?id=Jasmetk0_squash-tour-beta&branch=buuk",
+  "query": "https://sonarcloud.io/api/issues/search?componentKeys=Jasmetk0_squash-tour-beta&branch=buuk&sinceLeakPeriod=true&types=VULNERABILITY&resolved=false",
+  "issue_url_prefix": "https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&branch=buuk&open=",
+  "evidence": [
+    {
+      "sha": "65f85af5dad6f20b9317fec4e3bc37196dd74789",
+      "run": 49409996312,
+      "job": 152082354771
+    },
+    {
+      "sha": "15a54f06c615feab25fbc04d5baf2dc81e49a2b0",
+      "run": 49410302264,
+      "job": 152083423920
+    }
+  ],
+  "method": "Read-only public API. The latest analysis reports the exact pinned revision. Matched SHA-256 of repository paths and path:line to the tree at that revision. Null denotes a file-level report. Counts are reports, not a count of confirmed exploits.",
+  "summary": {
+    "open": 30,
+    "MAJOR": 29,
+    "MINOR": 1,
+    "distinct_files": 20,
+    "in_2192_diff": 0,
+    "under_src": 0
+  },
+  "rule_names": {
+    "githubactions:S8544": "Python dependencies should be locked to verified versions",
+    "pythonsecurity:S8707": "Agentic workflows should not be vulnerable to path injection attacks",
+    "pythonsecurity:S8705": "Agentic workflows should not be vulnerable to argument injection attacks",
+    "text:S8565": "Python dependency lock file should be committed to source control",
+    "githubactions:S8541": "Python package manager scripts should not be executed during installation",
+    "githubactions:S6505": "Unrestricted JavaScript package manager scripts should not be executed during installation",
+    "python:S5332": "Clear-text protocols should not be used",
+    "pythonsecurity:S7044": "Server-side requests should not be vulnerable to traversing attacks"
+  },
+  "candidate": {
+    "pr": 2197,
+    "head": "277e89a14376f619eca0eb7fefd719f4bfb586c3",
+    "scope": "pythonsecurity:S7044, two acceptance clients. Does not close the branch gate."
+  },
+  "handoff": [
+    "Route the 18 workflow and one lock-file findings to Test Suite/dependency owners. Preserve all test coverage and review existing platform-specific locks before changing installation.",
+    "Assess the eight local command and path reports under their intended invocation model. Preserve authorized worktree and output paths.",
+    "Review the single desktop cleartext flag against the intentionally local-only transport and explicit binding contract. Do not silently change the desktop protocol or suppress reports."
+  ],
+  "columns": [
+    "rule",
+    "severity",
+    "path",
+    "line",
+    "issue_key",
+    "status"
+  ],
+  "findings": [
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/ab_match_engine.py",
+      26,
+      "AaITWEn_-NmHzZ5HeJJT",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/benchmark_match_engine.py",
+      439,
+      "AaITWEoO-NmHzZ5HeJJU",
+      "OPEN"
+    ],
+    [
+      "text:S8565",
+      "MAJOR",
+      "pyproject.toml",
+      null,
+      "AaItqhL-2mVAkOzn-xDU",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "scripts/profile_native_season_archive.py",
+      63,
+      "AaHrwHGJ8nodp6sONUSb",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-tour-api.yml",
+      195,
+      "AaG1i9VqWrHHQUT4iicc",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-tour-api.yml",
+      195,
+      "AaG1i9VqWrHHQUT4iicd",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "scripts/compare_run_storage_profiles.py",
+      142,
+      "AaGwwoTNE2mbM83NIRQl",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/preview_fax_reference_brackets.py",
+      65,
+      "AaGwwoY6E2mbM83NIRQo",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/audit_fax_native_playability.py",
+      273,
+      "AaGwwY4alJ-RQzbvH9PY",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml",
+      38,
+      "AaGwwY3nlJ-RQzbvH9PU",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml",
+      38,
+      "AaGwwY3nlJ-RQzbvH9PV",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml",
+      38,
+      "AaGwwNrZKSs22VtmL_Ym",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml",
+      38,
+      "AaGwwNrZKSs22VtmL_Yn",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-signed-seasons.yml",
+      37,
+      "AaGwwNq3KSs22VtmL_Yk",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-signed-seasons.yml",
+      37,
+      "AaGwwNq3KSs22VtmL_Yl",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/audit_native_signed_seasons.py",
+      384,
+      "AaGwwNsIKSs22VtmL_Yo",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-editions-restart.yml",
+      30,
+      "AaGwvxwnJYaxXa4UddYx",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-editions-restart.yml",
+      30,
+      "AaGwvxwnJYaxXa4UddYy",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-one-edition-operator.yml",
+      30,
+      "AaGwvnzHXQyTdzVjASPN",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-one-edition-operator.yml",
+      30,
+      "AaGwvnzHXQyTdzVjASPO",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      48,
+      "AaGW4nY6drPoPt2lJEOu",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      48,
+      "AaGW4nY6drPoPt2lJEOv",
+      "OPEN"
+    ],
+    [
+      "githubactions:S6505",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      51,
+      "AaGW4nY6drPoPt2lJEOw",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S7044",
+      "MAJOR",
+      "web/acceptance/cross_run_saved_compare_browser.py",
+      27,
+      "AaGW4nQvdrPoPt2lJEOt",
+      "OPEN"
+    ],
+    [
+      "python:S5332",
+      "MINOR",
+      "tools/desktop/launcher.py",
+      199,
+      "AaGWRYWhYJKVmQ5dRMWH",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S7044",
+      "MAJOR",
+      "tools/desktop/acceptance.py",
+      20,
+      "AaItqhK52mVAkOzn-xDP",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      44,
+      "AaItqhKT2mVAkOzn-xCr",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      44,
+      "AaItqhKT2mVAkOzn-xCs",
+      "OPEN"
+    ],
+    [
+      "githubactions:S6505",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      45,
+      "AaItqhKT2mVAkOzn-xCt",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/edition_entry_timing_browser.py",
+      112,
+      "AaItqhBu2mVAkOzn-xAC",
+      "OPEN"
+    ]
+  ]
+}

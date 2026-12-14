@@ -1,0 +1,343 @@
+{
+  "captured_utc": "2026-12-14T22:46:28.150Z",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "foundation": {
+    "owner_merged": [
+      2171,
+      2192
+    ],
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "foundation_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "playable_tree": "fdfbb63e2f63b77333fb778e349cec45630c5d37",
+    "evidence": 49398109134,
+    "ancestry": [
+      {
+        "pr": 2183,
+        "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2178,
+        "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2179,
+        "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2182,
+        "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2174,
+        "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2171,
+        "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2185,
+        "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+        "behind": 0,
+        "github_merged": true
+      },
+      {
+        "pr": 2186,
+        "sha": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+        "behind": 0,
+        "github_merged": false
+      },
+      {
+        "pr": 2187,
+        "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+        "behind": 0,
+        "github_merged": false
+      }
+    ],
+    "retargeted": [
+      2189,
+      2190
+    ],
+    "already_included_do_not_reapply": [
+      2186,
+      2187
+    ],
+    "playable": {
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "standalone_fax": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "contains_fax": true,
+      "standalone_conflicts": [
+        "src/beta_engine/api/gen2_admin.py"
+      ],
+      "cs_check": 152036984323,
+      "cs_result": "failure",
+      "pr_threads_2189": 79
+    },
+    "baseline_sonar": {
+      "check": 152032191759,
+      "result": "failure on security rating C"
+    },
+    "document_heads_checked": [
+      "ad73046437f1ec0bca2aac925b2d4df79ff315bd",
+      "5470f6796c5416d6f48f70b31a494a310193de58"
+    ]
+  },
+  "phase7": "038348c85d13369fbbd9b2c5f1c0adb5c29e003b",
+  "roadmap": "81548c45d1650e551aea5a1be91559d00361038b",
+  "unified": {
+    "pr": 2189,
+    "files": 166,
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "base": "buuk",
+    "mergeable": true,
+    "draft": true,
+    "old_merge": {
+      "id": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "parents": [
+        "43fb8b9019f3cdd877044fa1971e23da84304231",
+        "60c378bf209b559c3809a7a6c0225aba5ee52089"
+      ],
+      "usable_as_current_acceptance": false
+    },
+    "unresolved_current": 79,
+    "authors": [
+      "codescene-access"
+    ],
+    "codescene": {
+      "check": 152036984323,
+      "new_below_threshold": 61,
+      "critical": [
+        "fax_regular_sources.py",
+        "fax_finals_race.py",
+        "opening_main.py",
+        "fax_week_two.py",
+        "native_canonical_draw_adoption.py",
+        "phase6_checkpoint_verify.py",
+        "gen2_fax_regular.py",
+        "saved_draw.py",
+        "fax_regular_draw.py",
+        "phase5_fax_chain.py",
+        "saved_fax_finals_replacements.py",
+        "gen2_admin.py",
+        "pre_alpha_fax_acceptance_profile.py",
+        "fax_reference_player_draw.py"
+      ]
+    },
+    "actions": [
+      [
+        49352474874,
+        "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+        "success"
+      ],
+      [
+        49352474833,
+        "Pre-alpha FAX Reference Preparation",
+        "skipped"
+      ],
+      [
+        49352474848,
+        "Pre-alpha Full Simulation Week 61 Save Boundary Browser",
+        "skipped"
+      ],
+      [
+        49352475375,
+        "Pre-alpha Full Simulation Real Hybrid Week Transition Browser",
+        "skipped"
+      ],
+      [
+        49352474826,
+        "Pre-alpha Native Global Slots",
+        "skipped"
+      ],
+      [
+        49352474832,
+        "Pre-alpha Full Simulation Real Hybrid Second Week Browser",
+        "skipped"
+      ],
+      [
+        49352474834,
+        "Pre-alpha Native Groups Global Slots",
+        "skipped"
+      ],
+      [
+        49352474841,
+        "Pre-alpha Full Simulation Same Parent Restart Browser",
+        "skipped"
+      ],
+      [
+        49352474828,
+        "Pre-alpha Shell Browser",
+        "skipped"
+      ],
+      [
+        49352474827,
+        "Pre-alpha Native Tour API Acceptance",
+        "skipped"
+      ],
+      [
+        49352474860,
+        "Saved Revision Branch Review",
+        "skipped"
+      ],
+      [
+        49352474872,
+        "Pre-alpha Saved Group Edition Browser",
+        "skipped"
+      ],
+      [
+        49352475312,
+        "Pre-alpha Full Simulation Controls Browser",
+        "skipped"
+      ],
+      [
+        49352474846,
+        "Pre-alpha Full Simulation Server Tasks Browser",
+        "skipped"
+      ],
+      [
+        49352475550,
+        "Native Calendar Season Boundary API",
+        "skipped"
+      ],
+      [
+        49352475579,
+        "Pre-alpha Native Tour Browser",
+        "skipped"
+      ],
+      [
+        49352475352,
+        "Pre-alpha Native Full Simulation",
+        "skipped"
+      ],
+      [
+        49352475507,
+        "Pre-alpha Full Simulation Boundary Targets Browser",
+        "skipped"
+      ],
+      [
+        49352474835,
+        "Native career season and follow acceptance",
+        "skipped"
+      ],
+      [
+        49352474861,
+        "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+        "success"
+      ],
+      [
+        49352475438,
+        "Edition Entry Timing",
+        "success"
+      ],
+      [
+        49352475009,
+        "Fast CI",
+        "success"
+      ],
+      [
+        49352474844,
+        "Internal Gen II migration and fallback",
+        "success"
+      ],
+      [
+        49352475391,
+        "Pre-alpha Native Two Signed Seasons",
+        "success"
+      ],
+      [
+        49352474849,
+        "Pre-alpha Native Four Editions Consecutive Weeks",
+        "success"
+      ],
+      [
+        49352474868,
+        "Gen II hybrid platform acceptance",
+        "success"
+      ],
+      [
+        49352474886,
+        "Pre-alpha Native Overlapping Cross-season Signed",
+        "success"
+      ]
+    ],
+    "sonar": 151879271127
+  },
+  "base_check_runs": [
+    [
+      "Upload Results",
+      152074563192,
+      "success",
+      null
+    ],
+    [
+      "Analyze (javascript-typescript)",
+      152071773246,
+      "success",
+      null
+    ],
+    [
+      "Analyze (c-cpp)",
+      152071773222,
+      "success",
+      null
+    ],
+    [
+      "Analyze (actions)",
+      152071773205,
+      "success",
+      null
+    ],
+    [
+      "Analyze (python)",
+      152071772838,
+      "success",
+      null
+    ],
+    [
+      "SonarCloud Code Analysis",
+      152032191759,
+      "failure",
+      "Quality Gate failed"
+    ],
+    [
+      "update-pip-graph",
+      152029732979,
+      "success",
+      null
+    ],
+    [
+      "Analyze (javascript-typescript)",
+      152029639748,
+      "success",
+      null
+    ],
+    [
+      "Analyze (python)",
+      152029639723,
+      "success",
+      null
+    ],
+    [
+      "Analyze (actions)",
+      152029638999,
+      "success",
+      null
+    ]
+  ],
+  "notes": [
+    "Do not reapply 2169, 2192 or their constituent PRs. No owner waiver for 2189.",
+    "No newly accepted tree or permission to merge. Keep storage and test selection work separate."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "phase": 8,
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "reference": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "guard": {
+    "pr": 2198,
+    "sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+    "isolated": 49411023274,
+    "checks": 34,
+    "sqlite": 1
+  },
+  "candidate": {
+    "pr": 2202,
+    "sha": "a566d2bd472266ab6a00e9e6d1486a64a8e1f320",
+    "isolated": 49411672869,
+    "checks": 46,
+    "sqlite": 1
+  },
+  "profile": {
+    "run": 49410169532,
+    "sha": "216afc45e45110f513a20c0a83dd5de4eaec9b69"
+  },
+  "pair": {
+    "run": 49412062325,
+    "sha": "9eb05b23e23dc901180f3fa845068329c17be404",
+    "status": "pending"
+  },
+  "merged": false
+}

@@ -38,13 +38,15 @@ def test_inclusive_span_limits_preserve_order_and_seed(years):
 
 
 @pytest.mark.pr_critical
-@pytest.mark.parametrize(("start", "end", "invalid"), [
+@pytest.mark.parametrize("interval_case", [
     (1955, 2026, False), (1955, 1955, False), (2026, 2026, False),
     (1954, 2026, True), (1955, 2027, True), (2001, 2000, True),
     (True, 2026, True), (1955, 2026.0, True), (1955, 10**12, True),
 ])
-def test_history_interval_is_checked_inside_validator(tmp_path, monkeypatch, start, end, invalid):
+def test_history_interval_is_checked_inside_validator(tmp_path, monkeypatch, interval_case):
     from beta_engine.application import country_history_validation as validation
+
+    start, end, invalid = interval_case
 
     def checked_range(first, stop):
         assert not invalid and (first, stop) == (start, end + 1)

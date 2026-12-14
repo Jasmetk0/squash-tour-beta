@@ -56,7 +56,7 @@ def build_source(args, directory):
     source = directory / "native.sqlite"
     staged = directory / "migrated.sqlite"
     with ApiServer(database_url=f"sqlite:///{source}") as server:
-        ready(server, width=args.width, population=args.population, seasons=3)
+        ready(server, width=args.width, population=args.population, seasons=6)
         view = inspect(server)
         if not view["saved"] or len(view["players"]) != args.population:
             raise RuntimeError("Unexpected initial native Saved head")
@@ -180,7 +180,7 @@ class Driver(_Driver):
              inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
              saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-             pool=dict(self.pool.stats) if self.pool else {})
+             pool=dict(self.store.serial_encoding_stats))
 
     def close(self):
         self.rt.close()
@@ -232,7 +232,7 @@ def replay_history(database):
         pool = getattr(store, "slot_pool", None)
         if pool:
             pool.close()
-        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
+        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(store.serial_encoding_stats))
     finally:
         store.close()
 

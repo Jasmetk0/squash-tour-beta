@@ -1471,6 +1471,31 @@ class L5Runtime(L2Runtime):
         self.pending, self.draft_link = [], GENESIS
 
     # ================================================================ fork / restore
+    @contextlib.contextmanager
+    def _clean_branch_write(self, *, checked_version=None):
+        """Recheck the source under the same writer lock as publication.
+
+        An Execute in a different process can add an unsaved journal without
+        moving the Saved HEAD. Never strand that journal under a new root.
+        """
+        if self._replay:
+            raise G2ConflictError("A replay audit runtime cannot edit a Branch")
+        store, db = self.store, self.store.db
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            self._check_head()
+            if db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (self.pointer_id,)).fetchone():
+                raise G2ConflictError("Another Working Draft is open on this Branch")
+            if checked_version is not None and db.execute("PRAGMA data_version").fetchone() != checked_version:
+                raise G2ConflictError("Saved history changed during Restore verification")
+            store.read_header(self.run_id, self.head_id, self.head_root)
+            yield
+            store.assert_same_file()
+            db.execute("COMMIT")
+        except BaseException:
+            db.rollback()
+            raise
+
     def fork(self, new_pointer_id, revision_id, *, display_name=None):
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
@@ -1481,17 +1506,12 @@ class L5Runtime(L2Runtime):
                   "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": self.pointer_id},
                   "change_summary": {"forked_from_pointer": self.pointer_id, "forked_from_revision_id": self.head_id,
                                      "display_name": display_name or new_pointer_id}}
-        db.execute("BEGIN IMMEDIATE")
-        try:
+        with self._clean_branch_write():
             if db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (new_pointer_id,)).fetchone():
                 raise ValueError("Branch pointer already exists")
             root = store.put_revision(header)
             store.move_branch(self.run_id, new_pointer_id, revision_id, root)
             store.read_header(self.run_id, revision_id, root)
-            db.execute("COMMIT")
-        except BaseException:
-            db.execute("ROLLBACK")
-            raise
         return {"pointer": new_pointer_id, "revision_id": revision_id, "root": root}
 
     def ancestors(self):
@@ -1509,6 +1529,7 @@ class L5Runtime(L2Runtime):
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
         self._check_head()
+        checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
         found = next(((rid, root) for rid, root in self.ancestors() if rid == target_revision_id), None)
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
@@ -1520,22 +1541,17 @@ class L5Runtime(L2Runtime):
                 k27.audit_history(probe)
         finally:
             probe.close()
-        store, db = self.store, self.store.db
+        store = self.store
         header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
                   "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,
                   "parent_root": self.head_root, "kind": "branch_restore_saved_revision", "steps": [],
                   "change_summary": {"previous_head_revision_id": self.head_id,
                                      "target_saved_revision_id": target_revision_id}}
         header.pop("fork", None)
-        db.execute("BEGIN IMMEDIATE")
-        try:
+        with self._clean_branch_write(checked_version=checked_version):
             root = store.put_revision(header)
             store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
-            db.execute("COMMIT")
-        except BaseException:
-            db.execute("ROLLBACK")
-            raise
         self._load_head(semantic=semantic)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
 
@@ -1792,10 +1808,16 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
         raise G2Unsupported("Saved Draw migration requires semantic verification")
     with contextlib.ExitStack() as stack:
         source_store = stack.enter_context(contextlib.closing(L2Store(l2_path)))
+        # recover=False intentionally does not populate src.pending. Bind the
+        # physical journal check and all L2 reads to one SQLite snapshot.
+        source_store.db.execute("BEGIN")
+        stack.callback(source_store.db.rollback)
+        if source_store.db.execute(
+            "SELECT 1 FROM g2_drafts WHERE run_id=? AND branch_id=? LIMIT 1", (run_id, branch_id),
+        ).fetchone():
+            raise G2Unsupported("Migrate a clean Saved HEAD only")
         src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
         stack.callback(src.close)
-        if src.pending:
-            raise G2Unsupported("Migrate a clean Saved HEAD only")
         draw_plans = None
         if saved_draw_events:
             from beta_engine.experiment_gen2 import saved_draw

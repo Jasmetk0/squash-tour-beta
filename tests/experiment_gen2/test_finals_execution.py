@@ -7,7 +7,7 @@ import pytest
 
 from beta_engine.experiment_gen2.fax_finals_entry import FinalsEntry
 from beta_engine.experiment_gen2.finals_execution import confirming
-from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.l5store import HEADER_L5, L5Store
 from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
@@ -24,11 +24,12 @@ def execution(tmp_path, monkeypatch):
 
     monkeypatch.setattr(FinalsEntry, "_apply", prepare)
     with closing(L5Store(tmp_path / "finals.db", create=True)) as store:
-        store.db.execute("INSERT INTO l5_branches (branch_id, head_revision_id, head_root)"
-                         " VALUES ('branch','head','root')")
+        root = store.put_revision(dict(format=HEADER_L5, run_id="run", branch_id="branch",
+                                       revision_id="head", sequence=1))
+        store.move_branch("run", "branch", "head", root)
         rt = SimpleNamespace(
             store=store, state=object(), run_id="run", branch_id="branch", pointer_id="branch",
-            head_id="head", head_root="root", draft_version=0, cp_fp="cp", tour_fingerprint="tour",
+            head_id="head", head_root=root, draft_version=0, cp_fp="cp", tour_fingerprint="tour",
             _finals_execution=None, pending=[], draft_link=GENESIS, _replay=False,
         )
         rt._check_head = lambda: L5Runtime._check_head(rt)

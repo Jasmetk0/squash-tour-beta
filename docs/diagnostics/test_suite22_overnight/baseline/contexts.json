@@ -1,0 +1,228 @@
+{
+  "pr": 2192,
+  "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+  "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "contexts": {
+    "security": {
+      "run": 49381009552,
+      "job": 151979997855,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "$GITHUB_WORKSPACE/src",
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "tournament_config_acceptance",
+      "selector": "test_tournament_config.py",
+      "role": "Explicit tournament security regression"
+    },
+    "authority": {
+      "run": 49381009552,
+      "job": 151979997855,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "$GITHUB_WORKSPACE/src",
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "browser_authority_structure_acceptance",
+      "selector": "test_admin_group_browser_ui_contract.py",
+      "role": "Fail fast before lengthy contracts, structural guard only"
+    },
+    "focused": {
+      "run": 49381009552,
+      "job": 151979998046,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "test_suite_preflight",
+      "selector": "test_fast_ci_preflight_wiring.py + test_tournament_config.py + test_match_result_outcome_integrity.py + test_lazy_generator_draws_the_identical_sequence, then separate test_gen2_internal.py process",
+      "role": "Block expensive shards before migration or deterministic input regressions propagate"
+    },
+    "internal": {
+      "run": 49381009744,
+      "job": 151979353643,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "test_gen2_internal.py + closed editions + inspection workers + integrity",
+      "role": "Independent native Admin migration and fallback acceptance"
+    },
+    "hybrid_arm64": {
+      "run": 49381009431,
+      "job": 151979350808,
+      "runner": [
+        "ubuntu-24.04-arm"
+      ],
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "lock": "gen2-linux-arm64",
+      "lock_sha256": "99e0162458eb6dc1f43bb9c66545885db14ff825239bb697d797bbbd30381d7d",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "test_gen2_internal.py",
+      "role": "Hybrid writer handoff and platform-specific compiled canonical encoding",
+      "SQUASH_GEN2_CPP_CANONICAL": "verify",
+      "PYTHONUTF8": "1"
+    },
+    "hybrid_linux": {
+      "run": 49381009431,
+      "job": 151979351591,
+      "runner": [
+        "ubuntu-24.04"
+      ],
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "test_gen2_internal.py",
+      "role": "Hybrid writer handoff and platform-specific compiled canonical encoding",
+      "SQUASH_GEN2_CPP_CANONICAL": "verify",
+      "PYTHONUTF8": "1"
+    },
+    "hybrid_windows": {
+      "run": 49381009431,
+      "job": 151979351418,
+      "runner": [
+        "windows-2022"
+      ],
+      "python": "3.12.10",
+      "pytest": "9.2.0",
+      "lock": "windows-preview-win-amd64",
+      "lock_sha256": "6612f633f61c87d806f21f032d608462dfdbdbc52099d390e0b389ff1f8c9bf7",
+      "PYTHONPATH": "src;.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "test_gen2_internal.py",
+      "role": "Hybrid writer handoff and platform-specific compiled canonical encoding",
+      "SQUASH_GEN2_CPP_CANONICAL": "verify",
+      "PYTHONUTF8": "1"
+    },
+    "slots52": {
+      "run": 49381009065,
+      "job": 151979349926,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": null,
+      "lock_sha256": null,
+      "PYTHONPATH": null,
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "native_global_slots_acceptance",
+      "selector": "test_calendar_global_slots.py",
+      "role": "Whole Gen I global slot module on the specified calendar",
+      "GLOBAL_SLOT_CALENDAR": 52,
+      "dependencies": "pip install -e . pytest"
+    },
+    "slots61": {
+      "run": 49381009065,
+      "job": 151979349580,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": null,
+      "lock_sha256": null,
+      "PYTHONPATH": null,
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "native_global_slots_acceptance",
+      "selector": "test_calendar_global_slots.py",
+      "role": "Whole Gen I global slot module on the specified calendar",
+      "GLOBAL_SLOT_CALENDAR": 61,
+      "dependencies": "pip install -e . pytest"
+    },
+    "slots80": {
+      "run": 49381009065,
+      "job": 151979349820,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": null,
+      "lock_sha256": null,
+      "PYTHONPATH": null,
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "native_global_slots_acceptance",
+      "selector": "test_calendar_global_slots.py",
+      "role": "Whole Gen I global slot module on the specified calendar",
+      "GLOBAL_SLOT_CALENDAR": 80,
+      "dependencies": "pip install -e . pytest"
+    },
+    "critical4": {
+      "run": 49381009552,
+      "job": 151982312655,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "$GITHUB_WORKSPACE/src",
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "-m pr_critical, complete modules",
+      "role": "Disjoint critical selection"
+    },
+    "critical8": {
+      "run": 49381009552,
+      "job": 151982313044,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "$GITHUB_WORKSPACE/src",
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "-m pr_critical, complete modules",
+      "role": "Disjoint critical selection"
+    },
+    "critical10": {
+      "run": 49381009552,
+      "job": 151982313095,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "lock": "fast-ci-linux",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "PYTHONPATH": "$GITHUB_WORKSPACE/src",
+      "BETA_ENGINE_MATCH_WORKERS": null,
+      "GITHUB_EVENT_NAME": "pull_request",
+      "selector": "-m pr_critical, complete modules",
+      "role": "Disjoint critical selection"
+    }
+  }
+}

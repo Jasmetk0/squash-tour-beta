@@ -3,7 +3,7 @@
   "sha": "20b8119a72dd0ce2ebe922263025906d889dbcfe",
   "check_run": 151731836632,
   "reported_below_ten": 32,
-  "listed": 31,
+  "listed": 32,
   "examples": [
     {
       "file": "src/beta_engine/application/fax_first_live_qualification.py",
@@ -158,6 +158,13 @@
       "score": 8.82,
       "rule": "Complex Method",
       "method": "_require_clean_review"
+    },
+    {
+      "file": "src/beta_engine/api/routers/admin_fax_opening.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Code Duplication",
+      "method": null
     },
     {
       "file": "src/beta_engine/application/prestart_draw.py",

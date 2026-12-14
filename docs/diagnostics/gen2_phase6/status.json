@@ -96,13 +96,13 @@
       "id": 49313079210,
       "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
       "scope": "Fast CI",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49312036850,
       "head": "20b8119a72dd0ce2ebe922263025906d889dbcfe",
       "scope": "Fast CI",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49314695714,
@@ -120,7 +120,7 @@
       "id": 49315799647,
       "head": "db2993d2ca4e004b6279f31386acd6ae183b8084",
       "scope": "additional FAX authority review",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49314765833,
@@ -132,6 +132,30 @@
       "id": 49316742654,
       "head": "cfecf45b27ad1c9b158496fb9952a3f825870e3b",
       "scope": "direct Admin and recovery",
+      "result": "success"
+    },
+    {
+      "id": 49318012156,
+      "head": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+      "scope": "direct Admin, including complete reads on W4",
+      "result": "success"
+    },
+    {
+      "id": 49318035669,
+      "head": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+      "scope": "Fast CI",
+      "result": "running"
+    },
+    {
+      "id": 49318977861,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "direct FAX with Chrome and independent replay",
+      "result": "running"
+    },
+    {
+      "id": 49319238039,
+      "head": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
+      "scope": "recovery launcher pinned to direct Admin",
       "result": "running"
     }
   ],
@@ -140,6 +164,12 @@
       "label": "prestart",
       "status": "restore succeeded in temporary runner",
       "retained": false
+    },
+    {
+      "label": "W2-open",
+      "status": "restore and play through W5 succeeded",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
     }
   ],
   "browser": {
@@ -147,12 +177,13 @@
     "players": 8,
     "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
     "result": "two real next-slot commands with two Saves and a new process",
-    "late_fax": "pending"
+    "late_fax": "running",
+    "latest_small": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e"
   },
-  "full_season": "playing W1",
+  "full_season": "7d69b599 past W5, direct run started",
   "unified": {
     "pr": 2189,
-    "sha": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+    "sha": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
     "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "draft": true,
     "source_heads": [
@@ -162,9 +193,12 @@
       "f315e1982defe81a0682de52684827f76be59011",
       "a0f5331e3fecbe768b374985bc1ca7b22e75b41e"
     ],
-    "ancestors_verified": true
+    "ancestors_verified": true,
+    "previous": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+    "telemetry_candidate": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "authority_delta": "924b982acc7e7f914aa6549c239429609c2a69d7"
   },
-  "next": "Inspect 49312825236, 49313079210 and #2169. Preserve pinned workflow SHA.",
+  "next": "Inspect 49312825236, 49318977861, 49314765833 and 49318035669. Recheck #2189 before applying the trace-only follow-up aa7b74a3.",
   "local_recovery": {
     "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a",
     "launcher": "3c95ac1381891e3633acefa1864cfc572b55771b",
@@ -179,10 +213,10 @@
       "security": "C"
     },
     "pr2189": {
+      "sha": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
       "sonar": "failure",
-      "reliability": "E",
-      "security": "D",
-      "followup": "9d280d92fd9b1f6fbd40162a1bede28ffa2b4250"
+      "reliability": "C",
+      "followup": "aa7b74a3049066e662030af0f52ab79a4ac47466"
     },
     "pr2169": {
       "codescene": "failure",

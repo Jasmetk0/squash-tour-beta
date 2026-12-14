@@ -1,0 +1,375 @@
+{
+  "design": "Independent new processes in documented order, no hidden repetitions, each with a fresh temp directory. A is the sum of two processes; B and C are each one. CPU is Unix child user+system. RSS is the high-water mark, not a simultaneous total. Block I/O uses getrusage inblock/oublock counters. Hosted billing and queue are unavailable locally.",
+  "local_means": {
+    "A": {
+      "job_wall_s": 271.838182,
+      "test_process_wall_seconds": 266.977404,
+      "collection_seconds": 13.520636,
+      "cpu_s": 212.095961,
+      "inblock": 1464,
+      "oublock": 648000,
+      "peak_kib": 727528,
+      "prepared_slots_s": 155.010841
+    },
+    "B": {
+      "job_wall_s": 196.570845,
+      "test_process_wall_seconds": 194.001213,
+      "collection_seconds": 6.992804,
+      "cpu_s": 153.463343,
+      "inblock": 2800,
+      "oublock": 492716,
+      "peak_kib": 730006,
+      "prepared_slots_s": 85.347604
+    }
+  },
+  "runs": {
+    "A1": {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "schedule": "A1",
+      "cpu": [
+        1
+      ],
+      "python": "3.11.16",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "jobs": [
+        {
+          "exit": 0,
+          "job_wall_s": 175.00216164599988,
+          "cpu_s": 136.17834100000002,
+          "inblock": 1232,
+          "oublock": 442480,
+          "started_at": "2026-12-14T23:10:36.625396+00:00",
+          "selected_cases": 4,
+          "test_process_wall_seconds": 172.4955426880001,
+          "collection_seconds": 7.225009364000016,
+          "phase_seconds": {
+            "setup": 78.87270135299968,
+            "call": 84.43222567399971,
+            "teardown": 0.023196185999950103
+          },
+          "phase_outcomes": {
+            "setup:passed": 4,
+            "call:passed": 4,
+            "teardown:passed": 4
+          },
+          "ids": [
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+            "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+          ],
+          "seed_s": [
+            78.86618032600018
+          ],
+          "event_log_sha256": "5d0a644714db8bd900af784b8ebee1b7b8af6390b2db198a2dcf53e4795da78e",
+          "summary_sha256": "417f78da81571509b4e28092eaab1692fa05315c9e6f8cdecd6322af4ba85897",
+          "campaign_peak_so_far_kib": 725744
+        },
+        {
+          "exit": 0,
+          "job_wall_s": 98.70765094200033,
+          "cpu_s": 77.72245000000001,
+          "inblock": 888,
+          "oublock": 205560,
+          "started_at": "2026-12-14T23:13:31.618112+00:00",
+          "selected_cases": 3,
+          "test_process_wall_seconds": 96.24431072599964,
+          "collection_seconds": 7.11294492099978,
+          "phase_seconds": {
+            "setup": 84.67233593100036,
+            "call": 2.618306974999541,
+            "teardown": 0.04410171899962734
+          },
+          "phase_outcomes": {
+            "setup:passed": 3,
+            "call:passed": 3,
+            "teardown:passed": 3
+          },
+          "ids": [
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback"
+          ],
+          "seed_s": [
+            78.86115060200018
+          ],
+          "event_log_sha256": "af6700a1e77ef9dfab642f76934cc1c577ea83e247aa4d4710ee77d5e2c440d4",
+          "summary_sha256": "7b8b27d4d0f3078b0e092bc5323e19ac40d2e5604652f40c8729a9a74b340d65",
+          "campaign_peak_so_far_kib": 725744
+        }
+      ],
+      "unordered_nodes_sha256": "d978ed5e99afdbbba28cece176a49d586e74154ad3fdc924443ae8732b28990d",
+      "totals": {
+        "job_wall_s": 273.709813,
+        "test_process_wall_seconds": 268.739853,
+        "collection_seconds": 14.337954,
+        "cpu_s": 213.900791,
+        "inblock": 2120,
+        "oublock": 648040,
+        "peak_kib": 725744,
+        "prepared_slots_s": 157.72733092800036
+      }
+    },
+    "B1": {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "schedule": "B1",
+      "cpu": [
+        1
+      ],
+      "python": "3.11.16",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "jobs": [
+        {
+          "exit": 0,
+          "job_wall_s": 193.4377410230004,
+          "cpu_s": 150.793798,
+          "inblock": 3744,
+          "oublock": 492720,
+          "started_at": "2026-12-14T23:27:18.120665+00:00",
+          "selected_cases": 7,
+          "test_process_wall_seconds": 190.98097248800013,
+          "collection_seconds": 7.746695400000135,
+          "phase_seconds": {
+            "setup": 87.63197507700033,
+            "call": 93.6507413559998,
+            "teardown": 0.029334430000290013
+          },
+          "phase_outcomes": {
+            "setup:passed": 7,
+            "call:passed": 7,
+            "teardown:passed": 7
+          },
+          "ids": [
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+            "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+          ],
+          "seed_s": [
+            81.09994374999997
+          ],
+          "event_log_sha256": "5af3c06fa3842162a22e66a6648af873772d5aff8d60fef0565ac57cfb86964b",
+          "summary_sha256": "061b04f531385e97edf76714e3c88317ecde08bbcb34c8956179183335cbf2b2",
+          "campaign_peak_so_far_kib": 746912
+        }
+      ],
+      "unordered_nodes_sha256": "d978ed5e99afdbbba28cece176a49d586e74154ad3fdc924443ae8732b28990d",
+      "totals": {
+        "job_wall_s": 193.437741,
+        "test_process_wall_seconds": 190.980972,
+        "collection_seconds": 7.746695,
+        "cpu_s": 150.793798,
+        "inblock": 3744,
+        "oublock": 492720,
+        "peak_kib": 746912,
+        "prepared_slots_s": 81.09994374999997
+      }
+    },
+    "B2": {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "schedule": "B2",
+      "cpu": [
+        1
+      ],
+      "python": "3.11.16",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "jobs": [
+        {
+          "exit": 0,
+          "job_wall_s": 199.70394891100023,
+          "cpu_s": 156.132887,
+          "inblock": 1856,
+          "oublock": 492712,
+          "started_at": "2026-12-14T23:30:31.793715+00:00",
+          "selected_cases": 7,
+          "test_process_wall_seconds": 197.02145332100008,
+          "collection_seconds": 6.2389132910002445,
+          "phase_seconds": {
+            "setup": 96.90143848500065,
+            "call": 92.14875269699996,
+            "teardown": 0.02292858199962211
+          },
+          "phase_outcomes": {
+            "setup:passed": 7,
+            "call:passed": 7,
+            "teardown:passed": 7
+          },
+          "ids": [
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+            "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+          ],
+          "seed_s": [
+            89.59526446400014
+          ],
+          "event_log_sha256": "5293d942b29c7523d9e1488a3171035a63d4c0b312e60643d153abcff106eaa3",
+          "summary_sha256": "35aadc81643d6f9cbd5e102355d002ccb1bc4f8ad7d1c9c280253b5313fdf3df",
+          "campaign_peak_so_far_kib": 713100
+        }
+      ],
+      "unordered_nodes_sha256": "d978ed5e99afdbbba28cece176a49d586e74154ad3fdc924443ae8732b28990d",
+      "totals": {
+        "job_wall_s": 199.703949,
+        "test_process_wall_seconds": 197.021453,
+        "collection_seconds": 6.238913,
+        "cpu_s": 156.132887,
+        "inblock": 1856,
+        "oublock": 492712,
+        "peak_kib": 713100,
+        "prepared_slots_s": 89.59526446400014
+      }
+    },
+    "A2": {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "schedule": "A2",
+      "cpu": [
+        1
+      ],
+      "python": "3.11.16",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "jobs": [
+        {
+          "exit": 0,
+          "job_wall_s": 175.29940661599994,
+          "cpu_s": 136.73159,
+          "inblock": 768,
+          "oublock": 442448,
+          "started_at": "2026-12-14T23:33:51.828086+00:00",
+          "selected_cases": 4,
+          "test_process_wall_seconds": 172.8868688110001,
+          "collection_seconds": 6.399876871000288,
+          "phase_seconds": {
+            "setup": 76.8950024730002,
+            "call": 87.21481922800012,
+            "teardown": 0.02779965500030812
+          },
+          "phase_outcomes": {
+            "setup:passed": 4,
+            "call:passed": 4,
+            "teardown:passed": 4
+          },
+          "ids": [
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+            "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+          ],
+          "seed_s": [
+            76.8740906160001
+          ],
+          "event_log_sha256": "396eabb1c924ab057386d8f274330bddc66d6e085738379f89af4cfd9c545a01",
+          "summary_sha256": "a3bdc13f06ec446b3de84eb3380c2d5b6b36e5606aca1c852ba8740a9126af46",
+          "campaign_peak_so_far_kib": 729312
+        },
+        {
+          "exit": 0,
+          "job_wall_s": 94.66714403599963,
+          "cpu_s": 73.559541,
+          "inblock": 40,
+          "oublock": 205512,
+          "started_at": "2026-12-14T23:36:47.107700+00:00",
+          "selected_cases": 3,
+          "test_process_wall_seconds": 92.32808696099983,
+          "collection_seconds": 6.3034408040002745,
+          "phase_seconds": {
+            "setup": 81.77721428199993,
+            "call": 2.4045422379999764,
+            "teardown": 0.020939731999988
+          },
+          "phase_outcomes": {
+            "setup:passed": 3,
+            "call:passed": 3,
+            "teardown:passed": 3
+          },
+          "ids": [
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback"
+          ],
+          "seed_s": [
+            75.42026069900021
+          ],
+          "event_log_sha256": "c7a68edc43531e14797ed80126766156fedf2b02dec4db95105375f58582852b",
+          "summary_sha256": "e59ff2963b5afad1f9af9fb198e8f86dcd79c1c3080c58957303025a76137526",
+          "campaign_peak_so_far_kib": 729312
+        }
+      ],
+      "unordered_nodes_sha256": "d978ed5e99afdbbba28cece176a49d586e74154ad3fdc924443ae8732b28990d",
+      "totals": {
+        "job_wall_s": 269.966551,
+        "test_process_wall_seconds": 265.214956,
+        "collection_seconds": 12.703318,
+        "cpu_s": 210.291131,
+        "inblock": 808,
+        "oublock": 647960,
+        "peak_kib": 729312,
+        "prepared_slots_s": 152.2943513150003
+      }
+    },
+    "C1": {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "schedule": "C1",
+      "cpu": [
+        1
+      ],
+      "python": "3.11.16",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "jobs": [
+        {
+          "exit": 0,
+          "job_wall_s": 182.67972345199996,
+          "cpu_s": 141.15739200000002,
+          "inblock": 8,
+          "oublock": 492608,
+          "started_at": "2026-12-14T23:38:22.415140+00:00",
+          "selected_cases": 7,
+          "test_process_wall_seconds": 179.8925132720001,
+          "collection_seconds": 6.6613797349996275,
+          "phase_seconds": {
+            "setup": 84.75153999599979,
+            "call": 86.09620241199991,
+            "teardown": 0.026253733000885404
+          },
+          "phase_outcomes": {
+            "setup:passed": 7,
+            "call:passed": 7,
+            "teardown:passed": 7
+          },
+          "ids": [
+            "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash",
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+            "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]"
+          ],
+          "seed_s": [
+            78.33341717600024
+          ],
+          "event_log_sha256": "23e9b85dec4198db8151fe1aa4699b81f6b2aa04504a938a373b161f55b16186",
+          "summary_sha256": "25bd868e3974d512186932593c6ff5f00d0e70e621ca13fbb5d3ee81bdf440fd",
+          "campaign_peak_so_far_kib": 713220
+        }
+      ],
+      "unordered_nodes_sha256": "d978ed5e99afdbbba28cece176a49d586e74154ad3fdc924443ae8732b28990d",
+      "totals": {
+        "job_wall_s": 182.679723,
+        "test_process_wall_seconds": 179.892513,
+        "collection_seconds": 6.66138,
+        "cpu_s": 141.157392,
+        "inblock": 8,
+        "oublock": 492608,
+        "peak_kib": 713220,
+        "prepared_slots_s": 78.33341717600024
+      }
+    }
+  }
+}

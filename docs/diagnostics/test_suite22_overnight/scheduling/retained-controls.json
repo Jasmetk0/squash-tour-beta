@@ -1,0 +1,98 @@
+{
+  "before": {
+    "source_hashes": {
+      "tools/critical_costs.py": "e47a7982cd137e32df1f99597e9594903dbd10038d26bc56c4834b2788a4ab32",
+      "tools/run_pr_critical_shard.py": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "study.json": "b1017a773a90c42aa9a672cfb98d0ac56f44f44e2d5aa6930d06bfda1406b916",
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b"
+    },
+    "module": "tests/application/test_earth_world_package_run_integration.py",
+    "outcomes": {
+      "control": {
+        "accepted": true,
+        "changed_hints": 0,
+        "different_forecasts": 0
+      },
+      "identity": {
+        "accepted": true,
+        "changed_hints": 1,
+        "different_forecasts": 0
+      },
+      "count": {
+        "accepted": true,
+        "changed_hints": 1,
+        "different_forecasts": 42
+      },
+      "duplicate": {
+        "accepted": false,
+        "reason": "Duplicate module sample in run 49327686198: tests/application/test_earth_world_package_run_integration.py"
+      },
+      "time": {
+        "accepted": false,
+        "reason": "Cost samples do not reproduce the original loads"
+      },
+      "swap_same_shard": {
+        "accepted": true,
+        "changed_hints": 2,
+        "different_forecasts": 42
+      },
+      "drop": {
+        "accepted": false,
+        "reason": "Cost samples do not reproduce the original loads"
+      },
+      "setup": {
+        "accepted": true,
+        "changed_hints": 1,
+        "different_forecasts": 42
+      }
+    }
+  },
+  "after": {
+    "source_hashes": {
+      "tools/critical_costs.py": "67225c26b4ba831007ca0c8761ae93d43be13b53612743d18b5d05a17f3fa407",
+      "tools/run_pr_critical_shard.py": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b"
+    },
+    "module": "tests/application/test_earth_world_package_run_integration.py",
+    "outcomes": {
+      "control": {
+        "accepted": true,
+        "changed_hints": 0,
+        "different_forecasts": 0
+      },
+      "identity": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "count": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "duplicate": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "time": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "swap_same_shard": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "drop": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "setup": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in replay.json"
+      }
+    }
+  }
+}

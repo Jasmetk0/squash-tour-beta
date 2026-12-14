@@ -1,0 +1,1155 @@
+{
+  "run": 49357207451,
+  "job": 151894182260,
+  "pinned": {
+    "2169": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "unstable",
+      "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 32,
+        "skipped": 43,
+        "failure": 1
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151780204330,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure"
+        ]
+      ],
+      "red": [
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure"
+        ]
+      ]
+    },
+    "2171": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 91,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151242207344,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151241602255,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2174": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 77,
+        "skipped": 29,
+        "cancelled": 2
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151241409249,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151240802907,
+          "success"
+        ]
+      ],
+      "red": [
+        [
+          "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          151240819555,
+          "cancelled"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151240819427,
+          "cancelled"
+        ]
+      ]
+    },
+    "2178": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 10,
+        "skipped": 6
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151260799039,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151260310407,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2179": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 16,
+        "skipped": 6
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151261631958,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151261269222,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2182": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 11,
+        "skipped": 7
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151275624017,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151275315467,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2183": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 29,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151276568833,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151276232002,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2185": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 19,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151489358256,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151488577256,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2186": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "base": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "counts": {
+        "success": 63,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151625622409,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2187": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "counts": {
+        "success": 18,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151602192762,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2189": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "unstable",
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "counts": {
+        "success": 32,
+        "skipped": 42,
+        "in_progress": 1
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151879271127,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2190": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "counts": {
+        "success": 18,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151790778251,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "buuk": {
+      "counts": {
+        "failure": 1,
+        "success": 3
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151235314949,
+          "failure"
+        ]
+      ],
+      "red": [
+        [
+          "SonarCloud Code Analysis",
+          151235314949,
+          "failure"
+        ]
+      ]
+    }
+  },
+  "costs": {
+    "49352475009": {
+      "wall": 1277,
+      "result": "success",
+      "start": "2026-12-14T17:49:20Z",
+      "end": "2026-12-14T18:10:37Z",
+      "successful_job_seconds": 12164,
+      "longest": [
+        {
+          "name": "Backend critical shard 0",
+          "id": 151879225592,
+          "wall": 1102
+        },
+        {
+          "name": "Backend critical shard 6",
+          "id": 151879225668,
+          "wall": 1059
+        },
+        {
+          "name": "Backend critical shard 9",
+          "id": 151879227901,
+          "wall": 1022
+        }
+      ]
+    },
+    "49327686198": {
+      "wall": 1367,
+      "result": "success",
+      "start": "2026-12-14T15:54:05Z",
+      "end": "2026-12-14T16:16:52Z",
+      "successful_job_seconds": 12806,
+      "longest": [
+        {
+          "name": "Backend critical shard 0",
+          "id": 151789654185,
+          "wall": 1217
+        },
+        {
+          "name": "Backend critical shard 2",
+          "id": 151789654159,
+          "wall": 1181
+        },
+        {
+          "name": "Backend critical shard 10",
+          "id": 151789654126,
+          "wall": 1173
+        }
+      ]
+    },
+    "49324906843": {
+      "wall": 1784,
+      "result": "success",
+      "start": "2026-12-14T15:41:21Z",
+      "end": "2026-12-14T16:11:05Z",
+      "successful_job_seconds": 13095,
+      "longest": [
+        {
+          "name": "Backend critical shard 8",
+          "id": 151780261375,
+          "wall": 1592
+        },
+        {
+          "name": "Backend critical shard 6",
+          "id": 151780261456,
+          "wall": 1552
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151780261286,
+          "wall": 1510
+        }
+      ]
+    },
+    "49322658832": {
+      "wall": 1238,
+      "result": "success",
+      "start": "2026-12-14T15:31:03Z",
+      "end": "2026-12-14T15:51:41Z",
+      "successful_job_seconds": 12166,
+      "longest": [
+        {
+          "name": "Backend critical shard 9",
+          "id": 151772107824,
+          "wall": 1059
+        },
+        {
+          "name": "Backend critical shard 8",
+          "id": 151772107893,
+          "wall": 1058
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151772107791,
+          "wall": 1049
+        }
+      ]
+    },
+    "49313079210": {
+      "wall": 1309,
+      "result": "success",
+      "start": "2026-12-14T14:46:39Z",
+      "end": "2026-12-14T15:08:28Z",
+      "successful_job_seconds": 11971,
+      "longest": [
+        {
+          "name": "Backend critical shard 3",
+          "id": 151737436018,
+          "wall": 1148
+        },
+        {
+          "name": "Backend critical shard 0",
+          "id": 151737435784,
+          "wall": 1022
+        },
+        {
+          "name": "Backend critical shard 8",
+          "id": 151737435920,
+          "wall": 1013
+        }
+      ]
+    },
+    "49318035669": {
+      "wall": 1244,
+      "result": "success",
+      "start": "2026-12-14T15:09:52Z",
+      "end": "2026-12-14T15:30:36Z",
+      "successful_job_seconds": 12322,
+      "longest": [
+        {
+          "name": "Backend critical shard 8",
+          "id": 151755054648,
+          "wall": 1098
+        },
+        {
+          "name": "Backend critical shard 11",
+          "id": 151755054915,
+          "wall": 1081
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151755054938,
+          "wall": 1066
+        }
+      ]
+    },
+    "49312036850": {
+      "wall": 1859,
+      "result": "success",
+      "start": "2026-12-14T14:41:43Z",
+      "end": "2026-12-14T15:12:42Z",
+      "successful_job_seconds": 13417,
+      "longest": [
+        {
+          "name": "Backend critical shard 3",
+          "id": 151734055242,
+          "wall": 1669
+        },
+        {
+          "name": "Backend critical shard 6",
+          "id": 151734054952,
+          "wall": 1620
+        },
+        {
+          "name": "Backend critical shard 2",
+          "id": 151734055057,
+          "wall": 1618
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    [
+      [
+        49274636754,
+        16748001685,
+        "0ef2994779bf6c09f81990a902b21f328808f3ff95f3f51d8f95a585989ff627"
+      ],
+      [
+        49327686198,
+        16778306076,
+        "1d4e95b362efd3071717b0ed27221db815d71d8e35c4f6edd59cb23d9819af95"
+      ]
+    ],
+    [
+      [
+        49352475009,
+        16793545192,
+        "071e3146986606b1ab2f20e49e965910d496612027ac28f360c3b09055f77c93"
+      ],
+      [
+        49322658832,
+        16774514358,
+        "600ab64940fffd17b1424263247ba56d4439126d958b06715840491f4856c44c"
+      ]
+    ],
+    [
+      [
+        49274636754,
+        16743298349,
+        "6fcf378e54f50f79bbbdcfa82f3e25f2608db8daccef7b7ea0103e5ec8ffb123"
+      ],
+      [
+        49352475009,
+        16789787604,
+        "b0605ce6b4a469be6d7eae6760fb9b16f221b5f4ff8a3a26ea929b3f12c346bd"
+      ]
+    ]
+  ],
+  "digests": [
+    {
+      "run": 49274636754,
+      "artifact": 16748001685,
+      "members": {
+        "results.json": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad"
+      }
+    },
+    {
+      "run": 49327686198,
+      "artifact": 16778306076,
+      "members": {
+        "results.json": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad"
+      }
+    },
+    {
+      "run": 49352475009,
+      "artifact": 16793545192,
+      "members": {
+        "results.json": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
+      }
+    },
+    {
+      "run": 49322658832,
+      "artifact": 16774514358,
+      "members": {
+        "results.json": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
+      }
+    },
+    {
+      "run": 49274636754,
+      "artifact": 16743298349,
+      "members": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      }
+    },
+    {
+      "run": 49352475009,
+      "artifact": 16789787604,
+      "members": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      }
+    }
+  ],
+  "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "backend": {
+    "run": 49352475009,
+    "passed": 5390,
+    "skipped": 5,
+    "overlap": 0,
+    "shards": [
+      {
+        "id": 151879225539,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 1,
+        "total": 377,
+        "reported": 377,
+        "seconds": 942.512,
+        "top": [
+          {
+            "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+            "seconds": 810.891225135
+          },
+          {
+            "node_id": "tests/api/test_atp_qualification_saved_versions.py::test_saved_date_knowledge_survives_current_default_changes_and_cold_restart[finals-source-v6]",
+            "seconds": 11.279837395000044
+          },
+          {
+            "node_id": "tests/api/test_atp_qualification_saved_versions.py::test_saved_date_knowledge_survives_current_default_changes_and_cold_restart[munich-vienna-v5]",
+            "seconds": 10.268472819999971
+          },
+          {
+            "node_id": "tests/application/test_authoritative_empty_week_completion.py::test_explicit_empty_week_advances_without_manual_database_repair",
+            "seconds": 9.666367430000008
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/tools/test_release_w30_evidence.py:13::evidence",
+            "seconds": 4.370101165000733,
+            "setups": 65
+          },
+          {
+            "fixture": "tests/infrastructure/test_finals_entry_field_authority_bridge.py:83::database",
+            "seconds": 2.653055469000492,
+            "setups": 17
+          },
+          {
+            "fixture": "tests/application/test_saved_fax_finals_replacements.py:48::saved_cascade",
+            "seconds": 0.6867152070000202,
+            "setups": 7
+          }
+        ]
+      },
+      {
+        "id": 151879225544,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 8,
+        "total": 410,
+        "reported": 410,
+        "seconds": 917.657,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+            "seconds": 179.61270401399997
+          },
+          {
+            "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+            "seconds": 112.39032831899993
+          },
+          {
+            "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+            "seconds": 101.57474292399998
+          },
+          {
+            "node_id": "tests/api/test_calendar_knockout_health_flow.py::test_saved_health_facts_enter_matches_without_implicit_penalty_and_survive_restart[clock0]",
+            "seconds": 75.79035059899996
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/test_resilience_v3_verified_backup.py:52::terminal",
+            "seconds": 28.28813814600005,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/test_resilience_v3_verified_backup.py:79::backup",
+            "seconds": 2.521738887999959,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_saved_revision_ranking_capture.py:56::prepared",
+            "seconds": 0.6164989599999444,
+            "setups": 4
+          }
+        ]
+      },
+      {
+        "id": 151879225576,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 11,
+        "total": 469,
+        "reported": 469,
+        "seconds": 748.16,
+        "top": [
+          {
+            "node_id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+            "seconds": 148.26223391399998
+          },
+          {
+            "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[fifa_earth]",
+            "seconds": 63.92227506999998
+          },
+          {
+            "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "seconds": 61.904248935
+          },
+          {
+            "node_id": "tests/application/test_earth_country_history_integration.py::test_full_earth_research_builds_to_valid_distributed_semantics[fifa_earth]",
+            "seconds": 37.78934883200009
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/test_saved_v2_http.py:131::built",
+            "seconds": 148.221101115,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_fifa_structural_features.py:13::_features_source",
+            "seconds": 13.425321938000025,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_scheduled_knockout_feeders.py:55::played",
+            "seconds": 10.54971586399995,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225592,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 0,
+        "total": 2,
+        "reported": 2,
+        "seconds": 1070.72,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "seconds": 540.767730261
+          },
+          {
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "seconds": 492.126655423
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.0048709569999942914,
+            "setups": 2
+          },
+          {
+            "fixture": "python.py:1230::width",
+            "seconds": 0.00007132700004319759,
+            "setups": 2
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 0.00006274500000813532,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225596,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 7,
+        "total": 472,
+        "reported": 472,
+        "seconds": 950.459,
+        "top": [
+          {
+            "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+            "seconds": 168.838211577
+          },
+          {
+            "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+            "seconds": 165.400924307
+          },
+          {
+            "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock1]",
+            "seconds": 86.50676438900001
+          },
+          {
+            "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock0]",
+            "seconds": 85.23595904799998
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/application/test_fifa_competition_outcome_review.py:13::_review_source",
+            "seconds": 32.57222708000006,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/test_resilience_v2_memory_http.py:81::base",
+            "seconds": 18.807849330000067,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/test_resilience_v2_memory_http.py:86::control",
+            "seconds": 10.643573593000042,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225652,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 3,
+        "total": 387,
+        "reported": 387,
+        "seconds": 793.988,
+        "top": [
+          {
+            "node_id": "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+            "seconds": 47.14363622200001
+          },
+          {
+            "node_id": "tests/api/test_native_fork_append_sqlite_equivalence.py::test_real_native_v2_sqlite_save_restore_rollback_replay_ab_equivalence",
+            "seconds": 41.52538725300002
+          },
+          {
+            "node_id": "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+            "seconds": 37.30317913600004
+          },
+          {
+            "node_id": "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[week-transition-before_commit]",
+            "seconds": 33.10104679700004
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/conftest.py:99::storage_fault_seed",
+            "seconds": 34.310881217000016,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/conftest.py:33::prepared_slots",
+            "seconds": 33.55389192499996,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/conftest.py:10::prepared_slots_w52",
+            "seconds": 33.553624610999975,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225656,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 5,
+        "total": 402,
+        "reported": 402,
+        "seconds": 755.562,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+            "seconds": 185.60202209499997
+          },
+          {
+            "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+            "seconds": 168.985390677
+          },
+          {
+            "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock1]",
+            "seconds": 42.200335802999916
+          },
+          {
+            "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock0]",
+            "seconds": 41.02078671300001
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/test_legacy_fork_root_archive_api.py:56::legacy_run",
+            "seconds": 35.581687506000094,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_fifa_dimension_evidence_v2_review.py:12::_review_source",
+            "seconds": 28.931559834999916,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/infrastructure/test_fax_reference_player_draw.py:94::database",
+            "seconds": 0.16537419899987071,
+            "setups": 2
+          }
+        ]
+      },
+      {
+        "id": 151879225668,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 6,
+        "total": 393,
+        "reported": 393,
+        "seconds": 1025.431,
+        "top": [
+          {
+            "node_id": "tests/infrastructure/test_native_runtime_canonical_single_pass.py::test_actual_native_w52_server_and_paired_runtime_parser",
+            "seconds": 450.23907260199996
+          },
+          {
+            "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[80-80]",
+            "seconds": 50.64209744999994
+          },
+          {
+            "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[61-37]",
+            "seconds": 45.3397844939999
+          },
+          {
+            "node_id": "tests/api/test_resilience_v2_recovery_http.py::test_recovery_that_hits_the_full_disk_again_fails_closed_and_a_later_recovery_matches_control",
+            "seconds": 41.02128458099992
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/application/test_canonical_knockout_feeders.py:182::games",
+            "seconds": 21.937662031999935,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/test_resilience_v2_recovery_http.py:34::base",
+            "seconds": 21.28370944599999,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_scheduled_knockout_horizon_continuation.py:26::continued",
+            "seconds": 14.994943805999924,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225675,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 10,
+        "total": 751,
+        "reported": 751,
+        "seconds": 940.636,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock0]",
+            "seconds": 144.26106548599998
+          },
+          {
+            "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock1]",
+            "seconds": 104.97859715800001
+          },
+          {
+            "node_id": "tests/application/test_native_terminal_tournament_index.py::test_actual_seven_week_worker_real_match_save_season_restart_unchanged",
+            "seconds": 100.00734302400008
+          },
+          {
+            "node_id": "tests/api/test_calendar_population_sporting_checkpoint.py::test_entire_population_saved_restarted_and_restored_without_resetting_played_state[clock2-1000]",
+            "seconds": 63.62499513
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/infrastructure/test_native_dependency_read_snapshot.py:56::source",
+            "seconds": 2.3135732780000353,
+            "setups": 17
+          },
+          {
+            "fixture": "tests/application/test_calendar_native_historical_replay.py:16::native",
+            "seconds": 2.294464746000017,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/infrastructure/test_tournament_format_topology_persistence.py:73::finals_database",
+            "seconds": 0.6963364800001273,
+            "setups": 5
+          }
+        ]
+      },
+      {
+        "id": 151879225687,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 4,
+        "total": 391,
+        "reported": 391,
+        "seconds": 835.478,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[80]",
+            "seconds": 288.9030351419999
+          },
+          {
+            "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[52]",
+            "seconds": 259.63994545700007
+          },
+          {
+            "node_id": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            "seconds": 50.4408391799999
+          },
+          {
+            "node_id": "tests/api/test_native_fork_saved_player_identity.py::test_native_fork_saved_names_survive_birth_nested_fork_and_restart",
+            "seconds": 35.749055250999845
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/conftest.py:33::prepared_slots",
+            "seconds": 41.753917946,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/api/conftest.py:10::prepared_slots_w52",
+            "seconds": 41.753676274999975,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_fifa_structural_features_heldout.py:13::_audit_source",
+            "seconds": 15.49523887600003,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879225801,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 12,
+        "total": 470,
+        "reported": 470,
+        "seconds": 564.792,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+            "seconds": 87.95874345599998
+          },
+          {
+            "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]",
+            "seconds": 75.27487103300007
+          },
+          {
+            "node_id": "tests/api/test_atp_knockout_schedule_preview.py::test_new_atp_profiles_import_save_preview_and_cold_reopen[2025-shifted-year]",
+            "seconds": 29.75840261999997
+          },
+          {
+            "node_id": "tests/api/test_atp_knockout_schedule_preview.py::test_new_atp_profiles_import_save_preview_and_cold_reopen[2025-calendar-year]",
+            "seconds": 29.448648647999903
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/application/test_saved_revision_history.py:319::long_lineage_database",
+            "seconds": 27.790737210999964,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_fifa_country_evidence_index.py:12::_index_source",
+            "seconds": 13.826276004999954,
+            "setups": 1
+          },
+          {
+            "fixture": "tests/application/test_fifa_structural_dimension_evidence.py:13::_summary_source",
+            "seconds": 13.719887965999988,
+            "setups": 1
+          }
+        ]
+      },
+      {
+        "id": 151879226337,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 2,
+        "total": 455,
+        "reported": 455,
+        "seconds": 911.836,
+        "top": [
+          {
+            "node_id": "tests/api/test_earth_world_run_acceptance.py::test_both_earth_packages_drive_1000_player_product_runs_save_reopen_and_fork",
+            "seconds": 474.475893257
+          },
+          {
+            "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[atp_earth]",
+            "seconds": 84.09941924399982
+          },
+          {
+            "node_id": "tests/application/test_official_run_full_season_acceptance.py::test_official_run_completes_whole_season_reopens_and_rolls_to_next_season",
+            "seconds": 79.69327368799986
+          },
+          {
+            "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[fifa_earth]",
+            "seconds": 78.1849954180002
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/application/test_final_season_transition.py:67::database",
+            "seconds": 1.605294124999773,
+            "setups": 17
+          },
+          {
+            "fixture": "tests/api/test_admin_ranking_candidates_api.py:40::api",
+            "seconds": 1.2314099550000037,
+            "setups": 4
+          },
+          {
+            "fixture": "tests/domain/test_native_canonical_knockout_contracts.py:44::authority",
+            "seconds": 1.174915472000066,
+            "setups": 37
+          }
+        ]
+      },
+      {
+        "id": 151879227901,
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "sha": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "partition": 9,
+        "total": 416,
+        "reported": 416,
+        "seconds": 1000.944,
+        "top": [
+          {
+            "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]",
+            "seconds": 71.80494804900002
+          },
+          {
+            "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock0]",
+            "seconds": 69.96951126100004
+          },
+          {
+            "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+            "seconds": 69.21827143200005
+          },
+          {
+            "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock1]",
+            "seconds": 63.83873971399993
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tests/api/test_tour_save_first_entry_proof.py:34::before_first_entry",
+            "seconds": 61.170408619999876,
+            "setups": 2
+          },
+          {
+            "fixture": "tests/api/test_admin_saved_cross_compare.py:13::cross_client",
+            "seconds": 3.0107023109999886,
+            "setups": 7
+          },
+          {
+            "fixture": "tests/application/test_season_transition_configuration.py:89::database",
+            "seconds": 1.2569306790003338,
+            "setups": 11
+          }
+        ]
+      }
+    ]
+  }
+}

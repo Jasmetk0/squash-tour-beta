@@ -204,7 +204,7 @@
       "id": 49343451837,
       "head": "1706ae6d1c74952b332e859b13111fa3c93119ba",
       "scope": "external prestart to W2-open to W13 across directories",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49344100062,
@@ -222,12 +222,24 @@
       "id": 49352462480,
       "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "scope": "targeted integration",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49352475009,
       "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49357207451,
+      "head": "d0ab777e4ec156aceaed69919c49c3e1ccbca3a0",
+      "scope": "current gates, exact test outcomes and nine FIFA reports",
+      "result": "success"
+    },
+    {
+      "id": 49354052605,
+      "head": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
+      "scope": "independent W13 restore, W14 browser on one CPU",
       "result": "running"
     }
   ],
@@ -338,10 +350,10 @@
   "browser": {
     "fixture": "W52 W4 two live editions",
     "players": 8,
-    "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "result": "two real next-slot commands with two Saves and a new process",
     "late_fax": "aa7b74a3 failed after Preview, interrupted Execute at 75.196 s. 60c378bf retest in progress.",
-    "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "latest_small": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "retry": "60c378bf209b559c3809a7a6c0225aba5ee52089"
   },
   "full_season": "7d69b599 browser to S2 W1. Both 7d69b599 and aa7b74a3 reached S2 W2 independently with exact native, ledger and command matches, no anchor.",
@@ -363,14 +375,16 @@
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "Check private FAX 49352456193, focused 49352462480 and Fast CI 49352475009 at 60c378bf. Verify independent reboot via 49343451837 on aa7b74a3.",
+  "next": "Inspect 49352456193, Chrome W61 on 60c378bf. Independently check 49354052605 for a single-CPU follow-up from the cleanly restored W13.",
   "local_recovery": {
     "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-    "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
-    "verified_through": "prestart",
-    "db_bytes": 145711104,
+    "launcher": "1706ae6d1c74952b332e859b13111fa3c93119ba",
+    "verified_through": "W13",
+    "db_bytes": 126754816,
     "retained": false,
-    "run": 49319238039
+    "run": 49343451837,
+    "ledger_rows": 69,
+    "steps": 148
   },
   "current_gates": {
     "buuk": {
@@ -380,7 +394,16 @@
     },
     "pr2189": {
       "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
-      "checks": "pending"
+      "sonar": "success",
+      "check": 151879271127,
+      "codescene": "not reported for this non-buuk base",
+      "fast_ci": {
+        "run": 49352475009,
+        "passed": 5390,
+        "skipped": 5,
+        "overlap": 0,
+        "seconds": 1277
+      }
     },
     "pr2169": {
       "sha": "924b982acc7e7f914aa6549c239429609c2a69d7",

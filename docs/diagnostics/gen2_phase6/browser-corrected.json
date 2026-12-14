@@ -1,0 +1,272 @@
+{
+  "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "job": 151877176074,
+  "run": 49352462480,
+  "scope": "W4, 8 players, controls after process restart",
+  "browser": [
+    {
+      "server_seconds": 4.585391818000005,
+      "rss_bytes": {
+        "sample_count": 75,
+        "server": 265400320,
+        "parent": 265400320,
+        "workers": 0,
+        "combined": 1923174400,
+        "browser_and_driver": 1660383232
+      },
+      "started": 1797270693565,
+      "light": true,
+      "clock": "server start",
+      "actions": [
+        {
+          "action": "next-slot",
+          "before": {
+            "head": "saved-revision-f63a07572cd74665bfcafe2a1209dd67",
+            "draft": 0,
+            "saved": true,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          },
+          "preview_ms": 107,
+          "preview_overlap": false,
+          "execute_refresh_ms": 630,
+          "execute_overlap": false,
+          "draft": {
+            "head": "saved-revision-f63a07572cd74665bfcafe2a1209dd67",
+            "draft": 1,
+            "saved": false,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          },
+          "save_refresh_ms": 80,
+          "saved": {
+            "head": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+            "draft": 1,
+            "saved": true,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          }
+        }
+      ],
+      "requests": [
+        {
+          "route": "active",
+          "start": 1797270704268,
+          "status": 200,
+          "complete": true,
+          "ms": 38,
+          "end": 1797270704306
+        },
+        {
+          "route": "preview",
+          "start": 1797270704597,
+          "status": 200,
+          "complete": true,
+          "ms": 15,
+          "end": 1797270704612
+        },
+        {
+          "route": "execute",
+          "start": 1797270704688,
+          "status": 201,
+          "complete": true,
+          "ms": 586,
+          "end": 1797270705274
+        },
+        {
+          "route": "active",
+          "start": 1797270705275,
+          "status": 200,
+          "complete": true,
+          "ms": 6,
+          "end": 1797270705281
+        },
+        {
+          "route": "save",
+          "start": 1797270705324,
+          "status": 201,
+          "complete": true,
+          "ms": 42,
+          "end": 1797270705366
+        },
+        {
+          "route": "active",
+          "start": 1797270705367,
+          "status": 200,
+          "complete": true,
+          "ms": 6,
+          "end": 1797270705373
+        },
+        {
+          "route": "verified",
+          "start": 1797270705408,
+          "status": 200,
+          "complete": true,
+          "ms": 8,
+          "end": 1797270705416
+        }
+      ],
+      "success": true,
+      "first_screen_ms": 10815,
+      "initial": {
+        "head": "saved-revision-f63a07572cd74665bfcafe2a1209dd67",
+        "draft": 0,
+        "saved": true,
+        "season": 1,
+        "week": 4,
+        "closed": 0
+      },
+      "mode": "serial",
+      "first_action_ms": 10998,
+      "players": 8,
+      "ranking": 0,
+      "final": {
+        "head": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+        "draft": 1,
+        "saved": true,
+        "season": 1,
+        "week": 4,
+        "closed": 0
+      },
+      "saved_head_revision_id": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+      "previous_read_drain_ms": 3,
+      "final_history_ms": 43,
+      "elapsed_ms": 12046
+    },
+    {
+      "server_seconds": 5.108627923000029,
+      "rss_bytes": {
+        "sample_count": 45,
+        "server": 289054720,
+        "parent": 289054720,
+        "workers": 0,
+        "combined": 1947389952,
+        "browser_and_driver": 1660919808
+      },
+      "started": 1797270705848,
+      "light": true,
+      "clock": "server start",
+      "actions": [
+        {
+          "action": "next-slot",
+          "before": {
+            "head": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+            "draft": 0,
+            "saved": true,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          },
+          "preview_ms": 27,
+          "preview_overlap": false,
+          "execute_refresh_ms": 943,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+            "draft": 1,
+            "saved": false,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          },
+          "save_refresh_ms": 87,
+          "saved": {
+            "head": "gen2-saved-670f77a5e03f41a4ac38e8ecffb40144",
+            "draft": 1,
+            "saved": true,
+            "season": 1,
+            "week": 4,
+            "closed": 0
+          }
+        }
+      ],
+      "requests": [
+        {
+          "route": "active",
+          "start": 1797270711613,
+          "status": 200,
+          "complete": true,
+          "ms": 43,
+          "end": 1797270711656
+        },
+        {
+          "route": "preview",
+          "start": 1797270711743,
+          "status": 200,
+          "complete": true,
+          "ms": 14,
+          "end": 1797270711757
+        },
+        {
+          "route": "execute",
+          "start": 1797270711786,
+          "status": 201,
+          "complete": true,
+          "ms": 871,
+          "end": 1797270712657
+        },
+        {
+          "route": "active",
+          "start": 1797270712658,
+          "status": 200,
+          "complete": true,
+          "ms": 27,
+          "end": 1797270712685
+        },
+        {
+          "route": "save",
+          "start": 1797270712726,
+          "status": 201,
+          "complete": true,
+          "ms": 42,
+          "end": 1797270712768
+        },
+        {
+          "route": "active",
+          "start": 1797270712769,
+          "status": 200,
+          "complete": true,
+          "ms": 6,
+          "end": 1797270712775
+        },
+        {
+          "route": "verified",
+          "start": 1797270712818,
+          "status": 200,
+          "complete": true,
+          "ms": 8,
+          "end": 1797270712826
+        }
+      ],
+      "success": true,
+      "first_screen_ms": 5848,
+      "initial": {
+        "head": "gen2-saved-d35122e09f4c433ebc16500fa96dba48",
+        "draft": 0,
+        "saved": true,
+        "season": 1,
+        "week": 4,
+        "closed": 0
+      },
+      "mode": "serial",
+      "first_action_ms": 5882,
+      "players": 8,
+      "ranking": 0,
+      "final": {
+        "head": "gen2-saved-670f77a5e03f41a4ac38e8ecffb40144",
+        "draft": 1,
+        "saved": true,
+        "season": 1,
+        "week": 4,
+        "closed": 0
+      },
+      "saved_head_revision_id": "gen2-saved-670f77a5e03f41a4ac38e8ecffb40144",
+      "previous_read_drain_ms": 3,
+      "final_history_ms": 43,
+      "elapsed_ms": 7088
+    }
+  ]
+}

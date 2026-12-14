@@ -3,7 +3,7 @@
 Only production v5 rules can write. The candidate runs purely on detached inputs.
 """
 
-from contextlib import TemporaryDirectory
+from tempfile import TemporaryDirectory
 from dataclasses import replace
 from itertools import count
 import json

@@ -240,7 +240,7 @@
       "id": 49354052605,
       "head": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
       "scope": "independent W13 restore, W14 browser on one CPU",
-      "result": "running"
+      "result": "success"
     }
   ],
   "checkpoints": [
@@ -375,16 +375,17 @@
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "Inspect 49352456193, Chrome W61 on 60c378bf. Independently check 49354052605 for a single-CPU follow-up from the cleanly restored W13.",
+  "next": "Inspect 49352456193, Chrome W61 on 60c378bf and independent replay. Local W13 recovery plus W14 in Chrome passed on one available CPU.",
   "local_recovery": {
-    "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-    "launcher": "1706ae6d1c74952b332e859b13111fa3c93119ba",
+    "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "launcher": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
     "verified_through": "W13",
     "db_bytes": 126754816,
     "retained": false,
-    "run": 49343451837,
+    "run": 49354052605,
     "ledger_rows": 69,
-    "steps": 148
+    "steps": 148,
+    "resumed_in_chrome": "W14 opening with 18 closed editions, preview and execute entry, explicit Save and fresh verification, CPU affinity 1"
   },
   "current_gates": {
     "buuk": {

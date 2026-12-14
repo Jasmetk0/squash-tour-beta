@@ -1,0 +1,207 @@
+{
+  "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "helper": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
+  "id": 49354052605,
+  "job": 151882898918,
+  "platform": "ubuntu-latest",
+  "chrome": "158.0.8127.88",
+  "affinity_cores": 1,
+  "memory_MiB": 15983,
+  "stages": [
+    "prestart",
+    "W2-open",
+    "W13"
+  ],
+  "restored_W13": {
+    "label": "W13",
+    "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+    "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+    "algorithm": "L5",
+    "sqlite": {
+      "sha256": "dd3fb7c33657b78277d1e278e34bda45ec79fcf9234bd6c44d263616febf57e8",
+      "size": 126754816
+    },
+    "manifest": "50a0b4aef32170e38366bd89b4ce457791c319d2ed210e9521bbe71e10cf308f",
+    "retained": false,
+    "rows": 69,
+    "steps": 148
+  },
+  "tampered_proof": "refused",
+  "source_unchanged": true,
+  "browser": {
+    "server_seconds": 7.6731838089999655,
+    "rss_bytes": {
+      "sample_count": 902,
+      "server": 1166954496,
+      "parent": 1166954496,
+      "workers": 0,
+      "combined": 2919784448,
+      "browser_and_driver": 1787199488
+    },
+    "started": 1797273636233,
+    "light": false,
+    "clock": "server start",
+    "actions": [
+      {
+        "action": "resolve-live-entry",
+        "before": {
+          "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 14,
+          "closed": 18
+        },
+        "preview_ms": 2811,
+        "finals_participants": 0,
+        "preview_overlap": false,
+        "execute_refresh_ms": 5419,
+        "execute_overlap": false,
+        "draft": {
+          "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+          "draft": 1,
+          "saved": false,
+          "season": 1,
+          "week": 14,
+          "closed": 18
+        },
+        "save_refresh_ms": 242,
+        "saved": {
+          "head": "gen2-saved-c5e3c6fa49034bc4953d1322e36f6f13",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 14,
+          "closed": 18
+        }
+      }
+    ],
+    "requests": [
+      {
+        "route": "active",
+        "start": 1797273653153,
+        "status": 200,
+        "complete": true,
+        "ms": 727,
+        "end": 1797273653880
+      },
+      {
+        "route": "active",
+        "start": 1797273654640,
+        "status": 200,
+        "complete": true,
+        "ms": 675,
+        "end": 1797273655315
+      },
+      {
+        "route": "history",
+        "start": 1797273655360,
+        "status": 200,
+        "complete": true,
+        "ms": 461,
+        "end": 1797273655821
+      },
+      {
+        "route": "0",
+        "start": 1797273655862,
+        "status": 200,
+        "complete": true,
+        "ms": 11243,
+        "end": 1797273667105
+      },
+      {
+        "route": "contributions",
+        "start": 1797273667134,
+        "status": 200,
+        "complete": true,
+        "ms": 14,
+        "end": 1797273667148
+      },
+      {
+        "route": "verified",
+        "start": 1797273667237,
+        "status": 200,
+        "complete": true,
+        "ms": 112927,
+        "end": 1797273780164
+      },
+      {
+        "route": "preview",
+        "start": 1797273780373,
+        "status": 200,
+        "complete": true,
+        "ms": 2703,
+        "end": 1797273783076
+      },
+      {
+        "route": "execute",
+        "start": 1797273783178,
+        "status": 201,
+        "complete": true,
+        "ms": 5230,
+        "end": 1797273788408
+      },
+      {
+        "route": "active",
+        "start": 1797273788411,
+        "status": 200,
+        "complete": true,
+        "ms": 127,
+        "end": 1797273788538
+      },
+      {
+        "route": "save",
+        "start": 1797273788605,
+        "status": 201,
+        "complete": true,
+        "ms": 99,
+        "end": 1797273788704
+      },
+      {
+        "route": "active",
+        "start": 1797273788704,
+        "status": 200,
+        "complete": true,
+        "ms": 101,
+        "end": 1797273788805
+      },
+      {
+        "route": "verified",
+        "start": 1797273788847,
+        "status": 200,
+        "complete": true,
+        "ms": 172,
+        "end": 1797273789019
+      }
+    ],
+    "success": true,
+    "first_screen_ms": 17851,
+    "initial": {
+      "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "draft": 0,
+      "saved": true,
+      "season": 1,
+      "week": 14,
+      "closed": 18
+    },
+    "mode": "serial",
+    "first_action_ms": 18384,
+    "players": 1000,
+    "ranking": 20,
+    "repeat_active_ms": 732,
+    "detail_ms": 11280,
+    "detail_matches": 35,
+    "final": {
+      "head": "gen2-saved-c5e3c6fa49034bc4953d1322e36f6f13",
+      "draft": 1,
+      "saved": true,
+      "season": 1,
+      "week": 14,
+      "closed": 18
+    },
+    "saved_head_revision_id": "gen2-saved-c5e3c6fa49034bc4953d1322e36f6f13",
+    "previous_read_drain_ms": 6,
+    "final_history_ms": 324,
+    "elapsed_ms": 153173
+  }
+}

@@ -15,6 +15,10 @@
 
 ## 2. Skutečné hraní
 
+### Obnova W13 a první operace W14 na 60c378bf
+
+[Chrome s jediným dostupným logickým procesorem](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49354052605/job/151882898918) · [síť a doklady](one-cpu.json). Obnova ve čtyřech samostatných adresářích s kontrolou změněné evidence, shoda všech 69 položek a 148 příkazů až do W13, ověřená shoda zdrojového souboru 126 754 816 B. Administrátor v S1 W14 dostal 1 000 hráčů, Top 20 a 18 uzavřených edic. Server 7,673 s, použitelná obrazovka 17,851 s. První aktivní GET 0,727 s a další 0,675 s. Detail 11,280 s. Sériový režim nechal před herní akcí dokončit plné čtení historie za 112,927 s. Preview 2,811 s, Execute včetně aktualizace 5,419 s, Save s aktualizací 0,242 s. Nový úplný pohled v UI po Save 0,324 s. Vrchol součtu RSS 2,72 GiB. Bez samostatných procesů pro čtení. Omezení afinity na jedno jádro platilo pro server i Chrome. Linux měl k dispozici 15 983 MiB paměti. [Postup pro vlastní disk](local.md).
+
 ### Pozdní FAX na 7d69b599 s pomocným serverem
 
 [Skutečný Chrome](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) · [síť, časy obrazovky, otisky, replay](fax-first.json). Obnova S1 W61 s 1 000 hráči a 79 uzavřenými edicemi. Otevření žebříčku, hráčů, zápasů a příspěvků, spuštění úplné kontroly a skutečný výběr osmi účastníků. První čtení klient přestal přijímat po změně. Nové ověření po Save uspělo. Po restartu převzetí losu, tři sloty, potvrzení výsledků a přechod do S2 W1.

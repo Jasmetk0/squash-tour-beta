@@ -1,12 +1,14 @@
 """Resume the new Finals Run across clean L5 opens. Preserve producer and replay proofs."""
 
 from contextlib import closing, contextmanager
+import os
 import json
 import sys
 import time
 
 from tools.phase5_fax_inputs import PRIVATE, PUBLIC, digest, manifest, read, revisions, write
 from tools import gen2_fax_regular as game
+from tools import phase5_fax_annual as annual
 from beta_engine.experiment_gen2.internal import migrate
 from beta_engine.experiment_gen2.l5audit import lineage, replay_audit
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -42,6 +44,7 @@ def migrate_opening():
         assert canonical_hash(rt.ranking_at(1).model_dump(mode="json")) == native["official_w2"]
         assert all(rt.history_edition(e).result_confirmed for e in ("FAX-ACCEPT-WT-001", "FAX-ACCEPT-WT-002"))
         seal(rt, 1)
+        write("through-01", read("seal"))
 
 
 @contextmanager
@@ -92,7 +95,7 @@ def play_w2(rt):
         used.append(rt.head_id)
 
     due = game.pending_entry(rt)["pending_opening_entry"]
-    assert due["operations"]["qualification"] == ["FAX-ACCEPT-WT-009", "FAX-ACCEPT-WT-010"]
+    assert due["operations"]["qualification"] == ("FAX-ACCEPT-WT-009", "FAX-ACCEPT-WT-010")
     cmd = game.proposal(rt, "resolve-live-entry", "resolve-simultaneous-week-two",
                         {"scope": "fax-second-week.v1"})
     receipt = game.apply(rt, cmd)["entry"]
@@ -118,24 +121,55 @@ def simulate(until):
         for n in range(saved["through"] + 1, until + 1):
             assert rt.cp.week.week == n and rt.cp.week.season_index == 0
             started = time.monotonic()
-            record = play_w2(rt) if n == 2 else game.week(rt, revisions(n))
+            if n == 2:
+                record = play_w2(rt)
+            elif n == 60:
+                record = annual.last_regular(rt)
+            else:
+                record = game.week(rt, revisions(n))
             record["new_state"] = game.state_hashes(rt)
             record["wall_seconds"] = time.monotonic() - started
             write(f"week-{n:02}", record)
             seal(rt, n)
+        write(f"through-{until:02}", read("seal"))
+        stats = dict(rt.store.serial_encoding_stats)
+        mode = os.environ.get("SQUASH_GEN2_CPP_CANONICAL", "off")
+        print("FAX5_WRITER", until, mode, stats, flush=True)
+        if mode in ("on", "verify"):
+            assert stats["calls"] > 0
+            if mode == "verify":
+                assert stats["verified"] == stats["calls"]
+        write(f"writer-{until:02}", dict(mode=mode, **stats))
+
+
+def complete(phase):
+    with open_clean() as rt:
+        saved = read("seal")
+        assert saved["state"] == game.state_hashes(rt) and saved["history"] == proof(rt)
+        annual.advance(rt, phase)
+        seal(rt, rt.cp.week.ordinal)
+        write("after-" + phase, read("seal"))
 
 
 def audit():
     saved = read("seal")
-    with open_clean() as rt:
-        assert saved["state"] == game.state_hashes(rt) and saved["history"] == proof(rt)
     run, branch = owners()
+
+    def progress(count, rid):
+        if count % 25 == 0:
+            print("FAX5_AUDITING", count, rid, flush=True)
+
     with closing(L5Store(DB, run_id=run)) as store:
-        checked = replay_audit(store, run, branch, from_anchor=False)
+        chain = lineage(store, run, branch)
+        assert chain[:len(saved["history"])] == [(item["id"], item["root"]) for item in saved["history"]]
+        checked = replay_audit(store, run, branch, progress=progress, from_anchor=False)
+        write("audited-lineage", dict(checked=checked, last_seal=saved["state"]["head"], root=chain[-1][1]))
         assert checked["head"] == saved["state"]["head"] and checked["anchor"] == "not-used"
         assert checked["started_at"] == saved["history"][0]["id"]
         assert checked["revisions"] == len(saved["history"]) - 1 and checked["steps"] == saved["commands"]
         assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    with open_clean() as rt:
+        assert saved["state"] == game.state_hashes(rt) and saved["history"] == proof(rt)
     write("replay", {"through": saved["through"], "checked": checked, "database": digest(DB),
                      "size": DB.stat().st_size, "root": saved["state"]["root"]})
     print("FAX5_AUDITED", saved["through"], json.dumps(checked), flush=True)
@@ -149,5 +183,7 @@ if __name__ == "__main__":
         migrate_opening()
     elif action == "audit":
         audit()
-    else:
+    elif action.isdigit():
         simulate(int(action))
+    else:
+        complete(action)

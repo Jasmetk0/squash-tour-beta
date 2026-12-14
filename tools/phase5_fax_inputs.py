@@ -48,6 +48,8 @@ def read(name):
 
 
 def manifest():
+    from tests.support.fax_reference import FAX_REFERENCE_V1_SOURCE_TREE_HASH
+
     files = [
         ".github/requirements/fast-ci-linux.lock.txt", "tools/phase4_fax_bootstrap.py",
         "tools/phase4_fax_play.py", "tools/phase5_fax_inputs.py", "tools/phase5_fax_chain.py",
@@ -55,18 +57,32 @@ def manifest():
         "tests/support/fax_reference_opening_v1.json", "tests/support/fax_reference_finals_editions_v1.json",
         "tests/api/fax_reference_points.py", "tests/api/test_fax_native_eleven_notice.py",
         "tests/api/test_fax_native_following.py", "tests/api/test_fax_opening_competition.py",
-        "tests/api/test_calendar_tour_flow.py",
+        "tests/api/test_calendar_tour_flow.py", "tests/api/test_fax_native_opening.py", "tests/support/fax_reference.py",
+        "tests/api/test_pre_alpha_fax_reference_preparation_api.py", "tools/phase5_fax_annual.py",
+        "tools/gen2_fax_w2.py", "src/beta_engine/experiment_gen2/fax_finals_notice.py",
+        "src/beta_engine/experiment_gen2/fax_finals_race.py", "src/beta_engine/experiment_gen2/fax_finals_draw.py",
+        "src/beta_engine/experiment_gen2/fax_finals_entry.py", "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "src/beta_engine/experiment_gen2/saved_draw.py", "src/beta_engine/experiment_gen2/fax_regular_entry.py",
+        "src/beta_engine/application/native_canonical_draw_adoption.py", ".github/workflows/phase5-fax-full.yml",
     ]
     return {
         "spec": "phase5-fax-full.v1", "repository": "Jasmetk0/squash-tour-beta",
         "sha": os.environ["GITHUB_SHA"], "source_files": {f: digest(Path(f)) for f in files},
         "python": platform.python_version(), "hashseed": os.environ["PYTHONHASHSEED"],
         "workers": os.environ["BETA_ENGINE_MATCH_WORKERS"], "gen2_seed": 231, "population_seed": 200001,
+        "world_tree": FAX_REFERENCE_V1_SOURCE_TREE_HASH, "draw_rule": "int(canonical_hash([world.bootstrap_seed,eid,'draw'])[:12],16)",
+        "schedule": {"main": [2, 4, 6], "qualification": [], "policy": "native_canonical_round_schedule.v2"},
+        "seeds": "Race top two in the selected field", "controls": "no administrative withdrawal supplied",
         "package": "official_fax_world", "size": 1000, "mode": "native_v87.v1",
         "recipe": "kind + '-' + uuid5(NAMESPACE_URL, label/stage/kind/zero_based_index).hex",
         "label": LABEL, "stages": [*BUILD, *PLAY], "run": key("run", "create", 0),
         "branch": key("branch", "create", 0), "generator_scope": "per-stage and kind",
-        "gen2_identity": "gen2-saved / after-migration-week-{completed week number}",
+        "gen2_identity": "gen2-saved / after-migration-week-{ordinal + 1}",
+        "finals_ordinals": {"selection": 0, "adoption": 1, "play": 2, "confirmation": 3, "season_transition": 4},
+        "phase4_parent": "a2abfb0bbedbfb3535e5d5b3dffc7c92534d8d6a",
+        "phase4_opening": "587c523e0b81d835c7e26cffbfeee4526cd1101b",
+        "phase4_bridge": "2c5b7a51e045fd12ca268ec3065bee4fff447d2a",
+        "plan_fixture": "93cf1df39367698039c2abce27f6866e83771097",
     }
 
 

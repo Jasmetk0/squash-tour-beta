@@ -111,6 +111,12 @@ def resolve(runtime, command):
         item for item in (*bulletin["prior_notices"], *bulletin["announcements"])
         if item["play_week"]["week"] > week.week
     ]
+    if week.ordinal == 59:
+        from beta_engine.experiment_gen2.fax_finals_notice import planned, publication
+
+        if planned(runtime):
+            # The Finals host was already made public on entry into W60.
+            known.append(publication(runtime)[3])
     return dict(
         schema_version="fax_regular_week.v1", week=week.model_dump(mode="json"),
         draws=list(due["draw"]), fields=fields, main_closed=closed, main_opened=list(due["main_open"]),

@@ -6,13 +6,14 @@ on:
     paths:
       - '.github/workflows/phase5-fax-full.yml'
       - 'tools/phase5_fax_inputs.py'
+      - 'tools/phase5_fax_annual.py'
       - 'tools/phase5_fax_chain.py'
 
 permissions: {}
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 72
+    timeout-minutes: 345
     permissions:
       contents: read
     env:
@@ -35,13 +36,14 @@ jobs:
           python -I tools/build_gen2_canonical.py
           python -I tools/build_gen2_canonical.py --check
       - name: Native v5 create restart history check
+        id: stage1
         run: |
           set -eu
           for stage in create restart history check; do
             python -u tools/phase5_fax_inputs.py "$stage"
           done
       - name: Save population proofs
-        if: always() && hashFiles('fax-proof/*.json') != ''
+        if: always() && steps.stage1.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: phase5-fax-population
@@ -49,27 +51,44 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Native v5 validate draw native joint
+        id: stage2
         run: |
           set -eu
           for stage in validate draw native joint; do
             python -u tools/phase5_fax_inputs.py "$stage"
           done
       - name: Save entry proofs
-        if: always() && hashFiles('fax-proof/*.json') != ''
+        if: always() && steps.stage2.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: phase5-fax-entry
           path: fax-proof/*.json
           if-no-files-found: error
           retention-days: 30
-      - name: Native v5 play verify
+      - name: Native v5 play
+        id: stage3
         run: |
           set -eu
-          for stage in play verify; do
+          for stage in play; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Save played proofs
+        if: always() && steps.stage3.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-played
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Native v5 verify
+        id: stage4
+        run: |
+          set -eu
+          for stage in verify; do
             python -u tools/phase5_fax_inputs.py "$stage"
           done
       - name: Save w2 proofs
-        if: always() && hashFiles('fax-proof/*.json') != ''
+        if: always() && steps.stage4.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: phase5-fax-w2
@@ -77,20 +96,183 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Migrate only this new W2 with full native checks
+        id: stage5
         run: python -u tools/phase5_fax_chain.py migrate
+      - name: Save migration proofs
+        if: always() && steps.stage5.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-migration
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Open privately and play to W2
+        id: stage6
         env:
           SQUASH_GEN2_CPP_CANONICAL: 'verify'
         run: python -u tools/phase5_fax_chain.py 2
+      - name: Save w2-checked proofs
+        if: always() && steps.stage6.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w2-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Open privately and play to W5
+        id: stage7
         env:
           SQUASH_GEN2_CPP_CANONICAL: 'verify'
         run: python -u tools/phase5_fax_chain.py 5
-      - name: Save w5 proofs
-        if: always() && hashFiles('fax-proof/*.json') != ''
+      - name: Save w5-checked proofs
+        if: always() && steps.stage7.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: phase5-fax-w5
+          name: phase5-fax-w5-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W13
+        id: stage8
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 13
+      - name: Save w13-checked proofs
+        if: always() && steps.stage8.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w13-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W26
+        id: stage9
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 26
+      - name: Save w26-checked proofs
+        if: always() && steps.stage9.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w26-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W39
+        id: stage10
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 39
+      - name: Save w39-checked proofs
+        if: always() && steps.stage10.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w39-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W52
+        id: stage11
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 52
+      - name: Save w52-checked proofs
+        if: always() && steps.stage11.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w52-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W59
+        id: stage12
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 59
+      - name: Save w59-checked proofs
+        if: always() && steps.stage12.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w59-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open privately and play to W60
+        id: stage13
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: python -u tools/phase5_fax_chain.py 60
+      - name: Save w60-checked proofs
+        if: always() && steps.stage13.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w60-checked
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Freeze the W60 Race, confirm participants and Save field, format and Draw
+        id: stage14
+        run: python -u tools/phase5_fax_chain.py select
+      - name: Save finals-select proofs
+        if: always() && steps.stage14.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-select
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reopen the field and adopt the checked W61 Main-only Draw
+        id: stage15
+        run: python -u tools/phase5_fax_chain.py adopt
+      - name: Save finals-adopt proofs
+        if: always() && steps.stage15.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-adopt
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reopen and play seven MatchEngine matches, then confirm Finals
+        id: stage16
+        run: python -u tools/phase5_fax_chain.py play
+      - name: Save finals-play proofs
+        if: always() && steps.stage16.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-play
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reopen W61 and finish the first season
+        id: stage17
+        run: python -u tools/phase5_fax_chain.py transition
+      - name: Save finals-transition proofs
+        if: always() && steps.stage17.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-transition
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reopen season two and complete its first Week Transition
+        id: stage18
+        run: python -u tools/phase5_fax_chain.py continue
+      - name: Save finals-continue proofs
+        if: always() && steps.stage18.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-continue
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify the independent S2 W2 restart
+        id: stage19
+        run: python -u tools/phase5_fax_chain.py reopen
+      - name: Save finals-reopen proofs
+        if: always() && steps.stage19.outcome != 'skipped' && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-finals-reopen
           path: fax-proof/*.json
           if-no-files-found: error
           retention-days: 30

@@ -7,6 +7,7 @@ from beta_engine.application.canonical_knockout_feeders import (
 )
 from beta_engine.application.fax_opening_history import CALENDAR, FIRST_LIVE, following_plan
 from beta_engine.application.fax_opening_play import opening_schedule
+from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
@@ -78,6 +79,12 @@ def pending_entry(runtime):
     state = runtime.state
     if getattr(state, "opening_finals_race", None) is None:
         return {}
+    if state.week.ordinal == 60 and state.week.season_index == 0:
+        from beta_engine.experiment_gen2.fax_finals_entry import pending as finals_pending
+
+        value = finals_pending(runtime)
+        if value is not None:
+            return value
     if state.week.ordinal >= 2:
         from beta_engine.experiment_gen2.fax_regular_sources import pending
 
@@ -97,6 +104,11 @@ def pending_entry(runtime):
 
 
 def has_saved_draw_sources(runtime):
+    if runtime.signed.week.ordinal == 60 and not runtime.pending:
+        from beta_engine.experiment_gen2.fax_finals_entry import receipt
+
+        if receipt(runtime.signed):
+            return True
     if KEY in runtime.summary["facts"]:
         return True
     if runtime.signed.week.ordinal >= 2 and not runtime.pending:
@@ -121,6 +133,10 @@ def required_draws(runtime):
     if state.week.ordinal < 2 or not getattr(state, "opening_finals_race", None):
         return ()
     receipt = regular_receipt(state, state.week)
+    if state.week.ordinal == 60:
+        from beta_engine.experiment_gen2.fax_finals_entry import receipt as finals_receipt
+
+        receipt = finals_receipt(state) or receipt
     if receipt is None:
         return ()
     adopted = {a.edition.edition_id for a in runtime.signed.editions if a.canonical_binding}
@@ -194,6 +210,13 @@ def plan_for(runtime, event_id, value, packages):
     root = runtime.saved.competition_root
     if root.package_fingerprint != packages.fingerprint:
         raise G2IntegrityError("Saved FAX packages differ from the owned checkpoint")
+    if event_id == FINALS_ID:
+        from beta_engine.experiment_gen2.fax_finals_entry import saved_source as finals_source
+
+        return freeze_knockout_feeder_plan(
+            source=finals_source(runtime), source_saved_revision_id=runtime.head_id,
+            source_saved_content_hash=runtime.head_root, calendar=runtime.clock,
+        )
     if event_id not in following_plan(packages)["editions"]:
         from beta_engine.experiment_gen2.fax_regular_draw import saved_source
 
@@ -223,6 +246,16 @@ def plan_for(runtime, event_id, value, packages):
     )
 
 
+def reviewed_schedule(source):
+    if source.source_event.event_id == FINALS_ID and source.schema_version == "fax_reference_player_draw.v2":
+        from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalRoundSchedule
+
+        return NativeCanonicalRoundSchedule(
+            schema_version="native_canonical_round_schedule.v2", qualification=(), main=(2, 4, 6),
+        )
+    return opening_schedule(source)
+
+
 def adoption_inputs(runtime):
     values, packages = eligible_sources(runtime)
     planned = []
@@ -234,7 +267,7 @@ def adoption_inputs(runtime):
             "season": str(plan.source.source_event.season),
             "event_id": event_id,
             "source_plan_fingerprint": plan.fingerprint,
-            "schedule": opening_schedule(plan.source).model_dump(mode="json"),
+            "schedule": reviewed_schedule(plan.source).model_dump(mode="json"),
         })
     return planned
 
@@ -249,7 +282,7 @@ class SavedDrawService(CalendarTourService):
         if not isinstance(event_id, str) or event_id not in values:
             raise ValueError("Saved Draw is not due at this revision")
         plan = plan_for(runtime, event_id, values[event_id], packages)
-        if command.data.get("schedule") != opening_schedule(plan.source).model_dump(mode="json"):
+        if command.data.get("schedule") != reviewed_schedule(plan.source).model_dump(mode="json"):
             raise ValueError("Saved Draw requires the reviewed common Q/Main slots")
         life, prospect = runtime._native_inputs()
         receipt = first_receipt(runtime) if event_id == FIRST_LIVE else None

@@ -61,6 +61,7 @@ jobs:
               # scripts, Earth data and tools as well as importing src.
               - '.github/requirements/**'
               - '.github/workflows/**'
+              - '.gitignore'
               - 'tools/**'
               - 'config/**'
               - 'src/**'

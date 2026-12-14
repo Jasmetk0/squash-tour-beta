@@ -419,6 +419,7 @@ def filters_for(*paths):
     "tools/saved_v2_impact.py", "tools/critical_costs.py", "tools/verify_critical_matrix.py",
     "tools/pytest_telemetry.py", "tools/tests/test_audit_earth_packages.py", "tools/audit_earth_packages.py",
     ".github/workflows/ci.yml", "tests/conftest.py", "tests/api/support.py", "tests/api/test_changed.py",
+    ".gitignore",
     "src/beta_engine/unknown.py", "pytest.ini", "pytest.toml", "config/reference_packages/input.json",
     "tools/suite_inventory/evidence.py", "tools/audit_fax_native_playability.py",
     "tools/audit_native_signed_seasons.py", ".github/workflows/saved-v2-acceptance.yml",

@@ -10,7 +10,7 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 48
     env:
       PYTHONPATH: src:.
       PYTHONHASHSEED: '0'
@@ -27,29 +27,11 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
-          path: trees/schedule
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
-          path: trees/integrated
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: da8e9fc46f86ef4dda902adf30bc416d9361572e
-          path: trees/candidate
-      - name: Verify optional C++ writer in both trees
+      - name: Observe existing synthetic score fault at partial boundaries
+        env:
+          G2_L5: '1'
+          G2_SHARE: '1'
+          G2_INCR: '1'
+          G2_K27: '1'
         run: |
-          lscpu | head -15
-          grep MemTotal /proc/meminfo
-          for arm in integrated candidate; do
-            (cd trees/$arm && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
-          done
-          ln -s integrated trees/original
-      - name: Compare exact SHA on the same host and inspect unanchored replay
-        run: |
-          python tools/gen2_controlled_bench/phase8_pair.py --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/out" --trees trees --order BSSB --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --candidate da8e9fc46f86ef4dda902adf30bc416d9361572e
+          python -m pytest -sv --maxfail=1 tests/api/phase8_partial_probe.py

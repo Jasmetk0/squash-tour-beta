@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 
-ENGINE = "aa7b74a3049066e662030af0f52ab79a4ac47466"
+ENGINE = "60c378bf209b559c3809a7a6c0225aba5ee52089"
 STOPS = {
     "prestart": ("create", "restart", "history", "check"),
     "W2-open": ("validate", "draw", "native", "joint", "play", "verify", "migrate"),

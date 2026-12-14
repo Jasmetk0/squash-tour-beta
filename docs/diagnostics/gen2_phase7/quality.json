@@ -1,0 +1,717 @@
+{
+  "id": 49406159691,
+  "job": 152068796818,
+  "pr_columns": [
+    "pr",
+    "head",
+    "base",
+    "draft",
+    "state",
+    "auto_merge"
+  ],
+  "pulls": [
+    [
+      "2169",
+      "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "e8fb488147ea606d6083334c53c3f381c972e970",
+      true,
+      "dirty",
+      false
+    ],
+    [
+      "2177",
+      "f485f3b7c789408b1f71953c21a67aa971418264",
+      "e8fb488147ea606d6083334c53c3f381c972e970",
+      true,
+      "clean",
+      false
+    ],
+    [
+      "2189",
+      "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "642e209574408af660c8c44713e6e6133812aad9",
+      true,
+      "unstable",
+      false
+    ],
+    [
+      "2190",
+      "3bb106e5b532c523732a19bfd5595958f058288e",
+      "642e209574408af660c8c44713e6e6133812aad9",
+      true,
+      "clean",
+      false
+    ],
+    [
+      "2191",
+      "81548c45d1650e551aea5a1be91559d00361038b",
+      "e8fb488147ea606d6083334c53c3f381c972e970",
+      false,
+      "clean",
+      false
+    ],
+    [
+      "2193",
+      "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "642e209574408af660c8c44713e6e6133812aad9",
+      true,
+      "clean",
+      false
+    ],
+    [
+      "2194",
+      "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      true,
+      "clean",
+      false
+    ],
+    [
+      "2195",
+      "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "642e209574408af660c8c44713e6e6133812aad9",
+      true,
+      "clean",
+      false
+    ]
+  ],
+  "checks_columns": [
+    "key",
+    "head",
+    "external checks or nonpassing jobs (name, id, result)"
+  ],
+  "checks": [
+    [
+      "2169",
+      "924b982acc7e7f914aa6549c239429609c2a69d7",
+      [
+        [
+          "SonarCloud Code Analysis",
+          151780204330,
+          "success"
+        ],
+        [
+          "CodeQL",
+          151778383254,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure"
+        ]
+      ]
+    ],
+    [
+      "2177",
+      "f485f3b7c789408b1f71953c21a67aa971418264",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152049200572,
+          "success"
+        ],
+        [
+          "CodeQL",
+          152048440329,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152048003649,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2189",
+      "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      [
+        [
+          "CodeScene Code Health Review (buuk)",
+          152036984323,
+          "failure"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151879271127,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2190",
+      "3bb106e5b532c523732a19bfd5595958f058288e",
+      [
+        [
+          "CodeScene Code Health Review (buuk)",
+          152040985813,
+          "success"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151790778251,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2191",
+      "81548c45d1650e551aea5a1be91559d00361038b",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152052769497,
+          "success"
+        ],
+        [
+          "CodeQL",
+          152051316445,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152050822133,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2193",
+      "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152044771856,
+          "success"
+        ],
+        [
+          "CodeQL",
+          152044506240,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152044043983,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2194",
+      "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152052062972,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "2195",
+      "174781d2baf9b674802393a8b3c27f4b661f887f",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152053990791,
+          "success"
+        ],
+        [
+          "CodeQL",
+          152053462651,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152053035595,
+          "success"
+        ]
+      ]
+    ],
+    [
+      "b",
+      "642e209574408af660c8c44713e6e6133812aad9",
+      [
+        [
+          "SonarCloud Code Analysis",
+          152032191759,
+          "failure"
+        ]
+      ]
+    ]
+  ],
+  "times": [
+    {
+      "run": 49399212682,
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "from": "2026-12-14T21:38:03Z",
+      "to": "2026-12-14T21:59:14Z",
+      "result": "success",
+      "wall": 1271,
+      "last_shard": {
+        "name": "Backend critical shard 1",
+        "delay": 179,
+        "queue": 2,
+        "sec": 1082,
+        "end": 1261
+      },
+      "longest_shard": {
+        "name": "Backend critical shard 1",
+        "delay": 179,
+        "queue": 2,
+        "sec": 1082,
+        "end": 1261
+      },
+      "coverage": {
+        "job": 152058577538,
+        "lines": [
+          "Critical coverage: 5159 distinct nodes, 0 overlaps, {'passed': 5154, 'skipped': 5}"
+        ]
+      },
+      "jobs": [
+        {
+          "name": "changes",
+          "delay": 3,
+          "queue": 2,
+          "sec": 13,
+          "end": 16
+        },
+        {
+          "name": "Backend preflight",
+          "delay": 18,
+          "queue": 2,
+          "sec": 60,
+          "end": 78
+        },
+        {
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "delay": 18,
+          "queue": 2,
+          "sec": 158,
+          "end": 176
+        },
+        {
+          "name": "Backend critical shard 3",
+          "delay": 179,
+          "queue": 2,
+          "sec": 782,
+          "end": 961
+        },
+        {
+          "name": "Backend critical shard 4",
+          "delay": 179,
+          "queue": 2,
+          "sec": 952,
+          "end": 1131
+        },
+        {
+          "name": "Backend critical shard 11",
+          "delay": 179,
+          "queue": 2,
+          "sec": 870,
+          "end": 1049
+        },
+        {
+          "name": "Backend critical shard 1",
+          "delay": 179,
+          "queue": 2,
+          "sec": 1082,
+          "end": 1261
+        },
+        {
+          "name": "Backend critical shard 6",
+          "delay": 179,
+          "queue": 2,
+          "sec": 853,
+          "end": 1032
+        },
+        {
+          "name": "Backend critical shard 8",
+          "delay": 179,
+          "queue": 2,
+          "sec": 858,
+          "end": 1037
+        },
+        {
+          "name": "Backend critical shard 9",
+          "delay": 179,
+          "queue": 2,
+          "sec": 996,
+          "end": 1175
+        },
+        {
+          "name": "Backend critical shard 7",
+          "delay": 179,
+          "queue": 2,
+          "sec": 766,
+          "end": 945
+        },
+        {
+          "name": "Backend critical shard 0",
+          "delay": 179,
+          "queue": 2,
+          "sec": 992,
+          "end": 1171
+        },
+        {
+          "name": "Backend critical shard 10",
+          "delay": 179,
+          "queue": 2,
+          "sec": 868,
+          "end": 1047
+        },
+        {
+          "name": "Backend critical shard 2",
+          "delay": 179,
+          "queue": 2,
+          "sec": 855,
+          "end": 1034
+        },
+        {
+          "name": "Backend critical shard 5",
+          "delay": 179,
+          "queue": 2,
+          "sec": 717,
+          "end": 896
+        },
+        {
+          "name": "Backend critical shard 12",
+          "delay": 179,
+          "queue": 2,
+          "sec": 622,
+          "end": 801
+        },
+        {
+          "name": "Backend PR critical",
+          "delay": 1263,
+          "queue": 2,
+          "sec": 7,
+          "end": 1270
+        }
+      ]
+    },
+    {
+      "run": 49400903818,
+      "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "from": "2026-12-14T21:46:43Z",
+      "to": "2026-12-14T22:07:13Z",
+      "result": "success",
+      "wall": 1230,
+      "last_shard": {
+        "name": "Backend critical shard 7",
+        "delay": 128,
+        "queue": 2,
+        "sec": 1079,
+        "end": 1207
+      },
+      "longest_shard": {
+        "name": "Backend critical shard 7",
+        "delay": 128,
+        "queue": 2,
+        "sec": 1079,
+        "end": 1207
+      },
+      "coverage": {
+        "job": 152063959931,
+        "lines": [
+          "Critical coverage: 5395 distinct nodes, 0 overlaps, {'passed': 5390, 'skipped': 5}"
+        ]
+      },
+      "jobs": [
+        {
+          "name": "changes",
+          "delay": 2,
+          "queue": 2,
+          "sec": 9,
+          "end": 11
+        },
+        {
+          "name": "Backend preflight",
+          "delay": 13,
+          "queue": 2,
+          "sec": 76,
+          "end": 89
+        },
+        {
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "delay": 13,
+          "queue": 2,
+          "sec": 113,
+          "end": 126
+        },
+        {
+          "name": "Backend critical shard 7",
+          "delay": 128,
+          "queue": 2,
+          "sec": 1079,
+          "end": 1207
+        },
+        {
+          "name": "Backend critical shard 6",
+          "delay": 129,
+          "queue": 3,
+          "sec": 711,
+          "end": 840
+        },
+        {
+          "name": "Backend critical shard 8",
+          "delay": 128,
+          "queue": 2,
+          "sec": 1065,
+          "end": 1193
+        },
+        {
+          "name": "Backend critical shard 5",
+          "delay": 129,
+          "queue": 3,
+          "sec": 726,
+          "end": 855
+        },
+        {
+          "name": "Backend critical shard 10",
+          "delay": 128,
+          "queue": 2,
+          "sec": 912,
+          "end": 1040
+        },
+        {
+          "name": "Backend critical shard 9",
+          "delay": 129,
+          "queue": 3,
+          "sec": 920,
+          "end": 1049
+        },
+        {
+          "name": "Backend critical shard 12",
+          "delay": 128,
+          "queue": 2,
+          "sec": 753,
+          "end": 881
+        },
+        {
+          "name": "Backend critical shard 1",
+          "delay": 128,
+          "queue": 2,
+          "sec": 1028,
+          "end": 1156
+        },
+        {
+          "name": "Backend critical shard 3",
+          "delay": 128,
+          "queue": 2,
+          "sec": 983,
+          "end": 1111
+        },
+        {
+          "name": "Backend critical shard 2",
+          "delay": 129,
+          "queue": 3,
+          "sec": 746,
+          "end": 875
+        },
+        {
+          "name": "Backend critical shard 4",
+          "delay": 128,
+          "queue": 2,
+          "sec": 941,
+          "end": 1069
+        },
+        {
+          "name": "Backend critical shard 0",
+          "delay": 128,
+          "queue": 2,
+          "sec": 1079,
+          "end": 1207
+        },
+        {
+          "name": "Backend critical shard 11",
+          "delay": 128,
+          "queue": 2,
+          "sec": 929,
+          "end": 1057
+        },
+        {
+          "name": "Backend PR critical",
+          "delay": 1210,
+          "queue": 2,
+          "sec": 19,
+          "end": 1229
+        }
+      ]
+    },
+    {
+      "run": 49401722908,
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "from": "2026-12-14T21:50:57Z",
+      "to": "2026-12-14T22:13:29Z",
+      "result": "success",
+      "wall": 1352,
+      "last_shard": {
+        "name": "Backend critical shard 3",
+        "delay": 167,
+        "queue": 2,
+        "sec": 1176,
+        "end": 1343
+      },
+      "longest_shard": {
+        "name": "Backend critical shard 3",
+        "delay": 167,
+        "queue": 2,
+        "sec": 1176,
+        "end": 1343
+      },
+      "coverage": {
+        "job": 152068415243,
+        "lines": [
+          "Critical coverage: 5161 distinct nodes, 0 overlaps, {'passed': 5156, 'skipped': 5}"
+        ]
+      },
+      "jobs": [
+        {
+          "name": "changes",
+          "delay": 3,
+          "queue": 2,
+          "sec": 13,
+          "end": 16
+        },
+        {
+          "name": "Backend preflight",
+          "delay": 19,
+          "queue": 3,
+          "sec": 65,
+          "end": 84
+        },
+        {
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "delay": 18,
+          "queue": 2,
+          "sec": 147,
+          "end": 165
+        },
+        {
+          "name": "Backend critical shard 3",
+          "delay": 167,
+          "queue": 2,
+          "sec": 1176,
+          "end": 1343
+        },
+        {
+          "name": "Backend critical shard 1",
+          "delay": 172,
+          "queue": 7,
+          "sec": 1040,
+          "end": 1212
+        },
+        {
+          "name": "Backend critical shard 10",
+          "delay": 168,
+          "queue": 3,
+          "sec": 918,
+          "end": 1086
+        },
+        {
+          "name": "Backend critical shard 2",
+          "delay": 167,
+          "queue": 2,
+          "sec": 954,
+          "end": 1121
+        },
+        {
+          "name": "Backend critical shard 11",
+          "delay": 168,
+          "queue": 3,
+          "sec": 772,
+          "end": 940
+        },
+        {
+          "name": "Backend critical shard 7",
+          "delay": 168,
+          "queue": 3,
+          "sec": 986,
+          "end": 1154
+        },
+        {
+          "name": "Backend critical shard 4",
+          "delay": 167,
+          "queue": 2,
+          "sec": 940,
+          "end": 1107
+        },
+        {
+          "name": "Backend critical shard 0",
+          "delay": 167,
+          "queue": 2,
+          "sec": 1138,
+          "end": 1305
+        },
+        {
+          "name": "Backend critical shard 8",
+          "delay": 167,
+          "queue": 2,
+          "sec": 786,
+          "end": 953
+        },
+        {
+          "name": "Backend critical shard 5",
+          "delay": 167,
+          "queue": 2,
+          "sec": 694,
+          "end": 861
+        },
+        {
+          "name": "Backend critical shard 9",
+          "delay": 188,
+          "queue": 23,
+          "sec": 947,
+          "end": 1135
+        },
+        {
+          "name": "Backend critical shard 6",
+          "delay": 167,
+          "queue": 2,
+          "sec": 714,
+          "end": 881
+        },
+        {
+          "name": "Backend critical shard 12",
+          "delay": 167,
+          "queue": 2,
+          "sec": 525,
+          "end": 692
+        },
+        {
+          "name": "Backend PR critical",
+          "delay": 1345,
+          "queue": 2,
+          "sec": 6,
+          "end": 1351
+        }
+      ]
+    },
+    {
+      "run": 49401110734,
+      "head": "81548c45d1650e551aea5a1be91559d00361038b",
+      "from": "2026-12-14T21:47:47Z",
+      "to": "2026-12-14T21:48:08Z",
+      "result": "success",
+      "wall": 21,
+      "jobs": [
+        {
+          "name": "changes",
+          "delay": 3,
+          "queue": 2,
+          "sec": 12,
+          "end": 15
+        },
+        {
+          "name": "Docs-only quick check",
+          "delay": 17,
+          "queue": 2,
+          "sec": 3,
+          "end": 20
+        }
+      ]
+    }
+  ]
+}

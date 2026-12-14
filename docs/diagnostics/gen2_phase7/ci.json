@@ -545,5 +545,240 @@
       "assigned": 464,
       "counterfactual": 1042
     }
-  ]
+  ],
+  "related_runs": [
+    {
+      "id": 49381009290,
+      "name": "Saved v2 season acceptance",
+      "wall": 3415,
+      "end": 3415,
+      "result": "success",
+      "job_count": 3,
+      "job_seconds": 8743,
+      "queue_seconds": 254
+    },
+    {
+      "id": 49381009552,
+      "name": "Fast CI",
+      "wall": 1513,
+      "end": 1513,
+      "result": "success",
+      "job_count": 18,
+      "job_seconds": 12292,
+      "queue_seconds": 1906
+    },
+    {
+      "id": 49381009065,
+      "name": "Pre-alpha Native Global Slots",
+      "wall": 1447,
+      "end": 1447,
+      "result": "success",
+      "job_count": 9,
+      "job_seconds": 6364,
+      "queue_seconds": 17
+    },
+    {
+      "id": 49381009267,
+      "name": "Pre-alpha Native Groups Global Slots",
+      "wall": 1425,
+      "end": 1425,
+      "result": "success",
+      "job_count": 5,
+      "job_seconds": 3627,
+      "queue_seconds": 499
+    },
+    {
+      "id": 49381009299,
+      "name": "Pre-alpha Native Full Simulation",
+      "wall": 934,
+      "end": 934,
+      "result": "success",
+      "job_count": 12,
+      "job_seconds": 4244,
+      "queue_seconds": 1642
+    },
+    {
+      "id": 49381009570,
+      "name": "Pre-alpha Native Tour API Acceptance",
+      "wall": 804,
+      "end": 804,
+      "result": "success",
+      "job_count": 14,
+      "job_seconds": 3097,
+      "queue_seconds": 3819
+    },
+    {
+      "id": 49381008953,
+      "name": "Cross-Run Saved comparison",
+      "wall": 496,
+      "end": 496,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 493,
+      "queue_seconds": 2
+    },
+    {
+      "id": 49381009390,
+      "name": "Pre-alpha Native Tour Browser",
+      "wall": 492,
+      "end": 492,
+      "result": "success",
+      "job_count": 6,
+      "job_seconds": 1172,
+      "queue_seconds": 9
+    },
+    {
+      "id": 49381009325,
+      "name": "Pre-alpha Native Overlapping Cross-season Signed",
+      "wall": 467,
+      "end": 467,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 448,
+      "queue_seconds": 17
+    },
+    {
+      "id": 49381009150,
+      "name": "Saved Revision Branch Review",
+      "wall": 427,
+      "end": 427,
+      "result": "success",
+      "job_count": 5,
+      "job_seconds": 867,
+      "queue_seconds": 445
+    },
+    {
+      "id": 49381009339,
+      "name": "Pre-alpha Shell Browser",
+      "wall": 320,
+      "end": 320,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 316,
+      "queue_seconds": 2
+    },
+    {
+      "id": 49381009616,
+      "name": "Pre-alpha Native Four Editions Consecutive Weeks",
+      "wall": 303,
+      "end": 303,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 253,
+      "queue_seconds": 48
+    },
+    {
+      "id": 49381009431,
+      "name": "Gen II hybrid platform acceptance",
+      "wall": 269,
+      "end": 269,
+      "result": "success",
+      "job_count": 3,
+      "job_seconds": 695,
+      "queue_seconds": 8
+    },
+    {
+      "id": 49381009198,
+      "name": "Native Calendar Season Boundary API",
+      "wall": 246,
+      "end": 246,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 243,
+      "queue_seconds": 2
+    },
+    {
+      "id": 49381009744,
+      "name": "Internal Gen II migration and fallback",
+      "wall": 242,
+      "end": 242,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 132,
+      "queue_seconds": 108
+    },
+    {
+      "id": 49381009294,
+      "name": "Saved Branch Export Browser",
+      "wall": 180,
+      "end": 180,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 178,
+      "queue_seconds": 1
+    },
+    {
+      "id": 49381009225,
+      "name": "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+      "wall": 108,
+      "end": 108,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 104,
+      "queue_seconds": 2
+    },
+    {
+      "id": 49381009258,
+      "name": "Pre-alpha FAX Reference Preparation",
+      "wall": 94,
+      "end": 94,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 80,
+      "queue_seconds": 13
+    },
+    {
+      "id": 49381008980,
+      "name": "Edition Entry Timing",
+      "wall": 85,
+      "end": 85,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 81,
+      "queue_seconds": 2
+    },
+    {
+      "id": 49381009147,
+      "name": "Viewer Saved Public Roster Browser",
+      "wall": 77,
+      "end": 77,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 75,
+      "queue_seconds": 1
+    },
+    {
+      "id": 49381009157,
+      "name": "Gen II benchmark SQLite lifetime",
+      "wall": 76,
+      "end": 76,
+      "result": "success",
+      "job_count": 2,
+      "job_seconds": 141,
+      "queue_seconds": 3
+    },
+    {
+      "id": 49381009115,
+      "name": "Paired MatchEngine Scientific Evidence",
+      "wall": 38,
+      "end": 38,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 35,
+      "queue_seconds": 1
+    },
+    {
+      "id": 49381009324,
+      "name": "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+      "wall": 23,
+      "end": 23,
+      "result": "success",
+      "job_count": 1,
+      "job_seconds": 19,
+      "queue_seconds": 2
+    }
+  ],
+  "succeeded_jobs": 90,
+  "total_job_seconds": 43699,
+  "scope": "23 executed pull_request workflows, latest successful jobs. No billing conversion, no assertion about manual review times. Queues from job creation to start exclude time before dependencies allow job creation."
 }

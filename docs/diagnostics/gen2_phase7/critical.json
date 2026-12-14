@@ -1,0 +1,875 @@
+{
+  "scope": "All 13 execution telemetry records per PR. part is the shard index. count selected, reported teardown reports, sec test process wall time, collection seconds, top up to three slowest pytest nodes per shard. CI total times and independent coverage checks in quality.json. No unexplained gaps allowed.",
+  "estimated_seconds": {
+    "source": "tools/fast_ci_observed_module_seconds.json",
+    "run": 49137787578,
+    "earth_fork": 759.189,
+    "closure_two": 978.593
+  },
+  "runs": {
+    "2193": {
+      "id": 49399212682,
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "shards": [
+        {
+          "job": 152046136558,
+          "part": 0,
+          "count": 2,
+          "reported": 2,
+          "sec": 968.253477757,
+          "collection": 30.168987486999995,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+              "seconds": 491.770829751
+            },
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+              "seconds": 443.826235909
+            }
+          ]
+        },
+        {
+          "job": 152046136514,
+          "part": 1,
+          "count": 530,
+          "reported": 530,
+          "sec": 1056.35786575,
+          "collection": 35.366826112000005,
+          "top": [
+            {
+              "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+              "seconds": 833.292733951
+            },
+            {
+              "node_id": "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[payload]",
+              "seconds": 43.463984857000014
+            },
+            {
+              "node_id": "tests/api/test_native_closure_review_facts_reuse.py::test_final_closure_save_reuses_verified_review_facts_without_second_direct_fold",
+              "seconds": 37.14853066100001
+            }
+          ]
+        },
+        {
+          "job": 152046136568,
+          "part": 2,
+          "count": 474,
+          "reported": 474,
+          "sec": 833.474164124,
+          "collection": 28.247522685999996,
+          "top": [
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_both_earth_packages_drive_1000_player_product_runs_save_reopen_and_fork",
+              "seconds": 421.2636154439999
+            },
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[atp_earth]",
+              "seconds": 76.61956988500003
+            },
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[fifa_earth]",
+              "seconds": 70.19305560599992
+            }
+          ]
+        },
+        {
+          "job": 152046136448,
+          "part": 3,
+          "count": 266,
+          "reported": 266,
+          "sec": 745.155751414,
+          "collection": 23.254793747000008,
+          "top": [
+            {
+              "node_id": "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+              "seconds": 44.740805924
+            },
+            {
+              "node_id": "tests/api/test_native_fork_append_sqlite_equivalence.py::test_real_native_v2_sqlite_save_restore_rollback_replay_ab_equivalence",
+              "seconds": 44.314476079999935
+            },
+            {
+              "node_id": "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[week-transition-before_commit]",
+              "seconds": 32.982479316000024
+            }
+          ]
+        },
+        {
+          "job": 152046136492,
+          "part": 4,
+          "count": 271,
+          "reported": 271,
+          "sec": 926.109423066,
+          "collection": 32.01249056499999,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[80]",
+              "seconds": 314.807474554
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[52]",
+              "seconds": 283.46412539400006
+            },
+            {
+              "node_id": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+              "seconds": 57.595162020999965
+            }
+          ]
+        },
+        {
+          "job": 152046136616,
+          "part": 5,
+          "count": 394,
+          "reported": 394,
+          "sec": 692.7598232610001,
+          "collection": 23.32991028600003,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+              "seconds": 177.09759103499994
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+              "seconds": 159.79562197100017
+            },
+            {
+              "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock1]",
+              "seconds": 39.201847551000014
+            }
+          ]
+        },
+        {
+          "job": 152046136516,
+          "part": 6,
+          "count": 353,
+          "reported": 353,
+          "sec": 826.052511632,
+          "collection": 33.47242206300001,
+          "top": [
+            {
+              "node_id": "tests/infrastructure/test_native_runtime_canonical_single_pass.py::test_actual_native_w52_server_and_paired_runtime_parser",
+              "seconds": 359.39472857500004
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[80-80]",
+              "seconds": 44.477185166
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[61-37]",
+              "seconds": 39.724655711
+            }
+          ]
+        },
+        {
+          "job": 152046136550,
+          "part": 7,
+          "count": 472,
+          "reported": 472,
+          "sec": 736.646223899,
+          "collection": 22.951657320000038,
+          "top": [
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+              "seconds": 137.86212031600007
+            },
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+              "seconds": 131.27155168399997
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock1]",
+              "seconds": 71.22004652099997
+            }
+          ]
+        },
+        {
+          "job": 152046136518,
+          "part": 8,
+          "count": 276,
+          "reported": 276,
+          "sec": 823.4586205649999,
+          "collection": 24.907554420000025,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+              "seconds": 156.05617316000001
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+              "seconds": 101.13999197599998
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+              "seconds": 98.77792830200002
+            }
+          ]
+        },
+        {
+          "job": 152046136544,
+          "part": 9,
+          "count": 445,
+          "reported": 445,
+          "sec": 967.57188091,
+          "collection": 34.654089957,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]",
+              "seconds": 70.79214036600001
+            },
+            {
+              "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock0]",
+              "seconds": 69.809319311
+            },
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+              "seconds": 67.38844479999995
+            }
+          ]
+        },
+        {
+          "job": 152046136561,
+          "part": 10,
+          "count": 378,
+          "reported": 378,
+          "sec": 846.920935,
+          "collection": 30.545301413,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock0]",
+              "seconds": 131.138196152
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock1]",
+              "seconds": 88.20515141199999
+            },
+            {
+              "node_id": "tests/application/test_native_terminal_tournament_index.py::test_actual_seven_week_worker_real_match_save_season_restart_unchanged",
+              "seconds": 84.48814983800014
+            }
+          ]
+        },
+        {
+          "job": 152046136512,
+          "part": 11,
+          "count": 965,
+          "reported": 965,
+          "sec": 842.855594236,
+          "collection": 27.733126095999978,
+          "top": [
+            {
+              "node_id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+              "seconds": 164.4371472370001
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[fifa_earth]",
+              "seconds": 76.17303750899998
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+              "seconds": 71.28129244999997
+            }
+          ]
+        },
+        {
+          "job": 152046136627,
+          "part": 12,
+          "count": 333,
+          "reported": 333,
+          "sec": 602.305466869,
+          "collection": 28.05661189,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+              "seconds": 94.89842041599996
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]",
+              "seconds": 84.71160943000007
+            },
+            {
+              "node_id": "tests/application/test_fifa_structural_dimension_evidence.py::test_structural_dimension_summary_covers_all_earth_countries_without_scores",
+              "seconds": 33.89703006200011
+            }
+          ]
+        }
+      ]
+    },
+    "2194": {
+      "id": 49400903818,
+      "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "shards": [
+        {
+          "job": 152051571365,
+          "part": 0,
+          "count": 2,
+          "reported": 2,
+          "sec": 1056.979544761,
+          "collection": 33.57055560699996,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+              "seconds": 525.3441026659998
+            },
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+              "seconds": 495.68587586800027
+            }
+          ]
+        },
+        {
+          "job": 152051571292,
+          "part": 1,
+          "count": 377,
+          "reported": 377,
+          "sec": 998.8074430040001,
+          "collection": 33.71014142999999,
+          "top": [
+            {
+              "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+              "seconds": 842.0982181430002
+            },
+            {
+              "node_id": "tests/api/test_atp_qualification_saved_versions.py::test_saved_date_knowledge_survives_current_default_changes_and_cold_restart[finals-source-v6]",
+              "seconds": 12.957229128000009
+            },
+            {
+              "node_id": "tests/application/test_authoritative_empty_week_completion.py::test_explicit_empty_week_advances_without_manual_database_repair",
+              "seconds": 12.184054188000005
+            }
+          ]
+        },
+        {
+          "job": 152051571327,
+          "part": 2,
+          "count": 455,
+          "reported": 455,
+          "sec": 713.471456211,
+          "collection": 24.799476952000006,
+          "top": [
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_both_earth_packages_drive_1000_player_product_runs_save_reopen_and_fork",
+              "seconds": 368.0497995449999
+            },
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[atp_earth]",
+              "seconds": 67.54814160100011
+            },
+            {
+              "node_id": "tests/application/test_official_run_full_season_acceptance.py::test_official_run_completes_whole_season_reopens_and_rolls_to_next_season",
+              "seconds": 62.17300980699997
+            }
+          ]
+        },
+        {
+          "job": 152051571293,
+          "part": 3,
+          "count": 387,
+          "reported": 387,
+          "sec": 954.086145623,
+          "collection": 30.652219099000007,
+          "top": [
+            {
+              "node_id": "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+              "seconds": 55.832812890999975
+            },
+            {
+              "node_id": "tests/api/test_native_fork_append_sqlite_equivalence.py::test_real_native_v2_sqlite_save_restore_rollback_replay_ab_equivalence",
+              "seconds": 49.56583425000008
+            },
+            {
+              "node_id": "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+              "seconds": 45.38816134399997
+            }
+          ]
+        },
+        {
+          "job": 152051571344,
+          "part": 4,
+          "count": 391,
+          "reported": 391,
+          "sec": 916.1810045269999,
+          "collection": 31.899775103000003,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[80]",
+              "seconds": 322.62462314799996
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[52]",
+              "seconds": 285.171415904
+            },
+            {
+              "node_id": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+              "seconds": 54.10081387499986
+            }
+          ]
+        },
+        {
+          "job": 152051570601,
+          "part": 5,
+          "count": 402,
+          "reported": 402,
+          "sec": 691.073235798,
+          "collection": 23.073748451,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+              "seconds": 176.95885004199997
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+              "seconds": 158.46571487199998
+            },
+            {
+              "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock1]",
+              "seconds": 37.55555986000002
+            }
+          ]
+        },
+        {
+          "job": 152051570464,
+          "part": 6,
+          "count": 393,
+          "reported": 393,
+          "sec": 675.5562677380001,
+          "collection": 23.89424389300001,
+          "top": [
+            {
+              "node_id": "tests/infrastructure/test_native_runtime_canonical_single_pass.py::test_actual_native_w52_server_and_paired_runtime_parser",
+              "seconds": 273.9004850299997
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[80-80]",
+              "seconds": 34.96810770000002
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[61-37]",
+              "seconds": 30.330803824999975
+            }
+          ]
+        },
+        {
+          "job": 152051570463,
+          "part": 7,
+          "count": 472,
+          "reported": 472,
+          "sec": 1052.163333622,
+          "collection": 35.258936332999994,
+          "top": [
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+              "seconds": 186.33836789100002
+            },
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+              "seconds": 182.65285562100004
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock1]",
+              "seconds": 95.16378732299984
+            }
+          ]
+        },
+        {
+          "job": 152051570495,
+          "part": 8,
+          "count": 410,
+          "reported": 410,
+          "sec": 1036.893878855,
+          "collection": 33.236137717000005,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+              "seconds": 188.34993675400005
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+              "seconds": 128.209063041
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+              "seconds": 127.27037368700002
+            }
+          ]
+        },
+        {
+          "job": 152051570978,
+          "part": 9,
+          "count": 416,
+          "reported": 416,
+          "sec": 895.6148422460001,
+          "collection": 29.987167723,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+              "seconds": 66.31562009499999
+            },
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]",
+              "seconds": 65.909577044
+            },
+            {
+              "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock0]",
+              "seconds": 64.435535655
+            }
+          ]
+        },
+        {
+          "job": 152051570732,
+          "part": 10,
+          "count": 751,
+          "reported": 751,
+          "sec": 887.4527186610001,
+          "collection": 30.519287082000005,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock0]",
+              "seconds": 135.54528326300004
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock1]",
+              "seconds": 99.5500465859999
+            },
+            {
+              "node_id": "tests/application/test_native_terminal_tournament_index.py::test_actual_seven_week_worker_real_match_save_season_restart_unchanged",
+              "seconds": 90.419817137
+            }
+          ]
+        },
+        {
+          "job": 152051571505,
+          "part": 11,
+          "count": 469,
+          "reported": 469,
+          "sec": 903.200569929,
+          "collection": 30.477997422999998,
+          "top": [
+            {
+              "node_id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+              "seconds": 168.154145492
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[fifa_earth]",
+              "seconds": 79.10629217000002
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+              "seconds": 75.38011806600005
+            }
+          ]
+        },
+        {
+          "job": 152051571044,
+          "part": 12,
+          "count": 470,
+          "reported": 470,
+          "sec": 725.929713258,
+          "collection": 32.939276918000004,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+              "seconds": 113.91866904600005
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]",
+              "seconds": 106.39525544200006
+            },
+            {
+              "node_id": "tests/api/test_atp_knockout_schedule_preview.py::test_new_atp_profiles_import_save_preview_and_cold_reopen[2025-shifted-year]",
+              "seconds": 37.610023789000024
+            }
+          ]
+        }
+      ]
+    },
+    "2195": {
+      "id": 49401722908,
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "shards": [
+        {
+          "job": 152054931135,
+          "part": 0,
+          "count": 2,
+          "reported": 2,
+          "sec": 1114.584221219,
+          "collection": 35.20603937,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+              "seconds": 562.7389238040001
+            },
+            {
+              "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+              "seconds": 514.277136084
+            }
+          ]
+        },
+        {
+          "job": 152054931047,
+          "part": 1,
+          "count": 579,
+          "reported": 579,
+          "sec": 1018.4721749990001,
+          "collection": 31.412698359000018,
+          "top": [
+            {
+              "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+              "seconds": 811.2972011610001
+            },
+            {
+              "node_id": "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[payload]",
+              "seconds": 39.9583352210002
+            },
+            {
+              "node_id": "tests/api/test_native_closure_review_facts_reuse.py::test_final_closure_save_reuses_verified_review_facts_without_second_direct_fold",
+              "seconds": 34.05688653399994
+            }
+          ]
+        },
+        {
+          "job": 152054931083,
+          "part": 2,
+          "count": 295,
+          "reported": 295,
+          "sec": 930.645717946,
+          "collection": 31.759015606999995,
+          "top": [
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_both_earth_packages_drive_1000_player_product_runs_save_reopen_and_fork",
+              "seconds": 438.89705798599994
+            },
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[atp_earth]",
+              "seconds": 86.72739521699998
+            },
+            {
+              "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[fifa_earth]",
+              "seconds": 80.06208650899987
+            }
+          ]
+        },
+        {
+          "job": 152054931043,
+          "part": 3,
+          "count": 310,
+          "reported": 310,
+          "sec": 1150.63052171,
+          "collection": 35.68410299300001,
+          "top": [
+            {
+              "node_id": "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+              "seconds": 64.37119776300005
+            },
+            {
+              "node_id": "tests/api/test_native_fork_append_sqlite_equivalence.py::test_real_native_v2_sqlite_save_restore_rollback_replay_ab_equivalence",
+              "seconds": 60.48237321099998
+            },
+            {
+              "node_id": "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+              "seconds": 55.16645691399998
+            }
+          ]
+        },
+        {
+          "job": 152054931103,
+          "part": 4,
+          "count": 203,
+          "reported": 203,
+          "sec": 914.178875812,
+          "collection": 33.421128995000004,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[80]",
+              "seconds": 327.28323487700004
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[52]",
+              "seconds": 292.0729382829999
+            },
+            {
+              "node_id": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+              "seconds": 55.2914184
+            }
+          ]
+        },
+        {
+          "job": 152054931154,
+          "part": 5,
+          "count": 255,
+          "reported": 255,
+          "sec": 673.444771567,
+          "collection": 22.847480330999993,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+              "seconds": 178.43486460799997
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+              "seconds": 156.54773528899997
+            },
+            {
+              "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock0]",
+              "seconds": 36.733561300000076
+            }
+          ]
+        },
+        {
+          "job": 152054931205,
+          "part": 6,
+          "count": 524,
+          "reported": 524,
+          "sec": 693.400936699,
+          "collection": 26.770249956000008,
+          "top": [
+            {
+              "node_id": "tests/infrastructure/test_native_runtime_canonical_single_pass.py::test_actual_native_w52_server_and_paired_runtime_parser",
+              "seconds": 276.20028010899995
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[80-80]",
+              "seconds": 39.703824267000016
+            },
+            {
+              "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[61-37]",
+              "seconds": 37.90376683699999
+            }
+          ]
+        },
+        {
+          "job": 152054931097,
+          "part": 7,
+          "count": 346,
+          "reported": 346,
+          "sec": 958.241738082,
+          "collection": 30.560874286000008,
+          "top": [
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+              "seconds": 173.354380384
+            },
+            {
+              "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+              "seconds": 171.92387008
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock0]",
+              "seconds": 91.40680207699995
+            }
+          ]
+        },
+        {
+          "job": 152054931150,
+          "part": 8,
+          "count": 351,
+          "reported": 351,
+          "sec": 766.916582954,
+          "collection": 23.882034570000002,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+              "seconds": 164.46382716700003
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+              "seconds": 101.228633707
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+              "seconds": 97.77829206800001
+            }
+          ]
+        },
+        {
+          "job": 152054931159,
+          "part": 9,
+          "count": 552,
+          "reported": 552,
+          "sec": 923.7122125679999,
+          "collection": 33.496908601,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock0]",
+              "seconds": 68.81215050400003
+            },
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]",
+              "seconds": 68.53010761500002
+            },
+            {
+              "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+              "seconds": 67.119013953
+            }
+          ]
+        },
+        {
+          "job": 152054931052,
+          "part": 10,
+          "count": 402,
+          "reported": 402,
+          "sec": 892.9000565409999,
+          "collection": 29.224415125999997,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock0]",
+              "seconds": 127.30707300499999
+            },
+            {
+              "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock1]",
+              "seconds": 96.83757155999999
+            },
+            {
+              "node_id": "tests/application/test_native_terminal_tournament_index.py::test_actual_seven_week_worker_real_match_save_season_restart_unchanged",
+              "seconds": 93.73871299299992
+            }
+          ]
+        },
+        {
+          "job": 152054931093,
+          "part": 11,
+          "count": 915,
+          "reported": 915,
+          "sec": 738.5742749110001,
+          "collection": 23.977298269000016,
+          "top": [
+            {
+              "node_id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+              "seconds": 144.92406550600003
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[fifa_earth]",
+              "seconds": 67.05704801999997
+            },
+            {
+              "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+              "seconds": 61.149387246
+            }
+          ]
+        },
+        {
+          "job": 152054931266,
+          "part": 12,
+          "count": 427,
+          "reported": 427,
+          "sec": 505.20985287799994,
+          "collection": 21.396493892000002,
+          "top": [
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+              "seconds": 78.19052165400004
+            },
+            {
+              "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]",
+              "seconds": 67.48260348599996
+            },
+            {
+              "node_id": "tests/application/test_fifa_dimension_evidence_scores.py::test_recipe_coverage_matches_required_signal_intersections",
+              "seconds": 26.666601134000018
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

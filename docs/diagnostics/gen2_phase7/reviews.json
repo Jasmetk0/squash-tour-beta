@@ -1,0 +1,59 @@
+{
+  "scope": "Inline review thread counts from GitHub before final handoff. Active includes only unresolved current threads. Other is the subset without a CodeScene marker.",
+  "rows": [
+    {
+      "pr": 2169,
+      "total": 74,
+      "active": 72,
+      "other": []
+    },
+    {
+      "pr": 2177,
+      "total": 0,
+      "active": 0,
+      "other": []
+    },
+    {
+      "pr": 2189,
+      "total": 79,
+      "active": 79,
+      "other": []
+    },
+    {
+      "pr": 2190,
+      "total": 0,
+      "active": 0,
+      "other": []
+    },
+    {
+      "pr": 2191,
+      "total": 0,
+      "active": 0,
+      "other": []
+    },
+    {
+      "pr": 2192,
+      "total": 8,
+      "active": 8,
+      "other": []
+    },
+    {
+      "pr": 2193,
+      "total": 0,
+      "active": 0,
+      "other": []
+    },
+    {
+      "pr": 2194,
+      "total": 0,
+      "active": 0,
+      "other": []
+    },
+    {
+      "pr": 2195,
+      "total": 0,
+      "active": 0,
+      "other": []
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "run": 49400749222,
+  "job": 152049560001,
+  "census_run": 49399999167,
+  "census_job": 152046904171,
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "scope": "Isolated copy function A/B/B/A before the full W6 verification. Four private backups of the same 8-player fixture at W4. Each warm phase covers six Inspects. Operation covers transition, duplicate Execute, explicit Save and inspect. Cold reopen independently checked outside timed section.",
+  "columns": [
+    "wall_s",
+    "cpu_s",
+    "read_bytes",
+    "write_bytes"
+  ],
+  "samples": [
+    {
+      "turn": "A1",
+      "warm": [4.80277, 4.80716, 0, 0],
+      "total": [12.33147, 12.33873, 0, 21221376],
+      "operation": [7.52871, 7.53157, 0, 21221376],
+      "copy_reads": 12,
+      "copy_s": 0.6491104689999645,
+      "rss_kib": 620536,
+      "start": "b21e179acf62a956ab57a4ebf2b7c688a74ee9ae6b4fd468eef12d93ecec832a",
+      "final": "ceafb26885f5371f9739b68dd3b408c9393958f4db19a8c853e5ab699a1daa2f",
+      "history": "07f25ba56437302717eda0c005da35686e9a76eda709ec853ea7ffd994fa73a7",
+      "nodes": "1ab29f45dfea836697a0b1d613313d2f4ecb251fd7122a9098fc266eafbc0a6e",
+      "count": 18,
+      "bytes": 22892544
+    },
+    {
+      "turn": "B1",
+      "warm": [4.62497, 4.62884, 0, 0],
+      "total": [11.85053, 11.85652, 0, 21221376],
+      "operation": [7.22556, 7.22768, 0, 21221376],
+      "copy_reads": 12,
+      "copy_s": 0.5270952040000338,
+      "rss_kib": 621272,
+      "start": "b21e179acf62a956ab57a4ebf2b7c688a74ee9ae6b4fd468eef12d93ecec832a",
+      "final": "ceafb26885f5371f9739b68dd3b408c9393958f4db19a8c853e5ab699a1daa2f",
+      "history": "07f25ba56437302717eda0c005da35686e9a76eda709ec853ea7ffd994fa73a7",
+      "nodes": "1ab29f45dfea836697a0b1d613313d2f4ecb251fd7122a9098fc266eafbc0a6e",
+      "count": 18,
+      "bytes": 22892544
+    },
+    {
+      "turn": "B2",
+      "warm": [4.50861, 4.51055, 0, 0],
+      "total": [11.64635, 11.64822, 0, 21221376],
+      "operation": [7.13774, 7.13767, 0, 21221376],
+      "copy_reads": 12,
+      "copy_s": 0.518375128999935,
+      "rss_kib": 621532,
+      "start": "b21e179acf62a956ab57a4ebf2b7c688a74ee9ae6b4fd468eef12d93ecec832a",
+      "final": "ceafb26885f5371f9739b68dd3b408c9393958f4db19a8c853e5ab699a1daa2f",
+      "history": "07f25ba56437302717eda0c005da35686e9a76eda709ec853ea7ffd994fa73a7",
+      "nodes": "1ab29f45dfea836697a0b1d613313d2f4ecb251fd7122a9098fc266eafbc0a6e",
+      "count": 18,
+      "bytes": 22892544
+    },
+    {
+      "turn": "A2",
+      "warm": [4.74291, 4.74487, 0, 0],
+      "total": [12.16826, 12.16852, 0, 21221376],
+      "operation": [7.42536, 7.42365, 0, 21221376],
+      "copy_reads": 12,
+      "copy_s": 0.6397962960000427,
+      "rss_kib": 622324,
+      "start": "b21e179acf62a956ab57a4ebf2b7c688a74ee9ae6b4fd468eef12d93ecec832a",
+      "final": "ceafb26885f5371f9739b68dd3b408c9393958f4db19a8c853e5ab699a1daa2f",
+      "history": "07f25ba56437302717eda0c005da35686e9a76eda709ec853ea7ffd994fa73a7",
+      "nodes": "1ab29f45dfea836697a0b1d613313d2f4ecb251fd7122a9098fc266eafbc0a6e",
+      "count": 18,
+      "bytes": 22892544
+    }
+  ]
+}

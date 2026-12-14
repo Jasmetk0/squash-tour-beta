@@ -318,22 +318,26 @@ def stage_native_root(repository, scope, head):
         }
 
 
+_ROOT_REQUIRED = "Save the native W1 population before adopting the opening pair"
+
+
+def _require_saved_population(content, following):
+    checkpoint = content.get("calendar_player_sporting_checkpoint", {}).get("state", {})
+    root = checkpoint.get("competition_root", checkpoint)
+    if root.get("schema_version") != "fax_sporting_root.v1":
+        raise ValueError(_ROOT_REQUIRED)
+    if not following and checkpoint.get("events"):
+        raise ValueError(_ROOT_REQUIRED)
+
+
 def _review_saved_root(payload, plan, following):
-    cp = (
-        payload["content"]
-        .get("calendar_player_sporting_checkpoint", {})
-        .get("state", {})
-    )
-    root = cp.get("competition_root", cp)
-    tour = payload["content"].get("calendar_tour_authority", {}).get("state", {})
-    if (
-        not plan
-        or root.get("schema_version") != "fax_sporting_root.v1"
-        or (not following and cp.get("events"))
-    ):
-        raise ValueError("Save the native W1 population before adopting the opening pair")
+    content = payload["content"]
+    if not plan:
+        raise ValueError(_ROOT_REQUIRED)
+    _require_saved_population(content, following)
+    tour = content.get("calendar_tour_authority", {}).get("state", {})
     if not tour or tour["slot_cursor"] or tour["week"]["season_index"]:
-        raise ValueError("Save the native W1 population before adopting the opening pair")
+        raise ValueError(_ROOT_REQUIRED)
     return tour
 
 

@@ -41,15 +41,21 @@ def _check_concurrent_main(entry, other):
             raise ValueError(error)
 
 
-def _qualification_count(command, entry, resolution):
+def _require_qualification_receipt(command, entry, other):
     joint = command.get("data") == {"scope": "fax-opening-week.v1"}
-    q = [v for v in resolution.validations if v.event_id == FIRST_LIVE]
-    other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
     if joint:
         _check_concurrent_main(entry, other)
-    schema = "fax_opening_week.v1" if joint else "fax_live_qualification.v1"
-    if entry["schema_version"] != schema or (not joint and other):
+    expected = "fax_opening_week.v1" if joint else "fax_live_qualification.v1"
+    if entry["schema_version"] != expected:
         raise ValueError(_INVALID_FIELD)
+    if not joint and other:
+        raise ValueError(_INVALID_FIELD)
+
+
+def _qualification_count(command, entry, resolution):
+    q = [v for v in resolution.validations if v.event_id == FIRST_LIVE]
+    other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
+    _require_qualification_receipt(command, entry, other)
     if any(v.entry_window != "qualification" for v in q):
         raise ValueError(_INVALID_FIELD)
     if entry["event_id"] != FIRST_LIVE:

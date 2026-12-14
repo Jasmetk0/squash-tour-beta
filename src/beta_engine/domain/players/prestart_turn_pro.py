@@ -39,17 +39,22 @@ class PrestartTurnPro(HistoricalRecord):
     seed: int
 
     def _require_owner(self, lifecycle, player):
+        error = "Missing or incompatible player-specific Turn Pro history"
+        if not lifecycle.policy.requires_turn_pro or self.lifecycle_policy != lifecycle.policy:
+            raise ValueError(error)
+        if (self.run_id, self.branch_id) != (lifecycle.run_id, lifecycle.branch_id):
+            raise ValueError(error)
+        self._require_player_source(player)
+
+    def _require_player_source(self, player):
+        error = "Missing or incompatible player-specific Turn Pro history"
         d = self.decision
-        if (
-            not lifecycle.policy.requires_turn_pro
-            or self.lifecycle_policy != lifecycle.policy
-            or (self.run_id, self.branch_id) != (lifecycle.run_id, lifecycle.branch_id)
-            or (d.run_id, d.branch_id, d.player_id)
-            != (self.run_id, self.branch_id, player.player_id)
-            or player.source_generation_fingerprint != self.generation_fingerprint
-            or self.source_fingerprint != d.fingerprint
-        ):
-            raise ValueError("Missing or incompatible player-specific Turn Pro history")
+        if (d.run_id, d.branch_id, d.player_id) != (self.run_id, self.branch_id, player.player_id):
+            raise ValueError(error)
+        if player.source_generation_fingerprint != self.generation_fingerprint:
+            raise ValueError(error)
+        if self.source_fingerprint != d.fingerprint:
+            raise ValueError(error)
 
     def _require_effective_week(self, lifecycle, player, at):
         start = getattr(player, "tour_entry_week", None)

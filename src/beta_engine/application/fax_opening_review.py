@@ -158,22 +158,26 @@ def review_evidence(packages, entity, play, life, capacity, actions, professiona
     }
 
 
-def _following_sources(packages, calendar, eid, week, plan, clock):
+def _following_event(packages, calendar, eid):
     (event,) = [e for e in calendar.events if e.event_id == eid]
     (entity,) = [
         e
         for e in packages.entities
         if e.source_package_id == CALENDAR and e.source_entity_id == eid
     ]
+    return event, entity
+
+
+def _following_sources(packages, calendar, eid, week, plan, clock):
+    event, entity = _following_event(packages, calendar, eid)
     play = entry_position(clock, week - 1)
-    if (
-        event.season != plan["season"]
-        or event.start_season_week != week
-        or event.end_season_week != week
-        or event.year_week != play.calendar_position.year_week
-        or unbound_edition(entity).content_fingerprint
-        != entity.source_baseline_fingerprint
-    ):
+    if event.season != plan["season"]:
+        raise ValueError("Changed following FAX Edition")
+    if (event.start_season_week, event.end_season_week) != (week, week):
+        raise ValueError("Changed following FAX Edition")
+    if event.year_week != play.calendar_position.year_week:
+        raise ValueError("Changed following FAX Edition")
+    if unbound_edition(entity).content_fingerprint != entity.source_baseline_fingerprint:
         raise ValueError("Changed following FAX Edition")
     return event, entity, play
 

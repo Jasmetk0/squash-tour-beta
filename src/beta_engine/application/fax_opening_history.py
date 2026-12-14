@@ -613,13 +613,16 @@ def confirmed_opening_mains(packages, clock):
     return result
 
 
+def _uses_archived_main(packages, entity):
+    if entity.source_package_id != CALENDAR or entity.source_entity_id not in OPENING_MAIN:
+        return False
+    return following_plan(packages) == ELEVEN_NOTICE
+
+
 def archived_main_binding(packages, entity, play, lifecycle):
     """Only v5 can validate an original Main with a future publication."""
     eid = entity.source_entity_id
-    if (
-        entity.source_package_id != CALENDAR or eid not in OPENING_MAIN
-        or following_plan(packages) != ELEVEN_NOTICE
-    ):
+    if not _uses_archived_main(packages, entity):
         return None
     if lifecycle.policy.policy_id != "fax-opening-native.v1" or not lifecycle.policy.requires_turn_pro:
         raise ValueError("Archived opening Main requires the reviewed FAX lifecycle")

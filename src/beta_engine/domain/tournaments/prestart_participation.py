@@ -33,16 +33,13 @@ class PrestartParticipation(HistoricalRecord):
 
     def _require_announcement(self, binding):
         notice = binding.announcement
-        if (
-            (self.run_id, self.branch_id, self.event_id)
-            != (notice.run_id, notice.branch_id, notice.event_id)
-            or self.announcement_fingerprint != notice.fingerprint
-            or self.effective.ordinal < notice.effective.ordinal + 1
-            or self.effective.ordinal > binding.timing.draw.ordinal
-        ):
-            raise ValueError(
-                "Historical participation lacks matching announcement, identity or policy"
-            )
+        error = "Historical participation lacks matching announcement, identity or policy"
+        if (self.run_id, self.branch_id, self.event_id) != (notice.run_id, notice.branch_id, notice.event_id):
+            raise ValueError(error)
+        if self.announcement_fingerprint != notice.fingerprint:
+            raise ValueError(error)
+        if not notice.effective.ordinal + 1 <= self.effective.ordinal <= binding.timing.draw.ordinal:
+            raise ValueError(error)
 
     def _require_ownership(self, lifecycle, professional):
         if (

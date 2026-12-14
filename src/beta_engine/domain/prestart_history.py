@@ -26,12 +26,13 @@ class HistoricalRecord(FrozenInput):
 
 
 def _read_original_record(entity, model):
-    if (
-        entity.provenance != "package"
-        or entity.content_fingerprint != entity.source_baseline_fingerprint
-        or entity.entity_schema_version != 1
-    ):
-        raise ValueError("Historical record differs from its reviewed Package")
+    error = "Historical record differs from its reviewed Package"
+    if entity.provenance != "package":
+        raise ValueError(error)
+    if entity.content_fingerprint != entity.source_baseline_fingerprint:
+        raise ValueError(error)
+    if entity.entity_schema_version != 1:
+        raise ValueError(error)
     record = model.model_validate_json(json.dumps(entity.payload))
     if record.record_id != entity.source_entity_id:
         raise ValueError("Historical record identity mismatch")

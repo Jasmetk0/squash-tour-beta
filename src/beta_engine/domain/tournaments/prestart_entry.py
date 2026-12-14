@@ -44,12 +44,13 @@ class OfficialPublication(HistoricalRecord):
     rows: tuple[Standing, ...]
 
     def _require_consistent_rows(self):
-        if (
-            any(row.rank != i for i, row in enumerate(self.rows, 1))
-            or len({r.player_id for r in self.rows}) != len(self.rows)
-            or any(a.points < b.points for a, b in zip(self.rows, self.rows[1:]))
-        ):
-            raise ValueError("Inconsistent historical Official ranking")
+        error = "Inconsistent historical Official ranking"
+        if any(row.rank != i for i, row in enumerate(self.rows, 1)):
+            raise ValueError(error)
+        if len({r.player_id for r in self.rows}) != len(self.rows):
+            raise ValueError(error)
+        if any(a.points < b.points for a, b in zip(self.rows, self.rows[1:])):
+            raise ValueError(error)
 
     @model_validator(mode="after")
     def check_snapshot(self):

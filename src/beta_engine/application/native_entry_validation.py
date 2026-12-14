@@ -164,43 +164,53 @@ def validate_native_decisions(life, decisions, *, slot_ordinal, batch_fp, contex
     return resolved, batch
 
 
-def _qualification_authority(life, play, binding, authority):
+_BAD_QUALIFICATION = "Qualification requires its actual live close and frozen ranking"
+
+
+def _require_live_qualification(life, dates):
     week = life.week
+    if not isinstance(week, RunWeekPosition) or not life.policy.requires_turn_pro:
+        raise ValueError(_BAD_QUALIFICATION)
+    if week != dates["qualification_close"] or entry_window_at(dates, week) != "qualification":
+        raise ValueError(_BAD_QUALIFICATION)
+
+
+def _require_frozen_ranking(binding, authority, scope):
+    if (authority.run_id, authority.branch_id, authority.event_id) != scope:
+        raise ValueError(_BAD_QUALIFICATION)
+    if authority.fingerprint != binding.fingerprint:
+        raise ValueError(_BAD_QUALIFICATION)
+    if authority.ranking_snapshot_fingerprint != binding.publication.fingerprint:
+        raise ValueError(_BAD_QUALIFICATION)
+
+
+def _qualification_authority(life, play, binding, authority):
     scope = (life.run_id, life.branch_id, binding.announcement.event_id)
     dates = resolve_entry_timing(binding.timing, play)
-    error = "Qualification requires its actual live close and frozen ranking"
-    if (
-        not isinstance(week, RunWeekPosition)
-        or not life.policy.requires_turn_pro
-        or week != dates["qualification_close"]
-        or entry_window_at(dates, week) != "qualification"
-    ):
-        raise ValueError(error)
-    if (
-        binding.publication.effective != dates["ranking_publication_week"]
-        or binding.publication.effective.ordinal > week.ordinal
-        or (authority.run_id, authority.branch_id, authority.event_id) != scope
-        or authority.fingerprint != binding.fingerprint
-        or authority.ranking_snapshot_fingerprint != binding.publication.fingerprint
-    ):
-        raise ValueError(error)
+    _require_live_qualification(life, dates)
+    publication = binding.publication.effective
+    if publication != dates["ranking_publication_week"] or publication.ordinal > life.week.ordinal:
+        raise ValueError(_BAD_QUALIFICATION)
+    _require_frozen_ranking(binding, authority, scope)
     return scope, dates
 
 
 def _check_main_submission(row, player, scope, dates, original_ids):
     error = "Invalid Main identity, eligibility or application date"
-    if (
-        (row.run_id, row.branch_id, row.event_id) != scope
-        or row.entry_window != "main"
-        or not isinstance(row.submission_week, (PrestartWeek, RunWeekPosition))
-        or entry_window_at(dates, row.submission_week) != "main"
-    ):
+    if (row.run_id, row.branch_id, row.event_id) != scope or row.entry_window != "main":
         raise ValueError(error)
-    if (
-        not player or player.status != "active"
-        or row.nr_tie_break_token != player.tie_break_token
-        or row.player_id in original_ids
-    ):
+    if not isinstance(row.submission_week, (PrestartWeek, RunWeekPosition)):
+        raise ValueError(error)
+    if entry_window_at(dates, row.submission_week) != "main":
+        raise ValueError(error)
+    _require_main_player(row, player, original_ids)
+
+
+def _require_main_player(row, player, original_ids):
+    error = "Invalid Main identity, eligibility or application date"
+    if not player or player.status != "active":
+        raise ValueError(error)
+    if row.nr_tie_break_token != player.tie_break_token or row.player_id in original_ids:
         raise ValueError(error)
 
 

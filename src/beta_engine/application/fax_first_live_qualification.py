@@ -60,17 +60,20 @@ def _source(packages, week, *, joint=False):
     return event, binding
 
 
+def _require_original_main(rows):
+    error = "Expected distinct original YW35 Main submissions"
+    if not rows or len({item.player_id for item in rows}) != len(rows):
+        raise ValueError(error)
+    for item in rows:
+        if item.entry_window != "main" or item.submission_week.ordinal != -2:
+            raise ValueError(error)
+
+
 def _main_submissions(payload, scope):
-    rows = [
-        item for item in load_saved_application_submissions(payload, **scope) or ()
-        if item.event_id == FIRST_LIVE
-    ]
-    ids = {item.player_id for item in rows}
-    if not ids or len(ids) != len(rows) or any(
-        item.entry_window != "main" or item.submission_week.ordinal != -2 for item in rows
-    ):
-        raise ValueError("Expected distinct original YW35 Main submissions")
-    return tuple(rows), canonical_hash(sorted(item.fingerprint for item in rows))
+    saved = load_saved_application_submissions(payload, **scope) or ()
+    rows = tuple(item for item in saved if item.event_id == FIRST_LIVE)
+    _require_original_main(rows)
+    return rows, canonical_hash(sorted(item.fingerprint for item in rows))
 
 
 def _choices(world, life, event, packages, main, *, target=EntryTarget.QUALIFICATION):

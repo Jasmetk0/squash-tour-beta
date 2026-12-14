@@ -19,13 +19,13 @@ from tests.api.test_saved_revision_history_api import _request
 pytestmark = pytest.mark.pr_critical
 
 
-def _commit_timing(server, rid, bid, entry, save):
+def _commit_timing(server, scope, entry, save):
     from beta_engine.application.run_package_service import RunPackageService
     from beta_engine.domain.calendar.prestart_week import entry_position
     from beta_engine.domain.calendar.run_calendar import RunCalendar
 
     service = RunPackageService(server.app.state.runtime.repository)
-    state = service.get(run_id=rid, branch_id=bid)
+    state = service.get(**scope)
     event = next(e for e in state.entities if e.source_entity_id == EVENT)
     payload = event.payload
     version = state.fingerprint
@@ -33,8 +33,7 @@ def _commit_timing(server, rid, bid, entry, save):
         RunCalendar.fax_default(), 11
     ).model_dump(mode="json")
     service.edit_entity(
-        run_id=rid,
-        branch_id=bid,
+        **scope,
         run_local_id=event.run_local_id,
         payload=payload,
         expected_draft_version=1,
@@ -85,7 +84,8 @@ def test_legacy_recorded_policy_and_immutable_windows(tmp_path):
     path = tmp_path / "api.sqlite"
     with server:
         rid, bid, root, entry, save = setup(server)
-        revision = _commit_timing(server, rid, bid, entry, save)
+        scope = {"run_id": rid, "branch_id": bid}
+        revision = _commit_timing(server, scope, entry, save)
         week = _freeze_slot(server, package, rid, bid)
         url = (
             root.removesuffix("/packages")

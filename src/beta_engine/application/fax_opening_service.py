@@ -257,21 +257,22 @@ class FaxOpeningService:
             "editions": summaries,
         }
 
-    def _publication_parent(self, rev, scope, world, life):
+    def _opening_parent(self, rev, scope):
         parent = self.repository.get_branch_saved_revision(
             revision_id=rev.parent_revision_id
         )
         if not parent or parent.branch_id != scope["branch_id"]:
             raise ValueError("Missing opening source revision")
+        return parent
+
+    def _publication_parent(self, rev, scope, world, life):
+        parent = self._opening_parent(rev, scope)
         source = load_saved_run_package_state(parent.payload, **scope)
-        if (
-            not source
-            or len(source.package_versions) != 4
-            or (
-                load_saved_initial_world(parent.payload, **scope) != world
-                or load_saved_lifecycle(parent.payload, **scope) != (life,)
-            )
-        ):
+        if not source or len(source.package_versions) != 4:
+            raise ValueError("Changed opening population")
+        if load_saved_initial_world(parent.payload, **scope) != world:
+            raise ValueError("Changed opening population")
+        if load_saved_lifecycle(parent.payload, **scope) != (life,):
             raise ValueError("Changed opening population")
         return parent, source
 

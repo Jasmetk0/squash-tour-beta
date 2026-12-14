@@ -113,14 +113,15 @@ def test_eleven_notice_slot_and_live_publication(tmp_path):
             url = _tour(server, scope)
             head = _play_week(url, _http(url), 1, EVENTS[:2], expected=EVENTS[1:3])
         child = multiprocessing.get_context("spawn").Process(
-            target=_verify_w2, args=(tmp_path, scope, head, digest, tables)
+            target=_verify_w2, args=(tmp_path, scope, head, (digest, tables))
         )
         child.start()
         child.join()
         assert child.exitcode == 0
 
 
-def _verify_w2(tmp_path, scope, head, digest, tables):
+def _verify_w2(tmp_path, scope, head, evidence):
+    digest, tables = evidence
     from tests.api.test_fax_native_opening import _verify_native
 
     with _restart(tmp_path) as server:

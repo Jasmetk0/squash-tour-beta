@@ -139,13 +139,15 @@ def _saved_cut(signed, first, position, snapshot, row):
         ranking_week=position, ranking_snapshot=snapshot,
         adopted_by_command_id=first.command_id,
     )
-    if (
-        row["ranking_publication_week"] != position.model_dump(mode="json")
-        or row["adopted_by_command_id"] != first.command_id
-        or row["ranking_fingerprint"] != snapshot.fingerprint
-        or row["ranking_authority_fingerprint"] != authority.fingerprint
-    ):
-        raise ValueError("Opening Main lost its original W1 ranking authority")
+    error = "Opening Main lost its original W1 ranking authority"
+    if row["ranking_publication_week"] != position.model_dump(mode="json"):
+        raise ValueError(error)
+    if row["adopted_by_command_id"] != first.command_id:
+        raise ValueError(error)
+    if row["ranking_fingerprint"] != snapshot.fingerprint:
+        raise ValueError(error)
+    if row["ranking_authority_fingerprint"] != authority.fingerprint:
+        raise ValueError(error)
     return authority
 
 

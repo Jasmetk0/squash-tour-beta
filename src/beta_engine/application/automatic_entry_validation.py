@@ -340,8 +340,7 @@ class _ValidationBatch:
         )
 
 
-def resolve_automatic_slot(session, command):
-    scope = {"run_id": command.run_id, "branch_id": command.branch_id}
+def _load_slot_authority(session, command, scope):
     payloads = []
     clock = resolve_saved_run_calendar(session, **scope, _verified_payload_out=payloads)
     if not payloads:
@@ -355,6 +354,13 @@ def resolve_automatic_slot(session, command):
         authority = _historical_authority(session, command, scope, packages, payload, clock)
     else:
         authority = _current_authority(session, command, scope, packages, clock)
+    return authority, packages, clock
+
+
+def resolve_automatic_slot(session, command):
+    scope = {"run_id": command.run_id, "branch_id": command.branch_id}
+    authority, packages, clock = _load_slot_authority(session, command, scope)
+    week = command.expected_week
     slot, life = authority.slot, authority.life
     identities = {p.player_id: p for p in life.players}
     policy = canonical_hash(

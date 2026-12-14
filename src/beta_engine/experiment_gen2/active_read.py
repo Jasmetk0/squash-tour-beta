@@ -131,6 +131,20 @@ def _verified_rows(rt, reader, version):
     return None
 
 
+def _check_complete(rt, view):
+    # The live projection can omit events that have not yet been played. A
+    # confirmed live authority must always have its own evidence, independently
+    # of the projection of all earlier, closed authorities.
+    evidence = view["edition_evidence"]
+    live = {a.edition.edition_id for a in rt.state.editions}
+    confirmed = {a.edition.edition_id for a in rt.state.editions if a.result_confirmed}
+    if not confirmed.issubset(evidence):
+        raise G2IntegrityError("Confirmed live edition has no evidence")
+    if len(evidence.keys() - live) != rt.closed["tour.editions"].base:
+        raise G2IntegrityError("Incomplete closed edition coverage")
+    return view
+
+
 class ActiveRead:
     """One bounded private cache per Admin lifetime. No snapshot shared between branches."""
 
@@ -173,7 +187,7 @@ class ActiveRead:
             if _verified_rows(rt, reader, self.version) is None:
                 await _preload(rt, reader, self.version, token)
             _require_same(rt, self.version, token)
-            return reader.attach(rt, inspect(rt))
+            return _check_complete(rt, reader.attach(rt, inspect(rt)))
 
 
 async def _preload(rt, reader, version, token):

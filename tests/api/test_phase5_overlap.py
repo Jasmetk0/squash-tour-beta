@@ -25,6 +25,7 @@ def _runtime(store):
     }
     runtime.pointer_id = runtime.branch_id
     runtime.pending = []
+    runtime.state = SimpleNamespace(editions=[])
     runtime.draft_version = 0
     runtime.draft_link = GENESIS
     runtime.head_id, runtime.head_root = "saved", "root"
@@ -54,7 +55,7 @@ async def _exercise(rt, monkeypatch, change):
     snapshot = reads._snapshot(rt, session.version)
 
     def verify():
-        return asyncio.create_task(session.full(rt, reader, snapshot, lambda runtime: {"saved": True}))
+        return asyncio.create_task(session.full(rt, reader, snapshot, lambda runtime: {"saved": True, "edition_evidence": {}}))
 
     first = verify()
     assert await asyncio.to_thread(reading.wait, 10)
@@ -70,7 +71,7 @@ async def _exercise(rt, monkeypatch, change):
         await asyncio.sleep(.02)
     proceed.set()
     if change == "none":
-        assert await first == await second == {"saved": True}
+        assert await first == await second == {"saved": True, "edition_evidence": {}}
         assert reader.source is rt.closed
     else:
         with pytest.raises(asyncio.CancelledError if change == "cancel" else G2ConflictError):
@@ -83,3 +84,22 @@ async def _exercise(rt, monkeypatch, change):
 def test_worker_results_require_unchanged_snapshot_and_a_live_reader(tmp_path, monkeypatch, change):
     with closing(L5Store(tmp_path / "source.sqlite", create=True)) as store:
         asyncio.run(_exercise(_runtime(store), monkeypatch, change))
+
+
+def test_full_scope_requires_both_live_and_closed_evidence():
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    confirmed = SimpleNamespace(edition=SimpleNamespace(edition_id="active"), result_confirmed=True)
+    future = SimpleNamespace(edition=SimpleNamespace(edition_id="unplayed"), result_confirmed=False)
+    runtime = SimpleNamespace(
+        state=SimpleNamespace(editions=[confirmed, future]),
+        closed={"tour.editions": SimpleNamespace(base=1)},
+    )
+    view = {"edition_evidence": {"old": {}}}
+    with pytest.raises(G2IntegrityError, match="Confirmed live"):
+        reads._check_complete(runtime, view)
+    view["edition_evidence"]["active"] = {}
+    assert reads._check_complete(runtime, view) == view
+    del view["edition_evidence"]["old"]
+    with pytest.raises(G2IntegrityError, match="Incomplete closed"):
+        reads._check_complete(runtime, view)

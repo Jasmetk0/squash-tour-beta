@@ -1,0 +1,2410 @@
+{
+  "schema": "gen2.phase5.fifa.fork_spans.v1",
+  "run": 49277271164,
+  "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+  "http_columns": [
+    "method",
+    "normalized_path",
+    "time_seconds"
+  ],
+  "http_steps": [
+    [
+      "GET",
+      "/health",
+      0.141
+    ],
+    [
+      "POST",
+      "/run-containers",
+      0.168
+    ],
+    [
+      "GET",
+      "/run-branches",
+      0.007
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/preview",
+      15.622
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/confirm",
+      28.583
+    ],
+    [
+      "POST",
+      "/run-containers/{id}/branches/{id}/working-draft/save",
+      23.517
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/preview",
+      4.289
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/confirm",
+      17.467
+    ],
+    [
+      "POST",
+      "/run-containers/{id}/branches/{id}/working-draft/save",
+      25.068
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+      12.795
+    ],
+    [
+      "POST",
+      "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+      14.43
+    ],
+    [
+      "POST",
+      "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+      14.025
+    ],
+    [
+      "POST",
+      "/admin/players/runs/{id}/branches/{id}/initial-world/world-package/preview",
+      13.21
+    ],
+    [
+      "POST",
+      "/admin/players/runs/{id}/branches/{id}/initial-world/world-package",
+      15.105
+    ],
+    [
+      "GET",
+      "/admin/players/runs/{id}/branches/{id}/initial-world/save/preview",
+      1.065
+    ],
+    [
+      "POST",
+      "/admin/players/runs/{id}/branches/{id}/initial-world/save",
+      19.294
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived/preview",
+      1.332
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived",
+      1.904
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+      0.68
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+      19.317
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/publish-initial",
+      0.009
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      17.064
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+      42.869
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+      1.423
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+      19.73
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+      0.008
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+      0.006
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+      1.518
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+      19.401
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+      9.631
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+      9.307
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions",
+      6.927
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+      1.764
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+      20.031
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      18.235
+    ],
+    [
+      "GET",
+      "/health",
+      0.139
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+      13.098
+    ],
+    [
+      "GET",
+      "/admin/players/runs/{id}/branches/{id}/initial-world",
+      0.006
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      17.978
+    ],
+    [
+      "POST",
+      "/run-containers/{id}/branches",
+      42.948
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      17.449
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      17.592
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+      42.477
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+      7.445
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+      19.594
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+      0.007
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+      0.006
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+      2.335
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+      20.63
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+      9.021
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+      8.234
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/week-transitions",
+      7.31
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+      1.805
+    ],
+    [
+      "POST",
+      "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+      20.674
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      16.888
+    ],
+    [
+      "GET",
+      "/run-containers/{id}/branches/{id}/saved-revisions",
+      1.71
+    ],
+    [
+      "GET",
+      "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+      17.37
+    ]
+  ],
+  "span_columns": [
+    "calls",
+    "inclusive_seconds",
+    "exclusive_seconds",
+    "observed_distinct_keys_or_null"
+  ],
+  "windows": [
+    {
+      "tag": "working-draft/save",
+      "wall": 23.517154928999986,
+      "tree": {
+        "get_viewer_branch_working_draft": [
+          2,
+          1.942164,
+          0.001543,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          3,
+          1.941813,
+          0.120015,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          17,
+          0.348348,
+          0.000462,
+          2
+        ],
+        "row_text_sha256": [
+          41,
+          0.484132,
+          0.481884,
+          4
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          3,
+          1.686294,
+          0.009617,
+          null
+        ],
+        "_validated_saved_revision_core_in_session": [
+          6,
+          9.906411,
+          7.714706,
+          null
+        ],
+        "canonical_hash": [
+          12,
+          4.03638,
+          4.03638,
+          null
+        ],
+        "get_run_package_state": [
+          2,
+          5.39117,
+          1.673555,
+          2
+        ],
+        "package_fingerprint": [
+          6,
+          11.17637,
+          7.140141,
+          null
+        ],
+        "get_branch_saved_revision": [
+          2,
+          8.501049,
+          0.0617,
+          null
+        ],
+        "save_viewer_branch_selection_atomically": [
+          1,
+          16.97258,
+          0.894994,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          5.652891,
+          1.28956,
+          null
+        ],
+        "stored_column_sha256": [
+          3,
+          0.002248,
+          0.000086,
+          null
+        ],
+        "read_physical_row": [
+          2,
+          0.002122,
+          0.002122,
+          2
+        ],
+        "physical_text_sha256": [
+          3,
+          0.00004,
+          0.00004,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 34,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 2,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 6,
+        "_validated_saved_revision_core_in_session->canonical_hash": 6,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 4,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 3,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 2,
+        "package_fingerprint->canonical_hash": 6,
+        "get_run_package_state->package_fingerprint": 2,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "stored_column_sha256->read_physical_row": 2,
+        "stored_column_sha256->physical_text_sha256": 3,
+        "row_text_sha256->stored_column_sha256": 3,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "working-draft/save",
+      "wall": 25.068510175,
+      "tree": {
+        "get_viewer_branch_working_draft": [
+          2,
+          2.20492,
+          0.001525,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          3,
+          3.476995,
+          0.188125,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          20,
+          1.006971,
+          0.000757,
+          3
+        ],
+        "row_text_sha256": [
+          51,
+          1.282526,
+          1.031746,
+          6
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          3,
+          3.014447,
+          0.095592,
+          null
+        ],
+        "_validated_saved_revision_core_in_session": [
+          9,
+          6.318817,
+          3.464339,
+          null
+        ],
+        "stored_column_sha256": [
+          9,
+          0.25078,
+          0.000324,
+          null
+        ],
+        "read_physical_row": [
+          5,
+          0.115668,
+          0.115668,
+          5
+        ],
+        "physical_text_sha256": [
+          9,
+          0.134788,
+          0.134788,
+          null
+        ],
+        "get_run_package_state": [
+          2,
+          5.584586,
+          1.571206,
+          2
+        ],
+        "package_fingerprint": [
+          8,
+          13.975044,
+          8.678735,
+          null
+        ],
+        "canonical_hash": [
+          11,
+          5.296379,
+          5.296379,
+          null
+        ],
+        "get_branch_saved_revision": [
+          2,
+          4.138377,
+          0.130698,
+          null
+        ],
+        "save_viewer_branch_selection_atomically": [
+          1,
+          13.209626,
+          2.525497,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          5.479711,
+          1.700484,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 40,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 2,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 2,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 9,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 9,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 7,
+        "stored_column_sha256->read_physical_row": 5,
+        "stored_column_sha256->physical_text_sha256": 9,
+        "row_text_sha256->stored_column_sha256": 9,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 3,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 2,
+        "package_fingerprint->canonical_hash": 8,
+        "get_run_package_state->package_fingerprint": 2,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "initial-world/save",
+      "wall": 19.294002862000013,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          13.323595,
+          2.20492,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          2.638879,
+          0.099606,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          2.402114,
+          0.113548,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          15,
+          0.917536,
+          0.000595,
+          4
+        ],
+        "row_text_sha256": [
+          39,
+          1.052859,
+          0.550569,
+          8
+        ],
+        "_validated_saved_revision_core_in_session": [
+          8,
+          5.40025,
+          2.774701,
+          null
+        ],
+        "stored_column_sha256": [
+          11,
+          0.50229,
+          0.000424,
+          null
+        ],
+        "read_physical_row": [
+          6,
+          0.229372,
+          0.229372,
+          6
+        ],
+        "physical_text_sha256": [
+          11,
+          0.272494,
+          0.272494,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.889101,
+          0.307351,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.563121,
+          0.521478,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          6.172727,
+          4.176288,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          1.996826,
+          1.996826,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          3.590091,
+          0.074819,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          1.016477,
+          0.000605,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 30,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 4,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 8,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 8,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 7,
+        "stored_column_sha256->read_physical_row": 6,
+        "stored_column_sha256->physical_text_sha256": 11,
+        "row_text_sha256->stored_column_sha256": 11,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "ranking-candidates/save",
+      "wall": 19.31668708899997,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          13.477489,
+          2.188769,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          2.915265,
+          0.104958,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          2.671553,
+          0.143666,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          17,
+          1.178276,
+          0.00065,
+          5
+        ],
+        "row_text_sha256": [
+          45,
+          1.313863,
+          0.552107,
+          10
+        ],
+        "_validated_saved_revision_core_in_session": [
+          10,
+          5.570995,
+          2.735753,
+          null
+        ],
+        "stored_column_sha256": [
+          15,
+          0.761756,
+          0.000565,
+          null
+        ],
+        "read_physical_row": [
+          8,
+          0.352131,
+          0.352131,
+          8
+        ],
+        "physical_text_sha256": [
+          15,
+          0.409059,
+          0.409059,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.846068,
+          0.303153,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.502404,
+          0.5045,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          6.104036,
+          4.072373,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          2.032072,
+          2.032072,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          3.526792,
+          0.077137,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          1.155077,
+          0.000595,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 34,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 4,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 10,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 10,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 9,
+        "stored_column_sha256->read_physical_row": 8,
+        "stored_column_sha256->physical_text_sha256": 15,
+        "row_text_sha256->stored_column_sha256": 15,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 17.064246029000003,
+      "tree": {
+        "_position": [
+          1,
+          17.060937,
+          1.378546,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          12.063532,
+          4.904849,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          10.651245,
+          5.925456,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.72622,
+          4.72622,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          12.781165,
+          0.000129,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          12.781036,
+          0.124716,
+          null
+        ],
+        "project_calendar": [
+          3,
+          3.493522,
+          0.00096,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.818657,
+          0.000031,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.387496,
+          0.000008,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.431129,
+          0.000009,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.43112,
+          0.000012,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "empty-week/complete",
+      "wall": 42.86901413700002,
+      "tree": {
+        "_position": [
+          2,
+          35.330818,
+          2.790368,
+          null
+        ],
+        "get_run_package_state": [
+          10,
+          28.534852,
+          10.741726,
+          1
+        ],
+        "package_fingerprint": [
+          17,
+          28.986164,
+          17.458795,
+          null
+        ],
+        "canonical_hash": [
+          24,
+          11.528737,
+          11.528737,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          6,
+          26.147373,
+          0.000273,
+          null
+        ],
+        "_calendar_authority": [
+          7,
+          30.745248,
+          0.294011,
+          null
+        ],
+        "project_calendar": [
+          7,
+          11.194956,
+          0.001918,
+          null
+        ],
+        "_topology_for_session": [
+          2,
+          18.21432,
+          0.00006,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          2,
+          9.047427,
+          0.000015,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          2,
+          9.166833,
+          0.00002,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          2,
+          9.166813,
+          0.000024,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 17,
+        "get_run_package_state->package_fingerprint": 10,
+        "_position->get_run_package_state": 2,
+        "_calendar_authority->get_run_package_state": 7,
+        "project_calendar->package_fingerprint": 7,
+        "_calendar_authority->project_calendar": 7,
+        "_calendar_authority->canonical_hash": 7,
+        "_group_match_schedules_for_week->_calendar_authority": 6,
+        "_position->_group_match_schedules_for_week": 2,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 2,
+        "_topology_for_session->_group_match_schedule_plans": 2,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 2,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 2,
+        "_topology_for_session->_hybrid_knockout_plans": 2,
+        "_position->_topology_for_session": 2
+      }
+    },
+    {
+      "tag": "authoritative-simulation/save",
+      "wall": 19.730031959999963,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          13.8785,
+          2.230306,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          4.204243,
+          0.107678,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          3.961346,
+          0.169125,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          19,
+          1.416784,
+          0.000666,
+          6
+        ],
+        "row_text_sha256": [
+          51,
+          1.55817,
+          0.549839,
+          12
+        ],
+        "_validated_saved_revision_core_in_session": [
+          12,
+          5.763887,
+          3.812063,
+          null
+        ],
+        "stored_column_sha256": [
+          19,
+          1.008332,
+          0.000714,
+          null
+        ],
+        "read_physical_row": [
+          10,
+          0.462352,
+          0.462352,
+          10
+        ],
+        "physical_text_sha256": [
+          19,
+          0.545265,
+          0.545265,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.991248,
+          0.304977,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.60035,
+          0.51016,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          5.10671,
+          3.068245,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          2.038826,
+          2.038826,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          2.452141,
+          0.077722,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          2.300165,
+          0.000562,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 38,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 4,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 12,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 12,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 11,
+        "stored_column_sha256->read_physical_row": 10,
+        "stored_column_sha256->physical_text_sha256": 19,
+        "row_text_sha256->stored_column_sha256": 19,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "ranking-candidates/save",
+      "wall": 19.401125597000032,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          14.323095,
+          2.118401,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          4.027375,
+          0.114284,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          3.776779,
+          0.196294,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          21,
+          1.687694,
+          0.000759,
+          7
+        ],
+        "row_text_sha256": [
+          57,
+          1.824701,
+          0.549142,
+          14
+        ],
+        "_validated_saved_revision_core_in_session": [
+          14,
+          5.536861,
+          3.323972,
+          null
+        ],
+        "stored_column_sha256": [
+          23,
+          1.275558,
+          0.000871,
+          null
+        ],
+        "read_physical_row": [
+          12,
+          0.582464,
+          0.582464,
+          12
+        ],
+        "physical_text_sha256": [
+          23,
+          0.692224,
+          0.692224,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          5.747458,
+          1.307846,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          3.467255,
+          1.342116,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          4.018217,
+          1.964373,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          2.054216,
+          2.054216,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          2.429303,
+          0.075575,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          2.582327,
+          0.000558,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 42,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 4,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 14,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 14,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 13,
+        "stored_column_sha256->read_physical_row": 12,
+        "stored_column_sha256->physical_text_sha256": 23,
+        "row_text_sha256->stored_column_sha256": 23,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "ranking-candidates/save",
+      "wall": 20.03071827299999,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          14.027292,
+          1.453696,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          4.263034,
+          0.12346,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          4.003696,
+          0.221637,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          23,
+          1.923844,
+          0.00085,
+          8
+        ],
+        "row_text_sha256": [
+          63,
+          2.056722,
+          0.54281,
+          16
+        ],
+        "_validated_saved_revision_core_in_session": [
+          16,
+          5.746956,
+          3.293798,
+          null
+        ],
+        "stored_column_sha256": [
+          27,
+          1.513911,
+          0.001123,
+          null
+        ],
+        "read_physical_row": [
+          14,
+          0.694944,
+          0.694944,
+          14
+        ],
+        "physical_text_sha256": [
+          27,
+          0.817845,
+          0.817845,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          5.868632,
+          0.308771,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          3.411129,
+          1.31761,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          5.175346,
+          3.099031,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          2.076737,
+          2.076737,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          2.441371,
+          0.074422,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          2.581864,
+          0.000559,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 46,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 4,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 16,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 16,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 15,
+        "stored_column_sha256->read_physical_row": 14,
+        "stored_column_sha256->physical_text_sha256": 27,
+        "row_text_sha256->stored_column_sha256": 27,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 18.235295070000006,
+      "tree": {
+        "_position": [
+          1,
+          18.233016,
+          2.014648,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          11.692238,
+          4.362998,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          11.726979,
+          6.860709,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.866916,
+          4.866916,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          13.327861,
+          0.000126,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          13.327735,
+          0.126772,
+          null
+        ],
+        "project_calendar": [
+          3,
+          4.398525,
+          0.000787,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.564472,
+          0.000029,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.024245,
+          0.000009,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.540197,
+          0.00001,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.540188,
+          0.000014,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 17.978128232000017,
+      "tree": {
+        "_position": [
+          1,
+          17.975757,
+          1.582072,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          10.379872,
+          4.47443,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          11.793294,
+          6.932188,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.861399,
+          4.861399,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          14.037437,
+          0.000123,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          14.037313,
+          0.124634,
+          null
+        ],
+        "project_calendar": [
+          3,
+          5.888701,
+          0.000849,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.806115,
+          0.00003,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.465124,
+          0.000008,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.340961,
+          0.00001,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.340951,
+          0.000014,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "branches",
+      "wall": 42.948020026999984,
+      "tree": {
+        "_validated_branch_revision_lineage_core_in_session": [
+          2,
+          26.937872,
+          5.367325,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          27,
+          2.717275,
+          0.001234,
+          8
+        ],
+        "row_text_sha256": [
+          71,
+          3.345357,
+          2.570864,
+          16
+        ],
+        "stored_column_sha256": [
+          28,
+          0.774494,
+          0.00069,
+          null
+        ],
+        "_validated_saved_revision_core_in_session": [
+          16,
+          20.456543,
+          6.500763,
+          null
+        ],
+        "package_fingerprint": [
+          14,
+          22.480427,
+          13.254351,
+          null
+        ],
+        "canonical_hash": [
+          31,
+          9.227879,
+          9.227879,
+          null
+        ],
+        "read_physical_row": [
+          7,
+          0.359813,
+          0.359813,
+          7
+        ],
+        "physical_text_sha256": [
+          14,
+          0.413991,
+          0.413991,
+          null
+        ],
+        "project_calendar": [
+          2,
+          4.10416,
+          0.000455,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 54,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 11,
+        "row_text_sha256->stored_column_sha256": 28,
+        "_validated_branch_revision_lineage_core_in_session->row_text_sha256": 1,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 16,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 16,
+        "package_fingerprint->canonical_hash": 14,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 7,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 16,
+        "_validated_saved_revision_core_in_session->canonical_hash": 15,
+        "stored_column_sha256->read_physical_row": 7,
+        "stored_column_sha256->physical_text_sha256": 14,
+        "project_calendar->package_fingerprint": 2
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 17.44950007700004,
+      "tree": {
+        "_position": [
+          1,
+          17.447218,
+          1.559357,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          11.02568,
+          4.316399,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          11.444877,
+          6.612484,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.83293,
+          4.83293,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          13.495148,
+          0.000133,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          13.495016,
+          0.12506,
+          null
+        ],
+        "project_calendar": [
+          3,
+          4.73638,
+          0.000783,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          9.250618,
+          0.000032,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          5.021213,
+          0.000008,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.229374,
+          0.000018,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.229355,
+          0.000014,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 17.591858833999936,
+      "tree": {
+        "_position": [
+          1,
+          17.589363,
+          1.576158,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          10.17555,
+          3.564892,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          12.321301,
+          7.574943,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.746873,
+          4.746873,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          13.738613,
+          0.000127,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          13.738486,
+          0.125544,
+          null
+        ],
+        "project_calendar": [
+          3,
+          5.711406,
+          0.000763,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.680508,
+          0.000033,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.417033,
+          0.000009,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.263441,
+          0.000008,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.263433,
+          0.000012,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "empty-week/complete",
+      "wall": 42.47733287300002,
+      "tree": {
+        "_position": [
+          2,
+          34.876416,
+          2.431273,
+          null
+        ],
+        "get_run_package_state": [
+          10,
+          27.183682,
+          8.097454,
+          1
+        ],
+        "package_fingerprint": [
+          17,
+          31.591716,
+          20.040674,
+          null
+        ],
+        "canonical_hash": [
+          24,
+          11.552282,
+          11.552282,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          6,
+          26.791264,
+          0.000255,
+          null
+        ],
+        "_calendar_authority": [
+          7,
+          31.903504,
+          0.300744,
+          null
+        ],
+        "project_calendar": [
+          7,
+          12.507332,
+          0.001844,
+          null
+        ],
+        "_topology_for_session": [
+          2,
+          18.171869,
+          0.000058,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          2,
+          9.486246,
+          0.000014,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          2,
+          8.685565,
+          0.000018,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          2,
+          8.685547,
+          0.000021,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 17,
+        "get_run_package_state->package_fingerprint": 10,
+        "_position->get_run_package_state": 2,
+        "_calendar_authority->get_run_package_state": 7,
+        "project_calendar->package_fingerprint": 7,
+        "_calendar_authority->project_calendar": 7,
+        "_calendar_authority->canonical_hash": 7,
+        "_group_match_schedules_for_week->_calendar_authority": 6,
+        "_position->_group_match_schedules_for_week": 2,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 2,
+        "_topology_for_session->_group_match_schedule_plans": 2,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 2,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 2,
+        "_topology_for_session->_hybrid_knockout_plans": 2,
+        "_position->_topology_for_session": 2
+      }
+    },
+    {
+      "tag": "authoritative-simulation/save",
+      "wall": 19.59450111299998,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          14.47181,
+          2.246843,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          3.459393,
+          0.12785,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          4,
+          3.495058,
+          0.544671,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          45,
+          2.40368,
+          0.001224,
+          10
+        ],
+        "row_text_sha256": [
+          111,
+          2.540595,
+          0.570329,
+          20
+        ],
+        "_validated_saved_revision_core_in_session": [
+          36,
+          5.930977,
+          1.736182,
+          null
+        ],
+        "stored_column_sha256": [
+          49,
+          1.970266,
+          0.001684,
+          null
+        ],
+        "read_physical_row": [
+          18,
+          0.898561,
+          0.898561,
+          18
+        ],
+        "physical_text_sha256": [
+          49,
+          1.070021,
+          1.070021,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.999769,
+          0.294713,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.597625,
+          1.61913,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          5.284124,
+          3.311138,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          1.973396,
+          1.973396,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          3.765275,
+          0.075539,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          1.974975,
+          0.00053,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 90,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 36,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 20,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 35,
+        "stored_column_sha256->read_physical_row": 18,
+        "stored_column_sha256->physical_text_sha256": 49,
+        "row_text_sha256->stored_column_sha256": 49,
+        "_validated_branch_revision_lineage_core_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "ranking-candidates/save",
+      "wall": 20.630065489999993,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          15.446406,
+          2.255291,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          5.625462,
+          0.129911,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          4,
+          5.659235,
+          0.564716,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          47,
+          2.656286,
+          0.001005,
+          11
+        ],
+        "row_text_sha256": [
+          117,
+          2.786706,
+          0.560072,
+          22
+        ],
+        "_validated_saved_revision_core_in_session": [
+          38,
+          6.88863,
+          3.720146,
+          null
+        ],
+        "stored_column_sha256": [
+          53,
+          2.226634,
+          0.001488,
+          null
+        ],
+        "read_physical_row": [
+          20,
+          1.012949,
+          1.012949,
+          20
+        ],
+        "physical_text_sha256": [
+          53,
+          1.212197,
+          1.212197,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.995064,
+          1.491652,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.570898,
+          0.521693,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          3.900643,
+          1.962796,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          1.938249,
+          1.938249,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          2.57009,
+          0.07374,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          3.339302,
+          0.000499,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 94,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 38,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 22,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 37,
+        "stored_column_sha256->read_physical_row": 20,
+        "stored_column_sha256->physical_text_sha256": 53,
+        "row_text_sha256->stored_column_sha256": 53,
+        "_validated_branch_revision_lineage_core_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "ranking-candidates/save",
+      "wall": 20.674519852999993,
+      "tree": {
+        "save_viewer_branch_selection_atomically": [
+          1,
+          15.51465,
+          2.218262,
+          null
+        ],
+        "_viewer_branch_working_draft_in_session": [
+          2,
+          5.866779,
+          0.137008,
+          null
+        ],
+        "_validated_branch_revision_lineage_core_in_session": [
+          4,
+          5.888145,
+          0.591911,
+          null
+        ],
+        "_saved_revision_validation_signature": [
+          49,
+          2.898072,
+          0.001328,
+          12
+        ],
+        "row_text_sha256": [
+          123,
+          3.032066,
+          0.569962,
+          24
+        ],
+        "_validated_saved_revision_core_in_session": [
+          40,
+          7.043529,
+          3.648031,
+          null
+        ],
+        "stored_column_sha256": [
+          57,
+          2.462104,
+          0.001946,
+          null
+        ],
+        "read_physical_row": [
+          22,
+          1.120404,
+          1.120404,
+          22
+        ],
+        "physical_text_sha256": [
+          57,
+          1.339754,
+          1.339754,
+          null
+        ],
+        "capture_saved_run_package_state": [
+          1,
+          4.906805,
+          0.292181,
+          null
+        ],
+        "get_run_package_state": [
+          1,
+          2.498947,
+          1.563558,
+          1
+        ],
+        "package_fingerprint": [
+          3,
+          3.955275,
+          2.039945,
+          null
+        ],
+        "canonical_hash": [
+          6,
+          1.915809,
+          1.915809,
+          null
+        ],
+        "get_branch_saved_revision": [
+          1,
+          2.522268,
+          0.074018,
+          null
+        ],
+        "get_viewer_branch_working_draft": [
+          1,
+          3.459863,
+          0.000535,
+          null
+        ]
+      },
+      "edges": {
+        "_saved_revision_validation_signature->row_text_sha256": 98,
+        "_validated_branch_revision_lineage_core_in_session->_saved_revision_validation_signature": 6,
+        "_validated_saved_revision_core_in_session->_saved_revision_validation_signature": 40,
+        "_validated_saved_revision_core_in_session->row_text_sha256": 24,
+        "_validated_branch_revision_lineage_core_in_session->_validated_saved_revision_core_in_session": 39,
+        "stored_column_sha256->read_physical_row": 22,
+        "stored_column_sha256->physical_text_sha256": 57,
+        "row_text_sha256->stored_column_sha256": 57,
+        "_validated_branch_revision_lineage_core_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "_viewer_branch_working_draft_in_session->_validated_branch_revision_lineage_core_in_session": 2,
+        "save_viewer_branch_selection_atomically->_viewer_branch_working_draft_in_session": 1,
+        "package_fingerprint->canonical_hash": 3,
+        "get_run_package_state->package_fingerprint": 1,
+        "capture_saved_run_package_state->get_run_package_state": 1,
+        "capture_saved_run_package_state->package_fingerprint": 1,
+        "save_viewer_branch_selection_atomically->capture_saved_run_package_state": 1,
+        "get_branch_saved_revision->_saved_revision_validation_signature": 2,
+        "_validated_saved_revision_core_in_session->package_fingerprint": 1,
+        "_validated_saved_revision_core_in_session->canonical_hash": 3,
+        "get_branch_saved_revision->_validated_saved_revision_core_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_branch_saved_revision": 1,
+        "_viewer_branch_working_draft_in_session->_saved_revision_validation_signature": 1,
+        "_viewer_branch_working_draft_in_session->row_text_sha256": 1,
+        "get_viewer_branch_working_draft->_viewer_branch_working_draft_in_session": 1,
+        "save_viewer_branch_selection_atomically->get_viewer_branch_working_draft": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 16.888225597999963,
+      "tree": {
+        "_position": [
+          1,
+          16.885427,
+          0.843179,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          10.195529,
+          3.621952,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          12.294079,
+          7.841088,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.453544,
+          4.453544,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          13.79586,
+          0.000122,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          13.795738,
+          0.124703,
+          null
+        ],
+        "project_calendar": [
+          3,
+          5.721286,
+          0.000784,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.701002,
+          0.000028,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.353472,
+          0.000007,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.347501,
+          0.00001,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.347491,
+          0.000009,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    },
+    {
+      "tag": "authoritative-simulation/position",
+      "wall": 17.370485280000025,
+      "tree": {
+        "_position": [
+          1,
+          17.368053,
+          1.52829,
+          null
+        ],
+        "get_run_package_state": [
+          4,
+          11.110837,
+          4.382295,
+          1
+        ],
+        "package_fingerprint": [
+          7,
+          11.330313,
+          6.671641,
+          null
+        ],
+        "canonical_hash": [
+          10,
+          4.65923,
+          4.65923,
+          null
+        ],
+        "_group_match_schedules_for_week": [
+          3,
+          12.659701,
+          0.000133,
+          null
+        ],
+        "_calendar_authority": [
+          3,
+          12.659568,
+          0.125659,
+          null
+        ],
+        "project_calendar": [
+          3,
+          4.60252,
+          0.00075,
+          null
+        ],
+        "_topology_for_session": [
+          1,
+          8.39009,
+          0.000027,
+          null
+        ],
+        "_group_match_schedule_plans": [
+          1,
+          4.122469,
+          0.000008,
+          null
+        ],
+        "_hybrid_knockout_plans": [
+          1,
+          4.267594,
+          0.00001,
+          null
+        ],
+        "_hybrid_knockout_brackets_for_week": [
+          1,
+          4.267584,
+          0.000011,
+          null
+        ]
+      },
+      "edges": {
+        "package_fingerprint->canonical_hash": 7,
+        "get_run_package_state->package_fingerprint": 4,
+        "_position->get_run_package_state": 1,
+        "_calendar_authority->get_run_package_state": 3,
+        "project_calendar->package_fingerprint": 3,
+        "_calendar_authority->project_calendar": 3,
+        "_calendar_authority->canonical_hash": 3,
+        "_group_match_schedules_for_week->_calendar_authority": 3,
+        "_position->_group_match_schedules_for_week": 1,
+        "_group_match_schedule_plans->_group_match_schedules_for_week": 1,
+        "_topology_for_session->_group_match_schedule_plans": 1,
+        "_hybrid_knockout_brackets_for_week->_group_match_schedules_for_week": 1,
+        "_hybrid_knockout_plans->_hybrid_knockout_brackets_for_week": 1,
+        "_topology_for_session->_hybrid_knockout_plans": 1,
+        "_position->_topology_for_session": 1
+      }
+    }
+  ]
+}

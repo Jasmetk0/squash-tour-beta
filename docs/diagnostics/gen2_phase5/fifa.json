@@ -1,0 +1,1210 @@
+{
+  "schema": "gen2.phase5.fifa.v1",
+  "scope": "Internal research and test tooling. Publication of a local calibration bundle gives no release clearance.",
+  "pr": 2187,
+  "head": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+  "head_branch": "work/phase4-fifa-calibration-review-20261214",
+  "base_pr": 2183,
+  "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+  "root": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "prior": {
+    "experiment": "df560161101bb88196b87d33f204bfa0c0c6fe7c",
+    "handoff": "09ca94130c1b62c8a15c8bf37cff24ad4e9b02f5",
+    "unmodified_builders": {
+      "sha": "72af0c678324a30f130168d3d4603ef12da8e822",
+      "run": 49244001941,
+      "job": 151497207628,
+      "passed": 66
+    },
+    "reference_fork_test_s": 855.46,
+    "reference_fork_job": 151277518262
+  },
+  "acceptance": {
+    "workflow_sha": "89363861a24a84ee399845ef71b4474f1af8eb58",
+    "run": 49274285696,
+    "linux_job": 151600265063,
+    "windows_job": 151600264405,
+    "linux_passed": 23,
+    "windows_passed": 11,
+    "invalid_workflow_before_execution": {
+      "sha": "51bc4a566904edb1e988515a75b9c09422c7d545",
+      "run": 49274199236,
+      "jobs": 0,
+      "cause": "YAML scalar for the wheel-only Windows command. Corrected in the runner branch."
+    },
+    "fixture": {
+      "source": "config/earth_research/observation_manifests/fifa_earth/fifa-afghanistan-history-v1.json",
+      "change_between_exports": "rejected",
+      "change_inside_export": "rejected",
+      "policy_edit_after_staging": "rejected",
+      "previous_outputs_unchanged": 9,
+      "restored_hashes_equal": 9
+    },
+    "paired_cli": {
+      "order": "ABBA",
+      "cli_seconds": [
+        149.530851133,
+        32.617012183999975,
+        32.70057885700004,
+        149.62365149600004
+      ],
+      "before_mean_s": 149.57725131450002,
+      "after_mean_s": 32.65879552050001,
+      "delta_pct": -78.16593416880494,
+      "files_and_stdout_identical": true,
+      "sha256": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      },
+      "timing": "Independent CLI processes using base A and candidate B. Results include all report files and initial publication. Same runner, Linux x64 and locked dependencies."
+    }
+  },
+  "ci": {
+    "run": 49274636754,
+    "status": "success",
+    "preflight_job": 151601640165,
+    "focused_preflight": 151601640374,
+    "selected_cases": 5116,
+    "preflight_cli_seconds": 29.571,
+    "preflight_upload": 16743298349,
+    "prior_run": 49175587748,
+    "prior_upload": 16702062325,
+    "prior_preflight_cli_seconds": 146.236,
+    "base_pr": 2183,
+    "aggregation_job": 151618034833,
+    "result_artifact": 16748001685,
+    "prior_result_artifact": 16702863104,
+    "zero_overlap": true,
+    "case_comparison": {
+      "workflow_sha": "bf6777c74d949ab53353e1d1014f2a6ee4ac62af",
+      "run": 49279652683,
+      "job": 151618842086,
+      "base_hash": "7e9b3383e2501edde6c5a91b3e44955a4691b57d390835abe10d9596fca3a0f2",
+      "head_hash": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+      "retained": 5106,
+      "count": 5116,
+      "added": [
+        "tests/application/test_fifa_review_evidence.py::test_consumers_have_independent_nested_data_and_a_bounded_lifetime",
+        "tests/application/test_fifa_review_evidence.py::test_exception_expires_copied_context_and_revalidates",
+        "tests/application/test_fifa_review_evidence.py::test_failed_validation_cannot_publish_or_poison_the_next_export",
+        "tests/application/test_fifa_review_publication.py::test_destination_edit_and_unrelated_files_survive",
+        "tests/application/test_fifa_review_publication.py::test_failure_between_renames_restores_or_preserves_backup[False]",
+        "tests/application/test_fifa_review_publication.py::test_failure_between_renames_restores_or_preserves_backup[True]",
+        "tests/application/test_fifa_review_publication.py::test_only_one_exporter_owns_a_destination_across_processes",
+        "tests/application/test_fifa_review_publication.py::test_partial_or_mutated_staging_cannot_replace_the_previous_report",
+        "tests/application/test_fifa_review_publication.py::test_payload_change_is_detected_even_if_source_bytes_are_restored",
+        "tests/application/test_fifa_review_publication.py::test_source_edit_during_staging_is_rejected_and_retry_reads_new_value"
+      ],
+      "outcomes": {
+        "passed": 5111,
+        "skipped": 5
+      }
+    },
+    "checks_before_ready": [
+      [
+        "Backend PR critical",
+        "success",
+        151618034833
+      ],
+      [
+        "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+        "skipped",
+        151603536127
+      ],
+      [
+        "Backend critical shard 7",
+        "success",
+        151603535342
+      ],
+      [
+        "Backend critical shard 8",
+        "success",
+        151603535312
+      ],
+      [
+        "Backend critical shard 10",
+        "success",
+        151603535300
+      ],
+      [
+        "Backend critical shard 12",
+        "success",
+        151603535294
+      ],
+      [
+        "Backend critical shard 6",
+        "success",
+        151603535289
+      ],
+      [
+        "Backend critical shard 5",
+        "success",
+        151603535233
+      ],
+      [
+        "Backend critical shard 0",
+        "success",
+        151603535214
+      ],
+      [
+        "Backend critical shard 9",
+        "success",
+        151603535208
+      ],
+      [
+        "Backend critical shard 3",
+        "success",
+        151603535204
+      ],
+      [
+        "Backend critical shard 1",
+        "success",
+        151603535172
+      ],
+      [
+        "Backend critical shard 2",
+        "success",
+        151603535166
+      ],
+      [
+        "Backend critical shard 11",
+        "success",
+        151603535163
+      ],
+      [
+        "Backend critical shard 4",
+        "success",
+        151603535134
+      ],
+      [
+        "SonarCloud Code Analysis",
+        "success",
+        151602192762
+      ],
+      [
+        "Docs-only quick check",
+        "skipped",
+        151601643907
+      ],
+      [
+        "Frontend build + critical tests",
+        "skipped",
+        151601643884
+      ],
+      [
+        "World Package security / Python 3.12",
+        "skipped",
+        151601642850
+      ],
+      [
+        "Focused backend preflight / Focused native and deterministic contracts",
+        "success",
+        151601640374
+      ],
+      [
+        "Backend preflight",
+        "success",
+        151601640165
+      ],
+      [
+        "changes",
+        "success",
+        151601471955
+      ]
+    ],
+    "workflows": [
+      {
+        "run": 49175587748,
+        "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+        "wall": 1352,
+        "jobs": [
+          {
+            "name": "changes",
+            "id": 151276238670,
+            "runtime": 8,
+            "queue": 2
+          },
+          {
+            "name": "Focused backend preflight / Focused native and deterministic contracts",
+            "id": 151276292155,
+            "runtime": 111,
+            "queue": 3
+          },
+          {
+            "name": "Backend preflight",
+            "id": 151276292181,
+            "runtime": 220,
+            "queue": 2,
+            "fifa_cli": 147
+          },
+          {
+            "name": "Backend critical shard 6",
+            "id": 151277518163,
+            "runtime": 777,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 9",
+            "id": 151277518181,
+            "runtime": 1064,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 2",
+            "id": 151277518182,
+            "runtime": 1015,
+            "queue": 1
+          },
+          {
+            "name": "Backend critical shard 5",
+            "id": 151277518185,
+            "runtime": 912,
+            "queue": 1
+          },
+          {
+            "name": "Backend critical shard 0",
+            "id": 151277518198,
+            "runtime": 991,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 8",
+            "id": 151277518199,
+            "runtime": 926,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 10",
+            "id": 151277518203,
+            "runtime": 1050,
+            "queue": 1
+          },
+          {
+            "name": "Backend critical shard 4",
+            "id": 151277518218,
+            "runtime": 943,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 7",
+            "id": 151277518223,
+            "runtime": 769,
+            "queue": 1
+          },
+          {
+            "name": "Backend critical shard 3",
+            "id": 151277518252,
+            "runtime": 944,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 1",
+            "id": 151277518262,
+            "runtime": 1105,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 11",
+            "id": 151277518270,
+            "runtime": 983,
+            "queue": 2
+          },
+          {
+            "name": "Backend critical shard 12",
+            "id": 151277518327,
+            "runtime": 664,
+            "queue": 2
+          },
+          {
+            "name": "Backend PR critical",
+            "id": 151283787827,
+            "runtime": 8,
+            "queue": 2
+          }
+        ],
+        "runner_minutes": 208.16666666666666,
+        "worst_queue_s": 3,
+        "longest_shard_s": 1105
+      },
+      {
+        "run": 49274636754,
+        "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+        "wall": 1686,
+        "jobs": [
+          {
+            "name": "changes",
+            "id": 151601471955,
+            "runtime": 13,
+            "queue": 3
+          },
+          {
+            "name": "Backend preflight",
+            "id": 151601640165,
+            "runtime": 97,
+            "queue": 59,
+            "fifa_cli": 30
+          },
+          {
+            "name": "Focused backend preflight / Focused native and deterministic contracts",
+            "id": 151601640374,
+            "runtime": 115,
+            "queue": 74
+          },
+          {
+            "name": "Backend critical shard 4",
+            "id": 151603535134,
+            "runtime": 894,
+            "queue": 75
+          },
+          {
+            "name": "Backend critical shard 11",
+            "id": 151603535163,
+            "runtime": 738,
+            "queue": 66
+          },
+          {
+            "name": "Backend critical shard 2",
+            "id": 151603535166,
+            "runtime": 1027,
+            "queue": 261
+          },
+          {
+            "name": "Backend critical shard 1",
+            "id": 151603535172,
+            "runtime": 1021,
+            "queue": 143
+          },
+          {
+            "name": "Backend critical shard 3",
+            "id": 151603535204,
+            "runtime": 896,
+            "queue": 210
+          },
+          {
+            "name": "Backend critical shard 9",
+            "id": 151603535208,
+            "runtime": 999,
+            "queue": 183
+          },
+          {
+            "name": "Backend critical shard 0",
+            "id": 151603535214,
+            "runtime": 1066,
+            "queue": 115
+          },
+          {
+            "name": "Backend critical shard 5",
+            "id": 151603535233,
+            "runtime": 743,
+            "queue": 176
+          },
+          {
+            "name": "Backend critical shard 6",
+            "id": 151603535289,
+            "runtime": 947,
+            "queue": 319
+          },
+          {
+            "name": "Backend critical shard 12",
+            "id": 151603535294,
+            "runtime": 658,
+            "queue": 658
+          },
+          {
+            "name": "Backend critical shard 10",
+            "id": 151603535300,
+            "runtime": 989,
+            "queue": 223
+          },
+          {
+            "name": "Backend critical shard 8",
+            "id": 151603535312,
+            "runtime": 939,
+            "queue": 382
+          },
+          {
+            "name": "Backend critical shard 7",
+            "id": 151603535342,
+            "runtime": 1272,
+            "queue": 195
+          },
+          {
+            "name": "Backend PR critical",
+            "id": 151618034833,
+            "runtime": 8,
+            "queue": 3
+          }
+        ],
+        "runner_minutes": 207.03333333333333,
+        "worst_queue_s": 658,
+        "longest_shard_s": 1272
+      }
+    ],
+    "longest_shard_top_tests": [
+      {
+        "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+        "seconds": 243.74944171099997
+      },
+      {
+        "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+        "seconds": 220.40357383
+      },
+      {
+        "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock1]",
+        "seconds": 128.02014829300003
+      },
+      {
+        "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock0]",
+        "seconds": 122.40698681000003
+      },
+      {
+        "node_id": "tests/api/test_resilience_v2_memory_http.py::test_worker_under_a_real_memory_limit_frees_the_lease_and_recovers_to_control",
+        "seconds": 64.22983804099988
+      }
+    ],
+    "target_seconds": 1200,
+    "target_met": false,
+    "conditional_skips_count_as_pass": false,
+    "after_ready": {
+      "workflow_sha": "16ebf2d7c0a636c24da85e4c2109f7369bff9e11",
+      "run": 49280069466,
+      "job": 151620286376,
+      "READY_PR": [
+        "f87a401d3c399ce05a7054649ca3984274cba6cf",
+        "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+        false,
+        "open"
+      ],
+      "READY_CHECKS": [
+        [
+          "Backend PR critical",
+          "success",
+          151618034833
+        ],
+        [
+          "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "skipped",
+          151603536127
+        ],
+        [
+          "Backend critical shard 7",
+          "success",
+          151603535342
+        ],
+        [
+          "Backend critical shard 8",
+          "success",
+          151603535312
+        ],
+        [
+          "Backend critical shard 10",
+          "success",
+          151603535300
+        ],
+        [
+          "Backend critical shard 12",
+          "success",
+          151603535294
+        ],
+        [
+          "Backend critical shard 6",
+          "success",
+          151603535289
+        ],
+        [
+          "Backend critical shard 5",
+          "success",
+          151603535233
+        ],
+        [
+          "Backend critical shard 0",
+          "success",
+          151603535214
+        ],
+        [
+          "Backend critical shard 9",
+          "success",
+          151603535208
+        ],
+        [
+          "Backend critical shard 3",
+          "success",
+          151603535204
+        ],
+        [
+          "Backend critical shard 1",
+          "success",
+          151603535172
+        ],
+        [
+          "Backend critical shard 2",
+          "success",
+          151603535166
+        ],
+        [
+          "Backend critical shard 11",
+          "success",
+          151603535163
+        ],
+        [
+          "Backend critical shard 4",
+          "success",
+          151603535134
+        ],
+        [
+          "SonarCloud Code Analysis",
+          "success",
+          151602192762
+        ],
+        [
+          "Docs-only quick check",
+          "skipped",
+          151601643907
+        ],
+        [
+          "Frontend build + critical tests",
+          "skipped",
+          151601643884
+        ],
+        [
+          "World Package security / Python 3.12",
+          "skipped",
+          151601642850
+        ],
+        [
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success",
+          151601640374
+        ],
+        [
+          "Backend preflight",
+          "success",
+          151601640165
+        ],
+        [
+          "changes",
+          "success",
+          151601471955
+        ]
+      ],
+      "READY_STATUSES": [],
+      "READY_WORKFLOWS": [
+        [
+          "Fast CI",
+          "success",
+          49274636754
+        ]
+      ]
+    }
+  },
+  "fork": {
+    "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+    "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+    "players": 8,
+    "countries": 250,
+    "source_weeks": 1,
+    "continued_week": 2,
+    "sampling": {
+      "workflow_sha": "1c5b53d0e8159a836eecbba55397841e02842019",
+      "run": 49273085212,
+      "job": 151596106187,
+      "artifact": 16745555750,
+      "status": "success",
+      "test_seconds": 721.629,
+      "http_seconds": 707.125,
+      "steps": [
+        [
+          "GET",
+          "/health",
+          0.106
+        ],
+        [
+          "POST",
+          "/run-containers",
+          0.133
+        ],
+        [
+          "GET",
+          "/run-branches",
+          0.005
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/preview",
+          17.175
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/confirm",
+          30.027
+        ],
+        [
+          "POST",
+          "/run-containers/{id}/branches/{id}/working-draft/save",
+          24.085
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/preview",
+          5.329
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/confirm",
+          19.281
+        ],
+        [
+          "POST",
+          "/run-containers/{id}/branches/{id}/working-draft/save",
+          26.476
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+          12.488
+        ],
+        [
+          "POST",
+          "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+          13.762
+        ],
+        [
+          "POST",
+          "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+          14.867
+        ],
+        [
+          "POST",
+          "/admin/players/runs/{id}/branches/{id}/initial-world/world-package/preview",
+          13.008
+        ],
+        [
+          "POST",
+          "/admin/players/runs/{id}/branches/{id}/initial-world/world-package",
+          15.526
+        ],
+        [
+          "GET",
+          "/admin/players/runs/{id}/branches/{id}/initial-world/save/preview",
+          1.206
+        ],
+        [
+          "POST",
+          "/admin/players/runs/{id}/branches/{id}/initial-world/save",
+          19.21
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived/preview",
+          1.287
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived",
+          1.294
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+          1.304
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+          20.021
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/publish-initial",
+          0.007
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          18.283
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+          44.238
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+          2.12
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+          20.117
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+          0.006
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+          0.005
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+          1.717
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+          20.832
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+          9.388
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+          9.638
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions",
+          6.151
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+          1.686
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+          19.825
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          18.036
+        ],
+        [
+          "GET",
+          "/health",
+          0.107
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+          14.1
+        ],
+        [
+          "GET",
+          "/admin/players/runs/{id}/branches/{id}/initial-world",
+          0.005
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          17.632
+        ],
+        [
+          "POST",
+          "/run-containers/{id}/branches",
+          41.803
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          16.93
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          17.227
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+          45.506
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+          8.374
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+          22.228
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+          0.005
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+          0.005
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+          2.601
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+          21.538
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+          9.481
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+          10.175
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/week-transitions",
+          6.749
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+          2.908
+        ],
+        [
+          "POST",
+          "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+          21.641
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          19.044
+        ],
+        [
+          "GET",
+          "/run-containers/{id}/branches/{id}/saved-revisions",
+          1.8
+        ],
+        [
+          "GET",
+          "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+          18.627
+        ]
+      ],
+      "notes": "Separate 12 ms stack sampler. The GIL can delay ticks and waiting background threads can be observed. Sample frequencies are not time shares. See the second, direct profile for counts and timed spans."
+    },
+    "direct": {
+      "workflow_sha": "edd6498f7e23431db925982e2d6e1b92ec19b604",
+      "run": 49277271164,
+      "job": 151610586795,
+      "artifact": 16747428072,
+      "status": "success",
+      "test_seconds": 692.23,
+      "http_seconds": 680.658,
+      "step_count": 57,
+      "groups": {
+        "save": {
+          "requests": 10,
+          "total_http_seconds": 207.25731734099992,
+          "spans": {
+            "get_viewer_branch_working_draft": {
+              "calls": 12,
+              "inclusive_s": 22.557133999999998,
+              "exclusive_s": 0.007511000000000001
+            },
+            "_viewer_branch_working_draft_in_session": {
+              "calls": 22,
+              "inclusive_s": 38.419238,
+              "exclusive_s": 1.252895
+            },
+            "_saved_revision_validation_signature": {
+              "calls": 273,
+              "inclusive_s": 16.437491,
+              "exclusive_s": 0.008296,
+              "key_count_within_requests": 68
+            },
+            "row_text_sha256": {
+              "calls": 698,
+              "inclusive_s": 17.93234,
+              "exclusive_s": 5.9584600000000005,
+              "key_count_within_requests": 136
+            },
+            "_validated_branch_revision_lineage_core_in_session": {
+              "calls": 28,
+              "inclusive_s": 36.558667,
+              "exclusive_s": 2.650777
+            },
+            "_validated_saved_revision_core_in_session": {
+              "calls": 189,
+              "inclusive_s": 64.107313,
+              "exclusive_s": 36.223691
+            },
+            "canonical_hash": {
+              "calls": 71,
+              "inclusive_s": 25.35889,
+              "exclusive_s": 25.35889
+            },
+            "get_run_package_state": {
+              "calls": 12,
+              "inclusive_s": 33.187485,
+              "exclusive_s": 11.145005999999999,
+              "key_count_within_requests": 12
+            },
+            "package_fingerprint": {
+              "calls": 38,
+              "inclusive_s": 64.868492,
+              "exclusive_s": 39.513065
+            },
+            "get_branch_saved_revision": {
+              "calls": 12,
+              "inclusive_s": 35.936757,
+              "exclusive_s": 0.7953700000000001
+            },
+            "save_viewer_branch_selection_atomically": {
+              "calls": 10,
+              "inclusive_s": 144.645043,
+              "exclusive_s": 20.336979000000003
+            },
+            "capture_saved_run_package_state": {
+              "calls": 10,
+              "inclusive_s": 52.376746999999995,
+              "exclusive_s": 7.600688000000001
+            },
+            "stored_column_sha256": {
+              "calls": 266,
+              "inclusive_s": 11.973879,
+              "exclusive_s": 0.009225
+            },
+            "read_physical_row": {
+              "calls": 117,
+              "inclusive_s": 5.470967,
+              "exclusive_s": 5.470967,
+              "key_count_within_requests": 117
+            },
+            "physical_text_sha256": {
+              "calls": 266,
+              "inclusive_s": 6.493687,
+              "exclusive_s": 6.493687
+            }
+          }
+        },
+        "authoritative-simulation/position": {
+          "requests": 7,
+          "total_http_seconds": 122.57773911999999,
+          "spans": {
+            "_position": {
+              "calls": 7,
+              "inclusive_s": 122.55977099999998,
+              "exclusive_s": 10.48225
+            },
+            "get_run_package_state": {
+              "calls": 28,
+              "inclusive_s": 76.643238,
+              "exclusive_s": 29.627815,
+              "key_count_within_requests": 7
+            },
+            "package_fingerprint": {
+              "calls": 49,
+              "inclusive_s": 81.562088,
+              "exclusive_s": 48.418509
+            },
+            "canonical_hash": {
+              "calls": 70,
+              "inclusive_s": 33.147112,
+              "exclusive_s": 33.147112
+            },
+            "_group_match_schedules_for_week": {
+              "calls": 21,
+              "inclusive_s": 93.835785,
+              "exclusive_s": 0.0008930000000000001
+            },
+            "_calendar_authority": {
+              "calls": 21,
+              "inclusive_s": 93.834892,
+              "exclusive_s": 0.877088
+            },
+            "project_calendar": {
+              "calls": 21,
+              "inclusive_s": 34.55234,
+              "exclusive_s": 0.005676
+            },
+            "_topology_for_session": {
+              "calls": 7,
+              "inclusive_s": 61.21146200000001,
+              "exclusive_s": 0.00021000000000000004
+            },
+            "_group_match_schedule_plans": {
+              "calls": 7,
+              "inclusive_s": 30.791051999999997,
+              "exclusive_s": 0.000056999999999999996
+            },
+            "_hybrid_knockout_plans": {
+              "calls": 7,
+              "inclusive_s": 30.420197,
+              "exclusive_s": 0.00007500000000000001
+            },
+            "_hybrid_knockout_brackets_for_week": {
+              "calls": 7,
+              "inclusive_s": 30.420122,
+              "exclusive_s": 0.000086
+            }
+          }
+        },
+        "empty-week/complete": {
+          "requests": 2,
+          "total_http_seconds": 85.34634701000004,
+          "spans": {
+            "_position": {
+              "calls": 4,
+              "inclusive_s": 70.207234,
+              "exclusive_s": 5.221641
+            },
+            "get_run_package_state": {
+              "calls": 20,
+              "inclusive_s": 55.718534000000005,
+              "exclusive_s": 18.83918,
+              "key_count_within_requests": 2
+            },
+            "package_fingerprint": {
+              "calls": 34,
+              "inclusive_s": 60.57788,
+              "exclusive_s": 37.499469
+            },
+            "canonical_hash": {
+              "calls": 48,
+              "inclusive_s": 23.081018999999998,
+              "exclusive_s": 23.081018999999998
+            },
+            "_group_match_schedules_for_week": {
+              "calls": 12,
+              "inclusive_s": 52.938637,
+              "exclusive_s": 0.000528
+            },
+            "_calendar_authority": {
+              "calls": 14,
+              "inclusive_s": 62.648752,
+              "exclusive_s": 0.594755
+            },
+            "project_calendar": {
+              "calls": 14,
+              "inclusive_s": 23.702288,
+              "exclusive_s": 0.0037619999999999997
+            },
+            "_topology_for_session": {
+              "calls": 4,
+              "inclusive_s": 36.386189,
+              "exclusive_s": 0.000118
+            },
+            "_group_match_schedule_plans": {
+              "calls": 4,
+              "inclusive_s": 18.533673,
+              "exclusive_s": 0.000029
+            },
+            "_hybrid_knockout_plans": {
+              "calls": 4,
+              "inclusive_s": 17.852398,
+              "exclusive_s": 0.000038
+            },
+            "_hybrid_knockout_brackets_for_week": {
+              "calls": 4,
+              "inclusive_s": 17.852359999999997,
+              "exclusive_s": 0.000044999999999999996
+            }
+          }
+        },
+        "branches": {
+          "requests": 1,
+          "total_http_seconds": 42.948020026999984,
+          "spans": {
+            "_validated_branch_revision_lineage_core_in_session": {
+              "calls": 2,
+              "inclusive_s": 26.937872,
+              "exclusive_s": 5.367325
+            },
+            "_saved_revision_validation_signature": {
+              "calls": 27,
+              "inclusive_s": 2.717275,
+              "exclusive_s": 0.001234,
+              "key_count_within_requests": 8
+            },
+            "row_text_sha256": {
+              "calls": 71,
+              "inclusive_s": 3.345357,
+              "exclusive_s": 2.570864,
+              "key_count_within_requests": 16
+            },
+            "stored_column_sha256": {
+              "calls": 28,
+              "inclusive_s": 0.774494,
+              "exclusive_s": 0.00069
+            },
+            "_validated_saved_revision_core_in_session": {
+              "calls": 16,
+              "inclusive_s": 20.456543,
+              "exclusive_s": 6.500763
+            },
+            "package_fingerprint": {
+              "calls": 14,
+              "inclusive_s": 22.480427,
+              "exclusive_s": 13.254351
+            },
+            "canonical_hash": {
+              "calls": 31,
+              "inclusive_s": 9.227879,
+              "exclusive_s": 9.227879
+            },
+            "read_physical_row": {
+              "calls": 7,
+              "inclusive_s": 0.359813,
+              "exclusive_s": 0.359813,
+              "key_count_within_requests": 7
+            },
+            "physical_text_sha256": {
+              "calls": 14,
+              "inclusive_s": 0.413991,
+              "exclusive_s": 0.413991
+            },
+            "project_calendar": {
+              "calls": 2,
+              "inclusive_s": 4.10416,
+              "exclusive_s": 0.000455
+            }
+          }
+        }
+      },
+      "timing_notes": "Decorator-based Wall time from one unmodified HTTP/SQLite test with an outer timing middleware. Inclusive spans overlap. Exclusive spans exclude only other wrapped calls on the same thread. No inference from elapsed time across different jobs.",
+      "key_notes": "Key counts sum unique keys inside each HTTP request. Revision identifiers and selected columns can occur in changing snapshots, sessions and transactions. Matching keys never authorize skipping validation.",
+      "source_paths": [
+        "src/beta_engine/application/authoritative_run_simulation_driver.py",
+        "src/beta_engine/application/calendar_package_run_adapter.py",
+        "src/beta_engine/infrastructure/db/run_package_state.py",
+        "src/beta_engine/infrastructure/db/repositories.py",
+        "src/beta_engine/domain/run_packages.py"
+      ],
+      "raw": "fifa-fork-spans.json"
+    }
+  },
+  "review_limits": [
+    "No CI time threshold was changed. Wall time includes runner queues. CLI pair and full CI compare different jobs.",
+    "Publishing the replacement directory uses two renames. Readers spanning the switch need coordination or separate directories. Interrupted rollback can require manual recovery.",
+    "Authoring files are verified at boundaries and rendered twice. No external editor lock or transactional source filesystem is assumed.",
+    "Two diagnostic fork profiles on the exact #2183 baseline. No change to sports, package, cache or Save semantics. No fork speedup claimed.",
+    "No merge or release authorization. Reevaluate the target and required checks when #2183 changes."
+  ],
+  "captured_utc": "2026-12-14T11:53:48.850Z"
+}

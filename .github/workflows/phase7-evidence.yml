@@ -1,14 +1,14 @@
-name: Phase 7 isolated Race and draw attribution
+name: Phase 7 bounded W5 FAX profiling
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
 permissions: {}
 jobs:
-  draw:
+  prefix:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 44
     env:
       PYTHONPATH: src:.:tests/api
       PYTHONHASHSEED: '0'
@@ -29,8 +29,57 @@ jobs:
           persist-credentials: false
           ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
           path: engine
-      - name: Synthetic 914 players and 3432 awards, full capture and cProfile
+      - name: Build fixed FAX in private temporary storage
         run: |
           cd engine
-          python -u ../tools/phase7_race.py profile
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          nproc
+          free -m
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          for stage in create restart history check; do python -u tools/phase5_fax_inputs.py "$stage"; done
+          python -u tools/phase6_reference.py prestart
+      - name: Use the verified prestart restore through W1 only
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          for stage in validate draw native joint play verify; do python -u tools/phase5_fax_inputs.py "$stage"; done
+      - name: Migrate and verify the W2 checkpoint
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          python -u tools/phase5_fax_chain.py migrate
+          python -u tools/phase6_reference.py W2-open
+      - name: Stop after W5 and independently verify the reference prefix
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          SQUASH_GEN2_CPP_CANONICAL=verify python -u tools/phase5_fax_chain.py 2
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 5
+          python -I - <<'PY'
+          import json,pathlib
+          seal=json.loads(pathlib.Path("fax-proof/seal.json").read_bytes())
+          gold=json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in seal["history"]]
+          assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
+          print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
+          PY
+      - name: Compare authenticated reads, process and disk cost
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          python -u ../tools/phase7_prefix.py history
+      - name: Time actual early Finals evidence validators without fabricating a season
+        if: "!cancelled()"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test -f fax-proof/through-05.json
+          python -u ../tools/phase7_prefix.py awards
+          git diff --exit-code
 

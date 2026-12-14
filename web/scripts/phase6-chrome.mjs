@@ -63,6 +63,7 @@ export async function launch() {
     const {sessionId} = await call('Target.attachToTarget', {targetId, flatten:true})
     const send = (method, params) => call(method, params, sessionId)
     await send('Page.enable')
+    await send('Page.bringToFront')
     await send('Runtime.enable')
     async function evaluate(expression) {
       const {result, exceptionDetails} = await send('Runtime.evaluate',

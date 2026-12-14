@@ -71,6 +71,9 @@ async function perform(page, index) {
   const review = await page.until('Preview', () => page.get('review'))
   assert.equal(review.action, action)
   item.preview_ms = Date.now() - start
+  if (action === 'resolve-live-entry') {
+    item.finals_participants = await page.evaluate('document.querySelectorAll(\'[data-testid="finals-field"] tbody tr\').length')
+  }
   const preview = app.requests.filter(x => x.route === 'preview').at(-1)
   const history = app.requests.find(x => x.route === 'verified')
   item.preview_overlap = !!(history && history.start <= preview.start && (!history.end || history.end > preview.start))
@@ -83,6 +86,8 @@ async function perform(page, index) {
     return next && next.snapshot !== before.snapshot && next
   }, 245000)
   item.execute_refresh_ms = Date.now() - executeStart
+  const execute = app.requests.filter(x => x.route === 'execute').at(-1)
+  item.execute_overlap = !!(history && history.start <= execute.start && (!history.end || history.end > execute.start))
   item.draft = summary(draft)
   assert.equal(draft.saved, 'false')
   assert.equal(draft.head, before.head)

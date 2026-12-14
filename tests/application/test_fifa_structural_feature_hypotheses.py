@@ -2,17 +2,26 @@ from __future__ import annotations
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
-
 from scripts.audit_fifa_structural_feature_hypotheses import (
     MIN_ABS_SPEARMAN_FOR_CANDIDATE,
     build_audit,
 )
+from tests.support.fifa_reports import report_copies
+
+pytestmark = pytest.mark.pr_critical
 
 
-def test_simple_structural_hypotheses_are_rejected_on_review_set() -> None:
-    audit = build_audit()
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_audit())
 
+
+@pytest.fixture
+def audit(_report_copies):
+    return _report_copies()
+
+
+def test_simple_structural_hypotheses_are_rejected_on_review_set(audit) -> None:
     assert audit["schema_version"] == "fifa_structural_feature_hypothesis_audit.v1"
     assert audit["rating_ready"] is False
     assert audit["canonical_authoring_allowed"] is False
@@ -38,9 +47,7 @@ def test_simple_structural_hypotheses_are_rejected_on_review_set() -> None:
         assert payload["decision"] == "rejected_as_single_factor_transfer"
 
 
-def test_tradition_age_alone_does_not_explain_prototype_tradition() -> None:
-    audit = build_audit()
-
+def test_tradition_age_alone_does_not_explain_prototype_tradition(audit) -> None:
     span = audit["hypotheses"]["tradition_span_only"]
     pre1955 = audit["hypotheses"]["pre1955_event_count_only"]
 
@@ -55,9 +62,7 @@ def test_tradition_age_alone_does_not_explain_prototype_tradition() -> None:
     assert rows["ZAF"]["prototype_rating_2026"] > rows["SEN"]["prototype_rating_2026"]
 
 
-def test_development_history_or_recency_alone_do_not_explain_quality() -> None:
-    audit = build_audit()
-
+def test_development_history_or_recency_alone_do_not_explain_quality(audit) -> None:
     history = audit["hypotheses"]["development_history_span_only"]
     recency = audit["hypotheses"]["development_recency_only"]
 
@@ -86,8 +91,7 @@ def test_development_history_or_recency_alone_do_not_explain_quality() -> None:
     )
 
 
-def test_heldout_validation_countries_never_enter_hypothesis_fit_rows() -> None:
-    audit = build_audit()
+def test_heldout_validation_countries_never_enter_hypothesis_fit_rows(audit) -> None:
     heldout = set(audit["heldout_country_codes"])
 
     for payload in audit["hypotheses"].values():
@@ -95,9 +99,7 @@ def test_heldout_validation_countries_never_enter_hypothesis_fit_rows() -> None:
         assert fitted.isdisjoint(heldout)
 
 
-def test_rejection_does_not_claim_structural_features_are_irrelevant() -> None:
-    audit = build_audit()
-
+def test_rejection_does_not_claim_structural_features_are_irrelevant(audit) -> None:
     assert any(
         "does not prove a structural feature is irrelevant" in limitation
         for limitation in audit["limitations"]

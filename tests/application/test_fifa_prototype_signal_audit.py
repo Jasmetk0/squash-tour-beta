@@ -2,14 +2,23 @@ from __future__ import annotations
 
 import pytest
 
+from scripts.audit_fifa_prototype_against_signals import build_audit
+from tests.support.fifa_reports import report_copies
+
 pytestmark = pytest.mark.pr_critical
 
-from scripts.audit_fifa_prototype_against_signals import build_audit
+
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_audit())
 
 
-def test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings() -> None:
-    audit = build_audit()
+@pytest.fixture
+def audit(_report_copies):
+    return _report_copies()
 
+
+def test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings(audit) -> None:
     assert audit["schema_version"] == "fifa_prototype_signal_audit.v2"
     assert audit["prototype_country_count"] == 9
     assert audit["comparison_count"] == 11
@@ -47,9 +56,7 @@ def test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings(
         )
 
 
-def test_2006_audit_preserves_measured_signal_vs_attribute_distinction() -> None:
-    audit = build_audit()
-
+def test_2006_audit_preserves_measured_signal_vs_attribute_distinction(audit) -> None:
     participation = audit["comparisons"][
         "participation_intensity_2006__squash_popularity"
     ]
@@ -83,9 +90,7 @@ def test_2006_audit_preserves_measured_signal_vs_attribute_distinction() -> None
     )
 
 
-def test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling() -> None:
-    audit = build_audit()
-
+def test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling(audit) -> None:
     players = audit["comparisons"][
         "professional_player_density_2023__competition_quality"
     ]["countries"]
@@ -106,9 +111,7 @@ def test_professional_audit_excludes_missing_source_countries_instead_of_zero_fi
     assert {"CZE", "IND", "JPN", "SVK", "ZAF", "USA"}.issubset(player_codes)
 
 
-def test_review_inversions_are_diagnostic_pairs_not_failure_flags() -> None:
-    audit = build_audit()
-
+def test_review_inversions_are_diagnostic_pairs_not_failure_flags(audit) -> None:
     for comparison in audit["comparisons"].values():
         for flag in comparison["review_inversions"]:
             assert flag["signal_percentile_gap"] >= 25

@@ -2,14 +2,23 @@ from __future__ import annotations
 
 import pytest
 
+from scripts.build_fifa_country_calibration_signals import build_signals
+from tests.support.fifa_reports import report_copies
+
 pytestmark = pytest.mark.pr_critical
 
-from scripts.build_fifa_country_calibration_signals import build_signals
+
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_signals())
 
 
-def test_calibration_signals_cover_all_earth_countries_without_zero_filling() -> None:
-    result = build_signals()
+@pytest.fixture
+def result(_report_copies):
+    return _report_copies()
 
+
+def test_calibration_signals_cover_all_earth_countries_without_zero_filling(result) -> None:
     assert result["schema_version"] == "fifa_country_calibration_signals.v2"
     assert result["rating_ready"] is False
     assert len(result["countries"]) == 250
@@ -38,8 +47,7 @@ def test_calibration_signals_cover_all_earth_countries_without_zero_filling() ->
         assert all(row["completeness"] != "complete" for row in missing)
 
 
-def test_big_count_signals_match_population_normalised_source_facts() -> None:
-    result = build_signals()
+def test_big_count_signals_match_population_normalised_source_facts(result) -> None:
     cze = result["countries"]["CZE"]
     faroes = result["countries"]["FRO"]
     usa = result["countries"]["USA"]
@@ -69,9 +77,7 @@ def test_big_count_signals_match_population_normalised_source_facts() -> None:
     )
 
 
-def test_professional_signals_keep_missing_and_partial_aggregates_missing() -> None:
-    result = build_signals()
-
+def test_professional_signals_keep_missing_and_partial_aggregates_missing(result) -> None:
     cze = result["countries"]["CZE"]
     usa = result["countries"]["USA"]
     faroes = result["countries"]["FRO"]
@@ -107,8 +113,7 @@ def test_professional_signals_keep_missing_and_partial_aggregates_missing() -> N
     ]
 
 
-def test_gbr_big_count_is_complete_non_overlapping_aggregate() -> None:
-    result = build_signals()
+def test_gbr_big_count_is_complete_non_overlapping_aggregate(result) -> None:
     gbr = result["countries"]["GBR"]
 
     participation = gbr["participation_intensity_2006"]
@@ -131,9 +136,7 @@ def test_gbr_big_count_is_complete_non_overlapping_aggregate() -> None:
     }
 
 
-def test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score() -> None:
-    result = build_signals()
-
+def test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score(result) -> None:
     # USA has a very large participation base but much lower registration density
     # than Czechia. The calibration layer must preserve that distinction rather than
     # collapsing both into one football-strength number.

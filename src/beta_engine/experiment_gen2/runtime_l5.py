@@ -60,7 +60,7 @@ import time
 from threading import RLock
 from unittest import mock
 
-from beta_engine.experiment_gen2 import history_lookup, k27
+from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -756,22 +756,8 @@ class L5Runtime(L2Runtime):
 
     def closed_result_texts(self, meta):
         """Sorted (edition_id, player_id, bytes) of every closed result, and the closed Edition ids."""
-        seq = self.closed["tour.results"]
-        cached = getattr(self, "_closed_results", None)
-        if cached is None or cached[0] != (seq.base, seq.root):
-            items, editions = [], set()
-            for digest in seq.element_digests(self.sink):
-                entry = self.sink.get_json(digest)
-                if entry["calendar"] != meta:
-                    raise G2Unsupported("Run calendar changed after an Edition closed (re-derivation not implemented)")
-                editions.add(entry["edition_id"])
-                items.extend((r["edition_id"], r["player_id"], _official_bytes(r)) for r in entry["results"])
-            items.sort(key=lambda item: (item[0], item[1]))
-            cached = self._closed_results = ((seq.base, seq.root), (items, frozenset(editions)), meta)
-            self.store.counters.segments_loaded += 1
-        elif cached[2] != meta:
-            raise G2Unsupported("Run calendar changed after an Edition closed (re-derivation not implemented)")
-        return cached[1]
+        self._closed_results = closed_ranking.results(self, getattr(self, "_closed_results", None), meta, _official_bytes)
+        return self._closed_results.value
 
     def ranking_results(self, state, checkpoint, target, clock):
         """Production ``_native_confirmed_results`` over the window + closed results that can still count."""
@@ -811,20 +797,9 @@ class L5Runtime(L2Runtime):
         return tuple(out)
 
     def closed_submissions(self):
-        """Decoded Submissions of every closed Edition (lazy, cached per closed root)."""
-        from beta_engine.domain.tournaments.application_submission_authority import (
-            TournamentApplicationSubmissionAuthority as Submission,
-        )
-
-        seq = self.closed["tour.submissions"]
-        if self._closed_subs is None or self._closed_subs[0] != (seq.base, seq.root):
-            prior = self._closed_subs[1] if self._closed_subs else ()
-            digests = seq.element_digests(self.sink)[len(prior):]
-            texts = self.sink.get_blobs(digests)
-            decoded = tuple(Submission.model_validate_json(texts[d]) for d in digests)
-            self._closed_subs = ((seq.base, seq.root), prior + decoded)
-            self.store.counters.segments_loaded += 1
-        return self._closed_subs[1]
+        """Revalidate closed inputs and decode only the authenticated suffix."""
+        self._closed_subs = closed_ranking.submissions(self, self._closed_subs)
+        return self._closed_subs.value
 
     def all_submissions(self, window_submissions):
         if isinstance(window_submissions, AllSubmissions):

@@ -1,0 +1,948 @@
+{
+  "sha": "6c9e239276e840a03fb6aae876e48748eb311cd6",
+  "id": 49277870076,
+  "job": 151612691094,
+  "conclusion": "success",
+  "prs": {
+    "2169": [
+      "8a0cc886c5d286d510bee027394c9a8db3961bc4",
+      false,
+      true,
+      "unstable",
+      {
+        "skipped": 43,
+        "queued": 9,
+        "success": 16,
+        "in_progress": 6,
+        "failure": 1
+      },
+      [
+        [
+          "Backend critical shard 5",
+          151612714091,
+          null
+        ],
+        [
+          "Backend critical shard 4",
+          151612714089,
+          null
+        ],
+        [
+          "Backend critical shard 6",
+          151612713968,
+          null
+        ],
+        [
+          "Backend critical shard 7",
+          151612713958,
+          null
+        ],
+        [
+          "Backend critical shard 8",
+          151612713955,
+          null
+        ],
+        [
+          "Backend critical shard 0",
+          151612713954,
+          null
+        ],
+        [
+          "Backend critical shard 3",
+          151612713942,
+          null
+        ],
+        [
+          "Backend critical shard 2",
+          151612713927,
+          null
+        ],
+        [
+          "Backend critical shard 1",
+          151612713906,
+          null
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151609006214,
+          "success"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151607300220,
+          null
+        ],
+        [
+          "integration",
+          151607299931,
+          null
+        ],
+        [
+          "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          151607299875,
+          null
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151607266905,
+          "failure"
+        ],
+        [
+          "opening (v5, 16627639243, 50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7)",
+          151607255009,
+          null
+        ],
+        [
+          "verify",
+          151607254952,
+          null
+        ],
+        [
+          "opening (v4, 16626903553, 828b2439eb15f08d3f3490c0d82880c030fac800d1bb6b65b0535352af96b4e4)",
+          151607254321,
+          null
+        ]
+      ]
+    ],
+    "2171": [
+      "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      false,
+      false,
+      "clean",
+      {
+        "success": 91,
+        "skipped": 4
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151242207344,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151241602255,
+          "success"
+        ]
+      ]
+    ],
+    "2174": [
+      "6c25b8b53279f75753b8b87efe826b9e59451675",
+      false,
+      false,
+      "clean",
+      {
+        "success": 77,
+        "skipped": 29,
+        "cancelled": 2
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151241409249,
+          "success"
+        ],
+        [
+          "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          151240819555,
+          "cancelled"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151240819427,
+          "cancelled"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151240802907,
+          "success"
+        ]
+      ]
+    ],
+    "2178": [
+      "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      false,
+      false,
+      "clean",
+      {
+        "success": 10,
+        "skipped": 6
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151260799039,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151260310407,
+          "success"
+        ]
+      ]
+    ],
+    "2179": [
+      "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      false,
+      false,
+      "clean",
+      {
+        "success": 16,
+        "skipped": 6
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151261631958,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151261269222,
+          "success"
+        ]
+      ]
+    ],
+    "2182": [
+      "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      false,
+      false,
+      "clean",
+      {
+        "success": 11,
+        "skipped": 7
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151275624017,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151275315467,
+          "success"
+        ]
+      ]
+    ],
+    "2183": [
+      "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      false,
+      false,
+      "clean",
+      {
+        "success": 29,
+        "skipped": 4
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151276568833,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151276232002,
+          "success"
+        ]
+      ]
+    ],
+    "2184": [
+      "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+      false,
+      true,
+      "clean",
+      {
+        "success": 18,
+        "skipped": 4
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151481705769,
+          "success"
+        ]
+      ]
+    ],
+    "2185": [
+      "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      false,
+      false,
+      "clean",
+      {
+        "success": 19,
+        "skipped": 4
+      },
+      [
+        [
+          "SonarCloud Code Analysis",
+          151489358256,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151488577256,
+          "success"
+        ]
+      ]
+    ],
+    "2186": [
+      "c25435ea039ad49252b588aa253afbbfe8d2d9f0",
+      false,
+      false,
+      "unstable",
+      {
+        "skipped": 24,
+        "in_progress": 11,
+        "success": 51,
+        "cancelled": 1
+      },
+      [
+        [
+          "Backend critical shard 1",
+          151603263744,
+          null
+        ],
+        [
+          "Backend critical shard 0",
+          151603263710,
+          null
+        ],
+        [
+          "Backend critical shard 8",
+          151603263701,
+          null
+        ],
+        [
+          "Backend critical shard 5",
+          151603263690,
+          null
+        ],
+        [
+          "Backend critical shard 4",
+          151603263686,
+          null
+        ],
+        [
+          "Backend critical shard 6",
+          151603263657,
+          null
+        ],
+        [
+          "Backend critical shard 3",
+          151603263653,
+          null
+        ],
+        [
+          "Backend critical shard 7",
+          151603263622,
+          null
+        ],
+        [
+          "Backend critical shard 2",
+          151603263603,
+          null
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151602859232,
+          "success"
+        ],
+        [
+          "Global slots W80 / every actual week / real Season Transition",
+          151601495156,
+          null
+        ],
+        [
+          "Global slots W61 / every actual week / real Season Transition",
+          151601495088,
+          null
+        ],
+        [
+          "All 80 source Main and Q section graphs, no player fabrication",
+          151601243041,
+          "cancelled"
+        ]
+      ]
+    ],
+    "2187": [
+      "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      false,
+      true,
+      "unstable",
+      {
+        "skipped": 4,
+        "in_progress": 11,
+        "success": 6
+      },
+      [
+        [
+          "Backend critical shard 7",
+          151603535342,
+          null
+        ],
+        [
+          "Backend critical shard 8",
+          151603535312,
+          null
+        ],
+        [
+          "Backend critical shard 10",
+          151603535300,
+          null
+        ],
+        [
+          "Backend critical shard 12",
+          151603535294,
+          null
+        ],
+        [
+          "Backend critical shard 6",
+          151603535289,
+          null
+        ],
+        [
+          "Backend critical shard 0",
+          151603535214,
+          null
+        ],
+        [
+          "Backend critical shard 9",
+          151603535208,
+          null
+        ],
+        [
+          "Backend critical shard 3",
+          151603535204,
+          null
+        ],
+        [
+          "Backend critical shard 1",
+          151603535172,
+          null
+        ],
+        [
+          "Backend critical shard 2",
+          151603535166,
+          null
+        ],
+        [
+          "Backend critical shard 4",
+          151603535134,
+          null
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151602192762,
+          "success"
+        ]
+      ]
+    ]
+  },
+  "reports": {
+    "admin-get-05-cold.json": {
+      "through": 5,
+      "request": "cold",
+      "seconds": 12.255638395999995,
+      "over_120": false
+    },
+    "admin-get-05-warm.json": {
+      "through": 5,
+      "request": "warm",
+      "seconds": 1.0321739020000678,
+      "over_120": false
+    },
+    "compare-05.json": {
+      "week": 5,
+      "saved": 23,
+      "confirmed": 7,
+      "original_bytes": 50286592,
+      "original_sha": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "same_sqlite": true,
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "size": 50286592,
+      "state": {
+        "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+        "root": "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "checkpoint": "f7fc94f0432e2c6d99c3c693d4740efebf17681003921be8b4fae50801fe18fd",
+        "tour": "991b726fd9012c7f21c29af6de63befab9a3741cb88f956d194e4dcaf9776493",
+        "ranking": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "players": "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b",
+        "lifecycle": "c0be564c68255ae21568532951243ed2abfac917f2f5c688aa02d05c7decc129",
+        "health": "946952b500e575f26448936d5b561f12e148ffc9679b7f214a4972b67692ec45",
+        "turn_pro": "5196b61f4eaf84d0ddc9a34d6214651d2d74bc40ee8cc52b243b0bacad17332a"
+      },
+      "admin": {
+        "startup": 7.5185307110000394,
+        "first_get": 12.256163227000002,
+        "second_get": 1.0325740679999171,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "before": {
+        "startup": 9.022079860000076,
+        "first_get": 60.641267116999984,
+        "second_get": 1.1212921250000818,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      }
+    },
+    "interactive-05-1.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 1,
+      "admitted": 1,
+      "startup_s": 7.522423918999948,
+      "active": {
+        "headers": 0.6746543970000403,
+        "transfer": 0.00018925200004105136,
+        "seconds": 0.6748436490000813,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.198105046000023,
+      "active_again": {
+        "headers": 0.6350232230000756,
+        "transfer": 0.00020607699991614936,
+        "seconds": 0.6352292999999918,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 36.95636403699996,
+        "transfer": 0.0023233900000150243,
+        "seconds": 36.95868742699997,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.8403816170000482,
+        "transfer": 0.00062696399993456,
+        "seconds": 0.8410085809999828,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "active_after": {
+        "headers": 0.6592479509999976,
+        "transfer": 0.00016856100000950391,
+        "seconds": 0.6594165120000071,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 1127632,
+      "peak_concurrent_readers": 0,
+      "readers_spawned": 0,
+      "child_count": 1,
+      "tree_cpu_s": 46.84000000000002,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-05-2.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 2,
+      "admitted": 2,
+      "startup_s": 7.51760686700004,
+      "active": {
+        "headers": 0.6869316529999878,
+        "transfer": 0.00007522200007770152,
+        "seconds": 0.6870068750000655,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.205485422000038,
+      "active_again": {
+        "headers": 0.661733914000024,
+        "transfer": 0.00007043499999781488,
+        "seconds": 0.6618043490000218,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 20.798291133999896,
+        "transfer": 0.002355428000100801,
+        "seconds": 20.800646561999997,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.819914381999979,
+        "transfer": 0.0008318590000726545,
+        "seconds": 0.8207462410000517,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "active_after": {
+        "headers": 0.6355474410000852,
+        "transfer": 0.00008322399992266583,
+        "seconds": 0.6356306650000079,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 1732848,
+      "peak_concurrent_readers": 2,
+      "readers_spawned": 2,
+      "child_count": 4,
+      "tree_cpu_s": 47.339999999999996,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-05-4.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 4,
+      "admitted": 4,
+      "startup_s": 7.519437582000023,
+      "active": {
+        "headers": 0.6478216519999478,
+        "transfer": 0.00032451300000957417,
+        "seconds": 0.6481461649999574,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.168464757000038,
+      "active_again": {
+        "headers": 0.6142959200000178,
+        "transfer": 0.0000712559999556106,
+        "seconds": 0.6143671759999734,
+        "bytes": 123679,
+        "status": 200
+      },
+      "action": "resolve-live-entry",
+      "preview_s": 2.0639407209999945,
+      "catalog": {
+        "headers": 0.03274374800002988,
+        "transfer": 0.00006270299991228967,
+        "seconds": 0.03280645099994217,
+        "bytes": 948,
+        "status": 200
+      },
+      "detail": {
+        "headers": 8.58536695700002,
+        "transfer": 0.00009486099997957353,
+        "seconds": 8.585461817999999,
+        "bytes": 20589,
+        "status": 200
+      },
+      "detail_again": {
+        "headers": 0.001223474999960672,
+        "transfer": 0.00005118599995057593,
+        "seconds": 0.001274660999911248,
+        "bytes": 20589,
+        "status": 200
+      },
+      "during_full": {
+        "headers": 1.27713751400006,
+        "transfer": 0.00015012299991212785,
+        "seconds": 1.2772876369999722,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 11.948610970000004,
+        "transfer": 0.00243489700005739,
+        "seconds": 11.951045867000062,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "second_full": {
+        "headers": 11.985021815000096,
+        "transfer": 0.0025337189999845577,
+        "seconds": 11.98755553400008,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.8446729510000068,
+        "transfer": 0.0008031600000322214,
+        "seconds": 0.845476111000039,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "contribution": {
+        "headers": 0.002412894000030974,
+        "transfer": 0.00005364000003282854,
+        "seconds": 0.0024665340000638025,
+        "bytes": 1020,
+        "status": 200
+      },
+      "active_after": {
+        "headers": 0.6518687200000386,
+        "transfer": 0.00010942400001567876,
+        "seconds": 0.6519781440000543,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 3081880,
+      "peak_concurrent_readers": 4,
+      "readers_spawned": 4,
+      "child_count": 6,
+      "tree_cpu_s": 62.309999999999995,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "wire-05.json": [
+      {
+        "headers": 12.238755225999967,
+        "transfer": 0.0011019060000307945,
+        "decode": 0.015486153999972885,
+        "bytes": 2209928
+      },
+      {
+        "headers": 0.8227461599999515,
+        "transfer": 0.0006742140000142172,
+        "decode": 0.20855119600003036,
+        "bytes": 2209928
+      }
+    ]
+  },
+  "artifacts": [
+    [
+      "16747385476",
+      "321c2272f4b94ba28cd6bc715efb024b68d0e00b31f3b4d091656ab6a39a8d87"
+    ]
+  ],
+  "buuk": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "cs": [
+    [
+      "fax_native_opening.py",
+      "4 rules",
+      "6.90",
+      "Complex+Method",
+      "verify_root"
+    ],
+    [
+      "fax_first_live_qualification.py",
+      "4 rules",
+      "6.90",
+      "Complex+Method",
+      "_require_original_main"
+    ],
+    [
+      "automatic_entry_validation.py",
+      "4 rules",
+      "7.79",
+      "Complex+Method",
+      "_edition"
+    ],
+    [
+      "prestart_entry.py",
+      "4 rules",
+      "7.91",
+      "Complex+Method",
+      "OfficialPublication._require_consistent_rows"
+    ],
+    [
+      "fax_opening_draw.py",
+      "4 rules",
+      "7.91",
+      "Complex+Method",
+      "_applications"
+    ],
+    [
+      "pre_alpha_fax_reference_opening.py",
+      "3 rules",
+      "8.03",
+      "Complex+Method",
+      "_require_test_packages"
+    ],
+    [
+      "fax_opening_history.py",
+      "4 rules",
+      "8.03",
+      "Complex+Method",
+      "regular_entry_sources"
+    ],
+    [
+      "test_fax_opening_competition.py",
+      "4 rules",
+      "8.09",
+      "Complex+Method",
+      "_verify_prestart"
+    ],
+    [
+      "fax_live_entry_draw.py",
+      "4 rules",
+      "8.11",
+      "Complex+Method",
+      "_require_draw_owner"
+    ],
+    [
+      "prestart_entry_timing.py",
+      "4 rules",
+      "8.16",
+      "Complex+Method",
+      "_checked_binding"
+    ],
+    [
+      "fax_opening_review.py",
+      "5 rules",
+      "8.28",
+      "Complex+Method",
+      "_following_sources"
+    ],
+    [
+      "fax_reference_entry_schedule.py",
+      "3 rules",
+      "8.28",
+      "Complex+Method",
+      "plan_regular_entries"
+    ],
+    [
+      "native_entry_validation.py",
+      "3 rules",
+      "8.28",
+      "Complex+Conditional",
+      "require_active_professional"
+    ],
+    [
+      "opening_main.py",
+      "3 rules",
+      "8.28",
+      "Complex+Method",
+      "OpeningMainTiming.resolve"
+    ],
+    [
+      "test_fax_native_following.py",
+      "4 rules",
+      "8.38",
+      "Complex+Method",
+      "_verified_publication"
+    ],
+    [
+      "fax_opening_service.py",
+      "2 rules",
+      "8.41",
+      "Complex+Conditional",
+      "FaxOpeningService._checked_revision"
+    ],
+    [
+      "fax_opening_main_review.py",
+      "3 rules",
+      "8.42",
+      "Complex+Method",
+      "_reviewed_yw36"
+    ],
+    [
+      "fax_checkpoint_probe.py",
+      "4 rules",
+      "8.55",
+      "Complex+Method",
+      "_continue"
+    ],
+    [
+      "fax_opening_play.py",
+      "3 rules",
+      "8.82",
+      "Complex+Method",
+      "_match_log"
+    ],
+    [
+      "test_fax_native_eight_main.py",
+      "3 rules",
+      "8.82",
+      "Complex+Method",
+      "_verify_publications"
+    ],
+    [
+      "fax_opening_week.py",
+      "3 rules",
+      "8.82",
+      "Complex+Method",
+      "_saved_cut"
+    ],
+    [
+      "saved_draw.py",
+      "3 rules",
+      "8.82",
+      "Complex+Method",
+      "_require_clean_review"
+    ],
+    [
+      "admin_fax_opening.py",
+      "3 rules",
+      "8.82",
+      "Code+Duplication",
+      ""
+    ],
+    [
+      "prestart_draw.py",
+      "3 rules",
+      "9.10",
+      "Complex+Method",
+      "verify_saved_participation"
+    ],
+    [
+      "fax_opening_population.py",
+      "3 rules",
+      "9.10",
+      "Complex+Method",
+      "_reviewed_packages"
+    ],
+    [
+      "test_fax_native_opening.py",
+      "3 rules",
+      "9.12",
+      "Complex+Method",
+      "test_fax_native_opening"
+    ],
+    [
+      "prestart_turn_pro.py",
+      "1 rule",
+      "9.24",
+      "Complex+Conditional",
+      "PrestartTurnPro._require_effective_week"
+    ],
+    [
+      "prestart_participation.py",
+      "2 rules",
+      "9.39",
+      "Complex+Conditional",
+      "PrestartParticipation._require_ownership"
+    ],
+    [
+      "test_automatic_prestart_validation.py",
+      "2 rules",
+      "9.39",
+      "Complex+Method",
+      "test_complete_frozen_slot_validation"
+    ],
+    [
+      "test_prestart_entry.py",
+      "1 rule",
+      "9.69",
+      "Excess+Number+of+Function+Arguments",
+      "examples"
+    ],
+    [
+      "prestart_history.py",
+      "1 rule",
+      "9.69",
+      "Complex+Method",
+      "_read_original_record"
+    ],
+    [
+      "test_fax_native_eleven_notice.py",
+      "1 rule",
+      "9.69",
+      "Excess+Number+of+Function+Arguments",
+      "_joint"
+    ]
+  ],
+  "play": "16747385476 [3, null, {}, \"1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a\"]"
+}

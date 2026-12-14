@@ -9,7 +9,11 @@ status, decides which results count today.
 
 from __future__ import annotations
 
+import gc
 import json
+from contextlib import contextmanager
+
+from pydantic import BaseModel, StrictStr
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -23,6 +27,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     global_replay_projection_scope,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
@@ -46,9 +51,26 @@ def _read(runtime, digest):
     return text
 
 
+class _EventTag(BaseModel):
+    schema_version: StrictStr
+
+
+@contextmanager
+def _closed_week():
+    """Only private, acyclic inputs live here. Release the transient graph each week."""
+    enabled = gc.isenabled()
+    try:
+        gc.disable()
+        with global_replay_projection_scope(), inspection_inputs():
+            yield
+    finally:
+        if enabled:
+            gc.enable()
+
+
 def _event(runtime, digest):
     text = _read(runtime, digest)
-    model = _event_model(json.loads(text))
+    model = _event_model({'schema_version': _EventTag.model_validate_json(text).schema_version})
     if model is CalendarNativeSportingWeek:
         return None
     event = model.model_validate_json(text)
@@ -57,17 +79,15 @@ def _event(runtime, digest):
     return event
 
 
-def _weeks(runtime, digests):
+def _week(runtime, digests):
     events = []
     for digest in digests:
         event = _event(runtime, digest)
+        if event is None and events:
+            break
         if event is not None:
             events.append(event)
-        elif events:
-            yield events
-            events = []
-    if events:
-        yield events
+    return events
 
 
 def _identities(runtime, authorities):
@@ -115,10 +135,15 @@ class _Projection:
 
 def _project_tail(runtime, authorities, events):
     projection = _Projection(runtime, authorities)
-    for week in _weeks(runtime, events):
-        with global_replay_projection_scope():
+    pending = iter(events)
+    while True:
+        with _closed_week():
+            week = _week(runtime, pending)
+            if not week:
+                break
             direct = [e for e in week if not isinstance(e, GlobalSlot)]
             projection.add((*direct, *completed_tournaments(week)), week)
+            del week, direct
     return projection.finish()
 
 

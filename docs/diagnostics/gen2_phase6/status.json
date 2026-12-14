@@ -180,7 +180,7 @@
       "id": 49324906843,
       "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
       "scope": "FAX Fast CI",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49325006846,
@@ -192,7 +192,7 @@
       "id": 49327686198,
       "head": "3bb106e5b532c523732a19bfd5595958f058288e",
       "scope": "W2 Fast CI",
-      "result": "running"
+      "result": "success"
     }
   ],
   "checkpoints": [
@@ -224,6 +224,54 @@
       "status": "restored in temporary job",
       "retained": false,
       "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "W52",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "before-finals",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "after-finals",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "S2-W2",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "prestart",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    },
+    {
+      "label": "W2-open",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    },
+    {
+      "label": "W13",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    },
+    {
+      "label": "W26",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
     }
   ],
   "browser": {
@@ -234,7 +282,7 @@
     "late_fax": "running",
     "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466"
   },
-  "full_season": "7d69b599 past W39, aa7b74a3 past W5",
+  "full_season": "7d69b599 browser and post-Finals restore succeeded, replay pending. aa7b74a3 has completed W26",
   "unified": {
     "pr": 2189,
     "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
@@ -253,7 +301,7 @@
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "Inspect 49312825236, 49318977861, 49324906843 and 49327686198. Preserve #2189 at aa7b74a3.",
+  "next": "Inspect 49312825236 job 151734695358 and 49318977861 job 151756643830. Compare measured bounds, replay, ledger and restore proofs. No retarget until actual merges.",
   "local_recovery": {
     "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
@@ -285,6 +333,17 @@
       "codescene": "failure",
       "below_ten": 31,
       "sonar": "success"
+    },
+    "pr2190": {
+      "sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "sonar": "success",
+      "check": 151790778251,
+      "fast_ci": {
+        "passed": 5111,
+        "skipped": 5,
+        "overlap": 0,
+        "seconds": 1367
+      }
     }
   }
 }

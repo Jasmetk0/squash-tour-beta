@@ -4,6 +4,12 @@ Rozhodnutí o merge zůstává Radimovi. Výchozí režim, sportovní pravidla, 
 
 **Aktuální návod.** [Lokální program a bezpečná obnova](local.md) jsou nyní připnuté na [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/tree/aa7b74a3049066e662030af0f52ab79a4ac47466), který používá přímý interní server s volbou --web. [Druhé nezávislé ověření nativní obnovy na tomto SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) prošlo. Zápisy níže jsou chronologické. Postup jednotlivých verzí nekombinovat.
 
+## Průběh dlouhých testů a kontrol
+
+[Ověřené výsledky](quality.json) · [kontrola archivů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302/job/151806480727). Všech devět výstupů FIFA na #2189 má stejné SHA-256 jako #2187. Všechny výsledky #2187 a #2190 jsou totožné bajt po bajtu. Totéž platí pro párové výsledky f119bb2c a aa7b74a3. #2190 dokončilo Fast CI za 22:47, 5 111 úspěchů, 5 přeskočení, nula překryvů. SonarCloud uspěl. #2169 na 924b982a prošlo Fast CI s 5 279 úspěchy a pěti přeskočeními. Trvá blokace 31 soubory v CodeScene.
+
+[První prohlížečový průchod](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) na původním 7d69b599 prošel na obnoveném S1 W61. Výběr osmi účastníků, překryv Preview se čtením historie, Execute, Save, restart a převzetí losu, tři sloty, potvrzení a přechod do S2 W1. Samostatná pevná reprodukce prošla obnovou po Finals i v S2 W2. Probíhá nezávislý replay. Přímý Admin na aa7b74a3 prošel obnovou W26 a pokračuje. Výsledky staršího serveru mu nepřičítat.
+
 ## Poslední ověřený integrační stav
 
 **[Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `aa7b74a3049066e662030af0f52ab79a4ac47466`** nad `43fb8b9019f3cdd877044fa1971e23da84304231` je kandidát před rozhodnutím o merge. Předkem je i aktuální #2169 `924b982acc7e7f914aa6549c239429609c2a69d7`. Neintegrovat zdrojové PR dvakrát. Časy níže patří [skutečnému Chromu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239/job/151769818830) na tomto SHA, W52 W4, 8 hráčů, dvě rozehrané edice, žádná uzavřená. [Síťové výsledky, čas UI, paměť](browser-verified.json).

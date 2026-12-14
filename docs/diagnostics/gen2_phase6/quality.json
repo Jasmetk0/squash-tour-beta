@@ -1,0 +1,558 @@
+{
+  "run": 49332852302,
+  "job": 151806480727,
+  "pinned": {
+    "2169": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "unstable",
+      "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 32,
+        "skipped": 43,
+        "failure": 1
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151780204330,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure"
+        ]
+      ],
+      "red": [
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure"
+        ]
+      ]
+    },
+    "2171": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 91,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151242207344,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151241602255,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2174": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 77,
+        "skipped": 29,
+        "cancelled": 2
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151241409249,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151240802907,
+          "success"
+        ]
+      ],
+      "red": [
+        [
+          "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          151240819555,
+          "cancelled"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151240819427,
+          "cancelled"
+        ]
+      ]
+    },
+    "2178": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 10,
+        "skipped": 6
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151260799039,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151260310407,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2179": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 16,
+        "skipped": 6
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151261631958,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151261269222,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2182": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 11,
+        "skipped": 7
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151275624017,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151275315467,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2183": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 29,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151276568833,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151276232002,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2185": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "counts": {
+        "success": 19,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151489358256,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151488577256,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2186": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "base": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "counts": {
+        "success": 63,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151625622409,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2187": {
+      "draft": false,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "counts": {
+        "success": 18,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151602192762,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2189": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "unstable",
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "counts": {
+        "success": 32,
+        "skipped": 42,
+        "in_progress": 1
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151772330635,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "2190": {
+      "draft": true,
+      "merged": false,
+      "mergeable_state": "clean",
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "counts": {
+        "success": 18,
+        "skipped": 4
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151790778251,
+          "success"
+        ]
+      ],
+      "red": []
+    },
+    "buuk": {
+      "counts": {
+        "failure": 1,
+        "success": 3
+      },
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151235314949,
+          "failure"
+        ]
+      ],
+      "red": [
+        [
+          "SonarCloud Code Analysis",
+          151235314949,
+          "failure"
+        ]
+      ]
+    }
+  },
+  "costs": {
+    "49327686198": {
+      "wall": 1367,
+      "result": "success",
+      "start": "2026-12-14T15:54:05Z",
+      "end": "2026-12-14T16:16:52Z",
+      "successful_job_seconds": 12806,
+      "longest": [
+        {
+          "name": "Backend critical shard 0",
+          "id": 151789654185,
+          "wall": 1217
+        },
+        {
+          "name": "Backend critical shard 2",
+          "id": 151789654159,
+          "wall": 1181
+        },
+        {
+          "name": "Backend critical shard 10",
+          "id": 151789654126,
+          "wall": 1173
+        }
+      ]
+    },
+    "49324906843": {
+      "wall": 1784,
+      "result": "success",
+      "start": "2026-12-14T15:41:21Z",
+      "end": "2026-12-14T16:11:05Z",
+      "successful_job_seconds": 13095,
+      "longest": [
+        {
+          "name": "Backend critical shard 8",
+          "id": 151780261375,
+          "wall": 1592
+        },
+        {
+          "name": "Backend critical shard 6",
+          "id": 151780261456,
+          "wall": 1552
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151780261286,
+          "wall": 1510
+        }
+      ]
+    },
+    "49322658832": {
+      "wall": 1238,
+      "result": "success",
+      "start": "2026-12-14T15:31:03Z",
+      "end": "2026-12-14T15:51:41Z",
+      "successful_job_seconds": 12166,
+      "longest": [
+        {
+          "name": "Backend critical shard 9",
+          "id": 151772107824,
+          "wall": 1059
+        },
+        {
+          "name": "Backend critical shard 8",
+          "id": 151772107893,
+          "wall": 1058
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151772107791,
+          "wall": 1049
+        }
+      ]
+    },
+    "49313079210": {
+      "wall": 1309,
+      "result": "success",
+      "start": "2026-12-14T14:46:39Z",
+      "end": "2026-12-14T15:08:28Z",
+      "successful_job_seconds": 11971,
+      "longest": [
+        {
+          "name": "Backend critical shard 3",
+          "id": 151737436018,
+          "wall": 1148
+        },
+        {
+          "name": "Backend critical shard 0",
+          "id": 151737435784,
+          "wall": 1022
+        },
+        {
+          "name": "Backend critical shard 8",
+          "id": 151737435920,
+          "wall": 1013
+        }
+      ]
+    },
+    "49318035669": {
+      "wall": 1244,
+      "result": "success",
+      "start": "2026-12-14T15:09:52Z",
+      "end": "2026-12-14T15:30:36Z",
+      "successful_job_seconds": 12322,
+      "longest": [
+        {
+          "name": "Backend critical shard 8",
+          "id": 151755054648,
+          "wall": 1098
+        },
+        {
+          "name": "Backend critical shard 11",
+          "id": 151755054915,
+          "wall": 1081
+        },
+        {
+          "name": "Backend critical shard 5",
+          "id": 151755054938,
+          "wall": 1066
+        }
+      ]
+    },
+    "49312036850": {
+      "wall": 1859,
+      "result": "success",
+      "start": "2026-12-14T14:41:43Z",
+      "end": "2026-12-14T15:12:42Z",
+      "successful_job_seconds": 13417,
+      "longest": [
+        {
+          "name": "Backend critical shard 3",
+          "id": 151734055242,
+          "wall": 1669
+        },
+        {
+          "name": "Backend critical shard 6",
+          "id": 151734054952,
+          "wall": 1620
+        },
+        {
+          "name": "Backend critical shard 2",
+          "id": 151734055057,
+          "wall": 1618
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    [
+      [
+        49274636754,
+        16748001685,
+        "0ef2994779bf6c09f81990a902b21f328808f3ff95f3f51d8f95a585989ff627"
+      ],
+      [
+        49327686198,
+        16778306076,
+        "1d4e95b362efd3071717b0ed27221db815d71d8e35c4f6edd59cb23d9819af95"
+      ]
+    ],
+    [
+      [
+        49318035669,
+        16771846830,
+        "60352b868c0a5d85cb2839f7433a563af81661aba4d5d265ff65daba634c28df"
+      ],
+      [
+        49322658832,
+        16774514358,
+        "600ab64940fffd17b1424263247ba56d4439126d958b06715840491f4856c44c"
+      ]
+    ],
+    [
+      [
+        49274636754,
+        16743298349,
+        "6fcf378e54f50f79bbbdcfa82f3e25f2608db8daccef7b7ea0103e5ec8ffb123"
+      ],
+      [
+        49322658832,
+        16772432271,
+        "2079bf4725b3425da935ae84ab15484bf8b21dec3551cee0e8dd8b29406e296e"
+      ]
+    ]
+  ],
+  "digests": [
+    {
+      "run": 49274636754,
+      "artifact": 16748001685,
+      "members": {
+        "results.json": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad"
+      }
+    },
+    {
+      "run": 49327686198,
+      "artifact": 16778306076,
+      "members": {
+        "results.json": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad"
+      }
+    },
+    {
+      "run": 49318035669,
+      "artifact": 16771846830,
+      "members": {
+        "results.json": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
+      }
+    },
+    {
+      "run": 49322658832,
+      "artifact": 16774514358,
+      "members": {
+        "results.json": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
+      }
+    },
+    {
+      "run": 49274636754,
+      "artifact": 16743298349,
+      "members": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      }
+    },
+    {
+      "run": 49322658832,
+      "artifact": 16772432271,
+      "members": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      }
+    }
+  ]
+}

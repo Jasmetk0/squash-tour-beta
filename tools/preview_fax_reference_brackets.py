@@ -21,6 +21,11 @@ from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     summarise_fax_reference_geometries,
 )
 
+if __name__ == "__main__" and __package__ is None:
+    from report_output import write_report
+else:
+    from tools.report_output import write_report
+
 
 def build_report(
     *,
@@ -62,7 +67,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.output is None:
         print(encoded, end="")
     else:
-        args.output.write_text(encoded, encoding="utf-8")
+        write_report(args.output, encoded, args.templates, args.category_points)
     return 0
 
 

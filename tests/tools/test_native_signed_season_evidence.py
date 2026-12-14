@@ -203,6 +203,10 @@ def test_cli_checks_edition_plan_before_writing_evidence(tmp_path, monkeypatch):
     evidence = json.loads(output.read_text(encoding="utf-8"))
     assert [row["expected_editions_verified"] for row in evidence["season_evidence"]] == [1, 1]
 
+    original = plan.read_bytes()
+    assert main([*command[:-1], str(plan)]) == 1
+    assert plan.read_bytes() == original
+
     output.unlink()
     table[ROOT + "/seasons/0"]["selected"]["editions"][0]["edition_id"] = "unrelated-cup"
     assert main(command) == 1

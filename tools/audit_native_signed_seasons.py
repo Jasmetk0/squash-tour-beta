@@ -24,6 +24,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
+if __name__ == "__main__" and __package__ is None:
+    from report_output import write_report
+else:
+    from tools.report_output import write_report
+
 
 class EvidenceFailure(ValueError):
     """A required source, fact or immutable lineage check did not pass."""
@@ -381,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         data = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output is not None:
-            args.output.write_text(data, encoding="utf-8")
+            write_report(args.output, data, args.expected_editions)
         print(data, end="")
         return 0
     except (OSError, ValueError) as exc:

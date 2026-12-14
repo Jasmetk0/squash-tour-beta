@@ -1,0 +1,83 @@
+name: Phase 8 pinned Admin history compatibility
+on:
+  push:
+    branches: ['diagnostic/phase8-history-combination-20261214']
+permissions: {}
+jobs:
+  prefix:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          ref: 8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          path: engine
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          ref: 7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          path: overlap
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          ref: a0c6df7ea378ea212d8561e53a326764fcb9b399
+          path: page
+      - name: Check pinned trees outside any product branch
+        id: combine
+        run: |
+          set -euo pipefail
+          cd engine
+          baseline=60c378bf209b559c3809a7a6c0225aba5ee52089
+          a=8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          b=7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          c=a0c6df7ea378ea212d8561e53a326764fcb9b399
+          test "$(git rev-parse HEAD)" = "$a"
+          test "$(git -C ../overlap rev-parse HEAD)" = "$b"
+          test "$(git -C ../page rev-parse HEAD)" = "$c"
+          export GIT_ALTERNATE_OBJECT_DIRECTORIES="$PWD/../overlap/.git/objects:$PWD/../page/.git/objects"
+          for id in "$a" "$b" "$c"; do git cat-file -e "$id^{commit}"; done
+          git merge-tree --write-tree --merge-base="$baseline" "$a" "$b" | tee "$RUNNER_TEMP/ab"
+          first=$(head -n 1 "$RUNNER_TEMP/ab")
+          echo "P8_HEAD_OVERLAP $first"
+          tmp=$(git -c user.email=temporary@invalid.local -c user.name=Diagnostics commit-tree "$first" -p "$a" -p "$b" -m 'Local compatibility only')
+          mkdir "$RUNNER_TEMP/joint"
+          if git merge-tree --write-tree --merge-base="$baseline" "$tmp" "$c" | tee "$RUNNER_TEMP/abc"; then
+            tree=$(head -n 1 "$RUNNER_TEMP/abc")
+            echo "P8_WITH_PAGE $tree"
+            echo "page=true" >> "$GITHUB_OUTPUT"
+          else
+            tree="$first"
+            echo "P8_PAGE_CONFLICT"
+            echo "page=false" >> "$GITHUB_OUTPUT"
+          fi
+          git diff --stat "$baseline" "$tree"
+          git diff --check "$baseline" "$tree"
+          git archive "$tree" | tar -xf - -C "$RUNNER_TEMP/joint"
+      - name: Verify serial and parallel history in the isolated tree
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/joint"
+          args=(tests/api/{test_gen2_inspection_workers,test_gen2_inspection_integrity,test_gen2_closed_editions,test_phase5_active,test_phase5_overlap,test_gen2_cooperative_history}.py)
+          if [ "${{ steps.combine.outputs.page }}" = true ]; then args+=(tests/api/test_phase8_contribution_batch.py); fi
+          python -m pytest -q -o addopts="" "${args[@]}"
+          test "${{ steps.combine.outputs.page }}" = true

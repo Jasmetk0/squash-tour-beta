@@ -6,6 +6,14 @@ on:
       - '.github/workflows/gen2-hybrid-platform.yml'
       - '.github/requirements/gen2-linux-arm64.lock.txt'
       - 'tools/build_gen2_canonical.py'
+      - 'tools/build_gen2_segment.py'
+      - 'scripts/benchmark_match_engine.py'
+      - 'src/beta_engine/experiment_gen2/segment_sampler.cpp'
+      - 'src/beta_engine/experiment_gen2/native_sampling.py'
+      - 'src/beta_engine/core/rng.py'
+      - 'src/beta_engine/domain/matches/segment_stream.py'
+      - 'src/beta_engine/domain/matches/match_engine.py'
+      - 'tests/experiment_gen2/test_gen2_segment_draws.py'
       - 'src/beta_engine/experiment_gen2/canonical_writer.cpp'
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/native_encoding.py'
@@ -85,3 +93,21 @@ jobs:
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
         run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py
+      - name: Verify the independent sampler and combined process handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I tools/build_gen2_segment.py
+          python -c "from beta_engine.experiment_gen2.native_sampling import _load; assert _load()(bytes(112)) is None"
+          python -m pytest -sv -o addopts= --junitxml="$RUNNER_TEMP/segments.xml" \
+            tests/core/test_rng.py tests/experiment_gen2/test_gen2_segment_draws.py \
+            tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_rally_control.py \
+            tests/domain/test_match_stamina.py tests/domain/test_match_health.py tests/domain/test_match_gameplans.py
+          python -I - "$RUNNER_TEMP/segments.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          report = ET.parse(sys.argv[1])
+          cases = report.findall(".//testcase")
+          if report.findall(".//skipped") or not any("combined_sampler" in t.get("name", "") for t in cases):
+              raise SystemExit("Require the sampler contracts and the combined handoff without skips")
+          PY

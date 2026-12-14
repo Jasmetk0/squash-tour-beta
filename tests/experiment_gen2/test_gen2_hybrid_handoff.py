@@ -20,8 +20,13 @@ def _copy(source, target, mutation=None):
             dst.commit()
 
 
-def _child(database, mode, action):
-    env = {**os.environ, "SQUASH_GEN2_CPP_CANONICAL": mode, "SQUASH_GEN2_SERIAL_RESULT_BYTES": "1"}
+def _child(database, mode, action, *, segments=False):
+    env = {
+        **os.environ,
+        "SQUASH_GEN2_CPP_CANONICAL": mode,
+        "SQUASH_GEN2_SERIAL_RESULT_BYTES": "1",
+        "SQUASH_GEN2_CPP_SEGMENT_DRAWS": mode if segments else "off",
+    }
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), str(database), action],
         capture_output=True, text=True, timeout=120, env=env,
@@ -32,8 +37,11 @@ def _child(database, mode, action):
     print("HANDOFF", action, mode, counts, proof)
     if action not in {"damaged_draft", "damaged_head"}:
         assert bool(counts.get("calls")) == (mode in {"verify", "on"})
+        assert bool(counts.get("segment_draws")) == (segments and mode in {"verify", "on"})
         if mode == "verify":
             assert counts["verified"] == counts["calls"]
+            if segments:
+                assert counts["segment_verified"] == counts["segment_draws"]
     return proof
 
 
@@ -51,7 +59,8 @@ def _migrate(directory):
     digest = hashlib.sha256(source.read_bytes()).digest()
     subprocess.run(
         invoke("migrate", source, target, "--run", "run", "--branch", "branch", "--saved-head", head),
-        env={**os.environ, "SQUASH_GEN2_CPP_CANONICAL": "off"}, check=True, timeout=120,
+        env={**os.environ, "SQUASH_GEN2_CPP_CANONICAL": "off",
+             "SQUASH_GEN2_CPP_SEGMENT_DRAWS": "off"}, check=True, timeout=120,
     )
     _reject_partial_migration(source, directory / "failed.sqlite", head)
     assert digest == hashlib.sha256(source.read_bytes()).digest()
@@ -80,19 +89,19 @@ with patch('beta_engine.experiment_gen2.l5hash._crypto', side_effect=RuntimeErro
     assert not list(destination.parent.glob("squash-gen2-*"))
 
 
-def _roundtrip(source, target, modes):
+def _roundtrip(source, target, modes, *, segments=False):
     _copy(source, target)
-    draft = _child(target, modes[0], "draft")
+    draft = _child(target, modes[0], "draft", segments=segments)
     damaged = target.with_suffix(".draft.sqlite")
     _copy(target, damaged, "UPDATE l5_drafts SET body = '{}' WHERE seq = 1")
-    assert _child(damaged, modes[1], "damaged_draft")["rejected"]
-    saved = _child(target, modes[1], "save")
+    assert _child(damaged, modes[1], "damaged_draft", segments=segments)["rejected"]
+    saved = _child(target, modes[1], "save", segments=segments)
     assert saved["recovered_cp"] == draft["cp"]
-    audit = _child(target, modes[2], "audit")
+    audit = _child(target, modes[2], "audit", segments=segments)
     assert audit["root"] == saved["root"]
     damaged = target.with_suffix(".head.sqlite")
     _copy(target, damaged, "UPDATE l5_revisions SET header = '{}' WHERE revision_id = 'switch-save'")
-    assert _child(damaged, modes[2], "damaged_head")["rejected"]
+    assert _child(damaged, modes[2], "damaged_head", segments=segments)["rejected"]
     return draft, saved, audit
 
 
@@ -165,11 +174,13 @@ def _main(database, action):
     configure_internal_runtime()
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.domain.canonical_records import scoped_writer
+    from beta_engine.domain.matches.segment_stream import segment_provider
 
     with closing(L5Store(Path(database), run_id="run")) as store:
         run = _audit if action in {"audit", "damaged_head"} else _play
         proof = run(store, action)
         assert scoped_writer.get() is None
+        assert segment_provider.get() is None
         print(json.dumps({**proof, "stats": store.serial_encoding_stats}))
 
 

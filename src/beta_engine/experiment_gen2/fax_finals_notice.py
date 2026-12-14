@@ -1,7 +1,7 @@
 """Private v5 fixture. Publish the W60 Finals event at the actual W59 transition."""
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
-from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
 from beta_engine.application.fax_opening_history import CALENDAR
 from beta_engine.application.pre_alpha_fax_reference_finals import (
     FINALS_ID, FINALS_KEY, FaxReferenceFinalsPlan,
@@ -46,17 +46,42 @@ def notice(plan, event):
     )
 
 
+def _check_receipt(receipt, transition, expected):
+    if receipt is None or receipt.request.get("explicit_confirmation") is not True:
+        raise ValueError("W60 publication requires a confirmed transition")
+    command = CalendarTourCommit.model_validate(receipt.request).command
+    result = receipt.result
+    if (command.action != "transition" or result.get("action") != command.action
+            or command.edition_id is not None or command.data
+            or command.command_id != transition.command_id or receipt.command_id != command.command_id
+            or result.get("command_id") != command.command_id):
+        raise ValueError("W60 publication belongs to a different command")
+    impact = result.get("impact")
+    if not isinstance(impact, dict) or impact.get("fax_finals_announcement") != expected:
+        raise ValueError("W60 receipt differs from the public event")
+
+
 def publication(rt):
-    """Check the real transition and signed command, not the planned date alone."""
-    calendar, plan, event = planned(rt)
+    signed = publication_if_planned(rt)
+    if signed is None:
+        raise ValueError("Missing W60 Finals plan")
+    return signed
+
+
+def publication_if_planned(rt):
+    """Check the real transition and signed command on the one reviewed calendar."""
+    source = planned(rt)
+    if source is None:
+        return None
+    calendar, plan, event = source
     at = plan.planned_announcement()
     transition, = [t for t in rt.signed.transitions if t.target_week == at]
     receipt = next((r for r in rt.signed.receipts if r.command_id == transition.command_id), None)
     if receipt is None:
         receipt = rt.history_receipt(transition.command_id)
     expected = notice(plan, event)
-    if (not receipt or receipt.result.get("action") != "transition"
-            or receipt.result["impact"].get("fax_finals_announcement") != expected
+    _check_receipt(receipt, transition, expected)
+    if (transition.public_event.get("kind") != "week_transition_completed"
             or transition.public_event.get("fax_finals_announcement") != expected
             or transition.public_event["announced_edition_ids"].count(FINALS_ID) != 1
             or transition.public_event["source_command_id"] != transition.command_id

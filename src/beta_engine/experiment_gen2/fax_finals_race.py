@@ -1,6 +1,7 @@
 """Bind the #2084 Finals selection to all real W60 awards, using the active L5 Run."""
 
 import json
+from itertools import chain
 
 from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
@@ -11,10 +12,12 @@ from beta_engine.domain.finals import (
     calculate_world_tour_finals_race,
     select_world_tour_finals_participants,
 )
+from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt,
+    canonical_award_result,
     professional_ranking_players,
 )
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
@@ -27,12 +30,12 @@ def completions(rt):
     played = {}
     archived = rt.closed["tour.receipts"].element_digests(rt.sink)
     history = (CalendarTourReceipt.model_validate_json(rt.sink.get_blob(digest)) for digest in archived)
-    for receipts in (history, rt.signed.receipts):
-        for receipt in receipts:
-            for eid, result in receipt.result.get("completed_editions", {}).items():
-                if eid in played:
-                    raise ValueError(f"Duplicate completion of {eid}")
-                played[eid] = result
+    for receipt in chain(history, rt.signed.receipts):
+        results = receipt.result.get("completed_editions", {})
+        duplicate = played.keys() & results.keys()
+        if duplicate:
+            raise ValueError(f"Duplicate completion of {min(duplicate)}")
+        played.update(results)
     return played
 
 
@@ -56,20 +59,12 @@ def cutoff_inputs(rt, transition):
 
 def check_award(result, award, authority, week):
     """The full published contribution binds the Edition, terminal and individual award."""
-    source = canonical_hash({
-        "edition": authority.edition.fingerprint,
-        "played": authority.tournament_fingerprint,
-        "award": award.award_fingerprint,
-    })
-    if (
-        result.source_fingerprint != source
-        or result.player_id != award.player_id
-        or result.edition_id != authority.edition.edition_id
-        or result.points != award.ranking_points_awarded
-        or result.points != award.race_points_awarded
-        or (result.completed_week.season_index, result.completed_week.week) != (0, week)
-        or (result.first_publication_week.season_index, result.first_publication_week.week) != (0, week + 1)
-    ):
+    expected = canonical_award_result(
+        authority, award, edition_id=authority.edition.edition_id,
+        completed=CalendarRankingWeek(season_index=0, week=week),
+        published=CalendarRankingWeek(season_index=0, week=week + 1),
+    )
+    if result != expected or result.points != award.race_points_awarded:
         raise ValueError("Award differs from its published contribution")
 
 
@@ -153,6 +148,11 @@ def race_results(rt, played, plan, calendar):
 
 
 def qualification(rt, command_id):
+    return selection_with_plan(rt, command_id)[1]
+
+
+def selection_with_plan(rt, command_id):
+    """Keep the one verified calendar, cutoff and plan together for the entire decision."""
     calendar, plan, transition, _ = publication(rt)
     players, official = cutoff_inputs(rt, transition)
     played = completions(rt)
@@ -183,4 +183,4 @@ def qualification(rt, command_id):
     selected = select_world_tour_finals_participants(
         configuration=qualification_config, race_snapshot=race, direct_entry_winners=winners,
     )
-    return config, race, qualification_config, selected
+    return plan, (config, race, qualification_config, selected)

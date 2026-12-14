@@ -625,6 +625,29 @@ def lifecycle_calendars(state):
     }
 
 
+def canonical_award_result(authority, award, *, edition_id, completed, published):
+    """Project one frozen award after checking the Edition's terminal fingerprint."""
+    qualification = (
+        award.ranking_points_awarded
+        if award.reached_stage.startswith("qualification_")
+        else (award.qualification_points_awarded or 0)
+    )
+    return CalendarRankingResult(
+        edition_id=edition_id,
+        player_id=award.player_id,
+        source_fingerprint=canonical_hash({
+            "edition": authority.edition.fingerprint,
+            "played": authority.tournament_fingerprint,
+            "award": award.award_fingerprint,
+        }),
+        completed_week=completed,
+        first_publication_week=published,
+        qualification_points=qualification,
+        main_points=award.ranking_points_awarded - qualification,
+        validity_weeks=authority.edition.validity_weeks,
+    )
+
+
 def edition_results(authority, event):
     """One authoritative result per player; immutable Edition table is the source."""
     played_fingerprint = event.fingerprint
@@ -649,24 +672,8 @@ def edition_results(authority, event):
         completed = ranking_week(event.week)
         results = []
         for award in event.ranking_awards:
-            qualification = (
-                award.ranking_points_awarded
-                if award.reached_stage.startswith("qualification_")
-                else (award.qualification_points_awarded or 0)
-            )
-            results.append(CalendarRankingResult(
-                edition_id=event.tournament_id,
-                player_id=award.player_id,
-                source_fingerprint=canonical_hash({
-                    "edition": authority.edition.fingerprint,
-                    "played": played_fingerprint,
-                    "award": award.award_fingerprint,
-                }),
-                completed_week=completed,
-                first_publication_week=published,
-                qualification_points=qualification,
-                main_points=award.ranking_points_awarded - qualification,
-                validity_weeks=authority.edition.validity_weeks,
+            results.append(canonical_award_result(
+                authority, award, edition_id=event.tournament_id, completed=completed, published=published,
             ))
         return tuple(results)
     if authority.tournament_fingerprint != played_fingerprint:

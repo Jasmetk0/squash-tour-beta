@@ -25,7 +25,73 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Controlled S1-S2 and original S1 contracts
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          path: reference
+          persist-credentials: false
+      - name: Compare controlled S1 Calendar, command IDs, Race, selection, Draw and full component
+        run: |
+          cat > "$RUNNER_TEMP/s1.py" <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import json
+          from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+          from beta_engine.application.fax_reference_entry_schedule import plan_regular_entries
+          from beta_engine.domain.calendar.run_calendar import RunCalendar
+          from beta_engine.domain.finals import (
+              WorldTourFinalsParticipantSelectionConfiguration, WorldTourFinalsRaceConfiguration,
+              WorldTourFinalsRaceInput, WorldTourFinalsRacePlayer, calculate_world_tour_finals_race,
+              select_world_tour_finals_participants,
+          )
+          from beta_engine.domain.rankings.official import RankingWeek
+          from beta_engine.domain.run_packages import canonical_hash
+          from beta_engine.domain.tournaments.opening_main import regular_command
+          from beta_engine.experiment_gen2.fax_finals_draw import capture
+          from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _source
+          from tests.support.fax_reference import fax_finals_plan
+          
+          plan = FaxReferenceFinalsPlan.model_validate(fax_finals_plan())
+          with TemporaryDirectory() as path:
+              source = _source(Path(path))
+              calendar = source.build_calendar(finals_plan=plan)
+              document = source.build_document("2000/2001", finals_plan=plan)
+          clock = RunCalendar.fax_default()
+          dates = plan_regular_entries(calendar.events, clock)
+          commands = [regular_command(d.play) for d in dates]
+          scope = dict(run_id="run", branch_id="a", target_season_index=0)
+          common = dict(**scope, finals_event_id=plan.finals_event_id, calendar_content_fingerprint=document.source_fingerprint,
+                        adopted_by_command_id="test-selection")
+          config = WorldTourFinalsRaceConfiguration(
+              **common, eligible_categories=tuple(plan.eligible_categories), best_n=plan.race_best_n,
+              cutoff_week=RankingWeek(season_index=0, week=plan.cutoff_week),
+              cutoff_official_ranking_fingerprint="a"*64, cutoff_transition_fingerprint="b"*64,
+          )
+          players = tuple(WorldTourFinalsRacePlayer(player_id=f"p{i}", tie_break_token=f"p{i}") for i in range(10))
+          race = calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
+              **scope, cutoff_week=config.cutoff_week, cutoff_official_ranking_fingerprint="a"*64,
+              eligibility_fingerprint=config.eligibility_fingerprint, policy_id=config.policy_id,
+              best_n=config.best_n, players=players, eligible_results=(),
+          ))
+          selection = WorldTourFinalsParticipantSelectionConfiguration(
+              **common, participant_capacity=plan.capacity, direct_entry_event_ids=tuple(plan.direct_entry_event_ids),
+              race_snapshot_fingerprint=race.fingerprint,
+          )
+          selected = select_world_tour_finals_participants(
+              configuration=selection, race_snapshot=race,
+              direct_entry_winners=tuple(zip(plan.direct_entry_event_ids, ("p9","p8"))),
+          )
+          data = capture((config, race, selection, selected), 231, plan)
+          print(json.dumps(dict(calendar=document.source_fingerprint, actions=canonical_hash(commands), race=race.fingerprint,
+                                selection=selected.fingerprint, capture=data["fingerprint"],
+                                draw=data["draw_authorities"][0]["authority_fingerprint"]), sort_keys=True))
+          PY
+          (cd reference && python "$RUNNER_TEMP/s1.py") | tee "$RUNNER_TEMP/control"
+          python "$RUNNER_TEMP/s1.py" | tee "$RUNNER_TEMP/candidate"
+          test -s "$RUNNER_TEMP/control"
+          diff -u "$RUNNER_TEMP/control" "$RUNNER_TEMP/candidate"
+      - name: Controlled S1-S2
+        if: success() || failure()
         run: |
           python -m pytest -o addopts="" --tb=short -q --durations=8 \
             tests/experiment_gen2/test_fax_second_season.py \

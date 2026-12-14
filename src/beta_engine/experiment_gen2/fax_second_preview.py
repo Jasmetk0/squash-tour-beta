@@ -2,7 +2,7 @@
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.fax_reference_entry_schedule import operations_due
-from beta_engine.application.fax_second_season import SecondSeason
+from beta_engine.application.fax_second_season import SecondSeason, SecondSeasonFinals
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput, calculate_world_tour_finals_race,
@@ -15,9 +15,13 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 def _check_leaf(packages, document):
     expected = {e.source_entity_id: e.fingerprint for e in document.entities}
-    version, = [v for v in packages.package_versions if v.package_id == document.package_id]
+    versions = [v for v in packages.package_versions if v.package_id == document.package_id]
+    if len(versions) != 1:
+        raise G2IntegrityError("Missing or repeated FAX source")
+    version = versions[0]
     copied = [e for e in packages.entities if e.source_package_id == document.package_id]
     if (version.source_fingerprint != document.source_fingerprint
+            or (version.source_version, version.package_type) != (document.source_version, document.package_type)
             or version.provenance != document.provenance
             or any(e.content_fingerprint != e.source_baseline_fingerprint for e in copied)
             or {e.source_entity_id: e.content_fingerprint for e in copied} != expected):
@@ -54,9 +58,12 @@ def race_preview(review, packages, transition, official, players, awards):
     """
     calendar = reviewed_calendar(review, packages)
     final, = [e for e in calendar.calendar.events if e.category == "FINALS"]
-    plan = final.event_level_overrides[FINALS_KEY]
+    plan = SecondSeasonFinals.model_validate(final.event_level_overrides[FINALS_KEY])
+    plan.validate_calendar(calendar.calendar.events)
     cutoff = transition.target_week
     if (cutoff.model_dump(mode="json") != final.event_level_overrides["native_announcement_week"]
+            or transition.completed_week.calendar != cutoff.calendar
+            or transition.completed_week.ordinal + 1 != cutoff.ordinal
             or (official.run_id, official.branch_id) != (packages.run_id, packages.branch_id)
             or official.run_calendar != cutoff.calendar.to_metadata()
             or (official.week.season_index, official.week.week) != (cutoff.season_index, cutoff.week)
@@ -64,8 +71,9 @@ def race_preview(review, packages, transition, official, players, awards):
         raise ValueError("Wrong S2 cutoff publication")
     eligible = {
         e.event_id: e.end_season_week for e in calendar.calendar.events
-        if e.category in plan["eligible_categories"] and e.end_season_week < cutoff.week
+        if e.category in plan.eligible_categories and e.end_season_week < cutoff.week
     }
+    awards = tuple(awards)
     for award in awards:
         if award.event_id != award.edition_id or eligible.get(award.event_id) != award.completed_week.week:
             raise ValueError("Ineligible S2 Race Edition, completion week or cutoff")
@@ -73,12 +81,12 @@ def race_preview(review, packages, transition, official, players, awards):
         run_id=packages.run_id, branch_id=packages.branch_id, target_season_index=cutoff.season_index,
         finals_event_id=final.event_id, calendar_content_fingerprint=calendar.content_fingerprint,
         adopted_by_command_id=transition.command_id,
-        eligible_categories=tuple(plan["eligible_categories"]), best_n=plan["race_best_n"],
+        eligible_categories=tuple(plan.eligible_categories), best_n=plan.race_best_n,
         cutoff_week=RankingWeek(season_index=cutoff.season_index, week=cutoff.week),
         cutoff_official_ranking_fingerprint=official.fingerprint,
         cutoff_transition_fingerprint=canonical_hash(transition.model_dump(mode="json")),
     )
-    return calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
+    return config, calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
         run_id=config.run_id, branch_id=config.branch_id, target_season_index=config.target_season_index,
         cutoff_week=config.cutoff_week, cutoff_official_ranking_fingerprint=official.fingerprint,
         eligibility_fingerprint=config.eligibility_fingerprint, policy_id=config.policy_id,

@@ -106,7 +106,7 @@ class FaxReferenceFinalsPlan(BaseModel):
             or event.event_level_overrides.get("pre_alpha_release_fixture") is not True
             or (event.host_country, event.region) != (self.host_country, self.region)
             or (event.season_week, event.start_season_week, event.end_season_week) != (61, 61, 61)
-            or (event.calendar_year, event.year_week) != (2001, 36)
+            or (event.calendar_year, event.year_week) != (self.planned_announcement().calendar_position.calendar_year, 36)
             or event.event_level_overrides.get(FINALS_KEY) != self.model_dump(mode="json")
             or event.event_level_overrides.get("native_announcement_week")
             != self.planned_announcement().model_dump(mode="json")

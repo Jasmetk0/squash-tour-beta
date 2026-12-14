@@ -6,13 +6,14 @@ Entry, ranking publication or right to resume a late S1 checkpoint.
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 from beta_engine.application.calendar_package_run_adapter import CALENDAR_EVENT_ENTITY_KIND
 from beta_engine.application.fax_reference_entry_schedule import (
     FaxEntryDates, ordinary_dates, plan_regular_entries,
 )
 from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
-    PreAlphaFaxAcceptanceCalendarSource, fax_reference_point_blocker,
+    PRE_ALPHA_FAX_ACCEPTANCE_CALENDAR_SCHEMA, PreAlphaFaxAcceptanceCalendarSource, fax_reference_point_blocker,
 )
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -97,14 +98,24 @@ def _event(key, index, week, template, points, prior):
     return event
 
 
-def _finals(plan, clock):
+class SecondSeasonFinals(FaxReferenceFinalsPlan):
+    """Same V1 sporting format with an independent, strict S2 identity."""
+
+    season: Literal["2001/2002"]
+    finals_event_id: Literal["FAX-ACCEPT-2001-WT-FINALS"]
+
+    @staticmethod
+    def planned_announcement() -> RunWeekPosition:
+        return RunWeekPosition(calendar=RunCalendar.fax_default(), season_index=1, week=60)
+
+
+def _finals(plan):
     data = plan.model_dump(mode="json")
     data.update(
         season=_SEASON, finals_event_id=_edition_id("FINALS"),
         direct_entry_event_ids=[_edition_id(eid.rsplit("-", 1)[1]) for eid in plan.direct_entry_event_ids],
     )
-    cutoff = RunWeekPosition(calendar=clock, season_index=1, week=plan.cutoff_week)
-    return {FINALS_KEY: data, "native_announcement_week": cutoff.model_dump(mode="json")}
+    return SecondSeasonFinals.model_validate(data)
 
 
 def _authorities(source, finals):
@@ -149,10 +160,13 @@ def prepare_second_season(
     """Build the additional Series + Calendar Setup, without changing either registry."""
     if canonical_hash([delta, finals.model_dump(mode="json")]) != _REVIEW:
         raise ValueError("Unreviewed FAX S2 delta or Finals inputs")
-    if clock != RunCalendar.fax_default(season_count=clock.season_count) or clock.season_count < 2:
+    if clock != finals.planned_announcement().calendar or clock.season_count < 2:
         raise ValueError("Expected a FAX Run with room for S2")
     baseline = source.build_calendar(finals_plan=finals)
-    expected = source.build_document(baseline.season, finals_plan=finals)
+    expected = source._calendar_document(
+        baseline, source_version=1, adapter=PRE_ALPHA_FAX_ACCEPTANCE_CALENDAR_SCHEMA,
+        evidence={FINALS_KEY: finals.model_dump(mode="json")},
+    )
     if first.source_fingerprint != expected.source_fingerprint:
         raise ValueError("S2 requires the original reviewed S1 Calendar with Finals")
     previous = {e.event_id.removeprefix("FAX-ACCEPT-WT-"): e for e in baseline.events}
@@ -160,7 +174,7 @@ def prepare_second_season(
         raise ValueError("Incomplete S1 Edition identities")
     authorities = _authorities(source, finals)
     names = {key: event.event_name for key, event in previous.items()}
-    plan = _finals(finals, clock)
+    plan = _finals(finals)
     events = []
     for index, (key, category, week) in enumerate(_lineup(previous, delta)):
         template, points = authorities[category]
@@ -169,14 +183,18 @@ def prepare_second_season(
             raise ValueError("S2 template no longer matches the proposed host")
         names[key] = event.event_name
         if category == "FINALS":
-            event.event_level_overrides.update(plan)
+            event.event_level_overrides.update({
+                FINALS_KEY: plan.model_dump(mode="json"),
+                "native_announcement_week": plan.planned_announcement().model_dump(mode="json"),
+            })
         events.append(event)
 
+    plan.validate_calendar(events)
     calendar = _calendar(source, events, first.source_fingerprint)
     document = source._calendar_document(
         calendar, source_version=1, adapter=delta["schema_version"],
         evidence={
-            "review": _REVIEW, "s1_fingerprint": first.source_fingerprint, FINALS_KEY: plan[FINALS_KEY],
+            "review": _REVIEW, "s1_fingerprint": first.source_fingerprint, FINALS_KEY: plan.model_dump(mode="json"),
             "s1_series": {event.event_id: _series_id(key) for key, event in previous.items()},
         },
     )

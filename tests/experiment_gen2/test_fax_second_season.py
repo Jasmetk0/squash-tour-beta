@@ -11,14 +11,17 @@ from beta_engine.application.calendar_package_run_adapter import CalendarPackage
 from beta_engine.application.fax_opening_draw import draw_from_field
 from beta_engine.application.native_entry_validation import validate_native_decisions
 from beta_engine.application.fax_reference_entry_schedule import operations_due
-from beta_engine.application.fax_second_season import prepare_second_season
+from beta_engine.application.fax_second_season import SecondSeasonFinals, prepare_second_season
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
 from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.entries import EntryTarget
-from beta_engine.domain.finals import WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult
+from beta_engine.domain.finals import (
+    WorldTourFinalsParticipantSelectionConfiguration, WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult,
+    select_world_tour_finals_participants,
+)
 from beta_engine.domain.rankings.calendar_official import (
     CalendarRankingPlayer, CalendarRankingResult, CalendarRankingWeek, calculate_calendar_official_ranking,
 )
@@ -28,6 +31,7 @@ from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt, Ca
 from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE, regular_command
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2 import fax_finals_notice, fax_regular_entry as entry
+from beta_engine.experiment_gen2.fax_finals_draw import capture
 from beta_engine.experiment_gen2.fax_regular_draw import _notice, _qualified
 from beta_engine.experiment_gen2.fax_second_preview import boundary_work, race_preview, reviewed_calendar
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -250,7 +254,7 @@ def test_season_scoped_race_excludes_late_removed_or_reused_editions(pair):
     )
 
     def race(row, snapshot=official):
-        return race_preview(pair.review, pair.state, transition, snapshot, players, (row,))
+        return race_preview(pair.review, pair.state, transition, snapshot, players, (row,))[1]
 
     projection = race(result)
     assert projection.target_season_index == 1 and projection.best_n == 15
@@ -406,3 +410,58 @@ def test_cannot_reconstruct_a_missing_or_foreign_opening(pair, monkeypatch, dama
         life.players[0].tour_entry_week = at(0, 56)
     with pytest.raises((ValueError, G2IntegrityError)):
         rebuild(rt, entities, pair, eid)
+
+
+def test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities(pair):
+    final = pair.second[S2 + "FINALS"]
+    plan = SecondSeasonFinals.model_validate(final.event_level_overrides[FINALS_KEY])
+    with pytest.raises(ValueError):
+        FaxReferenceFinalsPlan.model_validate(final.event_level_overrides[FINALS_KEY])
+    players = tuple(WorldTourFinalsRacePlayer(player_id=f"p{i}", tie_break_token=f"p{i}") for i in range(10))
+    official = ranking(at(1, 60), tuple(p.player_id for p in players))
+    transition = CalendarTourTransition(
+        command_id="controlled-transition-s2-w60", target_week=at(1, 60), completed_week=at(1, 59),
+        ranking_fingerprint=official.fingerprint, sporting_advance_fingerprint="a" * 64,
+        health_fingerprint="b" * 64, public_event={}, retired_player_ids=(), ages=(),
+    )
+    champions = ((S2 + "003", "p9"), (S2 + "004", "p8"))
+    results = tuple(WorldTourFinalsRaceResult(
+        **SCOPE, edition_id=eid, event_id=eid, player_id=pid,
+        completed_week=RankingWeek(season_index=1, week=pair.second[eid].season_week),
+        race_points=pair.second[eid].ranking_points_table["champion"], source_award_fingerprint=canonical_hash(eid),
+    ) for eid, pid in champions)
+    config, snapshot = race_preview(pair.review, pair.state, transition, official, players, results)
+    selection = WorldTourFinalsParticipantSelectionConfiguration(
+        **SCOPE, target_season_index=1, finals_event_id=plan.finals_event_id,
+        calendar_content_fingerprint=config.calendar_content_fingerprint, adopted_by_command_id="s2-test-selection",
+        participant_capacity=plan.capacity, direct_entry_event_ids=tuple(plan.direct_entry_event_ids),
+        race_snapshot_fingerprint=snapshot.fingerprint,
+    )
+    selected = select_world_tour_finals_participants(
+        configuration=selection, race_snapshot=snapshot, direct_entry_winners=champions,
+    )
+    assert {p.player_id for p in selected.participants if p.qualification_source == "direct_entry"} == {"p8", "p9"}
+    qualification = config, snapshot, selection, selected
+    data = capture(qualification, 231, plan)
+    assert capture(qualification, 231, plan) == data
+    for table in ("finals_race_configurations", "finals_race_snapshots", "finals_participant_snapshots"):
+        row, = data[table]
+        assert row["target_season_index"] == 1
+    for table in ("entry_fields", "draw_inputs", "draw_authorities", "topology_authorities"):
+        row, = data[table]
+        assert row["event_id"] == plan.finals_event_id
+    inputs = json.loads(data["draw_inputs"][0]["payload_json"])
+    assert inputs["draw_seed"] == int(canonical_hash([231, plan.finals_event_id, "draw"])[:12], 16)
+    assert inputs["finals_race_snapshot_fingerprint"] == snapshot.fingerprint
+    assert inputs["finals_participant_selection_fingerprint"] == selected.fingerprint
+    with pytest.raises(ValueError, match="Foreign"):
+        capture(qualification, 231, FaxReferenceFinalsPlan.model_validate(fax_finals_plan()))
+    with pytest.raises(ValueError, match="Unreviewed"):
+        capture(qualification, 231, plan.model_copy(update={"race_best_n": 12}))
+    with pytest.raises(ValueError, match="Foreign"):
+        capture((config, snapshot.model_copy(update={"branch_id": "other"}), selection, selected), 231, plan)
+    with pytest.raises(ValueError, match="configured events"):
+        select_world_tour_finals_participants(
+            configuration=selection, race_snapshot=snapshot,
+            direct_entry_winners=((S1 + "003", "p9"), (S1 + "004", "p8")),
+        )

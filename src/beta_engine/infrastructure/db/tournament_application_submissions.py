@@ -198,6 +198,24 @@ class TournamentApplicationSubmissionStore:
         ).all()
         return tuple(_load(row) for row in rows)
 
+    def list_for_prestart_slot(
+        self, *, run_id: str, branch_id: str, week: PrestartWeek, decision_slot_ordinal: int
+    ) -> tuple[TournamentApplicationSubmissionAuthority, ...]:
+        """Authenticate all rows at one position, including unexpected applications."""
+        self._scope(run_id, branch_id)
+        table = TournamentApplicationSubmissionAuthorityModel
+        rows = self.session.scalars(
+            select(table)
+            .where(
+                table.run_id == run_id,
+                table.branch_id == branch_id,
+                table.submission_week_ordinal == week.ordinal,
+                table.decision_slot_ordinal == decision_slot_ordinal,
+            )
+            .order_by(table.application_id)
+        )
+        return tuple(_load(row) for row in rows)
+
     def append(
         self,
         submission: TournamentApplicationSubmissionAuthority,

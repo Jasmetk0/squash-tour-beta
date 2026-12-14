@@ -11,6 +11,9 @@ from beta_engine.application.automatic_entry_validation import (
     AutomaticSlotCommit, AutomaticSlotRequest, freeze_current_context, resolve_automatic_slot,
     stable_application_identity, POLICY as AUTOMATIC_ENTRY_POLICY,
 )
+from beta_engine.application.prestart_entry_commit import (
+    check_prestart_position, stage_audit,
+)
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar, require_supported_full_simulation_calendar,
@@ -2133,9 +2136,7 @@ class AuthoritativeRunSimulationDriver:
         if historical:
             position_fp = fingerprint({"head": command.expected_revision_id, "state": saved.fingerprint,
                                        "slot": slot.fingerprint})
-            if existing is None and get_run_package_state(session, **scope) != saved:
-                raise ValueError("Unsaved historical Entry changes")
-            RunEntryDecisionSlotStore(session).validate_candidate(slot)
+            retry = check_prestart_position(session, saved, resolved, existing)
         else:
             self._validate_application_identity_tokens(session, **scope,
                 week=slot.week, validations=resolved.validations)
@@ -2162,11 +2163,11 @@ class AuthoritativeRunSimulationDriver:
         if require_position and command.expected_position_fingerprint != position_fp:
             raise ValueError("Automatic validation preview is stale")
         if historical:
+            if retry is not None:
+                return result | retry
             RunEntryDecisionSlotStore(session).append(slot)
         committed = record_resolved_application_validation_slot(session, resolved)
-        if historical and existing is None:
-            from beta_engine.application.automatic_entry_validation import stage_audit
-
+        if historical:
             stage_audit(session, packages, saved, draft, resolved)
         submission = committed.submission_commit
         return result | {

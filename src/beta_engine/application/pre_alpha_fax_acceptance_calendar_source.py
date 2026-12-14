@@ -133,8 +133,10 @@ class PreAlphaFaxAcceptanceCalendarSource:
         index: int,
         template: TournamentTemplate,
         ranking_points_table: dict[str, int],
+        season_week: int | None = None,
     ) -> SeasonCalendarEvent:
-        season_week = PreAlphaFaxAcceptanceCalendarSource._season_week(index)
+        if season_week is None:
+            season_week = PreAlphaFaxAcceptanceCalendarSource._season_week(index)
         duration = max(1, template.duration_in_season_weeks)
         if season_week + duration - 1 > PRE_ALPHA_FAX_ACCEPTANCE_SEASON_WEEKS:
             season_week = PRE_ALPHA_FAX_ACCEPTANCE_SEASON_WEEKS - duration + 1
@@ -282,6 +284,16 @@ class PreAlphaFaxAcceptanceCalendarSource:
         finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> CanonicalPackageDocument:
         calendar = self.build_calendar(season, finals_plan=finals_plan)
+        return self._calendar_document(
+            calendar, source_version=source_version, adapter=PRE_ALPHA_FAX_ACCEPTANCE_CALENDAR_SCHEMA,
+            evidence={FINALS_KEY: finals_plan.model_dump(mode="json")} if finals_plan else {},
+        )
+
+    @staticmethod
+    def _calendar_document(
+        calendar: SeasonCalendar, *, source_version: int, adapter: str, evidence: dict,
+    ) -> CanonicalPackageDocument:
+        season = calendar.season
         package_id = CalendarPackageRunAdapter.package_id_for_season(season)
         metadata_payload = {
             "season": season,
@@ -316,13 +328,13 @@ class PreAlphaFaxAcceptanceCalendarSource:
             package_id=package_id,
             source_version=source_version,
             provenance={
-                "adapter": PRE_ALPHA_FAX_ACCEPTANCE_CALENDAR_SCHEMA,
+                "adapter": adapter,
                 "source_season": season,
                 "source_calendar_fingerprint": canonical_hash(
                     calendar.model_dump(mode="json")
                 ),
                 "non_canonical_release_fixture": True,
-                **({FINALS_KEY: finals_plan.model_dump(mode="json")} if finals_plan else {}),
+                **evidence,
             },
             explicit_scope=(CALENDAR_SCOPE,),
             entities=tuple(entities),

@@ -73,9 +73,15 @@ def _review_no_windows(life, plans, prior, last):
 
 def resolve(runtime, command):
     life = _position(runtime, command)
+    source = sources(runtime)
+    due = reviewed_week(source[2], life.week)
+    return _resolve_week(runtime, command, life, source, due)
+
+
+def _resolve_week(runtime, command, life, source, due):
+    """Native validation and cut reconstruction on an already reviewed schedule."""
+    packages, entities, plans = source
     week = life.week
-    packages, entities, plans = sources(runtime)
-    due = reviewed_week(plans, week)
     prior = entry_position(week.calendar, week.ordinal - 1)
     earlier = entry_position(week.calendar, week.ordinal - 2)
     last = previous(runtime, prior)
@@ -109,7 +115,7 @@ def resolve(runtime, command):
     # last week's announcements; this week's are for the next transition.
     known = [
         item for item in (*bulletin["prior_notices"], *bulletin["announcements"])
-        if item["play_week"]["week"] > week.week
+        if (item["play_week"]["season_index"], item["play_week"]["week"]) > (week.season_index, week.week)
     ]
     if week.ordinal == 59:
         from beta_engine.experiment_gen2.fax_finals_notice import planned, publication

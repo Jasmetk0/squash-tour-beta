@@ -13,7 +13,7 @@ jobs:
       actions: read
       pull-requests: read
     steps:
-      - name: Confirm external checks and current Fast CI start/end times
+      - name: Read exact check results and CodeScene locations
         env:
           GH_READ: ${{ github.token }}
         run: |
@@ -25,7 +25,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=25) as res:
                   return json.load(res)
           print("BUUK",read("commits/buuk")["sha"])
-          for n,sha in {"2169":"20b8119a72dd0ce2ebe922263025906d889dbcfe","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"d409f68a1e9d6c643e99f835cceca9809ab11adb","2187":"f87a401d3c399ce05a7054649ca3984274cba6cf","2189":"aa7b74a3049066e662030af0f52ab79a4ac47466","buuk":"e8fb488147ea606d6083334c53c3f381c972e970"}.items():
+          for n,sha in {"2169":"924b982acc7e7f914aa6549c239429609c2a69d7","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"d409f68a1e9d6c643e99f835cceca9809ab11adb","2187":"f87a401d3c399ce05a7054649ca3984274cba6cf","2189":"aa7b74a3049066e662030af0f52ab79a4ac47466","buuk":"e8fb488147ea606d6083334c53c3f381c972e970"}.items():
               detail = {}
               if n != "buuk":
                   pr = read("pulls/"+n)
@@ -61,7 +61,7 @@ jobs:
                               print("LOCATION",c["path"],c["start_line"],json.dumps([c["title"],c["message"][:140]]))
                           if len(data)<100:
                               break
-          for run,sha in ((49322658832,"aa7b74a3049066e662030af0f52ab79a4ac47466"),(49313079210,"7d69b5991d586cf0fd2c324ef5836071c025561a"), (49318035669,"f119bb2c0231075dfbcc2b075ed1978cfbcb544e"),(49312036850,"20b8119a72dd0ce2ebe922263025906d889dbcfe")):
+          for run,sha in ((49324906843,"924b982acc7e7f914aa6549c239429609c2a69d7"),(49322658832,"aa7b74a3049066e662030af0f52ab79a4ac47466"),(49313079210,"7d69b5991d586cf0fd2c324ef5836071c025561a"), (49318035669,"f119bb2c0231075dfbcc2b075ed1978cfbcb544e"),(49312036850,"20b8119a72dd0ce2ebe922263025906d889dbcfe")):
               action = read("actions/runs/"+str(run))
               assert action["head_sha"] == sha
               tasks = read("actions/runs/"+str(run)+"/jobs?per_page=100")["jobs"]

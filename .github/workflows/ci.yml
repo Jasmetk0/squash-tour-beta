@@ -17,15 +17,15 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-latest
     outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-      docs_only: ${{ steps.filter.outputs.docs_only }}
-      fifa_calibration: ${{ steps.filter.outputs.fifa_calibration }}
-      earth_data: ${{ steps.filter.outputs.earth_data }}
-      earth_realism: ${{ steps.filter.outputs.earth_realism }}
-      backend_core: ${{ steps.filter.outputs.backend_core }}
-      python_environment: ${{ steps.filter.outputs.python_environment }}
-      world_package_security: ${{ steps.filter.outputs.world_package_security }}
+      backend: ${{ steps.scope.outputs.backend }}
+      frontend: ${{ steps.scope.outputs.frontend }}
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+      fifa_calibration: ${{ steps.scope.outputs.fifa_calibration }}
+      earth_data: ${{ steps.scope.outputs.earth_data }}
+      earth_realism: ${{ steps.scope.outputs.earth_realism }}
+      backend_core: ${{ steps.scope.outputs.backend_core }}
+      python_environment: ${{ steps.scope.outputs.python_environment }}
+      world_package_security: ${{ steps.scope.outputs.world_package_security }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -39,6 +39,17 @@ jobs:
           predicate-quantifier: 'some-with-excludes'
           filters: |
             backend:
+              - 'tools/tests/**'
+              - 'tools/audit_earth_packages.py'
+              - 'tools/saved_v2_impact.py'
+              - 'tools/critical_costs.py'
+              - 'conftest.py'
+              - 'pytest.ini'
+              - '.pytest.ini'
+              - 'pytest.toml'
+              - '.pytest.toml'
+              - 'setup.cfg'
+              - 'tox.ini'
               - 'tools/run_pr_critical_shard.py'
               - 'tools/pytest_telemetry.py'
               - 'tools/verify_critical_matrix.py'
@@ -47,9 +58,7 @@ jobs:
               - '.github/requirements/fast-ci-linux.lock.txt'
               - 'tools/check_fast_ci_python_lock.py'
               - '.github/workflows/ci.yml'
-              - 'config/world_packages/**'
-              - 'config/player_generation/**'
-              - 'config/earth_research/**'
+              - 'config/**'
               - 'scripts/**'
               # These acceptance-only scripts own their real Chromium/SQLite gate,
               # not backend's pr_critical selector (which selects no tests for them).
@@ -95,13 +104,28 @@ jobs:
               - '.github/workflows/ci.yml'
               - 'pyproject.toml'
             backend_core:
+              - 'tools/tests/**'
+              - 'tools/audit_earth_packages.py'
+              - 'tools/saved_v2_impact.py'
+              - 'tools/critical_costs.py'
+              - 'conftest.py'
+              - 'pytest.ini'
+              - '.pytest.ini'
+              - 'pytest.toml'
+              - '.pytest.toml'
+              - 'setup.cfg'
+              - 'tox.ini'
+              - '.github/requirements/fast-ci-linux.lock.txt'
+              - 'tools/check_fast_ci_python_lock.py'
+              - '.github/workflows/ci.yml'
+              - 'pyproject.toml'
               - 'tools/run_pr_critical_shard.py'
               - 'tools/pytest_telemetry.py'
               - 'tools/verify_critical_matrix.py'
               - 'tools/fast_ci_observed_module_seconds.json'
               - '.github/workflows/test-suite-preflight.yml'
-              - 'config/world_packages/**'
-              - 'config/player_generation/**'
+              - 'config/**'
+              - '!config/earth_research/**'
               - 'scripts/**'
               - '!scripts/admin_first_tournament_smoke.py'
               - '!scripts/admin_large_cohort_browser.py'
@@ -127,6 +151,37 @@ jobs:
             docs_only:
               - 'docs/**'
               - '**/*.md'
+
+      - name: Validate Fast CI change detection
+        id: scope
+        env:
+          FILTER_OUTPUTS: ${{ toJSON(steps.filter.outputs) }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+
+          filters = json.loads(os.environ["FILTER_OUTPUTS"])
+          keys = ("backend", "backend_core", "python_environment", "world_package_security",
+                  "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only")
+          selected = {key: filters.get(key) for key in keys}
+          if any(value not in ("true", "false") for value in selected.values()):
+              raise SystemExit("Missing or invalid Fast CI path filter result")
+          if selected["python_environment"] == "true" and selected["backend_core"] != "true":
+              raise SystemExit("Dependency changes require the critical matrix")
+          if (selected["backend"] == "true") != ("true" in (selected["backend_core"], selected["earth_data"])):
+              raise SystemExit("Inconsistent Fast CI backend selection")
+
+          count = os.environ["CHANGED_FILES"]
+          # GitHub's PR file API caps its response at 3,000 files.
+          if not count.isdecimal() or not 1 <= int(count) <= 3000:
+              selected = {key: "false" if key == "docs_only" else "true" for key in keys}
+              print("Unbounded PR file set. Running all Fast CI areas.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in selected.items():
+                  print(f"{key}={value}", file=output)
+          print("Fast CI selection", os.environ["GITHUB_SHA"], selected)
+          PY
 
   python312-world-package-security:
     name: World Package security / Python 3.12
@@ -218,15 +273,21 @@ jobs:
             tests/tools/test_run_pr_critical_shard.py \
             tests/tools/test_pytest_telemetry.py \
             tests/tools/test_verify_critical_matrix.py \
+            tests/tools/test_fast_ci_evidence.py \
             tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan
         if: needs.changes.outputs.backend_core == 'true'
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python tools/run_pr_critical_shard.py --audit \
             --github-output "$GITHUB_OUTPUT" --telemetry-dir "$RUNNER_TEMP/pytest-collection"
+          test -s "$GITHUB_OUTPUT"
+          python tools/verify_critical_matrix.py "$RUNNER_TEMP/pytest-collection" --audit-only \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
+            --head "$TEST_TELEMETRY_PR_HEAD" --base "$TEST_TELEMETRY_PR_BASE"
       - name: Upload critical selection and collection timing
         if: always() && (steps.critical-plan.outcome == 'success' || steps.critical-plan.outcome == 'failure' || steps.critical-plan.outcome == 'cancelled')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -350,11 +411,13 @@ jobs:
           "$ci_python" -m pip install --only-binary=:all: --require-hashes \
             -r .github/requirements/fast-ci-linux.lock.txt
           "$ci_python" -m pip check
+          "$ci_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
       - name: Run this partition of the PR-critical selection
         id: critical-tests
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python tools/run_pr_critical_shard.py --partition "$CRITICAL_PARTITION" \
             --telemetry-dir "$RUNNER_TEMP/pytest-shard"
@@ -373,7 +436,10 @@ jobs:
   backend-tests:
     name: Backend PR critical
     needs: [changes, backend-preflight, focused-backend-contracts, backend-critical-shards]
-    if: always() && needs.changes.outputs.backend == 'true'
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.backend != 'false')
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     env:
       PREFLIGHT_RESULT: ${{ needs.backend-preflight.result }}
@@ -387,12 +453,16 @@ jobs:
           if [[ "$CRITICAL_NEEDED" == true ]]; then
             test "$FOCUSED_RESULT" = success
             test "$CRITICAL_RESULT" = success
+          else
+            test "$CRITICAL_NEEDED" = false
           fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         if: env.CRITICAL_NEEDED == 'true'
         with:
           persist-credentials: false
-          sparse-checkout: tools/verify_critical_matrix.py
+          sparse-checkout: |
+            tools/verify_critical_matrix.py
+            .github/requirements/fast-ci-linux.lock.txt
           sparse-checkout-cone-mode: false
       - name: Collect telemetry for this workflow run
         if: env.CRITICAL_NEEDED == 'true'
@@ -404,10 +474,26 @@ jobs:
         if: env.CRITICAL_NEEDED == 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PARTITIONS: ${{ needs.backend-preflight.outputs.partitions }}
         run: |
           python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
-            --run "$GITHUB_RUN_ID" --head "$HEAD_SHA" --partitions "$PARTITIONS"
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
+            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS"
+      - name: Require this PR head and the live base before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          if [[ "$pr" != "open"$'\t'"$GITHUB_BASE_REF"$'\t'"$HEAD_SHA" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR head or base changed. Require a fresh run on the current pair."
+            exit 1
+          fi
       - name: Publish per-case outcomes
         if: env.CRITICAL_NEEDED == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

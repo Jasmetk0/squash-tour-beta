@@ -1,0 +1,414 @@
+"""Inject faults into disposable Fast CI checkout and execution evidence."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from collections import Counter
+from fnmatch import fnmatchcase
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from tools.pytest_telemetry import fast_ci_identity, skip_reason
+from tools.verify_critical_matrix import (
+    MIN_CRITICAL,
+    PLANNED_SKIPS,
+    REQUIRED_CRITICAL,
+    Proof,
+    check_collection,
+    checkout_proof,
+    verify,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+JOBS = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)["jobs"]
+GATE = JOBS["backend-tests"]
+RUN = "49381009552"
+HEAD = "a" * 40
+PROOF = Proof("b" * 40, "c" * 40, 2, "d" * 64)
+CASE = "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_and_writes_no_nodes"
+JUNCTION = "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction"
+
+
+def reports(node):
+    phase, reason = PLANNED_SKIPS.get(node, (None, None))
+    for name in ("setup", "call", "teardown"):
+        if name == "call" and phase == "setup":
+            continue
+        yield {
+            "kind": "phase", "phase": name, "node_id": node, "xfail": False,
+            "outcome": "skipped" if name == phase else "passed",
+            "skip_reason": reason if name == phase else None,
+        }
+
+
+def write_trace(path, summary, rows):
+    data = b"".join((json.dumps(row) + "\n").encode() for row in rows)
+    summary["events_sha256"] = sha256(data).hexdigest()
+    summary["phase_outcomes"] = dict(Counter(
+        f"{row['phase']}:{row['outcome']}" for row in rows if row["kind"] == "phase"
+    ))
+    (path / "events.jsonl").write_bytes(data)
+    (path / "summary.json").write_text(json.dumps(summary))
+
+
+def artifact(root, partition, nodes, attempt=1):
+    audit = partition is None
+    label = "collection" if audit else f"shard-{partition}"
+    path = root / f"pytest-{label}-attempt-{attempt}"
+    path.mkdir()
+    api_count = sum(node.startswith("tests/api/") for node in REQUIRED_CRITICAL)
+    summary = {
+        "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
+        "mode": "collection" if audit else "execution", "partition": partition,
+        "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
+        "partition_counts": [api_count, len(REQUIRED_CRITICAL) - api_count],
+        "cases_with_teardown_report": 0 if audit else len(nodes),
+        "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
+               "event_name": "pull_request", "workflow": "Fast CI",
+               "job": "backend-preflight" if audit else "backend-critical-shards"},
+        "identity": {"checkout_sha": PROOF.checkout, "pr_base_sha": PROOF.base,
+                     "lock_sha256": PROOF.lock, "installed_sha256": "e" * 64,
+                     "settings_sha256": "f" * 64, "sqlite": "3.40.1",
+                     "implementation": "CPython", "optimization": 0},
+        "os": "Linux", "arch": "x86_64", "python": "3.11.18",
+        "pytest": "9.2.0", "runner_image": "20261129.15.1",
+    }
+    rows = [{"kind": "selection", "node_ids": nodes}]
+    if not audit:
+        rows.extend(row for node in nodes for row in reports(node))
+    write_trace(path, summary, rows)
+    return path
+
+
+@pytest.fixture
+def matrix(tmp_path, monkeypatch):
+    # Keep every named case in this tiny disposable replay, without emitting
+    # another 15,400 synthetic phases for each independent fault mutation.
+    monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(REQUIRED_CRITICAL))
+    api = sorted(node for node in REQUIRED_CRITICAL if node.startswith("tests/api/"))
+    other = sorted(REQUIRED_CRITICAL - set(api))
+    artifact(tmp_path, None, api + other)
+    artifact(tmp_path, 0, api)
+    artifact(tmp_path, 1, other, attempt=1)
+    return artifact(tmp_path, 1, other, attempt=2)
+
+
+def run_matrix(root):
+    return verify(root, RUN, HEAD, [0, 1], proof=PROOF)
+
+
+def load(path):
+    summary = json.loads((path / "summary.json").read_bytes())
+    return summary, [json.loads(row) for row in (path / "events.jsonl").read_bytes().splitlines()]
+
+
+def test_retry_retains_matching_partitions_without_falling_back_to_schema_one(matrix):
+    results = run_matrix(matrix.parent)
+    assert set(results) == REQUIRED_CRITICAL
+    assert {node for node, status in results.items() if status == "skipped"} == PLANNED_SKIPS.keys()
+    with pytest.raises(ValueError, match="schema_version"):
+        verify(matrix.parent, RUN, HEAD, [0, 1])
+
+
+def test_critical_minimum_is_independent_of_named_sentinels():
+    assert MIN_CRITICAL == 5159
+    with pytest.raises(ValueError, match="minimum"):
+        check_collection(REQUIRED_CRITICAL)
+    sample = REQUIRED_CRITICAL | {f"demo::{i}" for i in range(MIN_CRITICAL)}
+    check_collection(sample)
+    with pytest.raises(ValueError, match="Missing"):
+        check_collection(sample - {CASE})
+
+
+def test_a_genuine_execution_can_replace_a_conditional_skip(matrix):
+    summary, rows = load(matrix)
+    target = next(row for row in rows if row.get("skip_reason") == "bounded_tmpfs")
+    target.update(outcome="passed", skip_reason=None)
+    write_trace(matrix, summary, rows)
+    assert run_matrix(matrix.parent)[target["node_id"]] == "passed"
+
+
+@pytest.mark.parametrize("source, message, expected", [
+    ("tests/application/test_codeql_security_boundaries.py", "requires an actual Windows junction", "windows_junction"),
+    ("tests/support/fault_kit.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "bounded_tmpfs"),
+    ("tests/support/other.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "unplanned"),
+    ("tests/support/fault_kit.py", "not enough time", "unplanned"),
+])
+def test_skip_causes_are_bounded_and_do_not_publish_paths(source, message, expected):
+    report = SimpleNamespace(skipped=True, longrepr=(source, 42, f"Skipped: {message}"))
+    assert skip_reason(report) == expected
+
+
+@pytest.mark.parametrize("name", ["03", "3", "retry"])
+def test_ambiguous_or_future_attempt_is_not_accepted(matrix, name):
+    matrix.rename(matrix.parent / f"pytest-shard-1-attempt-{name}")
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
+    root = matrix.parent
+    inputs = (root / "pytest-shard-0-attempt-1", matrix)
+    parts = {path: load(path)[1][0]["node_ids"] for path in inputs}
+    parts[inputs[0]].remove(CASE)
+    parts[matrix].insert(0, CASE)
+    counts = [len(nodes) for nodes in parts.values()]
+    for path in (*inputs, root / "pytest-collection-attempt-1"):
+        summary, rows = load(path)
+        summary["partition_counts"] = counts
+        if path in inputs:
+            nodes = parts[path]
+            summary["cases_with_teardown_report"] = summary["selected_cases"] = len(nodes)
+            rows = [{"kind": "selection", "node_ids": nodes}, *(row for node in nodes for row in reports(node))]
+        write_trace(path, summary, rows)
+    with pytest.raises(ValueError, match="Module split"):
+        run_matrix(root)
+
+
+@pytest.mark.parametrize("section, field, value", [
+    ("ci", "sha", HEAD), ("ci", "run_attempt", "1"), ("ci", "run_id", "23"),
+    ("ci", "event_name", "workflow_dispatch"), ("ci", "job", "backend-preflight"),
+    ("identity", "checkout_sha", HEAD), ("identity", "pr_base_sha", HEAD),
+    ("identity", "lock_sha256", "0" * 64), ("identity", "installed_sha256", "0" * 64),
+    ("identity", "settings_sha256", "0" * 64), ("identity", "sqlite", "3.41.0"),
+    ("identity", "optimization", 1), ("identity", "implementation", "PyPy"),
+    (None, "pr_head_sha", PROOF.base), (None, "schema_version", 1), (None, "partition", True),
+    (None, "exit_code", False), (None, "python", "3.11.17"), (None, "pytest", "8.0.0"),
+    (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
+    (None, "arch", "aarch64"), (None, "events_sha256", "0" * 64), (None, "phase_outcomes", {}),
+    (None, "partition_counts", [0, 0]), (None, "partition_counts", [False, True]),
+])
+def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, value):
+    summary, _ = load(matrix)
+    (summary[section] if section else summary)[field] = value
+    (matrix / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("partitions", [[], "01", {}, [True, 1], [0, 0], [1, 0], [1, 2], [0]])
+def test_invalid_or_partial_plan_cannot_satisfy_gate(matrix, partitions):
+    with pytest.raises(ValueError):
+        verify(matrix.parent, RUN, HEAD, partitions, proof=PROOF)
+
+
+@pytest.mark.parametrize("event", [
+    {"kind": "collection_failure"}, {"kind": "collection_skip"}, {"kind": "unknown"},
+    {"kind": "subtest", "outcome": "failed"}, {"kind": "subtest", "outcome": "skipped"},
+    {"kind": "subtest", "outcome": "passed", "xfail": True},
+    {"kind": "subtest", "outcome": "passed", "node_id": "unselected"},
+])
+def test_even_consistently_rehashed_faults_are_rejected(matrix, event):
+    summary, rows = load(matrix)
+    rows.append({"node_id": JUNCTION, "xfail": False, **event})
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("change", [
+    {"xfail": True}, {"outcome": "skipped", "xfail": True},
+    {"outcome": "skipped", "skip_reason": "bounded_tmpfs"},
+])
+def test_unplanned_skip_xfail_or_xpass_is_not_a_pass(matrix, change):
+    summary, rows = load(matrix)
+    next(row for row in rows if row.get("phase") == "call").update(change)
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("change", ["wrong reason", "wrong phase", "missing phase", "same count deletion", "order"])
+def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, change):
+    root = matrix.parent
+    if change == "same count deletion":
+        for path in (root / "pytest-collection-attempt-1", root / "pytest-shard-0-attempt-1"):
+            summary, rows = load(path)
+            assert CASE in rows[0]["node_ids"]
+            write_trace(path, summary, json.loads(json.dumps(rows).replace(CASE, "other::case")))
+    else:
+        summary, rows = load(matrix)
+        skipped = next(row for row in rows if row.get("node_id") == JUNCTION)
+        if change == "wrong reason":
+            skipped["skip_reason"] = "bounded_tmpfs"
+        elif change == "wrong phase":
+            rows.insert(rows.index(skipped), {**skipped, "outcome": "passed", "skip_reason": None})
+            skipped["phase"] = "call"
+        elif change == "missing phase":
+            rows.remove(skipped)
+        elif change == "order":
+            rows[0]["node_ids"].reverse()
+        write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(root)
+
+
+def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=CI", "-c", "user.email=ci@example.invalid", *args],
+            text=True,
+        ).strip()
+
+    git("init", "--quiet")
+    lock = Path(".github/requirements/fast-ci-linux.lock.txt")
+    lock.parent.mkdir(parents=True)
+    lock.write_bytes(b"pytest==9.2.0\n")
+    git("add", "--", str(lock))
+    tree = git("write-tree")
+    base = git("commit-tree", tree, "-m", "base")
+    head = git("commit-tree", tree, "-m", "head")
+    merge = git("commit-tree", tree, "-p", base, "-p", head, "-m", "candidate")
+    git("update-ref", "HEAD", merge)
+    # This is the boundary GitHub's default depth-one checkout presents.
+    Path(".git/shallow").write_text(merge + "\n")
+    proof = checkout_proof(head, base, merge, 1)
+    monkeypatch.setenv("GITHUB_SHA", merge)
+    monkeypatch.setenv("TEST_TELEMETRY_PR_BASE", base)
+    identity = fast_ci_identity()
+    assert identity["checkout_sha"] == merge
+    assert identity["lock_sha256"] == proof.lock
+    with pytest.raises(ValueError, match="merge"):
+        checkout_proof(base, head, merge, 1)
+    with pytest.raises(ValueError, match="checkout"):
+        checkout_proof(head, base, head, 1)
+    monkeypatch.setenv("GITHUB_SHA", base)
+    with pytest.raises(ValueError, match="SHA"):
+        fast_ci_identity()
+    monkeypatch.setenv("GITHUB_SHA", merge)
+    lock.write_bytes(b"pytest==0\n")
+    with pytest.raises(subprocess.CalledProcessError):
+        fast_ci_identity()
+
+
+def step(job, **match):
+    return next(s for s in JOBS[job]["steps"] if all(s.get(k) == v for k, v in match.items()))
+
+
+def test_preflight_execution_and_aggregation_bind_the_same_event():
+    for job, action in (("backend-preflight", "critical-plan"), ("backend-critical-shards", "critical-tests")):
+        invocation = step(job, id=action)
+        assert invocation["env"]["TEST_TELEMETRY_PR_HEAD"] == "${{ github.event.pull_request.head.sha }}"
+        assert invocation["env"]["TEST_TELEMETRY_PR_BASE"] == "${{ github.event.pull_request.base.sha }}"
+        assert any("tools/check_fast_ci_python_lock.py" in s.get("run", "") for s in JOBS[job]["steps"])
+    audit = step("backend-preflight", id="critical-plan")["run"]
+    assert "--audit-only" in audit
+    final = step("backend-tests", name="Verify the exact critical node IDs and completed phases")["run"]
+    for script in (audit, final):
+        assert '--checkout "$GITHUB_SHA"' in script
+        assert '--attempt "$GITHUB_RUN_ATTEMPT"' in script
+        assert "--head" in script and "--base" in script
+    assert '--partitions "$PARTITIONS"' in final
+    assert "needs.changes.result != 'success'" in GATE["if"]
+
+
+@pytest.mark.parametrize("flag", ["", "null", "True", "unknown", "1"])
+def test_malformed_critical_flag_cannot_be_a_successful_skip(flag):
+    result = subprocess.run(
+        ["bash", "-e", "-c", GATE["steps"][0]["run"]],
+        check=False,
+        env={"PREFLIGHT_RESULT": "success", "FOCUSED_RESULT": "skipped",
+             "CRITICAL_NEEDED": flag, "CRITICAL_RESULT": "skipped"},
+    )
+    assert result.returncode != 0
+
+
+def resolve(tmp_path, filters, count):
+    command = step("changes", id="scope")["run"]
+    out = tmp_path / "outputs"
+    result = subprocess.run(
+        ["bash", "-e", "-c", command],
+        check=False,
+        env={"PATH": os.environ["PATH"], "FILTER_OUTPUTS": json.dumps(filters),
+             "GITHUB_OUTPUT": str(out), "GITHUB_SHA": PROOF.checkout, "CHANGED_FILES": count},
+        text=True, capture_output=True,
+    )
+    if result.returncode:
+        assert not out.exists()
+        return None
+    return dict(line.split("=") for line in out.read_text().splitlines())
+
+
+def filters_for(*paths):
+    # Exercise the simple globs used here. The pinned action runs on GitHub.
+    rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
+    flags = {}
+    for key, patterns in rules.items():
+        includes = [p for p in patterns if not p.startswith("!")]
+        excludes = [p[1:] for p in patterns if p.startswith("!")]
+        selected = any(any(fnmatchcase(path, p) for p in includes)
+                       and not any(fnmatchcase(path, p) for p in excludes) for path in paths)
+        flags[key] = "true" if selected else "false"
+    return flags
+
+
+@pytest.mark.parametrize("path", [
+    "pyproject.toml", ".github/requirements/fast-ci-linux.lock.txt", "tools/check_fast_ci_python_lock.py",
+    "tools/saved_v2_impact.py", "tools/critical_costs.py", "tools/verify_critical_matrix.py",
+    "tools/pytest_telemetry.py", "tools/tests/test_audit_earth_packages.py", "tools/audit_earth_packages.py",
+    ".github/workflows/ci.yml", "tests/conftest.py", "tests/api/support.py", "tests/api/test_changed.py",
+    "src/beta_engine/unknown.py", "pytest.ini", "pytest.toml", "config/reference_packages/input.json",
+])
+def test_mixed_and_single_backend_changes_keep_all_critical_cases(path):
+    for paths in ((path,), (path, "config/earth_research/input.json", "docs/note.md")):
+        flags = filters_for(*paths)
+        assert flags["backend"] == flags["backend_core"] == "true"
+
+
+@pytest.mark.parametrize("path", ["docs/notes.md", "config/earth_research/input.json", "src/engine.py"])
+def test_checked_filter_outputs_preserve_docs_focused_and_critical_paths(tmp_path, path):
+    flags = filters_for(path)
+    assert flags["backend_core"] == ("true" if path == "src/engine.py" else "false")
+    assert flags["backend"] == ("false" if path == "docs/notes.md" else "true")
+    assert resolve(tmp_path, flags, "1") == flags
+
+
+@pytest.mark.parametrize("change", [{"backend_core": "null"}, {"backend": ""}, {"backend_core": "false"}])
+def test_failed_selector_cannot_publish_outputs(tmp_path, change):
+    assert resolve(tmp_path, {**filters_for("pyproject.toml"), **change}, "1") is None
+
+
+@pytest.mark.parametrize("count", ["", "?", "0", "3001"])
+def test_unbounded_file_lists_expand_fast_ci(tmp_path, count):
+    scope = resolve(tmp_path, filters_for("docs/notes.md"), count)
+    assert scope["backend"] == scope["backend_core"] == scope["frontend"] == "true"
+    assert scope["docs_only"] == "false"
+
+
+@pytest.mark.parametrize("state, ref, head, base, valid", [
+    ("open", "buuk", HEAD, PROOF.base, True),
+    ("open", "buuk", HEAD, PROOF.checkout, False),
+    ("open", "buuk", PROOF.checkout, PROOF.base, False),
+    ("open", "other", HEAD, PROOF.base, False),
+    ("closed", "buuk", HEAD, PROOF.base, False),
+    ("unavailable", "buuk", HEAD, PROOF.base, False),
+])
+def test_stale_pair_or_lookup_failure_prevents_publication(state, ref, head, base, valid):
+    freshness = step("backend-tests", name="Require this PR head and the live base before publishing")
+    assert GATE["steps"].index(freshness) < GATE["steps"].index(step("backend-tests", name="Publish per-case outcomes"))
+    assert GATE["permissions"] == {"contents": "read", "pull-requests": "read"}
+    fake = """
+gh() {
+  test "$STATE" != "unavailable" || return 1
+  case "$2" in
+    repos/test/project/pulls/42) printf '%s\\t%s\\t%s\\n' "$STATE" "$REF" "$CURRENT_HEAD" ;;
+    repos/test/project/git/ref/heads/buuk) echo "$CURRENT_BASE" ;;
+    *) return 1 ;;
+  esac
+}
+"""
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", fake + freshness["run"]],
+        check=False,
+        env={"STATE": state, "REF": ref, "CURRENT_HEAD": head, "CURRENT_BASE": base, "PR_NUMBER": "42",
+             "GITHUB_REPOSITORY": "test/project", "GITHUB_BASE_REF": "buuk", "HEAD_SHA": HEAD, "BASE_SHA": PROOF.base},
+    )
+    assert (result.returncode == 0) is valid

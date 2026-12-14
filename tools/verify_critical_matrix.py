@@ -3,67 +3,221 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from hashlib import sha256
 import json
+import re
+import subprocess
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
+
+# Fast CI run 49381009552 is the audited minimum on the locked Linux path.
+# A lower bound catches a collapsed selector. It cannot catch replacements.
+MIN_CRITICAL = 5159
+
+# These cases must remain selected. Only these phase/reason pairs may skip.
+# A machine that can actually exercise a conditional case must still pass it.
+PLANNED_SKIPS = {
+    "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction":
+        ("setup", "windows_junction"),
+    "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small":
+        ("call", "bounded_tmpfs"),
+    "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing":
+        ("call", "bounded_tmpfs"),
+    "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database":
+        ("call", "bounded_tmpfs"),
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause":
+        ("call", "bounded_tmpfs"),
+}
+
+# Sentinels catch coordinated losses from both the collection and execution.
+# Never use this subset as the set of tests to run.
+REQUIRED_CRITICAL = {
+    *PLANNED_SKIPS,
+    "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+    "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+    "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+    "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+    "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+    "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_and_writes_no_nodes",
+    "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control",
+    "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+    "tests/application/test_admin_group_browser_ui_contract.py::test_group_setup_authorities_have_no_direct_http_post_bypass",
+    "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+    "tests/domain/test_match_result_outcome_integrity.py::test_completed_match_winner_cannot_be_relabelled_without_changing_rallies",
+    "tests/domain/test_match_engine_performance_equivalence.py::test_lazy_generator_draws_the_identical_sequence",
+    *(f"tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[{width}]"
+      for width in (52, 61, 80)),
+    *(f"tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[{width}]"
+      for width in (52, 80)),
+}
+
+
+@dataclass(frozen=True)
+class Proof:
+    base: str
+    checkout: str
+    attempt: int
+    lock: str
+
+
+def checkout_proof(head, base, checkout, attempt):
+    if attempt < 1 or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (head, base, checkout)):
+        raise ValueError("Missing or invalid PR identity")
+    actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
+    if actual != checkout:
+        raise ValueError("Unexpected tested checkout")
+    # Read the commit itself. git rev-list can suppress parents at a shallow boundary.
+    commit = subprocess.check_output(["git", "cat-file", "commit", "HEAD"])
+    parents = [line[7:].decode() for line in commit.partition(b"\n\n")[0].splitlines()
+               if line.startswith(b"parent ")]
+    if parents != [base, head]:
+        raise ValueError("Tested checkout does not merge this PR head into this event base")
+    lock = Path(".github/requirements/fast-ci-linux.lock.txt").read_bytes()
+    return Proof(base, checkout, attempt, sha256(lock).hexdigest())
 
 
 def latest(directory: Path, label: str) -> Path:
     artifacts = list(directory.glob(f"pytest-{label}-attempt-*"))
     if not artifacts:
         raise ValueError(f"Missing telemetry for {label}")
+    if any(not re.fullmatch(rf"pytest-{label}-attempt-[1-9][0-9]*", path.name) for path in artifacts):
+        raise ValueError(f"Malformed artifact attempt for {label}")
     # Re-running failed jobs retains the artifacts of successful partitions.
     return max(artifacts, key=lambda path: int(path.name.rsplit("-", 1)[1]))
 
 
-def check_identity(summary, run, head, partition):
-    mode = "collection" if partition is None else "execution"
-    expected = {
-        "schema_version": 1, "pr_head_sha": head, "mode": mode,
-        "partition": partition, "exit_code": 0,
-    }
-    if summary["ci"]["run_id"] != run:
-        raise ValueError("Unexpected workflow run")
+def check_fields(record, expected):
     for field, value in expected.items():
-        if summary[field] != value:
-            raise ValueError(f"Unexpected {field} in {mode} telemetry for partition {partition}")
+        if field not in record or type(record[field]) is not type(value) or record[field] != value:
+            raise ValueError(f"Unexpected {field} in critical telemetry")
 
 
-def read_events(path):
-    selections = []
+def check_identity(summary, run, head, partition, proof, attempt):
+    mode = "collection" if partition is None else "execution"
+    check_fields(summary, {
+        "schema_version": 2 if proof else 1, "pr_head_sha": head, "mode": mode,
+        "partition": partition, "exit_code": 0,
+    })
+    check_fields(summary["ci"], {"run_id": run})
+    if proof:
+        check_fields(summary["ci"], {
+            "sha": proof.checkout, "run_attempt": str(attempt), "event_name": "pull_request",
+            "workflow": "Fast CI", "job": "backend-preflight" if partition is None else "backend-critical-shards",
+        })
+        check_fields(summary, {"os": "Linux", "arch": "x86_64", "time_to_first_failure_seconds": None})
+        check_fields(summary["identity"], {
+            "checkout_sha": proof.checkout, "pr_base_sha": proof.base, "lock_sha256": proof.lock,
+            "implementation": "CPython", "optimization": 0,
+        })
+
+
+def environment(summary):
+    identity = summary["identity"]
+    for field in ("installed_sha256", "settings_sha256"):
+        if not re.fullmatch(r"[a-f0-9]{64}", identity[field]):
+            raise ValueError(f"Invalid {field}")
+    if not re.fullmatch(r"3\.11\.\d+", summary["python"]):
+        raise ValueError("Fast CI requires CPython 3.11 for every critical shard")
+    values = (summary["python"], summary["pytest"], summary["runner_image"], identity["sqlite"])
+    if not all(isinstance(value, str) and value for value in values):
+        raise ValueError("Missing runner identity")
+    return (*values, identity["installed_sha256"], identity["settings_sha256"])
+
+
+def validate_report(row, strict):
+    # Older subtest events did not carry the xfail field.
+    if row.get("xfail", strict) is not False:
+        raise ValueError(f"Unexpected xfail or xpass for {row['node_id']}")
+    if row["kind"] == "subtest" and row["outcome"] != "passed":
+        raise ValueError(f"Unsuccessful subtest for {row['node_id']}")
+    if (strict and row["outcome"] == "skipped"
+            and PLANNED_SKIPS.get(row["node_id"]) != (row["phase"], row.get("skip_reason"))):
+        raise ValueError(f"Unplanned skip for {row['node_id']}")
+
+
+def read_events(path, summary, strict):
     phases = defaultdict(list)
-    with path.open(encoding="utf-8") as events:
+    digest = sha256()
+    with path.open("rb") as events:
+        first = events.readline()
+        digest.update(first)
+        selection = json.loads(first)
+        check_fields(selection, {"kind": "selection"})
         for line in events:
+            digest.update(line)
             row = json.loads(line)
-            if row["kind"] == "selection":
-                selections.append(row["node_ids"])
-            elif row["kind"] == "phase":
-                phases[row["node_id"]].append((row["phase"], row["outcome"]))
-    nodes, = selections
-    return nodes, phases
+            if row["kind"] != "fixture_setup":
+                record_report(row, phases, strict)
+    if strict:
+        outcomes = Counter(f"{phase}:{status}" for reports in phases.values() for phase, status in reports)
+        check_fields(summary, {"events_sha256": digest.hexdigest(), "phase_outcomes": dict(outcomes)})
+    return selection["node_ids"], phases
+
+
+def record_report(row, phases, strict):
+    if row["kind"] not in ("phase", "subtest"):
+        raise ValueError(f"Unexpected event {row['kind']}")
+    validate_report(row, strict)
+    node = row["node_id"]
+    if node in phases and next(reversed(phases)) != node:
+        raise ValueError(f"Non-contiguous reports for {node}")
+    if row["kind"] == "phase":
+        phases[node].append((row["phase"], row["outcome"]))
+    elif phases.get(node) != [("setup", "passed")]:
+        raise ValueError("Subtest outside parent call")
 
 
 def selected_nodes(path, nodes, expected_count):
+    if type(nodes) is not list or not nodes or not all(isinstance(node, str) and node for node in nodes):
+        raise ValueError(f"Invalid selection in {path.name}")
     selected = set(nodes)
-    if not selected:
-        raise ValueError(f"Empty selection in {path.name}")
     if len(selected) != len(nodes):
         raise ValueError(f"Duplicate node ID within {path.name}")
-    if len(nodes) != expected_count:
+    if type(expected_count) is not int or len(nodes) != expected_count:
         raise ValueError(f"Expected {expected_count} cases in {path.name}, received {len(nodes)}")
     return selected
 
 
-def read_artifact(path: Path, run: str, head: str, partition: int | None):
+def check_collection(nodes):
+    if len(nodes) < MIN_CRITICAL:
+        raise ValueError(f"Critical collection below reviewed minimum of {MIN_CRITICAL} cases")
+    missing = REQUIRED_CRITICAL - nodes
+    if missing:
+        raise ValueError(f"Missing required critical cases: {sorted(missing)}")
+
+
+def read_artifact(path: Path, run: str, head: str, partition: int | None, proof=None, *, audit_only=False):
     summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
-    check_identity(summary, run, head, partition)
-    raw_nodes, phases = read_events(path / "events.jsonl")
+    attempt = None
+    if proof:
+        attempt = proof.attempt if audit_only else int(path.name.rsplit("-", 1)[1])
+        if not 1 <= attempt <= proof.attempt:
+            raise ValueError(f"Invalid attempt for {path.name}")
+    check_identity(summary, run, head, partition, proof, attempt)
+    raw_nodes, phases = read_events(path / "events.jsonl", summary, proof is not None)
     nodes = selected_nodes(path, raw_nodes, summary["selected_cases"])
+    if proof:
+        check_plan(summary, partition, len(nodes))
     if partition is not None:
-        if set(phases) != nodes or summary["cases_with_teardown_report"] != len(nodes):
-            raise ValueError(f"Incomplete execution in {path.name}")
-    return nodes, phases, summary["partitions"]
+        check_fields(summary, {"cases_with_teardown_report": len(nodes)})
+        if list(phases) != raw_nodes:
+            raise ValueError(f"Incomplete or reordered execution in {path.name}")
+    elif proof:
+        check_fields(summary, {"cases_with_teardown_report": 0})
+        if phases:
+            raise ValueError("Unexpected execution in the unpartitioned collection")
+        check_collection(nodes)
+    return raw_nodes, phases, summary
+
+
+def check_plan(summary, partition, selected):
+    counts = summary["partition_counts"]
+    if not isinstance(counts, list) or not counts or any(type(n) is not int or n < 0 for n in counts):
+        raise ValueError("Invalid critical partition counts")
+    check_fields(summary, {"partitions": len(counts)})
+    if selected != (sum(counts) if partition is None else counts[partition]):
+        raise ValueError("Selection and critical partition counts disagree")
 
 
 def outcome(node, phases):
@@ -84,16 +238,40 @@ def add_partition(results, nodes, phases):
         results[node] = outcome(node, phases[node])
 
 
-def verify(directory: Path, run: str, head: str, partitions: list[int]):
-    reference, _, count = read_artifact(latest(directory, "collection"), run, head, None)
+def check_partition_indices(partitions, count):
+    if type(count) is not int or count < 1 or not isinstance(partitions, list) or not partitions:
+        raise ValueError("Invalid partition plan")
+    if any(type(index) is not int or not 0 <= index < count for index in partitions):
+        raise ValueError("Invalid partition index")
+    if sorted(set(partitions)) != partitions:
+        raise ValueError("Duplicate or unordered partition indices")
+
+
+def verify(directory: Path, run: str, head: str, partitions: list[int], *, proof: Proof | None = None):
+    """The CLI always supplies proof. Without it only archived schema v1 can be analysed."""
+    audit, _, summary = read_artifact(latest(directory, "collection"), run, head, None, proof)
+    check_partition_indices(partitions, summary["partitions"])
+    if proof and partitions != [i for i, n in enumerate(summary["partition_counts"]) if n]:
+        raise ValueError("Requested partitions differ from the audited plan")
     results = {}
+    modules = set()
     for index in partitions:
         path = latest(directory, f"shard-{index}")
-        nodes, phases, shard_count = read_artifact(path, run, head, index)
-        if shard_count != count or not 0 <= index < count:
-            raise ValueError(f"Inconsistent partition plan for {path.name}")
+        raw, phases, shard = read_artifact(path, run, head, index, proof)
+        check_fields(shard, {"partitions": summary["partitions"]})
+        if proof:
+            check_fields(shard, {"partition_counts": summary["partition_counts"]})
+        if proof and environment(summary) != environment(shard):
+            raise ValueError(f"Different execution environment for {path.name}")
+        nodes = set(raw)
+        if raw != [node for node in audit if node in nodes]:
+            raise ValueError(f"Selection differs from the original ordering in {path.name}")
         add_partition(results, nodes, phases)
-    compare_selection(reference, results)
+        batch = {node.split("::", 1)[0] for node in nodes}
+        if proof and batch & modules:
+            raise ValueError(f"Module split across partitions in {path.name}")
+        modules.update(batch)
+    compare_selection(set(audit), results)
     return results
 
 
@@ -112,7 +290,12 @@ def parse_args():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--run", required=True)
     parser.add_argument("--head", required=True)
-    parser.add_argument("--partitions", type=json.loads, required=True)
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--checkout", required=True)
+    parser.add_argument("--attempt", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--partitions", type=json.loads)
+    mode.add_argument("--audit-only", action="store_true")
     return parser.parse_args()
 
 
@@ -125,4 +308,12 @@ def report(directory, results):
 
 if __name__ == "__main__":
     args = parse_args()
-    report(args.directory, verify(args.directory, args.run, args.head, args.partitions))
+    proof = checkout_proof(args.head, args.base, args.checkout, args.attempt)
+    if args.audit_only:
+        _, _, summary = read_artifact(args.directory, args.run, args.head, None, proof, audit_only=True)
+        environment(summary)
+        print(f"Critical collection verified at {proof.checkout}. Execution pending.")
+    else:
+        results = verify(args.directory, args.run, args.head, args.partitions, proof=proof)
+        print(f"Critical merge {proof.checkout} from base {proof.base} and head {args.head}, lock {proof.lock}")
+        report(args.directory, results)

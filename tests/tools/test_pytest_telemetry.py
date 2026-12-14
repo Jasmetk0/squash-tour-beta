@@ -1,10 +1,11 @@
 """Exercise pytest itself and read the emitted telemetry files."""
 
+import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -48,7 +49,7 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
     env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}
     result = subprocess.run(
         [sys.executable, "-c", script, str(audit)],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30,
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30, check=False,
     )
     assert result.returncode == (0 if audit else 1), result.stdout + result.stderr
     summary = json.loads((tmp_path / "out" / "summary.json").read_text())
@@ -56,6 +57,12 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
         json.loads(line)
         for line in (tmp_path / "out" / "events.jsonl").read_text().splitlines()
     ]
+    assert summary["events_sha256"] == hashlib.sha256((tmp_path / "out" / "events.jsonl").read_bytes()).hexdigest()
+    if sys.platform.startswith("linux"):
+        usage = summary["linux_rusage"]
+        assert set(usage) == {"process", "waited_children"}
+        assert usage["process"]["ru_maxrss"] > 0
+        assert all(value >= 0 for group in usage.values() for value in group.values())
     assert summary["exit_code"] == result.returncode
     assert summary["selected_cases"] == 3
     assert 0 < summary["collection_seconds"] <= summary["test_process_wall_seconds"]

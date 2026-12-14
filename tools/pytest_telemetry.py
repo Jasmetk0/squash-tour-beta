@@ -2,15 +2,78 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import platform
+import sqlite3
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from datetime import UTC, datetime
+from hashlib import sha256
+from importlib.metadata import distributions
+from pathlib import Path
 from time import perf_counter
 
 import pytest
+
+
+def checked_checkout():
+    actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
+    if actual != os.environ["GITHUB_SHA"]:
+        raise ValueError("The tested Git checkout differs from the event SHA")
+    subprocess.run(["git", "diff", "--exit-code", "--quiet", "HEAD", "--", "."], check=True)
+    return actual
+
+
+def fast_ci_identity():
+    # Local profiling and archived v1 telemetry have no acceptance identity.
+    # The Fast CI verifier always requires it, including on partial retries.
+    if "TEST_TELEMETRY_PR_BASE" not in os.environ:
+        return None
+    lock = Path(".github/requirements/fast-ci-linux.lock.txt")
+    installed = sorted((dist.name, dist.version) for dist in distributions())
+    keys = ("BETA_ENGINE_MATCH_WORKERS", "BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "PYTHONHASHSEED",
+            "PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DISABLE_PLUGIN_AUTOLOAD")
+    settings = {key: os.environ.get(key) for key in keys}
+    return {
+        "checkout_sha": checked_checkout(),
+        "pr_base_sha": os.environ["TEST_TELEMETRY_PR_BASE"],
+        "lock_sha256": sha256(lock.read_bytes()).hexdigest(),
+        "installed_sha256": sha256(json.dumps(installed).encode()).hexdigest(),
+        "settings_sha256": sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest(),
+        "implementation": platform.python_implementation(),
+        "optimization": sys.flags.optimize,
+        "sqlite": sqlite3.sqlite_version,
+    }
+
+
+def linux_usage():
+    """Cumulative process statistics. Child peaks are never added to parent RSS."""
+    if not sys.platform.startswith("linux"):
+        return None
+    import resource
+
+    fields = ("ru_utime", "ru_stime", "ru_maxrss", "ru_inblock", "ru_oublock")
+    return {
+        label: {field: getattr(usage, field) for field in fields}
+        for label, usage in (("process", resource.getrusage(resource.RUSAGE_SELF)),
+                             ("waited_children", resource.getrusage(resource.RUSAGE_CHILDREN)))
+    }
+
+
+def skip_reason(report):
+    """Do not publish arbitrary pytest messages, paths or mount diagnostics."""
+    if not report.skipped or not isinstance(report.longrepr, tuple):
+        return None
+    path, _, reason = report.longrepr
+    if (Path(path).as_posix().endswith("tests/application/test_codeql_security_boundaries.py")
+            and reason == "Skipped: requires an actual Windows junction"):
+        return "windows_junction"
+    if (Path(path).as_posix().endswith("tests/support/fault_kit.py")
+            and reason.startswith("Skipped: cannot mount a bounded tmpfs here (needs root): ")):
+        return "bounded_tmpfs"
+    return "unplanned"
 
 
 class PytestTelemetry:
@@ -19,7 +82,9 @@ class PytestTelemetry:
         self.partition = partition
         self.partitions = partitions
         self.audit = audit
-        self.started_at = datetime.now(timezone.utc).isoformat()
+        self.identity = fast_ci_identity()
+        self.events_digest = sha256()
+        self.started_at = datetime.now(UTC).isoformat()
         self.started = perf_counter()
         self.collection_seconds = None
         self.selected = None
@@ -35,7 +100,9 @@ class PytestTelemetry:
         return perf_counter() - self.started
 
     def event(self, kind, **fields):
-        self.stream.write(json.dumps({"kind": kind, **fields}) + "\n")
+        data = (json.dumps({"kind": kind, **fields}) + "\n").encode()
+        self.stream.write(data)
+        self.events_digest.update(data)
         # Preserve the last completed phases if pytest is interrupted.
         self.stream.flush()
 
@@ -55,6 +122,8 @@ class PytestTelemetry:
         if report.failed:
             self.failure()
             self.event("collection_failure", node_id=report.nodeid)
+        elif report.skipped:
+            self.event("collection_skip", node_id=report.nodeid)
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_finish(self, session):
@@ -67,7 +136,8 @@ class PytestTelemetry:
         # pytest creates the outer report first, then labels unittest subtests
         # before logreport. Their durations are already in the enclosing call.
         if isinstance(report, getattr(pytest, "SubtestReport", ())):
-            self.event("subtest", node_id=report.nodeid, outcome=report.outcome, seconds=report.duration)
+            self.event("subtest", node_id=report.nodeid, outcome=report.outcome,
+                       seconds=report.duration, xfail=hasattr(report, "wasxfail"))
             if report.failed:
                 self.failure()
             return
@@ -81,7 +151,7 @@ class PytestTelemetry:
         self.event(
             "phase", node_id=report.nodeid, phase=report.when,
             seconds=report.duration, outcome=report.outcome,
-            xfail=hasattr(report, "wasxfail"),
+            xfail=hasattr(report, "wasxfail"), skip_reason=skip_reason(report),
         )
 
     @pytest.hookimpl(wrapper=True, tryfirst=True)
@@ -113,14 +183,18 @@ class PytestTelemetry:
     def run(self, args, *, plugins):
         self.path.mkdir(parents=True, exist_ok=True)
         result = None
-        with (self.path / "events.jsonl").open("w", encoding="utf-8") as self.stream:
+        with (self.path / "events.jsonl").open("wb") as self.stream:
             try:
-                result = pytest.main(args, plugins=[*plugins, self])
+                code = pytest.main(args, plugins=[*plugins, self])
+                if self.identity and code == pytest.ExitCode.OK:
+                    checked_checkout()
+                result = code
                 return result
             finally:
-                self.write_summary(result)
+                plan = getattr(plugins[0], "partition_counts", None) if plugins else None
+                self.write_summary(result, plan)
 
-    def write_summary(self, result):
+    def write_summary(self, result, plan):
         elapsed = self.elapsed()
         metadata = {
             field.removeprefix("GITHUB_").lower(): os.environ.get(field)
@@ -128,7 +202,10 @@ class PytestTelemetry:
                           "GITHUB_JOB", "GITHUB_EVENT_NAME", "GITHUB_SHA")
         }
         summary = {
-            "schema_version": 1,
+            "schema_version": 2 if self.identity else 1,
+            "identity": self.identity,
+            "events_sha256": self.events_digest.hexdigest(),
+            "linux_rusage": linux_usage(),
             "ci": metadata,
             "pr_head_sha": os.environ.get("TEST_TELEMETRY_PR_HEAD"),
             "python": platform.python_version(),
@@ -138,6 +215,7 @@ class PytestTelemetry:
             "runner_image": os.environ.get("ImageVersion"),
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
+            "partition_counts": plan,
             "mode": "collection" if self.audit else "execution",
             "started_at": self.started_at,
             "exit_code": None if result is None else int(result),

@@ -1,0 +1,193 @@
+{
+  "phase": 8,
+  "level": "L1",
+  "pr": 2206,
+  "base_pr": 2189,
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "candidate": "035ac929f3ef9250922310291663be6db131c1bf",
+  "integration_base": "642e209574408af660c8c44713e6e6133812aad9",
+  "scope": "Vlastník Saved HEAD, souběh forku a Restore s Working Draft, čistý vstup při migraci L2 do L5.",
+  "policy": "Bez změny schématu, sportovních pravidel a výchozího režimu. Předek z doby před forkem smí zůstat společný.",
+  "changes": [
+    "src/beta_engine/experiment_gen2/runtime_l5.py",
+    "src/beta_engine/experiment_gen2/l5store.py",
+    "tests/api/test_gen2_branch_ownership.py"
+  ],
+  "reproducer": {
+    "run": 49415883271,
+    "job": 152103167076,
+    "sha": "57d807710ac9ee558cccd0963744143bfb0de239",
+    "driver": "tools/phase8_branch_race.py",
+    "inputs": "Jeden syntetický nativní Run W8 s osmi hráči, migrace na základním SHA, nezávislé kopie přes SQLite backup pro oba případy i obě varianty.",
+    "actions": [
+      "Vytvořit legitimní fork se shodnou sportovní větví. V jednorázové kopii simulovat záměnu obou údajů ukazatele za uloženou revizi sourozence. Ověřit otevření i lineage.",
+      "Otevřít dvě spojení na stejném Saved HEAD. Druhé vykoná next-slot bez Save. První zkusí fork a Restore k původní revizi. Ověřit nezměněné řádky journalu, stav HEAD a obnovu v novém runtime."
+    ],
+    "result_columns": [
+      "head_rejected_on_open",
+      "head_rejected_on_lineage",
+      "fork_rejected",
+      "restore_rejected",
+      "original_head_unchanged",
+      "journal_bytes_unchanged",
+      "recovered_commands",
+      "journal_entries"
+    ],
+    "original": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      0,
+      1
+    ],
+    "candidate": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      1,
+      1
+    ],
+    "original_recovery_reason": "draft journal does not authenticate against HEAD",
+    "candidate_after_recovery": {
+      "saved": true,
+      "replay_revisions": 1,
+      "replay_commands": 1,
+      "anchor": "not-used"
+    },
+    "step_wall_seconds": {
+      "create": 51,
+      "original": 9,
+      "candidate": 12
+    },
+    "interpretation": "Časy kroků podle GitHub Actions, přesnost na sekundy. Kandidát navíc ukládá a přehrává. Časy těchto dvou funkčních scénářů nejsou výkonovým srovnáním."
+  },
+  "targeted": {
+    "run": 49413343239,
+    "job": 152094274803,
+    "sha": "183005b205744f6b009311e6729a4acc6c3f9b24",
+    "workflow": ".github/workflows/phase8-branch-owner.yml",
+    "input": "Nativní W52, skutečné HTTP a SQLite. Změny na jednorázové kopii.",
+    "original": {
+      "expected_failures": 5,
+      "wall_seconds_pytest": 54.63,
+      "cases": [
+        "foreign-run",
+        "missing",
+        "foreign-branch",
+        "wrong-root",
+        "dirty L2 migration with recovery disabled"
+      ]
+    },
+    "candidate": {
+      "passed": 11,
+      "wall_seconds_pytest": 197.14,
+      "includes": [
+        "Two actual connections and stale writer",
+        "Recovery followed by Save",
+        "Concurrent commit during pre-publication Restore checks",
+        "Restore to shared ancestor",
+        "Anchor-free replay",
+        "L2 dirty input preserved, no output created",
+        "Native and migrated checkpoint checks"
+      ]
+    },
+    "separate_interleave": {
+      "wall_seconds_step": 53,
+      "old_read_rejected_after": [
+        "Execute",
+        "Save",
+        "Restore"
+      ],
+      "sibling_isolated": true,
+      "reopened": true
+    },
+    "temporary_combination": {
+      "fixture": "ce1e4263f2aa360abaf096f2aee02c63167c8517",
+      "tree": "1fcfd7311cc590218f7bdcda8e800a91c2592c41",
+      "passed": 17,
+      "wall_seconds_pytest": 60.15,
+      "scope": [
+        "tests/api/test_gen2_branch_ownership.py",
+        "tests/experiment_gen2/test_finals_execution.py"
+      ],
+      "fixture_successor_requires_own_check": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4"
+    }
+  },
+  "pr_checks": {
+    "internal": {
+      "run": 49413423788,
+      "job": 152094566310,
+      "passed_per_invocation": [
+        11,
+        24
+      ],
+      "wall_seconds_pytest": [
+        1.11,
+        155.66
+      ]
+    },
+    "hybrid": {
+      "run": 49413423771,
+      "checks": [
+        "native encoding",
+        "handoff",
+        "HTTP migration/Save/restart"
+      ],
+      "passed_per_runner": [
+        13,
+        1,
+        4
+      ],
+      "columns": [
+        "runner",
+        "python",
+        "job",
+        "wall_seconds_pytest"
+      ],
+      "rows": [
+        [
+          "ubuntu-24.04-arm",
+          "3.11.16",
+          152094566264,
+          [
+            0.22,
+            96.79,
+            110.63
+          ]
+        ],
+        [
+          "ubuntu-24.04",
+          "3.11.16",
+          152094566807,
+          [
+            0.16,
+            86.44,
+            97.62
+          ]
+        ],
+        [
+          "windows-2022",
+          "3.12.10",
+          152094566670,
+          [
+            0.35,
+            113.86,
+            137.31
+          ]
+        ]
+      ]
+    },
+    "sonarcloud": {
+      "check": 152095760213,
+      "result": "success"
+    },
+    "fast_ci_run": 49413423896
+  },
+  "limits": "Výsledky sad se překrývají. Windows Server ověřuje kompatibilitu. Výkon referenčního slabšího PC, kontrola finálního společného stromu a schválení integrace jsou samostatné."
+}

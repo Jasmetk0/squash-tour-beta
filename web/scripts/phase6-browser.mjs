@@ -1,7 +1,6 @@
 // Real browser actions only. Backend and its private database are owned by the caller.
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
-import {serve} from './phase6-serve.mjs'
 import {launch} from './phase6-chrome.mjs'
 
 const [port, run, branch, ...actions] = process.argv.slice(2)
@@ -10,7 +9,34 @@ const light = env.PHASE6_LIGHT === '1'
 const started = Number(env.PHASE6_STARTED_MS || Date.now())
 const allowed = /^(resolve-live-entry|adopt-saved-draw|next-slot|next-match|confirm-result|transition|season-transition)\+?$/
 assert(actions.length && actions.every(action => allowed.test(action)), 'Provide at least one Tour operation')
-const app = await serve(port, run, branch)
+const id = value => /^[a-zA-Z0-9._-]{1,128}$/.test(value) && !['.', '..'].includes(value)
+assert(id(run) && id(branch) && Number.isInteger(Number(port)) && Number(port) >= 1024 && Number(port) <= 65535)
+const origin = 'http://127.0.0.1:' + Number(port)
+const app = {url: origin + '/admin/runs/' + run + '/tour/editions?gen2=active&branch=' + branch, requests:[]}
+const prefix = origin + '/admin/runs/' + run + '/branches/' + branch + '/'
+const pending = new Map()
+// Observe Chrome's real requests. Never persist URLs, headers, payloads or player IDs.
+function measure(method, data) {
+  const id = data.requestId
+  if (method === 'Network.requestWillBeSent' && data.request.url.startsWith(prefix)) {
+    const path = new URL(data.request.url).pathname
+    const route = path.includes('/players/') ? 'contributions' : path.split('/').pop()
+    if (!/^(active|verified|history|contributions|adoptions|preview|execute|save|[0-9]+)$/.test(route)) return
+    const item = {route, start: Math.round(data.wallTime * 1000)}
+    pending.set(id, {item, begin:data.timestamp})
+    app.requests.push(item)
+    return
+  }
+  const task = pending.get(id)
+  if (!task) return
+  if (method === 'Network.responseReceived') task.item.status = data.response.status
+  if (method !== 'Network.loadingFinished' && method !== 'Network.loadingFailed') return
+  const {item, begin} = task
+  item.complete = method === 'Network.loadingFinished'
+  item.ms = Math.round((data.timestamp - begin) * 1000)
+  item.end = item.start + item.ms
+  pending.delete(id)
+}
 const report = {started, light, clock:env.PHASE6_STARTED_MS ? 'server start' : 'driver start',
   actions:[], requests:app.requests, success:false}
 const elapsed = () => Date.now() - started
@@ -141,10 +167,9 @@ async function play(page) {
 
 let page
 try {
-  page = await launch()
+  page = await launch(measure)
   await play(page)
 } finally {
-  app.close()
   if (page) await page.close()
   report.elapsed_ms = elapsed()
   record('REPORT', report)

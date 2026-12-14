@@ -40,7 +40,7 @@ def _sample():
                 values[key] = tree
                 if key == "server":
                     values.update(parent=root, workers=tree-root)
-            values["combined"] = values.get("server", 0) + values.get("browser_and_proxy", 0)
+            values["combined"] = values.get("server", 0) + values.get("browser_and_driver", 0)
             for name, value in values.items():
                 stats[name] = max(stats.get(name, 0), value)
             stats["sample_count"] += 1
@@ -91,7 +91,7 @@ def session(db, run, branch, actions, label, expected, *, light=False, overlap=F
     assert _saved(db, branch) == expected
     receipt = db.parent / (label + ".json")
     args = [sys.executable, "-m", "beta_engine.experiment_gen2.internal", "serve", str(db),
-            "--run", run, "--branch", branch, "--port", port]
+            "--run", run, "--branch", branch, "--port", port, "--web"]
     with _sample() as processes:
         start = time.monotonic()
         started = str(time.time_ns() // 1000000)
@@ -106,7 +106,7 @@ def session(db, run, branch, actions, label, expected, *, light=False, overlap=F
                        PHASE6_REQUIRE_OVERLAP=str(int(overlap)))
             node = subprocess.Popen(["node", "scripts/phase6-browser.mjs", port, run, branch, *actions],
                                     cwd="web", env=env)
-            processes["browser_and_proxy"] = node.pid
+            processes["browser_and_driver"] = node.pid
             try:
                 if node.wait(timeout=600 + 420 * len(actions)):
                     raise RuntimeError(f"Browser failed during {label}")

@@ -5,13 +5,17 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
 
-export async function launch() {
+export async function launch(measure) {
   const profile = await mkdtemp(join(tmpdir(), 'gen2-browser-'))
   const child = spawn(process.env.CHROME_BIN || 'google-chrome', [
     '--user-data-dir=' + profile, '--remote-debugging-pipe', '--headless=new',
     '--disable-background-networking', '--disable-sync', '--no-first-run',
     '--disable-default-apps', '--disable-dev-shm-usage', '--window-size=1440,1000', 'about:blank'
   ], {stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe']})
+  const exited = new Promise(resolve => {
+    child.once("exit", resolve)
+    child.once("error", resolve)
+  })
   const pending = new Map()
   let cursor = 0
   let buffer = ''
@@ -30,6 +34,7 @@ export async function launch() {
     while ((end = buffer.indexOf('\0')) >= 0) {
       const message = JSON.parse(buffer.slice(0, end))
       buffer = buffer.slice(end + 1)
+      if (message.method?.startsWith("Network.")) measure(message.method, message.params)
       const task = pending.get(message.id)
       if (!task) continue
       pending.delete(message.id)
@@ -54,14 +59,18 @@ export async function launch() {
   }
   async function close() {
     try { await call('Browser.close') } catch { /* Already closed */ }
-    for (let i=0; i<30 && !failure; i++) await wait(100)
-    if (!failure) child.kill()
+    await Promise.race([exited, wait(3000, undefined, {ref:false})])
+    if (child.exitCode === null && child.signalCode === null && child.pid) {
+      child.kill()
+      await Promise.race([exited, wait(3000, undefined, {ref:false})])
+    }
     await rm(profile, {force:true, recursive:true, maxRetries:4})
   }
   try {
     const {targetId} = await call('Target.createTarget', {url:'about:blank'})
     const {sessionId} = await call('Target.attachToTarget', {targetId, flatten:true})
     const send = (method, params) => call(method, params, sessionId)
+    await send('Network.enable')
     await send('Page.enable')
     await send('Page.bringToFront')
     await send('Runtime.enable')

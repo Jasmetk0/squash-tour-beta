@@ -124,6 +124,7 @@ def main():
     serve.add_argument("--run")
     serve.add_argument("--branch")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     args = parser.parse_args()
     if args.action == "migrate":
@@ -144,6 +145,8 @@ def main():
             print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
         return
 
+    if args.web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") != "1"):
+        parser.error("--web requires the internal Gen II server and SQUASH_GEN2_READ_V2=1")
     os.environ["SQUASH_ENGINE_MODE"] = args.engine
     if args.engine == "gen2":
         if not args.run or not args.branch:
@@ -159,7 +162,14 @@ def main():
 
     import uvicorn
 
-    uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)
+    if args.web:
+        from beta_engine.main import app
+        from beta_engine.api.gen2_web import mount_web
+
+        mount_web(app, args.run, args.branch, args.port)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
+    else:
+        uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)
 
 
 if __name__ == "__main__":

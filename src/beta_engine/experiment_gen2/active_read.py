@@ -298,7 +298,11 @@ def mount(app, prefix, inspect, conflict):
             _require_same(rt, session.version, snapshot)
             total = rt.closed["tour.editions"].base
             counted, results = counted_sources(rt.state), {}
-            for i in range(start, min(start + size, total)):
+            # Keep the work bound independent of URL values, including the offset.
+            for offset in range(4):
+                i = start + offset
+                if offset >= size or i >= total:
+                    break
                 _, (_, rows) = await session.detail(rt, app.state.edition_history, snapshot, i)
                 append_contributions(results, rows, rt.state.week, counted)
             return _reply(rt, session.version, snapshot, "closed_edition_page",

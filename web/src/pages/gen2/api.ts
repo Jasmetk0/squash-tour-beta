@@ -71,7 +71,7 @@ const digest = /^[a-f0-9]{64}$/
 function branchPath(scope: Scope) {
   const valid = (value: string) => /^[a-zA-Z0-9._-]{1,128}$/.test(value) && !['.', '..'].includes(value)
   if (!valid(scope.runId) || !valid(scope.branchId)) throw Error('Invalid Gen II Run or Branch')
-  return '/internal-gen2/admin/runs/' + scope.runId + '/branches/' + scope.branchId
+  return '/admin/runs/' + scope.runId + '/branches/' + scope.branchId
 }
 export function checkScope(view: Pick<Identity, 'run_id' | 'branch_id'>, expected: Scope) {
   if (view.run_id !== expected.runId || view.branch_id !== expected.branchId) throw Error('Foreign Gen II state')

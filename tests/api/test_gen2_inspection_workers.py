@@ -108,3 +108,63 @@ def test_tournament_and_award_hash_exact_original_bytes_and_owner():
             assert match_digest(match) == canonical_hash(match.model_dump())
         assert match_digest(Match()) is None
     assert match_digest(event.matches[0]) is None
+
+
+@pytest.mark.pr_critical
+def test_streamed_event_rejects_mutation_and_does_not_publish_partial_match_hashes():
+    from pydantic import BaseModel
+
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.inspection_inputs import match_digest, tournament_digest
+
+    class Match(BaseModel, frozen=True):
+        scores: list[float]
+
+    class Played(BaseModel):
+        after: str
+        matches: tuple[Match, ...]
+        winner: str
+
+    first = Match(scores=[-0.0, 0.000002])
+    event = Played(after="\\", matches=(first,), winner="hráč")
+    with history._closed_week():
+        for value in (event, event.model_copy(update={"matches": ()})):
+            assert tournament_digest(value) == canonical_hash(value.model_dump(mode="json"))
+        first.scores.append(11)
+        with pytest.raises(ValueError, match="Match changed"):
+            match_digest(first)
+    with history._closed_week():
+        invalid = event.model_copy(update={"matches": (first, object())})
+        with pytest.raises(AttributeError):
+            tournament_digest(invalid)
+        assert match_digest(first) is None
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("owner", ["run_id", "branch_id"])
+def test_fast_slot_hint_never_proves_schema_or_owner(owner, monkeypatch):
+    from typing import Literal
+
+    from pydantic import BaseModel
+
+    class Slot(BaseModel):
+        schema_version: Literal["calendar_global_slot.v1"] = "calendar_global_slot.v1"
+        accepted: list[int]
+        run_id: str
+        branch_id: str
+
+    monkeypatch.setattr(history, "GlobalSlot", Slot)
+    valid = '{"accepted":[1],"branch_id":"b","run_id":"r","schema_version":"calendar_global_slot.v1"}'
+    monkeypatch.setattr(history, "_read", lambda runtime, digest: valid)
+    runtime = SimpleNamespace(run_id="r", branch_id="b")
+    assert history._event(runtime, "key") == Slot.model_validate_json(valid)
+    setattr(runtime, owner, "foreign")
+    with pytest.raises(G2IntegrityError, match="different Run or Branch"):
+        history._event(runtime, "key")
+    with pytest.raises(ValueError, match="schema_version"):
+        history._decode_event('{"accepted":[],"run_id":"r","branch_id":"b"}')
+    with pytest.raises(ValueError):
+        history._decode_event(valid.replace("slot.v1", "slot.v0"))
+    with pytest.raises(ValueError):
+        history._decode_event(valid.replace("[1]", "[false,"))
+    assert history._decode_event('{"accepted":[],"schema_version":"calendar_native_sporting_week.v1"}') is None

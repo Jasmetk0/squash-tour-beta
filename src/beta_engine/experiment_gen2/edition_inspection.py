@@ -14,7 +14,7 @@ import threading
 import json
 from contextlib import contextmanager
 
-from pydantic import BaseModel, StrictStr
+from pydantic import BaseModel, StrictStr, ValidationError
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -31,6 +31,7 @@ from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthorit
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
 
 
@@ -71,13 +72,30 @@ def _closed_week(*, private_process=False):
             gc.collect(0)
 
 
-def _event(runtime, digest):
-    text = _read(runtime, digest)
+def _decode_event(text):
+    # A canonical GlobalSlot starts with its large accepted array. This is
+    # only a parsing hint. The slot validator must accept the entire object
+    # and its literal version must be explicit, never supplied by a default.
+    if text.startswith('{"accepted":'):
+        try:
+            slot = GlobalSlot.model_validate_json(text)
+        except ValidationError:
+            pass  # The ordinary discriminator decides all other shapes.
+        else:
+            if "schema_version" not in slot.model_fields_set:
+                raise ValueError("Missing closed slot schema_version")
+            return slot
     tag = _EventTag.model_validate_json(text)
     model = _event_model({"schema_version": tag.schema_version})
     if model is CalendarNativeSportingWeek:
         return None
-    event = model.model_validate_json(text)
+    return model.model_validate_json(text)
+
+
+def _event(runtime, digest):
+    event = _decode_event(_read(runtime, digest))
+    if event is None:
+        return None
     if (event.run_id, event.branch_id) != (runtime.run_id, runtime.branch_id):
         raise G2IntegrityError("Closed competition event belongs to a different Run or Branch")
     return event
@@ -142,8 +160,11 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
     pending = iter(events)
     if require_boundary and _event(runtime, next(pending)) is not None:
         return False
+    # Spawned readers have their own store. Keep the optional writer local
+    # to this scan, including the same strict verification and Python fallback.
+    writer = configured_writer(runtime.sink.store)
     while True:
-        with _closed_week(private_process=private_process):
+        with _closed_week(private_process=private_process), active_writer(writer):
             week = _week(runtime, pending)
             if not week:
                 return True

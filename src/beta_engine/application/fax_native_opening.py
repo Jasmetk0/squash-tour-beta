@@ -171,6 +171,19 @@ def verify_root(state, cp, world, payload):
     require_document(packages, build_draws(payload, packages, world, life[0]))
 
 
+def _original_draw(packages, event_id):
+    """The unique untouched Draw entity is the authority for the initial pair."""
+    (row,) = [
+        e.payload
+        for e in packages.entities
+        if e.source_package_id == DRAWS
+        and e.source_entity_id == "draw-" + event_id
+        and e.provenance == "package"
+        and e.content_fingerprint == e.source_baseline_fingerprint
+    ]
+    return row
+
+
 def saved_opening_draw(packages, calendar, event, *, tour=None):
     plan = opening_plan_for(packages, CALENDAR)
     following = following_plan(packages)
@@ -180,14 +193,7 @@ def saved_opening_draw(packages, calendar, event, *, tour=None):
         )
     if not plan or event.event_id not in plan["edition_ids"]:
         raise ValueError("Edition is outside the approved opening pair")
-    (row,) = [
-        e.payload
-        for e in packages.entities
-        if e.source_package_id == DRAWS
-        and e.source_entity_id == "draw-" + event.event_id
-        and e.provenance == "package"
-        and e.content_fingerprint == e.source_baseline_fingerprint
-    ]
+    row = _original_draw(packages, event.event_id)
     return FaxReferencePlayerDraw.model_validate_json(
         json.dumps(
             {
@@ -341,15 +347,17 @@ def _review_saved_root(payload, plan, following):
     return tour
 
 
+def _following_draw_ids(following, week):
+    return [eid for eid, row in following["editions"].items() if row["draw"] == week]
+
+
 def _due_draws(plan, following, tour):
     week = tour["week"]["week"]
     if following == ELEVEN_NOTICE and (week == 2 or not tour.get("receipts")):
         raise ValueError(f"Resolve and Save the complete W{week} Entry slot before Draws")
     ids = list(plan["edition_ids"]) if week == 1 else []
     if following:
-        ids.extend(
-            eid for eid, dates in following["editions"].items() if dates["draw"] == week
-        )
+        ids.extend(_following_draw_ids(following, week))
     return ids
 
 
@@ -373,6 +381,11 @@ def _adoption_source(repository, revision, season, eid):
     }
 
 
+def _pending_adoptions(plan, following, tour):
+    adopted = {row["edition"]["edition_id"] for row in tour["editions"]}
+    return [eid for eid in _due_draws(plan, following, tour) if eid not in adopted]
+
+
 def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
     """Derive exact source fingerprints for the regular adopt-saved-draw command."""
     rev = repository.get_branch_revision_state(branch_id=branch_id).saved_revision
@@ -387,14 +400,10 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
     plan = opening_plan_for(packages, CALENDAR) if packages else None
     following = following_plan(packages) if plan else None
     tour = _review_saved_root(payload, plan, following)
-    result = []
-    adopted = {row["edition"]["edition_id"] for row in tour["editions"]}
-    ids = _due_draws(plan, following, tour)
-    for eid in ids:
-        if eid in adopted:
-            continue
-        result.append(_adoption_source(repository, rev, plan["season"], eid))
-    return result
+    return [
+        _adoption_source(repository, rev, plan["season"], eid)
+        for eid in _pending_adoptions(plan, following, tour)
+    ]
 
 
 def pending_live_entry(state, payload):
@@ -446,30 +455,23 @@ def _first_week_blocker(state, calendar):
     return None
 
 
+def _starts_this_week(entity, week):
+    return (
+        entity["source_package_id"] == CALENDAR
+        and entity["entity_kind"] == "calendar.event.v1"
+        and entity["payload"]["start_season_week"] == week
+        and entity["payload"]["tour_level"] == "WORLD_TOUR"
+    )
+
+
 def missing_opening_editions(state, payload):
     """Do not silently skip a mandatory Edition missing from the Tour."""
     if state.week.season_index != 0:
         return []
     calendar = payload["content"]["run_package_state"]["state"]
-    due = {
-        e["source_entity_id"]
-        for e in calendar["entities"]
-        if e["source_package_id"] == CALENDAR
-        and e["entity_kind"] == "calendar.event.v1"
-        and e["payload"]["start_season_week"] == state.week.week
-        and e["payload"]["tour_level"] == "WORLD_TOUR"
-    }
+    week = state.week.week
+    due = {e["source_entity_id"] for e in calendar["entities"] if _starts_this_week(e, week)}
     for following in _reviewed_following(calendar):
-        due.update(
-            eid
-            for eid, row in following["editions"].items()
-            if row["draw"] == state.week.week
-        )
-    return sorted(
-        due
-        - {
-            a.edition.edition_id
-            for a in state.editions
-            if a.canonical_binding is not None
-        }
-    )
+        due.update(_following_draw_ids(following, week))
+    adopted = {a.edition.edition_id for a in state.editions if a.canonical_binding is not None}
+    return sorted(due - adopted)

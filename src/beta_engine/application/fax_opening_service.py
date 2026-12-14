@@ -28,6 +28,29 @@ from beta_engine.infrastructure.db.run_package_state import load_saved_run_packa
 from beta_engine.infrastructure.entry_config import load_entry_tuning_config
 
 
+_FRESH_NATIVE = "Opening requires a fresh native v87 planned FAX copy"
+
+
+def _native_turn_pro(world, branch):
+    return (
+        getattr(world, "initial_turn_pro", None)
+        and world.initial_turn_pro.history_branch_id == branch
+        and world.lifecycle_policy.policy_id == "fax-opening-native.v1"
+    )
+
+
+def _require_simultaneous_main(counts):
+    if any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
+        raise ValueError("Missing simultaneous YW36 Main submissions")
+
+
+def _require_prestart_entries(counts, eid):
+    # The first live edition has no prestart qualification window.
+    windows = ("main",) if eid == FIRST_LIVE else ("main", "qualification")
+    if any(not counts[(eid, kind)] for kind in windows):
+        raise ValueError("Missing opening applications for one of the reviewed windows")
+
+
 @dataclass
 class FaxOpeningService:
     repository: SimulationPersistenceRepository
@@ -58,16 +81,10 @@ class FaxOpeningService:
         packages = load_saved_run_package_state(payload, **scope)
         world = load_saved_initial_world(payload, **scope)
         lives = load_saved_lifecycle(payload, **scope)
-        if (
-            not packages
-            or not opening_plan_for(packages, CALENDAR)
-            or not world
-            or not lives
-            or not getattr(world, "initial_turn_pro", None)
-            or world.initial_turn_pro.history_branch_id != scope["branch_id"]
-            or world.lifecycle_policy.policy_id != "fax-opening-native.v1"
-        ):
-            raise ValueError("Opening requires a fresh native v87 planned FAX copy")
+        if not packages or not opening_plan_for(packages, CALENDAR):
+            raise ValueError(_FRESH_NATIVE)
+        if not world or not lives or not _native_turn_pro(world, scope["branch_id"]):
+            raise ValueError(_FRESH_NATIVE)
         return revision, packages, world, lives
 
     def _install(self, scope, head, doc, packages):
@@ -113,17 +130,11 @@ class FaxOpeningService:
 
     @staticmethod
     def _check_history(following, counts, publications):
-        if following == ELEVEN_NOTICE and any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
-            raise ValueError("Missing simultaneous YW36 Main submissions")
+        if following == ELEVEN_NOTICE:
+            _require_simultaneous_main(counts)
         publication = next(iter(publications.values()))
-        if any(
-            not counts[(eid, kind)]
-            for eid in publications
-            for kind in (("main",) if eid == FIRST_LIVE else ("main", "qualification"))
-        ):
-            raise ValueError(
-                "Missing opening applications for one of the reviewed windows"
-            )
+        for eid in publications:
+            _require_prestart_entries(counts, eid)
         return publication
 
     def _stage_timings(self, scope, version, packages, life, following):

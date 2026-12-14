@@ -79,6 +79,15 @@ def stable_application_identity(slot, decision, *, slot_fingerprint=None):
     )
 
 
+def _require_distinct_actions(actions):
+    if (
+        not actions
+        or len({(a.event_id, a.player_id) for a in actions}) != len(actions)
+        or len({a.source_fingerprint for a in actions}) != len(actions)
+    ):
+        raise ValueError("Missing or duplicate historical Entry decisions")
+
+
 def _historical_actions(packages, week, ordinal):
     # The entire matching set is frozen in one hash-verified Saved revision.
     # An API client cannot select, omit or reschedule individual decisions.
@@ -92,12 +101,7 @@ def _historical_actions(packages, week, ordinal):
         ),
         key=lambda r: (r.event_id, r.player_id),
     )
-    if (
-        not actions
-        or len({(a.event_id, a.player_id) for a in actions}) != len(actions)
-        or len({a.source_fingerprint for a in actions}) != len(actions)
-    ):
-        raise ValueError("Missing or duplicate historical Entry decisions")
+    _require_distinct_actions(actions)
     return actions
 
 
@@ -381,9 +385,7 @@ def resolve_automatic_slot(session, command):
     ), packages
 
 
-def stage_audit(session, service, saved, draft, resolved):
-    """Stage historical validation provenance so ordinary Working Draft Save captures its authorities."""
-    event = resolved.slot.decisions[0].event_id
+def _calendar_metadata(saved, event):
     entity = next(
         e
         for e in saved.entities
@@ -397,7 +399,13 @@ def stage_audit(session, service, saved, draft, resolved):
     ]
     if len(metadata) != 1:
         raise ValueError("Historical Entry needs its Calendar metadata")
-    row = metadata[0]
+    return metadata[0]
+
+
+def stage_audit(session, service, saved, draft, resolved):
+    """Stage historical validation provenance so ordinary Working Draft Save captures its authorities."""
+    event = resolved.slot.decisions[0].event_id
+    row = _calendar_metadata(saved, event)
     audit = row.payload.get("prestart_validations", {})
     if not isinstance(audit, dict) or resolved.slot.fingerprint in audit:
         raise ValueError("Inconsistent historical slot audit")

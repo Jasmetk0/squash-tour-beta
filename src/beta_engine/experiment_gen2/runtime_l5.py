@@ -757,7 +757,7 @@ class L5Runtime(L2Runtime):
     def closed_result_texts(self, meta):
         """Sorted (edition_id, player_id, bytes) of every closed result, and the closed Edition ids."""
         self._closed_results = closed_ranking.results(self, getattr(self, "_closed_results", None), meta, _official_bytes)
-        return self._closed_results.value
+        return self._closed_results.value[:2]
 
     def ranking_results(self, state, checkpoint, target, clock):
         """Production ``_native_confirmed_results`` over the window + closed results that can still count."""
@@ -781,6 +781,9 @@ class L5Runtime(L2Runtime):
         # each week (O(results), K-22 v2). The projection is pruned to the current
         # summary and cleared whenever a different head is decoded.
         meta = calendar.to_metadata()
+        if self.summary["ranking_results"]:
+            self.closed_result_texts(meta)
+            closed_ranking.verify_summary(self._closed_results, self.summary["ranking_results"])
         out, cache, live = [], self._ranking_results, {}
         for entry in self.summary["ranking_results"]:
             if entry["week"] >= target_ordinal:

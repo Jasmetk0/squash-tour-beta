@@ -9,6 +9,8 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
 from beta_engine.experiment_gen2.runtime_l5 import CLOSED_ONLY, L5Runtime, _official_bytes, _Sink
 
+pytestmark = pytest.mark.pr_critical
+
 RESULTS = "tour.results"
 SUBS = "tour.submissions"
 
@@ -140,10 +142,12 @@ def test_connection_changed_during_projection(rt, monkeypatch):
     append(rt, SUBS, submission(0))
     original = rt.store.get_blobs
     writer = sqlite3.connect(rt.store.path, isolation_level=None)
+
     def race(keys):
         data = original(keys)
         writer.execute("INSERT OR REPLACE INTO l5_meta VALUES ('test', 'version')")
         return data
+
     monkeypatch.setattr(rt.store, "get_blobs", race)
     try:
         with pytest.raises(G2ConflictError):
@@ -151,3 +155,55 @@ def test_connection_changed_during_projection(rt, monkeypatch):
         assert rt._closed_subs is None
     finally:
         writer.close()
+
+
+@pytest.mark.parametrize("attr", ("run_id", "branch_id"))
+def test_submission_cannot_be_reused_for_another_owner(rt, attr):
+    append(rt, SUBS, submission(1))
+    read(rt, SUBS)
+    setattr(rt, attr, "other")
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        read(rt, SUBS)
+
+
+def test_closed_result_must_belong_to_its_edition(rt):
+    entry = result(1)
+    entry["results"][0]["edition_id"] = "different"
+    append(rt, RESULTS, entry)
+    with pytest.raises(G2IntegrityError, match="detached"):
+        read(rt, RESULTS)
+
+
+@pytest.mark.parametrize("fault", ("body", "digest", "results", "duplicate"))
+def test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple(rt, fault):
+    from types import SimpleNamespace
+
+    entry = result(3)
+    body, _ = append(rt, RESULTS, entry)
+    digest = l5store.digest_text(u_text(entry["results"]))
+    summary = dict(entry, week=0, digest=digest)
+    rt.summary = {"ranking_results": [summary]}
+    rt._ranking_results = {digest: ("warm",)}
+    clock = SimpleNamespace(to_metadata=lambda: {"width": 61})
+    assert rt.closed_results(clock, 1) == ("warm",)
+    if fault == "body":
+        rt.store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (body,))
+    elif fault == "duplicate":
+        rt.summary["ranking_results"].append(summary)
+    elif fault == "digest":
+        summary["digest"] = "a" * 64
+    else:
+        summary["results"][0]["rank"] += 1
+        summary["digest"] = l5store.digest_text(u_text(summary["results"]))
+    with pytest.raises(G2IntegrityError):
+        rt.closed_results(clock, 1)
+
+
+def test_unrelated_staged_changes_do_not_bypass_dependency_check(rt):
+    body, _ = append(rt, SUBS, submission(1))
+    actual = read(rt, SUBS)
+    rt.sink.put_blob("unrelated")
+    assert read(rt, SUBS) is actual
+    rt.sink.pending[body] = u_text(submission(2))
+    with pytest.raises(G2IntegrityError):
+        read(rt, SUBS)

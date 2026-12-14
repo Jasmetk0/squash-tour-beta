@@ -1,4 +1,4 @@
-name: Phase 8 · MatchEngine profiling (internal)
+name: Phase 8 · Slot boundary regression (internal)
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   integration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 48
     env:
       PYTHONPATH: src:.
@@ -25,13 +25,40 @@ jobs:
           python-version: '3.11.16'
       - name: Install locked dependencies
         run: |
-          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/gen2-linux-arm64.lock.txt
           python -m pip check
-      - name: Observe existing synthetic score fault at partial boundaries
-        env:
-          G2_L5: '1'
-          G2_SHARE: '1'
-          G2_INCR: '1'
-          G2_K27: '1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          path: trees/source
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 241f8bda435fbcc14e6ca7b215f2c65bbe35abdb
+          path: trees/guard
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: da8e9fc46f86ef4dda902adf30bc416d9361572e
+          path: trees/candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: a566d2bd472266ab6a00e9e6d1486a64a8e1f320
+          path: trees/mixed
+      - name: Verify the exact inverse of the injected score fault on the guard candidate
+        working-directory: trees/guard
         run: |
-          python -m pytest -sv --maxfail=1 tests/api/phase8_partial_probe.py
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/experiment_gen2/test_gen2_hybrid_handoff.py
+      - name: Compose isolated candidate and Finals checkout
+        run: python tools/gen2_controlled_bench/phase8_compose.py
+      - name: Verify the isolated combined tree, writer enabled
+        working-directory: trees/mixed
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+        run: |
+          python -I tools/build_gen2_canonical.py
+          python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_fax_finals_publication.py

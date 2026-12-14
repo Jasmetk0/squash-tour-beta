@@ -1,0 +1,74 @@
+{
+  "stage": 1,
+  "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "handoff": "355fa7455111c62d397fa92c6ebcf6521be31d94",
+  "pins": {
+    "2169": {
+      "sha": "8a0cc886c5d286d510bee027394c9a8db3961bc4",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2171": {
+      "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2174": {
+      "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2178": {
+      "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2179": {
+      "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2182": {
+      "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2183": {
+      "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2185": {
+      "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2186": {
+      "sha": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "base": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "merged": false
+    },
+    "2187": {
+      "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "merged": false
+    }
+  },
+  "candidate": "43fb8b9019f3cdd877044fa1971e23da84304231",
+  "core": "ada1fb6b340bd09518a92804eb857a7ee83e30c7",
+  "branches": [
+    "work/phase6-nine-20261214",
+    "work/phase6-unified-20261214"
+  ],
+  "workflows": [
+    {
+      "id": 49310556954,
+      "head": "ada1fb6b340bd09518a92804eb857a7ee83e30c7",
+      "scope": "focused",
+      "result": "in_progress"
+    }
+  ],
+  "checkpoints": [],
+  "browser": "not_run",
+  "full_season": "not_run"
+}

@@ -1,0 +1,34 @@
+name: Phase 6 history deadline and live command regression
+on:
+  push:
+    branches: ['diagnostic/phase6-admin-read-deadline-20261214']
+permissions: {}
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm --prefix web ci --ignore-scripts
+      - name: Confirm that the same regression test detects interruption on the unmodified parent
+        run: |
+          git show aa7b74a3049066e662030af0f52ab79a4ac47466:web/src/pages/gen2/TourHistory.tsx > web/src/pages/gen2/TourHistory.tsx
+          if npm --prefix web test -- src/pages/gen2 -t 'independent of history timeout' > "$RUNNER_TEMP/parent.log" 2>&1; then
+            echo "The parent unexpectedly passed"
+            exit 1
+          fi
+          grep -F 'history timeout cancelled the foreground write' "$RUNNER_TEMP/parent.log"
+          git restore -- web/src/pages/gen2/TourHistory.tsx
+          git diff --exit-code
+      - name: Require all controls on the patch including corruption, stale response and explicit Save
+        run: |
+          npm --prefix web test -- src/pages/gen2
+          VITE_API_BASE_URL='' npm --prefix web run build

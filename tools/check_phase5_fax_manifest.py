@@ -170,6 +170,47 @@ def emit_index(contents):
         print("IDENTITY_ROWS", json.dumps(ledger[start:start+20], separators=(",", ":")))
 
 
+def annual_receipts(contents):
+    week = contents["week-60"]
+    confirmed = week["confirmed"]
+    assert sorted(confirmed) == [f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 80)]
+    assert all(len(row) == 3 and hex64(row[2]) for row in confirmed.values())
+    assert sum(row[0] for row in confirmed.values()) == 3389
+    assert sum(row[1] for row in confirmed.values()) == 3468
+    assert sum(row[1] for k, row in confirmed.items() if not k.endswith("079")) == 3432
+    assert hex64(week["host_notice"]) and type(week["opportunities"]) is int
+    available = dict(confirmed=79, regular_matches=3389, regular_awards=3468,
+                     host_notice=week["host_notice"], opportunities=week["opportunities"])
+    for stage in ("select", "adopt", "play", "transition", "continue", "reopen"):
+        if "finals-" + stage not in contents:
+            break
+        row = dict(contents["finals-" + stage])
+        ids = row.pop("saved", [])
+        assert all(re.fullmatch("gen2-saved-[0-9a-f]{32}", value) for value in ids)
+        assert all(re.fullmatch("[a-z_]+", key) for key in row)
+        if stage == "adopt":
+            saved_source = row.pop("saved_source")
+            assert saved_source == contents["finals-select"]["saved"][-1]
+        for key, value in row.items():
+            assert (type(value) is int or value == [2, 4, 6]
+                    or value in ("week_transition_completed", "season_transition_completed")
+                    or isinstance(value, str) and hex64(value)), (stage, key, type(value).__name__)
+        available[stage] = row
+    if "select" in available:
+        selection = available["select"]
+        assert selection["best_n"] == 15 and selection["eligible_awards"] == 3432
+        assert 1 <= selection["direct"] <= 2 and selection["direct"] + selection["from_race"] == 8
+    if "play" in available:
+        played = available["play"]
+        assert played["confirmed"] == 80 and played["matches"] == 7
+        assert played["awards"] == 8 and played["points"] == 5600 and played["slots"] == [2, 4, 6]
+    if "reopen" in available:
+        assert available["transition"]["official"] == available["reopen"]["official"]
+        assert available["continue"]["publication"] == available["reopen"]["publication"]
+        assert available["reopen"]["season"] == 2 and available["reopen"]["week"] == 2
+    print("ANNUAL_RECEIPTS", json.dumps(available, sort_keys=True, separators=(",", ":")))
+
+
 def season(contents):
     saved = contents["seal"]
     history = saved["history"]
@@ -233,6 +274,8 @@ if __name__ == "__main__":
     native(current, args.commit, tree=args.tree)
     if args.emit_index:
         emit_index(current)
+        if current["seal"]["through"] >= 60:
+            annual_receipts(current)
     if args.expect_index:
         assert json.loads(args.expect_index.read_text()) == compact_index(current)
     if args.compare:

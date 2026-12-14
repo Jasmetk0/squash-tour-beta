@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T12:54:27.339Z",
+  "as_of": "2026-12-14T13:08:55.392Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -97,14 +97,22 @@
         "16746821194": "38caa472fd9ecdc33061f1458e3a96580ec5b47a3d0662d4137d07f73101f1a1",
         "16748444432": "ac019094f2242ff88ca47458486f4a66cd594c477a6cf71d849fa8efb9863496"
       }
+    },
+    {
+      "name": "postseason-index-check-first-pass",
+      "sha": "ba9860ffecf63a56593069112c9bc911c48712cc",
+      "run": 49293152984,
+      "job": 151665542039,
+      "status": "failure",
+      "cause": "The reporting allowlist rejected the adopted source Saved ID. The corrected report checks the reference against the exact selection Save, then omits it from the aggregate record."
     }
   ],
   "annual": {
     "run": 49275884700,
     "job": 151605836937,
     "status": "in_progress",
-    "last_verified": "W52 segment completed, workflow advanced to W59",
-    "next": "W59 to W60 publication, W60 to W61, Finals, S2, full no-anchor Python replay",
+    "last_verified": "S2 W2 reopened after a full W1 through W61 and S2 W1. Independent full replay pending.",
+    "next": "Unanchored Python replay from migration, SQLite integrity and final receipt checks.",
     "native": {
       "schema_version": "fax_opening_population.v1",
       "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
@@ -147,8 +155,111 @@
         "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
         "commands": 148,
         "revisions_after_migration": 68
+      },
+      {
+        "week": 60,
+        "verified_by": 49293313193,
+        "job": 151666092398,
+        "verifier": "0538740eaa13d8ac2045bb75ce34db5422e18c6d",
+        "artifact": 16752063803,
+        "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+        "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+        "commands": 722,
+        "revisions_after_migration": 330
+      },
+      {
+        "week": 62,
+        "verified_by": 49293313193,
+        "job": 151666092398,
+        "verifier": "0538740eaa13d8ac2045bb75ce34db5422e18c6d",
+        "artifact": 16754240777,
+        "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+        "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4",
+        "commands": 730,
+        "revisions_after_migration": 336
       }
-    ]
+    ],
+    "season_summary": {
+      "adopt": {
+        "edition": "cbdd5c9a6cb70f255850cf656123304e3657107bcb85020d71f19001d27e1745",
+        "plan": "a2b9b322ed8c19b062e91223f2101a6e6fee6d9fac880e639e609927932c9115"
+      },
+      "confirmed": 79,
+      "continue": {
+        "kind": "week_transition_completed",
+        "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+        "population": 1000,
+        "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632",
+        "retired": 10
+      },
+      "host_notice": "398204b095a52e99d6c0302f730764fadb1cf8fadae221fd6c37c92fc43a00bd",
+      "opportunities": 0,
+      "play": {
+        "awards": 8,
+        "confirmed": 80,
+        "match_ids": "fdca95757994d57c7b30f513566e512551eade5818d2fb2a88aed7ed5e48479e",
+        "matches": 7,
+        "points": 5600,
+        "rallies": 382,
+        "slots": [
+          2,
+          4,
+          6
+        ],
+        "terminal": "78a80f78594610a2b766adbc371817d5650b3d8fe654a1d9d9eb05560c9a99d9"
+      },
+      "regular_awards": 3468,
+      "regular_matches": 3389,
+      "reopen": {
+        "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+        "population": 1000,
+        "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632",
+        "season": 2,
+        "through": 62,
+        "week": 2
+      },
+      "select": {
+        "best_n": 15,
+        "component": "14d8c5bd73740a5fa87950e9ef90fde80cfbd7df7fd86711369aef3da9bf1ea6",
+        "direct": 2,
+        "draw": "ed8c00ca7cd7598f9b7cd3ee12f3da1b3ae1fa191346e8de3f5eafd9eed84e77",
+        "eligible_awards": 3432,
+        "field": "c001c6e88531ef338a735d0d630d9e5eeb98e78758eb908322f5012533b01e94",
+        "from_race": 6,
+        "official": "cde752abb8e52c77db7847d9745fffac7a3dcf881c1822668897c920ae62127d",
+        "participants": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+        "publication": "0154edd26c71c524580267824dc2720258384250dfa133e1d24f4ae117fb4aa8",
+        "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+        "roster": 914,
+        "seed": 176941323937766,
+        "withdrawals": 0
+      },
+      "transition": {
+        "kind": "season_transition_completed",
+        "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+        "population": 1000,
+        "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632",
+        "retired": 10
+      }
+    },
+    "season_totals": {
+      "editions": 80,
+      "matches": 3396,
+      "individual_awards": 3476,
+      "finals_awards": [
+        1800,
+        1100,
+        650,
+        650,
+        350,
+        350,
+        350,
+        350
+      ],
+      "replacement_events": 0,
+      "champion_id_exported": false
+    },
+    "season_archive": 16754240777
   },
   "artifact_columns": [
     "id",
@@ -191,6 +302,30 @@
     ],
     "49275884700": [
       [
+        16754240777,
+        "phase5-fax-finals-reopen",
+        "sha256:21771b0c8c731cce3e4e9152bd38f3366eaa0d6e15d092c375c07d69f94d4951",
+        632806
+      ],
+      [
+        16753833638,
+        "phase5-fax-w59-checked",
+        "sha256:9ae77f4ebb368a9e66d0d83cde38e83ec9293da872354eeb5a0baf159a31eb1a",
+        294677
+      ],
+      [
+        16753609949,
+        "phase5-fax-finals-transition",
+        "sha256:f8258ebdbe81c4395d512720057afa742e1abfcc396911336933cf511b844ed7",
+        537143
+      ],
+      [
+        16752774266,
+        "phase5-fax-finals-continue",
+        "sha256:908212c841e178870d6f2357b114ecac18757301f147e03633068715182f5346",
+        585053
+      ],
+      [
         16752281583,
         "phase5-fax-w39-checked",
         "sha256:6017a21be0d9fb8808b44948caa8d4dfd13160e6c0e9ad120a965847ed5f835e",
@@ -201,6 +336,30 @@
         "phase5-fax-w52-checked",
         "sha256:f80255fe9ab61d64b7b86e265b96cdb08d7bb3e6a8a6c6083fd309f5c9191e48",
         235035
+      ],
+      [
+        16752063803,
+        "phase5-fax-w60-checked",
+        "sha256:b18c0d433ad76f1e0e9cbf02b29365af52a73d0f3056b71bbdd494f48aab8b7f",
+        346422
+      ],
+      [
+        16751954231,
+        "phase5-fax-finals-play",
+        "sha256:73b0badb2851d84cd6679600174eaf37cb09c69f336a35fa45d013a79aca3c0a",
+        489335
+      ],
+      [
+        16751684402,
+        "phase5-fax-finals-select",
+        "sha256:f3f4c0c6c7a0280606b4ec60d9e7eba1adeb9b3bf94e4ceccdf3d4f31ad878c7",
+        394014
+      ],
+      [
+        16751674598,
+        "phase5-fax-finals-adopt",
+        "sha256:8f33ec2b7dbb53b6cf8fb7c8bc25e837f2a5b9574b95b7fb09ce57b704804ef2",
+        441428
       ],
       [
         16750602016,

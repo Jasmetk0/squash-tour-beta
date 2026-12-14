@@ -8,6 +8,22 @@ Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f44
 
 [Průběžný běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/job/151605836937) má pro každý úsek samostatné doklady. [Strojově čitelný souhrn](fax_finals_runs.json) eviduje poslední ověřený bod, blokátory, čísla běhů i otisky archivů. Samotné naplánování kroku nedokládá jeho dokončení.
 
+## Odehráno až do otevření S2 W2
+
+[Ověření archivů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49293313193/job/151666092398) na `0538740eaa13d8ac2045bb75ce34db5422e18c6d` zkontrolovalo doklady v archivu 16754240777. Zahrnuje výběr, los, Finals, obě publikace i otevření S2 W2. První verze souhrnu odmítla uloženou vazbu losu na zdrojové ID. Nyní ji výslovně porovnává se skutečným Save výběru. Žádné simulace se kvůli tomu neopakovaly.
+
+| Hranice | Potvrzené edice | Zápasy | Příděly bodů | Příkazy L5 | Revize po migraci |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W60 dokončena, W61 otevřena | 79 | 3 389 | 3 468 | 722 | 330 |
+| S2 W2 otevřena | 80 | 3 396 | 3 476 | 730 | 336 |
+
+* W60 má HEAD `gen2-saved-9eda92d624c35402b7da4d75dd796848` a kořen `2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1`. Jde o odlišnou historii od PLATINUM 080, i když počty příkazů a revizí souhlasí.
+* Official otevřený ve W60 a tehdejší soupiska 914 profesionálů byly podkladem pro Race Best 15. Způsobilých bylo 3 432 příspěvků z 001–078. Zbývajících 36 z 079 vstoupilo až do W61. Dva různí vítězové 003 a 004 získali přímý postup, šest hráčů postoupilo podle Race, první dva v pořadí vybraného pole byli nasazeni. Nikdo neodstoupil, k nasazení náhradníka nedošlo.
+* W60 zaznamenala veřejné oznámení. Počet příležitostí domácích hráčů v tomto konkrétním přechodu byl nulový. Pozitivní případ vlivu pořadatele proto z této historie nelze dovodit.
+* Pozice 080 má ID `FAX-ACCEPT-WT-FINALS`. Sedm zápasů s 382 výměnami proběhlo ve slotech 2, 4 a 6. Jedinému vítězi náleží 1 800 bodů, finalistovi 1 100, dvěma semifinalistům 650 a čtyřem čtvrtfinalistům 350. Všech osm příspěvků v hodnotě 5 600 bylo publikováno pro S2 W1 a ověřeno i po restartu v S2 W2. Otisk výsledku je `78a80f78594610a2b766adbc371817d5650b3d8fe654a1d9d9eb05560c9a99d9`.
+* `NativeCanonicalTournamentResult.winner_player_id` čte vítěze přesně z `topology.terminal_group_id`. `calendar_global_slot_service` ukládá hráče i příděly do lokálního potvrzení. Veřejný doklad nese otisky a částky, identitu vítěze z něj nelze přečíst. Původní SQLite se nezveřejňuje.
+* S2 W2 má 1 000 hráčů, HEAD `gen2-saved-e83b69f28d685a6480f531ba85ef219a` a kořen `83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4`. Úplný nezávislý replay od migrace stále probíhá.
+
 ## Nezávislé založení stejné historie
 
 [Párová kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49280926780/job/151623249442) na `d97f485e4b9b8d580a5b6f14fc5bf9a2f6cbbf85` porovnala dvě založení od nuly, doložená archivy 16746821194 a 16748444432. Shodují se všechny vydané identity, 23 nativních Saved revizí, jejich jednotlivé otisky uložených payloadů, souhrny všech deseti kroků, Tour, Official W2 a kořen migrace `e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014`. Shoda zachovává identitu vstupu včetně Runu, Branch a Saved. O zakládání s jinou identitou a původním archivu nic dalšího nedokazuje.

@@ -1,0 +1,67 @@
+name: Phase 8 dedicated app start and actual Chrome action
+on:
+  push:
+    branches: ['diagnostic/phase8-startup-20261214']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          path: baseline
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 2b676f9aa73dd7faddd8913d08e78df44992b8f7
+          path: candidate
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify app composition, browser contracts and pinned builds
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          cd candidate
+          test "$(git rev-parse HEAD)" = "2b676f9aa73dd7faddd8913d08e78df44992b8f7"
+          git grep -nE 'beta_engine.main.(api_router|build_runtime)|from beta_engine.main import .*build_runtime' -- '*.py' || true
+          python -m pytest -ra --tb=short tests/api/test_gen2_startup.py tests/api/test_phase6_host.py
+          google-chrome --version
+          lscpu | head -26
+          free -m
+          npm --prefix web ci --ignore-scripts
+          VITE_API_BASE_URL='' npm --prefix web run build
+          cp -R web/dist ../baseline/web/
+          python -u ../tools/phase8_start.py setup
+      - name: Cold browser then ABBA, all real Saves followed by restart and audit
+        run: |
+          set -euo pipefail
+          for tag in cold A0 B1 B2 A3; do
+            (
+              case "$tag" in B*) cd candidate;; *) cd baseline;; esac
+              PIN="$(git rev-parse HEAD)" python -u ../tools/phase8_start.py "$tag"
+            ) | tee -a "$RUNNER_TEMP/samples"
+          done
+          test "$(grep '^MATCH8 ' "$RUNNER_TEMP/samples" | cut -d' ' -f3 | sort -u | wc -l)" = 1
+      - name: Stock routes and real migration acceptance
+        run: |
+          cd candidate
+          python -m pytest -ra --tb=short -m smoke tests/api/test_gen2_internal.py

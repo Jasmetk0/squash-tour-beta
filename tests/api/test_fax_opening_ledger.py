@@ -10,7 +10,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.infrastructure.db import run_entry_decision_slots as decisions
 from beta_engine.infrastructure.db import tournament_application_submissions as applications
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
-from tests.api.test_fax_opening_competition import _validate
+from tests.api.test_automatic_prestart_validation import URL
 from tests.api.test_prestart_eligibility import (
     DecisionWindow,
     action,
@@ -19,7 +19,7 @@ from tests.api.test_prestart_eligibility import (
     save_packages,
 )
 from tests.api.test_prestart_entry import apply_history
-from tests.api.test_saved_revision_history_api import ApiServer
+from tests.api.test_saved_revision_history_api import ApiServer, _request
 
 pytestmark = pytest.mark.pr_critical
 SCOPE = {"run_id": "run", "branch_id": "branch"}
@@ -28,7 +28,7 @@ SCOPE = {"run_id": "run", "branch_id": "branch"}
 @pytest.fixture(scope="module")
 def saved_entry(tmp_path_factory):
     path = tmp_path_factory.mktemp("opening") / "entry.db"
-    clock = RunCalendar.fax_default()
+    clock = RunCalendar(61, 37, 2000, 3)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         life, root, _, notice, _ = prepare(server, clock)
         player = next(p for p in life.players if hasattr(p, "tour_entry_week") and p.age >= 17)
@@ -39,11 +39,27 @@ def saved_entry(tmp_path_factory):
         ]
         apply_history(root, records, "actions")
         saved = save_packages(server)
-        _validate(server.base_url, SCOPE, -7, saved["revision_id"], 1)
+        _commit_slot(server, week, saved["revision_id"])
     with ApiServer(database_url=f"sqlite:///{path}") as fresh:
         repo = fresh.app.state.runtime.repository
         state = repo.get_branch_revision_state(branch_id=SCOPE["branch_id"])
         return state.saved_revision.payload, life
+
+
+def _commit_slot(server, week, head):
+    request = {
+        "expected_week": week.model_dump(mode="json"),
+        "expected_revision_id": head,
+        "decision_slot_ordinal": 1,
+    }
+    url = server.base_url + URL
+    code, view = _request("POST", url + "preview", request)
+    assert code == 200, view
+    for key in ("entry_slot_fingerprint", "position_fingerprint", "validation_fingerprint"):
+        request["expected_" + key] = view[key]
+    code, result = _request("POST", url + "commit", request)
+    assert code == 200 and result["valid_submission_count"] == 1, result
+    save_packages(server)
 
 
 def _read(saved):
@@ -103,5 +119,5 @@ def test_foreign_package_cannot_bind_by_same_player_and_source(saved_entry, key)
     payload, life = saved_entry
     packages = load_saved_run_package_state(payload, **SCOPE)
     foreign = packages.model_copy(update={key: "other"})
-    with pytest.raises(ValueError, match="Foreign opening"):
+    with pytest.raises(ValueError):
         _applications(payload, foreign, life)

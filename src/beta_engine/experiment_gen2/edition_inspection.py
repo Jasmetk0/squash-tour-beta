@@ -9,7 +9,12 @@ status, decides which results count today.
 
 from __future__ import annotations
 
+import gc
+import threading
 import json
+from contextlib import contextmanager
+
+from pydantic import BaseModel, StrictStr
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -23,6 +28,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     global_replay_projection_scope,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
@@ -46,9 +52,29 @@ def _read(runtime, digest):
     return text
 
 
+class _EventTag(BaseModel):
+    schema_version: StrictStr
+
+
+@contextmanager
+def _closed_week(*, private_process=False):
+    """Never disable process-wide GC in the shared HTTP process."""
+    defer = private_process and threading.active_count() == 1 and gc.isenabled()
+    try:
+        if defer:
+            gc.disable()
+        with global_replay_projection_scope(), inspection_inputs():
+            yield
+    finally:
+        if defer:
+            gc.enable()
+            gc.collect(0)
+
+
 def _event(runtime, digest):
     text = _read(runtime, digest)
-    model = _event_model(json.loads(text))
+    tag = _EventTag.model_validate_json(text)
+    model = _event_model({"schema_version": tag.schema_version})
     if model is CalendarNativeSportingWeek:
         return None
     event = model.model_validate_json(text)
@@ -57,17 +83,15 @@ def _event(runtime, digest):
     return event
 
 
-def _weeks(runtime, digests):
+def _week(runtime, digests):
     events = []
     for digest in digests:
         event = _event(runtime, digest)
+        if event is None and events:
+            break
         if event is not None:
             events.append(event)
-        elif events:
-            yield events
-            events = []
-    if events:
-        yield events
+    return events
 
 
 def _identities(runtime, authorities):
@@ -83,9 +107,9 @@ def _identities(runtime, authorities):
 class _Projection:
     """Collect only compact evidence. Leave the slot and match models in their week."""
 
-    def __init__(self, runtime, authorities):
+    def __init__(self, runtime, ids):
         self.runtime = runtime
-        self.ids = _identities(runtime, authorities)
+        self.ids = ids
         self.rows = {}
 
     def add(self, events, slots):
@@ -113,12 +137,31 @@ class _Projection:
         return {eid: self.rows[eid] for eid in self.ids}
 
 
-def _project_tail(runtime, authorities, events):
-    projection = _Projection(runtime, authorities)
-    for week in _weeks(runtime, events):
-        with global_replay_projection_scope():
+def _scan(projection, events, *, require_boundary=False, private_process=False):
+    runtime = projection.runtime
+    pending = iter(events)
+    if require_boundary and _event(runtime, next(pending)) is not None:
+        return False
+    while True:
+        with _closed_week(private_process=private_process):
+            week = _week(runtime, pending)
+            if not week:
+                return True
             direct = [e for e in week if not isinstance(e, GlobalSlot)]
             projection.add((*direct, *completed_tournaments(week)), week)
+            del week, direct
+
+
+def _project_tail(runtime, authorities, events):
+    from beta_engine.experiment_gen2.inspection_workers import parallel_rows
+
+    ids = _identities(runtime, authorities)
+    projection = _Projection(runtime, ids)
+    rows = parallel_rows(runtime, ids, events)
+    if rows is None:
+        _scan(projection, events)
+    else:
+        projection.rows = rows
     return projection.finish()
 
 
@@ -163,10 +206,12 @@ class EditionInspection:
         db = runtime.store.db
         version = db.execute("PRAGMA data_version").fetchone()[0]
         self._refresh(runtime, version)
+        result = self._combine(runtime, view)
         if db.execute("PRAGMA data_version").fetchone()[0] != version:
+            self.source = None
             raise G2ConflictError("Saved history changed while reading Edition evidence")
         runtime._check_head()
-        return self._combine(runtime, view)
+        return result
 
     def _combine(self, runtime, view):
         if self.rows.keys() & view["edition_evidence"].keys():

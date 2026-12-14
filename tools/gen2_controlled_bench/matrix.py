@@ -305,6 +305,7 @@ def verified_pins(args):
 def metadata_for(args, pins, source):
     return dict(args=vars(args), pins=pins, modes=MODES, sha256=args.input_hash, bytes=source.stat().st_size,
                     harness=sha(Path(__file__)), segment=sha(SEGMENT),
+                    native_fixture=sha(SEGMENT.with_name("native_fixture.py")),
                     python=platform.python_version(), platform=platform.platform(), sqlite=sqlite3.sqlite_version,
                     cpus=sorted(os.sched_getaffinity(0)), cpu_model=next(line for line in
                     Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),

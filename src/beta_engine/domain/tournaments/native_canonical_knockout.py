@@ -110,6 +110,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
         )
 
     def plan(self, draw: TournamentDrawAuthority) -> CanonicalKnockoutFeederPlan:
+        from beta_engine.domain.tournaments.inspection_inputs import verified_plan
+
+        return verified_plan(self, draw, self._build_plan)
+
+    def _build_plan(self, draw):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
             schema_version=(
@@ -307,7 +312,9 @@ class NativeCanonicalTournamentResult(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        from beta_engine.domain.tournaments.inspection_inputs import tournament_digest
+
+        return tournament_digest(self) or canonical_hash(self.model_dump(mode="json"))
 
     @property
     def sporting_fingerprint(self):

@@ -1,12 +1,24 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 
 import pytest
 
 pytestmark = pytest.mark.pr_critical
 
 from scripts.review_fifa_competition_outcomes import DEFAULT_POLICY, build_review
+
+
+@pytest.fixture(scope="module")
+def _review_source():
+    return build_review()
+
+
+@pytest.fixture
+def review(_review_source):
+    """Use a private copy for assertions over the same read-only evidence."""
+    return deepcopy(_review_source)
 
 
 def test_competition_outcome_review_policy_is_fixed_and_non_authoring() -> None:
@@ -27,9 +39,7 @@ def test_competition_outcome_review_policy_is_fixed_and_non_authoring() -> None:
     assert policy["canonical_authoring_allowed"] is False
 
 
-def test_independent_competition_outcome_review_is_supportive_without_authoring() -> None:
-    review = build_review()
-
+def test_independent_competition_outcome_review_is_supportive_without_authoring(review) -> None:
     assert review["schema_version"] == "fifa_competition_outcome_review.v1"
     assert review["policy_id"] == "fifa-competition-outcome-review-v1"
     assert review["competition_recipe"] == "competition_quality@2023"
@@ -42,9 +52,7 @@ def test_independent_competition_outcome_review_is_supportive_without_authoring(
     assert review["canonical_authoring_allowed"] is False
 
 
-def test_outcome_review_preserves_missing_scores_instead_of_zero_filling() -> None:
-    review = build_review()
-
+def test_outcome_review_preserves_missing_scores_instead_of_zero_filling(review) -> None:
     assert set(review["review_missing_competition_score_country_codes"]) == {
         "FRO",
         "MAR",
@@ -53,9 +61,7 @@ def test_outcome_review_preserves_missing_scores_instead_of_zero_filling() -> No
     assert review["heldout_missing_competition_score_country_codes"] == ["SMR"]
 
 
-def test_review_and_heldout_threshold_checks_are_all_explicit() -> None:
-    review = build_review()
-
+def test_review_and_heldout_threshold_checks_are_all_explicit(review) -> None:
     for group in ("review", "held_out_validation"):
         payload = review[group]
         assert set(payload["checks"]) == {
@@ -71,9 +77,7 @@ def test_review_and_heldout_threshold_checks_are_all_explicit() -> None:
     assert review["held_out_validation"]["checks"]["numeric_country_count"]["actual"] == 3
 
 
-def test_supportive_outcome_decision_does_not_create_rating_permission() -> None:
-    review = build_review()
-
+def test_supportive_outcome_decision_does_not_create_rating_permission(review) -> None:
     assert review["canonical_authoring_allowed"] is False
     assert review["fit_allowed"] is False
     assert "cannot itself promote" in review["interpretation"]

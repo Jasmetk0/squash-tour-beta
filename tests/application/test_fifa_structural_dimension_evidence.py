@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pytest
 
 pytestmark = pytest.mark.pr_critical
@@ -8,8 +10,18 @@ from scripts.build_fifa_country_evidence_index import build_index
 from scripts.build_fifa_structural_dimension_evidence import build_summary
 
 
-def test_structural_dimension_summary_covers_all_earth_countries_without_scores() -> None:
-    result = build_summary()
+@pytest.fixture(scope="module")
+def _summary_source():
+    return build_summary()
+
+
+@pytest.fixture
+def result(_summary_source):
+    """Use a private copy for assertions over the same read-only evidence."""
+    return deepcopy(_summary_source)
+
+
+def test_structural_dimension_summary_covers_all_earth_countries_without_scores(result) -> None:
     sources = build_index()["countries"]
 
     assert result["schema_version"] == "fifa_structural_dimension_evidence.v1"
@@ -50,9 +62,7 @@ def test_structural_dimension_summary_covers_all_earth_countries_without_scores(
     assert result["dimension_event_counts"] == dimension_counts
 
 
-def test_missing_structural_seed_is_unknown_not_zero_quality() -> None:
-    result = build_summary()
-
+def test_missing_structural_seed_is_unknown_not_zero_quality(result) -> None:
     for code in ("ATA", "ATF"):
         country = result["countries"][code]
         assert country["structural_event_count"] == 0
@@ -66,8 +76,7 @@ def test_missing_structural_seed_is_unknown_not_zero_quality() -> None:
             assert dimension["events"] == []
 
 
-def test_japan_summary_keeps_pre_game_tradition_and_separate_development_fact() -> None:
-    result = build_summary()
+def test_japan_summary_keeps_pre_game_tradition_and_separate_development_fact(result) -> None:
     japan = result["countries"]["JPN"]
 
     development = japan["dimensions"]["development_quality"]
@@ -84,8 +93,7 @@ def test_japan_summary_keeps_pre_game_tradition_and_separate_development_fact() 
     assert tradition["pre_1955_event_count"] == 1
 
 
-def test_usa_development_summary_is_timeline_not_weighted_score() -> None:
-    result = build_summary()
+def test_usa_development_summary_is_timeline_not_weighted_score(result) -> None:
     usa = result["countries"]["USA"]
 
     development = usa["dimensions"]["development_quality"]
@@ -102,8 +110,7 @@ def test_usa_development_summary_is_timeline_not_weighted_score() -> None:
     assert tradition["pre_1955_event_count"] == 1
 
 
-def test_morocco_conflicting_academy_dates_remain_visible_in_development_summary() -> None:
-    result = build_summary()
+def test_morocco_conflicting_academy_dates_remain_visible_in_development_summary(result) -> None:
     development = result["countries"]["MAR"]["dimensions"]["development_quality"]
 
     assert development["event_count"] == 2
@@ -121,9 +128,7 @@ def test_morocco_conflicting_academy_dates_remain_visible_in_development_summary
     )
 
 
-def test_summary_limitations_forbid_event_count_as_quality_proxy() -> None:
-    result = build_summary()
-
+def test_summary_limitations_forbid_event_count_as_quality_proxy(result) -> None:
     assert any(
         "Event count is documentation coverage" in limitation
         for limitation in result["limitations"]
@@ -135,9 +140,7 @@ def test_summary_limitations_forbid_event_count_as_quality_proxy() -> None:
 
 
 
-def test_heldout_structural_countries_are_labelled_and_not_mixed_with_review_events() -> None:
-    result = build_summary()
-
+def test_heldout_structural_countries_are_labelled_and_not_mixed_with_review_events(result) -> None:
     expected_counts = {
         "DEU": 3,
         "BRA": 3,
@@ -156,9 +159,7 @@ def test_heldout_structural_countries_are_labelled_and_not_mixed_with_review_eve
         )
 
 
-def test_heldout_dimension_timelines_preserve_official_milestones() -> None:
-    result = build_summary()
-
+def test_heldout_dimension_timelines_preserve_official_milestones(result) -> None:
     germany = result["countries"]["DEU"]
     assert germany["dimensions"]["development_quality"]["event_count"] == 1
     assert germany["dimensions"]["development_quality"]["first_event_year"] == 2022
@@ -184,9 +185,7 @@ def test_heldout_dimension_timelines_preserve_official_milestones() -> None:
     assert san_marino["dimensions"]["squash_tradition"]["first_event_year"] == 1928
 
 
-def test_summary_explicitly_forbids_using_heldout_events_for_model_fit() -> None:
-    result = build_summary()
-
+def test_summary_explicitly_forbids_using_heldout_events_for_model_fit(result) -> None:
     assert any(
         "Held-out validation events" in limitation
         and "must not be used to fit" in limitation

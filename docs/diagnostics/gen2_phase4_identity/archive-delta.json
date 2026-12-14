@@ -1,0 +1,406 @@
+{
+  "type": "gen2.v5.archive-delta.v1",
+  "source_order": [
+    {
+      "run": 49170904575,
+      "job": 151261231114,
+      "sha": "b97ebca980266ab6d596937da1aaf1eaa5de1f18"
+    },
+    {
+      "run": 49181250025,
+      "job": 151294422772,
+      "sha": "91a0d79e3863424b7a30bc9ca1b4381595c98148"
+    }
+  ],
+  "input": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+  "migration_root": "350746d54f03b70df5325d452f99c6d5eeb433e99f32051f18f4d0c184124dae",
+  "first_opening_delta": [
+    "tour"
+  ],
+  "known_w2_ids": 3,
+  "unknown_archive_w2_ids": [
+    "play-003",
+    "confirm-003"
+  ],
+  "matched_later_ids": 63,
+  "seen_distinct_archive_ids": 66,
+  "total_rallies": [
+    37548,
+    37523
+  ],
+  "strict_comparison": "FAILED",
+  "weeks": [
+    {
+      "week": 3,
+      "match_count": 51,
+      "rallies": [
+        2769,
+        2769
+      ],
+      "strict_fields": [],
+      "additional_fingerprint_deltas": {
+        "slot_hash": false,
+        "entry": false,
+        "results": [],
+        "new_state": [
+          "root",
+          "tour"
+        ]
+      },
+      "head": "gen2-saved-a6bb5dc861d34d389741d29e3b0c5e78",
+      "roots": [
+        "0c28ab625d3b1c8e2e649b9c15d665c016e10acab8d59e3aabceec57b1b1045d",
+        "aaa5542608a2682749c10eaecfe250f29bf9e14ccaf0f23e24fb53cea194517c"
+      ],
+      "players": [
+        "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944",
+        "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944"
+      ]
+    },
+    {
+      "week": 4,
+      "match_count": 86,
+      "rallies": [
+        4807,
+        4807
+      ],
+      "strict_fields": [
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": false,
+        "results": [
+          "FAX-ACCEPT-WT-005",
+          "FAX-ACCEPT-WT-006"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking"
+        ]
+      },
+      "head": "gen2-saved-de35a0dbf2a3489ea13bf83fd7718942",
+      "roots": [
+        "63c5d335f0160dbc54cb45b227d42dada8a9e9303fbb900b43ca21573c030c49",
+        "5118d28d32e9cc79693f87a3f9ef596800651c9a3d46b08768925188d18432e3"
+      ],
+      "players": [
+        "382f9cb5e72d5a54b5cd9e76006d967531c5e6751e1cda0309c6752e779da31a",
+        "cba71e55d403c48161cdb4cfb1a32acf1516383cd39194dd7d52d7d85f8ad60a"
+      ]
+    },
+    {
+      "week": 5,
+      "match_count": 35,
+      "rallies": [
+        2016,
+        2016
+      ],
+      "strict_fields": [
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-007"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "roots": [
+        "81675d4ebaeba61fb89a1de73bde45184cb8c4bf625b2af4920cecc1e1ad0808",
+        "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a"
+      ],
+      "players": [
+        "fa09da9c53f2d654fd4b02bb2655baa7957cf0c9687e07c2c05b928518742c3e",
+        "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b"
+      ]
+    },
+    {
+      "week": 6,
+      "match_count": 51,
+      "rallies": [
+        2865,
+        2865
+      ],
+      "strict_fields": [
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-008"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-26eca3fce2104f28809dac0478375b27",
+      "roots": [
+        "a5e72dbe9442184af9352300575230b351870f30b17535bf3989a9ee558eaec2",
+        "2628e47e6b72fbbd9570ed586913bba5edb20a6952d553ad6915415bde9d9f38"
+      ],
+      "players": [
+        "c18b23bfac58ee765683501740099bd24cbd6f3886cd8c9820e290acf7cbf0c0",
+        "2fb60b9bc7e81db1d8f59e127f3a54eeb1829eed065f0fb3ba59aea4724b7a40"
+      ]
+    },
+    {
+      "week": 7,
+      "match_count": 86,
+      "rallies": [
+        4803,
+        4803
+      ],
+      "strict_fields": [
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-009",
+          "FAX-ACCEPT-WT-010"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-44b4ae43407a4525bc39eeb0040edc74",
+      "roots": [
+        "4b83dea0ba29006866f0d87a7a1c9f900109170bc22ed487cf1f687b6a57fc1f",
+        "3bf505cadc36e04b93942fa3de091510d3614f2adddf5742456de73d9dc86b15"
+      ],
+      "players": [
+        "2168650ce306965c1c09de329ac17e5e944a88a5713c95a8dbf50912e4fb1a09",
+        "1af1571f9b29141bb050ef365b4f9a73149a6b7ae149f02b9c5eecb3c1f32bd6"
+      ]
+    },
+    {
+      "week": 8,
+      "match_count": 35,
+      "rallies": [
+        2283,
+        2283
+      ],
+      "strict_fields": [
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-011"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-6d3f94d675fc44a79f3b112467fd25e5",
+      "roots": [
+        "6827a176578628e379404a0ebd992b22f0ebbc4793158c97eee11b1e54411e4e",
+        "d453156b6e89aa893784f8b243088c6551d00028947bd353a8929a87ad873b54"
+      ],
+      "players": [
+        "e3ce341e4eb3b12c160582df5d0fb3d4b63d0238e14be18b1d65677f38d626c5",
+        "6df5fc2fa3eaeae91ad43fca8356c99413cc3f88c45f140f057929376ebd52e1"
+      ]
+    },
+    {
+      "week": 9,
+      "match_count": 51,
+      "rallies": [
+        3042,
+        3046
+      ],
+      "strict_fields": [
+        "rallies",
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-012"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking"
+        ]
+      },
+      "head": "gen2-saved-8d8abde7f0044dea920c41859bebca90",
+      "roots": [
+        "51836f7331e90288e10f136247dfbf3106ea99aadb89297bd34614e9320fa849",
+        "24d964958eeece6310827ff1fe4f396725ea6b893481754a6d92c9dd76acdb4b"
+      ],
+      "players": [
+        "41369da3751f0a11a25ff4ebd01d78b3c3e60b1d8261f736fddbed46792ca473",
+        "1185c5c8c37f59562bc71f14bbdccfd8d7f14a489cff156aa3538cfea6fac5d7"
+      ]
+    },
+    {
+      "week": 10,
+      "match_count": 86,
+      "rallies": [
+        4974,
+        4973
+      ],
+      "strict_fields": [
+        "rallies",
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-013",
+          "FAX-ACCEPT-WT-014"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-480c847474684715aed7548928ad7f1a",
+      "roots": [
+        "7fb0001f00156d251d8e7016a1edc1520cc198505a9bbf65e149edd0bc0350e7",
+        "80375fd0b05748067576eea4d4d38d60a94304e6c13f40bcb74c6f624266426b"
+      ],
+      "players": [
+        "6a1631ee527e7d92470e8d5c56e7a31b00b5a7f4161753def78a7be04d62ab01",
+        "82f579e927f41d37ddf113628d55adff4b3e1402b638dcd0803d1cbd419f1998"
+      ]
+    },
+    {
+      "week": 11,
+      "match_count": 35,
+      "rallies": [
+        2107,
+        2058
+      ],
+      "strict_fields": [
+        "rallies",
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-015"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking",
+          "turn_pro"
+        ]
+      },
+      "head": "gen2-saved-0d9888dd6f444166912fcc1afeedd873",
+      "roots": [
+        "acbe2d43319442e3a967fb0ce1a3a05b2bf523e267eb702d90f72127461b5616",
+        "ded61e2e68073a17818cacd830925c85bae2512c44467b0b1ba4b12a21d17147"
+      ],
+      "players": [
+        "450ba229d43dae43ee9efa24097624ba291b994d2ceca893b1ce1e4205fbb061",
+        "6f03017bd246051aff0b22fb990ccee4b67c2d1a009ef2f6c03e4f46e65e3116"
+      ]
+    },
+    {
+      "week": 12,
+      "match_count": 51,
+      "rallies": [
+        3186,
+        3179
+      ],
+      "strict_fields": [
+        "rallies",
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-016"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking"
+        ]
+      },
+      "head": "gen2-saved-df2c4e6c658148afa539ada4c3b9b6ac",
+      "roots": [
+        "31710880a138783973b137de23b6d1de5c75e3697965929508317417fe8ce552",
+        "06a3a0878384a8043fad5039ee14d80a032b54a038a04ecb9342370edeceafcd"
+      ],
+      "players": [
+        "1016f8109e16a33e7e90ffed7dbdd76ca69bc68862658cdae02dc711e0249823",
+        "f06b560cb6f26863487e12d41ac97e72211ea0aea9b29acfd84b4d328eef74b8"
+      ]
+    },
+    {
+      "week": 13,
+      "match_count": 86,
+      "rallies": [
+        4696,
+        4724
+      ],
+      "strict_fields": [
+        "rallies",
+        "players"
+      ],
+      "additional_fingerprint_deltas": {
+        "slot_hash": true,
+        "entry": true,
+        "results": [
+          "FAX-ACCEPT-WT-017",
+          "FAX-ACCEPT-WT-018"
+        ],
+        "new_state": [
+          "root",
+          "checkpoint",
+          "tour",
+          "ranking"
+        ]
+      },
+      "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+      "roots": [
+        "a682b47d7c424652f0a915470c339ea31eaecfbf3210356645251302ce1678d2",
+        "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe"
+      ],
+      "players": [
+        "7497d3662979c16f8b3514ecbae74215c7e60d0f92d37b8a90de6b77a2aa31c9",
+        "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a"
+      ]
+    }
+  ]
+}

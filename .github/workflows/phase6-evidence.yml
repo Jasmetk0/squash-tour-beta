@@ -44,6 +44,10 @@ jobs:
               detail["red"] = [[r["name"], r["id"],r["conclusion"]] for r in rows
                                if r["conclusion"] not in (None, "skipped", "success", "neutral")]
               print("QUALITY",n,json.dumps(detail))
+              for item in rows:
+                  if "sonar" in item["name"].lower() and item["conclusion"] == "failure":
+                      output = item["output"]
+                      print("SONAR_GATE", n, json.dumps([output["title"], (output["summary"] or "")[:1600]]))
               if n != "2169":
                   continue
               for row in rows:

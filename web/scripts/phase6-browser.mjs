@@ -100,6 +100,7 @@ async function perform(page, index) {
     if (before.mode === 'serial')
       await page.until('serial verification', async () => (await page.get('history-state'))?.verified === 'true')
   }
+  const from = app.requests.length
   const start = Date.now()
   await page.click(action, true)
   const review = await page.until('Preview', () => page.get('review'))
@@ -108,7 +109,9 @@ async function perform(page, index) {
   if (action === 'resolve-live-entry') {
     item.finals_participants = await page.evaluate('document.querySelectorAll(\'[data-testid="finals-field"] tbody tr\').length')
   }
-  const preview = app.requests.filter(x => x.route === 'preview').at(-1)
+  const preview = app.requests.slice(from).find(x => x.route === 'preview')
+  if (!preview || preview.status !== 200 || !preview.complete)
+    throw Error('Missing completed Chrome Preview trace for this action')
   const history = app.requests.find(x => x.route === 'verified')
   item.preview_overlap = !!(history && history.start <= preview.start && (!history.end || history.end > preview.start))
   if (index === 0 && env.PHASE6_REQUIRE_OVERLAP === '1') assert(item.preview_overlap, 'No Preview overlap')
@@ -120,7 +123,9 @@ async function perform(page, index) {
     return next && next.snapshot !== before.snapshot && next
   }, 245000)
   item.execute_refresh_ms = Date.now() - executeStart
-  const execute = app.requests.filter(x => x.route === 'execute').at(-1)
+  const execute = app.requests.slice(from).find(x => x.route === 'execute')
+  if (!execute || execute.status !== 201 || !execute.complete)
+    throw Error('Missing completed Chrome Execute trace for this action')
   item.execute_overlap = !!(history && history.start <= execute.start && (!history.end || history.end > execute.start))
   item.draft = summary(draft)
   assert.equal(draft.saved, 'false')
@@ -139,6 +144,9 @@ async function perform(page, index) {
     assert.notEqual(saved.head, draft.head)
     assert.notEqual(saved.snapshot, draft.snapshot)
     assert.equal((await page.get('history-state')).verified, 'false')
+    const write = app.requests.slice(from).find(x => x.route === 'save')
+    if (!write || write.status !== 201 || !write.complete)
+      throw Error('Missing completed Chrome Save trace for this action')
     item.save_refresh_ms = Date.now() - saving
     item.saved = summary(saved)
   }

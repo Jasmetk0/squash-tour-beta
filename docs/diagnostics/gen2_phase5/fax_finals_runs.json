@@ -1,0 +1,81 @@
+{
+  "schema": "phase5_fax_finals_evidence.v1",
+  "as_of": "2026-12-14T11:34:35.807Z",
+  "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
+  "branch": "work/phase5-fax-full-20261214",
+  "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
+  "accepted": false,
+  "controls": [
+    {
+      "name": "synthetic-authority-controls",
+      "sha": "bcd40ff421d49b438dae2f16d481c5d8f2fc94f5",
+      "run": 49274903201,
+      "job": 151602405204,
+      "status": "success",
+      "existing_checks": 108,
+      "separate_synthetic_cases": 4
+    },
+    {
+      "name": "old-platinum-080-W2",
+      "sha": "231df5a0929de9a4daeb79d43d30c7324f3355b5",
+      "run": 49275328281,
+      "job": 151603865554,
+      "status": "success",
+      "native_head": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "migration_root": "350746d54f03b70df5325d452f99c6d5eeb433e99f32051f18f4d0c184124dae",
+      "head": "gen2-saved-3f02e1d3b1df5e408ef982564fbc41a4",
+      "matches": 35,
+      "replay": {
+        "revisions": 5,
+        "commands": 11,
+        "anchor": "not-used"
+      }
+    },
+    {
+      "name": "prior-native-reproduction-input",
+      "sha": "b86e9b69d12bbc7db335913694a0ec272a1da66d",
+      "run": 49273402885,
+      "job": 151597227317,
+      "status": "in_progress",
+      "blocker": "First W2 driver expected a JSON list instead of the internal tuple. Corrected for the annual run."
+    }
+  ],
+  "annual": {
+    "run": 49275884700,
+    "job": 151605836937,
+    "status": "in_progress",
+    "last_verified": "population, first restart, prestart notices and historical check",
+    "next": "validate, draw, health, W1, W2 migration and W61 Finals"
+  },
+  "artifact_columns": [
+    "id",
+    "name",
+    "digest",
+    "archive_bytes"
+  ],
+  "receipts_by_run": {
+    "49273402885": [
+      [
+        16743699747,
+        "phase5-fax-entry",
+        "sha256:a5e3363d417f7caf24bacd7b4ec20fead815ddb814545b45936d4aecb4995816",
+        18428
+      ],
+      [
+        16742464105,
+        "phase5-fax-population",
+        "sha256:e8f7066aa8595ae8ce94f4c427959993df155093c7704229f4a205ca6bb9eea2",
+        7874
+      ]
+    ],
+    "49275884700": [
+      [
+        16745156298,
+        "phase5-fax-population",
+        "sha256:9847e7e6d8c27da585553abf3b84964ae78172fc2cebe51be350d30249a671ab",
+        8944
+      ]
+    ]
+  },
+  "private_database_uploaded": false
+}

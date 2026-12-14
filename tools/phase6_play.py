@@ -84,7 +84,7 @@ def _saved(db, branch):
         return row[0]
 
 
-def session(db, run, branch, actions, label, expected, *, light=False, overlap=False):
+def session(db, run, branch, actions, label, expected, *, light=False, overlap=False, verify_final=False):
     from tests.api.test_saved_revision_history_api import _free_port
 
     port = str(_free_port())
@@ -103,7 +103,7 @@ def session(db, run, branch, actions, label, expected, *, light=False, overlap=F
             env = dict(os.environ, PHASE6_STARTED_MS=started, PHASE6_EXPECT_HEAD=expected,
                        PHASE6_EXPECT_PLAYERS="8" if run == "run" else "1000",
                        PHASE6_REPORT=str(receipt), PHASE6_LIGHT=str(int(light)),
-                       PHASE6_REQUIRE_OVERLAP=str(int(overlap)))
+                       PHASE6_REQUIRE_OVERLAP=str(int(overlap)), PHASE6_VERIFY_FINAL=str(int(verify_final)))
             node = subprocess.Popen(["node", "scripts/phase6-browser.mjs", port, run, branch, *actions],
                                     cwd="web", env=env)
             processes["browser_and_driver"] = node.pid
@@ -135,7 +135,7 @@ def small():
         subprocess.run(invoke("migrate", source, target, "--run", "run", "--branch", "branch",
                               "--saved-head", head), check=True, timeout=120)
         for label in ("first", "restart"):
-            head = session(target, "run", "branch", ["next-slot"], label, head, light=True)
+            head = session(target, "run", "branch", ["next-slot"], label, head, light=True, verify_final=True)
 
 
 if __name__ == "__main__":

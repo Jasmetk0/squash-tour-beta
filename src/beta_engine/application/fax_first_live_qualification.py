@@ -37,9 +37,12 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 
 def _require_live_cut(binding, week, play):
     public = binding.public_at(week, play=play)
-    if not public or public["window"] != "qualification" or not public["ranking"]:
-        raise ValueError("Qualification requires an open window and public Entry ranking")
-    if binding.publication.effective.ordinal != -1 or binding.timing.main_open.ordinal != -2:
+    error = "Qualification requires an open window and public Entry ranking"
+    if not public or public["window"] != "qualification":
+        raise ValueError(error)
+    if not public["ranking"]:
+        raise ValueError(error)
+    if (binding.publication.effective.ordinal, binding.timing.main_open.ordinal) != (-1, -2):
         raise ValueError("The W1 Qualification must use the YW36 Entry cutoff")
 
 

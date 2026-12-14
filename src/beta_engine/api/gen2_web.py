@@ -49,6 +49,11 @@ def mount_web(app, run, branch, port):
         })
         return response
 
+    @app.get("/internal-gen2/history-status", include_in_schema=False)
+    async def history_status():
+        # One process, one scoped reader and no other Branches on this host.
+        return {"busy": app.state.active_read.lock.locked()}
+
     @app.get(page, include_in_schema=False)
     async def admin_page(request: Request):
         if request.query_params.getlist("gen2") != ["active"] or request.query_params.getlist("branch") != [branch]:

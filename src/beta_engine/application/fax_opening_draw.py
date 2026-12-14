@@ -130,26 +130,46 @@ def _require_matching_submission(s, verdicts, actions):
         raise ValueError("Saved submission differs from the original application")
 
 
+def _historical_applications(packages):
+    actions = {}
+    for action in participation_index(packages).values():
+        if action.action == "definitive_wc":
+            continue
+        if action.source_fingerprint in actions:
+            raise ValueError("Duplicate historical application source")
+        actions[action.source_fingerprint] = action
+    return actions
+
+
+def _submission_verdicts(slots):
+    verdicts = {}
+    for slot in slots:
+        for verdict in slot.validations:
+            if verdict.application_id in verdicts:
+                raise ValueError("Duplicate Saved application verdict")
+            verdicts[verdict.application_id] = verdict
+    return verdicts
+
+
+def _require_complete_windows(actions, verdicts, submissions):
+    error = "Validate and Save both complete historical application windows before drawing"
+    if not actions or len(verdicts) != len(submissions):
+        raise ValueError(error)
+    if len(actions) != len(verdicts):
+        raise ValueError(error)
+    if set(actions) != {v.source_decision_fingerprint for v in verdicts.values()}:
+        raise ValueError(error)
+
+
 def _applications(payload, packages, life):
     scope = {"run_id": life.run_id, "branch_id": life.branch_id}
     slots = load_saved_application_validation_slots(payload, **scope) or ()
     submissions = load_saved_application_submissions(payload, **scope) or ()
-    actions = {
-        a.source_fingerprint: a
-        for a in participation_index(packages).values()
-        if a.action != "definitive_wc"
-    }
-    verdicts = {v.application_id: v for block in slots for v in block.validations}
-    if (
-        not actions
-        or len(verdicts) != len(submissions)
-        or set(actions) != {v.source_decision_fingerprint for v in verdicts.values()}
-    ):
-        raise ValueError(
-            "Validate and Save both complete historical application windows before drawing"
-        )
-    for s in submissions:
-        _require_matching_submission(s, verdicts, actions)
+    actions = _historical_applications(packages)
+    verdicts = _submission_verdicts(slots)
+    _require_complete_windows(actions, verdicts, submissions)
+    for submission in submissions:
+        _require_matching_submission(submission, verdicts, actions)
     return submissions
 
 

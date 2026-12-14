@@ -51,3 +51,38 @@ def test_owned_edition_requires_unique_source_consistent_payload_and_consecutive
     payload.update(event_id="A", season="2001/2003")
     with pytest.raises(ValueError, match="season"):
         resolve(event)
+
+
+def test_application_ids_are_unique_even_across_saved_windows():
+    from beta_engine.application.fax_opening_draw import _submission_verdicts
+
+    first = Record(application_id="joint", source_decision_fingerprint="original")
+    second = Record(application_id="joint", source_decision_fingerprint="replacement")
+    blocks = [Record(validations=[first]), Record(validations=[second])]
+    with pytest.raises(ValueError, match="Duplicate Saved application verdict"):
+        _submission_verdicts(blocks)
+    assert _submission_verdicts(blocks[:1]) == {"joint": first}
+
+
+def test_published_decisions_cannot_collapse_two_players_to_one_source(monkeypatch):
+    from beta_engine.application import fax_opening_draw as draw
+
+    rows = {
+        "one": Record(action="main", source_fingerprint="same"),
+        "two": Record(action="qualification", source_fingerprint="same"),
+    }
+    monkeypatch.setattr(draw, "participation_index", lambda packages: rows)
+    with pytest.raises(ValueError, match="Duplicate historical application"):
+        draw._historical_applications(None)
+    rows["two"].action = "definitive_wc"
+    assert draw._historical_applications(None) == {"same": rows["one"]}
+
+
+def test_two_different_verdicts_must_not_reuse_one_entry_decision():
+    from beta_engine.application.fax_opening_draw import _require_complete_windows
+
+    verdicts = {key: Record(source_decision_fingerprint="a") for key in ("first", "second")}
+    with pytest.raises(ValueError, match="complete historical"):
+        _require_complete_windows({"a": 1}, verdicts, [1, 2])
+    verdicts["second"].source_decision_fingerprint = "b"
+    _require_complete_windows({"a": 1, "b": 2}, verdicts, [1, 2])

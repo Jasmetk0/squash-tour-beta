@@ -69,7 +69,7 @@ def browser():
     assert report["initial"]["week"] == 61 and report["initial"]["season"] == 1
     assert report["actions"][0]["finals_participants"] == 8
     actions = ["adopt-saved-draw", "next-slot+", "next-slot+", "next-slot", "confirm-result", "season-transition"]
-    session(db, run, branch, actions, "after-restart", first, light=True)
+    session(db, run, branch, actions, "after-restart", first, light=True, verify_final=True)
     end = json.loads((PRIVATE / "after-restart.json").read_bytes())["final"]
     assert end["week"] == 1 and end["season"] == 2 and end["saved"]
     print("PHASE6_BROWSER_FINALS", json.dumps(end))

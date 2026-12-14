@@ -80,12 +80,13 @@ def stable_application_identity(slot, decision, *, slot_fingerprint=None):
 
 
 def _require_distinct_actions(actions):
-    if (
-        not actions
-        or len({(a.event_id, a.player_id) for a in actions}) != len(actions)
-        or len({a.source_fingerprint for a in actions}) != len(actions)
-    ):
-        raise ValueError("Missing or duplicate historical Entry decisions")
+    error = "Missing or duplicate historical Entry decisions"
+    if not actions:
+        raise ValueError(error)
+    if len({(a.event_id, a.player_id) for a in actions}) != len(actions):
+        raise ValueError(error)
+    if len({a.source_fingerprint for a in actions}) != len(actions):
+        raise ValueError(error)
 
 
 def _historical_actions(packages, week, ordinal):

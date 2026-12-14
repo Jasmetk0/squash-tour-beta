@@ -37,7 +37,7 @@ jobs:
           python -m compileall -q src/beta_engine/experiment_gen2 tools/phase*.py
           python -I tools/build_gen2_canonical.py
           python -I tools/build_gen2_canonical.py --check
-          python -m pytest -q -o addopts="" --tb=short tests/application/test_fax_saved_authorities.py tests/api/test_phase5_overlap.py \
+          python -m pytest -q -o addopts="" --tb=short tests/application/test_fax_saved_authorities.py tests/api/test_phase6_host.py tests/api/test_phase5_overlap.py \
             tests/application/test_opening_main.py tests/domain/test_native_canonical_knockout_contracts.py \
             tests/experiment_gen2/test_fax_regular_cutoffs.py tests/api/test_gen2_inspection_integrity.py \
             tests/api/test_gen2_inspection_workers.py tests/application/test_world_preview_ranges.py \
@@ -73,6 +73,10 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
+      - name: Hold a read across real Execute, Save and Restore
+        env:
+          SQUASH_GEN2_READ_V2: '1'
+        run: python -u tools/phase6_interleave.py
       - name: Restore native and Gen II archives, replay, play and save again
         run: python -m pytest -sv --maxfail=1 --tb=short tests/experiment_gen2/test_phase6_checkpoint.py
   browser:

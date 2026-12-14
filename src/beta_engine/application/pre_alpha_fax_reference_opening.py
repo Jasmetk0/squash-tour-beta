@@ -51,15 +51,18 @@ def _opening_shape(document: CanonicalPackageDocument) -> dict:
 
 
 def _require_test_packages(world, calendar, plan):
-    if (
-        world.package_type != PackageType.WORLD
-        or world.package_id != "official_fax_world" or world.source_version != 1
-        or calendar.package_type != PackageType.CALENDAR
-        or calendar.package_id != CalendarPackageRunAdapter.package_id_for_season(plan["season"])
-        or calendar.source_version != 1
-        or calendar.provenance.get("non_canonical_release_fixture") is not True
+    error = "The opening plan is restricted to the copied FAX V1 test Calendar"
+    if (world.package_type, world.package_id, world.source_version) != (
+        PackageType.WORLD, "official_fax_world", 1,
     ):
-        raise ValueError("The opening plan is restricted to the copied FAX V1 test Calendar")
+        raise ValueError(error)
+    calendar_id = CalendarPackageRunAdapter.package_id_for_season(plan["season"])
+    if (calendar.package_type, calendar.package_id, calendar.source_version) != (
+        PackageType.CALENDAR, calendar_id, 1,
+    ):
+        raise ValueError(error)
+    if calendar.provenance.get("non_canonical_release_fixture") is not True:
+        raise ValueError(error)
 
 
 def _require_opening_pair(calendar, plan):

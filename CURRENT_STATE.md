@@ -1,3 +1,16 @@
+# Generation II Phase 6 | internal integration candidate, 14 December 2026
+
+The baseline is `e8fb488147ea606d6083334c53c3f381c972e970`. Draft #2189 combines the pinned
+compatibility tree `43fb8b9019f3cdd877044fa1971e23da84304231` and the FAX
+pilot. A new process can resume a private SQLite snapshot after independent
+verification. [Archive procedure](docs/diagnostics/gen2_phase6/checkpoints.md).
+Use [the direct Admin launch](docs/GEN2_ACTIVE_WEB.md) only on loopback.
+Closed Edition evidence is separate from replay. The API-only mode, stock
+client and Viewer do not opt in. See #2177 for exact tested revisions,
+failures and the difference between representative W52 and late FAX.
+The second FAX schedule, 25-season acceptance, reference Windows hardware,
+quality gates, release clearance and owner approval remain outstanding.
+
 # Export and independent recovery evidence — 12 December 2026 (candidate)
 
 Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and

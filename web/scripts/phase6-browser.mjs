@@ -80,6 +80,10 @@ async function prepare(page, action) {
   await page.fill('Internal Gen II playability test · ' + action)
   await page.until(action + ' available', () => page.available(action), 12000)
 }
+async function historyBusy(page) {
+  return page.evaluate("fetch('/internal-gen2/history-status', {cache:'no-store', signal:AbortSignal.timeout(10000)})" +
+    ".then(r => r.json()).then(data => data.busy)")
+}
 async function perform(page, index) {
   const action = actions[index].replace(/\+$/, '')
   const before = await page.get('active')
@@ -89,6 +93,10 @@ async function perform(page, index) {
   if (!light && index === 0) {
     await page.click('verify')
     await page.until('history request', () => app.requests.find(x => x.route === 'verified'))
+    if (before.mode === 'parallel' && env.PHASE6_REQUIRE_OVERLAP === '1') {
+      await page.until('server-side verification', () => historyBusy(page), 15000)
+      item.history_running = true
+    }
     if (before.mode === 'serial')
       await page.until('serial verification', async () => (await page.get('history-state'))?.verified === 'true')
   }
@@ -155,7 +163,16 @@ async function play(page) {
   const last = await page.get('active')
   report.final = summary(last)
   report.saved_head_revision_id = last.head
-  if (!light) {
+  if (!light || env.PHASE6_VERIFY_FINAL === '1') {
+    // The superseded response is never installed. Wait for its disposable
+    // readers to exit before opening another request with a fresh deadline.
+    const queued = Date.now()
+    await page.until('reader release', async () => {
+      if ((await historyBusy(page)) === false) return true
+      await new Promise(resolve => setTimeout(resolve, 450))
+      return false
+    }, 120000)
+    report.previous_read_drain_ms = Date.now() - queued
     const start = Date.now()
     await page.click('verify')
     await page.until('complete history', async () => (await page.get('history-state'))?.verified === 'true')

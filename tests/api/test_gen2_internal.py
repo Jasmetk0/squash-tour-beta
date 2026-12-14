@@ -313,6 +313,35 @@ def test_serial_result_bytes_are_exact_and_scoped(native_slot):
 
 
 @pytest.mark.pr_critical
+def test_slot_assembly_uses_original_result_chunks_in_canonical_order(native_slot):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding, _object_parts
+
+    owner = SimpleNamespace(run_id=native_slot.run_id, branch_id=native_slot.branch_id)
+    evidence = SlotEncoding(owner, {})
+    matches = tuple(
+        calculate_match(native_slot, item, _observe_match=evidence.capture)
+        for item in native_slot.remaining[:2]
+    )
+    for match in matches:
+        raw = evidence.entries[id(match)].encoded
+        parts = _object_parts(match, "result", (raw,))
+        assert sum(part is raw for part in parts) == 1
+        assert b"".join(parts).decode() == u_text(match.model_dump(mode="json"))
+
+    for order in (matches, matches[::-1]):
+        slot = native_slot.model_copy(update={
+            "accepted": order, "inherited_match_ids": ('Žluťoučký "míček"\n🎾',)
+        })
+        assert evidence.compose(owner, slot) == u_text(slot.model_dump(mode="json"))
+    matches[-1].result.rally_log.events[-1].event_hash = "a" * 64
+    assert evidence.compose(owner, slot) is None
+
+
+@pytest.mark.pr_critical
 def test_serial_evidence_is_cleared_after_rejected_execution(monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from types import SimpleNamespace

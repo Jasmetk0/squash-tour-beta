@@ -1,75 +1,33 @@
-name: Phase 7 verify merge trees with no ref changes
+name: Phase 7 bounded private transport validation
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
 permissions: {}
 jobs:
-  reconcile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+  roundtrip:
     permissions:
       contents: read
-      actions: read
-      checks: read
-      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: |
-            .github/workflows
-            docs/GEN2_DEVELOPMENT_ROADMAP.md
-          sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Verify ancestry and model combined trees without updating any refs
+          ref: storage
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked environment
         run: |
-          set -eu
-          base=642e209574408af660c8c44713e6e6133812aad9
-          play=60c378bf209b559c3809a7a6c0225aba5ee52089
-          fax=924b982acc7e7f914aa6549c239429609c2a69d7
-          test "$(git rev-parse "$base^{tree}")" = 53382478a6d29c74a7f6ad8339449f47194ab633
-          for rev in d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3 eec38a03a5da7c6d764979cfd44bcfb3007477e9 2e894eb5c949fa9db20ac05cc29c8393f2fc035f b6e33a6ac5d0a6085847bcee2ed360119f617e1c 6c25b8b53279f75753b8b87efe826b9e59451675 2047d7b91530b10b4ef10f92072ae915ba5bf60c a98b396b29dc716fcf044d4eeb2d149cd28a0911 d409f68a1e9d6c643e99f835cceca9809ab11adb f87a401d3c399ce05a7054649ca3984274cba6cf 71b859334d787f19433ae9d0016e545d54909a3d 43fb8b9019f3cdd877044fa1971e23da84304231; do
-            git merge-base --is-ancestor "$rev" "$base"
-            echo "ANCESTOR $rev"
-          done
-          git merge-base --is-ancestor "$fax" "$play"
-          merged=$(git merge-tree --write-tree "$base" "$play")
-          test "$merged" = "$(git rev-parse "$play^{tree}")"
-          echo "TREE_USER $merged"
-          git diff --stat "$base" "$play" | tail -1
-          export GIT_AUTHOR_NAME="Tree check" GIT_AUTHOR_EMAIL="tree@invalid.local" GIT_COMMITTER_NAME="Tree check" GIT_COMMITTER_EMAIL="tree@invalid.local"
-          for child in ad73046437f1ec0bca2aac925b2d4df79ff315bd 5470f6796c5416d6f48f70b31a494a310193de58 3bb106e5b532c523732a19bfd5595958f058288e; do
-            merged=$(git merge-tree --write-tree "$base" "$child")
-            echo "TREE_PREVIEW $child $merged"
-            base=$(git commit-tree "$merged" -p "$base" -p "$child" -m 'Temporary tree comparison, local and unreachable')
-          done
-          echo "TREE_DOCS_AND_PLAY $(git merge-tree --write-tree "$base" "$play")"
-          if git merge-tree --write-tree --name-only 642e209574408af660c8c44713e6e6133812aad9 "$fax" > "$RUNNER_TEMP/overlap"; then
-            echo "No independent conflicts"
-          else
-            test "$?" -eq 1
-            sed -n '2,/^$/p' "$RUNNER_TEMP/overlap"
-          fi
-      - name: Verify current PR metadata, old and new checks against exact heads
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Verify offline object transfer, real SQLite and recovery
         run: |
-          python -I - <<'PY'
-          import json, os, urllib.request
-          def read(path):
-              req=urllib.request.Request('https://api.github.com/repos/Jasmetk0/squash-tour-beta/'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
-              with urllib.request.urlopen(req,timeout=20) as r:
-                  return json.load(r)
-          for key,sha in {"2169":"924b982acc7e7f914aa6549c239429609c2a69d7","2177":"5470f6796c5416d6f48f70b31a494a310193de58","2189":"60c378bf209b559c3809a7a6c0225aba5ee52089","2190":"3bb106e5b532c523732a19bfd5595958f058288e","2191":"ad73046437f1ec0bca2aac925b2d4df79ff315bd","b":"642e209574408af660c8c44713e6e6133812aad9"}.items():
-              results=read('commits/'+sha+'/check-runs?per_page=100')
-              print("EXTERNAL",key,results['total_count'],json.dumps([[j["name"], j["id"],j["conclusion"]] for j in results["check_runs"] if j["conclusion"] not in ("skipped","success") or j["app"]["slug"]!="github-actions"]))
-              if key!="b":
-                  item=read("pulls/"+key)
-                  print("LIVE",key,item["head"]["sha"],item["base"]["sha"],item["merge_commit_sha"],item["mergeable_state"])
-              for j in results["check_runs"]:
-                  if 'SonarCloud' in j["name"] and j["conclusion"]=="failure":
-                      print("SONAR",key,json.dumps((j["output"].get("summary") or "")[:700]))
-          PY
+          python -m pytest -o addopts="" -q -s --tb=short tests/experiment_gen2/test_phase7_reference.py
+          python -m tools.phase7_reference --help
+          git diff --exit-code
 

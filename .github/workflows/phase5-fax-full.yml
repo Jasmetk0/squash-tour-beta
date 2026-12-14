@@ -1,0 +1,112 @@
+name: Phase 5 FAX with Finals, fixed identity and replay
+on:
+  push:
+    branches:
+      - 'work/phase5-fax-full-20261214'
+    paths:
+      - '.github/workflows/phase5-fax-full.yml'
+      - 'tools/phase5_fax_inputs.py'
+      - 'tools/phase5_fax_chain.py'
+
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 72
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Build the optional canonical writer
+        run: |
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Native v5 create restart history check
+        run: |
+          set -eu
+          for stage in create restart history check; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Save population proofs
+        if: always() && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-population
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Native v5 validate draw native joint
+        run: |
+          set -eu
+          for stage in validate draw native joint; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Save entry proofs
+        if: always() && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-entry
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Native v5 play verify
+        run: |
+          set -eu
+          for stage in play verify; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Save w2 proofs
+        if: always() && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w2
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Migrate only this new W2 with full native checks
+        run: python -u tools/phase5_fax_chain.py migrate
+      - name: Open privately and play to W2
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'verify'
+        run: python -u tools/phase5_fax_chain.py 2
+      - name: Open privately and play to W5
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'verify'
+        run: python -u tools/phase5_fax_chain.py 5
+      - name: Save w5 proofs
+        if: always() && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-w5
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Full Python replay from migration without an anchor
+        if: always() && !cancelled() && hashFiles('fax-proof/seal.json') != ''
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/phase5_fax_chain.py audit
+      - name: Verify the tracked repository remains unchanged
+        if: always()
+        run: git diff --exit-code HEAD
+      - name: Save review proofs
+        if: always() && hashFiles('fax-proof/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-fax-review
+          path: fax-proof/*.json
+          if-no-files-found: error
+          retention-days: 30

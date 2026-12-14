@@ -216,7 +216,7 @@
       "id": 49352456193,
       "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "scope": "late FAX 1000, Chrome, replay",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49352462480,
@@ -245,106 +245,85 @@
   ],
   "checkpoints": [
     {
-      "label": "W2-open",
-      "status": "restore and play through W5 succeeded",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "W13",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "W26",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "W39",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "W52",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "before-finals",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "after-finals",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
-      "label": "S2-W2",
-      "status": "restored in temporary job",
-      "retained": false,
-      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
-    },
-    {
       "label": "prestart",
+      "head": "saved-revision-82266873a5f054de92cd143398855100",
+      "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+      "bytes": 145711104,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "W2-open",
+      "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "bytes": 15933440,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "W13",
+      "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+      "bytes": 126754816,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "W26",
+      "head": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3",
+      "bytes": 248299520,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "W39",
+      "head": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a",
+      "bytes": 371290112,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "W52",
+      "head": "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3",
+      "bytes": 495222784,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "before-finals",
+      "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+      "bytes": 569511936,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "after-finals",
+      "head": "gen2-saved-d3f5ae9d4a8f55bfa7064d86ca100992",
+      "root": "ad1d85e348bd3c452e31602acd10090102a3f54ca5405c137602e380cb0faa2c",
+      "bytes": 571351040,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     },
     {
       "label": "S2-W2",
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4",
+      "bytes": 575021056,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
       "retained": false,
-      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-      "status": "restored in temporary job"
+      "status": "verified independent restore, ephemeral worker"
     }
   ],
   "browser": {
@@ -352,11 +331,11 @@
     "players": 8,
     "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "result": "two real next-slot commands with two Saves and a new process",
-    "late_fax": "Step 17 passed on 60c378bf (49352456193). W61 restored in Chrome, verification and Preview overlap, Execute, Save, restart, draw, slots, confirmation, S2 W1 and final full read. Separate fixed-ID replay still pending.",
+    "late_fax": "Passed on 60c378bf in Chrome, W61 to S2 W1, including full reads after Save and after season transition. See fax-verified.json.",
     "latest_small": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "retry": "60c378bf209b559c3809a7a6c0225aba5ee52089"
   },
-  "full_season": "7d69b599 browser to S2 W1. Both 7d69b599 and aa7b74a3 reached S2 W2 independently with exact native, ledger and command matches, no anchor.",
+  "full_season": "60c378bf, Phase 6. Separate private fixed-ID run through S2 W2 passed. All 23 native, ledger and command checks match. No second-season tournaments.",
   "unified": {
     "pr": 2189,
     "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
@@ -375,7 +354,7 @@
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "After job 151877152554, parse GEN2_BROWSER_REPORT and PHASE6_RESTORED, check steps 18–21 and record the exact replay result.",
+  "next": "Do not merge. Clear remaining #2169 CodeScene findings. Profile qualification and execution at the verified pre-Finals boundary. Retarget #2186 and #2187 only when their parents are in buuk. Recheck common head. A second tournament season needs approved sport and calendar authorities.",
   "local_recovery": {
     "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
     "launcher": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
@@ -435,5 +414,43 @@
       "overlap": 0,
       "seconds": 1238
     }
+  },
+  "verified": {
+    "run": 49352456193,
+    "job": 151877152554,
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "result": "success",
+    "season": {
+      "weeks_through": 62,
+      "players": 1000,
+      "editions": 80,
+      "matches": 3396,
+      "awards": 3476,
+      "native_revisions": 23,
+      "basis": "tools/phase5_fax_annual.py verified regular totals plus FAX5_RESULT play",
+      "browser_end": "S2 W1",
+      "replay_end": "S2 W2",
+      "second_season_editions_played": 0
+    },
+    "replay": {
+      "revisions": 336,
+      "steps": 730,
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "anchor": "not-used"
+    },
+    "equivalent": {
+      "native": true,
+      "ledger": true,
+      "commands": true
+    },
+    "metrics": "fax-verified.json",
+    "browser_restarted_on_saved_head": true,
+    "all_nine_restores": true,
+    "retained_database": false,
+    "buuk_unchanged": true,
+    "windows_tested": false,
+    "product_default_changed": false,
+    "ready_for_merge": false
   }
 }

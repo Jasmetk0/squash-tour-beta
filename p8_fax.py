@@ -84,7 +84,7 @@ def measure(pair, labels, position, previous, native):
         result.update(label=label, cap=mib, write=elapsed, read=elapsed_read, full=mib==4, exact=True,
                       repeated=0, physical=sum(p.stat().st_size for p in store.iterdir()),
                       allocated=sum(p.stat().st_blocks * 512 for p in store.iterdir()),
-                      count=len(list(store.iterdir())), peak_kib=[resource.getrusage(k).ru_maxrss for k in (0,-1)])
+                      count=len(list(store.iterdir())), peak_kib=[resource.getrusage(k).ru_maxrss for k in (resource.RUSAGE_SELF,resource.RUSAGE_CHILDREN)])
         print("P8PACK",json.dumps(result, separators=(",",":")),flush=True)
         results[mib] = target
     return results[4]
@@ -119,8 +119,10 @@ def main():
         process("tools.phase5_fax_chain",n,mode="verify")
     e = seal(labels[1],first.name,False)
     measure(e,labels,1,previous,False)
-    bench([c,e],"l5")
     bench([a,b],"native")
+    bench([c,e],"l5")
+    subprocess.run([sys.executable, "-u", "-m", "tools.phase8_payload", c[0] / "career.sqlite",
+                    e[0] / "career.sqlite", "--label", "l5"], check=True)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,12 @@
 # Gen II · Phase 5 · průběžné předání 14. 12. 2026
 
-Čtvrtý kontrolní bod v 13.06 SEČ. Navazuje na [fázi 4](../gen2_phase4/README.md) v `09ca94130c1b62c8a15c8bf37cff24ad4e9b02f5`. Pouze interní pre-alpha. O merge rozhoduje Radim. Žádné produkční přepnutí, změna historických oprávnění, seedů či prahů. Žádná akceptace sezony.
+Pátý kontrolní bod v 13.39 SEČ. Navazuje na [fázi 4](../gen2_phase4/README.md) v `09ca94130c1b62c8a15c8bf37cff24ad4e9b02f5`. Pouze interní pre-alpha. O merge rozhoduje Radim. Žádné produkční přepnutí, změna historických oprávnění, seedů či prahů. Žádná akceptace sezony.
+
+## Aktuální stav ve 13.39 SEČ
+
+[Kompletní kontroly](checks.json), [ověření všech stránek GitHubu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49287336387/job/151645396077). Bez merge. #2185, #2186 a #2187 jsou Ready. Žádné otevřené základy se neposunuly. Na finálním #2186 `d409f68a1e9d6c643e99f835cceca9809ab11adb` prošlo 9/9 workflow, 63 úspěšných kontrol, 4 podmíněná přeskočení. [Souhrn Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49281261979/job/151645005953) uvádí 5 119 úspěchů, 5 přeskočení a žádný překryv. Pořadí #2171 → #2186 a #2183 → #2187. Po změně základů ověřit cílovou větev a skutečné kontroly znovu. SonarCloud na třech PR uspěl, na novém integrovaném buuk zatím nelze tvrdit výsledek. #2169 zůstává Draft s červeným CodeScene, 32 souborů pod doporučenou hodnotou. [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49276320862/job/151628670083) má 5 268 úspěchů a 5 přeskočení, žádný překryv.
+
+Obě historie jsou po W39 a pokračují samostatně k W52. Nový průchod s Finals ukládá jen doklady, W13 16748049719, W26 16750602016, W39 16752281583. [Identifikátory a ověřené kořeny po W13](https://github.com/Jasmetk0/squash-tour-beta/tree/1221bb20df5b5eabdc41de39639a93dd1d81de61/docs/diagnostics/gen2_phase5). U původní běžné v5 má W26 plný GET 50,474 s a opakovaný 0,986 s. Čeká se na W60 a replay, u nové historie na skutečné Finals a přechod. Níže je původní časový průběh.
 
 ## Základ a integrace
 

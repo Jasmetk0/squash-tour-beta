@@ -1,0 +1,273 @@
+{
+  "scope": "Generation II Phase 8 · explicit two-edition player contribution request on a shared segment. Existing browser uses size=1, no browser improvement inferred.",
+  "base": {
+    "pr": 2189,
+    "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089"
+  },
+  "candidate": {
+    "pr": 2215,
+    "sha": "a0c6df7ea378ea212d8561e53a326764fcb9b399"
+  },
+  "method": {
+    "inputs": "One restored FAX W2-open database, copied byte-identically into each fresh server. Each engine independently captured and restored this source. Real first ranking row, size=2 at start=0. No stub or mocked locator in the HTTP benchmark.",
+    "order": "One A/B/B/A sequence, Python writer. Arithmetic means then percent change relative to A.",
+    "clock": "Linux perf_counter wall through HTTP JSON decode. health_s is elapsed to loopback health, active_s the next GET, first_s their sum. None is browser first-use timing.",
+    "vectors": "cold and warm = [seconds, server CPU seconds, joined-child CPU seconds, read_bytes, write_bytes, rchar, wchar]. Server /proc/PID/stat and /proc/PID/io immediately around each GET. CPU sample resolution is kernel ticks. I/O includes unrelated descriptor traffic such as network and pipes. Physical counters can be zero on cached data.",
+    "peaks": "peak = [server tree simultaneous RSS sum, server RSS, largest observed single child RSS] in KiB sampled every ~25 ms across the session. Includes shared pages per process and may miss spikes. cpu_all spans whole server lifetime via RUSAGE_CHILDREN and includes active reads, warm repeat and teardown.",
+    "identity": "SHA-256 of JSON for active state, complete page payload, both individual edition details and full history in order. Separate warm equality and exact matching of selected contribution rows to all evidence on each start."
+  },
+  "fax_w2_open": {
+    "run": 49412417765,
+    "job": 152090997470,
+    "diagnostic": "cca460806e456e161017bafb4aad66905186dda9",
+    "probe": "tools/phase8_page.py",
+    "machine": {
+      "platform": "ubuntu-latest",
+      "python": "3.11.16",
+      "nproc": 4,
+      "memory_MiB": 15983,
+      "reader_cap": 4,
+      "match_workers": 0
+    },
+    "endpoint": "/v2/players/{first_ranked_player}/contributions?size=2",
+    "players": 1000,
+    "through": 1,
+    "live_week": 2,
+    "population_seed": 200001,
+    "gen2_seed": 231,
+    "closed_editions": 2,
+    "played_matches": 86,
+    "contributions": 1,
+    "full_inspection_mode": "serial",
+    "detail_lookup": "one spawned reader per independent dispatch, budget permitting",
+    "archive_database_bytes": 15933440,
+    "restored_sha256_both": "a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9",
+    "capture_s": [
+      7.9291,
+      7.1373
+    ],
+    "restore_s": [
+      7.0142,
+      7.0022
+    ],
+    "checkpoint": "Single observation for each engine. No inference of restore improvement.",
+    "subsequent_candidate_replay": {
+      "through": 2,
+      "matched_prefix_including_migration": 6,
+      "revisions_after_migration": 5,
+      "steps": 11,
+      "anchor": "not-used"
+    },
+    "means": {
+      "A": {
+        "wall": 12.04266,
+        "cpu": 12.02,
+        "cpuParent": 0.185,
+        "cpuReaders": 11.835,
+        "readBytes": 0,
+        "writeBytes": 40960,
+        "rchar": 39309791,
+        "wchar": 106117.5,
+        "warm": 0.00203,
+        "peakSum": 1215116,
+        "peakMain": 1110592,
+        "peakChild": 753938,
+        "allCpu": 31.29193,
+        "health": 7.489935,
+        "active": 0.48239,
+        "first": 7.972325
+      },
+      "B": {
+        "wall": 7.44792,
+        "cpu": 7.44,
+        "cpuParent": 0.185,
+        "cpuReaders": 7.255,
+        "readBytes": 0,
+        "writeBytes": 0,
+        "rchar": 19762794,
+        "wchar": 69891,
+        "warm": 0.0022,
+        "peakSum": 1259328,
+        "peakMain": 1099704,
+        "peakChild": 799944,
+        "allCpu": 26.359715,
+        "health": 7.29098,
+        "active": 0.41497,
+        "first": 7.70595
+      },
+      "delta_pct": {
+        "wall": -38.154,
+        "cpu": -38.103,
+        "cpuParent": 0,
+        "cpuReaders": -38.699,
+        "readBytes": null,
+        "writeBytes": -100,
+        "rchar": -49.726,
+        "wchar": -34.138,
+        "warm": 8.374,
+        "peakSum": 3.639,
+        "peakMain": -0.98,
+        "peakChild": 6.102,
+        "allCpu": -15.762,
+        "health": -2.656,
+        "active": -13.976,
+        "first": -3.341
+      }
+    },
+    "raw": [
+      {
+        "label": "A",
+        "writer": "off",
+        "cold": [
+          12.20433,
+          0.19,
+          12,
+          0,
+          81920,
+          39327111,
+          138519
+        ],
+        "warm": [
+          0.0022,
+          0,
+          0,
+          0,
+          0,
+          351,
+          1484
+        ],
+        "hash": "eee05899a1d8d719f4b5c73d5a13c0fa5706f8038daca98416572878413af79e",
+        "peak": [
+          1206180,
+          1104780,
+          742968
+        ],
+        "cpu_all": 32.17483,
+        "health_s": 7.87079,
+        "active_s": 0.53325,
+        "first_s": 8.40404
+      },
+      {
+        "label": "B",
+        "writer": "off",
+        "cold": [
+          7.43791,
+          0.18,
+          7.26,
+          0,
+          0,
+          19762794,
+          69891
+        ],
+        "warm": [
+          0.00187,
+          0.01,
+          0,
+          0,
+          0,
+          351,
+          1484
+        ],
+        "hash": "eee05899a1d8d719f4b5c73d5a13c0fa5706f8038daca98416572878413af79e",
+        "peak": [
+          1259264,
+          1101700,
+          799432
+        ],
+        "cpu_all": 26.6737,
+        "health_s": 7.31812,
+        "active_s": 0.41455,
+        "first_s": 7.73267
+      },
+      {
+        "label": "B",
+        "writer": "off",
+        "cold": [
+          7.45793,
+          0.19,
+          7.25,
+          0,
+          0,
+          19762794,
+          69891
+        ],
+        "warm": [
+          0.00253,
+          0,
+          0,
+          0,
+          0,
+          351,
+          1484
+        ],
+        "hash": "eee05899a1d8d719f4b5c73d5a13c0fa5706f8038daca98416572878413af79e",
+        "peak": [
+          1259392,
+          1097708,
+          800456
+        ],
+        "cpu_all": 26.04573,
+        "health_s": 7.26384,
+        "active_s": 0.41539,
+        "first_s": 7.67923
+      },
+      {
+        "label": "A",
+        "writer": "off",
+        "cold": [
+          11.88099,
+          0.18,
+          11.67,
+          0,
+          0,
+          39292471,
+          73716
+        ],
+        "warm": [
+          0.00186,
+          0,
+          0,
+          0,
+          0,
+          351,
+          1484
+        ],
+        "hash": "eee05899a1d8d719f4b5c73d5a13c0fa5706f8038daca98416572878413af79e",
+        "peak": [
+          1224052,
+          1116404,
+          764908
+        ],
+        "cpu_all": 30.40903,
+        "health_s": 7.10908,
+        "active_s": 0.43153,
+        "first_s": 7.54061
+      }
+    ],
+    "limits": [
+      "The repeat was slightly slower (2.03 to 2.20 ms). Whole-session sampled peak RSS sum increased by 3.64 percent and maximum single worker RSS by 6.10 percent.",
+      "One initial A sample wrote 81920 physical bytes and other samples zero. No conclusion on storage costs.",
+      "No claim for distinct segments or for single-edition, large late-season, concurrent or Windows UI work."
+    ]
+  },
+  "checks": {
+    "focused": {
+      "run": 49412417765,
+      "job": 152090997111,
+      "passed": 13,
+      "wall_s": 95.05
+    },
+    "transient_tree": {
+      "run": 49412625533,
+      "job": 152091733099,
+      "diagnostic": "add4fd0308e5b5869e10a5a87d4d02db371d58b5",
+      "pr2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "two_tree": "5a0c227e5140adcc6e41f6a1f76c5b5b1fa89045",
+      "page": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "three_tree": "d1b0d23b6eb597eca3df690170bc1c62437e5d60",
+      "three_tree_tests": 45,
+      "wall_s": 113.25
+    },
+    "caveat": "Overlapping selections. Do not add test counts. Only the combined three-way tree was exercised in the compatibility job. No independent external quality or release acceptance inferred."
+  }
+}

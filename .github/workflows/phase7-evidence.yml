@@ -1,4 +1,4 @@
-name: Phase 7 inspect latest quality and exact queue times
+name: Phase 7 collect all three critical suites
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
@@ -23,7 +23,7 @@ jobs:
               req=urllib.request.Request('https://api.github.com/repos/Jasmetk0/squash-tour-beta/'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
               with urllib.request.urlopen(req,timeout=20) as r:
                   return json.load(r)
-          for run in [49399212682,49400903818,49401110734]:
+          for run in [49399212682,49400903818,49401722908,49401110734]:
               rec=read("actions/runs/"+str(run))
               batch=read("actions/runs/"+str(run)+"/jobs?per_page=100")
               assert len(batch["jobs"])==batch["total_count"]

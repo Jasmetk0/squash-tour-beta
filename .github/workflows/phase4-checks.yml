@@ -10,6 +10,7 @@ jobs:
     permissions:
       contents: read
       checks: read
+      actions: read
       pull-requests: read
     steps:
       - name: Read exact check results and CodeScene locations
@@ -24,7 +25,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=25) as res:
                   return json.load(res)
           print("BUUK",read("commits/buuk")["sha"])
-          for n,sha in {"2169":"e38b0e289964cceb4a1f144d88d46d041fc3daee","2184":"5c8df0689457e68bb11fd31630ee317cb44bfb07","2185":"46a9a785df01cb3df8a3f5042eda53965094827a","2186":"a2ff8f68107c52fb036cb67bc71837eea31b5c0f"}.items():
+          for n,sha in {"2184":"5c8df0689457e68bb11fd31630ee317cb44bfb07","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"a2ff8f68107c52fb036cb67bc71837eea31b5c0f"}.items():
               pr = read("pulls/"+n)
               assert pr["head"]["sha"] == sha
               rows = []
@@ -46,4 +47,24 @@ jobs:
                           print("LOCATION", n, c["path"], c["start_line"], json.dumps([c["title"],c["message"][:200]]))
                       if len(data) < 100:
                           break
+          PY
+      - name: Validate selected reports and read only comparison and timing summaries
+        env:
+          GH_READ: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, io, json, os, subprocess, zipfile
+          root="repos/Jasmetk0/squash-tour-beta/actions/artifacts/"
+          for archive,signature in [[16730421162,"ebb8be2ef4da63afd1422568578052b1cedce1b4109b6f01e9bd7310140029c9"]]:
+              payload=subprocess.check_output(["gh","api",root+str(archive)+"/zip"],env=dict(os.environ,GH_TOKEN=os.environ["GH_READ"]))
+              assert hashlib.sha256(payload).hexdigest()==signature
+              with zipfile.ZipFile(io.BytesIO(payload)) as z:
+                  print("ARCHIVE",archive,[n for n in z.namelist() if "finals" in n or "compare" in n or "wire-" in n])
+                  for n in z.namelist():
+                      if not n.startswith(("compare-","wire-","finals-","paired-before.","boundary-")):
+                          continue
+                      row=json.loads(z.read(n))
+                      if isinstance(row,dict):
+                          row.pop("history",None)
+                      print("REPORT",archive,n,json.dumps(row,ensure_ascii=True)[:3500])
           PY

@@ -1,0 +1,277 @@
+"""Offline cost calibration from pinned, complete Fast CI telemetry.
+
+Run with python -m tools.critical_costs. Never called by CI to choose tests.
+The only proposed CI input is the JSON of per-module timing hints.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from hashlib import sha256
+from math import isclose, isfinite
+from pathlib import Path
+from statistics import mean, median, pstdev
+
+from tools.run_pr_critical_shard import (
+    SHARED_SETUP_SECONDS,
+    assign_modules,
+    module_ids_digest,
+)
+from tools.verify_critical_matrix import verify
+
+
+@dataclass(frozen=True)
+class Module:
+    cases: int
+    ids: str
+    shard: int
+    phase_seconds: float
+
+
+@dataclass
+class Capture:
+    modules: dict[str, Module]
+    setups: dict[str, list[tuple[str, float]]]
+
+    def exclusive(self) -> dict[str, float]:
+        """Charge a paid session fixture once, outside its first consumer."""
+        costs = {path: row.phase_seconds for path, row in self.modules.items()}
+        for charges in self.setups.values():
+            for path, duration in charges:
+                costs[path] -= duration
+                if costs[path] < 0:
+                    raise ValueError(f"Fixture charge exceeds the observed phases in {path}")
+        return costs
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def seconds(row):
+    value = row["seconds"]
+    if type(value) not in (int, float) or not isfinite(value) or value < 0:
+        raise ValueError("Invalid elapsed time")
+    return value
+
+
+def module_of(node):
+    return node.split("::", 1)[0]
+
+
+def shard_costs(events, summary, groups):
+    """Use complete phase reports. Attribute only reviewed, outer session setups."""
+    phases, modules, charges = Counter(), Counter(), {}
+    pending = {}
+    for row in events:
+        if row["kind"] == "fixture_setup":
+            source, name = row["fixture"].rsplit("::", 1)
+            if name in groups:
+                if (row["scope"] != "session" or source.rsplit(":", 1)[0] != "tests/api/conftest.py"
+                        or name in pending or name in charges):
+                    raise ValueError(f"Ambiguous shared fixture {name}")
+                pending[name] = seconds(row)
+        elif row["kind"] == "phase":
+            path = module_of(row["node_id"])
+            duration = seconds(row)
+            phases[row["phase"]] += duration
+            modules[path] += duration
+            if pending:
+                if row["phase"] != "setup" or sum(pending.values()) > duration:
+                    raise ValueError("Cannot attribute fixture cost to setup")
+                for name, elapsed in pending.items():
+                    if path not in groups[name]:
+                        raise ValueError(f"Unreviewed consumer {path} of {name}")
+                    charges[name] = path, elapsed
+                pending.clear()
+    if pending or any((name in charges) != bool(set(modules) & paths) for name, paths in groups.items()):
+        raise ValueError("Incomplete shared setup evidence")
+    if set(phases) != set(summary["phase_seconds"]) or any(
+        not isclose(value, summary["phase_seconds"][key], abs_tol=1e-6) for key, value in phases.items()
+    ):
+        raise ValueError("Observed phases differ from the published totals")
+    return modules, charges
+
+
+def capture_digest(directory: Path) -> str:
+    """Bind all summaries, events and outcomes, including the reported timings."""
+    digest = sha256()
+    for path in sorted(directory.glob("*/*")):
+        name = path.relative_to(directory).as_posix().encode("utf-8")
+        digest.update(name + b"\0" + sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def read_capture(directory: Path, pin, groups) -> Capture:
+    """Verify one archived v1 attempt, independent of all other runs."""
+    run, attempt = str(pin["run"]), str(pin["attempt"])
+    partitions = list(range(pin["shards"]))
+    names = ["collection", *(f"shard-{i}" for i in partitions)]
+    paths = [directory / f"pytest-{name}-attempt-{attempt}" for name in names]
+    if set(directory.glob("pytest-*-attempt-*")) != set(paths):
+        raise ValueError("Expected one complete isolated attempt per capture")
+    if capture_digest(directory) != pin["input_sha256"]:
+        raise ValueError(f"Unreviewed telemetry in {directory.name}")
+    results = verify(directory, run, pin["head"], partitions)
+    encoded = json.dumps(results, sort_keys=True, separators=(",", ":")).encode()
+    report = directory / f"critical-results-attempt-{attempt}" / "results.json"
+    if encoded != report.read_bytes() or sha256(encoded).hexdigest() != pin["results_sha256"]:
+        raise ValueError("Outcomes do not match the pinned report")
+
+    reference = []
+    observed = Capture({}, defaultdict(list))
+    for path in paths:
+        summary = read_json(path / "summary.json")
+        ci = summary["ci"]
+        if (ci["sha"] != pin["checkout"] or ci["run_attempt"] != attempt
+                or any(summary[k] != v for k, v in pin["environment"].items())):
+            raise ValueError(f"Wrong checkout, attempt or environment for {path.name}")
+        with (path / "events.jsonl").open(encoding="utf-8") as stream:
+            events = list(map(json.loads, stream))
+        if events[0]["kind"] != "selection":
+            raise ValueError("Expected the original selection before any phases")
+        nodes = events[0]["node_ids"]
+        if path == paths[0]:
+            reference = nodes
+            continue
+        totals, charges = shard_costs(events, summary, groups)
+        if observed.modules.keys() & totals.keys() or nodes != [n for n in reference if module_of(n) in totals]:
+            raise ValueError(f"Module split, reordered or omitted in {path.name}")
+        by_path = defaultdict(list)
+        for node in nodes:
+            by_path[module_of(node)].append(node)
+        for name, charge in charges.items():
+            observed.setups[name].append(charge)
+        for module, ids in by_path.items():
+            observed.modules[module] = Module(len(ids), module_ids_digest(ids), summary["partition"], totals[module])
+    if set(observed.setups) != set(groups):
+        raise ValueError("Missing fixture evidence")
+    return observed
+
+
+def calibrate(reference, training, groups):
+    """Estimate a standalone module from matching IDs, not matching counts."""
+    costs = [(run.modules, run.exclusive()) for run in training]
+    hints = {}
+    for path, expected in sorted(reference.modules.items()):
+        values = [exclusive[path] for modules, exclusive in costs
+                  if path in modules and modules[path].ids == expected.ids]
+        if values:
+            # measured_batches will subtract this scheduling offset for all
+            # but one consumer. The actual paid charge was already removed.
+            offset = sum(SHARED_SETUP_SECONDS[key] for key, paths in groups.items() if path in paths)
+            hints[path] = (expected.cases, max(0.001, round(median(values) + offset, 3)), expected.ids)
+    return hints
+
+
+def replay(capture, partitions, hints, groups):
+    """Scenario only. Preserve every module, account for one setup per used shard."""
+    cases = Counter({p: row.cases for p, row in capture.modules.items()})
+    matching = {p: (count, value) for p, (count, value, ids) in hints.items()
+                if p in cases and capture.modules[p].ids == ids}
+    plan = assign_modules(cases, partitions, measured=matching, consumers=groups)
+    if sum(map(len, plan)) != len(cases) or set().union(*plan) != cases.keys():
+        raise ValueError("Incomplete or overlapping schedule")
+    costs = capture.exclusive()
+    setup = {key: mean(value for _, value in entries) for key, entries in capture.setups.items()}
+    loads = [
+        sum(costs[path] for path in sorted(batch))
+        + sum(setup[key] for key, paths in groups.items() if paths & batch)
+        for batch in plan
+    ]
+    return describe(loads) | {"matched": len(matching), "cases": sum(cases.values())}
+
+
+def describe(loads):
+    return {"phases_s": round(sum(loads), 3), "maximum_s": round(max(loads), 3),
+            "stddev_s": round(pstdev(loads), 3), "loads_s": [round(x, 3) for x in loads]}
+
+
+def observed_load(capture):
+    actual = Counter()
+    for module in capture.modules.values():
+        actual[module.shard] += module.phase_seconds
+    return describe([actual[p] for p in sorted(actual)])
+
+
+def write_hints(path, sources, hints):
+    entries = [f"    {json.dumps(name)}: {json.dumps(value)}" for name, value in sorted(hints.items())]
+    header = {"schema_version": 2, "sources": sources,
+              "fields": ["cases", "seconds_including_one_setup_offset", "ordered_ids_sha256"]}
+    text = json.dumps(header, indent=2).removesuffix("\n}") + ',\n  "measurements": {\n'
+    path.write_text(text + ",\n".join(entries) + "\n  }\n}\n", encoding="utf-8")
+
+
+def write_samples(path, captures):
+    """Retain the complete cost inputs after the Actions artifacts expire."""
+    samples = defaultdict(dict)
+    for run, capture in captures.items():
+        for name, row in capture.modules.items():
+            samples[name, row.cases, row.ids][run] = [row.shard, row.phase_seconds]
+    with path.open("w", encoding="utf-8") as stream:
+        for (name, count, ids), data in sorted(samples.items()):
+            row = {"module": name, "cases": count, "ids_sha256": ids, "samples": data}
+            print(json.dumps(row, separators=(",", ":")), file=stream)
+
+
+def retained_bytes(directory: Path, study, name: str) -> bytes:
+    data = (directory / name).read_bytes()
+    if sha256(data).hexdigest() != study.get("retained_sha256", {}).get(name):
+        raise ValueError(f"Unreviewed retained evidence in {name}")
+    return data
+
+
+def replay_samples(directory, study):
+    """Reconstruct historical costs after the hosted job artifacts expire.
+
+    Local samples can reproduce a forecast, never a successful CI result.
+    """
+    report = json.loads(retained_bytes(directory, study, "replay.json"))
+    rows = retained_bytes(directory, study, "module-samples.jsonl").splitlines()
+    runs = {pin["run"]: Capture({}, report[str(pin["run"])]["setups"]) for pin in study["captures"]}
+    for record in map(json.loads, rows):
+        path = record["module"]
+        for key, (shard, duration) in record["samples"].items():
+            modules = runs[int(key)].modules
+            if path in modules:
+                raise ValueError(f"Duplicate module sample in run {key}: {path}")
+            modules[path] = Module(record["cases"], record["ids_sha256"], shard, duration)
+    if any(observed_load(data) != report[str(run)]["observed"] for run, data in runs.items()):
+        raise ValueError("Cost samples do not reproduce the original loads")
+    return runs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("study", type=Path, help="reviewed run pins and session fixture consumers")
+    parser.add_argument("root", type=Path, help="parent of <run>/unpacked/pytest-*-attempt-* directories")
+    parser.add_argument("out", type=Path, help="new directory for offline proposals")
+    parser.add_argument("--samples", action="store_true", help="read retained costs instead of raw artifacts")
+    args = parser.parse_args()
+    study = read_json(args.study)
+    groups = {name: set(paths) for name, paths in study["consumers"].items()}
+    if args.samples:
+        captures = replay_samples(args.root, study)
+    else:
+        captures = {p["run"]: read_capture(args.root / str(p["run"]) / "unpacked", p, groups)
+                    for p in study["captures"]}
+    training = study["training"]
+    if len(captures) != len(study["captures"]) or len(set(training)) != len(training) or not training:
+        raise ValueError("Expected distinct sources and a non-empty training set")
+    hints = calibrate(captures[study["reference"]], [captures[key] for key in training], groups)
+    scenarios = {key: {"observed": observed_load(c), "setups": c.setups,
+                       "scenarios": {n: replay(c, n, hints, groups) for n in range(9, 16)}}
+                 for key, c in captures.items()}
+    args.out.mkdir(parents=True)
+    write_samples(args.out / "module-samples.jsonl", captures)
+    (args.out / "replay.json").write_text(json.dumps(scenarios, indent=2) + "\n", encoding="utf-8")
+    sources = [{k: p[k] for k in ("run", "head", "checkout", "attempt", "results_sha256")}
+               for p in study["captures"] if p["run"] in training]
+    write_hints(args.out / "fast_ci_observed_module_seconds.json", sources, hints)
+
+
+if __name__ == "__main__":
+    main()

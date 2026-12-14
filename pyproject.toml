@@ -32,7 +32,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "tools/tests"]
 addopts = "-q"
 markers = [
   "pr_critical: tiny must-pass suite for fast pull-request feedback",

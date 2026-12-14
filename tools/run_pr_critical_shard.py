@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
+from collections import Counter, defaultdict
+from hashlib import sha256
+from math import isfinite
 from pathlib import Path
 
 import pytest
-
 
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
@@ -131,11 +132,58 @@ def assign_modules(
     return allocated
 
 
+def module_ids_digest(nodes: list[str]) -> str:
+    """Bind a timing hint to ordered cases, including exact parameter IDs."""
+    payload = json.dumps(nodes, ensure_ascii=True, separators=(",", ":"))
+    return sha256(payload.encode("ascii")).hexdigest()
+
+
+def unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate key in timing evidence")
+    return values
+
+
+def read_weights(path: Path) -> dict[str, tuple[int, float, str]]:
+    """Load reviewed cost hints. Corrupt input must never look like a passing job."""
+    weights = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    if type(weights["schema_version"]) is not int or weights["schema_version"] != 2:
+        raise ValueError(f"Unsupported shard timing schema in {path}")
+    if not isinstance(weights["measurements"], dict) or not weights["measurements"]:
+        raise ValueError("Missing module measurements")
+    values = {}
+    for module, (count, seconds, digest) in weights["measurements"].items():
+        if type(count) is not int or count < 1:
+            raise ValueError(f"Invalid critical case count for {module}")
+        if type(seconds) not in (int, float) or not isfinite(seconds) or seconds <= 0:
+            raise ValueError(f"Invalid critical timing for {module}")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError(f"Invalid critical case fingerprint for {module}")
+        values[module] = count, seconds, digest
+    return values
+
+
+def matching_costs(
+    case_ids: dict[str, list[str]],
+    weights: dict[str, tuple[int, float, str]],
+) -> dict[str, tuple[int, float]]:
+    """Changed or unknown cases retain the ordinary fallback estimate."""
+    return {
+        module: (count, seconds)
+        for module, (count, seconds, digest) in weights.items()
+        if module in case_ids and len(case_ids[module]) == count
+        and module_ids_digest(case_ids[module]) == digest
+    }
+
+
 class CriticalPartition:
     def __init__(
         self, *, partition: int, partitions: int, audit: bool,
         measured: dict[str, tuple[int, float]] | None = None,
+        weights: dict[str, tuple[int, float, str]] | None = None,
     ) -> None:
+        self.weights = weights
         self.partition = partition
         self.partitions = partitions
         self.audit = audit
@@ -146,9 +194,16 @@ class CriticalPartition:
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
-        modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
-        consumers = shared_consumers(session.items) if self.measured is not None else None
-        allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers)
+        cases = defaultdict(list)
+        for item in session.items:
+            cases[item.nodeid.split("::", 1)[0]].append(item.nodeid)
+        modules = Counter({module: len(nodes) for module, nodes in cases.items()})
+        measured = self.measured
+        if self.weights is not None:
+            measured = matching_costs(cases, self.weights)
+            print(f"Critical weights: {len(measured)} of {len(modules)} modules match measured IDs")
+        consumers = shared_consumers(session.items) if measured is not None else None
+        allocation = assign_modules(modules, self.partitions, measured=measured, consumers=consumers)
         totals = [sum(modules[module] for module in group) for group in allocation]
         if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
             raise RuntimeError("The partition plan does not cover the critical selection")
@@ -192,16 +247,10 @@ def write_matrix(path: Path, partition_counts: list[int]) -> None:
 
 def main() -> int:
     args = parse_args()
-    measured = None
-    if not args.legacy_weights:
-        weights_path = Path(__file__).with_name("fast_ci_observed_module_seconds.json")
-        weights = json.loads(weights_path.read_text(encoding="utf-8"))
-        if weights["schema_version"] != 1:
-            raise ValueError(f"Unsupported shard timing schema in {weights_path}")
-        measured = {module: (cases, seconds) for module, (cases, seconds) in weights["measurements"].items()}
-        print(f"Critical weights: {len(measured)} observed modules through run {weights['source_run']}")
+    path = Path(__file__).with_name("fast_ci_observed_module_seconds.json")
     plugin = CriticalPartition(
-        partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
+        partition=args.partition, partitions=args.partitions, audit=args.audit,
+        weights=None if args.legacy_weights else read_weights(path),
     )
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
     pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))

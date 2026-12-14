@@ -65,13 +65,18 @@ def pending(runtime):
     plans = source[2]
     supported = state.week.ordinal <= plans[-1].play.ordinal
     operations = reviewed_week(plans, state.week) if supported else operations_due(plans, state.week)
+    return entry_obligation(state.week, operations, supported=supported)
+
+
+def entry_obligation(week, operations, *, supported):
+    """Describe work without granting permission to execute a planned window."""
     return {
         "pending_opening_entry": {
-            "week": state.week.week,
+            "week": week.week,
             "operations": operations,
             "requires_live_decisions": not supported or bool(operations["main_open"] or operations["qualification"]),
             "supported": supported,
-            "command_id": regular_command(state.week),
+            "command_id": regular_command(week),
         }
     }
 

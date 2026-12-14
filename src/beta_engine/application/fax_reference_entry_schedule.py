@@ -87,6 +87,18 @@ def _check_fixture(event: SeasonCalendarEvent, number: int, play: RunWeekPositio
         raise ValueError(f"Changed regular FAX test Edition {event.event_id}")
 
 
+def ordinary_dates(eid: str, play: RunWeekPosition) -> FaxEntryDates:
+    """Reviewed T-8 plan. Run ordinals also cover live cross-season windows."""
+    clock, ordinal = play.calendar, play.ordinal
+    return FaxEntryDates(
+        event_id=eid, announcement=entry_position(clock, ordinal - 8),
+        main_open=entry_position(clock, ordinal - 7),
+        main_close=entry_position(clock, ordinal - 6),
+        qualification=entry_position(clock, ordinal - 5),
+        draw=entry_position(clock, ordinal - 1), play=play,
+    )
+
+
 def plan_regular_entries(
     events: list[SeasonCalendarEvent], clock: RunCalendar,
 ) -> tuple[FaxEntryDates, ...]:
@@ -107,13 +119,7 @@ def plan_regular_entries(
         ordinal = (number - 1) * 61 // 80
         play = entry_position(clock, ordinal)
         _check_fixture(by_id[eid], number, play)
-        planned.append(FaxEntryDates(
-            event_id=eid, announcement=entry_position(clock, ordinal - 8),
-            main_open=entry_position(clock, ordinal - 7),
-            main_close=entry_position(clock, ordinal - 6),
-            qualification=entry_position(clock, ordinal - 5),
-            draw=entry_position(clock, ordinal - 1), play=play,
-        ))
+        planned.append(ordinary_dates(eid, play))
     return tuple(planned)
 
 

@@ -158,7 +158,9 @@ REGULAR_SCOPE = {"scope": "fax-regular-week.v1"}
 
 
 def regular_command(week):
-    return f"fax-regular-entry-w{week.week}"
+    # Keep every historical v5 identity. The next season has its own receipts.
+    prefix = f"s{week.season_index + 1}-" if week.season_index else ""
+    return f"fax-regular-entry-{prefix}w{week.week}"
 
 
 def regular_receipt(state, week):

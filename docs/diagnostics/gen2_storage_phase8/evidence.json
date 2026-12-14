@@ -1,0 +1,376 @@
+{
+  "schema": "squash.storage.evidence.v2",
+  "purpose": "Internal disposable tests. No retained database, secrets or private identity.",
+  "source": "Jasmetk0/squash-tour-beta",
+  "base": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+  "predecessors": [
+    "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "81548c45d1650e551aea5a1be91559d00361038b",
+    "038348c85d13369fbbd9b2c5f1c0adb5c29e003b"
+  ],
+  "remote": {
+    "recoveries": 0,
+    "binary_transfer": false,
+    "project_limit": 30000000000,
+    "physical_usage": null,
+    "free_account_bytes": null,
+    "write_permitted": false,
+    "needs": [
+      "authenticated private runner and binary channel",
+      "complete scoped inventory of project and archive including history, drafts and transfers",
+      "independently protected pin and single project writer"
+    ]
+  },
+  "protocol": "No network credentials on the test host. CLI and simulated transport use different SQLite fixtures. Counts per host partition tests, no pooling across revisions.",
+  "samples": [
+    {
+      "job": 152091352980,
+      "engine": "4c3b901adff1538713df79f7c90c7c8938abeaf9",
+      "system": "linux",
+      "passed": [
+        110,
+        2
+      ],
+      "cli": {
+        "cold": true,
+        "replayed": true,
+        "continued": true,
+        "restart": true,
+        "exact": 2,
+        "files": 6,
+        "stages": [
+          {
+            "local_vault_bytes": 296580,
+            "new_bytes": 296580,
+            "database_bytes": 356352,
+            "packs": 1
+          },
+          {
+            "local_vault_bytes": 614107,
+            "new_bytes": 317527,
+            "database_bytes": 638976,
+            "packs": 2
+          }
+        ],
+        "network": false
+      },
+      "simulated_transport": {
+        "bytes": 613800,
+        "files": 6,
+        "second": 317366,
+        "cold_reads": 4,
+        "cold_seconds": 4.55015,
+        "cold_restart": true,
+        "slot_saved": true,
+        "replay_steps": 1,
+        "database_equal": true,
+        "network": false
+      }
+    },
+    {
+      "job": 152094793692,
+      "engine": "db70f9763b30008bd720d6427c3588d346e5b446",
+      "system": "windows",
+      "passed": [
+        113,
+        2
+      ],
+      "cli": {
+        "cold": true,
+        "replayed": true,
+        "continued": true,
+        "restart": true,
+        "exact": 2,
+        "files": 6,
+        "stages": [
+          {
+            "local_vault_bytes": 298628,
+            "new_bytes": 298628,
+            "database_bytes": 356352,
+            "packs": 1
+          },
+          {
+            "local_vault_bytes": 620161,
+            "new_bytes": 321533,
+            "database_bytes": 638976,
+            "packs": 2
+          }
+        ],
+        "network": false
+      },
+      "simulated_transport": {
+        "bytes": 621259,
+        "files": 6,
+        "second": 321600,
+        "cold_reads": 4,
+        "cold_seconds": 4.343,
+        "cold_restart": true,
+        "slot_saved": true,
+        "replay_steps": 1,
+        "database_equal": true,
+        "network": false
+      }
+    },
+    {
+      "job": 152094794083,
+      "engine": "db70f9763b30008bd720d6427c3588d346e5b446",
+      "system": "linux",
+      "passed": [
+        113,
+        2
+      ],
+      "cli": {
+        "cold": true,
+        "replayed": true,
+        "continued": true,
+        "restart": true,
+        "exact": 2,
+        "files": 6,
+        "stages": [
+          {
+            "local_vault_bytes": 296160,
+            "new_bytes": 296160,
+            "database_bytes": 356352,
+            "packs": 1
+          },
+          {
+            "local_vault_bytes": 613371,
+            "new_bytes": 317211,
+            "database_bytes": 638976,
+            "packs": 2
+          }
+        ],
+        "network": false
+      },
+      "simulated_transport": {
+        "bytes": 613805,
+        "files": 6,
+        "second": 317367,
+        "cold_reads": 4,
+        "cold_seconds": 3.66844,
+        "cold_restart": true,
+        "slot_saved": true,
+        "replay_steps": 1,
+        "database_equal": true,
+        "network": false
+      }
+    },
+    {
+      "job": 152101533797,
+      "engine": "02435f9d873e16d923234ef0b2c8996ce5d10f53",
+      "system": "windows",
+      "passed": [
+        114,
+        2
+      ],
+      "cli": {
+        "cold": true,
+        "replayed": true,
+        "continued": true,
+        "restart": true,
+        "exact": 2,
+        "files": 6,
+        "stages": [
+          {
+            "dry_run": false,
+            "local_vault_bytes": 299757,
+            "new_bytes": 299757,
+            "database_bytes": 356352,
+            "packs": 1
+          },
+          {
+            "dry_run": false,
+            "local_vault_bytes": 621457,
+            "new_bytes": 321700,
+            "database_bytes": 638976,
+            "packs": 2
+          }
+        ],
+        "network": false
+      },
+      "simulated_transport": {
+        "bytes": 621333,
+        "files": 6,
+        "second": 321570,
+        "cold_reads": 4,
+        "cold_seconds": 4.047,
+        "cold_restart": true,
+        "slot_saved": true,
+        "replay_steps": 1,
+        "database_equal": true,
+        "network": false
+      }
+    },
+    {
+      "job": 152101534148,
+      "engine": "02435f9d873e16d923234ef0b2c8996ce5d10f53",
+      "system": "linux",
+      "passed": [
+        114,
+        2
+      ],
+      "cli": {
+        "cold": true,
+        "replayed": true,
+        "continued": true,
+        "restart": true,
+        "exact": 2,
+        "files": 6,
+        "stages": [
+          {
+            "dry_run": false,
+            "local_vault_bytes": 296566,
+            "new_bytes": 296566,
+            "database_bytes": 356352,
+            "packs": 1
+          },
+          {
+            "dry_run": false,
+            "local_vault_bytes": 614134,
+            "new_bytes": 317568,
+            "database_bytes": 638976,
+            "packs": 2
+          }
+        ],
+        "network": false
+      },
+      "simulated_transport": {
+        "bytes": 613754,
+        "files": 6,
+        "second": 317308,
+        "cold_reads": 4,
+        "cold_seconds": 2.95112,
+        "cold_restart": true,
+        "slot_saved": true,
+        "replay_steps": 1,
+        "database_equal": true,
+        "network": false
+      }
+    }
+  ],
+  "drivers": {
+    "49411880003": "13a50bc4d2d5503d346233136230f01a4d5fbec4",
+    "49412517454": "b96c5ba878a6d6c10793a94bb14767eaf0d7975a",
+    "49413489568": "5180c3c2800afab1f1fec30adffdc524cc2ccc15",
+    "49415408986": "000bb26eb31c58e53a64deaa47b7260a1aaa9422"
+  },
+  "benchmarks": {
+    "small": {
+      "sha": "c72f21e599d526de55a8995652e6032fce4559d8",
+      "driver": "13a50bc4d2d5503d346233136230f01a4d5fbec4",
+      "job": 152089101361
+    },
+    "fax": {
+      "sha": "c72f21e599d526de55a8995652e6032fce4559d8",
+      "driver": "5a049f1914d4446c0de3863dfaf97f824a003a1c",
+      "job": 152089067650
+    }
+  },
+  "dry_run": "CLI test on 02435f9 checks exact added sizes and no published entry under dry run for both generations on each platform.",
+  "previous_size_only": {
+    "source_sha": "038348c85d13369fbbd9b2c5f1c0adb5c29e003b",
+    "path": "docs/diagnostics/gen2_phase6/fax-verified.json",
+    "columns": [
+      "label",
+      "sqlite_bytes",
+      "retained"
+    ],
+    "data": [
+      [
+        "prestart",
+        145711104,
+        false
+      ],
+      [
+        "W2-open",
+        15933440,
+        false
+      ],
+      [
+        "W13",
+        126754816,
+        false
+      ],
+      [
+        "W26",
+        248299520,
+        false
+      ],
+      [
+        "W39",
+        371290112,
+        false
+      ],
+      [
+        "W52",
+        495222784,
+        false
+      ],
+      [
+        "before-finals",
+        569511936,
+        false
+      ],
+      [
+        "after-finals",
+        571351040,
+        false
+      ],
+      [
+        "S2-W2",
+        575021056,
+        false
+      ]
+    ]
+  },
+  "checks": {
+    "case_rows": 60,
+    "layout_rows": 6,
+    "pack_rows": 16,
+    "segment_probes": 3,
+    "independent_database_comparisons": 132,
+    "pack_byte_comparisons": 16,
+    "pack_full_engine_restores": 4,
+    "driver_failure": {
+      "job": 152086481721,
+      "cause": "Mixed checkout import denied before packing. Fixed driver with Python -P; verification unchanged."
+    },
+    "case_counts_per_host": {
+      "catalog": 39,
+      "drive": 37,
+      "inventory": 17,
+      "budget": 12,
+      "bench": 4,
+      "payload": 5,
+      "cli": 2
+    }
+  },
+  "control_256KiB": {
+    "input": {
+      "comparison": "zlib level 6 on 256 KiB boundaries, both databases from this runner, object bytes only. No claims of physical cloud retention. Different from 64 KiB transport.",
+      "raw": 66248704,
+      "compressed": 65473893,
+      "unique": 50129045,
+      "reused": 15344848,
+      "compressed_saving_pct": 1.1695489167606987,
+      "combined_saving_pct": 24.332036744447105
+    },
+    "baseline_job": 152036391924,
+    "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "raw_equal": true,
+    "compressed_equal": true,
+    "unique_payload_equal": true,
+    "index_charge_new": 15794
+  },
+  "fax_scope": {
+    "players": 1000,
+    "prestart_saved": 5,
+    "draw_saved": 14,
+    "prior_native_revisions": 23,
+    "migrated_through_week": 5,
+    "l5_revisions": 23,
+    "l5_commands": 48,
+    "play_from_restored_W2": true,
+    "early_only": true
+  }
+}

@@ -12,7 +12,7 @@ Pro dlouhodobý provoz počítáme se soukromým spouštěčem mimo osobní PC. 
 
 ## Místní použití pro správce
 
-Příklad pro PowerShell v čistém checkoutu s aktivním Pythonem 3.11 a odpovídajícími závislostmi. Spouštěj v připravené soukromé pracovní složce mimo synchronizaci, cestu v ukázce uprav. Proměnná `$private` musí ukazovat na existující soukromý adresář. Archiv a jeho nezávislý JSON doklad z příkazu Phase 6 create již musí existovat. Ověřené testovací prostředí uvádí [protokol měření](diagnostics/gen2_storage_phase8/README.md). Windows je potřeba ještě samostatně vyzkoušet.
+Příklad pro PowerShell v čistém checkoutu s aktivním Pythonem 3.12 na Windows a odpovídajícími závislostmi. Spouštěj v připravené soukromé pracovní složce mimo synchronizaci, cestu v ukázce uprav. Proměnná `$private` musí ukazovat na existující soukromý adresář. Archiv a jeho nezávislý JSON doklad z příkazu Phase 6 create již musí existovat. Ověřené testovací prostředí uvádí [protokol měření](diagnostics/gen2_storage_phase8/README.md). Využij verze z `.github/requirements/windows-preview-win-amd64.lock.txt`. Na Windows runneru byla potvrzena místní obnova v oddělených procesech. Shodu s jiným počítačem nelze předpokládat.
 
 ```powershell
 $env:PYTHONPATH = "src;."

@@ -1,0 +1,572 @@
+{
+  "synthetic": {
+    "workflow": 49275791326,
+    "job": 151605501628,
+    "driver": "5a4348ffda33cf6e53fcf01a88210ca33384ee76",
+    "prototype": "5c94e72a1a720f387b70672001ebf90da2b1d155",
+    "plan": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+    "artifact": {
+      "name": "phase5-synthetic-w52",
+      "id": 16748336974,
+      "digest": "sha256:68e09abf80d3add6e09ceee05e8a97e2ac3ceb2aea094eed86c031a3bd74e287",
+      "expired": false,
+      "bytes": 5615
+    },
+    "rows": [
+      {
+        "matches": 288,
+        "commands": 617,
+        "saves": 429,
+        "editions": 96,
+        "inspect": 0.7366600839998796,
+        "preview": 9.951577573001487,
+        "execute": 70.78580646500166,
+        "next-slot": 60.12967727199975,
+        "save": 6.385728408999682,
+        "confirm-result": 4.801982055000678,
+        "create-edition": 0.5431597070013368,
+        "transition": 6.130358533000106,
+        "submit": 2.1827320230002556,
+        "approve": 3.2948278720004396,
+        "draw": 3.4665573950005637,
+        "season-transition": 0.18808918100000938,
+        "seasons": 1,
+        "head": "g2-drive-000442",
+        "root": "6806b95d31a5dbf088a87f3a7dbd35babfa14ae617acdb6886b8a464b1b76141",
+        "population": 32,
+        "bytes": 43360256,
+        "source_checkpoint": "6fc228f5d1c3644f37f5f4367bac8c8325d857b53fb58d946b5d079d97791993",
+        "width": 52,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "startup_s": 4.724656277999998,
+        "active": {
+          "headers": 0.013484093999977631,
+          "transfer": 0.0000733870000431125,
+          "seconds": 0.013557481000020744,
+          "bytes": 5923,
+          "status": 200
+        },
+        "time_to_active_s": 4.738326099000005,
+        "repeat_active": {
+          "headers": 0.0058850329999131645,
+          "transfer": 0.00004895100005342101,
+          "seconds": 0.0059339839999665855,
+          "bytes": 5923,
+          "status": 200
+        },
+        "history_last": {
+          "headers": 0.02267671800007065,
+          "transfer": 0.00006082300001253316,
+          "seconds": 0.022737541000083183,
+          "bytes": 825,
+          "status": 200
+        },
+        "verified": {
+          "headers": 10.181540408000046,
+          "transfer": 0.0003190459999586892,
+          "seconds": 10.181859454000005,
+          "bytes": 783133,
+          "status": 200
+        },
+        "legacy_warm": {
+          "headers": 0.08902899399993203,
+          "transfer": 0.0002855530000260842,
+          "seconds": 0.08931454699995811,
+          "bytes": 782633,
+          "status": 200
+        },
+        "detail": {
+          "headers": 0.022662738000008176,
+          "transfer": 0.00006155500000204484,
+          "seconds": 0.02272429300001022,
+          "bytes": 2506,
+          "status": 200
+        },
+        "view": "b1563052eb4e0460479e4e31911801fc35d8d1a4d12b1079f7d652fca9207cfa",
+        "contributions": 384,
+        "tree_peak_rss_kib": 773004,
+        "peak_concurrent_readers": 4,
+        "readers_spawned": 4,
+        "child_count": 6,
+        "tree_cpu_s": 44.15,
+        "remaining_children": 0,
+        "passed": true
+      },
+      {
+        "matches": 588,
+        "commands": 1269,
+        "saves": 881,
+        "editions": 196,
+        "inspect": 1.6941155210000147,
+        "preview": 27.43812482100259,
+        "execute": 158.05916190800144,
+        "next-slot": 128.17538936500011,
+        "save": 15.156193395000798,
+        "confirm-result": 12.785953531001098,
+        "create-edition": 1.3393805710006745,
+        "transition": 17.337860846999945,
+        "submit": 5.434040209001012,
+        "approve": 9.820488452000575,
+        "draw": 10.171131648000596,
+        "season-transition": 0.43304210600001625,
+        "seasons": 2,
+        "head": "g2-drive-000894",
+        "root": "3c730a44eebccafadbb91e0b35e742d334089e29f336a34e5d4308ba5e1514f9",
+        "population": 32,
+        "bytes": 99917824,
+        "source_checkpoint": "6fc228f5d1c3644f37f5f4367bac8c8325d857b53fb58d946b5d079d97791993",
+        "width": 52,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "startup_s": 4.724048030000063,
+        "active": {
+          "headers": 0.013265251999996508,
+          "transfer": 0.000060653000105048704,
+          "seconds": 0.013325905000101557,
+          "bytes": 5926,
+          "status": 200
+        },
+        "time_to_active_s": 4.737478771000042,
+        "repeat_active": {
+          "headers": 0.00600267899994833,
+          "transfer": 0.00005885999996735336,
+          "seconds": 0.006061538999915683,
+          "bytes": 5926,
+          "status": 200
+        },
+        "history_last": {
+          "headers": 0.02448350500003471,
+          "transfer": 0.00006658500001321954,
+          "seconds": 0.02455009000004793,
+          "bytes": 827,
+          "status": 200
+        },
+        "verified": {
+          "headers": 20.03040341799999,
+          "transfer": 0.0004815199999939068,
+          "seconds": 20.030884937999986,
+          "bytes": 1146862,
+          "status": 200
+        },
+        "legacy_warm": {
+          "headers": 0.13136138400000164,
+          "transfer": 0.0005093019999549142,
+          "seconds": 0.13187068599995655,
+          "bytes": 1146362,
+          "status": 200
+        },
+        "detail": {
+          "headers": 0.024705300000050556,
+          "transfer": 0.00005744800000684336,
+          "seconds": 0.0247627480000574,
+          "bytes": 2507,
+          "status": 200
+        },
+        "view": "67767298f2f5fc7476a6d368d250d4b3454eb38b76891b06c40f3412ecc438be",
+        "contributions": 784,
+        "tree_peak_rss_kib": 786156,
+        "peak_concurrent_readers": 4,
+        "readers_spawned": 4,
+        "child_count": 6,
+        "tree_cpu_s": 82.49000000000001,
+        "remaining_children": 0,
+        "passed": true
+      },
+      {
+        "matches": 888,
+        "commands": 1921,
+        "saves": 1333,
+        "editions": 296,
+        "inspect": 2.664384406999318,
+        "preview": 46.06352198300351,
+        "execute": 247.66071596400207,
+        "next-slot": 195.59779911399994,
+        "save": 24.284051476999764,
+        "confirm-result": 20.753687310002135,
+        "create-edition": 2.337051934000783,
+        "transition": 31.10391238000051,
+        "submit": 9.616667994001489,
+        "approve": 16.48889446700042,
+        "draw": 17.100589048000415,
+        "season-transition": 0.7256356999998843,
+        "seasons": 3,
+        "head": "g2-drive-001346",
+        "root": "ba359e922459d21efa5de74807a84976ae25d7a476de4e291e5bf8356d45c5ce",
+        "population": 32,
+        "bytes": 158277632,
+        "source_checkpoint": "6fc228f5d1c3644f37f5f4367bac8c8325d857b53fb58d946b5d079d97791993",
+        "width": 52,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "startup_s": 4.92454113000008,
+        "active": {
+          "headers": 0.013909268000020347,
+          "transfer": 0.00020374999996874976,
+          "seconds": 0.014113017999989097,
+          "bytes": 5926,
+          "status": 200
+        },
+        "time_to_active_s": 4.938751539999998,
+        "repeat_active": {
+          "headers": 0.008523341000000073,
+          "transfer": 0.00019007400010195852,
+          "seconds": 0.008713415000102032,
+          "bytes": 5926,
+          "status": 200
+        },
+        "history_last": {
+          "headers": 0.025883186999976715,
+          "transfer": 0.00005640599999878759,
+          "seconds": 0.025939592999975503,
+          "bytes": 827,
+          "status": 200
+        },
+        "verified": {
+          "headers": 30.166996886999982,
+          "transfer": 0.0004563910000570104,
+          "seconds": 30.16745327800004,
+          "bytes": 1491265,
+          "status": 200
+        },
+        "legacy_warm": {
+          "headers": 0.17072272600000815,
+          "transfer": 0.0009966599999415848,
+          "seconds": 0.17171938599994974,
+          "bytes": 1490765,
+          "status": 200
+        },
+        "detail": {
+          "headers": 0.026856450000082077,
+          "transfer": 0.00009142999999767198,
+          "seconds": 0.02694788000007975,
+          "bytes": 2507,
+          "status": 200
+        },
+        "view": "de703e951f06aab31536c8358cd592f9dc2b41968e9e3c188e585273fe3cb446",
+        "contributions": 1184,
+        "tree_peak_rss_kib": 808000,
+        "peak_concurrent_readers": 4,
+        "readers_spawned": 4,
+        "child_count": 6,
+        "tree_cpu_s": 120.42999999999999,
+        "remaining_children": 0,
+        "passed": true
+      },
+      {
+        "matches": 1188,
+        "commands": 2573,
+        "saves": 1785,
+        "editions": 396,
+        "inspect": 3.6195238489993358,
+        "preview": 65.99256086000571,
+        "execute": 339.5828264500045,
+        "next-slot": 262.3283116250011,
+        "save": 33.744843372999355,
+        "confirm-result": 29.009957897002494,
+        "create-edition": 3.5409525310025174,
+        "transition": 47.328191032000575,
+        "submit": 14.657245489001468,
+        "approve": 23.39074096000155,
+        "draw": 24.242767664000553,
+        "season-transition": 1.0772201119999636,
+        "seasons": 4,
+        "head": "g2-drive-001798",
+        "root": "5183e34e533edac3d1071aaf0dde65831fbbab81be910b1c2acb0065eb13a9be",
+        "population": 32,
+        "bytes": 218472448,
+        "source_checkpoint": "6fc228f5d1c3644f37f5f4367bac8c8325d857b53fb58d946b5d079d97791993",
+        "width": 52,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "startup_s": 5.026233525000066,
+        "active": {
+          "headers": 0.014107616000046619,
+          "transfer": 0.00008777400000781199,
+          "seconds": 0.01419539000005443,
+          "bytes": 5924,
+          "status": 200
+        },
+        "time_to_active_s": 5.040545984000005,
+        "repeat_active": {
+          "headers": 0.00602434200004609,
+          "transfer": 0.00005580399999871588,
+          "seconds": 0.006080146000044806,
+          "bytes": 5924,
+          "status": 200
+        },
+        "history_last": {
+          "headers": 0.02668328400000064,
+          "transfer": 0.00006244600001537037,
+          "seconds": 0.02674573000001601,
+          "bytes": 827,
+          "status": 200
+        },
+        "verified": {
+          "headers": 40.02626362900014,
+          "transfer": 0.0007763689998228074,
+          "seconds": 40.027039997999964,
+          "bytes": 1835672,
+          "status": 200
+        },
+        "legacy_warm": {
+          "headers": 0.2142710509999688,
+          "transfer": 0.001031734999969558,
+          "seconds": 0.21530278599993835,
+          "bytes": 1835172,
+          "status": 200
+        },
+        "detail": {
+          "headers": 0.027793676000101186,
+          "transfer": 0.000048822000053405645,
+          "seconds": 0.027842498000154592,
+          "bytes": 2507,
+          "status": 200
+        },
+        "view": "c182f7b7009ad9da3e9f315b654a044b0d93853eab76c9c18337684704c573e0",
+        "contributions": 1584,
+        "tree_peak_rss_kib": 808888,
+        "peak_concurrent_readers": 4,
+        "readers_spawned": 4,
+        "child_count": 6,
+        "tree_cpu_s": 158.64,
+        "remaining_children": 0,
+        "passed": true
+      },
+      {
+        "matches": 1488,
+        "commands": 3225,
+        "saves": 2237,
+        "editions": 496,
+        "inspect": 4.567658133999032,
+        "preview": 86.74972416000526,
+        "execute": 433.54221085500524,
+        "next-slot": 328.509444123001,
+        "save": 43.502523224999265,
+        "confirm-result": 37.16756223500141,
+        "create-edition": 4.915770279002686,
+        "transition": 65.91917930200128,
+        "submit": 20.406398832000093,
+        "approve": 30.434011421003618,
+        "draw": 31.478109600000494,
+        "season-transition": 1.4614592229999062,
+        "seasons": 5,
+        "head": "g2-drive-002250",
+        "root": "60766cb777f4777d26ba823c6574fe906eeca4118c97cc5b4f25eee937eec30f",
+        "population": 32,
+        "bytes": 280408064,
+        "source_checkpoint": "6fc228f5d1c3644f37f5f4367bac8c8325d857b53fb58d946b5d079d97791993",
+        "width": 52,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "startup_s": 5.125995044000092,
+        "active": {
+          "headers": 0.013789240000050995,
+          "transfer": 0.00005859899988536199,
+          "seconds": 0.013847838999936357,
+          "bytes": 5965,
+          "status": 200
+        },
+        "time_to_active_s": 5.1399453650001306,
+        "repeat_active": {
+          "headers": 0.006057878999854438,
+          "transfer": 0.00004719799994745699,
+          "seconds": 0.006105076999801895,
+          "bytes": 5965,
+          "status": 200
+        },
+        "history_last": {
+          "headers": 0.03430116000004091,
+          "transfer": 0.00006320800002868054,
+          "seconds": 0.03436436800006959,
+          "bytes": 827,
+          "status": 200
+        },
+        "verified": {
+          "headers": 49.58266800999991,
+          "transfer": 0.0008017760001166607,
+          "seconds": 49.58346978600002,
+          "bytes": 2179091,
+          "status": 200
+        },
+        "legacy_warm": {
+          "headers": 0.2491209780000645,
+          "transfer": 0.0009418380000170146,
+          "seconds": 0.2500628160000815,
+          "bytes": 2178591,
+          "status": 200
+        },
+        "detail": {
+          "headers": 0.02855972599991219,
+          "transfer": 0.00007391799999822979,
+          "seconds": 0.02863364399991042,
+          "bytes": 2507,
+          "status": 200
+        },
+        "view": "566372c2a1c9e4cea389b663d59d19cd789027782eff95350051517cc7a14ee0",
+        "contributions": 1984,
+        "tree_peak_rss_kib": 811704,
+        "peak_concurrent_readers": 4,
+        "readers_spawned": 4,
+        "child_count": 7,
+        "tree_cpu_s": 196.06999999999996,
+        "remaining_children": 0,
+        "passed": true
+      }
+    ],
+    "replay": {
+      "revisions": 2237,
+      "steps": 3225,
+      "head": "g2-drive-002250",
+      "started_at": "saved-revision-42b17ff3a62a4a3ab8d42e7eb3064428",
+      "anchor": "not-used",
+      "seconds": 497.34083950599984
+    }
+  },
+  "fax_v5_early_w2": {
+    "workflow": 49278193635,
+    "job": 151613807444,
+    "diagnostic": "a0646b81cbcd9fba087f1dd3af94eb6f839500a6",
+    "prototype": "9b18ba9eb14aacfe4112d2e7a598c1362d49079b",
+    "measurements": [
+      {
+        "cpus": 4,
+        "cpu_affinity": 4,
+        "admitted": 4,
+        "start": 8.521852437999996,
+        "active": {
+          "headers": 0.45344345000000885,
+          "transfer": 0.0001495640000257481,
+          "seconds": 0.4535930140000346,
+          "bytes": 123952,
+          "status": 200
+        },
+        "catalog": {
+          "headers": 0.07516136199990342,
+          "transfer": 0.00009242800001629803,
+          "seconds": 0.07525378999991972,
+          "bytes": 1260,
+          "status": 200
+        },
+        "concurrent_active": {
+          "headers": 0.4304531709999537,
+          "transfer": 0.00012767600003371626,
+          "seconds": 0.43058084699998744,
+          "bytes": 123952,
+          "status": 200
+        },
+        "detail": {
+          "headers": 6.529871134000018,
+          "transfer": 0.00009265300002425647,
+          "seconds": 6.529963787000042,
+          "bytes": 20593,
+          "status": 200
+        },
+        "same_detail": {
+          "headers": 5.879432726999994,
+          "transfer": 0.00008481399993343075,
+          "seconds": 5.879517540999927,
+          "bytes": 20593,
+          "status": 200
+        },
+        "repeat": {
+          "headers": 0.0015321839999842268,
+          "transfer": 0.00006757400001333735,
+          "seconds": 0.0015997579999975642,
+          "bytes": 20593,
+          "status": 200
+        },
+        "legacy": {
+          "headers": 10.933170215000018,
+          "transfer": 0.0008988140000383282,
+          "seconds": 10.934069029000057,
+          "bytes": 1755068,
+          "status": 200
+        },
+        "full": {
+          "headers": 0.45008837899990795,
+          "transfer": 0.0009444270000358301,
+          "seconds": 0.4510328059999438,
+          "bytes": 1755666,
+          "status": 200
+        },
+        "tree_peak_rss_kib": 2249848,
+        "peak_concurrent_readers": 1,
+        "readers_spawned": 1,
+        "child_count": 3,
+        "tree_cpu_s": 27.33,
+        "remaining_children": 0,
+        "view": "39d8efbec23cb70f6ad6e4c9a10e8954752eb3ad2814aa9b5c5edddcbb511f9f"
+      },
+      {
+        "cpus": 1,
+        "cpu_affinity": 1,
+        "admitted": 1,
+        "start": 8.272595773000035,
+        "active": {
+          "headers": 0.45842306700001245,
+          "transfer": 0.00033058500002880464,
+          "seconds": 0.45875365200004126,
+          "bytes": 123952,
+          "status": 200
+        },
+        "catalog": {
+          "headers": 0.07866728900000908,
+          "transfer": 0.00009866499999588996,
+          "seconds": 0.07876595400000497,
+          "bytes": 1260,
+          "status": 200
+        },
+        "detail": {
+          "headers": 8.386053105999963,
+          "transfer": 0.00009409100005086657,
+          "seconds": 8.386147197000014,
+          "bytes": 20593,
+          "status": 200
+        },
+        "concurrent_active": {
+          "headers": 8.168743508000034,
+          "transfer": 0.0017112580000002708,
+          "seconds": 8.170454766000034,
+          "bytes": 123952,
+          "status": 200
+        },
+        "same_detail": {
+          "headers": 8.17186627600006,
+          "transfer": 0.0000522289999480563,
+          "seconds": 8.171918505000008,
+          "bytes": 20593,
+          "status": 200
+        },
+        "repeat": {
+          "headers": 0.0015585080000164453,
+          "transfer": 0.00004288000002361514,
+          "seconds": 0.0016013880000400604,
+          "bytes": 20593,
+          "status": 200
+        },
+        "legacy": {
+          "headers": 11.24810903699995,
+          "transfer": 0.0012731819999771687,
+          "seconds": 11.249382218999926,
+          "bytes": 1755068,
+          "status": 200
+        },
+        "full": {
+          "headers": 0.4670048320000433,
+          "transfer": 0.0012301450000222758,
+          "seconds": 0.46823497700006556,
+          "bytes": 1755666,
+          "status": 200
+        },
+        "tree_peak_rss_kib": 1945204,
+        "peak_concurrent_readers": 0,
+        "readers_spawned": 0,
+        "child_count": 1,
+        "tree_cpu_s": 29.17,
+        "remaining_children": 0,
+        "view": "39d8efbec23cb70f6ad6e4c9a10e8954752eb3ad2814aa9b5c5edddcbb511f9f"
+      }
+    ]
+  }
+}

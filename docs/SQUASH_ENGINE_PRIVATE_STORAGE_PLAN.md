@@ -58,7 +58,7 @@ Každý archivovaný checkpoint eviduje:
 Použít existující přenos/obnovu a checkpoint nástroje, nepsat druhý
 paralelní exportér bez důvodu:
 [RUN_BRANCH_ARCHIVE_V1.md](RUN_BRANCH_ARCHIVE_V1.md),
-[Phase 6 lokální obnova](https://github.com/Jasmetk0/squash-tour-beta/blob/6e9f90a07a0ca471633d923ab1446f792824ec70/docs/diagnostics/gen2_phase6/local.md).
+[Phase 6 lokální obnova](https://github.com/Jasmetk0/squash-tour-beta/blob/5470f6796c5416d6f48f70b31a494a310193de58/docs/diagnostics/gen2_phase6/local.md).
 Přesná kompatibilita a rozsah těchto nástrojů se musí ověřit na finálním
 integrovaném SHA. Není dovoleno vydávat interní backup za všechny tři
 produktové formáty exportu Masteru.
@@ -145,3 +145,8 @@ a další archivní data. Vyřešit správu soukromého katalogu a vazbu na
 Squash Engine Archive bez duplikace.
 Tento dokument žádný nový přístup, složku, automatizaci nebo přenos dat
 nezřizuje a neznamená schválení konkrétního technického řešení.
+
+### Stav pilotu po původní dohodě
+
+Ověřeno založení a opětovné nalezení prázdného neveřejného katalogu.
+[Lokální zkouška](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49399841791) prověřila bezeztrátový přenos dvou malých checkpointů s náhradou síťové vrstvy, následnou obnovu, replay a hru. Zatím chybí skutečný přenos binární kariéry na Drive a nezávislá obnova z cloudu. [Rozpracovaný návrh #2194](https://github.com/Jasmetk0/squash-tour-beta/pull/2194) nezavádí přístupové údaje do repozitáře ani neposkytuje souhlas k externímu vydání.

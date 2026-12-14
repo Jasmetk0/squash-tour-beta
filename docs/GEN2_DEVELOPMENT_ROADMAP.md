@@ -13,6 +13,10 @@ Respektovat [AGENTS.md](../AGENTS.md), [ROADMAP.md](../ROADMAP.md),
 a [release compliance gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md).
 Všechny Packages simulují squash; odlišují se světem, daty a pravidly.
 
+## Návaznost po Phase 6
+
+[Původní rozhodnutí vlastníka](https://github.com/Jasmetk0/squash-tour-beta/tree/ad73046437f1ec0bca2aac925b2d4df79ff315bd/docs) zůstávají v platnosti. [Dokončená interní zkouška](https://github.com/Jasmetk0/squash-tour-beta/blob/5470f6796c5416d6f48f70b31a494a310193de58/docs/diagnostics/gen2_phase6/README.md) prokázala hraní ve W61 a devět dočasných obnov. Na [buuk po #2192](https://github.com/Jasmetk0/squash-tour-beta/commit/642e209574408af660c8c44713e6e6133812aad9) je společný základ devíti PR. Přímý Admin a Finals se ověřují samostatně v #2189. [Předání Phase 7](https://github.com/Jasmetk0/squash-tour-beta/pull/2177) obsahuje průběžný stav, včetně hranic úložiště. Schválený scénář S2 s 81 edicemi je dosud plán. Poznámky k běžící Phase 6 níže zachycují stav v okamžiku původní dohody.
+
 ## 1. Schválený směr
 
 Cílem je maximálně efektivní, rychlá, úsporná, stabilní, udržovatelná,

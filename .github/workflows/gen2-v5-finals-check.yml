@@ -55,14 +55,10 @@ jobs:
           PY
           echo "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c  $RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
           sha256sum --check "$RUNNER_TEMP/results/input.sha256"
-      - name: Check the real Saved Calendar on W2
+      - name: Inspect the original Calendar and exercise the real 1,000-player W2 projection
         run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          from tools.gen2_fax_finals_source import seed_calendar
-          seed_calendar(Path(os.environ["RUNNER_TEMP"]) / "source.db")
-          PY
+          export FAX_V5_SEED="$RUNNER_TEMP/source.db"
+          python -m pytest -o addopts= -s -q tools/test_gen2_fax_finals.py
       - name: Check the source database and tracked files
         if: always()
         run: |

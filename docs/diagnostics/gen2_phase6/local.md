@@ -12,8 +12,8 @@ umask 077
 private="$HOME/squash-phase6"
 mkdir -m 700 "$private"
 git fetch origin work/phase6-fax-accept-20261214 diagnostic/phase6-reference-restart-20261214
-git show 3c95ac1381891e3633acefa1864cfc572b55771b:tools/phase6_private_run.py > "$private/runner.py"
-git worktree add --detach "$private/engine" 7d69b5991d586cf0fd2c324ef5836071c025561a
+git show adc1d25e00ce4c2704f06f5d89b4b98267e50da9:tools/phase6_private_run.py > "$private/runner.py"
+git worktree add --detach "$private/engine" aa7b74a3049066e662030af0f52ab79a4ac47466
 cd "$private/engine"
 python3.11 -m venv "$private/venv"
 . "$private/venv/bin/activate"
@@ -39,18 +39,18 @@ Podporované zastávky jsou prestart, W2-open, W13, W26, W39, W52, before-finals
 
 ## Ruční hraní
 
-Adresář `fax-phase5/archive-LABEL` obsahuje career.sqlite a manifest.json. Pro [samostatnou obnovu](https://github.com/Jasmetk0/squash-tour-beta/blob/7d69b5991d586cf0fd2c324ef5836071c025561a/docs/diagnostics/gen2_phase6/checkpoints.md) použij druhý otisk MANIFEST. Vygeneruj novou kopii mimo archiv. Run a Branch čti z ověřeného manifestu. Nástroj podporuje obnovu v přesně shodné verzi. Nepoužívej tuto kopii na jiném SHA bez migrace.
+Adresář `fax-phase5/archive-LABEL` obsahuje career.sqlite a manifest.json. Pro [samostatnou obnovu](https://github.com/Jasmetk0/squash-tour-beta/blob/aa7b74a3049066e662030af0f52ab79a4ac47466/docs/diagnostics/gen2_phase6/checkpoints.md) použij druhý otisk MANIFEST. Vygeneruj novou kopii mimo archiv. Run a Branch čti z ověřeného manifestu. Nástroj podporuje obnovu v přesně shodné verzi. Nepoužívej tuto kopii na jiném SHA bez migrace.
 
-Na této konkrétní verzi 7d69b599 spouští aktivní rozhraní po sestavení webu dva samostatné procesy. Spusť příkazy ze stejného checkoutu, první dva pro sestavení stačí jednou. Druhý terminál potřebuje také hodnoty RUN a BRANCH. Pouze pro vlastní interní test v lokální smyčce. Před použitím zvaž otevřený stav SonarCloud a navazující opravu v předání.
+Na verzi aa7b74a3 obsluhuje lokální klient i API přímo stejný server. Spusť příkazy ze stejného checkoutu. První dva pro sestavení stačí jednou. Otevři vypsanou adresu. Ověř na obrazovce Run, Branch, týden a Saved. Po práci ukonči server a ponech archiv beze změny. Pro nový bod po ruční hře zachyť novou čistou Saved revizi do odlišného adresáře.
 
 ```sh
 npm --prefix web ci --ignore-scripts
 VITE_API_BASE_URL='' npm --prefix web run build
-PYTHONPATH=src:. SQUASH_GEN2_READ_V2=1 python -m beta_engine.experiment_gen2.internal serve "$NEW_DB" --run "$RUN" --branch "$BRANCH" --port 8012
-```
-
-```sh
-node web/scripts/phase6-serve.mjs 8012 "$RUN" "$BRANCH"
+PYTHONPATH=src:. SQUASH_GEN2_READ_V2=1 python -m beta_engine.experiment_gen2.internal serve "$NEW_DB" --run "$RUN" --branch "$BRANCH" --port 8012 --web
 ```
 
 Na nativním předstartovním bodě lze pokračovat nativním postupem. Aktivní Admin Gen II vyžaduje migraci. Pro ruční hru je vhodná kopie před Finals. Diagnostické porovnání a ruční hru prováděj na dvou různých obnovených souborech.
+
+## Ověřený rozsah
+
+[Samostatný lokální test](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039/job/151757566774) použil přesný engine aa7b74a3 a pomocný program adc1d25e. Ověřil reálné založení 1 000 hráčů, jedenáct předstartovních oznámení, stejných 145 711 104 bajtů po obnově do druhé složky, shodu zdrojového světa a dokladů. Změněný doklad zabránil otevření nové kopie. Pracovní soubory testu byly dočasné. Pozdější zastávky probíhají v samostatném průchodu shodným enginem. Tento výsledek neověřuje výkon Windows ani přenos mezi verzemi.

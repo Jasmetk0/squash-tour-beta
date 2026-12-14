@@ -156,7 +156,7 @@
       "id": 49319238039,
       "head": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
       "scope": "recovery launcher pinned to direct Admin",
-      "result": "running"
+      "result": "success"
     }
   ],
   "checkpoints": [
@@ -200,11 +200,12 @@
   },
   "next": "Inspect 49312825236, 49318977861, 49314765833 and 49318035669. Recheck #2189 before applying the trace-only follow-up aa7b74a3.",
   "local_recovery": {
-    "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a",
-    "launcher": "3c95ac1381891e3633acefa1864cfc572b55771b",
+    "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
     "verified_through": "prestart",
     "db_bytes": 145711104,
-    "retained": false
+    "retained": false,
+    "run": 49319238039
   },
   "current_gates": {
     "buuk": {

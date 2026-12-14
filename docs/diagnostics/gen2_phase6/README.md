@@ -2,6 +2,8 @@
 
 Rozhodnutí o merge zůstává Radimovi. Výchozí režim, sportovní pravidla, seedy, Viewer, požadavky na vydání a nezávislý replay zůstávají v platnosti.
 
+**Aktuální návod.** [Lokální program a bezpečná obnova](local.md) jsou nyní připnuté na [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/tree/aa7b74a3049066e662030af0f52ab79a4ac47466), který používá přímý interní server s volbou --web. [Druhé nezávislé ověření nativní obnovy na tomto SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) prošlo. Zápisy níže jsou chronologické. Postup jednotlivých verzí nekombinovat.
+
 ## 1. Převzetí a společný základ
 
 Ověřený buuk `e8fb488147ea606d6083334c53c3f381c972e970`. [Předání Phase 5](../gen2_phase5/README.md) na `355fa7455111c62d397fa92c6ebcf6521be31d94`. [Strojový stav a piny](status.json).

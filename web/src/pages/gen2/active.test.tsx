@@ -1,0 +1,97 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { LanguageProvider } from '../../i18n/LanguageContext'
+import { ActiveTour } from './ActiveTour'
+import { active, checkRead, requireCurrent, save, type Active } from './api'
+
+const scope = { runId: 'run', branchId: 'branch' }
+const first = {
+  run_id: 'run', branch_id: 'branch', saved_head_revision_id: 'saved-1',
+  draft_version: 0, snapshot: 'a'.repeat(64), checkpoint_fingerprint: 'b'.repeat(64),
+  tour_fingerprint: 'c'.repeat(64), schema_version: 'gen2_admin_read.v2',
+  verification: 'active_window_only', complete_edition_history: false, full_replay_performed: false,
+  data: {
+    history_mode: 'parallel', saved: true, closed_edition_count: 2,
+    week: {season_index: 0, week: 61}, transition_blockers: ['entry'], season_transition_blockers: ['entry'],
+    leaders: [], players: [], live_editions: [],
+    pending_opening_entry: {supported: true, command_id: 'from-service', command_data: {scope: 'checked'}, operations: {}}
+  }
+} as unknown as Active
+
+function response(data: unknown) {
+  return new Response(JSON.stringify(data))
+}
+function mount() {
+  render(<LanguageProvider><ActiveTour {...scope}/></LanguageProvider>)
+}
+async function propose() {
+  const reason = await screen.findByTestId('reason')
+  fireEvent.change(reason, {target: {value: 'Review'}})
+  return screen.getByRole('button', {name: /Preview/})
+}
+afterEach(() => { vi.unstubAllGlobals() })
+
+describe('Gen II active Admin', () => {
+  it('rejects foreign, stale and overstated history', () => {
+    expect(() => checkRead(first, {...scope, runId: 'other'}, first.verification)).toThrow()
+    expect(() => checkRead(first, {...scope, branchId: 'other'}, first.verification)).toThrow()
+    expect(() => checkRead({...first, complete_edition_history: true}, scope, first.verification)).toThrow()
+    for (const patch of [{draft_version: 2}, {saved_head_revision_id: 'new'}, {snapshot: 'd'.repeat(64)}]) {
+      expect(() => requireCurrent({...first, ...patch}, first)).toThrow()
+    }
+  })
+  it('rejects missing operating mode before presenting a command', async () => {
+    vi.stubGlobal('fetch', async () => response({...first, data: {...first.data, history_mode: undefined}}))
+    await expect(active(scope, new AbortController().signal)).rejects.toThrow()
+  })
+  it('prevents commands during serial reading and ignores a cancelled response', async () => {
+    let finish!: (data: Response) => void
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.endsWith('/active')) return response({...first, data: {...first.data, history_mode: 'serial'}})
+      return new Promise<Response>(resolve => { finish = resolve })
+    })
+    mount()
+    const preview = await propose()
+    fireEvent.click(screen.getByTestId('verify'))
+    expect(preview).toBeDisabled()
+    fireEvent.click(screen.getByTestId('cancel'))
+    finish(response({}))
+    await waitFor(() => expect(preview).toBeEnabled())
+    expect(screen.queryByTestId('gen2-error')).toBeNull()
+  })
+  it('binds FAX inputs, clears approval and replaces the old history on Execute', async () => {
+    let finish!: (data: Response) => void
+    let current = first
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/active')) return response(current)
+      if (url.includes('/verified')) return new Promise<Response>(resolve => { finish = resolve })
+      const body = JSON.parse(String(init.body))
+      expect(init.headers).toMatchObject({'X-Gen2-Snapshot': first.snapshot})
+      if (url.endsWith('/preview')) {
+        expect(body).toMatchObject({command_id: 'from-service', action: 'resolve-live-entry', data: {scope: 'checked'}})
+        return response({schema_version: 'calendar_tour_command_preview.v1', command: body, impact: {},
+          run_id: 'run', branch_id: 'branch', preview_fingerprint: 'f'.repeat(64)})
+      }
+      expect(url.endsWith('/execute')).toBe(true)
+      expect(body.explicit_confirmation).toBe(true)
+      current = {...first, snapshot: 'e'.repeat(64), draft_version: 1, data: {...first.data, saved: false}}
+      return response({command_id: 'from-service', action: 'resolve-live-entry'})
+    })
+    mount()
+    const preview = await propose()
+    fireEvent.click(screen.getByTestId('verify'))
+    fireEvent.click(preview)
+    expect(await screen.findByTestId('execute')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('consent'))
+    fireEvent.click(screen.getByTestId('execute'))
+    expect(await screen.findByTestId('save')).toBeDisabled()
+    finish(response({}))
+    await waitFor(() => expect(screen.getByTestId('active')).toHaveAttribute('data-saved', 'false'))
+    expect(screen.queryByTestId('execute')).toBeNull()
+    expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
+  })
+  it('fails closed if Save acknowledges a different Branch', async () => {
+    vi.stubGlobal('fetch', async () => response({ run_id: 'run', branch_id: 'other' }))
+    await expect(save(scope, first, new AbortController().signal)).rejects.toThrow('Foreign')
+  })
+})

@@ -8,9 +8,8 @@ import sys
 from gen2_controlled_bench import matrix as m
 
 EXPECTED_D = "6c25b8b53279f75753b8b87efe826b9e59451675"
-EXPECTED_E = "352affb74c0e40efb1f5d571436caf1e8f698c5f"
-EXPECTED_F = "9fa869a74aa682ba0c4028554565f24546822c10"
-MODES = {"D": "control", "E": "trial", "F": "packed"}
+EXPECTED_E = "5c8df0689457e68bb11fd31630ee317cb44bfb07"
+MODES = {"D": "control", "E": "trial"}
 SOURCE_ENV = m.environment
 SOURCE_LAUNCH = m.launch
 
@@ -19,7 +18,7 @@ def launch(args, database, segment):
     def environment(settings, arm):
         tree, env = SOURCE_ENV(settings, arm)
         env.update(G2_CPP_CANONICAL="on", G2_SERIAL_RESULT_BYTES="1", G2_CPP_SEGMENT_DRAWS="off")
-        if arm in ("E", "F"):
+        if arm == "E":
             env["G2_CPP_SEGMENT_DRAWS"] = "on"
         return tree, env
 
@@ -45,13 +44,13 @@ def settings():
     args.out.mkdir(exist_ok=False, parents=True)
     m.MODES = {key: (folder, 0, "full", 0) for key, folder in MODES.items()}
     m.launch = launch
-    if args.order != "DEFFED":
+    if args.order != "DEED":
         raise ValueError("Unexpected arm order")
     return args
 
 
 def prepare(args):
-    pins = {"control": EXPECTED_D, "trial": EXPECTED_E, "packed": EXPECTED_F, "schedule": m.SCHEDULE}
+    pins = {"control": EXPECTED_D, "trial": EXPECTED_E, "schedule": m.SCHEDULE}
     for path, digest in pins.items():
         if m.commit(args.trees / path) != digest:
             raise RuntimeError(f"Incorrect source {path}")
@@ -61,6 +60,7 @@ def prepare(args):
         raise RuntimeError("Input not checkpointed")
     args.input_hash = m.sha(source)
     metadata = m.metadata_for(args, pins, source)
+    metadata["same_bytes_as_49173180122"] = args.input_hash == "c93fa53de961d4e036c6abe8027f46917eab18a3f07aa673c3bae89f4b42a524"
     metadata["trial_sha256"] = m.sha(Path(__file__))
     report = json.dumps(metadata, indent=2, default=str)
     (args.out / "settings.json").write_text(report + "\n")
@@ -72,7 +72,7 @@ def check_counter(report, arm, phase):
     stats = report[phase]
     if min(stats.get("reused_results", 0), stats.get("calls", 0)) <= 0:
         raise RuntimeError(f"Missing byte reuse or compiled writer {stats}")
-    active = arm in ("E", "F")
+    active = arm == "E"
     samples = stats.get("segment_draws", 0)
     if active != bool(samples) or samples % 7:
         raise RuntimeError(f"Unexpected segment sample count {stats}")
@@ -93,10 +93,22 @@ def main():
         report = json.loads((args.out / f"{trial}.json").read_text())
         for phase in ("pool", "replay_pool"):
             check_counter(report, arm, phase)
-            if arm in ("E", "F"):
+            if arm == "E":
                 total = report[phase]["segment_draws"]
                 if samples.setdefault(phase, total) != total:
                     raise RuntimeError(f"Different draw count for {phase}")
+        if (report["commands"], report["matches"], report["saves"]) != (290, 342, 194):
+            raise RuntimeError("Unexpected dense route")
+        if samples and samples["pool"] != samples["replay_pool"]:
+            raise RuntimeError("Replay draw count differs from play")
+        records = (args.out / f"{trial}-{args.weeks}.jsonl").read_text().splitlines()
+        replay, = [r["report"] for r in m.records([json.loads(s) for s in records if s.startswith('{"op":')], "replay")]
+        if replay["anchor"] != "not-used":
+            raise RuntimeError("Full replay required")
+        import hashlib
+        payload = json.dumps([m.proof(w, roots=True) for w in weeks], sort_keys=True, separators=(",", ":"))
+        print("DENSE_PROOF", trial, hashlib.sha256(payload.encode()).hexdigest(),
+              weeks[-1]["root"], replay["anchor"], flush=True)
         print("PROOF", trial, "exact commands matches Saved roots and restart", flush=True)
     if m.sha(source) != args.input_hash:
         raise RuntimeError("Input mutated")

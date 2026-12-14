@@ -1,20 +1,14 @@
-name: Gen II D E F integrated draw packing
+name: Phase 4 D and final optional E on the dense route
 on:
   push:
     branches:
-      - diagnostic/phase3-match-packed-replay-20261213
+      - diagnostic/phase4-d-sampler-deed-20261214
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: [dense]
-    env:
-      SCENARIO: ${{ matrix.scenario }}
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -46,21 +40,8 @@ jobs:
             .github/requirements
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 352affb74c0e40efb1f5d571436caf1e8f698c5f
+          ref: 5c8df0689457e68bb11fd31630ee317cb44bfb07
           path: engines/trial
-          persist-credentials: false
-          sparse-checkout: |
-            src
-            tests
-            scripts
-            tools
-            config
-            data
-            .github/requirements
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 9fa869a74aa682ba0c4028554565f24546822c10
-          path: engines/packed
           persist-credentials: false
           sparse-checkout: |
             src
@@ -77,23 +58,23 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r benchmark/.github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Build D, E and F
+      - name: Require prior harness hashes and build both pinned trees
         run: |
+          echo 'ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08  benchmark/tools/gen2_controlled_bench/matrix.py' | sha256sum --check -
+          echo '7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e  benchmark/tools/gen2_controlled_bench/segment.py' | sha256sum --check -
           python -I engines/control/tools/build_gen2_canonical.py
           python -I engines/trial/tools/build_gen2_canonical.py
           python -I engines/trial/tools/build_gen2_segment.py
-          python -I engines/packed/tools/build_gen2_canonical.py
-          python -I engines/packed/tools/build_gen2_segment.py
       - name: Compare exact input and output roots, restart and full replay
         run: |
-          set -- --population 1040 --editions 16 --width 52 --weeks 5 --block 5 --order DEFFED
+          set -- --population 1040 --editions 16 --width 52 --weeks 5 --block 5 --order DEED
           python benchmark/tools/match_segment_matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" --size 8 "$@"
       - name: Keep timings and full comparison proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gen2-match-packed-${{ env.SCENARIO }}-${{ github.run_attempt }}
+          name: gen2-match-2184-deed-${{ github.run_attempt }}
           path: evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30

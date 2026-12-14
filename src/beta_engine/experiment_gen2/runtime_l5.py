@@ -990,9 +990,7 @@ class L5Runtime(L2Runtime):
         return super().transition_blockers(season=season)
 
     def execute(self, request_json, *, journal=True):
-        if not self.reuse_result_bytes:
-            return super().execute(request_json, journal=journal)
-
+        # The checkpoint guard is required even with result reuse switched off.
         # Create evidence only after slot validation. It must survive through
         # _accept but never cross a command boundary, even during draft replay.
         with _STEP_LOCK:
@@ -1014,9 +1012,7 @@ class L5Runtime(L2Runtime):
 
     def _verify_slot_encoding(self, event):
         encoding = self._slot_encoding
-        if encoding is None or encoding.checkpoint_event is None:
-            return
-        if encoding.checkpoint_event is not event:
+        if encoding is None or encoding.checkpoint_event is not event:
             raise G2IntegrityError("Slot identity changed after checkpoint calculation")
         # Stage the normal ledger encoding early, while the journal is untouched.
         # _sync_lists consumes this exact digest and text through digest_of(put=True).
@@ -1024,13 +1020,12 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Slot content changed after checkpoint calculation")
 
     def _apply_slot(self, command, preview, slot):
-        if not self.reuse_result_bytes or command.action != "next-slot" or slot.accepted:
-            return super()._apply_slot(command, preview, slot)
-
         from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
 
-        self._slot_encoding = SlotEncoding(self, self.store.serial_encoding_stats)
-        return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
+        self._slot_encoding = SlotEncoding(self, self.store.serial_encoding_stats, source=slot)
+        reuse = self.reuse_result_bytes and command.action == "next-slot" and not slot.accepted
+        observer = self._slot_encoding.capture if reuse else None
+        return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
         from beta_engine.experiment_gen2.saved_draw import require_signed_draws

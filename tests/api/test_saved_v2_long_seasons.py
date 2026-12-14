@@ -39,7 +39,7 @@ def _lineage(path):
     two-season W61 Run costs ~160 s and ~10 GiB for v1 and v2 alike, measured;
     that pre-existing read cost is not part of this storage check.)
     """
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path.resolve(strict=True).as_uri() + '?mode=ro', uri=True)) as connection:
         head = connection.execute(
             "SELECT saved_head_revision_id FROM run_branches WHERE branch_id='branch'").fetchone()[0]
         rows = {rid: (rid, seq, parent, digest) for rid, seq, parent, digest in connection.execute(
@@ -53,14 +53,21 @@ def _lineage(path):
 
 
 def _assert_v2_storage(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path.resolve(strict=True).as_uri() + '?mode=ro', uri=True)) as connection:
         assert connection.execute("SELECT run_id, storage_format FROM run_saved_storage_formats").fetchall() \
             == [("run", FORMAT)]
-        rows = connection.execute("SELECT payload_json FROM branch_saved_revisions WHERE run_id='run'").fetchall()
-        assert len(rows) > 20 and all(text.startswith(ENVELOPE_PREFIX) for (text,) in rows)
-        nodes = connection.execute("SELECT digest, body FROM saved_revision_nodes WHERE run_id='run'").fetchall()
-        assert nodes and all(sha256_hex(body) == digest for digest, body in nodes)
-        return len(rows), sum(len(body) for _, body in nodes)
+        revisions = 0
+        for (text,) in connection.execute("SELECT payload_json FROM branch_saved_revisions WHERE run_id='run'"):
+            assert text.startswith(ENVELOPE_PREFIX)
+            revisions += 1
+        assert revisions > 20
+        count = size = 0
+        for digest, body in connection.execute("SELECT digest, body FROM saved_revision_nodes WHERE run_id='run'"):
+            assert sha256_hex(body) == digest
+            count += 1
+            size += len(body)
+        assert count
+        return revisions, size
 
 
 def _in_fresh_process(target, *args):
@@ -130,6 +137,21 @@ def test_saved_v2_restore_recaptures_tour_with_the_authenticated_target(tmp_path
         assert prefixes[0] is not None
         assert prefixes[0].schema_version == "calendar_tour_authority.v5"
         assert prefixes[0].fingerprint == target_tour["fingerprint"]
+
+
+def test_save_inspection_rejects_another_saved_head(monkeypatch):
+    from tests.api import test_calendar_tour_flow as tour
+
+    views = iter((
+        {"saved": False, "draft_version": 1, "tour_fingerprint": "c" * 64},
+        {"saved": True, "saved_head_revision_id": "unexpected"},
+    ))
+    monkeypatch.setattr(tour, "inspect", lambda _: next(views))
+    monkeypatch.setattr(tour, "tour_url", lambda _: "/tour")
+    receipt = {"schema_version": "calendar_tour_save_receipt.v1", "saved_revision": {"revision_id": "expected"}}
+    monkeypatch.setattr(tour, "_request", lambda *_: (201, receipt))
+    with pytest.raises(AssertionError):
+        tour.save_tour_and_inspect(None)
 
 
 def _scenario(directory, width):

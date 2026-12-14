@@ -7,7 +7,9 @@ import pytest
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID, FaxReferenceFinalsPlan
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import fax_finals_notice as bulletin
-from beta_engine.experiment_gen2.fax_finals_race import cutoff_inputs, winner
+from beta_engine.experiment_gen2.fax_finals_race import check_award, cutoff_inputs, winner
+from beta_engine.domain.rankings.calendar_official import CalendarRankingResult, CalendarRankingWeek
+from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from tests.support.fax_reference import fax_finals_plan
 
 
@@ -26,14 +28,20 @@ def signed_notice(monkeypatch):
     transition = SimpleNamespace(
         target_week=at, command_id="published", ranking_fingerprint="a" * 64,
         public_event={
-            "source_command_id": "published", "announced_edition_ids": [FINALS_ID],
+            "kind": "week_transition_completed", "source_command_id": "published", "announced_edition_ids": [FINALS_ID],
             "ranking_fingerprint": "a" * 64, "week": at.model_dump(mode="json"),
             "fax_finals_announcement": expected.copy(),
         },
     )
     receipt = SimpleNamespace(
         command_id="published",
-        result={"action": "transition", "impact": {"fax_finals_announcement": expected.copy()}},
+        request={"explicit_confirmation": True, "expected_preview_fingerprint": "c" * 64, "command": {
+            "command_id": "published", "action": "transition", "operator_label": "Admin",
+            "expected_saved_head": "before", "expected_checkpoint_fingerprint": "b" * 64,
+            "audit_reason": "Advance W59 to publish Finals",
+        }},
+        result={"action": "transition", "command_id": "published",
+                "impact": {"fax_finals_announcement": expected.copy()}},
     )
     signed = SimpleNamespace(transitions=(transition,), receipts=(receipt,))
     runtime = SimpleNamespace(signed=signed, history_receipt=lambda _: None)
@@ -120,3 +128,61 @@ def test_winning_player_alone_does_not_bind_the_match(final, field):
     setattr(final.match_detail("final"), field, "other")
     with pytest.raises(ValueError, match="another Run or Branch|Detached championship"):
         winner(final, "FAX-ACCEPT-WT-003", {"winner_player_id": "champion", "match_ids": ["final"]})
+
+
+@pytest.mark.parametrize("damage", ["request", "result", "action", "confirmation", "public-kind", "preview"])
+def test_w60_requires_matching_confirmed_command(signed_notice, damage):
+    rt, transition, receipt = signed_notice
+    if damage == "request":
+        receipt.request["command"]["command_id"] = "elsewhere"
+    elif damage == "result":
+        receipt.result["command_id"] = "elsewhere"
+    elif damage == "action":
+        receipt.request["command"]["action"] = "next-slot"
+    elif damage == "confirmation":
+        receipt.request["explicit_confirmation"] = False
+    elif damage == "public-kind":
+        transition.public_event["kind"] = "season_transition_completed"
+    else:
+        del receipt.request["expected_preview_fingerprint"]
+    with pytest.raises(ValueError):
+        bulletin.publication(rt)
+
+
+@pytest.fixture
+def award_source():
+    authority = SimpleNamespace(edition=SimpleNamespace(
+        edition_id="event", fingerprint="e" * 64, validity_weeks=61,
+    ), tournament_fingerprint="d" * 64)
+    award = TournamentPlayerPointAwardAuthority(
+        player_id="p", reached_stage="main_round_1", qualification_points_awarded=5,
+        ranking_points_awarded=18, race_points_awarded=18, qualifier=True,
+        award_fingerprint="a" * 64, source_player_result_fingerprint="c" * 64,
+    )
+    row = CalendarRankingResult(
+        edition_id="event", player_id="p", completed_week=CalendarRankingWeek(season_index=0, week=3),
+        first_publication_week=CalendarRankingWeek(season_index=0, week=4), validity_weeks=61,
+        qualification_points=5, main_points=13,
+        source_fingerprint=canonical_hash({"edition": "e" * 64, "played": "d" * 64, "award": "a" * 64}),
+    )
+    return row, award, authority
+
+
+@pytest.mark.parametrize("change", [
+    {"qualification_points": 6, "main_points": 12}, {"validity_weeks": 52}, {"ranked": False},
+    {"terminal_status": "abandoned"}, {"player_id": "q"}, {"source_fingerprint": "wrong"},
+])
+def test_full_published_contribution_is_required(award_source, change):
+    row, award, authority = award_source
+    check_award(row, award, authority, 3)
+    with pytest.raises(ValueError):
+        check_award(row.model_copy(update=change), award, authority, 3)
+
+
+def test_qualification_exit_counts_all_points_in_qualification(award_source):
+    row, award, authority = award_source
+    exit_award = award.model_copy(update={"reached_stage": "qualification_round_1"})
+    exit_row = row.model_copy(update={"main_points": 0, "qualification_points": 18})
+    check_award(exit_row, exit_award, authority, 3)
+    with pytest.raises(ValueError):
+        check_award(row, exit_award, authority, 3)

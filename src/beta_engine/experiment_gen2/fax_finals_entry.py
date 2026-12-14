@@ -4,8 +4,8 @@ from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.fax_finals_draw import capture, parse
-from beta_engine.experiment_gen2.fax_finals_notice import planned, publication
-from beta_engine.experiment_gen2.fax_finals_race import qualification
+from beta_engine.experiment_gen2.fax_finals_notice import publication, publication_if_planned
+from beta_engine.experiment_gen2.fax_finals_race import selection_with_plan
 from beta_engine.experiment_gen2.fax_regular_draw import _current_players
 
 COMMAND = "fax-finals-entry-w61"
@@ -34,9 +34,8 @@ def pending(rt):
         if not receipt(rt.signed):
             raise ValueError("Save the Finals selection before Draw adoption")
         return {}
-    if not planned(rt):
+    if publication_if_planned(rt) is None:
         return None
-    publication(rt)
     return {"pending_opening_entry": {
         "week": 61, "operations": {"draw": (FINALS_ID,), "play": (FINALS_ID,)},
         "requires_live_decisions": False, "supported": True, "command_id": COMMAND,
@@ -74,10 +73,9 @@ class FinalsEntry(CalendarTourService):
     def _apply(self, _session, _ctx, state, _authority, command, **kwargs):
         rt = self.runtime
         if (not self._entry_checkpoint_allowed(rt.cp, command) or rt.pointer_id != rt.branch_id
-                or rt.pending or rt.state != rt.signed or state.slot_cursor or not pending(rt)):
+                or rt.pending or rt.state != rt.signed or state.slot_cursor or receipt(rt.state) is not None):
             raise ValueError("Finals must start on this Branch at the clean, announced W61")
-        _, plan, _, _ = publication(rt)
-        frozen = qualification(rt, command.command_id)
+        plan, frozen = selection_with_plan(rt, command.command_id)
         config, race, _, selected = frozen
         component = capture(frozen, rt.world.bootstrap_seed, plan)
         source = parse(rt, component, plan)

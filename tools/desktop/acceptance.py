@@ -12,13 +12,19 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import urlopen
+
+if __name__ == "__main__" and __package__ is None:
+    # Direct invocation by the portable Windows workflow.
+    from acceptance_http import api, created_run_id, frontend_ready
+else:
+    from tools.desktop.acceptance_http import api, created_run_id, frontend_ready
 
 
-def get_json(path, *, timeout=30):
-    with urlopen("http://127.0.0.1:8000" + path, timeout=timeout) as response:
-        return json.load(response)
+def get_json(*segments, timeout=30, query=None):
+    status, payload = api("GET", *segments, query=query, timeout=timeout)
+    if not 200 <= status < 300:
+        raise ConnectionError(f"Portable API returned HTTP {status}")
+    return payload
 
 
 def config_digest(root):
@@ -63,11 +69,10 @@ def wait_ready(proc):
         if proc.poll() is not None:
             raise AssertionError(f"Portable process exited during startup: {proc.returncode}")
         try:
-            get_json("/run-containers")
-            with urlopen("http://127.0.0.1:5173/admin", timeout=2) as response:
-                if response.status == 200:
-                    return
-        except (URLError, TimeoutError, ConnectionError):
+            get_json("run-containers")
+            if frontend_ready():
+                return
+        except (TimeoutError, ConnectionError):
             pass
         time.sleep(0.2)
     raise AssertionError("Actual frozen application did not become ready")
@@ -116,7 +121,7 @@ def main():
         first = launch(package, data, evidence, "first-start", work, batch=True)
         processes.append(first)
         wait_ready(first)
-        assert get_json("/world/packages", timeout=180)["packages"], "Bundled world sources were not loaded"
+        assert get_json("world", "packages", timeout=180)["packages"], "Bundled world sources were not loaded"
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page()
@@ -132,21 +137,21 @@ def main():
                 page.screenshot(path=str(evidence / "created-run.png"), full_page=True)
             finally:
                 browser.close()
-        runs = get_json("/run-containers")
+        runs = get_json("run-containers")
         (evidence / "created-runs.json").write_text(json.dumps(runs, indent=2), encoding="utf-8")
         # Resolve IDs from the actual detail URL rather than relying on a mock response.
-        run_id = run_url.split("/runs/", 1)[1].split("/", 1)[0].split("?", 1)[0]
-        detail = get_json("/run-containers/" + run_id)
-        branches = get_json("/run-branches?run_id=" + run_id)["run_branches"]
+        run_id = created_run_id(run_url)
+        detail = get_json("run-containers", run_id)
+        branches = get_json("run-branches", query={"run_id": run_id})["run_branches"]
         assert len(branches) == 1
         branch = branches[0]
-        revision_path = ("/run-containers/" + run_id + "/branches/" + branch["branch_id"]
-                         + "/saved-revisions/" + branch["saved_head_revision_id"])
-        revision = get_json(revision_path)
+        revision_path = ("run-containers", run_id, "branches", branch["branch_id"],
+                         "saved-revisions", branch["saved_head_revision_id"])
+        revision = get_json(*revision_path)
         duplicate = launch(package, data, evidence, "duplicate-start", work)
         processes.append(duplicate)
         assert duplicate.wait(timeout=30) != 0, "Second engine unexpectedly started"
-        assert get_json(revision_path) == revision
+        assert get_json(*revision_path) == revision
         # A backup must refuse a live engine before touching its data or ZIP.
         backup_zip = work / "Portable snapshot český.zip"
         backup_cmd = [str(package / "SquashEnginePreview.exe"), "--backup",
@@ -190,9 +195,9 @@ def main():
         second = launch(package, data, evidence, "restart", other_cwd)
         processes.append(second)
         wait_ready(second)
-        assert get_json("/run-containers/" + run_id) == detail
-        assert get_json("/run-branches?run_id=" + run_id)["run_branches"] == branches
-        assert get_json(revision_path) == revision
+        assert get_json("run-containers", run_id) == detail
+        assert get_json("run-branches", query={"run_id": run_id})["run_branches"] == branches
+        assert get_json(*revision_path) == revision
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page()
@@ -228,7 +233,7 @@ def main():
         assert config_digest(package) == before, "Distributed config was modified"
         assert not list(package.rglob("*.db")), "Database leaked into program directory"
         report = {"status": "passed", "build": metadata, "run_id": run_id,
-                  "revision_path": revision_path, "config_sha256": before,
+                  "revision_path": "/" + "/".join(revision_path), "config_sha256": before,
                   "scope": "Portable startup, actual UI/SQLite empty Run Save, restart and launcher failures"}
         (evidence / "result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report, indent=2))

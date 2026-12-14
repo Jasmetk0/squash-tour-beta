@@ -89,15 +89,22 @@ def test_reject_foreign_professional_roster(signed_notice, foreign):
         cutoff_inputs(runtime, transition)
 
 
-def test_direct_winner_must_win_the_unique_topology_final():
+@pytest.fixture
+def final():
     topology = SimpleNamespace(terminal_group_id="final")
-    binding = SimpleNamespace(plan=lambda draw: SimpleNamespace(topology=topology))
-    authority = SimpleNamespace(canonical_binding=binding, draw=object())
-    runtime = SimpleNamespace(
-        history_edition=lambda _: authority,
-        match_detail=lambda key: SimpleNamespace(result=SimpleNamespace(winner_player_id="champion"))
-        if key == "final" else None,
-    )
+    plan = SimpleNamespace(topology=topology, match_seed=lambda key: 13)
+    binding = SimpleNamespace(plan=lambda draw: plan, saved_revision_id="draw")
+    owner = dict(run_id="run", branch_id="branch")
+    authority = SimpleNamespace(canonical_binding=binding, draw=SimpleNamespace(**owner),
+                                result_confirmed=True, edition=SimpleNamespace(week=2))
+    match = SimpleNamespace(**owner, match_id="final", week=2, seed=13, source_saved_head="draw",
+                            result=SimpleNamespace(winner_player_id="champion"))
+    return SimpleNamespace(**owner, history_edition=lambda _: authority,
+                           match_detail=lambda key: match if key == "final" else None)
+
+
+def test_direct_winner_must_win_the_unique_topology_final(final):
+    runtime = final
     event = "FAX-ACCEPT-WT-003"
     result = {"winner_player_id": "champion", "match_ids": ["final", "semi"]}
     assert winner(runtime, event, result) == (event, "champion")
@@ -106,3 +113,10 @@ def test_direct_winner_must_win_the_unique_topology_final():
     for ids in (["semi"], ["final", "final"]):
         with pytest.raises(ValueError, match="unique championship"):
             winner(runtime, event, dict(result, match_ids=ids))
+
+
+@pytest.mark.parametrize("field", ["run_id", "branch_id", "match_id", "seed", "week", "source_saved_head"])
+def test_winning_player_alone_does_not_bind_the_match(final, field):
+    setattr(final.match_detail("final"), field, "other")
+    with pytest.raises(ValueError, match="another Run or Branch|Detached championship"):
+        winner(final, "FAX-ACCEPT-WT-003", {"winner_player_id": "champion", "match_ids": ["final"]})

@@ -19,6 +19,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.fax_finals_notice import publication
+from beta_engine.experiment_gen2.history_lookup import owned
 
 
 def completions(rt):
@@ -102,12 +103,21 @@ def checked_awards(rt, eid, terminal, contributions, plan, planned_event):
 def winner(rt, eid, terminal):
     """Resolve the actual final by the bracket topology. Never promote a runner-up."""
     authority = rt.history_edition(eid)
-    key = authority.canonical_binding.plan(authority.draw).topology.terminal_group_id
+    if not authority or not authority.result_confirmed or not authority.canonical_binding:
+        raise ValueError(f"No confirmed championship source for {eid}")
+    owned(rt, authority.draw)
+    plan = authority.canonical_binding.plan(authority.draw)
+    key = plan.topology.terminal_group_id
     if terminal["match_ids"].count(key) != 1:
         raise ValueError(f"No unique championship match for {eid}")
     champion = rt.match_detail(key)
     if champion is None or champion.result.winner_player_id != terminal["winner_player_id"]:
         raise ValueError(f"Conflicting direct-entry champion for {eid}")
+    owned(rt, champion)
+    if (champion.match_id != key or champion.week != authority.edition.week
+            or champion.seed != plan.match_seed(key)
+            or champion.source_saved_head != authority.canonical_binding.saved_revision_id):
+        raise ValueError(f"Detached championship match for {eid}")
     return eid, champion.result.winner_player_id
 
 

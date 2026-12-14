@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { validateTourView, type TourView, type TourContribution } from '../../api/calendarTour'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { read, type Scope, type Active, type Edition } from './api'
+import { read, ReadUnavailable, type Scope, type Active, type Edition } from './api'
 
 type Page<T> = { from: number; items: T[]; next: number | null; closed_editions: number }
 type Detail = { index: number; edition_id: string; evidence: TourView['edition_evidence'][string] }
@@ -50,7 +50,14 @@ export function TourHistory({ scope, current, locked, onBusy, onError }: Props) 
       if (handle.signal.aborted) return
       // A history GET has its own deadline. Its timeout must never abort
       // an in-flight command or claim that the requested data were verified.
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
+      if (error instanceof ReadUnavailable) {
+        setVerified(undefined)
+        setCatalog(undefined)
+        setDetail(undefined)
+        setPoints(undefined)
+        setNotice(cs ? 'Historie není dostupná. Ověření zopakujte.' :
+          'History is unavailable. Retry verification.')
+      } else if (error instanceof DOMException && error.name === 'TimeoutError') {
         setNotice(cs ? 'Čtení historie překročilo 120 s. Kontrolu můžete opakovat.' :
           'History read exceeded 120 s. You can retry verification.')
       } else if (String(error).includes('Use full inspection') || String(error).includes('use full inspection')) {

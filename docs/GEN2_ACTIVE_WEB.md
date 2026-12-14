@@ -18,6 +18,11 @@ launch without `--web` for existing nonbrowser clients.
 
 A status label distinguishes the active window from complete Edition evidence. Neither
 performs full replay. After a failed command inspect Saved and Working Draft before retrying.
-A stopped read can drain on the server. Serial mode requires waiting for verification.
+A stopped read can drain on the server. In v2, even a serial scan
+with `cooperative_history: true` yields on the SQLite owner thread between events
+and projections. One event or the final response may still take time. Older servers
+without this flag retain their serial wait. A network or server outage while
+fetching history clears the history display and leaves an in-flight write alone.
+Invalid evidence and failed identity checks still close the active screen.
 Manual Save creates a new revision. After restoring to a new file stop the original server
 and start a new process on the restored copy.

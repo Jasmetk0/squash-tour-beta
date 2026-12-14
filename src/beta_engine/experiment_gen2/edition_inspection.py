@@ -165,16 +165,41 @@ def _project_tail(runtime, authorities, events):
     return projection.finish()
 
 
+def _local_writes(runtime):
+    # A pure projection can also run over an in-memory sequence with no store.
+    store = getattr(runtime, "store", None)
+    return store.db.total_changes if store is not None else None
+
+
 class EditionInspection:
     """One cache per Admin lifetime, invalidated on restore or external SQLite writes."""
 
     def __init__(self):
-        self.source = self.version = None
+        self.source = self.version = self.local_writes = None
         self.editions = self.events = ()
         self.rows = {}
 
     def _same_source(self, runtime, version):
-        return self.source is runtime.closed and version == self.version
+        return (self.source is runtime.closed and version == self.version
+                and self.local_writes == _local_writes(runtime))
+
+    @contextmanager
+    def append_scope(self, runtime):
+        """Only successful local ledger appends may carry an immutable prefix forward.
+
+        SQLite data_version excludes writes by this very connection. In particular
+        do not acknowledge an earlier unexpected change or a transaction failure.
+        """
+        db = runtime.store.db
+        trusted = not db.in_transaction and self._same_source(runtime, self.version)
+        yield
+        if trusted and self.source is runtime.closed and not db.in_transaction:
+            self.local_writes = db.total_changes
+
+    def install(self, runtime, version, editions, events, rows):
+        self.editions, self.events, self.rows = editions, events, rows
+        self.source, self.version = runtime.closed, version
+        self.local_writes = _local_writes(runtime)
 
     def _extends(self, editions, events):
         return editions[:len(self.editions)] == self.editions and events[:len(self.events)] == self.events
@@ -189,7 +214,8 @@ class EditionInspection:
 
     def _refresh(self, runtime, version):
         same = self._same_source(runtime, version)
-        if same and runtime.closed["tour.editions"].base == len(self.editions):
+        if (same and runtime.closed["tour.editions"].base == len(self.editions)
+                and runtime.closed["cp.events"].base == len(self.events)):
             return
         editions = _directory(runtime, "tour.editions")
         events = _directory(runtime, "cp.events")
@@ -197,13 +223,14 @@ class EditionInspection:
             rows = self._extend(runtime, editions, events)
         else:
             rows = _project_tail(runtime, editions, events)
-        self.editions, self.events, self.rows = editions, events, rows
-        self.source, self.version = runtime.closed, version
+        self.install(runtime, version, editions, events, rows)
 
     def attach(self, runtime, view):
         if not runtime.closed["tour.editions"].base:
             return view
         db = runtime.store.db
+        if db.in_transaction:
+            raise G2ConflictError("Cannot publish uncommitted Edition evidence")
         version = db.execute("PRAGMA data_version").fetchone()[0]
         self._refresh(runtime, version)
         result = self._combine(runtime, view)

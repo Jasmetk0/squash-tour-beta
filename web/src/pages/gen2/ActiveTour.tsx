@@ -76,7 +76,7 @@ export function ActiveTour(scope: Scope) {
     return () => { window.dispatchEvent(new Event('gen2-draft-state')) }
   }, [view])
   const epoch = generation.current
-  const serial = view?.data.history_mode === 'serial'
+  const serial = view?.data.history_mode === 'serial' && view.data.cooperative_history !== true
   return <section aria-label="Gen II Admin">
     <h1>Gen II · {cs ? 'Interní režim Tour' : 'Internal Tour'}</h1>
     <p>Run <code>{scope.runId}</code> · Branch <code>{scope.branchId}</code></p>

@@ -22,6 +22,7 @@ type Envelope<T> = Identity & {
 export type Edition = { edition_id: string; name: string; week: TourWeek }
 type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' | 'season_transition_blockers'> & {
   history_mode: 'parallel' | 'serial'
+  cooperative_history?: boolean
   players: Array<TourView['players'][number] & { age: number }>
   leaders: Array<{ player_id: string; points: number; rank: number }>
   week: TourWeek
@@ -82,6 +83,8 @@ export function requireCurrent(view: Identity, expected: Identity) {
     if (view[key] !== expected[key]) throw Error('Stale Gen II state')
   }
 }
+export class ReadUnavailable extends Error {}
+
 async function request(path: string, signal: AbortSignal, payload?: unknown, token?: string) {
   const response = await fetch(path, {
     signal: typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : signal,
@@ -89,8 +92,12 @@ async function request(path: string, signal: AbortSignal, payload?: unknown, tok
     method: payload === undefined ? 'GET' : 'POST',
     headers: payload === undefined ? {} : { 'Content-Type': 'application/json', 'X-Gen2-Snapshot': token! },
     body: JSON.stringify(payload)
+  }).catch((reason: unknown) => {
+    if (payload === undefined && reason instanceof TypeError) throw new ReadUnavailable(String(reason))
+    throw reason
   })
   if (!response.ok) {
+    if (payload === undefined && response.status >= 500) throw new ReadUnavailable('HTTP ' + response.status)
     const body = await response.json().catch(() => null)
     throw Error('Gen II HTTP ' + response.status + ' ' + (body?.detail?.message ?? ''))
   }

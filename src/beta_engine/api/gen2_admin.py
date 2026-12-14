@@ -172,12 +172,15 @@ def create_gen2_admin_app(database, run_id, branch_id):
     async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
         try:
             runtime = app.state.gen2
+            def commit():
+                check_position(request)
+                with app.state.edition_history.append_scope(runtime):
+                    return runtime.execute(payload.model_dump(mode="json"))
+
             if not include_inspection:
-                check_position(request)
-                return runtime.execute(payload.model_dump(mode="json"))
+                return commit()
             async with inspection_lock():
-                check_position(request)
-                result = runtime.execute(payload.model_dump(mode="json"))
+                result = commit()
                 return {
                     "schema_version": "calendar_tour_execution_inspection.v1",
                     "result": result,
@@ -198,7 +201,8 @@ def create_gen2_admin_app(database, run_id, branch_id):
             ):
                 raise ValueError("The Working Draft changed; inspect it again")
             revision = "gen2-saved-" + uuid4().hex
-            runtime.save(revision)
+            with app.state.edition_history.append_scope(runtime):
+                runtime.save(revision)
             header = runtime.header
             return {
                 "schema_version": "calendar_tour_save_receipt.v1",

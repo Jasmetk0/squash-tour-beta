@@ -33,6 +33,15 @@ def prepare(args):
     for name, sha in PINS.items():
         assert m.commit(args.trees / name) == sha
     assert m.SCHEDULE == PINS["schedule"]
+    harness = args.trees / "benchmark/tools/gen2_controlled_bench"
+    assert Path(m.__file__).resolve() == harness / "matrix.py", m.__file__
+    assert m.SEGMENT == harness / "segment.py", m.SEGMENT
+    expected = {
+        "harness": "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08",
+        "segment": "7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e",
+    }
+    observed = dict(harness=m.sha(Path(m.__file__)), segment=m.sha(m.SEGMENT))
+    assert observed == expected, observed
     m.MODES = {"D": ("control", 0, "full", 0), "H": ("candidate", 0, "full", 0)}
     m.environment = environment
     m.summarize = verified_summary
@@ -51,8 +60,8 @@ def prepare(args):
     controls["wrapper"] = m.sha(Path(__file__))
     controls["source_hook"] = m.sha(Path(__file__).with_name("phase5_source.py"))
     controls["schedule"] = m.sha(args.trees / "schedule/scripts/experiment_gen2_season.py")
-    assert controls["harness"] == "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08"
-    assert controls["segment"] == "7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e"
+    for field in expected:
+        assert controls[field] == expected[field], (field, controls[field])
     print("SOURCE_HASH", args.input_hash, controls["segment"], controls["harness"])
     (args.out / "environment.json").write_text(json.dumps(controls, indent=2, default=str))
     return source

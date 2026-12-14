@@ -61,7 +61,7 @@ jobs:
           PYTHONPATH: benchmark/tools
         run: |
           set -o pipefail
-          python -u probe/tools/phase5_pair.py | tee "$RUNNER_TEMP/phase5.log" | grep -E '^(PROCESS|SOURCE_HASH|PROOF|PAIRED)'
+          python -P -u probe/tools/phase5_pair.py | tee "$RUNNER_TEMP/phase5.log" | grep -E '^(PROCESS|SOURCE_HASH|PROOF|PAIRED)'
           git -C control diff --exit-code HEAD
           git -C candidate diff --exit-code HEAD
       - name: Keep aggregate trials

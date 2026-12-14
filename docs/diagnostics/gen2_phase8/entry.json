@@ -450,7 +450,155 @@
       "readout": "Preview and commit together -1.41%. The two Main-only slots took +2.41%, five slots with Qualification took -2.81%. Working Draft reads +8.91%. Overall -0.32%, within run variation. Retain the ownership and scope tests. No broad performance claim.",
       "source_calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
       "rehearsal_workflow": ".github/workflows/phase8-entry-pair.yml",
-      "run_results_ref": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49411660990/job/152088318402"
+      "run_results_ref": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49411660990/job/152088318402",
+      "scope_physical": "Kernel byte accounting on cached Linux files. Zero physical read bytes in all four trials, no device-level SSD throughput claim."
     }
+  },
+  "retry": {
+    "pr": 2212,
+    "sha": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+    "checks": {
+      "run": 49412439896,
+      "job": 152091074654,
+      "diagnostic_sha": "517e7affddeb89fb3cf03a2c4c66230204ea35d6"
+    },
+    "passed": 62,
+    "pytest_s": 30.91,
+    "contract": "The same prestart command must validate the live slot, the exact immutable submissions, and the staged or Saved audit before returning an existing outcome. A retry does not append or repair authorities.",
+    "negative_control": {
+      "tested": 6,
+      "passed": 2,
+      "scope": "Actual HTTP and isolated SQLite databases after the first command. State changes checked by comparing database dumps before and after the retry.",
+      "rows_format": [
+        "case",
+        "before_preview",
+        "before_commit",
+        "changed_before",
+        "after_preview",
+        "after_commit",
+        "changed_after"
+      ],
+      "rows": [
+        [
+          "missing original decision slot",
+          200,
+          200,
+          true,
+          409,
+          409,
+          false
+        ],
+        [
+          "missing submission",
+          200,
+          200,
+          true,
+          409,
+          409,
+          false
+        ],
+        [
+          "unexpected extra submission",
+          200,
+          200,
+          false,
+          409,
+          409,
+          false
+        ],
+        [
+          "changed Working audit",
+          200,
+          200,
+          false,
+          409,
+          409,
+          false
+        ]
+      ]
+    },
+    "unchanged": [
+      "valid replay before Save",
+      "newly reviewed retry after Save",
+      "old head rejection",
+      "intentionally empty batch after invalid application",
+      "rollback and concurrent double commit"
+    ]
+  },
+  "preferred_review_order": [
+    2212,
+    2200,
+    2201
+  ],
+  "temporary_integration": {
+    "run": 49412877616,
+    "job": 152092645021,
+    "workflow_sha": "1e1b976235dae6e1b53b5403b123c9080fa895bb",
+    "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "patches_in_order": [
+      {
+        "pr": 2200,
+        "head": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604"
+      },
+      {
+        "pr": 2201,
+        "head": "05f599fa8f58d7370dfb031e5e7d1a90e6389582"
+      },
+      {
+        "pr": 2212,
+        "head": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b"
+      }
+    ],
+    "tree": "ffd3b6d525ea2afec4aa7ada756b1683046b4a7e",
+    "method": "git worktree add --detach plus git apply --index for each exact delta and git write-tree before and after the tests. No integration commit, merge or published DB.",
+    "focused": {
+      "passed": 31,
+      "pytest_s": 96.96
+    },
+    "native_v4": {
+      "passed": 2,
+      "pytest_s": 385.16,
+      "wall_s": 387.42,
+      "user_cpu_s": 361.19,
+      "system_cpu_s": 20.52,
+      "maximum_individual_rss_kib": 1632864,
+      "players": 1000,
+      "decisions_by_year_week_30_36": [
+        582,
+        413,
+        603,
+        692,
+        566,
+        589,
+        125
+      ],
+      "total": 3570,
+      "entry_008": {
+        "main": 416,
+        "qualification": 118,
+        "direct": 26,
+        "qualifying_field": 24,
+        "wild_cards": 2,
+        "pre_save_and_after_restart_review_digest": "8662b442667ee3dcbd45ad3ecaccaa1d56c0392088db1575de107d98b76ecea2",
+        "draw_contract_digest": "464c1d2f61b90d1c681930f99912315e8100ca04a87356e8d07f417752681bf5",
+        "native_http_approx_seconds": {
+          "preview": 2,
+          "execute_with_inspection": 10.6,
+          "exact_retry": 1.2,
+          "save": 4.4,
+          "cold_calendar_tour_get": 18
+        }
+      },
+      "verified": "Stale review and tampered confirmation rejected. Injected fault after Tour write rolls back. Exact retry and cold restart preserve the receipt. An independently rehashed altered qualification order fails replay. The draw contract is checked, no live W5 run.",
+      "limitations": "Native W1, not L5 or a browser. Independently generated technical IDs. Different history fixture from timing pair. No performance comparison."
+    }
+  },
+  "ci": {
+    "fastruns": {
+      "2200": 49411781130,
+      "2201": 49411783933,
+      "2212": 49415775309
+    },
+    "status": "In progress at the integration snapshot. Draft skips remain non-passes. Recheck exact heads before review."
   }
 }

@@ -7,6 +7,7 @@ import time
 
 from tools.phase5_fax_inputs import PRIVATE, PUBLIC, digest, manifest, read, revisions, write
 from tools import gen2_fax_regular as game
+from tools import phase5_fax_annual as annual
 from beta_engine.experiment_gen2.internal import migrate
 from beta_engine.experiment_gen2.l5audit import lineage, replay_audit
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -92,7 +93,7 @@ def play_w2(rt):
         used.append(rt.head_id)
 
     due = game.pending_entry(rt)["pending_opening_entry"]
-    assert due["operations"]["qualification"] == ["FAX-ACCEPT-WT-009", "FAX-ACCEPT-WT-010"]
+    assert due["operations"]["qualification"] == ("FAX-ACCEPT-WT-009", "FAX-ACCEPT-WT-010")
     cmd = game.proposal(rt, "resolve-live-entry", "resolve-simultaneous-week-two",
                         {"scope": "fax-second-week.v1"})
     receipt = game.apply(rt, cmd)["entry"]
@@ -118,11 +119,27 @@ def simulate(until):
         for n in range(saved["through"] + 1, until + 1):
             assert rt.cp.week.week == n and rt.cp.week.season_index == 0
             started = time.monotonic()
-            record = play_w2(rt) if n == 2 else game.week(rt, revisions(n))
+            if n == 2:
+                record = play_w2(rt)
+            elif n == 60:
+                record = annual.last_regular(rt)
+            else:
+                record = game.week(rt, revisions(n))
             record["new_state"] = game.state_hashes(rt)
             record["wall_seconds"] = time.monotonic() - started
             write(f"week-{n:02}", record)
             seal(rt, n)
+        write(f"through-{until:02}", read("seal"))
+        stats = dict(rt.store.serial_encoding_stats)
+        print("FAX5_WRITER", until, stats, flush=True)
+
+
+def complete(phase):
+    with open_clean() as rt:
+        saved = read("seal")
+        assert saved["state"] == game.state_hashes(rt) and saved["history"] == proof(rt)
+        annual.advance(rt, phase)
+        seal(rt, rt.cp.week.ordinal)
 
 
 def audit():
@@ -149,5 +166,7 @@ if __name__ == "__main__":
         migrate_opening()
     elif action == "audit":
         audit()
-    else:
+    elif action.isdigit():
         simulate(int(action))
+    else:
+        complete(action)

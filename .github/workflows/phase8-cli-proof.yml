@@ -1,0 +1,50 @@
+name: Phase 8 diagnostic argument contracts
+on:
+  push:
+    branches: ['work/phase8-cli-proof-20261214']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm baseline and use reviewed binary dependencies
+        run: |
+          test "$(git rev-parse HEAD^)" = "642e209574408af660c8c44713e6e6133812aad9"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          git worktree add --detach "$RUNNER_TEMP/source tree" HEAD^
+      - name: Original CLI accepted unknown selectors and passed a path relative to the changed directory
+        run: |
+          python - <<'PY'
+          import os
+          import runpy
+          from unittest.mock import patch
+          from types import SimpleNamespace
+          from pathlib import Path
+          previous = runpy.run_path(os.environ["RUNNER_TEMP"] + "/source tree/scripts/ab_match_engine.py")
+          with patch("subprocess.run", return_value=SimpleNamespace(stdout="{}")) as run:
+              previous["_sample"](Path("source tree"), "unknown")
+              command = run.call_args.args[0]
+              assert "unknown" in command
+              assert command[1] == "source tree/scripts/benchmark_match_engine.py"
+              assert run.call_args.kwargs["cwd"] == Path("source tree")
+          print("parent forwarded an unknown selector and duplicated a relative root")
+          PY
+      - name: CLI contracts and original result fingerprints
+        run: |
+          python -m pytest -o addopts="" tests/tools/test_diagnostic_arguments.py tests/domain/test_match_engine_performance_equivalence.py
+      - name: Fresh interpreter ABBA with absolute and relative worktree roots
+        run: |
+          python scripts/ab_match_engine.py --a "$RUNNER_TEMP/source tree" --b . --rounds 1 single

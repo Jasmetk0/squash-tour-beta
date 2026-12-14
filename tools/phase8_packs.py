@@ -189,6 +189,7 @@ class Writer:
         self.previous = previous
         self.reader = Reader(store, previous)
         self.checked = set()
+        self.prior_bytes = 0
 
     def flush(self):
         if self.buffer:
@@ -213,6 +214,7 @@ class Writer:
                 raise ValueError("Conflicting prior block")
             self.packs[p] = self.previous.packs[p]
             self.locations[key] = (p, off, n)
+            self.prior_bytes += n
             return key, 0
         if len(self.buffer) + len(data) > self.cap:
             self.flush()
@@ -235,6 +237,10 @@ def pack(archive, directory, manifest, *, previous=None, cap=DEFAULT):
         raise ValueError("Unexpected checkpoint encoding")
     raw = _number(record["database"]["size"], 1, MAX_DB)
     writer = Writer(store, cap, load(store, *previous) if previous else None)
+    if writer.previous:
+        for key in ("run", "branch"):
+            if writer.previous.manifest["scope"][key] != record["scope"][key]:
+                raise ValueError("Reuse requires the same career and timeline")
     keys, compressed, fresh = v1._pack_database(archive / cp.DATABASE, writer, record["database"])
     writer.flush()
     recipe = dict(format=v1.FORMAT, manifest=record, blocks=keys)
@@ -246,7 +252,8 @@ def pack(archive, directory, manifest, *, previous=None, cap=DEFAULT):
     cp._sync_directory(store.path)
     return dict(index=pin, manifest=manifest, database_bytes=raw, index_bytes=len(data),
                 packs=len(index.packs), blocks=len(keys), transport_bytes=sum(index.objects.values()),
-                new_bytes=writer.written + added, reused_block_bytes=compressed - fresh)
+                new_bytes=writer.written + added, reused_block_bytes=writer.prior_bytes,
+                within_checkpoint_bytes=compressed - fresh - writer.prior_bytes)
 
 
 def populate(index, cache, source=None, workers=2):

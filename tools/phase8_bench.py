@@ -200,12 +200,12 @@ class Writer:
         self.pending.clear()
         self.group.clear()
 
-    def add(self, source, index):
+    def add(self, source, index, split=chunks):
         sequence = []
         sha = hashlib.sha256()
         size = 0
         with source.open("rb") as stream:
-            for raw in chunks(stream, self.case.kib):
+            for raw in split(stream, self.case.kib):
                 sha.update(raw)
                 size += len(raw)
                 key = hashlib.sha256(raw).digest()
@@ -299,7 +299,7 @@ def _disk(paths):
     return sum(s.st_size for s in stats), allocated
 
 
-def pair(paths, case, base):
+def pair(paths, case, base, *, split=chunks, recover=rebuild):
     """Report arrays in input order. RSS is the running high-water mark."""
     _check(len(paths) == 2 and not any(base.iterdir()))
     try:
@@ -313,7 +313,7 @@ def pair(paths, case, base):
     peak_allocated = None
     for i, source in enumerate(paths):
         index = base / f"i{i}"
-        (pin, step), cost = _measure(writer.add, source, index)
+        (pin, step), cost = _measure(writer.add, source, index, split)
         pins.append((index, pin))
         n, allocated = _disk(base.iterdir())
         index_size = index.stat().st_size
@@ -323,7 +323,7 @@ def pair(paths, case, base):
     objects = len(list(base.iterdir()))
     for step, source, (index, pin) in zip(steps, paths, pins, strict=True):
         target = base / "restored"
-        expected, step["restore"] = _measure(rebuild, index, pin, case, target, decode)
+        expected, step["restore"] = _measure(recover, index, pin, case, target, decode)
         _, step["verify"] = _measure(_verify, source, target, expected)
         peak = max(peak, total + target.stat().st_size)
         if allocated is not None:

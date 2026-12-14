@@ -1,5 +1,7 @@
 """Private diagnostic. Fixed W5 prefix and W6 confirmation under one-reader admission."""
 import asyncio
+import gc
+import weakref
 from collections import Counter
 from contextlib import closing
 import hashlib
@@ -29,8 +31,16 @@ oracle = json.loads(Path('docs/diagnostics/gen2_phase6/reference.json').read_byt
 assert prior['through'] == 5 and len(prior['history']) == 23 and prior['commands'] == 48
 run, branch = spec['run'], spec['branch']
 tag, operation = sys.argv[1:]
+mode=tag[2:]
 db = PRIVATE / ('case-' + tag + '.sqlite')
 report = PRIVATE / ('overlap-' + tag + '.json')
+gc_stats={'generation':[0,0,0],'total_s':0.0}
+def collect(phase, data):
+    if phase=='start':
+        gc_stats['start']=time.monotonic()
+    elif phase=='stop':
+        gc_stats['generation'][data['generation']]+=1
+        gc_stats['total_s']+=time.monotonic()-gc_stats.get('start',time.monotonic())
 stats = json.loads(report.read_bytes()) if report.exists() else {'label':tag, 'metrics':{}, 'proof':{}}
 sql = Counter()
 revision = next(revisions(6))
@@ -85,13 +95,23 @@ async def measure():
         commit=gen2_admin.CalendarTourCommit(command=command,expected_preview_fingerprint=preview['preview_fingerprint'],explicit_confirmation=True)
         started=asyncio.Event()
         marks=[]
+        live=[]
+        observed=0
         original=history._event
 
         def observe(runtime,digest):
-            if not marks:
+            nonlocal observed
+            observed+=1
+            if observed==(4 if mode=='mid' else 1):
                 marks.append(start())
                 started.set()
-            return original(runtime,digest)
+            event=original(runtime,digest)
+            if event is not None and not live:
+                try:
+                    live.append(weakref.ref(event))
+                except TypeError:
+                    stats["weakref"]="unsupported"
+            return event
 
         async def verify():
             try:
@@ -108,20 +128,40 @@ async def measure():
             await started.wait()
             assert marks
             finish('queue',marks[0])
+            gc.callbacks.append(collect)
+            stats['before']=[gc.get_freeze_count(), bool(live and live[0]() is not None)]
             first=start()
-            result=await routes['execute'](request(active),commit,False)
+            try:
+                result=await routes['execute'](request(active),commit,False)
+            finally:
+                gc.callbacks.remove(collect)
             finish('execute',first)
+            stats['gc']=[gc_stats['generation'],round(gc_stats['total_s'],6)]
+            stats['after']=[gc.get_freeze_count(), bool(live and live[0]() is not None)]
             finish('queue_plus_execute',marks[0])
             assert len(rt.pending)==1
             keep('result',result)
 
         with patch.object(history,'_event',observe):
-            write=asyncio.create_task(confirm())
-            outcome=await verify()
-            await write
+            if mode=='plain':
+                marks.append(start())
+                started.set()
+                await confirm()
+                outcome='plain'
+            elif mode=='warm':
+                outcome=await verify()
+                await confirm()
+            else:
+                assert mode in ('overlap','mid')
+                write=asyncio.create_task(confirm())
+                outcome=await verify()
+                await write
         stats['outcome']=outcome
         print('OUTCOME',tag,outcome,flush=True)
-        assert outcome==('complete-before-execute' if tag[0]=='A' else 'stale-rejected')
+        expected='plain' if mode=='plain' else ('stale-rejected' if mode in ('overlap','mid') and tag[0]=='B' else 'complete-before-execute')
+        assert outcome==expected
+        stats['released']=not live or live[0]() is None
+        print("DETAIL",tag,stats['before'],stats['gc'],stats['after'],stats['released'],flush=True)
         current=json.loads((await routes['active']()).body)
         assert not current['data']['saved']
         expected=gen2_admin.TourSaveRequest(expected_draft_version=rt.draft_version,expected_calendar_tour_fingerprint=rt.tour_fingerprint)
@@ -136,53 +176,8 @@ async def measure():
         stats['bytes_wal']=Path(str(db)+'-wal').stat().st_size
     stats['bytes_saved']=db.stat().st_size
 
-async def reopen():
-    begin=start()
-    app=gen2_admin.create_gen2_admin_app(db,run,branch)
-    routes={r.name:r.endpoint for r in app.routes if hasattr(r,'endpoint')}
-    async with app.router.lifespan_context(app):
-        rt=app.state.gen2
-        rt.store.db.set_trace_callback(trace)
-        finish('restart',begin)
-        assert rt.head_id==revision and not rt.pending
-        assert game.canonical_hash(game.state_hashes(rt))==stats['proof']['committed']
-        active=json.loads((await routes['active']()).body)
-        begin=start()
-        found=json.loads((await routes['verified'](active['snapshot'])).body)
-        finish('complete_serial',begin)
-        assert found['complete_edition_history'] and len(found['data']['edition_evidence'])>=7
-        keep('verified',found['data'])
-        begin=start()
-        again=json.loads((await routes['verified'](active['snapshot'])).body)
-        finish('warm',begin)
-        assert again==found
-        check=rt.store.db.execute('PRAGMA integrity_check').fetchall()
-        assert check==[('ok',)]
-
-def restore():
-    with closing(L5Store(db,run_id=run)) as store:
-        store.db.set_trace_callback(trace)
-        begin=start()
-        rechecked=replay_audit(store,run,branch,from_anchor=False)
-        finish('replay',begin)
-        assert rechecked['anchor']=='not-used' and rechecked['head']==revision
-        assert rechecked['steps']==49 and rechecked['revisions']==23
-        keep('replay',rechecked)
-        with closing(L5Runtime.open(store,run,branch,semantic=True)) as rt:
-            begin=start()
-            rt.restore(prior['state']['head'],'overlap-restore')
-            finish('restore',begin)
-            restored=game.state_hashes(rt)
-            assert all(restored[k]==v for k,v in prior['state'].items() if k not in ('head','root'))
-            keep('restored',restored)
-        with closing(L5Runtime.open(store,run,branch,semantic=True)) as rt:
-            assert game.state_hashes(rt)==restored and not rt.pending
-    stats['bytes_restore']=db.stat().st_size
-
-if operation=='measure': asyncio.run(measure())
-elif operation=='reopen': asyncio.run(reopen())
-elif operation=='restore': restore()
-else: raise RuntimeError(operation)
+assert operation=='measure'
+asyncio.run(measure())
 stats.setdefault('sql',{})[operation]=dict(sql)
 report.write_text(json.dumps(stats))
 print('RESULT',tag,operation,json.dumps(stats['proof']),flush=True)

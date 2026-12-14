@@ -27,21 +27,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: c72f21e599d526de55a8995652e6032fce4559d8
+          ref: 4c3b901adff1538713df79f7c90c7c8938abeaf9
           path: engine
-      - name: Focused storage tests without cloud access
+      - name: Fast storage failure matrix and inventory
         run: |
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "c72f21e599d526de55a8995652e6032fce4559d8"
+          test "$GITHUB_SHA" = "4c3b901adff1538713df79f7c90c7c8938abeaf9"
           umask 077
-          python -m pytest -sv --tb=short tests/experiment_gen2/test_phase{6_checkpoint,7_reference,8_*}.py
+          python -m pytest -sv --tb=short tests/experiment_gen2/test_phase8_*.py -k 'not real_save and not separate_cli'
           python -m tools.phase8_budget scenarios > "$RUNNER_TEMP/model.json"
           python -c 'import json,sys; assert json.load(open(sys.argv[1]))==json.load(open(sys.argv[2]))' "$RUNNER_TEMP/model.json" docs/diagnostics/gen2_storage_phase8/projections.json
-      - name: Independent small SQLite compression comparison
+      - name: Real isolated recovery via CLI and wire contracts
         run: |
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "c72f21e599d526de55a8995652e6032fce4559d8"
+          test "$GITHUB_SHA" = "4c3b901adff1538713df79f7c90c7c8938abeaf9"
           umask 077
-          python -P -u ../p8_small.py
+          python -m pytest -sv --tb=short tests/experiment_gen2/test_phase8_*.py -k 'real_save or separate_cli'

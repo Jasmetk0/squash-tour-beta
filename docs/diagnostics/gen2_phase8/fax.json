@@ -1,0 +1,184 @@
+{
+  "schema": "phase8.fax.v1",
+  "base_2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "plan_2191": "81548c45d1650e551aea5a1be91559d00361038b",
+  "decision": "Both stacked PRs are Draft. Owner decides integration.",
+  "candidates": [
+    {
+      "pr": 2205,
+      "base": 2189,
+      "sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "files": 11,
+      "runner_sha": "64962e7a54a99e1dfd56c44392e1b04f2307c131",
+      "run": 49412592396,
+      "job": 152091617594,
+      "passed": 185,
+      "pytest_s": 27.12,
+      "warnings": 255,
+      "focused_new": 14
+    },
+    {
+      "pr": 2211,
+      "base": 2205,
+      "sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "files": 2,
+      "runner_sha": "68a2f73a664669f141f99f0a13aae7d23dc7e744",
+      "run": 49415601601,
+      "job": 152102197358,
+      "includes_previous": 185,
+      "focused_new": 14,
+      "passed": 199,
+      "pytest_s": 40.47,
+      "warnings": 409
+    }
+  ],
+  "method": {
+    "runner": "ubuntu-latest",
+    "python": "3.11.16",
+    "pythonhashseed": 0,
+    "match_workers": 0,
+    "scope": "Exact checkout in isolated diagnostics. Pytest totals overlap and are not performance comparisons or full acceptance.",
+    "workflow": ".github/workflows/phase8-fax-s2-check.yml",
+    "inputs": "Locked Fast CI Linux dependencies. Controlled S1 reproduction script embedded in the runner workflow. No SQLite databases uploaded."
+  },
+  "s1_control_parity_both_heads": {
+    "actions": "b086d4dc2920631bd74dcd2db6fc7aca1e7e6bc75f5a73e46e998e4ebcb7ea4b",
+    "calendar": "b08408c3445b6b98dbfc85fe74739905831be8e186f56cb417ceee9da7ba3e1b",
+    "capture": "94d3c05d0fe4cebb6c108b4d7cd92ea03be33577f5fd37a05f125e7c4b61398b",
+    "draw": "75eb815a852207327c2a9f97a6fc9e40845c4e7dd50cc3c4ce027a0404325013",
+    "race": "7e87efab3622401abc880dc0f4586af2ecf7e5de758fdb9b1da1e4b94d773b74",
+    "selection": "1ba975afbbb1b04724b0a3e30429c67584bfe60eb3420e3f17e9e7bba646192b"
+  },
+  "other_2205_checks": [
+    {
+      "run": 49412649456,
+      "job": 152091820469,
+      "tests": 8,
+      "pytest_s": 0.55,
+      "result": "Expected 80 structural blockers in the legacy native v2 source audit, zero matches played."
+    },
+    {
+      "run": 49412649499,
+      "job": 152091820847,
+      "tests": 205,
+      "pytest_s": 67.19,
+      "result": "Gold and Platinum Main and qualification geometry"
+    },
+    {
+      "run": 49412649419,
+      "job": 152091819909,
+      "tests": [
+        11,
+        24
+      ],
+      "pytest_s": [
+        1.04,
+        138.31
+      ],
+      "result": "Internal Gen II migration and fallback"
+    },
+    {
+      "run": 49412649428,
+      "result": "Skipped on Draft. No live FAX reference acceptance."
+    }
+  ],
+  "s2": {
+    "series": 83,
+    "continued": 78,
+    "removed": 2,
+    "new": 3,
+    "shifted": 4,
+    "changed_category": 3,
+    "editions": 81,
+    "gold": 40,
+    "platinum": 40,
+    "finals": 61,
+    "paired_weeks": 20,
+    "fixtures": [
+      "tests/support/fax_reference_second_season_v1.json",
+      "tests/support/fax_reference_finals_v1.json"
+    ],
+    "review_sha256": "54068cf8c482df44d4307dcb62dba2766e265dc61b9acc55a36896bfb99a49a6",
+    "s2_finals_sha256": "4d19be5977cdc639853a9648b78470db2a95a130d6a0499ab1db8f8492f8ae3e",
+    "sqlite_setup_preview_confirm_save_reopen": true,
+    "controlled_players": 128,
+    "prefix": "S1W52-W53",
+    "windows": "S1W54-S2W3",
+    "opening_s1_weeks": {
+      "announcement": 54,
+      "main_open": 55,
+      "main_close": 56,
+      "qualification": 57,
+      "draw": 61
+    },
+    "draws_replayed": [
+      "001",
+      "002",
+      "003",
+      "004"
+    ],
+    "finals_s2_sqlite_selection_draw_topology": true,
+    "negative": [
+      "changed calendar after review",
+      "missing points or wrong delta",
+      "missing W54 notice",
+      "late Turn Pro",
+      "changed Main closing",
+      "foreign Branch",
+      "wrong publication",
+      "future and expired ranking results",
+      "wrong season, removed or late awards",
+      "reused direct entries"
+    ]
+  },
+  "overlap": {
+    "orders": [
+      "regular-first",
+      "finals-first"
+    ],
+    "expected_draws": [
+      "FAX-ACCEPT-WT-FINALS",
+      "FAX-ACCEPT-2001-WT-001",
+      "FAX-ACCEPT-2001-WT-002"
+    ],
+    "v5_returns_finals_only": true,
+    "negative": [
+      "premature",
+      "duplicate",
+      "changed draw",
+      "changed source",
+      "selection",
+      "ordinary field",
+      "missing W54 notice",
+      "foreign pointer",
+      "dirty",
+      "competing head",
+      "duplicate entry"
+    ]
+  },
+  "interaction_2210": {
+    "sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+    "scope": "Static review only. Combined acceptance is independent.",
+    "initial_2211": {
+      "sha": "4d9d5f43a208eca8420543417ff713f3a578f320",
+      "run": 49414767768,
+      "job": 152099310530,
+      "passed": 199,
+      "pytest_s": 39.72,
+      "superseded": "The Entry module no longer re-exports qualification and the W60 fixture lacked a full confirmation."
+    },
+    "resolution": "Use fax_finals_race.qualification and include the signed W60 transition request, confirmation, command ID, result ID and public event kind.",
+    "future": "Keep ConfirmedFinals exclusive to the existing Finals command. Current routing at ordinal 60 selects only Finals. V6 inspection is read-only and never enters Execute."
+  },
+  "controlled_inputs": [
+    "lifecycle",
+    "AI",
+    "title results",
+    "signed projection and adoption envelopes"
+  ],
+  "live_v6": false,
+  "live_s2": false,
+  "full_replay": false,
+  "limitations": "The S1 source package comparison is for a fresh pair. It does not recognize already modified prestart bindings. No multi-year acceptance, no anchored career recovery and no retrofitting a late checkpoint.",
+  "next": "Start with both packages anchored before W54. Bind reviewed timing to the original source, route both W61 obligations, support live S2 qualification and adoption, then Save, restart and independently replay."
+}

@@ -1,0 +1,83 @@
+"""Conservative upper bounds for disposable cold-history readers."""
+
+import multiprocessing
+import os
+from pathlib import Path
+import sys
+
+
+def _integer(path):
+    try:
+        return int(Path(path).read_text(encoding="ascii").strip())
+    except (OSError, ValueError):
+        return None
+
+
+def _quota():
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text(encoding="ascii").split()
+        if quota != "max":
+            return int(quota), int(period)
+    except (ValueError, OSError):
+        pass
+    return (_integer("/sys/fs/cgroup/cpu/cpu.cfs_quota_us"),
+            _integer("/sys/fs/cgroup/cpu/cpu.cfs_period_us"))
+
+
+def _cpu_budget():
+    count = os.cpu_count() or 1
+    try:
+        count = min(count, len(os.sched_getaffinity(0)))
+    except (AttributeError, OSError):
+        pass
+    quota, period = _quota()
+    if quota and quota > 0 and period and period > 0:
+        count = min(count, max(1, quota // period))
+    return max(1, count)
+
+
+def _windows_free():
+    import ctypes
+
+    # MEMORYSTATUSEX has two DWORDs followed by seven 64-bit quantities.
+    buf = (ctypes.c_uint64 * 8)()
+    buf[0] = ctypes.sizeof(buf)
+    if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(buf)):
+        return buf[2]
+    return None
+
+
+def _available():
+    if sys.platform == "win32":
+        return _windows_free()
+    try:
+        info = Path("/proc/meminfo").read_text(encoding="ascii")
+        memory = next(int(s.split()[1]) * 1024 for s in info.splitlines()
+                      if s.startswith("MemAvailable:"))
+    except (OSError, StopIteration, IndexError, ValueError):
+        return None
+    limit = _integer("/sys/fs/cgroup/memory.max")
+    used = _integer("/sys/fs/cgroup/memory.current")
+    if limit is None:
+        limit = _integer("/sys/fs/cgroup/memory/memory.limit_in_bytes")
+        used = _integer("/sys/fs/cgroup/memory/memory.usage_in_bytes")
+    return min(memory, max(0, limit - used)) if limit and used is not None else memory
+
+
+def reader_limit():
+    """Only reduce the earlier four-worker ceiling. Unknown memory stays serial.
+
+    Leave 512 MiB for the parent and budget 1.25 GiB per spawned process.
+    This is admission control, not a hard memory guarantee for arbitrary worlds.
+    """
+    if multiprocessing.current_process().daemon:
+        return 1
+    try:
+        requested = int(os.environ.get("SQUASH_GEN2_MAX_READERS", "4"))
+    except ValueError:
+        return 1
+    memory = _available()
+    if memory is None:
+        return 1
+    by_memory = (memory // (1024 * 1024) - 512) // 1280
+    return max(1, min(4, requested, _cpu_budget(), by_memory))

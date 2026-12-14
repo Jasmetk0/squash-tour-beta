@@ -10,6 +10,7 @@ status, decides which results count today.
 from __future__ import annotations
 
 import gc
+import threading
 import json
 from contextlib import contextmanager
 
@@ -56,16 +57,18 @@ class _EventTag(BaseModel):
 
 
 @contextmanager
-def _closed_week():
-    """Defer repeated cyclic scans of transient objects to the week boundary."""
-    enabled = gc.isenabled()
+def _closed_week(*, private_process=False):
+    """Never disable process-wide GC in the shared HTTP process."""
+    defer = private_process and threading.active_count() == 1 and gc.isenabled()
     try:
-        gc.disable()
+        if defer:
+            gc.disable()
         with global_replay_projection_scope(), inspection_inputs():
             yield
     finally:
-        if enabled:
+        if defer:
             gc.enable()
+            gc.collect(0)
 
 
 def _event(runtime, digest):
@@ -134,13 +137,13 @@ class _Projection:
         return {eid: self.rows[eid] for eid in self.ids}
 
 
-def _scan(projection, events, *, require_boundary=False):
+def _scan(projection, events, *, require_boundary=False, private_process=False):
     runtime = projection.runtime
     pending = iter(events)
     if require_boundary and _event(runtime, next(pending)) is not None:
         return False
     while True:
-        with _closed_week():
+        with _closed_week(private_process=private_process):
             week = _week(runtime, pending)
             if not week:
                 return True
@@ -203,10 +206,12 @@ class EditionInspection:
         db = runtime.store.db
         version = db.execute("PRAGMA data_version").fetchone()[0]
         self._refresh(runtime, version)
+        result = self._combine(runtime, view)
         if db.execute("PRAGMA data_version").fetchone()[0] != version:
+            self.source = None
             raise G2ConflictError("Saved history changed while reading Edition evidence")
         runtime._check_head()
-        return self._combine(runtime, view)
+        return result
 
     def _combine(self, runtime, view):
         if self.rows.keys() & view["edition_evidence"].keys():

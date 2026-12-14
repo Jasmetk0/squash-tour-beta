@@ -1,0 +1,309 @@
+name: Phase 5 - active, paged and verified history versus exact v5
+
+on:
+  push:
+    branches:
+      - 'diagnostic/phase5-v5-restart-20261214'
+
+permissions: {}
+
+jobs:
+  opening:
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: v5
+            artifact: '16627639243'
+            digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+      SQUASH_GEN2_CPP_CANONICAL: 'on'
+      HISTORY: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Build and verify the optional module without changing the engine defaults
+        run: |
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Authenticate the archived native W2 database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              names = [name for name in archive.namelist() if Path(name).name == "pair.db"]
+              print("Native copies", names)
+              if os.environ["HISTORY"] == "v4":
+                  names = [name for name in names if "test_008_live_qualification_sa0/" in name]
+              else:
+                  names = [name for name in names if name == "test_eleven_notice_slot_and_li0/pair.db"]
+              member, = names
+              with archive.open(member) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          sha256sum "$RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+      - name: Verify exact v5 manifests and enumerate all retained payloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in 16713153341:3b405e3d8c2fae4532339429b98bb6d59cf88b2dd6e22b7a96df63ffdefe360a 16707611244:5d3ee4db3978857efe7951c11b4bbd82c3761aaa5aa337ab29d0127cfc127607 16706226797:df552073a7bfe8591bef855a5cc482d8615873acf81eae3623b4bbd8bee2f2e0 16705850459:9d9335adafac15fb2617d44d08a2fc3ac2baab04b9c7d2ad8384e39b1c9b3683 16704443928:e40525e91dca26d9087ac8cde28ef84dda4d5d48c85c27ea74f0b5c685fb5b45; do
+            file="$RUNNER_TEMP/${pair%:*}.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${pair%:*}/zip" > "$file"
+            echo "${pair#*:}  $file" | sha256sum --check
+            unzip -Z1 "$file"
+          done
+          python - <<'PY'
+          import json, os, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"]) / "16713153341.zip") as z:
+              for w in [5, 13, 26, 39, 52, 60]:
+                  d = json.loads(z.read(f"boundary-{w:02}.json"))
+                  assert d["completed"] == w
+                  print("CLOSED", w, d["confirmed"], len(d["history"]), d["history"][-1]["revision"], d["history"][-1]["root"], d["database"])
+              assert d["history"][-1]["root"] == "6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb"
+          PY
+      - name: Migrate, inspect, exercise the actual Admin and restart
+        run: |
+          mkdir -m 700 fax-verification
+          cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
+          python -u tools/gen2_fax_w2.py "$HISTORY"
+      - name: Reproduce the verified opening on its own copy with declared Save identifiers
+        run: python -u tools/gen2_fax_fixed_trial.py
+      - name: Verify every accelerated byte across W3 through W5
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+        run: python -u tools/gen2_fax_regular.py --until 5
+      - name: Check copied W5 and independent Admin before the longer pair
+        run: python -u tools/phase4_http.py 5
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W5
+        id: compare5
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 5
+      - name: Read active, paged and complete HTTP W5 on isolated copies
+        id: active5
+        continue-on-error: true
+        run: python -u tools/phase5_interactive.py 5
+      - name: Retain early W5 inputs and observations
+        if: always() && hashFiles('fax-verification/weeks.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-v5-early-restart-w5
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Play through W7 with both original 009 and 010 sources
+        run: python -u tools/gen2_fax_regular.py --until 7
+      - name: Play W8 to W13 on the fixed Saved inputs
+        run: |
+          python -u tools/gen2_fax_regular.py --until 13
+          cp fax-verification/weeks.json fax-verification/w13-window.json
+      - name: Retain fixed inputs and unpaired observations before the Python control
+        if: always() && hashFiles('fax-verification/w13-window.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-v5-early-inputs-w13
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Compare W3 through W13 against Python and original result serialization
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/gen2_fax_regular.py --until 13 --control
+      - name: Verify all paired application and player observations from the same Saved origin
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("fax-verification")
+          opening = json.loads((root / "verified.json").read_text())
+          assert opening["input"] == "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+          assert opening["play"]["checkpoint"] == "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700"
+          assert opening["play"]["players"] == "57484d2d48ccc68b3653f8d40e1f4986b02339c24ef7795e280a6ae608029556"
+          report = json.loads((root / "weeks.json").read_text())
+          assert report["paired_through"] == 13
+          assert [r["week"] for r in report["weeks"]] == list(range(3,14))
+          assert report["weeks"][0]["new_state"]["players"] == "dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944"
+          print("VERIFIED_PAIRED_W3_W13_ALL_FIELDS")
+          PY
+      - name: Authenticate the W13 end state in an independent Admin process
+        run: python -u tools/phase4_http.py 13
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W13
+        id: compare13
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 13
+      - name: Read active, paged and complete HTTP W13 on isolated copies
+        id: active13
+        continue-on-error: true
+        run: python -u tools/phase5_interactive.py 13
+      - name: Retain W13 inputs and available verification seals
+        if: always() && hashFiles('fax-verification/restart-inputs-13.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-v5-verified-inputs-w13
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Continue the same history through W18
+        run: python -u tools/gen2_fax_regular.py --until 18
+      - name: W19 to W25 including the last Year Week 61
+        run: python -u tools/gen2_fax_regular.py --until 25
+      - name: W26 in the new calendar year and open W27
+        run: python -u tools/gen2_fax_regular.py --until 26
+      - name: Verify W26 and reopen W27 on a copied database
+        run: python -u tools/phase4_http.py 26
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W26
+        id: compare26
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 26
+      - name: Retain W26 inputs and available verification seals
+        if: always() && hashFiles('fax-verification/restart-inputs-26.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-v5-verified-inputs-w26
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Complete W27 through W39 with fresh processes and an Admin check
+        run: |
+          python -u tools/gen2_fax_regular.py --until 32
+          python -u tools/gen2_fax_regular.py --until 39
+          python -u tools/phase4_http.py 39
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W39
+        id: compare39
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 39
+      - name: Complete W40 through W52 and verify the last regular announcement
+        run: |
+          python -u tools/gen2_fax_regular.py --until 46
+          python -u tools/gen2_fax_regular.py --until 52
+          python -u tools/phase4_http.py 52
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W52
+        id: compare52
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 52
+      - name: Complete the last regular Main and Qualification
+        run: python -u tools/gen2_fax_regular.py --until 55
+      - name: Complete the remaining regular Draws and 079 without inventing 080
+        run: |
+          python -u tools/gen2_fax_regular.py --until 59
+          python -u tools/gen2_fax_regular.py --until 60
+          python -u tools/phase4_http.py 60
+      - name: Compare the ordered lineage, sporting fields and complete HTTP response W60
+        id: compare60
+        continue-on-error: true
+        run: python -u tools/phase4_compare.py 60
+      - name: Read active, paged and complete HTTP W60 on isolated copies
+        id: active60
+        continue-on-error: true
+        run: python -u tools/phase5_interactive.py 60
+      - name: Keep W60 evidence before independent replay
+        if: always() && hashFiles('fax-verification/boundary-60.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-before-replay-w60
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reopen and replay every command from migration using Python
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: python -u tools/gen2_fax_regular.py --until 60 --replay
+      - name: Audit the last completed segment if a later check failed
+        if: failure() && hashFiles('fax-verification/weeks.json') != ''
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: |
+          last=$(python -c 'import json; print(json.load(open("fax-verification/weeks.json"))["weeks"][-1]["week"])')
+          python -u tools/gen2_fax_regular.py --until "$last" --replay
+      - name: Require every measured boundary and the interactive checks
+        if: always()
+        run: |
+          set -eu
+          test '${{ steps.compare5.outcome }}' = success
+          test '${{ steps.active5.outcome }}' = success
+          test '${{ steps.compare13.outcome }}' = success
+          test '${{ steps.active13.outcome }}' = success
+          test '${{ steps.compare26.outcome }}' = success
+          test '${{ steps.compare39.outcome }}' = success
+          test '${{ steps.compare52.outcome }}' = success
+          test '${{ steps.compare60.outcome }}' = success
+          test '${{ steps.active60.outcome }}' = success
+      - name: Strict cross-input regression against the earlier partial W2 ID archive
+        if: always() && hashFiles('fax-verification/w13-window.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("fax-verification")
+          opening = json.loads((root / "verified.json").read_text())
+          assert opening["input"] == "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+          assert opening["play"]["checkpoint"] == "0c429f8effe566bb71201d28a3e5c46d168935fcb2b36c578c5676b2b551a700"
+          assert opening["play"]["players"] == "57484d2d48ccc68b3653f8d40e1f4986b02339c24ef7795e280a6ae608029556"
+          weeks = json.loads((root / "w13-window.json").read_text())["weeks"]
+          assert [r["week"] for r in weeks] == list(range(3,14))
+          expected = [[51,2769,705,"dabf4b81d1cddaf2b83c70c924d9610522a2cf4a056ce9dd327a5c7d2f3af944","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4807,529,"382f9cb5e72d5a54b5cd9e76006d967531c5e6751e1cda0309c6752e779da31a","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2016,592,"fa09da9c53f2d654fd4b02bb2655baa7957cf0c9687e07c2c05b928518742c3e","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,2865,713,"c18b23bfac58ee765683501740099bd24cbd6f3886cd8c9820e290acf7cbf0c0","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4803,533,"2168650ce306965c1c09de329ac17e5e944a88a5713c95a8dbf50912e4fb1a09","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2283,584,"e3ce341e4eb3b12c160582df5d0fb3d4b63d0238e14be18b1d65677f38d626c5","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3042,563,"41369da3751f0a11a25ff4ebd01d78b3c3e60b1d8261f736fddbed46792ca473","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4974,692,"6a1631ee527e7d92470e8d5c56e7a31b00b5a7f4161753def78a7be04d62ab01","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[35,2107,565,"450ba229d43dae43ee9efa24097624ba291b994d2ceca893b1ce1e4205fbb061","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[51,3186,600,"1016f8109e16a33e7e90ffed7dbdd76ca69bc68862658cdae02dc711e0249823","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],[86,4696,709,"7497d3662979c16f8b3514ecbae74215c7e60d0f92d37b8a90de6b77a2aa31c9","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]]
+          differences = []
+          for row, fields in zip(weeks, expected, strict=True):
+              observed = [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]]
+              differences.append({"week": row["week"], "changed": [name for name, a, b in zip(
+                  ("matches", "rallies", "validated", "players", "opportunities"), observed, fields, strict=True
+              ) if a != b]})
+          print("ARCHIVE_CROSS_INPUT_DIFF", json.dumps(differences))
+          (root / "cross-input.json").write_text(json.dumps(differences, indent=2))
+          for row, fields in zip(weeks, expected, strict=True):
+              assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
+          print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
+          PY
+      - name: Enforce the original 120 second Admin GET deadline independently of replay
+        if: always() && hashFiles('fax-verification/admin-get-*.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          timings = [json.loads(p.read_text()) for p in sorted(Path("fax-verification").glob("admin-get-*.json"))]
+          for item in timings:
+              print("ADMIN_DEADLINE", item)
+          assert timings and all(row["seconds"] <= 120 and not row["over_120"] for row in timings)
+          PY
+      - name: Verify source and tracked files
+        if: always()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD
+      - name: Keep only calendar verification reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-full-restart-${{ matrix.version }}
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30

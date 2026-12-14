@@ -38,33 +38,45 @@ jobs:
         with:
           predicate-quantifier: 'some-with-excludes'
           filters: |
-            backend:
-              - 'tools/tests/**'
-              - 'tools/audit_earth_packages.py'
-              - 'tools/saved_v2_impact.py'
-              - 'tools/critical_costs.py'
+            all_paths:
+              - '**'
+            # These paths plus backend must account for the entire PR.
+            # CI policy tests tie the seven exceptions to dedicated gates.
+            outside_critical:
+              - 'docs/**'
+              - '*.md'
+              - 'research/**'
+              - 'web/**'
+              - '!web/acceptance/prealpha_shell_browser_smoke.py'
+              - '!web/package-lock.json'
+              - 'scripts/full_simulation_boundary_targets_browser.py'
+              - 'scripts/saved_player_replay_browser_checks.py'
+              - 'scripts/saved_tour_calendar_browser_checks.py'
+              - 'scripts/edition_entry_timing_browser.py'
+              - 'scripts/player_career_browser_acceptance.py'
+              - 'scripts/season_archive_browser_acceptance.py'
+              - 'scripts/follow_alerts_browser_acceptance.py'
+            backend: &critical_paths
+              # Critical tests read workflows, dependency locks, browser
+              # scripts, Earth data and tools as well as importing src.
+              - '.github/requirements/**'
+              - '.github/workflows/**'
+              - 'tools/**'
+              - 'config/**'
+              - 'src/**'
+              - 'tests/**'
+              - 'web/acceptance/prealpha_shell_browser_smoke.py'
+              - 'web/package-lock.json'
               - 'conftest.py'
+              - 'pyproject.toml'
+              - 'requirements*.txt'
               - 'pytest.ini'
               - '.pytest.ini'
               - 'pytest.toml'
               - '.pytest.toml'
               - 'setup.cfg'
               - 'tox.ini'
-              - 'tools/run_pr_critical_shard.py'
-              - 'tools/pytest_telemetry.py'
-              - 'tools/verify_critical_matrix.py'
-              - 'tools/fast_ci_observed_module_seconds.json'
-              - '.github/workflows/test-suite-preflight.yml'
-              - '.github/requirements/fast-ci-linux.lock.txt'
-              - 'tools/check_fast_ci_python_lock.py'
-              - '.github/workflows/ci.yml'
-              - 'config/**'
               - 'scripts/**'
-              # These acceptance-only scripts own their real Chromium/SQLite gate,
-              # not backend's pr_critical selector (which selects no tests for them).
-              - '!scripts/admin_first_tournament_smoke.py'
-              - '!scripts/admin_large_cohort_browser.py'
-              - '!scripts/admin_world_country_checks.py'
               - '!scripts/full_simulation_boundary_targets_browser.py'
               - '!scripts/saved_player_replay_browser_checks.py'
               - '!scripts/saved_tour_calendar_browser_checks.py'
@@ -72,10 +84,6 @@ jobs:
               - '!scripts/player_career_browser_acceptance.py'
               - '!scripts/season_archive_browser_acceptance.py'
               - '!scripts/follow_alerts_browser_acceptance.py'
-              - 'src/**'
-              - 'tests/**'
-              - 'pyproject.toml'
-              - 'requirements*.txt'
             fifa_calibration:
               - 'config/earth_research/**'
               - 'scripts/*fifa*'
@@ -103,44 +111,7 @@ jobs:
               - 'tools/check_fast_ci_python_lock.py'
               - '.github/workflows/ci.yml'
               - 'pyproject.toml'
-            backend_core:
-              - 'tools/tests/**'
-              - 'tools/audit_earth_packages.py'
-              - 'tools/saved_v2_impact.py'
-              - 'tools/critical_costs.py'
-              - 'conftest.py'
-              - 'pytest.ini'
-              - '.pytest.ini'
-              - 'pytest.toml'
-              - '.pytest.toml'
-              - 'setup.cfg'
-              - 'tox.ini'
-              - '.github/requirements/fast-ci-linux.lock.txt'
-              - 'tools/check_fast_ci_python_lock.py'
-              - '.github/workflows/ci.yml'
-              - 'pyproject.toml'
-              - 'tools/run_pr_critical_shard.py'
-              - 'tools/pytest_telemetry.py'
-              - 'tools/verify_critical_matrix.py'
-              - 'tools/fast_ci_observed_module_seconds.json'
-              - '.github/workflows/test-suite-preflight.yml'
-              - 'config/**'
-              - '!config/earth_research/**'
-              - 'scripts/**'
-              - '!scripts/admin_first_tournament_smoke.py'
-              - '!scripts/admin_large_cohort_browser.py'
-              - '!scripts/admin_world_country_checks.py'
-              - '!scripts/full_simulation_boundary_targets_browser.py'
-              - '!scripts/saved_player_replay_browser_checks.py'
-              - '!scripts/saved_tour_calendar_browser_checks.py'
-              - '!scripts/edition_entry_timing_browser.py'
-              - '!scripts/player_career_browser_acceptance.py'
-              - '!scripts/season_archive_browser_acceptance.py'
-              - '!scripts/follow_alerts_browser_acceptance.py'
-              - 'src/**'
-              - 'tests/**'
-              - '!tests/application/test_earth_seed_progress.py'
-              - 'requirements*.txt'
+            backend_core: *critical_paths
             frontend:
               - '.github/workflows/ci.yml'
               # Canonical World Package changes affect API contracts consumed by the UI.
@@ -151,6 +122,24 @@ jobs:
             docs_only:
               - 'docs/**'
               - '**/*.md'
+
+      # The filter reads the live PR. An old re-run must never publish an
+      # unrelated docs-only scope after the PR has been updated.
+      - &require_current_pr
+        name: Require this PR head and the live base before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          if [[ "$pr" != "open"$'\t'"$GITHUB_BASE_REF"$'\t'"$HEAD_SHA" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR head or base changed. Require a fresh run on the current pair."
+            exit 1
+          fi
 
       - name: Validate Fast CI change detection
         id: scope
@@ -167,16 +156,32 @@ jobs:
           selected = {key: filters.get(key) for key in keys}
           if any(value not in ("true", "false") for value in selected.values()):
               raise SystemExit("Missing or invalid Fast CI path filter result")
-          if selected["python_environment"] == "true" and selected["backend_core"] != "true":
-              raise SystemExit("Dependency changes require the critical matrix")
-          if (selected["backend"] == "true") != ("true" in (selected["backend_core"], selected["earth_data"])):
+          for key, value in selected.items():
+              reported = filters.get(key + "_count")
+              if (not isinstance(reported, str) or not reported.isdecimal()
+                      or (int(reported) > 0) != (value == "true")):
+                  raise SystemExit(f"Inconsistent Fast CI filter count for {key}")
+          if selected["backend"] != selected["backend_core"] or filters["backend_count"] != filters["backend_core_count"]:
               raise SystemExit("Inconsistent Fast CI backend selection")
+          if selected["backend_core"] != "true" and any(selected[key] == "true" for key in
+                  ("python_environment", "world_package_security", "earth_realism", "earth_data", "fifa_calibration")):
+              raise SystemExit("Backend-dependent changes require the critical matrix")
 
           count = os.environ["CHANGED_FILES"]
-          # GitHub's PR file API caps its response at 3,000 files.
-          if not count.isdecimal() or not 1 <= int(count) <= 3000:
+          # GitHub's PR file API caps its response at 3,000 files. An
+          # incomplete list, a rename expanded into two paths, or any
+          # unexplained omission from the matrix requires broader coverage.
+          complete = (count.isdecimal() and 1 <= int(count) <= 3000
+                      and filters.get("all_paths") == "true" and filters.get("all_paths_count") == count)
+          outside = filters.get("outside_critical_count")
+          explained = (isinstance(outside, str) and outside.isdecimal()
+                       and filters.get("outside_critical") == ("true" if int(outside) else "false")
+                       and str(int(outside) + int(filters["backend_count"])) == count)
+          if not complete or not explained:
               selected = {key: "false" if key == "docs_only" else "true" for key in keys}
-              print("Unbounded PR file set. Running all Fast CI areas.")
+              print("Unbounded or unclassified PR file set. Running all Fast CI areas.")
+          elif selected["backend_core"] != "true":
+              print(f"All {count} paths matched the reviewed outside_critical filter.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for key, value in selected.items():
                   print(f"{key}={value}", file=output)
@@ -247,8 +252,7 @@ jobs:
       - name: Compile backend source
         run: |
           python -m compileall -q src
-          # This acceptance-only script is excluded from pr_critical, but its
-          # syntax must still pass cheap Draft feedback before real Chromium.
+          # Keep the cheap syntax checks before real Chromium acceptance.
           python -m py_compile scripts/admin_first_tournament_smoke.py
           python -m py_compile scripts/saved_tour_calendar_browser_checks.py
           python -m py_compile scripts/edition_entry_timing_browser.py
@@ -260,8 +264,10 @@ jobs:
           GITHUB_EVENT_NAME=browser_authority_structure_acceptance \
             python -m pytest tests/application/test_admin_group_browser_ui_contract.py \
             --maxfail=1 --durations=5
+      # Retain this explicit fail-fast check. Earth data also drives
+      # critical ATP/FIFA modules beyond the seed-progress test.
       - name: Run focused Earth-data validation
-        if: needs.changes.outputs.earth_data == 'true' && needs.changes.outputs.backend_core != 'true'
+        if: needs.changes.outputs.earth_data == 'true'
         run: |
           GITHUB_EVENT_NAME=earth_validation \
             python -m pytest tests/application/test_earth_seed_progress.py \
@@ -480,20 +486,7 @@ jobs:
           python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
             --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS"
-      - name: Require this PR head and the live base before publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        shell: bash
-        run: |
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.head.sha] | @tsv')
-          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
-          if [[ "$pr" != "open"$'\t'"$GITHUB_BASE_REF"$'\t'"$HEAD_SHA" || "$base" != "$BASE_SHA" ]]; then
-            echo "PR head or base changed. Require a fresh run on the current pair."
-            exit 1
-          fi
+      - *require_current_pr
       - name: Publish per-case outcomes
         if: env.CRITICAL_NEEDED == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

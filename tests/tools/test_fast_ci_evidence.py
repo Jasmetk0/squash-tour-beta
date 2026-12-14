@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from collections import Counter
 from fnmatch import fnmatchcase
 from hashlib import sha256
@@ -21,7 +22,10 @@ from tools.verify_critical_matrix import (
     REQUIRED_CRITICAL,
     Proof,
     check_collection,
+    check_plan,
     checkout_proof,
+    outcome,
+    read_events,
     verify,
 )
 
@@ -124,6 +128,9 @@ def test_critical_minimum_is_independent_of_named_sentinels():
     check_collection(sample)
     with pytest.raises(ValueError, match="Missing"):
         check_collection(sample - {CASE})
+    warm = "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload"
+    with pytest.raises(ValueError, match="Missing"):
+        check_collection((sample - {warm}) | {"unrelated::test_replacement"})
 
 
 def test_a_genuine_execution_can_replace_a_conditional_skip(matrix):
@@ -138,6 +145,7 @@ def test_a_genuine_execution_can_replace_a_conditional_skip(matrix):
     ("tests/application/test_codeql_security_boundaries.py", "requires an actual Windows junction", "windows_junction"),
     ("tests/support/fault_kit.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "bounded_tmpfs"),
     ("tests/support/other.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "unplanned"),
+    ("copy/tests/support/fault_kit.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "unplanned"),
     ("tests/support/fault_kit.py", "not enough time", "unplanned"),
 ])
 def test_skip_causes_are_bounded_and_do_not_publish_paths(source, message, expected):
@@ -149,6 +157,12 @@ def test_skip_causes_are_bounded_and_do_not_publish_paths(source, message, expec
 def test_ambiguous_or_future_attempt_is_not_accepted(matrix, name):
     matrix.rename(matrix.parent / f"pytest-shard-1-attempt-{name}")
     with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+def test_unrequested_extra_partition_cannot_hide_overlap(matrix):
+    artifact(matrix.parent, 2, [CASE])
+    with pytest.raises(ValueError, match="outside"):
         run_matrix(matrix.parent)
 
 
@@ -200,6 +214,7 @@ def test_invalid_or_partial_plan_cannot_satisfy_gate(matrix, partitions):
 
 @pytest.mark.parametrize("event", [
     {"kind": "collection_failure"}, {"kind": "collection_skip"}, {"kind": "unknown"},
+    {"kind": "fixture_setup", "outcome": "failed", "xfail": True},
     {"kind": "subtest", "outcome": "failed"}, {"kind": "subtest", "outcome": "skipped"},
     {"kind": "subtest", "outcome": "passed", "xfail": True},
     {"kind": "subtest", "outcome": "passed", "node_id": "unselected"},
@@ -215,6 +230,7 @@ def test_even_consistently_rehashed_faults_are_rejected(matrix, event):
 @pytest.mark.parametrize("change", [
     {"xfail": True}, {"outcome": "skipped", "xfail": True},
     {"outcome": "skipped", "skip_reason": "bounded_tmpfs"},
+    {"outcome": "passed", "skip_reason": "bounded_tmpfs"},
 ])
 def test_unplanned_skip_xfail_or_xpass_is_not_a_pass(matrix, change):
     summary, rows = load(matrix)
@@ -249,8 +265,13 @@ def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, cha
         run_matrix(root)
 
 
-def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(key, raising=False)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    monkeypatch.chdir(repo)
 
     def git(*args):
         return subprocess.check_output(
@@ -261,8 +282,12 @@ def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(tmp
     git("init", "--quiet")
     lock = Path(".github/requirements/fast-ci-linux.lock.txt")
     lock.parent.mkdir(parents=True)
-    lock.write_bytes(b"pytest==9.2.0\n")
-    git("add", "--", str(lock))
+    lock.write_bytes((ROOT / lock).read_bytes())
+    Path("test_example.py").write_text(
+        "import pytest\n@pytest.fixture\ndef sample(): return 42\n"
+        "@pytest.mark.pr_critical\ndef test_sample(sample): assert sample == 42\n"
+    )
+    git("add", "--", str(lock), "test_example.py")
     tree = git("write-tree")
     base = git("commit-tree", tree, "-m", "base")
     head = git("commit-tree", tree, "-m", "head")
@@ -270,12 +295,50 @@ def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(tmp
     git("update-ref", "HEAD", merge)
     # This is the boundary GitHub's default depth-one checkout presents.
     Path(".git/shallow").write_text(merge + "\n")
-    proof = checkout_proof(head, base, merge, 1)
     monkeypatch.setenv("GITHUB_SHA", merge)
     monkeypatch.setenv("TEST_TELEMETRY_PR_BASE", base)
+    return head, base, merge, lock
+
+
+def test_real_partition_writes_consistent_strict_events(checkout, tmp_path):
+    head, base, merge, _ = checkout
+    directory = tmp_path / "pytest-shard-0-attempt-1"
+    subprocess.run(
+        [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
+         "--partitions", "1", "--telemetry-dir", str(directory)],
+        check=True, timeout=60,
+        env={**os.environ, "TEST_TELEMETRY_PR_HEAD": head, "PYTHONDONTWRITEBYTECODE": "1",
+             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider"},
+    )
+    summary, rows = load(directory)
+    assert summary["schema_version"] == 2
+    assert summary["identity"]["lock_sha256"] == checkout_proof(head, base, merge, 1).lock
+    assert any(row["kind"] == "fixture_setup" for row in rows)
+    nodes, phases = read_events(directory / "events.jsonl", summary, strict=True)
+    assert nodes == ["test_example.py::test_sample"]
+    check_plan(summary, 0, len(nodes))
+    assert outcome(nodes[0], phases[nodes[0]]) == "passed"
+
+
+def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(checkout, monkeypatch):
+    head, base, merge, lock = checkout
+    proof = checkout_proof(head, base, merge, 1)
+    settings_to_mutate = {"G2_L5": "1", "SQUASH_GEN2_CPP_CANONICAL": "verify",
+                          "SQUASH_GEN2_SERIAL_RESULT_BYTES": "0", "PYTHONPATH": "/other/checkout/src"}
+    for key in settings_to_mutate:
+        monkeypatch.delenv(key, raising=False)
     identity = fast_ci_identity()
     assert identity["checkout_sha"] == merge
     assert identity["lock_sha256"] == proof.lock
+    for key, value in settings_to_mutate.items():
+        with monkeypatch.context() as settings:
+            settings.setenv(key, value)
+            assert fast_ci_identity()["settings_sha256"] != identity["settings_sha256"]
+    stray = Path("pytest.ini")
+    stray.write_text("[pytest]\naddopts = -k missing\n")
+    with pytest.raises(ValueError, match="Untracked"):
+        fast_ci_identity()
+    stray.unlink()
     with pytest.raises(ValueError, match="merge"):
         checkout_proof(base, head, merge, 1)
     with pytest.raises(ValueError, match="checkout"):
@@ -344,9 +407,10 @@ def filters_for(*paths):
     for key, patterns in rules.items():
         includes = [p for p in patterns if not p.startswith("!")]
         excludes = [p[1:] for p in patterns if p.startswith("!")]
-        selected = any(any(fnmatchcase(path, p) for p in includes)
+        selected = sum(any(fnmatchcase(path, p) for p in includes)
                        and not any(fnmatchcase(path, p) for p in excludes) for path in paths)
         flags[key] = "true" if selected else "false"
+        flags[f"{key}_count"] = str(selected)
     return flags
 
 
@@ -356,22 +420,101 @@ def filters_for(*paths):
     "tools/pytest_telemetry.py", "tools/tests/test_audit_earth_packages.py", "tools/audit_earth_packages.py",
     ".github/workflows/ci.yml", "tests/conftest.py", "tests/api/support.py", "tests/api/test_changed.py",
     "src/beta_engine/unknown.py", "pytest.ini", "pytest.toml", "config/reference_packages/input.json",
+    "tools/suite_inventory/evidence.py", "tools/audit_fax_native_playability.py",
+    "tools/audit_native_signed_seasons.py", ".github/workflows/saved-v2-acceptance.yml",
+    ".github/workflows/claude-native-readers-acceptance.yml", "scripts/admin_first_tournament_smoke.py",
+    "scripts/admin_large_cohort_browser.py", "scripts/admin_world_country_checks.py", "web/package-lock.json",
+    "web/acceptance/prealpha_shell_browser_smoke.py", "tests/application/test_earth_seed_progress.py",
 ])
 def test_mixed_and_single_backend_changes_keep_all_critical_cases(path):
     for paths in ((path,), (path, "config/earth_research/input.json", "docs/note.md")):
         flags = filters_for(*paths)
         assert flags["backend"] == flags["backend_core"] == "true"
+        assert int(flags["backend_count"]) + int(flags["outside_critical_count"]) == len(paths)
 
 
 @pytest.mark.parametrize("path", ["docs/notes.md", "config/earth_research/input.json", "src/engine.py"])
 def test_checked_filter_outputs_preserve_docs_focused_and_critical_paths(tmp_path, path):
     flags = filters_for(path)
-    assert flags["backend_core"] == ("true" if path == "src/engine.py" else "false")
+    assert flags["backend_core"] == flags["backend"]
     assert flags["backend"] == ("false" if path == "docs/notes.md" else "true")
-    assert resolve(tmp_path, flags, "1") == flags
+    result = resolve(tmp_path, flags, "1")
+    assert result == {key: flags[key] for key in JOBS["changes"]["outputs"]}
 
 
-@pytest.mark.parametrize("change", [{"backend_core": "null"}, {"backend": ""}, {"backend_core": "false"}])
+def test_earth_keeps_explicit_validation_alongside_other_critical_consumers():
+    focused = step("backend-preflight", name="Run focused Earth-data validation")
+    assert focused["if"] == "needs.changes.outputs.earth_data == 'true'"
+    assert "GITHUB_EVENT_NAME=earth_validation" in focused["run"]
+    assert "tests/application/test_earth_seed_progress.py" in focused["run"]
+    for path in ("tests/application/test_earth_seed_progress.py", "config/earth_research/atp_earth.json"):
+        flags = filters_for(path)
+        assert flags["earth_data"] == flags["backend_core"] == "true"
+
+
+OWNERS = {
+    "full_simulation_boundary_targets_browser": "prealpha-full-simulation-boundary-targets-browser",
+    "saved_player_replay_browser_checks": "prealpha-saved-player-replay-browser",
+    "saved_tour_calendar_browser_checks": "prealpha-saved-player-replay-browser",
+    "edition_entry_timing_browser": "edition-entry-timing",
+    "player_career_browser_acceptance": "claude-native-readers-acceptance",
+    "season_archive_browser_acceptance": "claude-native-readers-acceptance",
+    "follow_alerts_browser_acceptance": "claude-native-readers-acceptance",
+}
+
+
+def test_every_exception_retains_its_dedicated_browser_gate():
+    rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
+    exclusions = {p[1:] for p in rules["backend_core"] if p.startswith("!")}
+    assert exclusions == {f"scripts/{name}.py" for name in OWNERS}
+    for name, owner in OWNERS.items():
+        path = f"scripts/{name}.py"
+        workflow = yaml.load((ROOT / ".github/workflows" / f"{owner}.yml").read_text(), Loader=yaml.BaseLoader)
+        assert "workflow_dispatch" in workflow["on"]
+        assert any(fnmatchcase(path, p) for p in workflow["on"]["pull_request"]["paths"])
+        commands = "\n".join(s.get("run", "") for job in workflow["jobs"].values() for s in job["steps"])
+        if owner == "prealpha-saved-player-replay-browser":
+            assert "python scripts/admin_first_tournament_smoke.py" in commands and "--saved-tour" in commands
+            assert f"from {name} import" in (ROOT / "scripts/admin_first_tournament_smoke.py").read_text()
+        elif owner == "claude-native-readers-acceptance":
+            assert name.removesuffix("_browser_acceptance") in workflow["jobs"]["browser"]["strategy"]["matrix"]["script"]
+            assert "scripts/${SCRIPT}_browser_acceptance.py" in commands
+        else:
+            assert f"python {path}" in commands
+
+
+@pytest.mark.parametrize("path", ["web/package.json", "web/src/main.ts", *(f"scripts/{key}.py" for key in OWNERS)])
+def test_reviewed_noncritical_paths_do_not_trigger_unrelated_backend_jobs(tmp_path, path):
+    flags = filters_for(path, "docs/note.md")
+    result = resolve(tmp_path, flags, "2")
+    assert result["backend"] == result["backend_core"] == "false"
+
+
+@pytest.mark.parametrize("paths, count", [
+    (["docs/only.md"], "2"),  # partial API response
+    (["docs/new.md", "docs/old.md"], "1"),  # rename expanded to both paths
+    (["unknown/helper.py"], "1"),
+    (["unknown/helper.py", "docs/new.md"], "2"),
+    (["unknown/helper.py", "config/earth_research/day.json"], "2"),
+])
+def test_unaccounted_changes_expand_the_matrix(tmp_path, paths, count):
+    result = resolve(tmp_path, filters_for(*paths), count)
+    assert result["backend"] == result["backend_core"] == result["frontend"] == "true"
+
+
+@pytest.mark.parametrize("change", [
+    {"all_paths_count": None}, {"all_paths_count": "0"}, {"all_paths": "false"},
+    {"outside_critical_count": "0"}, {"outside_critical": "false"},
+])
+def test_all_false_or_incomplete_witness_never_suppresses_the_matrix(tmp_path, change):
+    flags = {**filters_for("docs/demo.md"), **change, "docs_only": "false", "docs_only_count": "0"}
+    assert resolve(tmp_path, flags, "1")["backend_core"] == "true"
+
+
+@pytest.mark.parametrize("change", [
+    {"backend_core": "null"}, {"backend": ""}, {"backend_core": "false"},
+    {"backend_count": "0"}, {"backend_core_count": "2"}, {"frontend_count": None},
+])
 def test_failed_selector_cannot_publish_outputs(tmp_path, change):
     assert resolve(tmp_path, {**filters_for("pyproject.toml"), **change}, "1") is None
 
@@ -393,6 +536,8 @@ def test_unbounded_file_lists_expand_fast_ci(tmp_path, count):
 ])
 def test_stale_pair_or_lookup_failure_prevents_publication(state, ref, head, base, valid):
     freshness = step("backend-tests", name="Require this PR head and the live base before publishing")
+    changes = JOBS["changes"]["steps"]
+    assert changes.index(step("changes", id="filter")) < changes.index(freshness) < changes.index(step("changes", id="scope"))
     assert GATE["steps"].index(freshness) < GATE["steps"].index(step("backend-tests", name="Publish per-case outcomes"))
     assert GATE["permissions"] == {"contents": "read", "pull-requests": "read"}
     fake = """

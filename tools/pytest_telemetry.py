@@ -23,6 +23,8 @@ def checked_checkout():
     if actual != os.environ["GITHUB_SHA"]:
         raise ValueError("The tested Git checkout differs from the event SHA")
     subprocess.run(["git", "diff", "--exit-code", "--quiet", "HEAD", "--", "."], check=True)
+    if subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"]):
+        raise ValueError("Untracked files in the tested checkout")
     return actual
 
 
@@ -33,9 +35,17 @@ def fast_ci_identity():
         return None
     lock = Path(".github/requirements/fast-ci-linux.lock.txt")
     installed = sorted((dist.name, dist.version) for dist in distributions())
-    keys = ("BETA_ENGINE_MATCH_WORKERS", "BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "PYTHONHASHSEED",
-            "PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DISABLE_PLUGIN_AUTOLOAD")
-    settings = {key: os.environ.get(key) for key in keys}
+    settings = {
+        key: value for key, value in os.environ.items()
+        if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_"))
+        and key != "PYTEST_CURRENT_TEST"
+    }
+    settings["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED")
+    # Normalize the checked-out source root, never emit runner paths.
+    settings["PYTHONPATH"] = [
+        "<checkout>/src" if Path(entry).resolve() == Path.cwd() / "src" else entry
+        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    ]
     return {
         "checkout_sha": checked_checkout(),
         "pr_base_sha": os.environ["TEST_TELEMETRY_PR_BASE"],
@@ -67,10 +77,11 @@ def skip_reason(report):
     if not report.skipped or not isinstance(report.longrepr, tuple):
         return None
     path, _, reason = report.longrepr
-    if (Path(path).as_posix().endswith("tests/application/test_codeql_security_boundaries.py")
+    source = Path(path).resolve()
+    if (source == Path.cwd() / "tests/application/test_codeql_security_boundaries.py"
             and reason == "Skipped: requires an actual Windows junction"):
         return "windows_junction"
-    if (Path(path).as_posix().endswith("tests/support/fault_kit.py")
+    if (source == Path.cwd() / "tests/support/fault_kit.py"
             and reason.startswith("Skipped: cannot mount a bounded tmpfs here (needs root): ")):
         return "bounded_tmpfs"
     return "unplanned"

@@ -38,6 +38,7 @@ REQUIRED_CRITICAL = {
     "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
     "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
     "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+    "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
     "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
     "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_and_writes_no_nodes",
     "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control",
@@ -131,6 +132,8 @@ def validate_report(row, strict):
         raise ValueError(f"Unexpected xfail or xpass for {row['node_id']}")
     if row["kind"] == "subtest" and row["outcome"] != "passed":
         raise ValueError(f"Unsuccessful subtest for {row['node_id']}")
+    if strict and row["outcome"] != "skipped" and row.get("skip_reason") is not None:
+        raise ValueError(f"Contradictory skip reason for {row['node_id']}")
     if (strict and row["outcome"] == "skipped"
             and PLANNED_SKIPS.get(row["node_id"]) != (row["phase"], row.get("skip_reason"))):
         raise ValueError(f"Unplanned skip for {row['node_id']}")
@@ -149,6 +152,8 @@ def read_events(path, summary, strict):
             row = json.loads(line)
             if row["kind"] != "fixture_setup":
                 record_report(row, phases, strict)
+            elif strict and row.keys() != {"kind", "fixture", "scope", "owner_node_id", "seconds"}:
+                raise ValueError("Malformed fixture timing record")
     if strict:
         outcomes = Counter(f"{phase}:{status}" for reports in phases.values() for phase, status in reports)
         check_fields(summary, {"events_sha256": digest.hexdigest(), "phase_outcomes": dict(outcomes)})
@@ -216,6 +221,8 @@ def check_plan(summary, partition, selected):
     if not isinstance(counts, list) or not counts or any(type(n) is not int or n < 0 for n in counts):
         raise ValueError("Invalid critical partition counts")
     check_fields(summary, {"partitions": len(counts)})
+    if partition is not None and not 0 <= partition < len(counts):
+        raise ValueError("Shard outside its reported partition plan")
     if selected != (sum(counts) if partition is None else counts[partition]):
         raise ValueError("Selection and critical partition counts disagree")
 
@@ -253,6 +260,11 @@ def verify(directory: Path, run: str, head: str, partitions: list[int], *, proof
     check_partition_indices(partitions, summary["partitions"])
     if proof and partitions != [i for i, n in enumerate(summary["partition_counts"]) if n]:
         raise ValueError("Requested partitions differ from the audited plan")
+    if proof:
+        expected = {"pytest-collection", *(f"pytest-shard-{i}" for i in partitions)}
+        if any(path.name.rpartition("-attempt-")[0] not in expected
+               for path in directory.glob("pytest-*-attempt-*")):
+            raise ValueError("Unexpected critical artifact outside the audited plan")
     results = {}
     modules = set()
     for index in partitions:

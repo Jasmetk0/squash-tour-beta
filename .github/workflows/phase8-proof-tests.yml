@@ -27,12 +27,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 0bfae841d59289550a29edc6058f0b4d830bad7f
+          ref: a566d2bd472266ab6a00e9e6d1486a64a8e1f320
           path: verify
       - name: Check runtime on exact SHA
         run: |
           cd verify
-          test "$(git rev-parse HEAD)" = "0bfae841d59289550a29edc6058f0b4d830bad7f"
+          test "$(git rev-parse HEAD)" = "a566d2bd472266ab6a00e9e6d1486a64a8e1f320"
           git grep -n -E 'history_lru|_lru_put|.match_detail\(' -- '*.py' || true
-          python -m pytest -q -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/infrastructure/test_gen2_history_directory.py
+          python -m pytest -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_history_lookup.py tests/infrastructure/test_gen2_history_directory.py
           python -m pytest -q -ra --tb=short -m smoke tests/api/test_gen2_history_restore.py

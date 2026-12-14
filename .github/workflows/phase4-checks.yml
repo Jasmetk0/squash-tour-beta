@@ -36,7 +36,6 @@ jobs:
               assert len(rows) == len({row["id"] for row in rows}) == result["total_count"]
               print("PR_PHASE4",json.dumps([n,sha,pr["merged"],pr["draft"],pr["mergeable_state"],collections.Counter(r["conclusion"] or r["status"] for r in rows),
                     [[r["name"],r["id"],r["conclusion"]] for r in rows if r["conclusion"] not in ("success","skipped") or "sonar" in r["name"].lower() or "codescene" in r["name"].lower()]]))
-          PY
               for row in rows:
                   if "codescene" not in row["name"].lower() or row["conclusion"] != "failure":
                       continue

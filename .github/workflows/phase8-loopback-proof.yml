@@ -11,16 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 277e89a14376f619eca0eb7fefd719f4bfb586c3
+          ref: 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - name: Compare original and checked request construction without a network call
         run: |
-          test "$(git rev-parse HEAD^)" = "642e209574408af660c8c44713e6e6133812aad9"
-          git show HEAD^:tools/desktop/acceptance.py > "$RUNNER_TEMP/previous.py"
+          test "$(git rev-parse HEAD^^)" = "642e209574408af660c8c44713e6e6133812aad9"
+          git show HEAD^^:tools/desktop/acceptance.py > "$RUNNER_TEMP/previous.py"
           python - <<'PY'
           from contextlib import closing
           from io import BytesIO
@@ -56,4 +56,4 @@ jobs:
         run: |
           python tools/desktop/acceptance.py --help
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pytest tools/tests/test_desktop_preview.py -k 'bad_identity or portable_created or loopback' -o addopts=''
+          python -m pytest tools/tests/test_desktop_preview.py -k 'bad_identity or portable_created or loopback or unsupported_write' -o addopts=''

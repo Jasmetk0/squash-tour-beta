@@ -1,4 +1,4 @@
-name: Phase 7 collect all three critical suites
+name: Phase 7 verify final documentation and exact heads
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
@@ -23,12 +23,12 @@ jobs:
               req=urllib.request.Request('https://api.github.com/repos/Jasmetk0/squash-tour-beta/'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
               with urllib.request.urlopen(req,timeout=20) as r:
                   return json.load(r)
-          for run in [49399212682,49400903818,49401722908,49401110734]:
+          for run in [49406518830]:
               rec=read("actions/runs/"+str(run))
               batch=read("actions/runs/"+str(run)+"/jobs?per_page=100")
               assert len(batch["jobs"])==batch["total_count"]
               print("GATE7", json.dumps([run,rec["head_sha"],rec["created_at"],rec["updated_at"],rec["conclusion"],[[j["name"],j["created_at"],j["started_at"],j["completed_at"]] for j in batch["jobs"] if j["conclusion"]=="success"]]))
-          for key,sha in {"2169":"924b982acc7e7f914aa6549c239429609c2a69d7","2177":"f485f3b7c789408b1f71953c21a67aa971418264","2189":"60c378bf209b559c3809a7a6c0225aba5ee52089","2190":"3bb106e5b532c523732a19bfd5595958f058288e","2191":"81548c45d1650e551aea5a1be91559d00361038b","2193":"4acf9c70b3b65f9cc916b7a31c79a8665c822e95","2194":"55cdd2ce80bbd27eca2d3244436d4542013afa85","2195":"174781d2baf9b674802393a8b3c27f4b661f887f","b":"642e209574408af660c8c44713e6e6133812aad9"}.items():
+          for key,sha in {"2177":"038348c85d13369fbbd9b2c5f1c0adb5c29e003b","2191":"81548c45d1650e551aea5a1be91559d00361038b","b":"642e209574408af660c8c44713e6e6133812aad9"}.items():
               checks=read('commits/'+sha+'/check-runs?per_page=100')
               assert len(checks["check_runs"])==checks["total_count"]
               print("GATE_STATUS",json.dumps([key,sha,[[z["name"],z["id"],z["conclusion"]] for z in checks["check_runs"] if z["app"]["slug"]!="github-actions" or z["conclusion"] not in ("success","skipped","neutral")]]))
@@ -36,3 +36,39 @@ jobs:
                   p=read('pulls/'+key)
                   print("PR7",json.dumps([key,p["head"]["sha"],p["base"]["sha"],p["draft"],p["mergeable_state"],bool(p.get("auto_merge"))]))
           PY
+  compare:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github/workflows
+          sparse-checkout-cone-mode: false
+      - name: Verify final documentation composition and unchanged sources
+        run: |
+          set -euo pipefail
+          export GIT_AUTHOR_NAME="Tree check" GIT_AUTHOR_EMAIL="tree@invalid.local" GIT_COMMITTER_NAME="Tree check" GIT_COMMITTER_EMAIL="tree@invalid.local"
+          test "$(git rev-parse refs/remotes/origin/buuk)" = 642e209574408af660c8c44713e6e6133812aad9
+          for hand in f485f3b7c789408b1f71953c21a67aa971418264 038348c85d13369fbbd9b2c5f1c0adb5c29e003b; do
+            base=642e209574408af660c8c44713e6e6133812aad9
+            for child in 81548c45d1650e551aea5a1be91559d00361038b "$hand" 3bb106e5b532c523732a19bfd5595958f058288e 4acf9c70b3b65f9cc916b7a31c79a8665c822e95 174781d2baf9b674802393a8b3c27f4b661f887f 60c378bf209b559c3809a7a6c0225aba5ee52089 55cdd2ce80bbd27eca2d3244436d4542013afa85; do
+              merged=$(git merge-tree --write-tree "$base" "$child")
+              base=$(git commit-tree "$merged" -p "$base" -p "$child" -m 'Temporary comparison within runner, no refs changed')
+            done
+            echo "DOCUMENT_TREE $hand $merged"
+            if [ "$hand" = "f485f3b7c789408b1f71953c21a67aa971418264" ]; then
+              test "$merged" = "f7987e2cf693a61ca00212697ccddd68846d03ad"
+              before="$merged"
+            fi
+          done
+          git diff --no-renames --name-only "$before" "$merged" > "$RUNNER_TEMP/changed"
+          cat "$RUNNER_TEMP/changed"
+          test "$(wc -l < "$RUNNER_TEMP/changed")" = 13
+          if grep -v '^docs/diagnostics/gen2_phase7/' "$RUNNER_TEMP/changed"; then exit 1; fi
+          echo PHASE7_CODE_UNCHANGED
+

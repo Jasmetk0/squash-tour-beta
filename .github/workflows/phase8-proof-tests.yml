@@ -1,0 +1,38 @@
+name: Phase 8 evidence regression
+on:
+  push:
+    branches: ['diagnostic/phase8-proof-tests-20261214']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 0bfae841d59289550a29edc6058f0b4d830bad7f
+          path: verify
+      - name: Check runtime on exact SHA
+        run: |
+          cd verify
+          test "$(git rev-parse HEAD)" = "0bfae841d59289550a29edc6058f0b4d830bad7f"
+          git grep -n -E 'history_lru|_lru_put|.match_detail\(' -- '*.py' || true
+          python -m pytest -q -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/infrastructure/test_gen2_history_directory.py
+          python -m pytest -q -ra --tb=short -m smoke tests/api/test_gen2_history_restore.py

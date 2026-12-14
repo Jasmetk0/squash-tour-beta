@@ -2,8 +2,10 @@
 
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
-**Verze dokumentu:** 90
-**Aktualizováno:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
+**Verze dokumentu:** 91
+**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány dva otevřené směry: Runový Squash Level a pozdější testování extrémně atypických Runů (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
+
+**Historická aktualizace v90:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
 
 **Historická aktualizace v89:** 21. 11. 2026 – vlastník v řídicím Work chatu schválil hratelný víceletý ATP Run, export dat v první pre-alphě, odklady pokročilých funkcí a měření na slabším Windows PC. Podmínky vydání shrnují 31.3 a 31.41.
 
@@ -5862,6 +5864,29 @@ Každý očíslovaný bod této kapitoly je od verze 48a stabilní **široký ok
 67. Entry historie a souběžná rozhodnutí: konečný status katalog `Tournament Entry/Application` včetně `Still Competing`, detailní Viewer označení předběžných listů, konkrétní portfolio optimalizace hráčské AI, staging datový model a chování při změně vstupů nebo verze algoritmu. Historický objekt, společný slot-start snapshot, společné přehodnocení turnajů a zveřejnění aktuálního seznamu po dokončeném konfliktním entry batchu jsou rozhodnuté. Od v50 je upřesněno, že tento konfliktní batch je atomický, ale nezávislé skupiny stejného globálního slotu mohou commitnout samostatně; retry při stejných vstupech drží stejný seed/výsledek. Přesné rozpoznání kauzálních hranic, faktory, váhy a chytrost AI zůstávají otevřené.
 68. Match Reconstruction: úplný katalog, kombinovatelnost a hard/preferred status constraints, feasibility a validační prahy, algoritmy přirozeného hledání, bezpečného early pruning, vynucení, nearest-distance a rozmanitosti kandidátů, výkonové rozpočty a warning prahy, přesný probability/naturalness model, kalibrace `δ / α`, provenance, konečný výchozí počet, retence preview/session a výslovně uložených alternativ, batch workflow a detailní Admin UI. Rozhodnuté jsou ručně uzamčené vstupy, nastavitelný počet kandidátů, oddělení Pre-match Form / Match Performance / Post-match Form, řaditelný kompaktní přehled s výchozím pořadím nalezení, úplný read-only detail, nový kandidát po simulačně významové editaci spuštěné tlačítkem, dočasná historie do potvrzení, autoritativní commit pouze vybraného validního kandidáta. Dřívější tři cesty při problému včetně forcing režimu jsou podle v71 odloženy k testování, nikoliv schválenou povinnou nabídkou. Statistické passy, Rare Event Accelerator a přesný obsah kompaktní karty jsou pouze směry podle kapitoly 17.9; princip a omezení forcing režimu zůstávají otevřené.
 69. Kroková simulace, Replay, Scores a porovnání hráčů: otevřená je retence alternativních pracovních cest po opuštění či potvrzení zápasu, další případné ruční AI override nad rozhodnuté úsilí/gameplan před další rally z v73, layout/filtry/statistiky/URL a ovládání Scores, případný live režim a kurzy a výslovně přeskočený rozsah první verze `Player Comparison`. Kanonický rally log, snapshot po každé rally, atomicita, hash chain, read-only Step Back/Forward, Auto Play bez změny sportovní logiky a stabilní Replay bez rerunu RNG jsou od v62 rozhodnuté.
+
+
+## 30.1 Nové otevřené směry vlastníka — 14. 12. 2026 (v91)
+
+Následující body jsou zaznamenány na výslovnou žádost Radima jako **[SMĚR]**, nikoli jako [ROZHODNUTO], definitivní sportovní pravidla, implementační úkoly ani nové povinné brány první pre-alphy. Konkrétní řešení a zařazení do verze vyžadují další rozhodnutí. Tato sekce je otevřená dalším nápadům vlastníka.
+
+### 30.1.1 Runový Squash Level — popularita a velikost squashového ekosystému
+
+**[SMĚR][OTEVŘENO]** Zavést na úrovni Runu pracovní koncept `Squash Level`, který vyjadřuje, jak populární a rozšířený je squash v daném simulovaném světě. Nejde o obtížnost hry, sílu jednotlivých hráčů, verzi enginu ani o změnu simulovaného sportu. FAX, ATP, PSA, FIFA i vlastní kompatibilní balíčky nadále simulují squash; odlišují se obsahem, strukturou a konfigurací světa.
+
+- Podle úrovně popularity odvozovat přiměřený počet hráčů a doporučovat velikost a skladbu turnajového kalendáře, aby počet hráčů, dostupné soutěžní příležitosti a další části squashového ekosystému vzájemně fungovaly. Nízká a vysoká popularita mohou znamenat výrazně rozdílné měřítko profesionálního světa. Konkrétní počty nejsou stanoveny.
+- Navázat na již rozhodnutý Country Model V1 (5.3), počáteční populaci a běžný intake (9.1–9.2, 9.8–9.9), Runovou konfiguraci (3.10) a přípravu kalendáře/Setupu (4, 13–14, 31.38). Globální popularitu neztotožňovat bez dalšího rozhodnutí s lokálním country ratingem `Squash Popularity`; při návrhu vyřešit jejich vztah a zabránit dvojímu započtení. Zachovat stávající ochranu individuálního vrozeného talentu a historické konfigurace.
+- Pracovním směrem jsou vysvětlitelná doporučení, nikoli nová plošná povinná minima, automatické přepisování ručně zadaných balíčků, kvót či kalendářů nebo zákaz neobvyklých, ale technicky platných Runů. Zachovat možnost prázdného Runu a již rozhodnuté explicitní uživatelské podmínky.
+- **[OTEVŘENO]** Název, škála a význam stupňů; zda jde o nastavovaný vstup, odvozenou veličinu nebo kombinaci; zda a jak se hodnota mění v historii či po branchích; vztah k celkové populaci světa, šesti Country ratingům a package defaultům; matematika počtu hráčů, intake a doporučeného počtu/struktury turnajů; vyhodnocení přiměřenosti ekosystému, UI, overrides, případné varování a termín implementace. Příklady a návrhy zde nejsou schválené koeficienty nebo povinná pravidla.
+
+### 30.1.2 Extrémně atypické Runy — univerzálnost a odolnost enginu
+
+**[SMĚR][POZDĚJI]** Vedle referenčních FAX/ATP a dalších konkrétních balíčků vytvořit rozšířenou strategii testování extrémně neobvyklých Runů a kombinací kompatibilních balíčků, včetně syntetických světů. Cílem je výrazně zvýšit důvěru ve správnost společného enginu i u vlastních uživatelských balíčků, které dnes neexistují. Neoptimalizovat pouze konkrétní referenční Run a nevyžadovat speciální hard-coded výjimky pro běžný kompatibilní obsah.
+
+- Možné zkušební osy (ilustrativní, zatím bez pevných hodnot): velmi malý či rozsáhlý hráčský pool, málo či mnoho turnajů, řídký či extrémně nahuštěný kalendář, různé platné délky roku/sezony W, odlišná struktura kategorií, kvalifikací, bodování a rankingových policy, krátké či dlouhé historie, neobvyklé kombinace těchto faktorů a případně různé úrovně popularity podle 30.1.1.
+- Rozlišovat atypický, ale podporovaný platný Run od neplatné nebo nepodporované konfigurace. První má fungovat bez závislosti na identitě konkrétního balíčku, druhá má vyvolat srozumitelnou validaci či bezpečné odmítnutí bez poškození uložené historie. Extrémní náročnost nemusí znamenat stejnou dobu běhu jako běžný Run; měřit správnost, výkon a jeho závislost na skutečné velikosti/zátěži odděleně.
+- Uvažované ověření: skutečný import/příprava, simulace, ranking, Week/Season Transition, Save/restart, replay/determinismus, historická integrita, izolace Runů/branchí a bezpečná obnova; podle scénáře čas, špička RAM a růst uložených dat. Možný pozdější generátor reprodukovatelných syntetických balíčků a náhodných platných kombinací s uloženým seedem je pouze návrh testovacího přístupu.
+- **[OTEVŘENO]** Konkrétní katalog a velikosti scénářů, podpora a technické limity, generování, assertions, výkonové rozpočty, periodicita a nákladová strategie (rychlé kontroly, cílená regrese, dlouhé běhy a případná budoucí release akceptace). Úspěch konečné sady nemůže být důkazem, že fungují všechny teoreticky možné konfigurace. Platné současné požadavky 31.18–31.19 a 31.41, včetně W30/W52/W61/W80 a 25sezonní FAX akceptace, se tím nemění.
 
 ---
 

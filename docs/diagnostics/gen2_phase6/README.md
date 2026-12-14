@@ -4,6 +4,8 @@
 
 ## Stav pro pokračování
 
+**[Přímý Chrome ve W61](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352456193/job/151877152554) na `60c378bf209b559c3809a7a6c0225aba5ee52089` prošel krokem 17.** Z čisté obnovy 1 000 hráčů se ověřil souběh Preview se čtením historie, výběr osmi hráčů, Execute, Save a úplné čtení. Po restartu se otevřela přesná uložená revize, následoval los, tři sloty, potvrzení, přechod do S2 W1 a nová kontrola historie. Samostatná kontrola technických identit a replay na tomto SHA ještě pokračují. Časy přebírat až z uzavřeného logu.
+
 [Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `60c378bf209b559c3809a7a6c0225aba5ee52089` odděluje vypršení limitu historie od čekání na zápis. [Vynucený souběh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49344100062) na původním klientu skutečně přerušil Execute. Stejná zkouška nad opravou a všech osm kontrol webu včetně poškozených dat prošlo. Limit 120 s zůstává. Změny vůči aa7b74a3 jsou pouze v TourHistory a v testech této obrazovky. [Cílené kontroly](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352462480) zahrnují 229 úspěšných případů backendu, osm kontrol webu a [malý průchod Chromem](browser-corrected.json) ve W4 s potvrzením obou Save. [Zkouška W61](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49352456193) a [omezený procesor po obnově](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49354052605) se vyhodnocují samostatně.
 
 ## 1. Složení a hranice integrace

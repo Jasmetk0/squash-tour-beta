@@ -9,7 +9,9 @@ import json
 from pathlib import Path
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
-from beta_engine.application.fax_opening_history import CALENDAR, ELEVEN_NOTICE, HISTORY, following_plan
+from beta_engine.application.fax_opening_history import (
+    CALENDAR, ELEVEN_NOTICE, HISTORY, following_plan, regular_entry_sources,
+)
 from beta_engine.application.fax_reference_entry_schedule import plan_regular_entries
 from beta_engine.application.pre_alpha_fax_reference_finals import (
     FINALS_ID, FINALS_KEY, FINALS_NATIVE_BLOCKER, FaxReferenceFinalsPlan,
@@ -108,7 +110,14 @@ def inspect_calendar(packages, clock):
                         "seasons": [{"season_label": view.season, "editions": actual}]}
     plan = FaxReferenceFinalsPlan.model_validate(PLAN)
     plan.validate_calendar(events)
-    assert len(plan_regular_entries(events, clock)) == 75
+    # After pre-start Save the calendar carries timing bindings. Follow the
+    # native v5 reader and verify original Edition fingerprints before planning.
+    if following_plan(packages) == ELEVEN_NOTICE:
+        entities, plans = regular_entry_sources(packages, clock)
+        assert len(entities) == 75
+    else:
+        plans = plan_regular_entries(events, clock)
+    assert len(plans) == 75
     try:
         guard_current_week_bootstrap(packages, CALENDAR, view, RankingWeek(season_index=0, week=61))
     except ValueError as exc:

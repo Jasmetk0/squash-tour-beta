@@ -30,14 +30,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 02435f9d873e16d923234ef0b2c8996ce5d10f53
+          ref: 4c2951eb3248352bc934bb88bf9a3ccd2db96825
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
       - name: Private throwaway runtime without upload or secrets
         shell: pwsh
         run: |
-          if ((git rev-parse HEAD) -ne "02435f9d873e16d923234ef0b2c8996ce5d10f53") { throw "Different SHA" }
+          if ((git rev-parse HEAD) -ne "4c2951eb3248352bc934bb88bf9a3ccd2db96825") { throw "Different SHA" }
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip check

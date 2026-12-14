@@ -1,0 +1,122 @@
+name: Phase 5 focused Earth fork HTTP sampling
+on:
+  push:
+    branches: ['diagnostic/phase5-fifa-fork-samples-20261214']
+permissions:
+  contents: read
+env:
+  PYTHONPATH: 'src:.'
+  TARGET: 'd1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3'
+jobs:
+  fork:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$RUNNER_TEMP/ci/bin/python" -m pip check
+          echo "$RUNNER_TEMP/ci/bin" >> "$GITHUB_PATH"
+      - name: Trace one unchanged fork and continuation
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_EVENT_NAME=critical_partition_acceptance python - -o addopts= --capture=tee-sys -vv --durations=3 --junitxml="$RUNNER_TEMP/one.xml" \
+            tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently \
+            <<'PY' | tee "$RUNNER_TEMP/trace.log"
+          import collections, json, os, pathlib, sys, threading
+          import pytest
+          from urllib.parse import urlsplit
+          
+          out = pathlib.Path(os.environ["RUNNER_TEMP"])/"proof"
+          out.mkdir()
+          main_thread = threading.get_ident()
+          stop = threading.Event()
+          hist = collections.defaultdict(collections.Counter)
+          seen = collections.Counter()
+          def request(frame):
+              while frame:
+                  if frame.f_code.co_name in {"_request", "_post_headers"}:
+                      url = frame.f_locals.get("url")
+                      if isinstance(url, str):
+                          path = urlsplit(url).path
+                          if path.endswith(("/save", "/position", "/empty-week/complete", "/branches")):
+                              return path.split("/")[-2] + "/" + path.split("/")[-1] if not path.endswith("/branches") else "branches"
+                  frame = frame.f_back
+          def sample():
+              while not stop.wait(0.012):
+                  frames = sys._current_frames()
+                  tag = request(frames.pop(main_thread, None))
+                  if not tag:
+                      continue
+                  seen[tag] += 1
+                  choices = []
+                  for f in frames.values():
+                      trace = []
+                      while f:
+                          fn = f.f_code
+                          module = fn.co_filename.split("/src/beta_engine/")
+                          if len(module) > 1:
+                              trace.append(f"{module[-1]}:{fn.co_name}:{f.f_lineno}")
+                          f = f.f_back
+                      if trace:
+                          choices.append(tuple(trace))
+                  if choices:
+                      hist[tag][max(choices,key=len)] += 1
+                  del frames
+          
+          thread = threading.Thread(target=sample, daemon=True)
+          thread.start()
+          try:
+              result = pytest.main(sys.argv[1:])
+          finally:
+              stop.set()
+              thread.join()
+          
+          summary = {}
+          for tag, counts in sorted(hist.items()):
+              exclusive = collections.Counter()
+              inclusive = collections.Counter()
+              edges = collections.Counter()
+              for trace, n in counts.items():
+                  exclusive[trace[0]] += n
+                  names = [entry.rsplit(":",1)[0] for entry in trace]
+                  for name in set(names):
+                      inclusive[name] += n
+                  for edge in set(zip(names[1:],names)):
+                      edges[edge] += n
+              summary[tag] = dict(ticks=seen[tag],captured=sum(counts.values()),exclusive=exclusive.most_common(12),
+                                  inclusive=inclusive.most_common(18),edges=edges.most_common(22))
+              print("SAMPLES", tag, json.dumps(summary[tag], separators=(",",":")))
+          (out/"hotspots.json").write_text(json.dumps(summary,indent=2))
+          assert "authoritative-simulation/position" in summary and "ranking-candidates/save" in summary
+          raise SystemExit(result)
+          PY
+          python -I - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, re, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path(sys.argv[1])
+          cases = ET.parse(root / "one.xml").findall(".//testcase")
+          assert len(cases) == 1 and not list(cases[0])
+          steps = re.findall(r"EARTH STEP (\w+) (\S+): ([0-9.]+)s", (root/"trace.log").read_text())
+          assert steps
+          (root/"proof/http.json").write_text(json.dumps({"total":cases[0].get("time"),"steps":steps}))
+          print("FORK_TIMES", json.dumps(dict(total=cases[0].get("time"), steps=len(steps), http=sum(float(t) for _,_,t in steps))))
+          PY
+          git diff --exit-code HEAD --
+      - name: Keep only timing metadata and application stack summaries
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fifa-fork-profile-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
+          retention-days: 30

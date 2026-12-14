@@ -23,7 +23,11 @@ from pathlib import Path
 import pytest
 
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
-from beta_engine.infrastructure.db.saved_v2_store import ENVELOPE_PREFIX, FORMAT, sha256_hex
+from beta_engine.infrastructure.db.saved_v2_store import (
+    ENVELOPE_PREFIX,
+    FORMAT,
+    sha256_hex,
+)
 from tests.api import test_native_season_archive_wide as wide
 from tests.api.test_calendar_population_sporting_checkpoint import restore
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
@@ -203,6 +207,20 @@ def test_clock_and_next_command_take_independent_reads(monkeypatch, read, damage
         assert not replies
         assert commands == ["head-0-4", "head-0-5", "head-0-6"]
         assert visits == [(0, 5), (0, 6), (1, 1)]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("operation", ["editions", "closing", "planning"])
+def test_wide_helper_boundaries_reject_a_different_head_before_preview(monkeypatch, operation):
+    saved = {"saved": True, "saved_head_revision_id": "expected"}
+    monkeypatch.setattr(wide, "inspect", lambda _: saved | {"saved_head_revision_id": "other"})
+    with pytest.raises(AssertionError, match="between post-Save inspections"):
+        if operation == "editions":
+            wide.play_season_editions(None, ("a", "b"), saved=saved)
+        if operation == "closing":
+            wide.run_to_season_end(None, 6, [], saved=saved)
+        if operation == "planning":
+            wide._plan_second_season(None, 6, [], saved)
 
 
 def _scenario(directory, width):

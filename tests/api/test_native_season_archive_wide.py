@@ -16,7 +16,13 @@ import pytest
 
 from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_sporting_horizon_extension import extend, extension
-from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour_and_inspect, tour_url
+from tests.api.test_calendar_tour_flow import (
+    command,
+    execute,
+    inspect,
+    save_tour_and_inspect,
+    tour_url,
+)
 from tests.api.test_saved_revision_history_api import ApiServer
 
 pytestmark = pytest.mark.smoke
@@ -43,19 +49,18 @@ def _record_clock(server, saved, visited):
     visited.append((week["season_index"], week["week"]))
 
 
-def play_season_editions(server, ids):
+def play_season_editions(server, ids, *, saved=None):
     """Two global slots, then confirm both Editions (real matches, explicit Saves)."""
-    saved = None
     for index in (1, 2):
         execute(server, command(_read_again(server, saved), "next-slot", name=f"{ids[0]}-slot-{index}"))
         _, saved = save_tour_and_inspect(server)
     for eid in ids:
         execute(server, command(_read_again(server, saved), "confirm-result", name=eid + ":confirm", edition_id=eid))
         _, saved = save_tour_and_inspect(server)
+    return saved
 
 
-def run_to_season_end(server, width, visited=None):
-    saved = None
+def run_to_season_end(server, width, visited=None, *, saved=None):
     for week in range(5, width + 1):
         view = _read_again(server, saved)
         season = view["state"]["week"]["season_index"]
@@ -71,11 +76,17 @@ def run_to_season_end(server, width, visited=None):
         _read_again(server, saved)
     else:
         _record_clock(server, saved, visited)
+    return saved
 
 
 def plan_second_season(server, width, visited=None):
+    """Keep the original return value for the native archive profiling script."""
+    ids, _ = _plan_second_season(server, width, visited, None)
+    return ids
+
+
+def _plan_second_season(server, width, visited, saved):
     ids = ("s2-a", "s2-b")
-    saved = None
     for eid in ids:
         view = _read_again(server, saved)
         week = view["state"]["week"]
@@ -99,7 +110,7 @@ def plan_second_season(server, width, visited=None):
         for action in ("approve", "draw"):
             execute(server, command(inspect(server), action, name=eid + ":" + action, edition_id=eid))
         _, saved = save_tour_and_inspect(server)
-    return ids
+    return ids, saved
 
 
 def raw(server, path):
@@ -159,15 +170,16 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         assert view["saved"] and view["run_calendar"]["weeks_per_year"] == width
         assert (view["state"]["week"]["season_index"], view["state"]["week"]["week"]) == (0, 4)
         visited = [(0, 1), (0, 2), (0, 3), (0, 4)]
-        play_season_editions(server, ("parallel-a", "parallel-b"))
-        run_to_season_end(server, width, visited)
-        plan_second_season(server, width, visited)
-        play_season_editions(server, ("s2-a", "s2-b"))
-        run_to_season_end(server, width, visited)
+        saved = play_season_editions(server, ("parallel-a", "parallel-b"), saved=view)
+        saved = run_to_season_end(server, width, visited, saved=saved)
+        ids, saved = _plan_second_season(server, width, visited, saved)
+        assert ids == ("s2-a", "s2-b")
+        saved = play_season_editions(server, ids, saved=saved)
+        saved = run_to_season_end(server, width, visited, saved=saved)
         # Every week of both seasons in order, both W -> Week 1 Season Transitions.
         assert visited == [(s, w) for s in (0, 1) for w in range(1, width + 1)] + [(2, 1)]
-        assert inspect(server)["saved_completed_seasons"] == [0, 1]
-        run_clock = inspect(server)["run_calendar"]
+        assert _read_again(server, saved)["saved_completed_seasons"] == [0, 1]
+        run_clock = _read_again(server, saved)["run_calendar"]
         assert run_clock["weeks_per_year"] == width
 
         archive = get(server, "/seasons")

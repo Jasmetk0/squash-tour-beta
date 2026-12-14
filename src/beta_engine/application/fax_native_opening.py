@@ -88,9 +88,13 @@ def _same_opening_snapshot(world, life, health):
     )
 
 
+def _opening_packages(packages):
+    return bool(packages) and len(packages.package_versions) == 4
+
+
 def _require_opening_sources(world, packages, life, health):
     error = "Opening requires the reviewed unplayed native copy and fresh Saved health"
-    if not packages or len(packages.package_versions) != 4 or not health:
+    if not _opening_packages(packages) or not health:
         raise ValueError(error)
     if not _owns_opening_population(world, life):
         raise ValueError(error)
@@ -294,7 +298,7 @@ def _saved_pair(payload, scope):
     packages = load_saved_run_package_state(payload, **scope)
     lives = load_saved_lifecycle(payload, **scope)
     error = "Save the reviewed pair of opening Draws first"
-    if not packages or len(packages.package_versions) != 4:
+    if not _opening_packages(packages):
         raise ValueError(error)
     if not lives or len(lives) != 1:
         raise ValueError(error)

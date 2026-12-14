@@ -42,15 +42,11 @@ class PrestartParticipation(HistoricalRecord):
             raise ValueError(error)
 
     def _require_ownership(self, lifecycle, professional):
-        if (
-            self.policy_fingerprint
-            != canonical_hash(lifecycle.policy.model_dump(mode="json"))
-            or professional is None
-            or self.generation_fingerprint != professional.generation_fingerprint
-        ):
-            raise ValueError(
-                "Historical participation lacks matching announcement, identity or policy"
-            )
+        error = "Historical participation lacks matching announcement, identity or policy"
+        if self.policy_fingerprint != canonical_hash(lifecycle.policy.model_dump(mode="json")):
+            raise ValueError(error)
+        if professional is None or self.generation_fingerprint != professional.generation_fingerprint:
+            raise ValueError(error)
 
     def verify(self, *, binding, play, lifecycle, professional):
         self._require_announcement(binding)

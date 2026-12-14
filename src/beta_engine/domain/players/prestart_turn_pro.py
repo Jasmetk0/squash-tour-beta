@@ -57,16 +57,16 @@ class PrestartTurnPro(HistoricalRecord):
             raise ValueError(error)
 
     def _require_effective_week(self, lifecycle, player, at):
+        error = "Missing or incompatible player-specific Turn Pro history"
+        if self.effective != self.decision.effective_week:
+            raise ValueError(error)
+        if self.effective.calendar != at.calendar or lifecycle.week.calendar != at.calendar:
+            raise ValueError(error)
         start = getattr(player, "tour_entry_week", None)
-        if (
-            self.effective != self.decision.effective_week
-            or self.effective.calendar != at.calendar
-            or lifecycle.week.calendar != at.calendar
-            or start is None
-            or start.ordinal != 0
-            or self.effective.ordinal > at.ordinal
-        ):
-            raise ValueError("Missing or incompatible player-specific Turn Pro history")
+        if start is None or start.ordinal != 0:
+            raise ValueError(error)
+        if self.effective.ordinal > at.ordinal:
+            raise ValueError(error)
 
     def verify_at(self, lifecycle, player, at: PrestartWeek):
         self._require_owner(lifecycle, player)

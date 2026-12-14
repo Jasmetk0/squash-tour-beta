@@ -27,12 +27,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a566d2bd472266ab6a00e9e6d1486a64a8e1f320
+          ref: 8d813b41b2d03c1ba3db1c7cc43e1069f8fe64d4
           path: verify
       - name: Check runtime on exact SHA
         run: |
           cd verify
-          test "$(git rev-parse HEAD)" = "a566d2bd472266ab6a00e9e6d1486a64a8e1f320"
+          test "$(git rev-parse HEAD)" = "8d813b41b2d03c1ba3db1c7cc43e1069f8fe64d4"
           git grep -n -E 'history_lru|_lru_put|.match_detail\(' -- '*.py' || true
           python -m pytest -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_history_lookup.py tests/infrastructure/test_gen2_history_directory.py
           python -m pytest -q -ra --tb=short -m smoke tests/api/test_gen2_history_restore.py
+      - name: Verify independent production award and announcement tests
+        run: |
+          cd verify
+          python -m pytest -ra --tb=short tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py

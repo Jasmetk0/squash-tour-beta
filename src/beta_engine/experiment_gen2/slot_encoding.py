@@ -65,7 +65,8 @@ def _authenticates(match, encoded):
 class SlotEncoding:
     """One Execute only. A miss always uses the ordinary model serializer."""
 
-    def __init__(self, owner, stats):
+    def __init__(self, owner, stats, *, source=None):
+        self.source = source
         self.owner = owner
         self.stats = stats
         self.remaining = _MAX_BYTES
@@ -78,6 +79,7 @@ class SlotEncoding:
         self.checkpoint_event = None
         self.checkpoint_digest = None
         self.owner = None
+        self.source = None
         self.remaining = 0
 
     def _owns(self, item):
@@ -90,9 +92,14 @@ class SlotEncoding:
         # with the independently produced ledger bytes before journalling.
         if self.checkpoint_event is not None or type(event) is not GlobalSlot:
             return
-        if any(id(m) in self.entries for m in event.accepted):
-            self.checkpoint_event = event
-            self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        # A partial slot, single match, walkover or byte-budget miss may not have
+        # any cached results. Bind the actual successor independently of reuse.
+        if self.source is None or event is self.source or not self._owns(event):
+            return
+        if (event.week, event.number) != (self.source.week, self.source.number):
+            return
+        self.checkpoint_event = event
+        self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def capture(self, match, observed):
         # The detached dump is the same snapshot used to hash the effects.

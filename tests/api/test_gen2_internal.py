@@ -204,12 +204,54 @@ def _compare_independent_stores(source, tmp_path):
         serial = {action: play("serial", action, False) for action in actions}
         assert serial["next-match"][2] != serial["next-slot"][2]
         play("corrupt", "next-slot", True)
+        _check_partial_slot_failures(source, tmp_path)
         barrier = Barrier(3)
         with ThreadPoolExecutor(max_workers=3) as threads:
             jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
             twin = threads.submit(play, "independent", "next-slot", True, barrier)
             assert {action: job.result() for action, job in jobs.items()} == serial
             assert twin.result() == serial["next-slot"]
+
+
+def _check_partial_slot_failures(source, tmp_path):
+    """Use a fresh store for each profile and retry the original reviewed action."""
+    from contextlib import closing
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2 import slot_encoding
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    def request_for(rt, action, name):
+        cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), action, name=name))
+        return {
+            "command": cmd.model_dump(mode="json"),
+            "expected_preview_fingerprint": rt.preview(cmd)[0]["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }
+
+    for index, (action, partial, reuse) in enumerate((
+        ("next-match", False, True), ("next-match", False, False),
+        ("next-slot", False, False), ("next-slot", False, True),
+        ("next-slot", True, True), ("next-match", True, True),
+    )):
+        database = tmp_path / f"slot-check-{index}.sqlite"
+        copy_database(source, database)
+        with closing(L5Store(database)) as store, closing(L5Runtime.open(store, "run", "branch")) as rt:
+            rt.reuse_result_bytes = reuse
+            if partial:
+                rt.execute(request_for(rt, "next-match", "first"))
+                rt.save("partial")
+            request = request_for(rt, action, "check")
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(slot_encoding, "_MAX_BYTES", 1)
+                _reject_changed_slot_before_journal(rt, request)
+                result = rt.execute(request)
+                assert rt.execute(request) == result and len(rt.pending) == 1
+                assert not store.serial_encoding_stats.get("reused_results")
+            rt.save("checked")
+            expected = rt.cp_fp, rt.tour_fingerprint, rt.head_root
+        with closing(L5Store(database)) as store, closing(L5Runtime.open(store, "run", "branch")) as rt:
+            assert (rt.cp_fp, rt.tour_fingerprint, rt.head_root) == expected
 
 
 def _reject_changed_slot_before_journal(rt, request):
@@ -224,7 +266,9 @@ def _reject_changed_slot_before_journal(rt, request):
         event = successor.events[-1]
         assert event is rt._slot_encoding.checkpoint_event
         observed.append(id(event))
-        event.accepted[0].result.sets[0].winner_games += 1
+        selected = result["impact"]["selected_match_ids"]
+        match = next(m for m in event.accepted if m.match_id in selected)
+        match.result.sets[0].winner_games += 1
         return planned, result, successor
 
     with pytest.MonkeyPatch.context() as patch:

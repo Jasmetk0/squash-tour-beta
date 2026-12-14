@@ -2,9 +2,6 @@ name: Phase 6 private FAX, browser and independent replay
 on:
   push:
     branches: ['work/phase6-fax-accept-20261214']
-    paths:
-      - '.github/workflows/phase6-fax.yml'
-      - 'tools/phase6_reference.py'
 permissions: {}
 jobs:
   reference:
@@ -40,6 +37,8 @@ jobs:
           npm --prefix web run build
       - name: Verify writer, private inputs and starting capacity
         run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -e "$RUNNER_TEMP/fax-phase5"
           df -h "$RUNNER_TEMP"
           nproc
           free -m

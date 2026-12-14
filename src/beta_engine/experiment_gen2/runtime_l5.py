@@ -60,7 +60,7 @@ import time
 from threading import RLock
 from unittest import mock
 
-from beta_engine.experiment_gen2 import k27
+from beta_engine.experiment_gen2 import history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -332,7 +332,6 @@ class L5Runtime(L2Runtime):
         self.sink = _Sink(store)
         self.closed = {}
         self.summary = {}
-        self.history_lru = {}
         self._ranking_results = {}
         self.closings = []
         self.counters = store.counters
@@ -384,6 +383,8 @@ class L5Runtime(L2Runtime):
 
         store = self.store
         self.sink = _Sink(store)
+        self._closed_results = None
+        self._ranking_results = {}
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
@@ -791,8 +792,8 @@ class L5Runtime(L2Runtime):
         )
 
         # Production ranking input binds EVERY confirmed result, so all closed results are needed
-        # each week (O(results), K-22 v2). They live in their own cache, outside the bounded
-        # history LRU, pruned to the summary of the current HEAD (Restore / another pointer).
+        # each week (O(results), K-22 v2). The projection is pruned to the current
+        # summary and cleared whenever a different head is decoded.
         meta = calendar.to_metadata()
         out, cache, live = [], self._ranking_results, {}
         for entry in self.summary["ranking_results"]:
@@ -1546,45 +1547,18 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("K-27 history reads require G2_K27=1")
         return k27.history_at(self, ordinal)
 
-    def _lru_put(self, key, value):
-        self.history_lru[key] = value
-        while len(self.history_lru) > int(os.environ.get("G2_L5_LRU", "64")):
-            self.history_lru.pop(next(iter(self.history_lru)))
-
     def _segment_element(self, seq_name, key):
-        """Authenticated lookup of a closed element by key via the locator cache (or a scan)."""
-        kind, ident = key.split(":", 1)
-        closed = self.closed[seq_name]
-        segments = set(closed.segments(self.sink))
-        for segment, position in self.store.index_get(kind, ident):
-            if segment in segments:
-                self.counters.index_hits += 1
-                body = self.sink.get_json(segment)
-                if body["keys"] and key in body["keys"]:
-                    return body
-        self.counters.index_misses += 1
-        if not closed.contains(self.sink, key):
-            return None
-        self.counters.scans += 1
-        for segment in closed.segments(self.sink):
-            body = self.sink.get_json(segment)
-            if key in body.get("keys", ()):
-                return body
-        return None
+        return history_lookup.locate(self, seq_name, key)
 
     def history_receipt(self, command_id):
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
-        cached = self.history_lru.get(("receipt", command_id))
-        if cached is not None:
-            return cached
         segment = self._segment_element("tour.receipts", "cmd:" + command_id)
         if segment is None:
             return None
         for digest in segment["elements"]:
-            receipt = CalendarTourReceipt.model_validate_json(self.sink.get_blob(digest))
+            receipt = CalendarTourReceipt.model_validate_json(history_lookup.read(self.sink, digest))
             if receipt.command_id == command_id:
-                self._lru_put(("receipt", command_id), receipt)
                 return receipt
         return None
 
@@ -1596,16 +1570,12 @@ class L5Runtime(L2Runtime):
         for a in self.state.editions:
             if a.edition.edition_id == edition_id:
                 return a
-        cached = self.history_lru.get(("edition", edition_id))
-        if cached is not None:
-            return cached
         segment = self._segment_element("tour.editions", "ed:" + edition_id)
         if segment is None:
             return None
         for digest in segment["elements"]:
-            authority = CalendarEditionAuthority.model_validate_json(self.sink.get_blob(digest))
+            authority = CalendarEditionAuthority.model_validate_json(history_lookup.read(self.sink, digest))
             if authority.edition.edition_id == edition_id:
-                self._lru_put(("edition", edition_id), authority)
                 return authority
         return None
 
@@ -1620,7 +1590,8 @@ class L5Runtime(L2Runtime):
                 return snapshot
         digests = self.closed["tour.rankings"].element_digests(self.sink)
         for digest in digests:
-            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(self.sink.get_blob(digest))
+            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(history_lookup.read(self.sink, digest))
+            history_lookup.owned(self, snapshot)
             if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
                 return snapshot
         return None
@@ -1629,17 +1600,18 @@ class L5Runtime(L2Runtime):
         for event in self.cp.events:
             for m in getattr(event, "accepted", ()) or ():
                 if m.match_id == match_id:
-                    return m
+                    return history_lookup.owned(self, m)
         segment = self._segment_element("cp.events", "match:" + match_id)
         if segment is None:
             raise KeyError(match_id)
 
         for digest in segment["elements"]:
-            text = self.sink.get_blob(digest)
+            text = history_lookup.read(self.sink, digest)
             event = _event_model(json.loads(text)).model_validate_json(text)
+            history_lookup.owned(self, getattr(event, "advance", event))
             for m in getattr(event, "accepted", ()) or ():
-                if m.match_id == match_id or getattr(m, "command_id", None) == match_id:
-                    return m
+                if m.match_id == match_id:
+                    return history_lookup.owned(self, m)
         raise KeyError(match_id)
 
     # ================================================================ misc
@@ -1660,7 +1632,6 @@ class L5Runtime(L2Runtime):
     def close(self):
         super().close()
         self._digests = {}
-        self.history_lru = {}
         self._ranking_results = {}
 
 

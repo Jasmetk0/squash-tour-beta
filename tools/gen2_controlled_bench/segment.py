@@ -50,12 +50,12 @@ def build_source(args, directory):
     from beta_engine.experiment_gen2.internal import migrate
     from tests.api.test_calendar_global_slots import ready
     from tests.api.test_calendar_tour_flow import inspect
-    from tests.api.test_saved_revision_history_api import ApiServer
+    from native_fixture import managed_server
 
     # Both database names are internal. No caller path enters a connection URL.
     source = directory / "native.sqlite"
     staged = directory / "migrated.sqlite"
-    with ApiServer(database_url=f"sqlite:///{source}") as server:
+    with managed_server(database_url=f"sqlite:///{source}") as server:
         ready(server, width=args.width, population=args.population, seasons=3)
         view = inspect(server)
         if not view["saved"] or len(view["players"]) != args.population:

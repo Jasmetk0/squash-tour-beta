@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from scripts.build_fifa_country_evidence_index import build_index
+from scripts.fifa_review_evidence import review_evidence
 from scripts.reconcile_fifa_big_count_identities import DEFAULT_EARTH_ROOT
 
 FEATURE_YEAR = 2026
@@ -142,7 +142,7 @@ def build_features(
     *,
     earth_root: Path = DEFAULT_EARTH_ROOT,
 ) -> dict[str, Any]:
-    evidence = build_index()
+    evidence = review_evidence()
     earth_index = json.loads((earth_root / "index.json").read_text(encoding="utf-8"))
     earth_codes = sorted(earth_index["country_codes"])
 

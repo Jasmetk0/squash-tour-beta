@@ -3,7 +3,7 @@
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
 **Verze dokumentu:** 91
-**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány otevřené směry: Runový Squash Level, pozdější testování extrémně atypických Runů, využití archivu vývoje projektu a nastavitelné využití výkonu zařízení (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
+**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány směry: Runový Squash Level, pozdější testování extrémně atypických Runů, využití archivu vývoje projektu a nastavitelné využití výkonu zařízení (30.1). V navazující diskusi o pre-alpha vlastník výslovně schválil stupnici Squash Level 1–10 po celých bodech a postupnou kalibraci doporučení. Zbývající návrhy jsou otevřené; nejde o potvrzení implementace ani novou povinnou release bránu.
 
 **Historická aktualizace v90:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
 
@@ -5868,16 +5868,19 @@ Každý očíslovaný bod této kapitoly je od verze 48a stabilní **široký ok
 
 ## 30.1 Nové otevřené směry vlastníka — 14. 12. 2026 (v91)
 
-Následující body jsou zaznamenány na výslovnou žádost Radima jako **[SMĚR]**, nikoli jako [ROZHODNUTO], definitivní sportovní pravidla, implementační úkoly ani nové povinné brány první pre-alphy. Konkrétní řešení a zařazení do verze vyžadují další rozhodnutí. Tato sekce je otevřená dalším nápadům vlastníka.
+Následující body byly zaznamenány na výslovnou žádost Radima jako **[SMĚR]**. Pouze výslovně označené dílčí body [ROZHODNUTO] zachycují později potvrzené volby vlastníka; ostatní zůstávají otevřené, bez automatického implementačního zadání nebo nové povinné brány první pre-alphy. Tato sekce je otevřená dalším nápadům a rozhodnutím vlastníka.
 
 ### 30.1.1 Runový Squash Level — popularita a velikost squashového ekosystému
 
 **[SMĚR][OTEVŘENO]** Zavést na úrovni Runu pracovní koncept `Squash Level`, který vyjadřuje, jak populární a rozšířený je squash v daném simulovaném světě. Nejde o obtížnost hry, sílu jednotlivých hráčů, verzi enginu ani o změnu simulovaného sportu. FAX, ATP, PSA, FIFA i vlastní kompatibilní balíčky nadále simulují squash; odlišují se obsahem, strukturou a konfigurací světa.
 
+**[ROZHODNUTO – DÍLČÍ SPECIFIKACE PRE-ALPHA, 14. 12. 2026]** Každý Run má vlastní Squash Level na stupnici `1–10` včetně krajních hodnot, s krokem `1` (pouze deset celočíselných hodnot). Vyšší hodnota vyjadřuje větší rozšíření/popularitu squashe v daném světě; samotná hodnota není lineárním násobkem počtu hráčů. Dříve diskutované varianty 1–5 a půlbodové kroky vlastník nahradil touto volbou. Jde o potvrzenou škálu, nikoli potvrzení všech ostatních parametrů ani dokončené implementace.
+
 - Podle úrovně popularity odvozovat přiměřený počet hráčů a doporučovat velikost a skladbu turnajového kalendáře, aby počet hráčů, dostupné soutěžní příležitosti a další části squashového ekosystému vzájemně fungovaly. Nízká a vysoká popularita mohou znamenat výrazně rozdílné měřítko profesionálního světa. Konkrétní počty nejsou stanoveny.
+- **[ROZHODNUTO – POSTUP KALIBRACE]** Doporučení a jejich smysluplnost postupně kalibrovat podle skutečných výsledků simulací. Jako možné diagnostické ukazatele prověřit dostupnost soutěžních příležitostí, naplněnost turnajů, počet odehraných turnajů na hráče, vývoj konkurence a dlouhodobou rovnováhu intake/retirement. Konkrétní vzorce, multiplikátory, cíle, prahy a výběr ukazatelů zatím nejsou schválené.
 - Navázat na již rozhodnutý Country Model V1 (5.3), počáteční populaci a běžný intake (9.1–9.2, 9.8–9.9), Runovou konfiguraci (3.10) a přípravu kalendáře/Setupu (4, 13–14, 31.38). Globální popularitu neztotožňovat bez dalšího rozhodnutí s lokálním country ratingem `Squash Popularity`; při návrhu vyřešit jejich vztah a zabránit dvojímu započtení. Zachovat stávající ochranu individuálního vrozeného talentu a historické konfigurace.
 - Pracovním směrem jsou vysvětlitelná doporučení, nikoli nová plošná povinná minima, automatické přepisování ručně zadaných balíčků, kvót či kalendářů nebo zákaz neobvyklých, ale technicky platných Runů. Zachovat možnost prázdného Runu a již rozhodnuté explicitní uživatelské podmínky.
-- **[OTEVŘENO]** Název, škála a význam stupňů; zda jde o nastavovaný vstup, odvozenou veličinu nebo kombinaci; zda a jak se hodnota mění v historii či po branchích; vztah k celkové populaci světa, šesti Country ratingům a package defaultům; matematika počtu hráčů, intake a doporučeného počtu/struktury turnajů; vyhodnocení přiměřenosti ekosystému, UI, overrides, případné varování a termín implementace. Příklady a návrhy zde nejsou schválené koeficienty nebo povinná pravidla.
+- **[OTEVŘENO]** Konečný název, slovní význam jednotlivých deseti stupňů, výchozí hodnota (včetně případného defaultu z balíčku), zda jde o ručně nastavovaný vstup, odvozenou veličinu nebo kombinaci; pravidla změny před a po zahájení Runu a po branchích (navržené uzamčení po startu nebylo výslovně potvrzeno); vztah k celkové populaci světa, šesti Country ratingům a package defaultům; přesná matematika počtu hráčů, intake a doporučeného počtu/struktury turnajů; vyhodnocení přiměřenosti ekosystému, UI, overrides, případné varování, finální rozsah pre-alpha a termín implementace. Příklady a návrhy zde nejsou schválené koeficienty nebo povinná pravidla.
 
 ### 30.1.2 Extrémně atypické Runy — univerzálnost a odolnost enginu
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -38,49 +39,45 @@ from scripts.audit_fifa_structural_feature_hypotheses import (
 from scripts.audit_fifa_competition_against_2023_ranking import (
     build_audit as build_competition_outcome_audit,
 )
+from scripts.fifa_review_publication import publish_bundle
+from scripts.fifa_review_inputs import input_fingerprints
 
 
-def export_review(output_dir: Path) -> dict[str, object]:
-    output_dir.mkdir(parents=True, exist_ok=True)
+_NAMES = {
+    "dimension_scores": "fifa_dimension_evidence_scores.json",
+    "signal_audit": "fifa_prototype_signal_audit.json",
+    "dimension_score_audit": "fifa_dimension_score_prototype_audit.json",
+    "dimension_v2_review": "fifa_dimension_evidence_v2_review.json",
+    "structural_features": "fifa_structural_features.json",
+    "structural_heldout_audit": "fifa_structural_heldout_audit.json",
+    "structural_hypothesis_audit": "fifa_structural_feature_hypothesis_audit.json",
+    "competition_outcome_audit": "fifa_competition_outcome_validation.json",
+}
 
-    with calibration_evidence():
-        dimension_scores = build_dimension_evidence_scores()
-        signal_audit = build_signal_audit()
-        dimension_score_audit = build_dimension_score_audit()
-        dimension_v2_review = build_dimension_v2_review()
-        structural_features = build_structural_features()
-        structural_heldout_audit = build_structural_heldout_audit()
-        structural_hypothesis_audit = build_structural_hypothesis_audit()
-        competition_outcome_audit = build_competition_outcome_audit()
 
-    files = {
-        "dimension_scores": output_dir / "fifa_dimension_evidence_scores.json",
-        "signal_audit": output_dir / "fifa_prototype_signal_audit.json",
-        "dimension_score_audit": output_dir / "fifa_dimension_score_prototype_audit.json",
-        "dimension_v2_review": output_dir / "fifa_dimension_evidence_v2_review.json",
-        "structural_features": output_dir / "fifa_structural_features.json",
-        "structural_heldout_audit": output_dir / "fifa_structural_heldout_audit.json",
-        "structural_hypothesis_audit": output_dir / "fifa_structural_feature_hypothesis_audit.json",
-        "competition_outcome_audit": output_dir / "fifa_competition_outcome_validation.json",
-    }
-    payloads = {
-        "dimension_scores": dimension_scores,
-        "signal_audit": signal_audit,
-        "dimension_score_audit": dimension_score_audit,
-        "dimension_v2_review": dimension_v2_review,
-        "structural_features": structural_features,
-        "structural_heldout_audit": structural_heldout_audit,
-        "structural_hypothesis_audit": structural_hypothesis_audit,
-        "competition_outcome_audit": competition_outcome_audit,
+def _reports():
+    return {
+        "dimension_scores": build_dimension_evidence_scores(),
+        "signal_audit": build_signal_audit(),
+        "dimension_score_audit": build_dimension_score_audit(),
+        "dimension_v2_review": build_dimension_v2_review(),
+        "structural_features": build_structural_features(),
+        "structural_heldout_audit": build_structural_heldout_audit(),
+        "structural_hypothesis_audit": build_structural_hypothesis_audit(),
+        "competition_outcome_audit": build_competition_outcome_audit(),
     }
 
-    for key, path in files.items():
-        path.write_text(
-            json.dumps(payloads[key], indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
 
-    summary = {
+def _summary(reports):
+    dimension_scores = reports["dimension_scores"]
+    signal_audit = reports["signal_audit"]
+    dimension_score_audit = reports["dimension_score_audit"]
+    dimension_v2_review = reports["dimension_v2_review"]
+    structural_features = reports["structural_features"]
+    structural_heldout_audit = reports["structural_heldout_audit"]
+    structural_hypothesis_audit = reports["structural_hypothesis_audit"]
+    competition_outcome_audit = reports["competition_outcome_audit"]
+    return {
         "schema_version": "fifa_calibration_review_bundle.v1",
         "rating_ready": False,
         "country_count": dimension_scores["country_count"],
@@ -140,13 +137,36 @@ def export_review(output_dir: Path) -> dict[str, object]:
             }
             for role, value in competition_outcome_audit["groups"].items()
         },
-        "files": {key: path.name for key, path in files.items()},
+        "files": dict(_NAMES),
     }
 
-    (output_dir / "summary.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+
+def _encode(report) -> bytes:
+    text = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+    return (text + "\n").replace("\n", os.linesep).encode("utf-8")
+
+
+def _documents(reports):
+    return {_NAMES[key]: _encode(value) for key, value in reports.items()}
+
+
+def export_review(output_dir: Path) -> dict[str, object]:
+    """Publish a complete nine-file bundle into a dedicated local directory."""
+    expected = frozenset((*_NAMES.values(), "summary.json"))
+    with publish_bundle(output_dir, expected) as staged:
+        before = input_fingerprints()
+        with calibration_evidence():
+            reports = _reports()
+            documents = _documents(reports)
+            # Other sources (including v1 and v2 model definitions) are read
+            # again. Every report must agree byte for byte before publication.
+            if _documents(_reports()) != documents:
+                raise ValueError("FIFA reports changed during calibration export")
+        summary = _summary(reports)
+        documents["summary.json"] = _encode(summary)
+        staged(documents)
+        if input_fingerprints() != before:
+            raise ValueError("FIFA inputs changed during calibration export")
     return summary
 
 

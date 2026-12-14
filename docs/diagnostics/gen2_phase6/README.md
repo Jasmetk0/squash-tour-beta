@@ -4,6 +4,10 @@ Rozhodnutí o merge zůstává Radimovi. Výchozí režim, sportovní pravidla, 
 
 **Aktuální návod.** [Lokální program a bezpečná obnova](local.md) jsou nyní připnuté na [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/tree/aa7b74a3049066e662030af0f52ab79a4ac47466), který používá přímý interní server s volbou --web. [Druhé nezávislé ověření nativní obnovy na tomto SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) prošlo. Zápisy níže jsou chronologické. Postup jednotlivých verzí nekombinovat.
 
+## Uzavřený průchod staršího kandidáta
+
+[7d69b599](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236/job/151734695358) dokončil devět obnov, webové Finals ze skutečného uloženého W61 a nezávislý replay pevně připnuté kariéry včetně 730 kroků a 336 revizí. [Souhrn a otisky](fax-first.json). Ověřeno přesných 23 nativních Saved, posloupnost ledgeru a všechny otisky příkazů. Na původním pomocném serveru před výběrem bylo 79 uzavřených edic, 1 000 hráčů, obrazovka 12,603 s, Preview 37,789 s, Execute včetně aktualizace 78,338 s, Save s obnovením 0,150 s. První kontrolu klient přestal přijímat po změně. Nové ověření dokončil za 92,717 s. Ze samotné doby nelze odvodit poměr času procesů ani úsporu oproti nesrovnatelnému staršímu měření bez Finals. Přímý klient na aa7b74a3 zatím pokračuje po ověřené W52.
+
 ## Průběh dlouhých testů a kontrol
 
 [Ověřené výsledky](quality.json) · [kontrola archivů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49332852302/job/151806480727). Všech devět výstupů FIFA na #2189 má stejné SHA-256 jako #2187. Všechny výsledky #2187 a #2190 jsou totožné bajt po bajtu. Totéž platí pro párové výsledky f119bb2c a aa7b74a3. #2190 dokončilo Fast CI za 22:47, 5 111 úspěchů, 5 přeskočení, nula překryvů. SonarCloud uspěl. #2169 na 924b982a prošlo Fast CI s 5 279 úspěchy a pěti přeskočeními. Trvá blokace 31 soubory v CodeScene.

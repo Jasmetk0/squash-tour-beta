@@ -96,7 +96,7 @@
       "id": 49312825236,
       "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
       "scope": "private FAX with independent restores",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49313079210,
@@ -272,6 +272,18 @@
       "status": "restored in temporary job",
       "retained": false,
       "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    },
+    {
+      "label": "W39",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+    },
+    {
+      "label": "W52",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466"
     }
   ],
   "browser": {
@@ -282,7 +294,7 @@
     "late_fax": "running",
     "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466"
   },
-  "full_season": "7d69b599 browser and post-Finals restore succeeded, replay pending. aa7b74a3 has completed W26",
+  "full_season": "7d69b599 browser to S2 W1 and independent fixed-ID replay through S2 W2 passed. aa7b74a3 past W52.",
   "unified": {
     "pr": 2189,
     "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
@@ -301,7 +313,7 @@
     "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "ancestor_verified": true
   },
-  "next": "Inspect 49312825236 job 151734695358 and 49318977861 job 151756643830. Compare measured bounds, replay, ledger and restore proofs. No retarget until actual merges.",
+  "next": "Inspect 49318977861 job 151756643830. Record exact Chrome times, replay, ledger and restore proofs on aa7b74a3.",
   "local_recovery": {
     "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",

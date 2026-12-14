@@ -25,7 +25,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=25) as res:
                   return json.load(res)
           print("BUUK",read("commits/buuk")["sha"])
-          for n,sha in {"2169":"924b982acc7e7f914aa6549c239429609c2a69d7","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"d409f68a1e9d6c643e99f835cceca9809ab11adb","2187":"f87a401d3c399ce05a7054649ca3984274cba6cf","2189":"aa7b74a3049066e662030af0f52ab79a4ac47466","buuk":"e8fb488147ea606d6083334c53c3f381c972e970"}.items():
+          for n,sha in {"2169":"924b982acc7e7f914aa6549c239429609c2a69d7","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"d409f68a1e9d6c643e99f835cceca9809ab11adb","2187":"f87a401d3c399ce05a7054649ca3984274cba6cf","2189":"aa7b74a3049066e662030af0f52ab79a4ac47466","2190":"3bb106e5b532c523732a19bfd5595958f058288e","buuk":"e8fb488147ea606d6083334c53c3f381c972e970"}.items():
               detail = {}
               if n != "buuk":
                   pr = read("pulls/"+n)
@@ -61,10 +61,35 @@ jobs:
                               print("LOCATION",c["path"],c["start_line"],json.dumps([c["title"],c["message"][:140]]))
                           if len(data)<100:
                               break
-          for run,sha in ((49324906843,"924b982acc7e7f914aa6549c239429609c2a69d7"),(49322658832,"aa7b74a3049066e662030af0f52ab79a4ac47466"),(49313079210,"7d69b5991d586cf0fd2c324ef5836071c025561a"), (49318035669,"f119bb2c0231075dfbcc2b075ed1978cfbcb544e"),(49312036850,"20b8119a72dd0ce2ebe922263025906d889dbcfe")):
+          for run,sha in ((49327686198,"3bb106e5b532c523732a19bfd5595958f058288e"),(49324906843,"924b982acc7e7f914aa6549c239429609c2a69d7"),(49322658832,"aa7b74a3049066e662030af0f52ab79a4ac47466"),(49313079210,"7d69b5991d586cf0fd2c324ef5836071c025561a"), (49318035669,"f119bb2c0231075dfbcc2b075ed1978cfbcb544e"),(49312036850,"20b8119a72dd0ce2ebe922263025906d889dbcfe")):
               action = read("actions/runs/"+str(run))
               assert action["head_sha"] == sha
               tasks = read("actions/runs/"+str(run)+"/jobs?per_page=100")["jobs"]
               print("COST",run,json.dumps([action["created_at"],action["updated_at"],action["conclusion"],
                     [[j["name"], j["id"], j["started_at"], j["completed_at"], j["conclusion"]] for j in tasks]]))
+          PY
+      - name: Compare original test outcomes and nine FIFA reports by digest
+        env:
+          GH_READ: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, io, json, os, subprocess, zipfile
+          root="repos/Jasmetk0/squash-tour-beta/actions/artifacts/"
+          for kind, pair in enumerate([[[49274636754,16748001685,"0ef2994779bf6c09f81990a902b21f328808f3ff95f3f51d8f95a585989ff627"],[49327686198,16778306076,"1d4e95b362efd3071717b0ed27221db815d71d8e35c4f6edd59cb23d9819af95"]],[[49318035669,16771846830,"60352b868c0a5d85cb2839f7433a563af81661aba4d5d265ff65daba634c28df"],[49322658832,16774514358,"600ab64940fffd17b1424263247ba56d4439126d958b06715840491f4856c44c"]],[[49274636754,16743298349,"6fcf378e54f50f79bbbdcfa82f3e25f2608db8daccef7b7ea0103e5ec8ffb123"],[49322658832,16772432271,"2079bf4725b3425da935ae84ab15484bf8b21dec3551cee0e8dd8b29406e296e"]]]):
+              copies=[]
+              for run, archive, signature in pair:
+                  payload=subprocess.check_output(["gh","api",root+str(archive)+"/zip"],env=dict(os.environ,GH_TOKEN=os.environ["GH_READ"]))
+                  assert hashlib.sha256(payload).hexdigest()==signature
+                  with zipfile.ZipFile(io.BytesIO(payload)) as z:
+                      files=[n for n in z.namelist() if not n.endswith("/")]
+                      assert len(files)==len(set(files)) and sum(z.getinfo(n).file_size for n in files)<8000000
+                      hashes={name:hashlib.sha256(z.read(name)).hexdigest() for name in sorted(files)}
+                      print("REPORT_DIGEST",run,archive,json.dumps(hashes))
+                      copies.append(hashes)
+              print("UNCHANGED",kind,copies[0]==copies[1])
+              assert copies[0]==copies[1]
+              if kind==2:
+                  assert len([n for n in copies[0] if n.endswith(".json")])==9
+              else:
+                  assert list(copies[0])==["results.json"]
           PY

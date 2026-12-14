@@ -15,13 +15,13 @@ from pathlib import Path
 
 if __name__ == "__main__" and __package__ is None:
     # Direct invocation by the portable Windows workflow.
-    from acceptance_http import api, created_run_id, frontend_ready
+    from acceptance_http import created_run_id, frontend_ready, read_json
 else:
-    from tools.desktop.acceptance_http import api, created_run_id, frontend_ready
+    from tools.desktop.acceptance_http import created_run_id, frontend_ready, read_json
 
 
 def get_json(*segments, timeout=30, query=None):
-    status, payload = api("GET", *segments, query=query, timeout=timeout)
+    status, payload = read_json(*segments, query=query, timeout=timeout)
     if not 200 <= status < 300:
         raise ConnectionError(f"Portable API returned HTTP {status}")
     return payload

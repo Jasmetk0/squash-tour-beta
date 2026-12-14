@@ -20,20 +20,34 @@ def _segment(value: str) -> str:
 def created_run_id(url):
     parsed = urlsplit(url)
     prefix = "/admin/runs/"
-    if (parsed.scheme != "http" or parsed.netloc != "127.0.0.1:5173"
-            or not parsed.path.startswith(prefix)):
+    if (parsed.scheme, parsed.netloc) != ("http", "127.0.0.1:5173"):
+        raise ValueError("Unexpected portable Run origin")
+    if not parsed.path.startswith(prefix):
         raise ValueError("Unexpected portable Run page")
     return _segment(parsed.path[len(prefix):])
 
 
-def api(method, *segments, body=None, query=None, timeout=60):
+def _path(segments):
     """Treat every server-provided ID as one segment, never as URL syntax."""
-    if not segments or method not in ("GET", "POST", "PUT"):
-        raise ValueError("Invalid acceptance request")
-    target = "/" + "/".join(_segment(part) for part in segments)
+    if not segments:
+        raise ValueError("Missing acceptance path")
+    return "/" + "/".join(_segment(part) for part in segments)
+
+
+def read_json(*segments, query=None, timeout=60):
+    target = _path(segments)
     if query:
         target += "?" + urlencode(query)
-    data = None if body is None else json.dumps(body).encode()
+    return _request("GET", target, None, timeout)
+
+
+def write_json(method, *segments, body):
+    if method not in ("POST", "PUT"):
+        raise ValueError("Invalid acceptance write")
+    return _request(method, _path(segments), json.dumps(body).encode(), 60)
+
+
+def _request(method, target, data, timeout):
     # HTTPConnection neither consults ambient proxy settings nor follows redirects.
     with closing(HTTPConnection("127.0.0.1", 8000, timeout=timeout)) as conn:
         conn.request(method, target, body=data, headers={"Content-Type": "application/json"})

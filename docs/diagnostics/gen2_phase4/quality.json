@@ -507,5 +507,13 @@
       "skipped": 5,
       "overlap": 0
     }
-  ]
+  ],
+  "last_check": {
+    "workflow_sha": "80d4346c26a13f8f23de5e61d86542871421dd9c",
+    "run": 49264658608,
+    "job": 151567147194,
+    "matching_reports": 22,
+    "verified_command_count": 722
+  },
+  "last_check_utc": "2026-12-14T10:25:11Z"
 }

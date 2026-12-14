@@ -43,16 +43,16 @@
   "comparison_job": 151543655751,
   "comparison_sha": "8f98a9a74b237c9fe203c01cf1b5862317e24adc",
   "archive": {
-    "id": 16736826166,
-    "name": "phase4-before-replay-w60",
-    "size_in_bytes": 362581,
-    "url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166",
-    "archive_download_url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166/zip",
+    "id": 16739776933,
+    "name": "phase4-full-restart-v5",
+    "size_in_bytes": 362933,
+    "url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16739776933",
+    "archive_download_url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16739776933/zip",
     "expired": false,
-    "created_at": "2026-12-14T09:44:53Z",
-    "expires_at": "2027-01-13T09:44:52Z",
-    "updated_at": "2026-12-14T09:44:53Z",
-    "digest": "sha256:89708034de44809bfa82624f826a13948649dd8be823c18c9787f5d44f3f2eb9",
+    "created_at": "2026-12-14T10:24:18Z",
+    "expires_at": "2027-01-13T10:24:17Z",
+    "updated_at": "2026-12-14T10:24:18Z",
+    "digest": "sha256:0b0c7b3336871bb22a6e6524873e8aca4ed719cdc7ef7d44f363653c7d995024",
     "workflow_run": {
       "id": 49240997012,
       "repository_id": 1195215286,
@@ -61,7 +61,7 @@
       "head_sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a"
     }
   },
-  "pre_replay": true,
+  "pre_replay": false,
   "deadline_s": 120,
   "paired_reference_w5": {
     "startup": 8.519207026999993,
@@ -600,5 +600,252 @@
     "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
     "same_database_sha256": true
   },
-  "semantics": "The loaded marker selects week boundaries. Validate the entire played event and source, result and awards on every cold projection. Only independent replay checks all historical transitions. The what-if Race is not admission or a publication."
+  "semantics": "The loaded marker selects week boundaries. Validate the entire played event and source, result and awards on every cold projection. Only independent replay checks all historical transitions. The what-if Race is not admission or a publication.",
+  "pre_replay_archive": {
+    "id": 16736826166,
+    "name": "phase4-before-replay-w60",
+    "size_in_bytes": 362581,
+    "url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166",
+    "archive_download_url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166/zip",
+    "expired": false,
+    "created_at": "2026-12-14T09:44:53Z",
+    "expires_at": "2027-01-13T09:44:52Z",
+    "updated_at": "2026-12-14T09:44:53Z",
+    "digest": "sha256:89708034de44809bfa82624f826a13948649dd8be823c18c9787f5d44f3f2eb9",
+    "workflow_run": {
+      "id": 49240997012,
+      "repository_id": 1195215286,
+      "head_repository_id": 1195215286,
+      "head_branch": "diagnostic/phase4-v5-cold-20261214",
+      "head_sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a"
+    }
+  },
+  "replay": {
+    "revisions": 330,
+    "steps": 722,
+    "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+    "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+    "anchor": "not-used"
+  },
+  "replay_seconds": 2350.693066189,
+  "archive_diff": [
+    {
+      "week": 3,
+      "changed": []
+    },
+    {
+      "week": 4,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 5,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 6,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 7,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 8,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 9,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 10,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 11,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 12,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 13,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    }
+  ],
+  "same_input_paired": {
+    "input": "4d068128848eeeb487a88cb207d2ff1a161e9f4d4ac41a89c545a33be3126cd8",
+    "through": 13,
+    "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+    "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+    "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+    "verified": [
+      "week",
+      "population",
+      "entry",
+      "revision_ids",
+      "draws",
+      "matches",
+      "slots",
+      "results",
+      "rallies",
+      "slot_hash",
+      "opportunities",
+      "opportunity_hash",
+      "new_pros",
+      "new_state"
+    ]
+  },
+  "gates": [
+    {
+      "name": "Reopen and replay every command from migration using Python",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 41
+    },
+    {
+      "name": "Audit the last completed segment if a later check failed",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 42
+    },
+    {
+      "name": "Require every measured boundary and the independent Finals checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 43
+    },
+    {
+      "name": "Strict cross-input regression against the earlier partial W2 ID archive",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 44
+    },
+    {
+      "name": "Enforce the original 120 second Admin GET deadline independently of replay",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 45
+    },
+    {
+      "name": "Verify source and tracked files",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 46
+    },
+    {
+      "name": "Keep only calendar verification reports",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 47
+    }
+  ],
+  "deadline_observations": [
+    {
+      "through": 5,
+      "request": "cold",
+      "seconds": 12.01235029299994,
+      "over_120": false
+    },
+    {
+      "through": 5,
+      "request": "warm",
+      "seconds": 1.0376448949999713,
+      "over_120": false
+    },
+    {
+      "through": 13,
+      "request": "cold",
+      "seconds": 28.031094587000098,
+      "over_120": false
+    },
+    {
+      "through": 13,
+      "request": "warm",
+      "seconds": 0.9196901420000358,
+      "over_120": false
+    },
+    {
+      "through": 26,
+      "request": "cold",
+      "seconds": 49.54017549699984,
+      "over_120": false
+    },
+    {
+      "through": 26,
+      "request": "warm",
+      "seconds": 1.0639768720002394,
+      "over_120": false
+    },
+    {
+      "through": 39,
+      "request": "cold",
+      "seconds": 72.77662225299991,
+      "over_120": false
+    },
+    {
+      "through": 39,
+      "request": "warm",
+      "seconds": 1.3296661180002047,
+      "over_120": false
+    },
+    {
+      "through": 52,
+      "request": "cold",
+      "seconds": 95.3117286380002,
+      "over_120": false
+    },
+    {
+      "through": 52,
+      "request": "warm",
+      "seconds": 1.2722228449993054,
+      "over_120": false
+    },
+    {
+      "through": 60,
+      "request": "cold",
+      "seconds": 108.67300350300047,
+      "over_120": false
+    },
+    {
+      "through": 60,
+      "request": "warm",
+      "seconds": 1.4557563389998904,
+      "over_120": false
+    }
+  ],
+  "workflow_conclusion": "failure",
+  "final_verification": {
+    "workflow_sha": "80d4346c26a13f8f23de5e61d86542871421dd9c",
+    "run": 49264658608,
+    "job": 151567147194,
+    "matching_reports": 22,
+    "verified_command_count": 722
+  }
 }

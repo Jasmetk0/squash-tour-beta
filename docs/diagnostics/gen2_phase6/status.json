@@ -1,5 +1,5 @@
 {
-  "stage": 2,
+  "stage": 3,
   "base": "e8fb488147ea606d6083334c53c3f381c972e970",
   "handoff": "355fa7455111c62d397fa92c6ebcf6521be31d94",
   "pins": {
@@ -103,6 +103,36 @@
       "head": "20b8119a72dd0ce2ebe922263025906d889dbcfe",
       "scope": "Fast CI",
       "result": "running"
+    },
+    {
+      "id": 49314695714,
+      "head": "22aea3fde8fa702e8a18021219b9a8957b7b6c0b",
+      "scope": "real mutation and restore during held read",
+      "result": "success"
+    },
+    {
+      "id": 49315283203,
+      "head": "3c95ac1381891e3633acefa1864cfc572b55771b",
+      "scope": "prestart independent recovery plus altered proof refusal",
+      "result": "success"
+    },
+    {
+      "id": 49315799647,
+      "head": "db2993d2ca4e004b6279f31386acd6ae183b8084",
+      "scope": "additional FAX authority review",
+      "result": "running"
+    },
+    {
+      "id": 49314765833,
+      "head": "d533558ade77d9cb5ca2bee7f0c7ac1fbc593a71",
+      "scope": "paired cost of preparing W2 for repeated CI cases",
+      "result": "running"
+    },
+    {
+      "id": 49316742654,
+      "head": "cfecf45b27ad1c9b158496fb9952a3f825870e3b",
+      "scope": "direct Admin and recovery",
+      "result": "running"
     }
   ],
   "checkpoints": [
@@ -134,5 +164,30 @@
     ],
     "ancestors_verified": true
   },
-  "next": "Inspect 49312825236, 49313079210 and #2169. Preserve pinned workflow SHA."
+  "next": "Inspect 49312825236, 49313079210 and #2169. Preserve pinned workflow SHA.",
+  "local_recovery": {
+    "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+    "launcher": "3c95ac1381891e3633acefa1864cfc572b55771b",
+    "verified_through": "prestart",
+    "db_bytes": 145711104,
+    "retained": false
+  },
+  "current_gates": {
+    "buuk": {
+      "sonar": "failure",
+      "reliability": "D",
+      "security": "C"
+    },
+    "pr2189": {
+      "sonar": "failure",
+      "reliability": "E",
+      "security": "D",
+      "followup": "9d280d92fd9b1f6fbd40162a1bede28ffa2b4250"
+    },
+    "pr2169": {
+      "codescene": "failure",
+      "below_ten": 32,
+      "sonar": "success"
+    }
+  }
 }

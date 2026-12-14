@@ -1,6 +1,6 @@
 """Dedicated, opt-in Admin API for a single migrated Gen II Run/Branch."""
 
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, nullcontext
 from pathlib import Path
 import os
 import re
@@ -60,11 +60,16 @@ def create_gen2_admin_app(database, run_id, branch_id):
     async def health():
         return {"status": "ok", "engine": "gen2"}
 
+    def inspection_lock():
+        # A legacy reader and v2/verified share the same bounded worker budget.
+        return app.state.active_read.lock if experimental else nullcontext()
+
     @app.get(prefix)
     async def inspect():
         try:
             runtime = app.state.gen2
-            return app.state.edition_history.attach(runtime, inspection(runtime))
+            async with inspection_lock():
+                return app.state.edition_history.attach(runtime, inspection(runtime))
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
@@ -81,14 +86,15 @@ def create_gen2_admin_app(database, run_id, branch_id):
     async def execute(payload: CalendarTourCommit, include_inspection: bool = Query(False)):
         try:
             runtime = app.state.gen2
-            result = runtime.execute(payload.model_dump(mode="json"))
             if not include_inspection:
-                return result
-            return {
-                "schema_version": "calendar_tour_execution_inspection.v1",
-                "result": result,
-                "inspection": app.state.edition_history.attach(runtime, inspection(runtime)),
-            }
+                return runtime.execute(payload.model_dump(mode="json"))
+            async with inspection_lock():
+                result = runtime.execute(payload.model_dump(mode="json"))
+                return {
+                    "schema_version": "calendar_tour_execution_inspection.v1",
+                    "result": result,
+                    "inspection": app.state.edition_history.attach(runtime, inspection(runtime)),
+                }
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 

@@ -17,8 +17,19 @@ from time import perf_counter
 
 import pytest
 
+# Dedicated acceptance jobs can choose other calendars or supplied stores.
+# A path digest cannot authenticate their contents across critical runners.
+EXTERNAL_INPUTS = frozenset({
+    "GLOBAL_SLOT_PREPARED_DATABASE", "GLOBAL_SLOT_PREPARED_V2_DATABASE", "GLOBAL_SLOT_CALENDAR",
+    "NATIVE_GROUP_CALENDAR", "SAVED_V2_RESTORE_FIXTURE_DIR", "SQUASH_LAB_FIXTURE_ROOT",
+    "SQUASH_GEN1_DATABASE_URL", "G2_ATTEST_KEY", "G2_ATTEST_MANIFEST_OVERRIDE",
+})
 
-def checked_checkout():
+
+def checked_inputs():
+    external = EXTERNAL_INPUTS.intersection(os.environ)
+    if external:
+        raise ValueError(f"Unexpected Fast CI input override {sorted(external)}")
     actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
     if actual != os.environ["GITHUB_SHA"]:
         raise ValueError("The tested Git checkout differs from the event SHA")
@@ -33,11 +44,12 @@ def fast_ci_identity():
     # The Fast CI verifier always requires it, including on partial retries.
     if "TEST_TELEMETRY_PR_BASE" not in os.environ:
         return None
+    actual = checked_inputs()
     lock = Path(".github/requirements/fast-ci-linux.lock.txt")
     installed = sorted((dist.name, dist.version) for dist in distributions())
     settings = {
         key: value for key, value in os.environ.items()
-        if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_"))
+        if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_", "GLOBAL_SLOT_", "NATIVE_GROUP_", "SAVED_V2_"))
         and key != "PYTEST_CURRENT_TEST"
     }
     settings["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED")
@@ -47,7 +59,7 @@ def fast_ci_identity():
         for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
     ]
     return {
-        "checkout_sha": checked_checkout(),
+        "checkout_sha": actual,
         "pr_base_sha": os.environ["TEST_TELEMETRY_PR_BASE"],
         "lock_sha256": sha256(lock.read_bytes()).hexdigest(),
         "installed_sha256": sha256(json.dumps(installed).encode()).hexdigest(),
@@ -198,7 +210,7 @@ class PytestTelemetry:
             try:
                 code = pytest.main(args, plugins=[*plugins, self])
                 if self.identity and code == pytest.ExitCode.OK:
-                    checked_checkout()
+                    checked_inputs()
                 result = code
                 return result
             finally:

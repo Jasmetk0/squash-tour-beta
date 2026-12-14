@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from tools.pytest_telemetry import fast_ci_identity, skip_reason
+from tools.pytest_telemetry import EXTERNAL_INPUTS, fast_ci_identity, skip_reason
 from tools.verify_critical_matrix import (
     MIN_CRITICAL,
     PLANNED_SKIPS,
@@ -301,8 +301,26 @@ def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, cha
         run_matrix(root)
 
 
+@pytest.mark.parametrize("variable", [
+    "GLOBAL_SLOT_PREPARED_DATABASE", "GLOBAL_SLOT_PREPARED_V2_DATABASE", "GLOBAL_SLOT_CALENDAR",
+    "NATIVE_GROUP_CALENDAR", "SAVED_V2_RESTORE_FIXTURE_DIR", "SQUASH_LAB_FIXTURE_ROOT",
+    "SQUASH_GEN1_DATABASE_URL", "G2_ATTEST_KEY", "G2_ATTEST_MANIFEST_OVERRIDE",
+])
+def test_external_inputs_are_rejected_only_in_the_critical_proof(monkeypatch, variable):
+    monkeypatch.setenv("TEST_TELEMETRY_PR_BASE", PROOF.base)
+    value = "80" if variable.endswith("CALENDAR") else "/private/source"
+    monkeypatch.setenv(variable, value)
+    with pytest.raises(ValueError, match=variable) as error:
+        fast_ci_identity()
+    assert value not in str(error.value)
+    monkeypatch.delenv("TEST_TELEMETRY_PR_BASE")
+    assert fast_ci_identity() is None
+
+
 @pytest.fixture
 def checkout(tmp_path, monkeypatch):
+    for key in EXTERNAL_INPUTS:
+        monkeypatch.delenv(key, raising=False)
     for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY"):
         monkeypatch.delenv(key, raising=False)
     repo = tmp_path / "repo"
@@ -320,8 +338,11 @@ def checkout(tmp_path, monkeypatch):
     lock.parent.mkdir(parents=True)
     lock.write_bytes((ROOT / lock).read_bytes())
     Path("test_example.py").write_text(
-        "import pytest\n@pytest.fixture\ndef sample(): return 42\n"
-        "@pytest.mark.pr_critical\ndef test_sample(sample): assert sample == 42\n"
+        "import os, pytest\n@pytest.fixture\ndef sample(): return 42\n"
+        "@pytest.mark.pr_critical\ndef test_sample(sample):\n"
+        "    assert sample == 42\n"
+        "    if os.environ.get('LEAK_FIXTURE') == '1':\n"
+        "        os.environ['GLOBAL_SLOT_PREPARED_DATABASE'] = '/private/source'\n"
     )
     git("add", "--", str(lock), "test_example.py")
     tree = git("write-tree")
@@ -336,15 +357,17 @@ def checkout(tmp_path, monkeypatch):
     return head, base, merge, lock
 
 
-def test_real_partition_writes_consistent_strict_events(checkout, tmp_path):
+@pytest.mark.parametrize("leak", [False, True])
+def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak):
     head, base, merge, _ = checkout
     directory = tmp_path / "pytest-shard-0-attempt-1"
-    subprocess.run(
+    result = subprocess.run(
         [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
          "--partitions", "1", "--telemetry-dir", str(directory)],
-        check=True, timeout=60,
+        check=False, timeout=60, capture_output=True, text=True,
         env={**os.environ, "TEST_TELEMETRY_PR_HEAD": head, "PYTHONDONTWRITEBYTECODE": "1",
-             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider"},
+             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider",
+             "LEAK_FIXTURE": str(int(leak))},
     )
     summary, rows = load(directory)
     assert summary["schema_version"] == 2
@@ -354,6 +377,12 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path):
     assert nodes == ["test_example.py::test_sample"]
     check_plan(summary, 0, len(nodes))
     assert outcome(nodes[0], phases[nodes[0]]) == "passed"
+    if leak:
+        assert result.returncode != 0 and summary["exit_code"] is None
+        assert "GLOBAL_SLOT_PREPARED_DATABASE" in result.stderr
+        assert "/private/source" not in result.stderr
+    else:
+        assert result.returncode == summary["exit_code"] == 0, result.stderr
 
 
 def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(checkout, monkeypatch):

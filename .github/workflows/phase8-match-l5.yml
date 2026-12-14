@@ -27,17 +27,37 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Profile fixed set at exact source tree
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
+          path: trees/schedule
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          path: trees/control
+      - name: Compile optional writer and profile the L5 slot
         run: |
-          echo "python version $(python -V)"
-          lscpu | head -22
-          grep MemTotal /proc/meminfo
-          python scripts/benchmark_match_engine.py set --repeats 2
-          python scripts/benchmark_match_engine.py set --repeats 1 --profile "$RUNNER_TEMP/set.prof"
+          cd trees/control
+          python -I tools/build_gen2_canonical.py
+          export PYTHONPATH=$PWD/src:$PWD:$PWD/../schedule/scripts
+          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1 G2_CPP_CANONICAL=on
+          seg=tools/gen2_controlled_bench/segment.py
+          args=("$RUNNER_TEMP/direct.sqlite" --population 256 --width 52 --editions 8 --size 8 --weeks 3 --offset 0)
+          python "$seg" prepare "${args[@]}" > "$RUNNER_TEMP/source.out"
+          python -m cProfile -o "$RUNNER_TEMP/rt.prof" "$seg" segment "${args[@]}" > "$RUNNER_TEMP/trace.out"
           python - <<'PY'
-          import pstats,os
-          p=pstats.Stats(os.environ["RUNNER_TEMP"]+'/set.prof').strip_dirs()
-          p.sort_stats("time").print_stats(55)
-          p.sort_stats("cumulative").print_stats(45)
+          import pstats,os,json,pathlib
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          for l in (d/"trace.out").read_text().splitlines():
+              if l.startswith('{"op":'):
+                  r=json.loads(l)
+                  for k in ("commands","matches","saved","rankings"):
+                      if k in r: r[k]=len(r[k])
+                  print(r)
+          p=pstats.Stats(str(d/'rt.prof')).strip_dirs()
+          p.sort_stats("time").print_stats(50)
+          p.sort_stats("cumulative").print_stats(65)
+          p.sort_stats("cumulative").print_stats("slot_encoding|runtime_l5|canonical_records|l5hash|native_encoding")
           PY
-          git ls-files 'tests/*match*' 'tests/**/*match*' 'src/beta_engine/experiment_gen2/*' | head -180

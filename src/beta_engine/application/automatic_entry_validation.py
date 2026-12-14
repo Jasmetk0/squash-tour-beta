@@ -28,6 +28,7 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
 )
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding
 from beta_engine.domain.tournaments.prestart_participation import (
+    HistoricalEntryReview,
     OutsideEntryWindow,
     participation_index,
 )
@@ -233,40 +234,45 @@ def _current_source(entity, play, clock):
 
 
 @dataclass(frozen=True)
-class _SlotAuthority:
+class _HistoricalAuthority:
     slot: RunEntryDecisionSlotAuthority
     life: object
-    current: RunWeekPosition | None = None
-    actions: dict | None = None
-    pros: dict | None = None
-
-    @property
-    def prestart(self):
-        return self.current is None
+    actions: dict
+    pros: dict
+    prestart = True
 
     def edition(self, packages, event_id, clock):
         entity, play = _edition(packages, event_id, clock)
-        if self.prestart:
-            source = _archived_source(packages, entity, play, self.life)
-        else:
-            source = _current_source(entity, play, clock)
-        return entity.content_fingerprint, play, source
+        source = _archived_source(packages, entity, play, self.life)
+        return entity.content_fingerprint, HistoricalEntryReview(source, play, self.life)
 
-    def check_window(self, d, window, play, source, evidence):
-        if not self.prestart:
-            return entry_window_at(source, self.current) == window
+    def check_window(self, d, review, evidence):
         action = self.actions[(d.event_id, d.player_id)]
         professional = self.pros.get(d.player_id)
         try:
-            action.verify(
-                binding=source, play=play, lifecycle=self.life, professional=professional
-            )
+            review.verify(action, professional)
         except OutsideEntryWindow:
             valid = False
         else:
             valid = True
         evidence.update(action=action.fingerprint, turn_pro=professional.fingerprint)
         return valid
+
+
+@dataclass(frozen=True)
+class _CurrentAuthority:
+    slot: RunEntryDecisionSlotAuthority
+    life: object
+    current: RunWeekPosition
+    prestart = False
+
+    def edition(self, packages, event_id, clock):
+        entity, play = _edition(packages, event_id, clock)
+        source = _current_source(entity, play, clock)
+        return entity.content_fingerprint, entry_window_at(source, self.current)
+
+    def check_window(self, d, window, evidence):
+        return d.target.lower() == window
 
 
 def _historical_authority(session, command, scope, packages, payload, clock):
@@ -283,7 +289,7 @@ def _historical_authority(session, command, scope, packages, payload, clock):
         packages, life, week, command.decision_slot_ordinal
     )
     pros = historical_professionals(packages)
-    return _SlotAuthority(slot, life, actions=actions, pros=pros)
+    return _HistoricalAuthority(slot, life, actions, pros)
 
 
 def _current_authority(session, command, scope, packages, clock):
@@ -306,24 +312,24 @@ def _current_authority(session, command, scope, packages, clock):
     current = RunWeekPosition(
         calendar=clock, season_index=week.season_index, week=week.week
     )
-    return _SlotAuthority(slot, life, current=current)
+    return _CurrentAuthority(slot, life, current)
 
 
 @dataclass(frozen=True)
 class _ValidationBatch:
-    authority: _SlotAuthority
+    authority: _HistoricalAuthority | _CurrentAuthority
     scope: dict
-    week: RankingWeek
+    week: PrestartWeek | RankingWeek
     slot_fp: str
     life_fp: str
     policy: str
 
     def validate(self, d, player, edition):
-        edition_fp, play, source = edition
+        edition_fp, source = edition
         window = "main" if d.target == "MAIN" else "qualification"
         reasons = []
         evidence = {"policy": self.policy, "lifecycle": self.life_fp, "edition": edition_fp}
-        if not self.authority.check_window(d, window, play, source, evidence):
+        if not self.authority.check_window(d, source, evidence):
             reasons.append("outside_entry_window")
         if player.status != "active":
             reasons.append("player_inactive")

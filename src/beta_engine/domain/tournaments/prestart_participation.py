@@ -1,9 +1,12 @@
 """Actual historical actions with the public knowledge available at the time."""
 
+from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import Field
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
 from beta_engine.domain.prestart_history import (
@@ -31,36 +34,78 @@ class PrestartParticipation(HistoricalRecord):
     policy_fingerprint: Digest
     generation_fingerprint: Digest
 
-    def _require_announcement(self, binding):
-        notice = binding.announcement
-        error = "Historical participation lacks matching announcement, identity or policy"
-        if (self.run_id, self.branch_id, self.event_id) != (notice.run_id, notice.branch_id, notice.event_id):
-            raise ValueError(error)
-        if self.announcement_fingerprint != notice.fingerprint:
-            raise ValueError(error)
-        if not notice.effective.ordinal + 1 <= self.effective.ordinal <= binding.timing.draw.ordinal:
-            raise ValueError(error)
-
-    def _require_ownership(self, lifecycle, professional):
-        error = "Historical participation lacks matching announcement, identity or policy"
-        if self.policy_fingerprint != canonical_hash(lifecycle.policy.model_dump(mode="json")):
-            raise ValueError(error)
-        if professional is None or self.generation_fingerprint != professional.generation_fingerprint:
-            raise ValueError(error)
-
     def verify(self, *, binding, play, lifecycle, professional):
-        self._require_announcement(binding)
-        self._require_ownership(lifecycle, professional)
-        public = binding.public_at(self.effective, play=play)
-        ranking = public["ranking"]
-        if self.known_publication_fingerprint != (
-            canonical_hash(ranking) if ranking is not None else None
+        HistoricalEntryReview(binding, play, lifecycle).verify(self, professional)
+
+
+@dataclass(frozen=True)
+class _PublicEntry:
+    window: str
+    ranking: str | None
+
+
+@dataclass(frozen=True)
+class HistoricalEntryReview:
+    """One verified Edition, lifecycle and command. Never share across reads.
+
+    Only the window and visible ranking digest are shared at a given week.
+    Every decision authenticates its own Turn Pro, original date, target,
+    generation and public knowledge.
+    """
+
+    binding: object
+    play: RunWeekPosition
+    lifecycle: object
+    _public: dict[int, _PublicEntry] = field(default_factory=dict, init=False, compare=False)
+
+    def __post_init__(self):
+        notice = self.binding.announcement
+        if (notice.run_id, notice.branch_id) != (self.lifecycle.run_id, self.lifecycle.branch_id):
+            raise ValueError("Historical announcement belongs to another Run or Branch")
+        if not (notice.effective.calendar == self.play.calendar == self.lifecycle.week.calendar):
+            raise ValueError("Historical participation requires the same Run calendar")
+
+    def _require_announcement(self, action):
+        notice = self.binding.announcement
+        error = "Historical participation lacks matching announcement, identity or policy"
+        if (action.run_id, action.branch_id, action.event_id) != (
+            notice.run_id, notice.branch_id, notice.event_id
         ):
+            raise ValueError(error)
+        if action.announcement_fingerprint != notice.fingerprint:
+            raise ValueError(error)
+        if not notice.effective.ordinal < action.effective.ordinal <= self.binding.timing.draw.ordinal:
+            raise ValueError(error)
+
+    def _require_ownership(self, action, professional):
+        error = "Historical participation lacks matching announcement, identity or policy"
+        if action.policy_fingerprint != canonical_hash(self.lifecycle.policy.model_dump(mode="json")):
+            raise ValueError(error)
+        if professional is None or action.generation_fingerprint != professional.generation_fingerprint:
+            raise ValueError(error)
+
+    def _visible(self, at: PrestartWeek) -> _PublicEntry:
+        if at.calendar != self.play.calendar:
+            raise ValueError("Foreign public Entry clock")
+        if at.ordinal not in self._public:
+            visible = self.binding.public_at(at, play=self.play)
+            if visible is None:
+                raise ValueError("Historical action precedes its announcement")
+            rows = visible["ranking"]
+            digest = canonical_hash(rows) if rows is not None else None
+            self._public[at.ordinal] = _PublicEntry(visible["window"], digest)
+        return self._public[at.ordinal]
+
+    def verify(self, action: PrestartParticipation, professional):
+        self._require_announcement(action)
+        self._require_ownership(action, professional)
+        public = self._visible(action.effective)
+        if action.known_publication_fingerprint != public.ranking:
             raise ValueError("Historical action used a future or different ranking")
         require_professional_for_entry(
-            lifecycle, self.player_id, self.effective, historical=professional
+            self.lifecycle, action.player_id, action.effective, historical=professional
         )
-        if self.action != "definitive_wc" and self.action != public["window"]:
+        if action.action != "definitive_wc" and action.action != public.window:
             raise OutsideEntryWindow("Historical application outside its Entry window")
 
 
@@ -88,6 +133,7 @@ def _required_action(actions, event_id, pid, kind):
 def require_prestart_draw(packages, lifecycle, binding, play, draw):
     pros = historical_professionals(packages)
     actions = participation_index(packages)
+    review = HistoricalEntryReview(binding, play, lifecycle)
     for ids, kind in (
         (draw.direct_main_player_ids, "main"),
         (draw.qualification_player_ids, "qualification"),
@@ -95,9 +141,4 @@ def require_prestart_draw(packages, lifecycle, binding, play, draw):
     ):
         for pid in ids:
             action = _required_action(actions, draw.event_id, pid, kind)
-            action.verify(
-                binding=binding,
-                play=play,
-                lifecycle=lifecycle,
-                professional=pros.get(pid),
-            )
+            review.verify(action, pros.get(pid))

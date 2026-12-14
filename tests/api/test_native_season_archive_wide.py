@@ -25,10 +25,19 @@ TABLES = {0: {"champion": 100, "finalist": 60, "semifinal": 30},
           1: {"champion": 200, "finalist": 120, "semifinal": 60}}
 
 
-def _record_clock(view, visited):
-    """Use the verified GET from this step, never a prediction of the next clock."""
+def _read_again(server, saved):
+    """Independent HTTP read, including the complete post-Save state and HEAD."""
+    view = inspect(server)
+    if saved is not None:
+        assert view == saved, "Tour changed between post-Save inspections"
+    return view
+
+
+def _record_clock(server, saved, visited):
+    """Record the actual Saved position independently of the receipt read."""
     if visited is None:
         return
+    view = _read_again(server, saved)
     assert view["saved"], "every step must end in an explicit Save"
     week = view["state"]["week"]
     visited.append((week["season_index"], week["week"]))
@@ -36,34 +45,39 @@ def _record_clock(view, visited):
 
 def play_season_editions(server, ids):
     """Two global slots, then confirm both Editions (real matches, explicit Saves)."""
-    view = inspect(server)
+    saved = None
     for index in (1, 2):
-        execute(server, command(view, "next-slot", name=f"{ids[0]}-slot-{index}"))
-        _, view = save_tour_and_inspect(server)
+        execute(server, command(_read_again(server, saved), "next-slot", name=f"{ids[0]}-slot-{index}"))
+        _, saved = save_tour_and_inspect(server)
     for eid in ids:
-        execute(server, command(view, "confirm-result", name=eid + ":confirm", edition_id=eid))
-        _, view = save_tour_and_inspect(server)
+        execute(server, command(_read_again(server, saved), "confirm-result", name=eid + ":confirm", edition_id=eid))
+        _, saved = save_tour_and_inspect(server)
 
 
 def run_to_season_end(server, width, visited=None):
-    view = inspect(server)
+    saved = None
     for week in range(5, width + 1):
+        view = _read_again(server, saved)
         season = view["state"]["week"]["season_index"]
         execute(server, command(view, "transition", name=f"s-{season}-w{week}"))
-        _, view = save_tour_and_inspect(server)
-        _record_clock(view, visited)
+        _, saved = save_tour_and_inspect(server)
+        _record_clock(server, saved, visited)
+    view = _read_again(server, saved)
     season = view["state"]["week"]["season_index"]
     execute(server, command(view, "season-transition", name=f"season-end-{season}"))
-    _, view = save_tour_and_inspect(server)
-    _record_clock(view, visited)
-    # Exercise an independent repeat read at each season boundary.
-    assert inspect(server) == view
+    _, saved = save_tour_and_inspect(server)
+    # Also retain the independent boundary read for diagnostics without a clock list.
+    if visited is None:
+        _read_again(server, saved)
+    else:
+        _record_clock(server, saved, visited)
 
 
 def plan_second_season(server, width, visited=None):
     ids = ("s2-a", "s2-b")
-    view = inspect(server)
+    saved = None
     for eid in ids:
+        view = _read_again(server, saved)
         week = view["state"]["week"]
         assert (week["season_index"], week["week"]) == (1, 1)
         execute(server, command(view, "create-edition", name=eid + ":create", data={
@@ -73,18 +87,18 @@ def plan_second_season(server, width, visited=None):
             "start_slot": 1, "main_entrant_count": 4, "ranked": True, "validity_weeks": width,
             "point_table": TABLES[1],
         }))
-        _, view = save_tour_and_inspect(server)
+        _, saved = save_tour_and_inspect(server)
     for target in (2, 3, 4):
-        execute(server, command(view, "transition", name=f"s2-week-{target}"))
-        _, view = save_tour_and_inspect(server)
-        _record_clock(view, visited)
-    players = [p["player_id"] for p in view["players"]]
+        execute(server, command(_read_again(server, saved), "transition", name=f"s2-week-{target}"))
+        _, saved = save_tour_and_inspect(server)
+        _record_clock(server, saved, visited)
+    players = [p["player_id"] for p in _read_again(server, saved)["players"]]
     for i, eid in enumerate(ids):
-        execute(server, command(view, "submit", name=eid + ":submit", edition_id=eid,
+        execute(server, command(_read_again(server, saved), "submit", name=eid + ":submit", edition_id=eid,
                                 data={"player_ids": players[i * 4:i * 4 + 4]}))
         for action in ("approve", "draw"):
             execute(server, command(inspect(server), action, name=eid + ":" + action, edition_id=eid))
-        _, view = save_tour_and_inspect(server)
+        _, saved = save_tour_and_inspect(server)
     return ids
 
 

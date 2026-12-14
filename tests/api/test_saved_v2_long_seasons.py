@@ -139,6 +139,7 @@ def test_saved_v2_restore_recaptures_tour_with_the_authenticated_target(tmp_path
         assert prefixes[0].fingerprint == target_tour["fingerprint"]
 
 
+@pytest.mark.pr_critical
 def test_save_inspection_rejects_another_saved_head(monkeypatch):
     from tests.api import test_calendar_tour_flow as tour
 
@@ -152,6 +153,56 @@ def test_save_inspection_rejects_another_saved_head(monkeypatch):
     monkeypatch.setattr(tour, "_request", lambda *_: (201, receipt))
     with pytest.raises(AssertionError):
         tour.save_tour_and_inspect(None)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize(("read", "damage"), [
+    (0, None),
+    (2, {"saved": False}),
+    (2, {"state": {"week": {"season_index": 0, "week": 4}}}),
+    (2, {"saved_head_revision_id": "unexpected"}),
+    (3, {"saved_head_revision_id": "unexpected"}),
+    (3, {"tour_fingerprint": "different"}),
+    (3, {"checkpoint_fingerprint": "different"}),
+])
+def test_clock_and_next_command_take_independent_reads(monkeypatch, read, damage):
+    """Component control for the wide harness. Real acceptance runs separately."""
+    from copy import deepcopy
+
+    def position(season, week):
+        return {
+            "saved": True,
+            "state": {"week": {"season_index": season, "week": week}},
+            "saved_head_revision_id": f"head-{season}-{week}",
+            "tour_fingerprint": "tour",
+            "checkpoint_fingerprint": "checkpoint",
+        }
+
+    # The receipt-bound W5 view is read 1. Visit and the next command must
+    # each ask independently and reject a changed response before Preview.
+    prefix = position(0, 4)
+    w5 = position(0, 5)
+    w6 = position(0, 6)
+    boundary = position(1, 1)
+    replies = [prefix, w5, w5, w6, w6, boundary]
+    if damage is not None:
+        replies[read - 1] = w5 | damage
+    saved = iter([w5, w6, boundary])
+    commands = []
+    visits = []
+    monkeypatch.setattr(wide, "inspect", lambda _: deepcopy(replies.pop(0)))
+    monkeypatch.setattr(wide, "save_tour_and_inspect", lambda _: ({}, deepcopy(next(saved))))
+    monkeypatch.setattr(wide, "execute", lambda _, cmd: commands.append(cmd["expected_saved_head"]))
+    if damage is not None:
+        with pytest.raises(AssertionError, match="between post-Save inspections"):
+            wide.run_to_season_end(None, 6, visits)
+        assert commands == ["head-0-4"]
+        assert visits == ([(0, 5)] if read == 3 else [])
+    else:
+        wide.run_to_season_end(None, 6, visits)
+        assert not replies
+        assert commands == ["head-0-4", "head-0-5", "head-0-6"]
+        assert visits == [(0, 5), (0, 6), (1, 1)]
 
 
 def _scenario(directory, width):

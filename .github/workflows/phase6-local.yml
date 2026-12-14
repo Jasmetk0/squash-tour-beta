@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     permissions:
       contents: read
     env:
@@ -38,6 +38,8 @@ jobs:
           first="$RUNNER_TEMP/first"
           second="$RUNNER_TEMP/second"
           test "$(git rev-parse HEAD)" = "aa7b74a3049066e662030af0f52ab79a4ac47466"
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
           python -I "$helper" "$first" --until prestart
           bundle="$first/resume-prestart"
           sha="$(sha256sum "$bundle/receipt.json" | cut -d' ' -f1)"
@@ -45,8 +47,44 @@ jobs:
           cmp "$first/fax-phase5/archive-prestart/career.sqlite" "$second/fax-phase5/restored-prestart.db"
           diff -qr "$first/proof" "$second/proof"
           diff -qr "$first/fax-phase5/world-packages" "$second/fax-phase5/world-packages"
+          cp -a "$first" "$RUNNER_TEMP/tamper"
+          bundle="$RUNNER_TEMP/tamper/resume-prestart"
           echo damaged >> "$bundle/evidence/proof/check.json"
           if python -I "$helper" "$RUNNER_TEMP/must-reject" --until prestart --resume "$bundle" --receipt-sha256 "$sha" 2> "$RUNNER_TEMP/rejected"; then exit 1; fi
           grep -F 'Changed diagnostic evidence' "$RUNNER_TEMP/rejected"
           test ! -f "$RUNNER_TEMP/must-reject/fax-phase5/restored-prestart.db"
+          test -z "$(git status --porcelain)"
+
+      - name: Use a new directory, start from prestart and migrate on a clean W2
+        run: |
+          helper="$RUNNER_TEMP/helper/tools/phase6_private_run.py"
+          root="$RUNNER_TEMP/first"
+          bundle="$root/resume-prestart"
+          sha="$(sha256sum "$bundle/receipt.json" | cut -d' ' -f1)"
+          python -I "$helper" "$RUNNER_TEMP/migrated" --until W2-open --resume "$bundle" --receipt-sha256 "$sha"
+          cmp "$root/fax-phase5/archive-prestart/career.sqlite" "$RUNNER_TEMP/migrated/fax-phase5/restored-prestart.db"
+      - name: New process and directory, W2 to W13 with Python and native crosscheck
+        run: |
+          helper="$RUNNER_TEMP/helper/tools/phase6_private_run.py"
+          bundle="$RUNNER_TEMP/migrated/resume-W2-open"
+          sha="$(sha256sum "$bundle/receipt.json" | cut -d' ' -f1)"
+          python -I "$helper" "$RUNNER_TEMP/mid" --until W13 --resume "$bundle" --receipt-sha256 "$sha"
+      - name: Restore W13 outside the original working directory and compare the entire prefix
+        run: |
+          helper="$RUNNER_TEMP/helper/tools/phase6_private_run.py"
+          bundle="$RUNNER_TEMP/mid/resume-W13"
+          sha="$(sha256sum "$bundle/receipt.json" | cut -d' ' -f1)"
+          python -I "$helper" "$RUNNER_TEMP/final" --until W13 --resume "$bundle" --receipt-sha256 "$sha"
+          cmp "$RUNNER_TEMP/mid/fax-phase5/archive-W13/career.sqlite" "$RUNNER_TEMP/final/fax-phase5/phase5.db"
+          diff -qr "$RUNNER_TEMP/mid/proof" "$RUNNER_TEMP/final/proof"
+          python -I - <<'PY'
+          import hashlib, json, os, pathlib
+          directory = pathlib.Path(os.environ["RUNNER_TEMP"])/"final"/"proof"
+          ref = json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          seal = json.loads((directory/"seal.json").read_bytes())
+          rows = [[r["id"], r["root"], len(r["commands"])] for r in seal["history"]]
+          assert seal["through"] == 13 and rows and rows == ref["ledger"][:len(rows)]
+          assert rows[-1][:2] == ["gen2-saved-1d9e253516f15add985057bac365cf29","b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf"]
+          print("W13_PREFIX",len(rows),sum(r[2] for r in rows),rows[-1])
+          PY
           test -z "$(git status --porcelain)"

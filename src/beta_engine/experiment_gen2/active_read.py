@@ -10,6 +10,7 @@ from beta_engine.application.calendar_tour_evidence import append_contributions,
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import edition_inspection as history
 from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2 import snapshot_scan
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
@@ -25,10 +26,11 @@ def _snapshot(rt, version):
         (rt.pointer_id,),
     ).fetchone()
     expected = (len(rt.pending), rt.head_root, rt.draft_link) if rt.pending else None
-    if tail != expected or _version(rt) != version:
+    if db.in_transaction or tail != expected or _version(rt) != version:
         raise G2ConflictError("Reopen the Admin after an external write")
     return canonical_hash([rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
-                           rt.draft_version, rt.draft_link, rt.cp_fp, rt.tour_fingerprint])
+                           rt.draft_version, rt.draft_link, rt.cp_fp, rt.tour_fingerprint,
+                           db.total_changes])
 
 
 def _require_same(rt, version, token):
@@ -128,32 +130,43 @@ def _locate(rt, eid, digest):
 
 async def _dispatch(source, parts, count):
     task = asyncio.create_task(asyncio.to_thread(workers.run_segments, source, parts, count))
-    try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        # Keep the shared admission lock until all the child readers have exited.
-        await task
-        raise
+    # A second cancellation during drain must not release reader admission.
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    if cancelled:
+        if not task.cancelled():
+            task.exception()
+        raise asyncio.CancelledError
+    return task.result()
 
 
-async def _lookup(rt, eid, digest):
+async def _lookup(rt, eid, digest, version, token):
     start, values = _locate(rt, eid, digest)
     if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
         source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
                                  rt.store.file_identity, {eid: digest})
         result = await _dispatch(source, [(start, values)], 1)
+        _require_same(rt, version, token)
         if result is not None:
             if eid not in result:
                 raise G2ConflictError("Incomplete segment, use full inspection")
             return result[eid]
     projection = history._Projection(rt, {eid: digest})
-    if not history._scan(projection, values, require_boundary=start > 0) or eid not in projection.rows:
+    complete = await snapshot_scan.scan(
+        projection, values, lambda: _require_same(rt, version, token), require_boundary=start > 0,
+    )
+    if not complete or eid not in projection.rows:
         raise G2ConflictError("Incomplete segment, use full inspection")
     return projection.rows[eid]
 
 
 def _verified_rows(rt, reader, version):
-    if reader._same_source(rt, version) and len(reader.editions) == rt.closed["tour.editions"].base:
+    if (reader._same_source(rt, version) and len(reader.editions) == rt.closed["tour.editions"].base
+            and len(reader.events) == rt.closed["cp.events"].base):
         return reader.rows
     return None
 
@@ -201,7 +214,7 @@ class ActiveRead:
         if full is not None:
             value = full[eid]
         else:
-            value = await _lookup(rt, eid, digest)
+            value = await _lookup(rt, eid, digest, self.version, token)
         _require_same(rt, self.version, token)
         self.cache[index] = (eid, value)
         if len(self.cache) > 24:
@@ -217,31 +230,40 @@ class ActiveRead:
             return _check_complete(rt, reader.attach(rt, inspect(rt)))
 
 
-async def _preload(rt, reader, version, token):
-    """Run only independent, read-only work away from the owner SQLite thread."""
-    if reader._same_source(rt, version) or rt.pending or rt.sink.pending:
-        return
-    if rt.closed["cp.events"].base < 24 or workers._workers() < 2:
-        return
-    editions = history._directory(rt, "tour.editions")
-    events = history._directory(rt, "cp.events")
-    ids = history._identities(rt, editions)
-    parts = workers._segments(rt, events)
-    if len(parts) < 3:
-        return
-    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+async def _parallel_prefix(rt, ids, events):
+    if rt.pending or rt.sink.pending or len(events) < 24:
+        return None
     count = workers._workers()
     if count < 2:
-        return
-    rows = await _dispatch(source, parts, count)
+        return None
+    parts = workers._segments(rt, events)
+    if len(parts) < 3:
+        return None
+    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+    return await _dispatch(source, parts, count)
+
+
+async def _preload(rt, reader, version, token):
+    """Populate only from a complete, still-current scan. Never retry a failed pool inline."""
+    editions = history._directory(rt, "tour.editions")
+    events = history._directory(rt, "cp.events")
+    extend = reader._same_source(rt, version) and reader._extends(editions, events)
+    prefix = reader.rows if extend else {}
+    new_editions = editions[len(reader.editions):] if extend else editions
+    tail = events[len(reader.events):] if extend else events
+    projection = history._Projection(rt, history._identities(rt, new_editions))
+
+    rows = None if extend else await _parallel_prefix(rt, projection.ids, events)
     _require_same(rt, version, token)
-    if rows is not None:
-        projection = history._Projection(rt, ids)
+    if rows is None:
+        await snapshot_scan.scan(projection, tail, lambda: _require_same(rt, version, token))
+    else:
         projection.rows = rows
-        ordered = projection.finish()
-        _require_same(rt, version, token)
-        reader.editions, reader.events, reader.rows = editions, events, ordered
-        reader.source, reader.version = rt.closed, version
+    ordered = projection.finish()
+    if prefix.keys() & ordered.keys():
+        raise G2IntegrityError("Closed Edition collides with an earlier one")
+    _require_same(rt, version, token)
+    reader.install(rt, version, editions, events, {**prefix, **ordered})
 
 
 def _page(total, start, size, items):
@@ -261,6 +283,7 @@ def mount(app, prefix, inspect, conflict):
             data = _active(inspect(rt))
             _entry_action(data)
             data["history_mode"] = _history_mode(rt)
+            data["cooperative_history"] = True
             data["closed_edition_count"] = rt.closed["tour.editions"].base
             return _reply(rt, session.version, token, "active_window_only", data)
         except (KeyError, ValueError, TypeError) as exc:

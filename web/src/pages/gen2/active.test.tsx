@@ -108,14 +108,18 @@ describe('Gen II active Admin', () => {
     expect(screen.queryByTestId('execute')).toBeNull()
     expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
   })
-  it.each(['timeout', 'corruption'])('keeps the write deadline independent of history %s', async fault => {
+  it.each(['timeout', 'network', 'interrupted', 'unavailable', 'corruption'])('keeps the write deadline independent of history %s', async fault => {
     let rejectRead!: (error: Error) => void
+    let answerRead!: (result: Response) => void
     let finishWrite!: (value: Response) => void
     let writeSignal!: AbortSignal
     let current = first
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
       if (url.endsWith('/active')) return response(current)
-      if (url.includes('/verified')) return new Promise<Response>((_, reject) => { rejectRead = reject })
+      if (url.includes('/verified')) return new Promise<Response>((resolve, reject) => {
+        rejectRead = reject
+        answerRead = resolve
+      })
       if (url.endsWith('/preview')) return response({
         schema_version: 'calendar_tour_command_preview.v1', command: JSON.parse(String(init.body)),
         impact: {}, run_id: 'run', branch_id: 'branch', preview_fingerprint: 'f'.repeat(64)
@@ -138,10 +142,16 @@ describe('Gen II active Admin', () => {
       expect(writeSignal.aborted).toBe(true)
       return
     }
-    rejectRead(new DOMException('Deadline reached', 'TimeoutError'))
-    await waitFor(() => expect(screen.queryByTestId('gen2-error') || screen.queryByText(/120 s/)).toBeTruthy())
-    expect(writeSignal.aborted, 'history timeout cancelled the foreground write').toBe(false)
-    expect(screen.getByTestId('history-state')).toHaveTextContent('120 s')
+    if (fault === 'unavailable') answerRead(new Response('', {status: 503}))
+    else if (fault === 'interrupted') {
+      const truncated = response({})
+      vi.spyOn(truncated, 'json').mockRejectedValue(new TypeError('Stream interrupted'))
+      answerRead(truncated)
+    } else if (fault === 'network') rejectRead(new TypeError('Network unavailable'))
+    else rejectRead(new DOMException('Deadline reached', 'TimeoutError'))
+    const notice = fault === 'timeout' ? /120 s/ : /unavailable|není dostupná/i
+    await waitFor(() => expect(screen.getByTestId('history-state')).toHaveTextContent(notice))
+    expect(writeSignal.aborted, 'history failure cancelled the foreground write').toBe(false)
     expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
     expect(screen.getByTestId('execute')).toBeDisabled()
     current = {...first, snapshot: 'e'.repeat(64), draft_version: 1, data: {...first.data, saved: false}}
@@ -150,6 +160,38 @@ describe('Gen II active Admin', () => {
     expect(screen.getByTestId('active')).toHaveAttribute('data-saved', 'false')
     expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
     expect(screen.queryByTestId('gen2-error')).toBeNull()
+  })
+  it('allows one confirmed Save during a cooperative serial read even when the network fails', async () => {
+    let current: Active = {...first, draft_version: 1, data: {...first.data, saved: false,
+      history_mode: 'serial', cooperative_history: true}}
+    let failRead!: (error: Error) => void
+    let finish!: (value: Response) => void
+    let sent!: AbortSignal
+    let writes = 0
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/active')) return response(current)
+      if (url.includes('/verified')) return new Promise<Response>((_, reject) => { failRead = reject })
+      expect(url.endsWith('/save')).toBe(true)
+      writes++
+      sent = init.signal!
+      return new Promise<Response>(resolve => { finish = resolve })
+    })
+    mount()
+    fireEvent.click(await screen.findByTestId('save-consent'))
+    fireEvent.click(screen.getByTestId('verify'))
+    expect(screen.getByTestId('save')).toBeEnabled()
+    fireEvent.click(screen.getByTestId('save'))
+    failRead(new TypeError('Lost connection'))
+    await waitFor(() => expect(screen.getByTestId('history-state')).toHaveTextContent(/unavailable|není dostupná/i))
+    expect(sent.aborted).toBe(false)
+    current = {...first, snapshot: 'e'.repeat(64), saved_head_revision_id: 'saved-2'}
+    const owner = {run_id: 'run', branch_id: 'branch'}
+    finish(response({...owner, schema_version: 'calendar_tour_save_receipt.v1',
+      saved_revision: {...owner, revision_id: 'saved-2'},
+      working_draft: {status: 'clean', change_count: 0, draft_version: 0, base_saved_revision_id: 'saved-2'}}))
+    await waitFor(() => expect(screen.getByTestId('active')).toHaveAttribute('data-head', 'saved-2'))
+    expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
+    expect(writes).toBe(1)
   })
   it('fails closed if Save acknowledges a different Branch', async () => {
     vi.stubGlobal('fetch', async () => response({ run_id: 'run', branch_id: 'other' }))

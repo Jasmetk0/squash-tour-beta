@@ -1,6 +1,6 @@
 {
   "schema": "phase5_fax_finals_evidence.v1",
-  "as_of": "2026-12-14T11:34:35.807Z",
+  "as_of": "2026-12-14T12:01:56.445Z",
   "code": "a8b129234f449dd676c48413624edcc5b0e5580c",
   "branch": "work/phase5-fax-full-20261214",
   "scope": "Internal v5 diagnostic, genuine 1000-player Finals history only",
@@ -36,16 +36,106 @@
       "sha": "b86e9b69d12bbc7db335913694a0ec272a1da66d",
       "run": 49273402885,
       "job": 151597227317,
-      "status": "in_progress",
-      "blocker": "First W2 driver expected a JSON list instead of the internal tuple. Corrected for the annual run."
+      "status": "failure",
+      "blocker": "First W2 driver expected a JSON list instead of the internal tuple. Corrected for the annual run.",
+      "native": {
+        "schema_version": "fax_opening_population.v1",
+        "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
+        "branch_id": "branch-3a4211dbaca050e38b5319de75afef07",
+        "saved_revision_id": "saved-revision-a76f469625895494a1c59b26a1f8bee3",
+        "world_source_fingerprint": "e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c",
+        "calendar_source_fingerprint": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+        "initial_world_fingerprint": "fd184f2146e488176b47d9b6999c5d039b8456ece6a1d562eccac76398cb2ac7",
+        "player_count": 1000,
+        "opening_professional_count": 872,
+        "ready_for_long_acceptance": false,
+        "preview": "9f180ae8db02ffe4afc5a6fc3fe0f02a388df65c0684d0306e222fde23ce7d34",
+        "rejected_stale_inputs": 2
+      },
+      "verified": {
+        "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+        "calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+        "planned_finals": true,
+        "confirmed_matches": {
+          "FAX-ACCEPT-WT-001": 35,
+          "FAX-ACCEPT-WT-002": 51
+        },
+        "awards": 88,
+        "points": 19534,
+        "official_w2": "8bedfeb8fe7322985f1b4885b902e77e7c22c296fc5722fbf9c3d8160f08d6c9",
+        "tour": "7bd9ef1b5474ffabfbb8af3fb6c60f23bd2a79a1ab7faffd726bfb6fba92a8cf",
+        "opening_race_results": 0,
+        "week": 2,
+        "season_completed": false
+      },
+      "native_revisions": 23,
+      "migration_root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "last_verified": "W1 finished, W2 reopened and migrated. No W2 command executed.",
+      "misleading_artifact": "16746541470 named phase5-fax-w5 contains migrated W2 only",
+      "evidence_artifact": 16746821194
+    },
+    {
+      "name": "fixed-native-identity-comparison",
+      "sha": "d97f485e4b9b8d580a5b6f14fc5bf9a2f6cbbf85",
+      "run": 49280926780,
+      "job": 151623249442,
+      "status": "success",
+      "archives": [
+        16746821194,
+        16748444432
+      ],
+      "verified_stages": 10,
+      "verified_native_revisions": 23,
+      "differences": {
+        "issued_ids": [],
+        "saved_ids": [],
+        "payload_sha256": [],
+        "receipts": []
+      },
+      "migration_root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "physical_source_by_artifact": {
+        "16746821194": "38caa472fd9ecdc33061f1458e3a96580ec5b47a3d0662d4137d07f73101f1a1",
+        "16748444432": "ac019094f2242ff88ca47458486f4a66cd594c477a6cf71d849fa8efb9863496"
+      }
     }
   ],
   "annual": {
     "run": 49275884700,
     "job": 151605836937,
     "status": "in_progress",
-    "last_verified": "population, first restart, prestart notices and historical check",
-    "next": "validate, draw, health, W1, W2 migration and W61 Finals"
+    "last_verified": "W5 completed, W6 opened. Job advanced to the W13 segment.",
+    "next": "W13 and later regular segments, W60 public event, W61 Finals and S2",
+    "native": {
+      "schema_version": "fax_opening_population.v1",
+      "run_id": "run-27880962847f5482b3360d0c71d9ed4f",
+      "branch_id": "branch-3a4211dbaca050e38b5319de75afef07",
+      "saved_revision_id": "saved-revision-a76f469625895494a1c59b26a1f8bee3",
+      "world_source_fingerprint": "e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c",
+      "calendar_source_fingerprint": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "initial_world_fingerprint": "fd184f2146e488176b47d9b6999c5d039b8456ece6a1d562eccac76398cb2ac7",
+      "player_count": 1000,
+      "opening_professional_count": 872,
+      "ready_for_long_acceptance": false,
+      "preview": "9f180ae8db02ffe4afc5a6fc3fe0f02a388df65c0684d0306e222fde23ce7d34",
+      "rejected_stale_inputs": 2
+    },
+    "verified": {
+      "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "planned_finals": true,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19534,
+      "official_w2": "8bedfeb8fe7322985f1b4885b902e77e7c22c296fc5722fbf9c3d8160f08d6c9",
+      "tour": "7bd9ef1b5474ffabfbb8af3fb6c60f23bd2a79a1ab7faffd726bfb6fba92a8cf",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false
+    },
+    "migration_root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014"
   },
   "artifact_columns": [
     "id",
@@ -55,6 +145,24 @@
   ],
   "receipts_by_run": {
     "49273402885": [
+      [
+        16746821194,
+        "phase5-fax-review",
+        "sha256:cb6ecfb95df278728eef08ee93193fd0693e9878e6f700448ba891f1ee598279",
+        26811
+      ],
+      [
+        16746541470,
+        "phase5-fax-w5",
+        "sha256:f6fd68d149b1c8e2092fd5769846e5530374a958082b0ec686ded0105f3b1b70",
+        26456
+      ],
+      [
+        16745462357,
+        "phase5-fax-w2",
+        "sha256:c7d31781a2abb90089a89c28d045c684b548ec4d884c3606441fd35696b28f5e",
+        25134
+      ],
       [
         16743699747,
         "phase5-fax-entry",
@@ -69,6 +177,42 @@
       ]
     ],
     "49275884700": [
+      [
+        16749055556,
+        "phase5-fax-w5-checked",
+        "sha256:67bdaaeeacbb5966ab3ad8c6209fff15ed43c26ae678eabca072e81e9e223a62",
+        41459
+      ],
+      [
+        16748661868,
+        "phase5-fax-w2",
+        "sha256:6cd4a2f9d39a71aa608ef195a1809afd9f440aa09ffa97484dc3e728c435a97d",
+        26204
+      ],
+      [
+        16748444432,
+        "phase5-fax-migration",
+        "sha256:49096c1eb08b8d71a71ec5addfeeebe9427f9cda2f36e18f702dfdfdd91cb1cc",
+        28266
+      ],
+      [
+        16747667642,
+        "phase5-fax-played",
+        "sha256:f020993a06cb45028b3d10764814f89a695c7878372840b5a6567f90b4cf5158",
+        22889
+      ],
+      [
+        16746499275,
+        "phase5-fax-w2-checked",
+        "sha256:089dad1705812ecbf308fe6a7c3cd336c91e04c0344dc7eca0e0fb75ca317dde",
+        31570
+      ],
+      [
+        16745901018,
+        "phase5-fax-entry",
+        "sha256:6e8fe01ae34a524bcfeb1bf3fce2db91fd32c31ed5f74798be9bf45dc894ffec",
+        19498
+      ],
       [
         16745156298,
         "phase5-fax-population",

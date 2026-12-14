@@ -8,6 +8,12 @@ Kód [a8b12923](https://github.com/Jasmetk0/squash-tour-beta/commit/a8b129234f44
 
 [Průběžný běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275884700/job/151605836937) má pro každý úsek samostatné doklady. [Strojově čitelný souhrn](fax_finals_runs.json) eviduje poslední ověřený bod, blokátory, čísla běhů i otisky archivů. Samotné naplánování kroku nedokládá jeho dokončení.
 
+## Nezávislé založení stejné historie
+
+[Párová kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49280926780/job/151623249442) na `d97f485e4b9b8d580a5b6f14fc5bf9a2f6cbbf85` porovnala dvě založení od nuly, doložená archivy 16746821194 a 16748444432. Shodují se všechny vydané identity, 23 nativních Saved revizí, jejich jednotlivé otisky uložených payloadů, souhrny všech deseti kroků, Tour, Official W2 a kořen migrace `e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014`. Shoda zachovává identitu vstupu včetně Runu, Branch a Saved. O zakládání s jinou identitou a původním archivu nic dalšího nedokazuje.
+
+Binární otisky obou nativních SQLite se liší. V JSON jsou uvedeny samostatně podle ID archivů. Ani po této shodě nelze pro znovuvytvořenou SQLite tvrdit fyzickou totožnost s první pracovní kopií.
+
 ## Vstupy a návaznost
 
 * Nativní v87 používá seed 200001, základ 1 000 hráčů, původní referenční svět, verzované testovací body, sedm historických oken, 11 předstartovních oznámení a výslovný plán #2084 pro pozici 080. Otisk kalendáře je `8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51`. HTTP kontroly W1 zahrnují odmítnutí zastaralého náhledu i předčasné Race nebo kvalifikace, Save zdraví, losy, potvrzení 001 a 002 a otevření W2.
@@ -38,5 +44,5 @@ Na izolovaném checkoutu výše uvedeného kódu použij příkazy z `.github/wo
 ## Samostatné kontroly
 
 * [Syntetika a regrese](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49274903201/job/151602405204) na `bcd40ff421d49b438dae2f16d481c5d8f2fc94f5` prošla 108 stávajícími kontrolami a čtyřmi cílenými případy. Zahrnuje opakované sestavení autorit a odmítnutí změn Race, kvalifikace a veřejného oznámení i chybějícího přechodu. Příklady se spouštějí v oddělené pracovní kopii.
-* [První zkouška vstupu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49273402885/job/151597227317) na `b86e9b69d12bbc7db335913694a0ec272a1da66d` je zdrojem nezávislého nativního srovnání. První kontrolní skript očekával na interním rozhraní W2 seznam podle HTTP. Plný průchod kontroluje správný typ tuple.
+* [První zkouška vstupu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49273402885/job/151597227317) na `b86e9b69d12bbc7db335913694a0ec272a1da66d` ověřila a migrovala otevřenou W2 po 23 nativních revizích. W1 vykázala 86 zápasů, 88 přídělů a 19 534 bodů. Běh skončil před prvním příkazem W2. Archiv 16746541470 má zavádějící označení W5 a obsahuje jen otevřenou W2. Pro párovou kontrolu je určen archiv 16746821194. První kontrolní skript očekával na interním rozhraní W2 seznam podle HTTP. Plný průchod kontroluje správný typ tuple.
 * [Kontrolní W2 bez Finals](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49275328281/job/151603865554) na `231df5a0929de9a4daeb79d43d30c7324f3355b5` na vlastní ověřené kopii potvrdila 35 zápasů, 5 revizí a plný replay 11 příkazů bez kotvy. Výsledky historií s odlišnými identitami neposuzujeme jako shodné vstupy.

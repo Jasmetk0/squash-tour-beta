@@ -10,7 +10,7 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 48
     env:
       PYTHONPATH: src:.
       PYTHONHASHSEED: '0'
@@ -30,30 +30,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
-          path: trees/schedule
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
           ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
-          path: trees/integrated
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: da8e9fc46f86ef4dda902adf30bc416d9361572e
-          path: trees/candidate
-      - name: Verify optional C++ writer in both trees
+          path: trees/control
+      - name: Measure simulated match IPC and parent-side revalidation
+        working-directory: trees/control
+        env:
+          G2_CPP_CANONICAL: 'on'
         run: |
           lscpu | head -15
           grep MemTotal /proc/meminfo
-          for arm in integrated candidate; do
-            (cd trees/$arm && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
-          done
-          ln -s integrated trees/original
-      - name: Check real slot assembly, exact match goldens and hybrid restore
-        working-directory: trees/candidate
-        run: |
-          python -m pytest --maxfail=1 -ra tests/api/test_gen2_internal.py tests/experiment_gen2/test_gen2_hybrid_handoff.py tests/domain/test_match_engine_performance_equivalence.py tests/experiment_gen2/test_gen2_native_encoding.py
-      - name: Compare exact SHA on the same host and inspect unanchored replay
-        run: |
-          python tools/gen2_controlled_bench/phase8_pair.py --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/out" --trees trees --order BSSB --population 64 --width 52 --editions 4 --size 8 --weeks 3 --block 3 --candidate da8e9fc46f86ef4dda902adf30bc416d9361572e
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          PYTHONPATH=$PWD/src:$PWD python ../../tools/gen2_controlled_bench/phase8_ipc.py

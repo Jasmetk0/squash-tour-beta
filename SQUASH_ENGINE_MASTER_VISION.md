@@ -3,7 +3,7 @@
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
 **Verze dokumentu:** 91
-**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány dva otevřené směry: Runový Squash Level a pozdější testování extrémně atypických Runů (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
+**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány otevřené směry: Runový Squash Level, pozdější testování extrémně atypických Runů a využití archivu vývoje projektu (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
 
 **Historická aktualizace v90:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
 
@@ -5887,6 +5887,20 @@ Následující body jsou zaznamenány na výslovnou žádost Radima jako **[SMĚ
 - Rozlišovat atypický, ale podporovaný platný Run od neplatné nebo nepodporované konfigurace. První má fungovat bez závislosti na identitě konkrétního balíčku, druhá má vyvolat srozumitelnou validaci či bezpečné odmítnutí bez poškození uložené historie. Extrémní náročnost nemusí znamenat stejnou dobu běhu jako běžný Run; měřit správnost, výkon a jeho závislost na skutečné velikosti/zátěži odděleně.
 - Uvažované ověření: skutečný import/příprava, simulace, ranking, Week/Season Transition, Save/restart, replay/determinismus, historická integrita, izolace Runů/branchí a bezpečná obnova; podle scénáře čas, špička RAM a růst uložených dat. Možný pozdější generátor reprodukovatelných syntetických balíčků a náhodných platných kombinací s uloženým seedem je pouze návrh testovacího přístupu.
 - **[OTEVŘENO]** Konkrétní katalog a velikosti scénářů, podpora a technické limity, generování, assertions, výkonové rozpočty, periodicita a nákladová strategie (rychlé kontroly, cílená regrese, dlouhé běhy a případná budoucí release akceptace). Úspěch konečné sady nemůže být důkazem, že fungují všechny teoreticky možné konfigurace. Platné současné požadavky 31.18–31.19 a 31.41, včetně W30/W52/W61/W80 a 25sezonní FAX akceptace, se tím nemění.
+
+
+### 30.1.3 Squash Engine Archive — využití paměti vývoje projektu
+
+**[SMĚR][OTEVŘENO]** Prozkoumat, jak využít samostatný repozitář [Squash Engine Archive](https://github.com/Jasmetk0/squash-engine-archive) při dalším vývoji Squash Enginu. Jde o archiv historie a postupů vývoje softwaru, nikoli o herní historii nebo zálohování uživatelských Runů. Archiv má umožnit lépe využívat dříve získané poznatky a navazovat na předchozí práci.
+
+Možné způsoby využití (návrhy k diskusi, ne schválené funkce):
+
+- Dohledat původ a důvody starších návrhů, rozhodnutí, změn a experimentů pomocí dostupných commitů, PR, diskusí, testovacích důkazů a jejich provenience.
+- Porovnávat jednotlivé generace enginu a postupy optimalizace nad srovnatelnými historickými benchmarky; odhalovat opakované neúspěšné přístupy, regrese a místa, kde dřívější experiment poskytl využitelný poznatek.
+- Usnadnit předávání kontextu mezi Work/Codex/ChatGPT a obnovu návaznosti po ukončení chatu: odkazovat na přesné historické zdroje, známé limity a aktuální stav namísto opakování práce či domýšlení chybějících informací.
+- Z historických poznatků navrhovat další vývojové směry, testovací scénáře a dokumentační konsolidace, vždy odděleně od definitivních rozhodnutí vlastníka.
+
+**[OTEVŘENO]** Konkrétní rozsah, forma přístupu (ruční dotazy, index, reporty či případná automatizace), proces využití ve vývoji, pravidla aktualizace Masteru a priority. Master zůstává jediným produktovým canonem podle 36.1–36.2; archiv je zdrojem historických důkazů, nikoli paralelní autoritou. Aktuální implementaci nadále ověřovat v přesném zdrojovém commitu, kódu a testech. Nepovažovat indexovanou položku za důkaz zachovaného originálu, nevyvozovat neviděná rozhodnutí, respektovat pravidla soukromých dat a výslovného oprávnění k originálům podle dokumentace archivu. Tento zápis nepotvrzuje úplnost ani aktivaci archivačního provozu a neukládá žádné nové povinnosti pro release.
 
 ---
 

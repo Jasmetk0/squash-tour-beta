@@ -3,7 +3,7 @@
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
 **Verze dokumentu:** 91
-**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány směry: Runový Squash Level, pozdější testování extrémně atypických Runů, využití archivu vývoje projektu a nastavitelné využití výkonu zařízení (30.1). V navazující diskusi o pre-alpha vlastník výslovně schválil stupnici Squash Level 1–10 po celých bodech, výchozí hodnotu 5, upravitelný návrh z Package, uzamčení po zahájení Runu a postupnou kalibraci doporučení. Zbývající otázky jsou otevřené; nejde o potvrzení implementace ani samostatnou novou povinnou release bránu.
+**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány směry: Runový Squash Level, pozdější testování extrémně atypických Runů, využití archivu vývoje projektu, nastavitelné využití výkonu zařízení a plánování více sezon s kontrolou připravenosti simulace (30.1). V navazující diskusi o pre-alpha vlastník výslovně schválil stupnici Squash Level 1–10 po celých bodech, výchozí hodnotu 5, upravitelný návrh z Package, uzamčení po zahájení Runu a postupnou kalibraci doporučení. Zbývající otázky jsou otevřené; nejde o potvrzení implementace ani samostatnou novou povinnou release bránu.
 
 **Historická aktualizace v90:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
 
@@ -5930,6 +5930,18 @@ Následující body byly zaznamenány na výslovnou žádost Radima jako **[SMĚ
 - Do pozdějších verzí doporučit vlastní profily, uživatelské nastavení rozpočtu RAM, pokročilou adaptaci na hardware, teplotu a baterii a případné využití GPU jen po ověření vhodnosti. Přesná nastavení, mechanismy, podpora zařízení a skutečný rozsah pre-alphy zůstávají otevřené.
 
 **[ODLOŽENO K PROJEDNÁNÍ S VLASTNÍKEM]** Po dokončení aktuálně naplánovaného vývoje Gen II vyhodnotit stávající architekturu, měření a náklady; až poté rozhodnout, zda a v jakém rozsahu doporučení přijmout do pre-alphy. Zatím žádná nová povinnost implementace ani změna podmínek vydání.
+
+
+### 30.1.5 Multi-Season Planning & Simulation Readiness — plánování více sezon
+
+**[SMĚR][OTEVŘENO, 14. 12. 2026]** Vlastník souhlasil se zaznamenáním směru pro asistované plánování delšího simulačního horizontu. Autoritou nad obsahem kalendáře zůstává uživatel: kalendář sestavuje ručně nebo schvaluje návrh enginu či balíčku. Návrhy může upravit, odmítnout nebo potvrdit; engine bez opory v uživatelem schváleném obsahu či pravidlech nevymýšlí nové autoritativní sezony. Předem schválenou opakovací šablonu nebo pravidlo pro zvolené období lze uplatnit bez opakovaného ručního potvrzování každé sezony. Jde o produktový směr k dopracování, nikoli novou schválenou implementaci nebo release bránu.
+
+- Před požadovanou víceletou simulací nabídnout přehled připravenosti cílového období: které sezony jsou připravené, které lze pokrýt již schválenými Inherited Plans či pravidly a kde chybí obsah, rozhodnutí nebo validní podklady. Například uživatel požaduje 10 sezon, ale připravených je pouze 7 a další 3 nepokrývá žádné schválené pravidlo. Engine na mezeru upozorní a pomůže s přípravou zbývajících sezon.
+- Nabídnout ruční doplnění, editovatelný návrh z předchozí sezony nebo kompatibilního Package, výslovně schválené použití předlohy/opakování pro vybrané období, případně zkrácení cíle konkrétní simulace na připravený rozsah. Zkrácení simulační úlohy samo nemění nastavený horizont Runu. Návrhy a preview nejsou autoritativní změny; zachovat stávající potvrzení, Save, provenienci, konfliktní validaci a historické snapshoty.
+- Navázat na 13.3 (Season Builder, virtuální Inherited Plans, existující dědičnost a materializace) a operation-scoped/progresivní validaci Next Season / Full Simulation. Nevyžadovat fyzické vytvoření kopií všech budoucích sezon ani globální připravenost pro nezávislou užší operaci. Včasný přehled celého cíle má odhalit známé mezery, nikoli nahradit progresivní validaci nebo vymýšlet dosud neznámé budoucí podmínky. Již schválená opakování zachovávají existující pravidla dědičnosti; neaktivní, ukončené ani jednorázové Series se svévolně neopakují.
+- **[NÁVRH CHATGPT][OTEVŘENO]** Vedle kalendáře zvážit kontrolu známých závislostí, například cílových rankingových a bodovacích policy, plánovaného vzniku či zániku turnajů a změn formátů. Přesné rozlišení blokací, varování a informací, chování při mezeře, rozsah hromadného schválení, obsah návrhů, UI a termín implementace dopracovat s vlastníkem.
+
+**[ODLOŽENO K PROJEDNÁNÍ S VLASTNÍKEM]** Zachovat současný vývojový plán Gen II a existující pre-alpha požadavky. Zápis nerozšiřuje povinné release brány a není důkazem hotové funkce.
 
 ---
 

@@ -38,7 +38,33 @@ export type Active = Envelope<WindowData>
 export type Action = 'resolve-live-entry' | 'adopt-saved-draw' | 'next-slot' |
   'next-match' | 'confirm-result' | 'transition' | 'season-transition'
 export type Command = Omit<TourCommand, 'action'> & { action: Action }
-export type Preview = Omit<TourPreview, 'command'> & { command: Command }
+type Participant = {
+  player_id: string; race_rank: number; race_points: number
+  qualification_source: 'direct_entry' | 'race'; direct_entry_event_ids: string[]
+}
+type Selection = {
+  schema_version: string; run_id: string; branch_id: string; finals_event_id: string
+  participant_capacity: number; participants: Participant[]; race_snapshot_fingerprint: string
+}
+type Entry = {schema_version: string; draws: string[]; race: string
+  component: { finals_participant_snapshots: { payload_json: string }[] }}
+export type Preview = Omit<TourPreview, 'command'> & { command: Command; impact: {entry?: Entry} }
+
+export function selection(review: Preview) {
+  const entry = review.impact.entry
+  if (entry?.schema_version !== 'fax_finals_week.v1') return
+  const rows = entry.component.finals_participant_snapshots
+  if (rows.length !== 1) throw Error('Wrong Finals selection count')
+  const field: Selection = JSON.parse(rows[0].payload_json)
+  checkScope(field, {runId: review.run_id, branchId: review.branch_id})
+  if (field.schema_version !== 'world_tour_finals_participant_selection_snapshot.v1' ||
+    entry.draws.length !== 1 || field.finals_event_id !== entry.draws[0] ||
+    field.race_snapshot_fingerprint !== entry.race ||
+    field.participants.length !== field.participant_capacity ||
+    !field.participants.every(p => p.player_id && Array.isArray(p.direct_entry_event_ids)))
+    throw Error('Inconsistent Finals selection')
+  return field
+}
 
 const digest = /^[a-f0-9]{64}$/
 
@@ -115,6 +141,7 @@ export async function preview(scope: Scope, current: Active, command: Command, s
     JSON.stringify(result.command[key]) === JSON.stringify(command[key]))
   if (!same || result.schema_version !== 'calendar_tour_command_preview.v1' ||
     !digest.test(result.preview_fingerprint) || !result.impact) throw Error('Unexpected Preview')
+  selection(result)
   return result
 }
 export async function execute(scope: Scope, current: Active, reviewed: Preview, signal: AbortSignal) {

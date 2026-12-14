@@ -12,12 +12,14 @@ export function ActiveTour(scope: Scope) {
   const [busy, setBusy] = useState(false)
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string>()
+  const writing = useRef(false)
   const task = useRef<AbortController>()
   const generation = useRef(0)
   const channel = useRef<BroadcastChannel>()
 
   function fail(reason: unknown) {
     task.current?.abort()
+    writing.current = false
     generation.current++
     setBusy(false)
     setReading(false)
@@ -41,7 +43,10 @@ export function ActiveTour(scope: Scope) {
     } catch (reason) {
       if (!handle.signal.aborted) fail(reason)
     } finally {
-      if (!handle.signal.aborted) setBusy(false)
+      if (!handle.signal.aborted) {
+        writing.current = false
+        setBusy(false)
+      }
     }
   }
   function reload() {
@@ -95,9 +100,20 @@ export function ActiveTour(scope: Scope) {
           item.has_result ? (cs ? 'Čeká na potvrzení' : 'Awaiting confirmation') : (cs ? 'Otevřeno' : 'Open')}
       </li>)}</ul>
       <TourActions scope={scope} current={view} locked={busy || (serial && reading)}
-        submit={work => { if (generation.current === epoch) void submit(work) }}/>
+        submit={(work, write = false) => {
+          if (generation.current !== epoch || writing.current) return
+          writing.current = write
+          void submit(work)
+        }}/>
       <TourHistory scope={scope} current={view} locked={busy} onBusy={setReading}
-        onError={reason => { if (generation.current === epoch) fail(reason) }}/>
+        onError={reason => {
+          // A read bound to the old token can finish just after Execute,
+          // before the new active GET arrives. Only the write receipt and
+          // refreshed identities may advance this screen in that interval.
+          if (generation.current !== epoch) return
+          if (writing.current && String(reason).includes('Stale Admin snapshot')) return
+          fail(reason)
+        }}/>
     </div>}
   </section>
 }

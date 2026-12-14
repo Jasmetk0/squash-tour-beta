@@ -1,28 +1,42 @@
 import { useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { newCommandId } from '../../admin/branchSimulation'
-import { adoption, execute, preview, save, type Action, type Active, type Preview, type Scope } from './api'
+import { adoption, execute, preview, save, selection, type Action, type Active, type Preview, type Scope } from './api'
 
 type Props = {
   scope: Scope
   current: Active
   locked: boolean
-  submit: (work: (signal: AbortSignal) => Promise<Active | void>) => void
+  submit: (work: (signal: AbortSignal) => Promise<Active | void>, writing?: boolean) => void
 }
 
-function Impact({ review }: { review: Preview }) {
+function Impact({ review, current }: { review: Preview; current: Active }) {
   const cs = useLanguage().language === 'cs'
   const { command, impact } = review
+  const field = selection(review)
+  const names = new Map(current.data.players.map(p => [p.player_id, p.name]))
+  const [detail, showDetail] = useState(false)
   return <article data-testid="review" data-action={command.action}>
     <h3>Preview · {command.action} {command.edition_id}</h3>
     <p>{command.audit_reason} · Seed {command.seed}</p>
+    {field && <table data-testid="finals-field">
+      <caption>{field.finals_event_id} · {field.participant_capacity}</caption>
+      <thead><tr><th>Race</th><th>{cs ? 'Hráč' : 'Player'}</th><th>{cs ? 'Body' : 'Points'}</th>
+        <th>{cs ? 'Postup' : 'Qualified via'}</th></tr></thead>
+      <tbody>{field.participants.map(p => <tr key={p.player_id}>
+        <td>{p.race_rank}</td><td>{names.get(p.player_id) ?? p.player_id}</td>
+        <td>{p.race_points}</td><td>{p.qualification_source === 'race' ? 'Race' :
+          (cs ? 'Přímý postup · ' : 'Direct · ') + p.direct_entry_event_ids.join(', ')}</td>
+      </tr>)}</tbody>
+    </table>}
+    {command.action === 'adopt-saved-draw' && <p>{String(command.data.event_id)} · {JSON.stringify(command.data.schedule)}</p>}
     {impact.selected_match_ids && <p>Slot {impact.slot} · {impact.selected_match_ids.join(', ')}</p>}
     {impact.target_week && <p>→ S{impact.target_week.season_index + 1} W{impact.target_week.week}</p>}
     {impact.results?.map(row => <p key={row.player_id}>
-      {row.player_id} · {row.main_points + row.qualification_points}
+      {names.get(row.player_id) ?? row.player_id} · {row.main_points + row.qualification_points}
     </p>)}
-    <details><summary>{cs ? 'Vstupy a dopady operace' : 'Inputs and impact'}</summary>
-      <pre style={{maxHeight: '22rem', overflow: 'auto'}}>{JSON.stringify(review, null, 2)}</pre>
+    <details onToggle={e => showDetail(e.currentTarget.open)}><summary>{cs ? 'Vstupy a dopady operace' : 'Inputs and impact'}</summary>
+      {detail && <pre style={{maxHeight: '22rem', overflow: 'auto'}}>{JSON.stringify(review, null, 2)}</pre>}
     </details>
   </article>
 }
@@ -105,18 +119,18 @@ export function TourActions({ scope, current, locked, submit }: Props) {
     {!!week.length && <p>{cs ? 'Přechod týdne blokuje' : 'Week transition blocked by'} · {week.join(', ')}</p>}
     {!!season.length && <p>{cs ? 'Přechod sezony blokuje' : 'Season transition blocked by'} · {season.join(', ')}</p>}
     {review && <>
-      <Impact review={review}/>
+      <Impact review={review} current={current}/>
       <label><input type="checkbox" data-testid="consent" checked={approved} onChange={e => approve(e.target.checked)}/>
         {cs ? 'Potvrzuji zobrazenou operaci v tomto Runu a větvi.' : 'Confirm this operation on the displayed Run and Branch.'}
       </label>
       <button data-testid="execute" disabled={!approved}
-        onClick={() => submit(signal => execute(scope, current, review, signal))}>Execute</button>
+        onClick={() => submit(signal => execute(scope, current, review, signal), true)}>Execute</button>
     </>}
     {!saved && <>
       <label><input type="checkbox" data-testid="save-consent" checked={confirmed} onChange={e => confirm(e.target.checked)}/>
         {cs ? 'Uložit celý Working Draft jako novou revizi.' : 'Save the entire Working Draft as a new revision.'}
       </label>
-      <button data-testid="save" disabled={!confirmed} onClick={() => submit(signal => save(scope, current, signal))}>Save</button>
+      <button data-testid="save" disabled={!confirmed} onClick={() => submit(signal => save(scope, current, signal), true)}>Save</button>
     </>}
   </fieldset>
 }

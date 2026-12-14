@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ActiveTour } from './ActiveTour'
-import { active, checkRead, requireCurrent, save, type Active } from './api'
+import { active, checkRead, requireCurrent, save, selection, type Active, type Preview } from './api'
 
 const scope = { runId: 'run', branchId: 'branch' }
 const first = {
@@ -39,6 +39,24 @@ describe('Gen II active Admin', () => {
     for (const patch of [{draft_version: 2}, {saved_head_revision_id: 'new'}, {snapshot: 'd'.repeat(64)}]) {
       expect(() => requireCurrent({...first, ...patch}, first)).toThrow()
     }
+  })
+  it('rejects mismatched Race, Branch or selection before consent', () => {
+    const field = {
+      schema_version: 'world_tour_finals_participant_selection_snapshot.v1',
+      run_id: 'run', branch_id: 'branch', finals_event_id: 'finals',
+      race_snapshot_fingerprint: 'race', participant_capacity: 1,
+      participants: [{ player_id: 'player', direct_entry_event_ids: [] }]
+    }
+    const proposed = (patch: Partial<typeof field>) => ({
+      run_id: 'run', branch_id: 'branch', impact: {entry: {
+        schema_version: 'fax_finals_week.v1', draws: ['finals'], race: 'race',
+        component: {finals_participant_snapshots: [{payload_json: JSON.stringify({...field, ...patch})}]}
+      }}
+    }) as unknown as Preview
+    expect(selection(proposed({}))).toEqual(field)
+    expect(() => selection(proposed({race_snapshot_fingerprint: 'old'}))).toThrow()
+    expect(() => selection(proposed({branch_id: 'other'}))).toThrow()
+    expect(() => selection(proposed({participant_capacity: 2}))).toThrow()
   })
   it('rejects missing operating mode before presenting a command', async () => {
     vi.stubGlobal('fetch', async () => response({...first, data: {...first.data, history_mode: undefined}}))

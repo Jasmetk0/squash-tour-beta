@@ -18,7 +18,17 @@ from beta_engine.application.fax_opening_history import CALENDAR
 from beta_engine.domain.run_packages import canonical_hash
 
 
-DB = PRIVATE / "phase5.db"
+def working_database():
+    pointer = PRIVATE / "current-restore"
+    if not pointer.exists():
+        return PRIVATE / "phase5.db"
+    label = pointer.read_text(encoding="ascii")
+    if label not in {"W2-open", "W13", "W26", "W39", "W52", "after-finals", "S2-W2"}:
+        raise ValueError("Unexpected restore boundary")
+    return (PRIVATE / ("restored-" + label + ".db")).resolve(strict=True)
+
+
+DB = working_database()
 
 
 def owners():

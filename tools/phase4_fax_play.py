@@ -62,7 +62,8 @@ def validate(root):
     head = history["saved_revision_id"]
     assert head == receipt(root, "reopened_history")["verified_saved"]
     assert not (root / "pair.db").exists()
-    uri = (root / "fresh.db").resolve(strict=True).as_uri() + "?mode=ro"
+    name = "restored-prestart.db" if (root / "restored-prestart.db").exists() else "fresh.db"
+    uri = (root / name).resolve(strict=True).as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as src, closing(sqlite3.connect(root / "pair.db")) as dst:
         src.backup(dst)
         assert dst.execute("PRAGMA integrity_check").fetchall() == [("ok",)]

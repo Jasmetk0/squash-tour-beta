@@ -25,11 +25,14 @@ $cache = Join-Path $private "cache"
 New-Item -ItemType Directory -Path $work,$cache -ErrorAction Stop
 $cmd = @("-m", "tools.phase8_reference", "--vault", $vault, "--trust", $trust)
 python @cmd init-local
+python @cmd save-local FAX/2000-01/prestart "$private\prestart" "$private\receipt-1.json" --work $work --dry-run
 python @cmd save-local FAX/2000-01/prestart "$private\prestart" "$private\receipt-1.json" --work $work
 python @cmd save-local FAX/2000-01/draw "$private\draw" "$private\receipt-2.json" --work $work --previous FAX/2000-01/prestart
 python @cmd list-local
 python @cmd restore-local FAX/2000-01/draw "$private\new-play.sqlite" --cache $cache
 ```
+
+Volba `--dry-run` ověří checkpoint a spočítá přírůstek včetně nového katalogu bez zápisu do trezoru. Používá pouze dočasné pracovní soubory a zámek. Při shodném výchozím stavu a čerstvé publikaci je místní odhad přesný. Volba `dry_run=True` u `publish` na Drive počítá horní mez pro ID do 256 znaků. Při obnově přerušeného zápisu může odhad zahrnout i dříve rezervované objekty. Ostrý pokus nově prokáže jejich shodu a započítá každé fyzické ID jen jednou.
 
 Po každém příkazu vyžaduj nulový návratový kód. Inicializace se provádí jednou. Druhá záloha používá jako zdroj shodných bloků konkrétní starší referenci téže kariéry a větve. Název nové reference je vždy nový. Archiv a nezávislý doklad zachovej i při chybě. Složka `authority` obsahuje privátní důvěryhodné otisky a ID všech vydaných generací. Ochranu i zálohu této složky zajisti odděleně od objektů. Kopie vedle sebe na jednom fyzickém disku nechrání proti ztrátě disku.
 

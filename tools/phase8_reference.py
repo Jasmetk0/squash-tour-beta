@@ -97,7 +97,7 @@ def _previous(vault, pin, name, stage):
     return prior
 
 
-def save(vault, state, work, name, archive, manifest, previous=None):
+def save(vault, state, work, name, archive, manifest, previous=None, *, dry_run=False):
     """Use a fresh temporary staging area. The Phase 6 source remains intact."""
     if type(vault) is not Vault:
         raise TypeError("Local vault required")
@@ -113,8 +113,9 @@ def save(vault, state, work, name, archive, manifest, previous=None):
         audit.mkdir(mode=0o700)
         prior = _previous(vault, pin, previous, stage)
         receipt = packs.pack(archive, stage, manifest, previous=prior)
-        _, cost = catalog.publish(vault, state, pin, name, stage, receipt, vault.inventory, audit)
-    return dict(local_vault_bytes=cost["projected_bytes"], new_bytes=cost["delta_bytes"],
+        _, cost = catalog.publish(vault, state, pin, name, stage, receipt, vault.inventory, audit,
+                                  dry_run=dry_run)
+    return dict(dry_run=dry_run, local_vault_bytes=cost["projected_bytes"], new_bytes=cost["delta_bytes"],
                 database_bytes=receipt["database_bytes"], packs=receipt["packs"])
 
 
@@ -129,6 +130,7 @@ def main():
     add.add_argument("key")
     add.add_argument("archive", type=Path)
     add.add_argument("receipt", type=Path, help="Independent Phase 6 JSON receipt")
+    add.add_argument("--dry-run", action="store_true", help="Verify and estimate without publication")
     add.add_argument("--previous", help="Prior reference key on the same timeline")
     add.add_argument("--work", type=Path, required=True)
     for mode in ("local","drive"):
@@ -156,7 +158,7 @@ def main():
             receipt = packs.private(args.receipt)
             packs.separate(packs.private(args.archive), receipt)
             return save(remote,state,args.work,args.key,args.archive,
-                        catalog._read(receipt)["manifest_sha256"],args.previous)
+                        catalog._read(receipt)["manifest_sha256"],args.previous,dry_run=args.dry_run)
     pin = catalog.trusted(state, remote.folder_id)
     if args.action.startswith("list-"):
         return {"references": sorted(catalog.catalog_at(remote,pin)["entries"]) if pin else []}

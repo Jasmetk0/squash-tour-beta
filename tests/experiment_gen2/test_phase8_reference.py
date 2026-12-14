@@ -46,7 +46,10 @@ def test_separate_cli_processes_and_save_after_local_restore(tmp_path):
     ):
         file = tmp_path/(archive.name+".json")
         file.write_text(json.dumps(receipt))
+        planned = _run(tmp_path,"save-local",name,archive,file,"--work",work,*args,"--dry-run")
+        assert planned["dry_run"] and name not in _run(tmp_path,"list-local")["references"]
         sizes.append(_run(tmp_path,"save-local",name,archive,file,"--work",work,*args))
+        assert not sizes[-1]["dry_run"] and sizes[-1] == {**planned, "dry_run": False}
     assert _run(tmp_path,"list-local") == {"references":["demo/after","demo/before"]}
     target = tmp_path/"resume.db"
     result = _run(tmp_path,"restore-local","demo/after",target,"--cache",cache)

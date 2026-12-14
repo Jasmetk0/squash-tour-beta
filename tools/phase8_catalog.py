@@ -178,12 +178,16 @@ def _plan(inventory, candidates, index, reused):
 def _preflight(evidence, index, catalog, new):
     # Reserve worst-case space in the calculation only, before requesting IDs.
     # No cloud object is created and there is no permission to transfer yet.
-    placeholders = {k: "X"*256 for k in new}
+    width = 32 if getattr(evidence.source, "local_only", False) else 256
+    placeholders = {k: "X"*width for k in new}
     upper = packs.encoded({**catalog, "objects": {**catalog["objects"], **placeholders}})
     packs._number(len(upper), 1, MAX_CATALOG)
-    candidates = {k: index.objects[k] for k in new}
-    candidates[v1.digest(upper)] = len(upper)
-    _plan(evidence, candidates, index, {})
+    candidates = {**index.objects, v1.digest(upper): len(upper)}
+    reuse = {k: catalog["objects"][k] for k in index.objects if k not in new}
+    report = _plan(evidence, candidates, index, reuse)
+    report.update(catalog_bytes=len(upper), upper_bound=width != 32,
+                  new_objects=len(new)+1, dry_run=True)
+    return report
 
 
 def _reconcile(expected, catalog, evidence):
@@ -267,7 +271,7 @@ def _promote(state, remote, expected, pin):
     _write(state / HEAD, record, replace=True)
 
 
-def publish(remote, state, expected, name, directory, receipt, inventory, workspace):
+def publish(remote, state, expected, name, directory, receipt, inventory, workspace, *, dry_run=False):
     """One explicit, serialized publication. Requires an external inventory callback.
 
     All project writers must share this lock and the accounting authority. The
@@ -296,6 +300,8 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         evidence.verify(remote)
         _plan(evidence, {}, index, {})
         rows = _reconcile(expected, catalog, evidence)
+        if dry_run:
+            return None, _preflight(evidence, index, catalog, new)
         ids, file_id = _reservations(state, remote, expected, name, index, new, receipt, evidence, catalog)
         catalog["objects"].update(ids)
         _validate(catalog, remote.folder_id)

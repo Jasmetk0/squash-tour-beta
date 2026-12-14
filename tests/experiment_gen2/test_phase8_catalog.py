@@ -386,3 +386,18 @@ def test_inventory_checks_membership_and_origin(sample,monkeypatch):
     with pytest.raises(ValueError,match="Earlier generation"):
         _publish(s,name="other",parent=pin,inventory=lambda:wrong)
     assert s.remote.counter == count and catalog.trusted(s.state,s.remote.folder_id) == pin
+
+
+def test_catalog_estimate_is_nonpublishing_and_bounds_first_upload(sample,monkeypatch):
+    s = sample
+    _simulate(monkeypatch)
+    before = set(s.state.iterdir())
+    pin, plan = catalog.publish(s.remote,s.state,None,"example",s.store,s.receipt,
+                                s.remote.inventory,s.work,dry_run=True)
+    assert pin is None and plan["dry_run"] and plan["upper_bound"]
+    assert s.remote.counter == 0 and not s.remote.items
+    assert set(s.state.iterdir()) == before
+    assert catalog.trusted(s.state,s.remote.folder_id) is None
+    _, real = _publish(s)
+    assert real["delta_bytes"] <= plan["delta_bytes"]
+    assert plan["new_objects"] == len(s.remote.items)

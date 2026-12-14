@@ -188,10 +188,13 @@ def annual_receipts(contents):
         ids = row.pop("saved", [])
         assert all(re.fullmatch("gen2-saved-[0-9a-f]{32}", value) for value in ids)
         assert all(re.fullmatch("[a-z_]+", key) for key in row)
-        for value in row.values():
+        if stage == "adopt":
+            saved_source = row.pop("saved_source")
+            assert saved_source == contents["finals-select"]["saved"][-1]
+        for key, value in row.items():
             assert (type(value) is int or value == [2, 4, 6]
                     or value in ("week_transition_completed", "season_transition_completed")
-                    or isinstance(value, str) and hex64(value))
+                    or isinstance(value, str) and hex64(value)), (stage, key, type(value).__name__)
         available[stage] = row
     if "select" in available:
         selection = available["select"]

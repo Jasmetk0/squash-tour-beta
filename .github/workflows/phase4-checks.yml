@@ -1,4 +1,4 @@
-name: Phase 4 - integration state and direct service boundaries
+name: Phase 4 - check all CI pages and annotation locations
 on:
   push:
     branches: ['diagnostic/phase4-checks-20261214']
@@ -12,7 +12,7 @@ jobs:
       checks: read
       pull-requests: read
     steps:
-      - name: Confirm every check on the original six heads and the held draft
+      - name: Read exact check results and CodeScene locations
         env:
           GH_READ: ${{ github.token }}
         run: |
@@ -24,7 +24,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=25) as res:
                   return json.load(res)
           print("BUUK",read("commits/buuk")["sha"])
-          for n,sha in {"2169":"e38b0e289964cceb4a1f144d88d46d041fc3daee","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3"}.items():
+          for n,sha in {"2169":"e38b0e289964cceb4a1f144d88d46d041fc3daee","2184":"5c8df0689457e68bb11fd31630ee317cb44bfb07","2185":"46a9a785df01cb3df8a3f5042eda53965094827a","2186":"a2ff8f68107c52fb036cb67bc71837eea31b5c0f"}.items():
               pr = read("pulls/"+n)
               assert pr["head"]["sha"] == sha
               rows = []
@@ -37,41 +37,14 @@ jobs:
               print("PR_PHASE4",json.dumps([n,sha,pr["merged"],pr["draft"],pr["mergeable_state"],collections.Counter(r["conclusion"] or r["status"] for r in rows),
                     [[r["name"],r["id"],r["conclusion"]] for r in rows if r["conclusion"] not in ("success","skipped") or "sonar" in r["name"].lower() or "codescene" in r["name"].lower()]]))
           PY
-      - name: Read branch analysis independently of PR checks
-        run: |
-          python3 -I - <<'PY'
-          import json, urllib.request, urllib.parse
-          project="Jasmetk0_squash-tour-beta"
-          def load(endpoint,**params):
-              query=urllib.parse.urlencode(dict(branch="buuk",**params))
-              with urllib.request.urlopen("https://sonarcloud.io/api/"+endpoint+"?"+query, timeout=30) as f:
-                  return json.load(f)
-          recent=load("project_analyses/search",project=project,ps=2)["analyses"][0]
-          measures=load("measures/component",component=project,metricKeys="bugs,vulnerabilities,new_bugs,new_vulnerabilities,new_security_rating,new_reliability_rating")
-          print("SONAR_PHASE4",recent["revision"],recent["date"],json.dumps(measures["component"]["measures"]))
-          issues=load("issues/search",componentKeys=project,types="VULNERABILITY",resolved="false",ps=500)
-          assert len(issues["issues"]) == issues["paging"]["total"]
-          print("RANGES",[(i["key"],i["component"],i.get("line")) for i in issues["issues"] if i["rule"]=="pythonsecurity:S6680"])
+              for row in rows:
+                  if "codescene" not in row["name"].lower() or row["conclusion"] != "failure":
+                      continue
+                  print("CS_SUMMARY", n, json.dumps((row["output"]["summary"] or "")[:16000]))
+                  for page in range(1,10):
+                      data = read("check-runs/"+str(row["id"])+"/annotations?per_page=100&page="+str(page))
+                      for c in data:
+                          print("LOCATION", n, c["path"], c["start_line"], json.dumps([c["title"],c["message"][:200]]))
+                      if len(data) < 100:
+                          break
           PY
-  direct:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    timeout-minutes: 8
-    env:
-      PYTHONPATH: src:.
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.11.16'
-      - name: Install locked dependencies
-        run: |
-          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pip check
-      - name: Inspect production callers and verify both entry points
-        run: |
-          git grep -nE 'country_history_errors\(|WorldTalentPreviewService\(|\.summary\(year_start=' -- src
-          python -m pytest -o addopts= -q tests/application/test_world_preview_ranges.py tests/api/test_world_talent_preview_api.py

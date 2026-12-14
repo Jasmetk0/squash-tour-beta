@@ -13,7 +13,7 @@ jobs:
       actions: read
       pull-requests: read
     steps:
-      - name: Read exact check results and CodeScene locations
+      - name: Confirm external checks and current Fast CI start/end times
         env:
           GH_READ: ${{ github.token }}
         run: |

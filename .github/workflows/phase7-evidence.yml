@@ -1,14 +1,14 @@
-name: Phase 7 bounded defensive copy experiment
+name: Phase 7 verify source copy on complete W6 including Restore
 on:
   push:
     branches: ['diagnostic/phase7-efficiency-20261214']
 permissions: {}
 jobs:
-  short:
+  wide:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 28
     env:
       PYTHONPATH: src:.:tests/api
       PYTHONHASHSEED: '0'
@@ -24,19 +24,76 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Private alias, foreign input and original copy contracts
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 642e209574408af660c8c44713e6e6133812aad9
+          path: parent
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 174781d2baf9b674802393a8b3c27f4b661f887f
+          path: candidate
+      - name: Record immutable baselines
         run: |
-          python -m pytest -o addopts='' -q --tb=short tests/infrastructure/test_native_fork_source_projection.py tests/domain/test_player_sporting_week_state.py tests/infrastructure/test_saved_checkpoint_admission_bound.py tests/infrastructure/test_committed_global_source_oversize.py
-      - name: Warm inspections, real command, Save and restart from independent SQLite copies
+          nproc
+          free -m
+          python -V
+          git -C parent rev-parse HEAD
+          git -C candidate rev-parse HEAD
+      - name: W6 1 parent
         run: |
-          python -u tools/phase7_copy.py prepare
-          for turn in A1 B1 B2 A2; do python -u tools/phase7_copy.py "$turn"; done
-          python -I - <<'PY'
-          import os,json,pathlib
-          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"private-source-copies"
-          rows=[json.loads((root/(turn+".json")).read_bytes()) for turn in ("A1","B1","B2","A2")]
-          for key in ("start","final","history","nodes","count","copy_reads"):
-              assert len({r[key] for r in rows})==1,key
-          print("IDENTICAL_PAYLOADS")
-          PY
+          cd parent
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 2 candidate
+        run: |
+          cd candidate
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 3 candidate
+        run: |
+          cd candidate
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+      - name: W6 4 parent
+        run: |
+          cd parent
+          unset GITHUB_EVENT_NAME
+          python -u ../tools/phase7_pair.py 6
+
+  isolation:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 174781d2baf9b674802393a8b3c27f4b661f887f
+          path: candidate
+      - name: Verify defensive copies on the exact candidate
+        run: |
+          cd candidate
+          python -m pytest -o addopts='' -q --tb=short tests/infrastructure/test_native_fork_source_projection.py tests/domain/test_player_sporting_week_state.py tests/infrastructure/test_saved_checkpoint_admission_bound.py tests/infrastructure/test_committed_global_source_oversize.py tests/infrastructure/test_calendar_global_part_decoding.py
+      - name: Foreign input, corrupt byte and real API paths
+        run: |
+          cd candidate
+          python -m pytest -o addopts='' --tb=short -q tests/api/test_calendar_tour_inspection_decode.py tests/api/test_tour_execute_saved_source_reuse.py tests/api/test_tour_saved_checkpoint_admission_bound.py
+          git diff --exit-code
 

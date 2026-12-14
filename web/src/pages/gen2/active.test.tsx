@@ -108,7 +108,7 @@ describe('Gen II active Admin', () => {
     expect(screen.queryByTestId('execute')).toBeNull()
     expect(screen.getByTestId('history-state')).toHaveAttribute('data-verified', 'false')
   })
-  it.each(['timeout', 'network', 'unavailable', 'corruption'])('keeps the write deadline independent of history %s', async fault => {
+  it.each(['timeout', 'network', 'interrupted', 'unavailable', 'corruption'])('keeps the write deadline independent of history %s', async fault => {
     let rejectRead!: (error: Error) => void
     let answerRead!: (result: Response) => void
     let finishWrite!: (value: Response) => void
@@ -143,7 +143,11 @@ describe('Gen II active Admin', () => {
       return
     }
     if (fault === 'unavailable') answerRead(new Response('', {status: 503}))
-    else if (fault === 'network') rejectRead(new TypeError('Network unavailable'))
+    else if (fault === 'interrupted') {
+      const truncated = response({})
+      vi.spyOn(truncated, 'json').mockRejectedValue(new TypeError('Stream interrupted'))
+      answerRead(truncated)
+    } else if (fault === 'network') rejectRead(new TypeError('Network unavailable'))
     else rejectRead(new DOMException('Deadline reached', 'TimeoutError'))
     const notice = fault === 'timeout' ? /120 s/ : /unavailable|není dostupná/i
     await waitFor(() => expect(screen.getByTestId('history-state')).toHaveTextContent(notice))

@@ -86,22 +86,23 @@ export function requireCurrent(view: Identity, expected: Identity) {
 export class ReadUnavailable extends Error {}
 
 async function request(path: string, signal: AbortSignal, payload?: unknown, token?: string) {
+  const failed = (reason: unknown): never => {
+    if (payload === undefined && reason instanceof TypeError) throw new ReadUnavailable(String(reason))
+    throw reason
+  }
   const response = await fetch(path, {
     signal: typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : signal,
     mode: 'same-origin', cache: 'no-store', credentials: 'omit', redirect: 'error',
     method: payload === undefined ? 'GET' : 'POST',
     headers: payload === undefined ? {} : { 'Content-Type': 'application/json', 'X-Gen2-Snapshot': token! },
     body: JSON.stringify(payload)
-  }).catch((reason: unknown) => {
-    if (payload === undefined && reason instanceof TypeError) throw new ReadUnavailable(String(reason))
-    throw reason
-  })
+  }).catch(failed)
   if (!response.ok) {
     if (payload === undefined && response.status >= 500) throw new ReadUnavailable('HTTP ' + response.status)
     const body = await response.json().catch(() => null)
     throw Error('Gen II HTTP ' + response.status + ' ' + (body?.detail?.message ?? ''))
   }
-  return response.json()
+  return response.json().catch(failed)
 }
 export function checkRead<T>(view: Envelope<T>, scope: Scope, verification: string) {
   checkScope(view, scope)

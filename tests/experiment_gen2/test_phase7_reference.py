@@ -117,6 +117,7 @@ def test_two_private_objects_and_real_play_after_pinned_restore(tmp_path, monkey
     old = blocks.pack(original, paste, first["manifest_sha256"])
     current = blocks.pack(after, paste, next_receipt["manifest_sha256"])
     assert old["new_bytes"] and current["new_bytes"]
+    assert old["recipe_sha256"] != current["recipe_sha256"]
     assert blocks.pack(after, paste, next_receipt["manifest_sha256"])["new_bytes"] == 0
     unique = sum(p.stat().st_size for p in paste.iterdir())
     assert unique == old["new_bytes"] + current["new_bytes"]

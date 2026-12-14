@@ -14,9 +14,9 @@ python -m tools.phase7_reference pack "$ARCHIVE" "$STORE" --manifest-sha256 "$MA
 python -m tools.phase7_reference restore-local "$STORE" "$NEW_DB" --recipe-sha256 "$RECIPE_SHA" --manifest-sha256 "$MANIFEST_SHA" --replay
 ```
 
-Druhý příkaz vrátí mimo jiné recipe_sha256. Uschovej ho nezávisle na úložišti. Použij jej v RECIPE_SHA. Příznak --replay je pro migrovanou L5. Archivuje se celá čistá SQLite jednoho Runu a větve, nikoli libovolný rozpracovaný stav. Spouštěj nové zápisy až na nezávislé obnovené kopii. Vyžaduj Preview, Execute, Save a kontrolu po restartu. Zachovej i doklady pro doplňkové diagnostické skripty, pokud potřebuješ další automatickou reprodukci.
+Příkaz pack vrátí mimo jiné recipe_sha256. Uschovej ho nezávisle na úložišti. Použij jej v RECIPE_SHA. Příznak --replay je pro migrovanou L5. Archivuje se celá čistá SQLite jednoho Runu a větve, nikoli libovolný rozpracovaný stav. Spouštěj nové zápisy až na nezávislé obnovené kopii. Vyžaduj Preview, Execute, Save a kontrolu po restartu. Zachovej i doklady pro doplňkové diagnostické skripty, pokud potřebuješ další automatickou reprodukci.
 
-Každý index obsahuje celý původní manifest a uspořádaný seznam všech objektů. Bloky mají až 256 KiB původních dat, zlib 6 a název podle SHA-256 transportních bajtů. Identické objekty se před opětovným použitím ověřují. Starší index není závislostí nového. Rozdílné verze kompresoru mohou snížit podíl shodných bloků. Při chybě může zůstat nepoužitý blok. Neodstraňuj ho bez inventury všech indexů a schválené retence. Lokální záloha neprovádí globální účetnictví Drive.
+Každý index obsahuje celý původní manifest a uspořádaný seznam všech objektů. Bloky mají až 64 KiB původních dat, zlib 6 a název podle SHA-256 transportních bajtů. Identické objekty se před opětovným použitím ověřují. Starší index není závislostí nového. Rozdílné verze kompresoru mohou snížit podíl shodných bloků. Při chybě může zůstat nepoužitý blok. Neodstraňuj ho bez inventury všech indexů a schválené retence. Lokální záloha neprovádí globální účetnictví Drive.
 
 ## Soukromý přenos
 

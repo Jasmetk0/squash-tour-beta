@@ -10,12 +10,14 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import zlib
 
 from tools import phase6_checkpoint as checkpoint
 
-BLOCK = 256 * 1024
+BLOCK = 64 * 1024
 MAX_PACKED = BLOCK + 1024
 MAX_RECIPE = 16 * 1024 * 1024
 FORMAT = "squash.reference.blocks.v1"
@@ -182,4 +184,14 @@ def restore(store, target, recipe_hash, manifest_hash, *, replay=False):
         (archive / checkpoint.MANIFEST).write_bytes(manifest)
         _assemble(archive / checkpoint.DATABASE, store, description, blocks)
         # Reuse the original engine, owner, HEAD, root, dependency and WAL checks.
-        return checkpoint.restore(archive, target, manifest_hash, replay=replay)
+        # The canonical CLI configures G2_INCR, L5 and K27 before importing
+        # the runtime. Never mutate the caller's process-wide engine profile.
+        args = [sys.executable, "-m", "tools.phase6_checkpoint", "restore",
+                str(archive), str(target), "--manifest-sha256", manifest_hash]
+        if replay:
+            args.append("--replay")
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(
+            ("SQUASH_DRIVE_", "SQUASH_REFERENCE_", "SQUASH_CATALOG_"))}
+        result = subprocess.run(args, cwd=checkpoint.ROOT, env=clean,
+                                capture_output=True, check=True, text=True)
+        return json.loads(result.stdout.splitlines()[-1])

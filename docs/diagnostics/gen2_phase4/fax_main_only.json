@@ -1,0 +1,147 @@
+{
+  "format": "phase4_main_only_bridge.v1",
+  "base": "587c523e0b81d835c7e26cffbfeee4526cd1101b",
+  "code": "e2a68030ee63a31347c604f826be7e717cac8266",
+  "workflow": "2c5b7a51e045fd12ca268ec3065bee4fff447d2a",
+  "source_prs": [
+    {
+      "pr": 2089,
+      "sha": "0851a2407ee50b101ee6daf1fa0944df79518362"
+    },
+    {
+      "pr": 2091,
+      "sha": "23a072ccc8824de6a987d22a8c7e63386c4ec619"
+    }
+  ],
+  "branch": "work/phase4-fax-main-only-bridge-20261214",
+  "controls": [
+    {
+      "label": "candidate_fixture",
+      "sha": "93cf1df39367698039c2abce27f6866e83771097",
+      "files": [
+        "src/beta_engine/application/pre_alpha_fax_native_finals_race.py",
+        "tests/application/test_pre_alpha_fax_finals_race.py",
+        "tests/support/fax_reference.py",
+        "tests/support/fax_finals_acceptance.py",
+        "tests/support/fax_finals_lab.py",
+        "tests/support/verify_saved_fax_finals.py"
+      ]
+    },
+    {
+      "label": "candidate_summary",
+      "sha": "c098f3d8e7e761e14d54ec21152ad16d9a977aa9",
+      "files": [
+        "src/beta_engine/application/calendar_tour_season_summary.py"
+      ]
+    },
+    {
+      "label": "candidate_controls",
+      "sha": "fe6f197465d9d654e3881e5d727c5206a683215a",
+      "files": [
+        "tests/support/check_fax_finals_candidates.py"
+      ]
+    }
+  ],
+  "trial1": {
+    "run": 49244052061,
+    "job": 151497384815,
+    "sha": "e2a68030ee63a31347c604f826be7e717cac8266",
+    "contracts_passed": 108,
+    "legacy": {
+      "head": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "calendar": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+      "planned_finals": false,
+      "confirmed_matches": {
+        "FAX-ACCEPT-WT-001": 35,
+        "FAX-ACCEPT-WT-002": 51
+      },
+      "awards": 88,
+      "points": 19613,
+      "official_w2": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+      "tour": "ac3415033d0aeb66e4f36341bafceeb640eca06f9c0b3cac5635cf8d88f513eb",
+      "opening_race_results": 0,
+      "week": 2,
+      "season_completed": false,
+      "source": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+    },
+    "synthetic_error": "Configuration rejected a symlink during setup. Follow-up uses a physical copy."
+  },
+  "planned_scope": "No prior W60 public event is approved by these controls",
+  "approved_for_merge": false,
+  "public_release": false,
+  "season_accepted": false,
+  "results": {
+    "run": 49245065076,
+    "job": 151500802123,
+    "contract_tests": 108,
+    "synthetic_tests": 9,
+    "main_only": [
+      {
+        "synthetic": true,
+        "version": "v10",
+        "withdrawn": [],
+        "source": "00a1522a014927a04d8cfbb70095bcfba6cb1e575fddaa5084ed8da3529d0f41",
+        "terminal": "8e9b0024523629d0018334fb123ed7bb636fc86c1d098161e208562846b843ba",
+        "points": 5600,
+        "matches": 7,
+        "public_notice_proved": false,
+        "adopted": false
+      },
+      {
+        "synthetic": true,
+        "version": "v11",
+        "withdrawn": [
+          "P12"
+        ],
+        "source": "cd31c03c7cef06698459439e0a5764fa820d04f6b82a0822fcdae413f2768456",
+        "terminal": "7e86ccb2e61f743089b350cf24a78b1ce79d803dfc1d4844323c1a9fb99f421d",
+        "points": 5600,
+        "matches": 7,
+        "public_notice_proved": false,
+        "adopted": false
+      },
+      {
+        "synthetic": true,
+        "version": "v11",
+        "withdrawn": [
+          "P01",
+          "P08"
+        ],
+        "source": "1052d780fad77d0c7aed1829bc020467b2b370d306425b36094f3dc8faa78e06",
+        "terminal": "c4aeffa37a8fa386cc290416c65afd200e795089ab6c844a489889bd1800788f",
+        "points": 5600,
+        "matches": 7,
+        "public_notice_proved": false,
+        "adopted": false
+      }
+    ],
+    "independent_cold_publications": [
+      "tournament_draw_input_authority.v10 withdrawn () S2 1 exact_replays 7 total 5600 fingerprint 2ab55be1adabf330c3e3ec478f9d443bdee0bc2b5c20b34463ac2557230fcda8",
+      "tournament_draw_input_authority.v10 withdrawn () S2 2 exact_replays 7 total 5600 fingerprint 2ab55be1adabf330c3e3ec478f9d443bdee0bc2b5c20b34463ac2557230fcda8",
+      "tournament_draw_input_authority.v11 withdrawn ('P12',) S2 1 exact_replays 7 total 5600 fingerprint e0d33f1a3e79a188978987b55a263978f472007677dd60622cbd604f64e28623",
+      "tournament_draw_input_authority.v11 withdrawn ('P12',) S2 2 exact_replays 7 total 5600 fingerprint e0d33f1a3e79a188978987b55a263978f472007677dd60622cbd604f64e28623",
+      "tournament_draw_input_authority.v11 withdrawn ('P01', 'P08') S2 1 exact_replays 7 total 5600 fingerprint 775ebbf8c8d7014f040a3a4c2170b2aeb1ee02aa368c4d611851882f140074d8",
+      "tournament_draw_input_authority.v11 withdrawn ('P01', 'P08') S2 2 exact_replays 7 total 5600 fingerprint 775ebbf8c8d7014f040a3a4c2170b2aeb1ee02aa368c4d611851882f140074d8"
+    ],
+    "archived": {
+      "job": 151500801807,
+      "evidence": {
+        "head": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+        "calendar": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+        "planned_finals": false,
+        "confirmed_matches": {
+          "FAX-ACCEPT-WT-001": 35,
+          "FAX-ACCEPT-WT-002": 51
+        },
+        "awards": 88,
+        "points": 19613,
+        "official_w2": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+        "tour": "ac3415033d0aeb66e4f36341bafceeb640eca06f9c0b3cac5635cf8d88f513eb",
+        "opening_race_results": 0,
+        "week": 2,
+        "season_completed": false,
+        "source": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c"
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from beta_engine.application.fax_opening_history import (
+    CALENDAR,
     EIGHT_MAIN,
     ELEVEN_NOTICE,
     FIRST_LIVE,
@@ -18,6 +19,7 @@ from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.entries import EntryTuningConfig
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.simulation_slots import fingerprint
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthorityBuilder,
@@ -38,6 +40,9 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 from beta_engine.infrastructure.db.application_validation_slots import (
     load_saved_application_validation_slots,
+)
+from beta_engine.infrastructure.db.run_entry_decision_slots import (
+    load_saved_run_entry_decision_slots,
 )
 from beta_engine.infrastructure.db.tournament_application_submissions import (
     load_saved_application_submissions,
@@ -103,31 +108,60 @@ def require_document(packages, doc):
         raise ValueError(f"Saved {doc.package_id} differs from its reproduced source")
 
 
-def _require_matching_submission(s, verdicts, actions):
-    verdict = verdicts.get(s.application_id)
-    if (
-        not verdict
-        or verdict.outcome != "valid"
-        or s.validation_authority_fingerprint != verdict.fingerprint
+def _validation_audit(packages):
+    metadata = [
+        entity for entity in packages.entities
+        if entity.source_package_id == CALENDAR and entity.entity_kind == "calendar.metadata.v1"
+    ]
+    if len(metadata) != 1:
+        raise ValueError("Missing or ambiguous opening Calendar metadata")
+    return metadata[0].payload.get("prestart_validations")
+
+
+def _require_saved_slots(payload, life, resolved):
+    source = load_saved_run_entry_decision_slots(
+        payload, run_id=life.run_id, branch_id=life.branch_id
+    )
+    if not source or source != tuple(row.slot for row in resolved):
+        raise ValueError("Opening validations differ from the original Saved Entry slots")
+    life_fp = life.fingerprint
+    if any(slot.source_active_players_fingerprint != life_fp for slot in source):
+        raise ValueError("Opening Entry slot differs from its Saved lifecycle")
+
+
+def _original_action(decision, slot, actions):
+    action = actions.get(decision.source_decision_fingerprint)
+    if action is None:
+        raise ValueError("Missing original opening application")
+    if (action.event_id, action.player_id, action.action) != (
+        decision.event_id, decision.player_id, decision.target.lower()
     ):
-        raise ValueError("Missing or invalid Saved submission verdict")
-    a = actions[verdict.source_decision_fingerprint]
-    if (
-        s.event_id,
-        s.player_id,
-        s.entry_window,
-        s.submission_week,
-        s.decision_slot_ordinal,
-        s.nr_tie_break_token,
-    ) != (
-        a.event_id,
-        a.player_id,
-        a.action,
-        a.effective,
-        a.decision_slot_ordinal,
-        verdict.nr_tie_break_token,
-    ):
-        raise ValueError("Saved submission differs from the original application")
+        raise ValueError("Saved Entry decision differs from the original application")
+    if (action.effective, action.decision_slot_ordinal) != (slot.week, slot.decision_slot_ordinal):
+        raise ValueError("Saved Entry decision differs from the original application date")
+    return action.fingerprint
+
+
+def _require_original_batch(slot, actions):
+    originals = [_original_action(d, slot, actions) for d in slot.decisions]
+    if canonical_hash(originals) != slot.source_entry_batch_fingerprint:
+        raise ValueError("Opening Entry slot differs from its original application batch")
+    decisions = [d.model_dump(mode="json") for d in slot.decisions]
+    if fingerprint(decisions) != slot.source_application_decisions_fingerprint:
+        raise ValueError("Opening Entry slot differs from its original decisions")
+
+
+def _project_submissions(slots, actions):
+    # Both Saved readers enforce the same order by week, slot and application ID.
+    # Replay the writer's projection instead of reimplementing a subset of its fields.
+    for resolved in slots:
+        if len(resolved.slot.decisions) != len(resolved.validations):
+            raise ValueError("Each opening decision requires exactly one verdict")
+        _require_original_batch(resolved.slot, actions)
+        batch = resolved.to_validated_entry_slot().to_submission_batch()
+        if batch is None:
+            raise ValueError("Missing valid opening submissions")
+        yield from batch.submissions
 
 
 def _historical_applications(packages):
@@ -153,24 +187,32 @@ def _submission_verdicts(slots):
 
 def _require_complete_windows(actions, verdicts, submissions):
     error = "Validate and Save both complete historical application windows before drawing"
-    if not actions or len(verdicts) != len(submissions):
-        raise ValueError(error)
-    if len(actions) != len(verdicts):
+    if not (actions and len(actions) == len(verdicts) == len(submissions)):
         raise ValueError(error)
     if set(actions) != {v.source_decision_fingerprint for v in verdicts.values()}:
         raise ValueError(error)
 
 
 def _applications(payload, packages, life):
+    if (packages.run_id, packages.branch_id) != (life.run_id, life.branch_id):
+        raise ValueError("Foreign opening application history")
     scope = {"run_id": life.run_id, "branch_id": life.branch_id}
     slots = load_saved_application_validation_slots(payload, **scope) or ()
     submissions = load_saved_application_submissions(payload, **scope) or ()
     actions = _historical_applications(packages)
     verdicts = _submission_verdicts(slots)
     _require_complete_windows(actions, verdicts, submissions)
-    for submission in submissions:
-        _require_matching_submission(submission, verdicts, actions)
+    _require_saved_slots(payload, life, slots)
+    if _validation_audit(packages) != {row.slot.fingerprint: row.fingerprint for row in slots}:
+        raise ValueError("Opening validations differ from their Saved audit")
+    if tuple(_project_submissions(slots, actions)) != submissions:
+        raise ValueError("Saved submissions differ from the original validation outcomes")
     return submissions
+
+
+def first_live_mains(payload, packages, life):
+    """Recover 008 from the complete Saved ledger before excluding anyone from live Q."""
+    return tuple(s for s in _applications(payload, packages, life) if s.event_id == FIRST_LIVE)
 
 
 def _opening_field(event, authority, apps, following):

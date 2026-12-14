@@ -1,0 +1,260 @@
+"""Single-writer private publisher and read-only recovery, independent of file names.
+
+Use a separate trusted, durable state directory shared by all publishers, plus a
+private disposable workspace. Never set up the empty namespace over an existing
+project. No automatic discovery, cloud authorization, retention or cleanup.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+
+from tools import phase8_budget as budget
+from tools import phase8_packs as packs
+from tools.phase7_reference import _identifier, _unique, MAX_CATALOG
+
+v1 = packs.v1
+FORMAT = "squash.private.reference-catalog.v2"
+HEAD = "trusted-head.json"
+
+
+def _key(value):
+    if (not isinstance(value, str) or not 1 <= len(value) <= 256
+            or any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", s) for s in value.split("/"))):
+        raise ValueError("Invalid reference key")
+    return value
+
+
+def _entry(entry):
+    if set(entry) != {"status", "manifest", "index", "scope", "engine", "needs"}:
+        raise ValueError("Invalid reference")
+    v1.checked_id(entry["manifest"])
+    v1.checked_id(entry["index"])
+    scope = entry["scope"]
+    if (entry["status"] != "verified" or not re.fullmatch("[0-9a-f]{40}", entry["engine"])
+            or set(scope) != {"run", "branch", "saved_head", "root", "native"}
+            or type(scope["native"]) is not bool
+            or any(not isinstance(scope[k], str) or not scope[k] for k in scope if k != "native")):
+        raise ValueError("Incomplete checkpoint identity")
+    needs = entry["needs"]
+    if (not isinstance(needs, list) or not needs or entry["index"] not in needs
+            or len(needs) != len(set(needs))):
+        raise ValueError("Incomplete dependencies")
+    return {v1.checked_id(k) for k in needs}
+
+
+def _validate(catalog, folder):
+    if (catalog.keys() != {"schema", "folder", "objects", "entries"}
+            or catalog["schema"] != FORMAT or catalog["folder"] != _identifier(folder)):
+        raise ValueError("Unexpected catalog namespace")
+    objects, entries = catalog["objects"], catalog["entries"]
+    if not isinstance(entries, dict) or not entries or not isinstance(objects, dict):
+        raise ValueError("Empty catalog")
+    needed = set()
+    for name, entry in entries.items():
+        _key(name)
+        needed.update(_entry(entry))
+    if needed != objects.keys() or len(set(objects.values())) != len(objects):
+        raise ValueError("Incomplete or ambiguous object map")
+    for item in objects.values():
+        _identifier(item)
+    return catalog
+
+
+def catalog_at(remote, pin):
+    """The ID and digest must come from the trusted launcher, never from Drive."""
+    file_id, expected = _identifier(pin["id"]), v1.checked_id(pin["sha256"])
+    data = remote.get(file_id, MAX_CATALOG)
+    if len(data) > MAX_CATALOG or v1.digest(data) != expected:
+        raise ValueError("Wrong pinned catalog")
+    return _validate(json.loads(data, object_pairs_hook=_unique), remote.folder_id)
+
+
+class _Source:
+    def __init__(self, remote, objects):
+        self.remote, self.objects = remote, objects
+
+    def get(self, key, limit):
+        return self.remote.get(self.objects[v1.checked_id(key)], limit)
+
+
+def _recover(remote, catalog, name, cache, target):
+    entry = catalog["entries"][_key(name)]
+    if entry["engine"] != packs.cp._git("rev-parse", "HEAD"):
+        raise ValueError("Use the pinned engine checkout")
+    source = _Source(remote, catalog["objects"])
+    index = packs.load(source, entry["index"], entry["manifest"])
+    if index.objects.keys() != set(entry["needs"]):
+        raise ValueError("Index and catalog disagree")
+    return packs.restore(index, cache, target, entry["scope"], source=source)
+
+
+def recover(remote, pin, name, cache, target):
+    """Read only one index and its referenced packs. An empty cache forces a cold read."""
+    return _recover(remote, catalog_at(remote, pin), name, cache, target)
+
+
+def _write(path, value, *, replace=False):
+    """Crash leaves at most a private temporary file, never a partial pointer."""
+    packs.private(path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+        stage = Path(temp) / "new"
+        stage.write_bytes(packs.encoded(value))
+        stage.chmod(0o600)
+        packs.cp._sync(stage)
+        if replace:
+            os.replace(stage, path)
+        else:
+            os.link(stage, path)
+        packs.cp._sync_directory(path.parent)
+
+
+def _read(path):
+    return json.loads(v1.bounded_file(packs.private(path), MAX_CATALOG), object_pairs_hook=_unique)
+
+
+def initialize(state, folder):
+    """Explicit, one-time bootstrap. The entire directory must be new."""
+    state = packs.private(state)
+    state.mkdir(mode=0o700)
+    _write(state / HEAD, {"folder": _identifier(folder), "pin": None})
+    packs.cp._sync_directory(state.parent)
+
+
+def trusted(state, folder):
+    config = _read(packs.private(state) / HEAD)
+    if config.keys() != {"folder", "pin"} or config["folder"] != _identifier(folder):
+        raise ValueError("Different trusted namespace")
+    return config["pin"]
+
+
+@contextmanager
+def _exclusive(state):
+    # A process crash leaves a lock. Investigate it before manual recovery.
+    lock = state / "writing"
+    lock.mkdir(mode=0o700)
+    try:
+        yield
+    finally:
+        lock.rmdir()
+
+
+def _base(remote, expected):
+    if expected is not None:
+        return catalog_at(remote, expected)
+    return dict(schema=FORMAT, folder=_identifier(remote.folder_id), objects={}, entries={})
+
+
+def _add(catalog, name, receipt, index):
+    entries = catalog["entries"]
+    if _key(name) in entries:
+        raise FileExistsError("Reference already published")
+    entries[name] = dict(status="verified", index=receipt["index"], manifest=receipt["manifest"],
+                         scope=index.manifest["scope"], engine=index.manifest["engine"]["commit"],
+                         needs=sorted(index.objects))
+
+
+def _plan(inventory, candidates, index, reused):
+    report = budget.plan(inventory, candidates, logical_bytes=index.size,
+                         local_bytes=sum(index.objects.values()), reuse_ids=reused)
+    if not report["allowed"]:
+        raise PermissionError("Blocked by project accounting")
+    return report
+
+
+def _preflight(evidence, index, catalog, new):
+    # Reserve worst-case space in the calculation only, before requesting IDs.
+    # No cloud object is created and there is no permission to transfer yet.
+    placeholders = {k: "X"*256 for k in new}
+    upper = packs.encoded({**catalog, "objects": {**catalog["objects"], **placeholders}})
+    packs._number(len(upper), 1, MAX_CATALOG)
+    candidates = {k: index.objects[k] for k in new}
+    candidates[v1.digest(upper)] = len(upper)
+    _plan(evidence, candidates, index, {})
+
+
+def _reservations(state, remote, expected, name, index, new, receipt):
+    # The journal is out of band. On retry reuse the same IDs, even if a PUT timed out.
+    request = dict(parent=expected, name=name, index=receipt["index"], manifest=receipt["manifest"])
+    path = state / ("reserved-" + v1.digest(packs.encoded(request)))
+    if not os.path.lexists(path):
+        record = dict(ids={k: remote.reserve() for k in sorted(new)}, catalog=remote.reserve())
+        packs._number(len(packs.encoded(record)), 1, MAX_CATALOG)
+        _write(path, record)
+    record = _read(path)
+    if set(record["ids"]) != new or record["catalog"] in record["ids"].values():
+        raise ValueError("Different reservation")
+    return record["ids"], _identifier(record["catalog"])
+
+
+def _send(remote, local, index, catalog, new):
+    for key, n in index.objects.items():
+        data = v1._verified(local, key, n)
+        item = catalog["objects"][key]
+        if key in new and remote.put(data, file_id=item) != item:
+            raise ValueError("Different uploaded ID")
+        # On reuse the remote payload is checked by the cold restore below.
+
+
+def _verify_source(local, index, temp):
+    packs.restore(index, local.path, temp / "checked.sqlite", index.manifest["scope"])
+
+
+def _promote(state, remote, expected, pin):
+    if trusted(state, remote.folder_id) != expected:
+        raise ValueError("Concurrent publication")
+    record = {"folder": remote.folder_id, "pin": pin}
+    # Recovery of a previous generation never depends on the mutable head.
+    path = state / ("generation-" + pin["sha256"])
+    if not os.path.lexists(path):
+        _write(path, record)
+    if _read(path) != record:
+        raise ValueError("Inconsistent trust store")
+    _write(state / HEAD, record, replace=True)
+
+
+def publish(remote, state, expected, name, directory, receipt, inventory, workspace):
+    """One explicit, serialized publication. Requires an external inventory callback.
+
+    All project writers must share this lock and the accounting authority. The
+    inventory is sampled inside the lock. A retry charges uncertain objects a
+    second time conservatively until the operator reconciles the reservation.
+    """
+    state, workspace = packs.private(state), packs.private(workspace)
+    local = v1.LocalObjects(packs.private(directory))
+    for a, b in ((state, workspace), (state, local.path), (workspace, local.path)):
+        packs.separate(a, b)
+    with _exclusive(state):
+        if trusted(state, remote.folder_id) != expected:
+            raise ValueError("Stale catalog")
+        catalog = _base(remote, expected)
+        index = packs.load(local, receipt["index"], receipt["manifest"])
+        _add(catalog, name, receipt, index)
+        new = index.objects.keys() - catalog["objects"].keys()
+        reused = {k: catalog["objects"][k] for k in index.objects if k not in new}
+        with tempfile.TemporaryDirectory(dir=workspace) as temp:
+            _verify_source(local, index, Path(temp))
+        evidence = inventory()
+        _preflight(evidence, index, catalog, new)
+        ids, file_id = _reservations(state, remote, expected, name, index, new, receipt)
+        catalog["objects"].update(ids)
+        _validate(catalog, remote.folder_id)
+        if file_id in catalog["objects"].values():
+            raise ValueError("Conflicting catalog ID")
+        data = packs.encoded(catalog)
+        pin = {"id": file_id, "sha256": v1.digest(data)}
+        candidates = {**index.objects, pin["sha256"]: len(data)}
+        report = _plan(evidence, candidates, index, reused)
+        _send(remote, local, index, catalog, new)
+        with tempfile.TemporaryDirectory(dir=workspace) as temp:
+            cache = Path(temp) / "empty"
+            cache.mkdir(mode=0o700)
+            _recover(remote, catalog, name, cache, Path(temp) / "independent.sqlite")
+        if remote.put(data, file_id=file_id) != file_id or catalog_at(remote, pin) != catalog:
+            raise ValueError("Unverified catalog")
+        _promote(state, remote, expected, pin)
+        return pin, report

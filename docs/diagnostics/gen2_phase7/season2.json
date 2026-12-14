@@ -1,0 +1,129 @@
+{
+  "scope": "Static schedule delta only. No production identities, eligibility, entries or match results.",
+  "source": "ad73046437f1ec0bca2aac925b2d4df79ff315bd",
+  "fixture": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "counts": {
+    "GOLD": 40,
+    "PLATINUM": 40,
+    "FINALS": 1
+  },
+  "weeks": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1
+  ],
+  "continuing": 78,
+  "unchanged": 71,
+  "removed": [
+    27,
+    60
+  ],
+  "moves": {
+    "14": [
+      10,
+      11
+    ],
+    "34": [
+      26,
+      25
+    ],
+    "51": [
+      39,
+      38
+    ],
+    "68": [
+      52,
+      51
+    ]
+  },
+  "category": {
+    "21": [
+      16,
+      "PLATINUM"
+    ],
+    "37": [
+      28,
+      "PLATINUM"
+    ],
+    "62": [
+      47,
+      "GOLD"
+    ]
+  },
+  "additional": [
+    [
+      "A",
+      24,
+      "GOLD"
+    ],
+    [
+      "B",
+      40,
+      "PLATINUM"
+    ],
+    [
+      "C",
+      50,
+      "GOLD"
+    ]
+  ],
+  "status": "Not a runnable calendar"
+}

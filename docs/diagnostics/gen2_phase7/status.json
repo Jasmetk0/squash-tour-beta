@@ -1,0 +1,36 @@
+{
+  "phase": 7,
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "foundation": "foundation.json",
+  "roadmap": "ad73046437f1ec0bca2aac925b2d4df79ff315bd",
+  "no_merge": true,
+  "open": [
+    2169,
+    2189,
+    2190,
+    2191,
+    2177,
+    2193
+  ],
+  "suite": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+  "transport": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+  "status": "in progress",
+  "runs": {
+    "merge_tree": 49398109134,
+    "profile": 49396216987,
+    "paired": 49397847198,
+    "contracts": 152039187939,
+    "fast": 49399212682,
+    "race": 49396556734,
+    "prefix": 49397054469,
+    "storage": 49399841791,
+    "copy": 49399999167
+  },
+  "private": {
+    "locator": "owner-only pilot, direct re-read verified",
+    "entries": 0,
+    "permanent_db": false,
+    "project_budget_bytes": 30000000000
+  },
+  "next": "Collect paired W6 results, verify offline recovery, read bounded Gen II prefix and final checks."
+}

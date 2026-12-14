@@ -1,0 +1,549 @@
+{
+  "source": "71b859334d787f19433ae9d0016e545d54909a3d",
+  "timings_job": 152033421625,
+  "fast": {
+    "id": "49381009552",
+    "b": "2026-12-14T20:08:02Z",
+    "e": "2026-12-14T20:33:15Z",
+    "seconds": 1513,
+    "jobs": [
+      {
+        "name": "changes",
+        "offset": 46,
+        "wait": 45,
+        "seconds": 8,
+        "outcome": "success"
+      },
+      {
+        "name": "Frontend build + critical tests",
+        "offset": 87,
+        "wait": 33,
+        "seconds": 69,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend preflight",
+        "offset": 153,
+        "wait": 99,
+        "seconds": 92,
+        "outcome": "success"
+      },
+      {
+        "name": "Focused backend preflight / Focused native and deterministic contracts",
+        "offset": 79,
+        "wait": 25,
+        "seconds": 117,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 2",
+        "offset": 249,
+        "wait": 4,
+        "seconds": 945,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 1",
+        "offset": 271,
+        "wait": 26,
+        "seconds": 1067,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 4",
+        "offset": 441,
+        "wait": 196,
+        "seconds": 726,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 6",
+        "offset": 305,
+        "wait": 60,
+        "seconds": 894,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 5",
+        "offset": 450,
+        "wait": 205,
+        "seconds": 913,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 3",
+        "offset": 397,
+        "wait": 152,
+        "seconds": 808,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 12",
+        "offset": 428,
+        "wait": 183,
+        "seconds": 578,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 9",
+        "offset": 340,
+        "wait": 95,
+        "seconds": 898,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 11",
+        "offset": 321,
+        "wait": 76,
+        "seconds": 1095,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 7",
+        "offset": 458,
+        "wait": 213,
+        "seconds": 1046,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 0",
+        "offset": 304,
+        "wait": 59,
+        "seconds": 1034,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 8",
+        "offset": 464,
+        "wait": 219,
+        "seconds": 987,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend critical shard 10",
+        "offset": 459,
+        "wait": 214,
+        "seconds": 1009,
+        "outcome": "success"
+      },
+      {
+        "name": "Backend PR critical",
+        "offset": 1506,
+        "wait": 2,
+        "seconds": 6,
+        "outcome": "success"
+      }
+    ]
+  },
+  "saved": {
+    "id": "49381009290",
+    "b": "2026-12-14T20:08:02Z",
+    "e": "2026-12-14T21:04:57Z",
+    "seconds": 3415,
+    "jobs": [
+      {
+        "name": "Saved v2 / two closed seasons / w61",
+        "offset": 3,
+        "wait": 2,
+        "seconds": 2811,
+        "outcome": "success"
+      },
+      {
+        "name": "Saved v2 / two closed seasons / w80",
+        "offset": 73,
+        "wait": 72,
+        "seconds": 3342,
+        "outcome": "success"
+      },
+      {
+        "name": "Saved v2 / two closed seasons / w52",
+        "offset": 181,
+        "wait": 180,
+        "seconds": 2590,
+        "outcome": "success"
+      }
+    ]
+  },
+  "shards": [
+    {
+      "part": 0,
+      "count": 2,
+      "reported": 2,
+      "sec": 1011.9991638759999,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+          "seconds": 519.669239901
+        },
+        {
+          "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+          "seconds": 460.82136168399995
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "count": 530,
+      "reported": 530,
+      "sec": 1042.107103787,
+      "top": [
+        {
+          "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+          "seconds": 816.8923156109998
+        },
+        {
+          "node_id": "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[payload]",
+          "seconds": 44.23031629399998
+        },
+        {
+          "node_id": "tests/api/test_native_closure_review_facts_reuse.py::test_final_closure_save_reuses_verified_review_facts_without_second_direct_fold",
+          "seconds": 38.30894545000001
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "count": 474,
+      "reported": 474,
+      "sec": 924.527887033,
+      "top": [
+        {
+          "node_id": "tests/api/test_earth_world_run_acceptance.py::test_both_earth_packages_drive_1000_player_product_runs_save_reopen_and_fork",
+          "seconds": 450.99045392000005
+        },
+        {
+          "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[atp_earth]",
+          "seconds": 82.96575962499992
+        },
+        {
+          "node_id": "tests/api/test_earth_world_run_acceptance.py::test_earth_season_runtime_materializes_generation_and_survives_three_weeks_and_restart[fifa_earth]",
+          "seconds": 77.69553407500007
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "count": 266,
+      "reported": 266,
+      "sec": 786.5464702400001,
+      "top": [
+        {
+          "node_id": "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+          "seconds": 46.451059735
+        },
+        {
+          "node_id": "tests/api/test_native_fork_append_sqlite_equivalence.py::test_real_native_v2_sqlite_save_restore_rollback_replay_ab_equivalence",
+          "seconds": 43.588986051000006
+        },
+        {
+          "node_id": "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[week-transition-before_commit]",
+          "seconds": 36.020422822
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "count": 271,
+      "reported": 271,
+      "sec": 697.182040295,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[80]",
+          "seconds": 239.02365775000004
+        },
+        {
+          "node_id": "tests/api/test_calendar_followup_eight_scored_knockout_flow.py::test_real_eight_scored_knockout_signed_points_saved_replay_and_restart[52]",
+          "seconds": 218.516192668
+        },
+        {
+          "node_id": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+          "seconds": 40.40950898400001
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "count": 394,
+      "reported": 394,
+      "sec": 884.3212846150001,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "seconds": 222.57762297800002
+        },
+        {
+          "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "seconds": 204.802869349
+        },
+        {
+          "node_id": "tests/api/test_calendar_knockout_awards_flow.py::test_review_and_apply_real_knockout_awards_save_restart_and_restore[clock1]",
+          "seconds": 49.8845555449999
+        }
+      ]
+    },
+    {
+      "part": 6,
+      "count": 353,
+      "reported": 353,
+      "sec": 867.482339164,
+      "top": [
+        {
+          "node_id": "tests/infrastructure/test_native_runtime_canonical_single_pass.py::test_actual_native_w52_server_and_paired_runtime_parser",
+          "seconds": 369.3053612049998
+        },
+        {
+          "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[80-80]",
+          "seconds": 48.226591563000056
+        },
+        {
+          "node_id": "tests/api/test_calendar_prospect_birth_admission_http.py::test_saved_native_birth_week_projects_full_v4_successor_without_any_admission[61-37]",
+          "seconds": 43.51868516899998
+        }
+      ]
+    },
+    {
+      "part": 7,
+      "count": 472,
+      "reported": 472,
+      "sec": 1021.7523005589999,
+      "top": [
+        {
+          "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_atp_finals-True-43]",
+          "seconds": 189.76564629700005
+        },
+        {
+          "node_id": "tests/api/test_atp_next_gen_edition.py::test_saved_atp_import_plays_fifteen_squash_matches_and_reopens[atp_2025_next_gen_atp_finals-False-48]",
+          "seconds": 167.59270946400002
+        },
+        {
+          "node_id": "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock0]",
+          "seconds": 107.126131665
+        }
+      ]
+    },
+    {
+      "part": 8,
+      "count": 276,
+      "reported": 276,
+      "sec": 961.5281677250001,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+          "seconds": 168.735559594
+        },
+        {
+          "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "seconds": 117.80872527799997
+        },
+        {
+          "node_id": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "seconds": 116.429536958
+        }
+      ]
+    },
+    {
+      "part": 9,
+      "count": 445,
+      "reported": 445,
+      "sec": 875.2143850909999,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]",
+          "seconds": 79.96716648400002
+        },
+        {
+          "node_id": "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+          "seconds": 73.06660080000003
+        },
+        {
+          "node_id": "tests/api/test_calendar_continuation_flow.py::test_saved_terminal_state_is_consumed_by_two_successive_real_exhibitions[clock0]",
+          "seconds": 61.87018881099999
+        }
+      ]
+    },
+    {
+      "part": 10,
+      "count": 378,
+      "reported": 378,
+      "sec": 981.758999052,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock0]",
+          "seconds": 141.24419409400002
+        },
+        {
+          "node_id": "tests/application/test_native_terminal_tournament_index.py::test_actual_seven_week_worker_real_match_save_season_restart_unchanged",
+          "seconds": 106.31484105900006
+        },
+        {
+          "node_id": "tests/api/test_calendar_followup_knockout_flow.py::test_later_week_knockout_is_atomic_saved_replayable_and_recoverable[clock1]",
+          "seconds": 102.58911652699999
+        }
+      ]
+    },
+    {
+      "part": 11,
+      "count": 965,
+      "reported": 965,
+      "sec": 1065.842973938,
+      "top": [
+        {
+          "node_id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+          "seconds": 210.91840128199993
+        },
+        {
+          "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[fifa_earth]",
+          "seconds": 94.93345355
+        },
+        {
+          "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+          "seconds": 88.64624225499998
+        }
+      ]
+    },
+    {
+      "part": 12,
+      "count": 333,
+      "reported": 333,
+      "sec": 543.9409904999999,
+      "top": [
+        {
+          "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+          "seconds": 83.627478483
+        },
+        {
+          "node_id": "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]",
+          "seconds": 71.22793288600019
+        },
+        {
+          "node_id": "tests/api/test_atp_knockout_schedule_preview.py::test_new_atp_profiles_import_save_preview_and_cold_reopen[2025-shifted-year]",
+          "seconds": 29.507280659999992
+        }
+      ]
+    }
+  ],
+  "saved_cases": [
+    {
+      "job": 151979352595,
+      "width": 52,
+      "revisions": 129,
+      "node_body_bytes": 22871950,
+      "sqlite_bytes": 63258624,
+      "call": 2568.36
+    },
+    {
+      "job": 151979351648,
+      "width": 61,
+      "revisions": 147,
+      "node_body_bytes": 23772523,
+      "sqlite_bytes": 68390912,
+      "call": 2787.42
+    },
+    {
+      "job": 151979352406,
+      "width": 80,
+      "revisions": 185,
+      "node_body_bytes": 25431996,
+      "sqlite_bytes": 74440704,
+      "call": 3322.34
+    }
+  ],
+  "coverage": {
+    "passed": 5154,
+    "skipped": 5,
+    "overlap": 0
+  },
+  "scheduling_estimate_only": [
+    {
+      "name": "Backend critical shard 11",
+      "actual": 321,
+      "end": 1416,
+      "assigned": 249,
+      "counterfactual": 1344
+    },
+    {
+      "name": "Backend critical shard 1",
+      "actual": 271,
+      "end": 1338,
+      "assigned": 271,
+      "counterfactual": 1338
+    },
+    {
+      "name": "Backend critical shard 7",
+      "actual": 458,
+      "end": 1504,
+      "assigned": 304,
+      "counterfactual": 1350
+    },
+    {
+      "name": "Backend critical shard 0",
+      "actual": 304,
+      "end": 1338,
+      "assigned": 305,
+      "counterfactual": 1339
+    },
+    {
+      "name": "Backend critical shard 10",
+      "actual": 459,
+      "end": 1468,
+      "assigned": 321,
+      "counterfactual": 1330
+    },
+    {
+      "name": "Backend critical shard 8",
+      "actual": 464,
+      "end": 1451,
+      "assigned": 340,
+      "counterfactual": 1327
+    },
+    {
+      "name": "Backend critical shard 2",
+      "actual": 249,
+      "end": 1194,
+      "assigned": 397,
+      "counterfactual": 1342
+    },
+    {
+      "name": "Backend critical shard 5",
+      "actual": 450,
+      "end": 1363,
+      "assigned": 428,
+      "counterfactual": 1341
+    },
+    {
+      "name": "Backend critical shard 9",
+      "actual": 340,
+      "end": 1238,
+      "assigned": 441,
+      "counterfactual": 1339
+    },
+    {
+      "name": "Backend critical shard 6",
+      "actual": 305,
+      "end": 1199,
+      "assigned": 450,
+      "counterfactual": 1344
+    },
+    {
+      "name": "Backend critical shard 3",
+      "actual": 397,
+      "end": 1205,
+      "assigned": 458,
+      "counterfactual": 1266
+    },
+    {
+      "name": "Backend critical shard 4",
+      "actual": 441,
+      "end": 1167,
+      "assigned": 459,
+      "counterfactual": 1185
+    },
+    {
+      "name": "Backend critical shard 12",
+      "actual": 428,
+      "end": 1006,
+      "assigned": 464,
+      "counterfactual": 1042
+    }
+  ]
+}

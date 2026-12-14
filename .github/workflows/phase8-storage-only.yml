@@ -29,13 +29,19 @@ jobs:
           persist-credentials: false
           ref: c72f21e599d526de55a8995652e6032fce4559d8
           path: engine
-      - name: Disposable FAX checkpoints through W5 and independent restores
+      - name: Focused storage tests without cloud access
         run: |
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
           test "$GITHUB_SHA" = "c72f21e599d526de55a8995652e6032fce4559d8"
           umask 077
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          python -P -u ../p8_fax.py
-          git diff --exit-code HEAD -- .
+          python -m pytest -sv --tb=short tests/experiment_gen2/test_phase{6_checkpoint,7_reference,8_*}.py
+          python -m tools.phase8_budget scenarios > "$RUNNER_TEMP/model.json"
+          python -c 'import json,sys; assert json.load(open(sys.argv[1]))==json.load(open(sys.argv[2]))' "$RUNNER_TEMP/model.json" docs/diagnostics/gen2_storage_phase8/projections.json
+      - name: Independent small SQLite compression comparison
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "c72f21e599d526de55a8995652e6032fce4559d8"
+          umask 077
+          python -P -u ../p8_small.py

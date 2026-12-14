@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Query, Request
 
-from beta_engine.api.routers.admin_calendar_tour import TourSaveRequest, conflict
+from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,

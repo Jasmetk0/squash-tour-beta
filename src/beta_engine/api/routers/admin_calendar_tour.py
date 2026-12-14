@@ -6,6 +6,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.api.deps import ApiRuntime, get_run_working_draft_service, get_runtime
 from beta_engine.application.atp_next_gen_edition import (
     ATPNextGenEditionPreviewRequest,
@@ -27,12 +28,6 @@ router = APIRouter(
     tags=["admin-calendar-tour"],
 )
 _logger = logging.getLogger(__name__)
-
-
-def conflict(exc):
-    return HTTPException(
-        status_code=409, detail={"code": "calendar_tour_conflict", "message": str(exc)}
-    )
 
 
 @router.get("")

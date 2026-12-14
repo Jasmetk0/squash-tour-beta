@@ -63,3 +63,20 @@ def owned(rt, record):
     if (record.run_id, record.branch_id) != (rt.run_id, rt.branch_id):
         raise G2IntegrityError("History belongs to another Run or Branch")
     return record
+
+
+def decode_event(text, select_model):
+    """Use canonical member order as a parser hint only, never as schema evidence."""
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    if text.startswith('{"accepted":'):
+        model = GlobalSlot
+    elif text.startswith('{"advance":'):
+        model = CalendarNativeSportingWeek
+    else:
+        model = select_model(json.loads(text))
+    event = model.model_validate_json(text)
+    if "schema_version" not in event.model_fields_set:
+        raise G2IntegrityError("Closed event lacks an explicit schema version")
+    return event

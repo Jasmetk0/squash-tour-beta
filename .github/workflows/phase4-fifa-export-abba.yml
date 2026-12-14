@@ -1,4 +1,4 @@
-name: Phase 4 paired FIFA calibration export
+name: Phase 4 FIFA same-path edit isolation
 on:
   push:
     branches: ['diagnostic/phase4-fifa-export-abba-20261214']
@@ -6,76 +6,39 @@ permissions:
   contents: read
 env:
   PYTHONPATH: 'src:.'
-  TARGET: 'd1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3'
-  CANDIDATE: 'df560161101bb88196b87d33f204bfa0c0c6fe7c'
+  TARGET: 'df560161101bb88196b87d33f204bfa0c0c6fe7c'
 jobs:
-  compare:
+  source_edits:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.TARGET }}
-          path: A
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ env.CANDIDATE }}
-          path: B
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
       - name: Install pinned dependencies
         run: |
-          test "$(git -C A rev-parse HEAD)" = "$TARGET"
-          test "$(git -C B rev-parse HEAD)" = "$CANDIDATE"
-          cmp A/.github/requirements/fast-ci-linux.lock.txt B/.github/requirements/fast-ci-linux.lock.txt
+          test "$(git rev-parse HEAD)" = "$TARGET"
           python -m venv "$RUNNER_TEMP/ci"
-          "$RUNNER_TEMP/ci/bin/python" -m pip install --only-binary=:all: --require-hashes -r A/.github/requirements/fast-ci-linux.lock.txt
+          "$RUNNER_TEMP/ci/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/ci/bin/python" -m pip check
           echo "$RUNNER_TEMP/ci/bin" >> "$GITHUB_PATH"
-      - name: Check four isolated CLI exports in ABBA order
+      - name: Prove same-process source revalidation and report protection
         shell: bash
         run: |
           set -euo pipefail
-          python -I - "$RUNNER_TEMP" <<'PY'
-          import hashlib, json, os, pathlib, subprocess, sys, time
-          pinned_sha256 = {"fifa_competition_outcome_validation.json":"23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62","fifa_dimension_evidence_scores.json":"33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e","fifa_dimension_evidence_v2_review.json":"20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb","fifa_dimension_score_prototype_audit.json":"21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1","fifa_prototype_signal_audit.json":"c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379","fifa_structural_feature_hypothesis_audit.json":"f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593","fifa_structural_features.json":"ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425","fifa_structural_heldout_audit.json":"281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e","summary.json":"27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"}
-          root = pathlib.Path(sys.argv[1])
-          reference = None
-          timings = []
-          for i, arm in enumerate("ABBA"):
-              out = root/f"result-{i}-{arm}"
-              command = [sys.executable, "scripts/export_fifa_calibration_review.py", str(out)]
-              start = time.perf_counter()
-              completed = subprocess.run(command, cwd=arm, stdout=subprocess.PIPE, check=True)
-              elapsed = time.perf_counter() - start
-              outputs = {p.name:p.read_bytes() for p in sorted(out.iterdir())}
-              hashes = {k:hashlib.sha256(v).hexdigest() for k,v in outputs.items()}
-              assert hashes == pinned_sha256 and len(outputs) == 9
-              if reference is None:
-                  reference = (outputs, completed.stdout)
-              assert reference == (outputs, completed.stdout)
-              timings.append(elapsed)
-              print("EXPORT_TRIAL", i+1, arm, elapsed, len(hashes), hashlib.sha256(completed.stdout).hexdigest(), flush=True)
-          print("EXPORT_RESULT", json.dumps({"order":"ABBA", "seconds":timings, "hashes":hashes}))
-          PY
-      - name: Test export contract and lifetime in isolation
-        working-directory: B
-        run: |
-          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest --capture=tee-sys -o addopts= -vv --durations=6 \
-            tests/application/test_fifa_calibration_review_export.py tests/application/test_fifa_review_evidence.py \
-            tests/application/test_fifa_country_evidence_index.py
-      - name: Reject stale input in a private fixture after reading the checked index
-        working-directory: B
-        run: |
           python - "$RUNNER_TEMP" <<'PY'
-          import json, os, pathlib, shutil, sys
-          from scripts.fifa_review_evidence import calibration_evidence, review_evidence
-          root = pathlib.Path(sys.argv[1])/"private"
-          for name in ("config/earth_research","config/world_packages/real_world/countries"):
-              shutil.copytree(name,root/name)
+          import hashlib, json, os, pathlib, shutil, sys
+          from unittest.mock import patch
+          from scripts import export_fifa_calibration_review as export
+          from scripts.fifa_review_evidence import review_evidence
+
+          expected = {"fifa_competition_outcome_validation.json":"23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62","fifa_dimension_evidence_scores.json":"33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e","fifa_dimension_evidence_v2_review.json":"20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb","fifa_dimension_score_prototype_audit.json":"21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1","fifa_prototype_signal_audit.json":"c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379","fifa_structural_feature_hypothesis_audit.json":"f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593","fifa_structural_features.json":"ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425","fifa_structural_heldout_audit.json":"281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e","summary.json":"27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"}
+          root = pathlib.Path(sys.argv[1]) / "disposable"
+          shutil.copytree("config", root/"config")
           os.chdir(root)
           research = pathlib.Path("config/earth_research")
           manifests = sorted((research/"observation_manifests/fifa_earth").glob("*.json"))
@@ -85,22 +48,46 @@ jobs:
           target = data if manifests else next(iter(data["observation_datasets"].values()))
           assert len(target["sha256"]) == 64 and target["sha256"] != "0"*64
           target["sha256"] = "0"*64
-          for stage in ("exit", "entry"):
+          bad = json.dumps(data).encode()
+          assert len(raw) != 0 and raw != bad
+          print("PROBE_PATH", source, os.getpid())
+          out = root/"export"
+          def contents():
+              return {p.name:p.read_bytes() for p in out.iterdir()}
+          def report():
+              summary = export.export_review(out)
+              assert summary["rating_ready"] is False
+              assert {p:hashlib.sha256(v).hexdigest() for p,v in contents().items()} == expected
+          def rejected(stage):
               try:
-                  with calibration_evidence():
-                      assert stage == "exit" and review_evidence()["safe_country_evidence_count"] > 0
-                      source.write_text(json.dumps(data),encoding="utf-8")
-              except ValueError as exc:
-                  assert "semantic SHA-256 mismatch" in str(exc), exc
-                  print("DAMAGED_SOURCE_REJECTED", stage)
+                  export.export_review(out)
+              except ValueError as error:
+                  assert "semantic SHA-256 mismatch" in str(error), error
               else:
                   raise AssertionError("Tampered evidence accepted")
+              assert contents() == published
+              print("PROBE_REJECTED", stage, "published_files_unchanged", len(published))
+
+          report()
+          published = contents()
+          source.write_bytes(bad)
+          rejected("between_exports")
           source.write_bytes(raw)
-          assert review_evidence()["safe_country_evidence_count"] > 0
-          print("RESTORED_SOURCE_ACCEPTED")
+
+          original = export.build_signal_audit
+          def mutate_then_audit():
+              before = review_evidence()
+              source.write_bytes(bad)
+              assert review_evidence() == before and review_evidence() is not before
+              result = original()
+              print("PROBE_SNAPSHOT", "same_input_until_boundary")
+              return result
+          with patch.object(export, "build_signal_audit", side_effect=mutate_then_audit) as probe:
+              rejected("inside_export")
+              probe.assert_called_once_with()
+          source.write_bytes(raw)
+          report()
+          assert contents() == published
+          print("PROBE_RESTORED", len(published), "same_process_same_path")
           PY
-      - name: Require unchanged tracked sources
-        if: always()
-        run: |
-          git -C A diff --exit-code HEAD --
-          git -C B diff --exit-code HEAD --
+          git diff --exit-code HEAD --

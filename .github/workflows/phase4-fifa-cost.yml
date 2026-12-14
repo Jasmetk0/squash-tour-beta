@@ -1,0 +1,110 @@
+name: Phase 4 isolated FIFA cost
+on:
+  push:
+    branches: ['diagnostic/phase4-fifa-cost-20261214']
+permissions:
+  contents: read
+env:
+  PYTHONPATH: 'src:.'
+  TARGET: 'd1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3'
+jobs:
+  fork:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$RUNNER_TEMP/ci/bin/python" -m pip check
+          echo "$RUNNER_TEMP/ci/bin" >> "$GITHUB_PATH"
+      - name: Trace one unchanged fork and continuation
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest -o addopts= --capture=tee-sys -vv --durations=3 --junitxml="$RUNNER_TEMP/one.xml" \
+            tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently \
+            | tee "$RUNNER_TEMP/trace.log"
+          python -I - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, re, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path(sys.argv[1])
+          cases = ET.parse(root / "one.xml").findall(".//testcase")
+          assert len(cases) == 1 and not list(cases[0])
+          steps = re.findall(r"EARTH STEP (\w+) (\S+): ([0-9.]+)s", (root/"trace.log").read_text())
+          assert steps
+          print("FORK_TIMES", json.dumps(dict(total=cases[0].get("time"), steps=len(steps), http=sum(float(t) for _,_,t in steps))))
+          PY
+          git diff --exit-code HEAD --
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$RUNNER_TEMP/ci/bin/python" -m pip check
+          echo "$RUNNER_TEMP/ci/bin" >> "$GITHUB_PATH"
+      - name: Count and time nested export calls without changing source
+        run: |
+          python - "$RUNNER_TEMP" <<'PY'
+          import collections, functools, hashlib, inspect, json, pathlib, sys, time
+          from scripts import export_fifa_calibration_review as export
+          from beta_engine.application import earth_package_builder
+
+          totals = collections.defaultdict(lambda: [0, 0.0, 0.0])
+          stack = []
+          def timed(fn):
+              key = fn.__module__ + "." + fn.__name__
+              @functools.wraps(fn)
+              def wrapper(*args, **kwargs):
+                  stack.append(0.0)
+                  start = time.perf_counter()
+                  try:
+                      return fn(*args, **kwargs)
+                  finally:
+                      elapsed = time.perf_counter() - start
+                      child = stack.pop()
+                      if stack:
+                          stack[-1] += elapsed
+                      row = totals[key]
+                      row[0] += 1
+                      row[1] += elapsed
+                      row[2] += elapsed - child
+              return wrapper
+
+          modules = [m for name,m in list(sys.modules.items()) if name.startswith("scripts.") and "fifa" in name]
+          modules.append(earth_package_builder)
+          selected = {f for m in modules for f in vars(m).values() if inspect.isfunction(f)
+                      and f.__module__ == m.__name__ and f.__name__.startswith(("build_", "load_earth_research_bundle", "load_normalized_observation_dataset", "_population", "export_review", "_load_research_shards"))}
+          wrapped = {fn: timed(fn) for fn in selected}
+          for m in modules:
+              for name, fn in list(vars(m).items()):
+                  if inspect.isfunction(fn) and fn in wrapped:
+                      setattr(m, name, wrapped[fn])
+          target = pathlib.Path(sys.argv[1]) / "export"
+          summary = export.export_review(target)
+          assert summary["country_count"] == 250 and summary["rating_ready"] is False
+          files = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(target.iterdir())}
+          assert len(files) == 9
+          print("EXPORT_SOURCE", sys.version, flush=True)
+          print("EXPORT_HASH", json.dumps(files, sort_keys=True))
+          print("EXPORT_COST", json.dumps(totals, sort_keys=True))
+          PY
+          git diff --exit-code HEAD --

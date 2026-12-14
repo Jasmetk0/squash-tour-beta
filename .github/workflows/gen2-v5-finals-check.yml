@@ -1,0 +1,70 @@
+name: FAX v5 closing Calendar and Finals prerequisites
+on:
+  push:
+    branches:
+      - 'work/phase4-fax-finals-20261214'
+    paths:
+      - 'tools/*fax_finals*.py'
+      - '.github/workflows/gen2-v5-finals-check.yml'
+
+permissions: {}
+jobs:
+  prerequisites:
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Authenticate the archived native W2 database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: '16627639243'
+          DIGEST: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              name = "test_eleven_notice_slot_and_li0/pair.db"
+              if archive.namelist().count(name) != 1:
+                  raise ValueError("Expected exactly one v5 database")
+              with archive.open(name) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          echo "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c  $RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+      - name: Check the real Saved Calendar on W2
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.gen2_fax_finals_source import seed_calendar
+          seed_calendar(Path(os.environ["RUNNER_TEMP"]) / "source.db")
+          PY
+      - name: Check the source database and tracked files
+        if: always()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD

@@ -69,6 +69,8 @@ def test_private_admin_v2(prepared_slots, tmp_path, monkeypatch):
     saved = _publish(db)
     with serve(db, "--run", "run", "--branch", "branch") as (base, _):
         call("GET", base + TOUR + "/v2/active", 404)
+        reopened = call("GET", base + TOUR, 200)
+        assert reopened == dict(saved, draft_version=0)
     monkeypatch.setenv("SQUASH_GEN2_READ_V2", "1")
     start = time.perf_counter()
     with serve(db, "--run", "run", "--branch", "branch") as (base, _):
@@ -78,11 +80,11 @@ def test_private_admin_v2(prepared_slots, tmp_path, monkeypatch):
         assert first["data"]["week"] == saved["state"]["week"]
         assert first["data"]["players"] == saved["players"]
         assert first["data"]["closed_edition_count"] == 2
-        _page(url, first, saved)
+        _page(url, first, reopened)
         with ThreadPoolExecutor(4) as threads:
             values = list(threads.map(_read, [url]*4))
         assert all(x == first for x in values)
-        new = _change(url, first, saved)
+        new = _change(url, first, reopened)
     with serve(db, "--run", "run", "--branch", "branch") as (base, _):
         url = base + TOUR
         assert _read(url)["saved_head_revision_id"] == new

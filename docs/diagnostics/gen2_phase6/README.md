@@ -4,6 +4,20 @@ Rozhodnutí o merge zůstává Radimovi. Výchozí režim, sportovní pravidla, 
 
 **Aktuální návod.** [Lokální program a bezpečná obnova](local.md) jsou nyní připnuté na [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/tree/aa7b74a3049066e662030af0f52ab79a4ac47466), který používá přímý interní server s volbou --web. [Druhé nezávislé ověření nativní obnovy na tomto SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49319238039) prošlo. Zápisy níže jsou chronologické. Postup jednotlivých verzí nekombinovat.
 
+## Poslední ověřený integrační stav
+
+**[Draft #2189](https://github.com/Jasmetk0/squash-tour-beta/pull/2189) na `aa7b74a3049066e662030af0f52ab79a4ac47466`** nad `43fb8b9019f3cdd877044fa1971e23da84304231` je kandidát před rozhodnutím o merge. Předkem je i aktuální #2169 `924b982acc7e7f914aa6549c239429609c2a69d7`. Neintegrovat zdrojové PR dvakrát. Časy níže patří [skutečnému Chromu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239/job/151769818830) na tomto SHA, W52 W4, 8 hráčů, dvě rozehrané edice, žádná uzavřená. [Síťové výsledky, čas UI, paměť](browser-verified.json).
+
+| Proces | Server s | Obrazovka od startu s | První možná akce s | Preview s | Execute s obnovením s | Save s obnovením s |
+|---|---:|---:|---:|---:|---:|---:|
+| První | 4,220 | 5,564 | 5,629 | 0,055 | 0,687 | 0,064 |
+| Po restartu | 4,545 | 5,328 | 5,378 | 0,059 | 0,923 | 0,092 |
+
+- [229 backendových kontrol, skutečná změna při čtení, šest komponentových kontrol a prohlížeč](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322630239) prošly. Obě akce skutečně změnily draft, následovaly potvrzení Save a nový úplný pohled. Nejvyšší pozorovaná souběžná paměť 1 951 387 648 B včetně prohlížeče a ovladače. Nejde o referenční počítač s Windows.
+- [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49322658832) trvala 20:38, 5 390 úspěchů, 5 přeskočení a žádný překryv. Nejpomalejší shard 9 trval 17:39. [Kontrola](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49327306762) potvrzuje SonarCloud na hlavě #2189. CodeScene se na tomto základu samostatně nehlásí. Na #2169 SonarCloud prošel, CodeScene stále blokuje 31 souborů oproti předchozím 32. [Přesné nálezy](codescene-final.json).
+- [Párový test W2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49314765833) prokázal úsporu 2,43 % pro dva konkrétní moduly. [Opačné pořadí](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49325006846) potvrdilo nezávislost a osm kontrol plánovače. [Draft #2190](https://github.com/Jasmetk0/squash-tour-beta/pull/2190) navazuje pouze na #2187. Do výsledku #2189 se úspora nezapočítává.
+- Dlouhé běhy oddělit podle přesné verze. [7d69b599](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49312825236) pokračuje po obnově W39. [aa7b74a3](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49318977861) pokračuje po W5. Tyto průběžné výsledky neposkytují důkaz hry na konci sezony. Úplná data po doběhnutí zaniknou. Následující starší zápisy jsou průběžná historie.
+
 ## 1. Převzetí a společný základ
 
 Ověřený buuk `e8fb488147ea606d6083334c53c3f381c972e970`. [Předání Phase 5](../gen2_phase5/README.md) na `355fa7455111c62d397fa92c6ebcf6521be31d94`. [Strojový stav a piny](status.json).

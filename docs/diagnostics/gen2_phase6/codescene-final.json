@@ -1,0 +1,225 @@
+{
+  "pr": 2169,
+  "sha": "924b982acc7e7f914aa6549c239429609c2a69d7",
+  "check_run": 151777927715,
+  "reported_below_ten": 31,
+  "examples": [
+    {
+      "file": "src/beta_engine/application/fax_first_live_qualification.py",
+      "rules": 3,
+      "score": 7.33,
+      "rule": "Complex Conditional",
+      "method": "_live_candidates"
+    },
+    {
+      "file": "src/beta_engine/domain/tournaments/prestart_entry.py",
+      "rules": 4,
+      "score": 7.91,
+      "rule": "Complex Method",
+      "method": "OfficialPublication._require_consistent_rows"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_draw.py",
+      "rules": 4,
+      "score": 7.98,
+      "rule": "Complex Method",
+      "method": "build_draws"
+    },
+    {
+      "file": "src/beta_engine/application/automatic_entry_validation.py",
+      "rules": 4,
+      "score": 8.03,
+      "rule": "Complex Method",
+      "method": "_require_distinct_actions"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_history.py",
+      "rules": 4,
+      "score": 8.03,
+      "rule": "Complex Method",
+      "method": "regular_entry_sources"
+    },
+    {
+      "file": "src/beta_engine/application/fax_native_opening.py",
+      "rules": 3,
+      "score": 8.03,
+      "rule": "Complex Conditional",
+      "method": "_frozen_draw"
+    },
+    {
+      "file": "tests/api/test_fax_opening_competition.py",
+      "rules": 4,
+      "score": 8.09,
+      "rule": "Complex Method",
+      "method": "_verify_prestart"
+    },
+    {
+      "file": "src/beta_engine/application/fax_live_entry_draw.py",
+      "rules": 4,
+      "score": 8.11,
+      "rule": "Complex Method",
+      "method": "_require_draw_owner"
+    },
+    {
+      "file": "src/beta_engine/application/prestart_entry_timing.py",
+      "rules": 4,
+      "score": 8.16,
+      "rule": "Complex Method",
+      "method": "_checked_binding"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_review.py",
+      "rules": 5,
+      "score": 8.28,
+      "rule": "Complex Method",
+      "method": "_following_sources"
+    },
+    {
+      "file": "src/beta_engine/application/fax_reference_entry_schedule.py",
+      "rules": 3,
+      "score": 8.28,
+      "rule": "Complex Method",
+      "method": "plan_regular_entries"
+    },
+    {
+      "file": "src/beta_engine/application/native_entry_validation.py",
+      "rules": 3,
+      "score": 8.28,
+      "rule": "Complex Conditional",
+      "method": "require_active_professional"
+    },
+    {
+      "file": "src/beta_engine/domain/tournaments/opening_main.py",
+      "rules": 3,
+      "score": 8.28,
+      "rule": "Complex Method",
+      "method": "OpeningMainTiming.resolve"
+    },
+    {
+      "file": "tests/api/test_fax_native_following.py",
+      "rules": 4,
+      "score": 8.38,
+      "rule": "Complex Method",
+      "method": "_verified_publication"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_service.py",
+      "rules": 2,
+      "score": 8.41,
+      "rule": "Complex Conditional",
+      "method": "FaxOpeningService._checked_revision"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_main_review.py",
+      "rules": 3,
+      "score": 8.42,
+      "rule": "Complex Method",
+      "method": "_reviewed_yw36"
+    },
+    {
+      "file": "tests/api/fax_checkpoint_probe.py",
+      "rules": 4,
+      "score": 8.55,
+      "rule": "Complex Method",
+      "method": "_continue"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_play.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Complex Method",
+      "method": "_match_log"
+    },
+    {
+      "file": "tests/api/test_fax_native_eight_main.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Complex Method",
+      "method": "_verify_publications"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_week.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Complex Method",
+      "method": "_saved_cut"
+    },
+    {
+      "file": "src/beta_engine/experiment_gen2/saved_draw.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Complex Method",
+      "method": "_require_clean_review"
+    },
+    {
+      "file": "src/beta_engine/api/routers/admin_fax_opening.py",
+      "rules": 3,
+      "score": 8.82,
+      "rule": "Code Duplication",
+      "method": null
+    },
+    {
+      "file": "src/beta_engine/application/pre_alpha_fax_reference_opening.py",
+      "rules": 2,
+      "score": 9.1,
+      "rule": "Complex Conditional",
+      "method": "guard_current_week_bootstrap"
+    },
+    {
+      "file": "src/beta_engine/application/prestart_draw.py",
+      "rules": 3,
+      "score": 9.1,
+      "rule": "Complex Method",
+      "method": "verify_saved_participation"
+    },
+    {
+      "file": "src/beta_engine/application/fax_opening_population.py",
+      "rules": 3,
+      "score": 9.1,
+      "rule": "Complex Method",
+      "method": "_reviewed_packages"
+    },
+    {
+      "file": "tests/api/test_fax_native_opening.py",
+      "rules": 3,
+      "score": 9.12,
+      "rule": "Complex Method",
+      "method": "test_fax_native_opening"
+    },
+    {
+      "file": "tests/api/test_automatic_prestart_validation.py",
+      "rules": 2,
+      "score": 9.39,
+      "rule": "Complex Method",
+      "method": "test_complete_frozen_slot_validation"
+    },
+    {
+      "file": "tests/api/test_prestart_entry.py",
+      "rules": 1,
+      "score": 9.69,
+      "rule": "Excess Number of Function Arguments",
+      "method": "examples"
+    },
+    {
+      "file": "src/beta_engine/domain/players/prestart_turn_pro.py",
+      "rules": 1,
+      "score": 9.69,
+      "rule": "Complex Method",
+      "method": "PrestartTurnPro._require_effective_week"
+    },
+    {
+      "file": "src/beta_engine/domain/tournaments/prestart_participation.py",
+      "rules": 1,
+      "score": 9.69,
+      "rule": "Excess Number of Function Arguments",
+      "method": "require_prestart_draw"
+    },
+    {
+      "file": "tests/api/test_fax_native_eleven_notice.py",
+      "rules": 1,
+      "score": 9.69,
+      "rule": "Excess Number of Function Arguments",
+      "method": "_joint"
+    }
+  ]
+}

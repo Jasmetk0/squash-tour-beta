@@ -7,7 +7,7 @@
       "sha": "8a0cc886c5d286d510bee027394c9a8db3961bc4",
       "base": "e8fb488147ea606d6083334c53c3f381c972e970",
       "merged": false,
-      "latest": "20b8119a72dd0ce2ebe922263025906d889dbcfe"
+      "latest": "924b982acc7e7f914aa6549c239429609c2a69d7"
     },
     "2171": {
       "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
@@ -53,6 +53,12 @@
       "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
       "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
       "merged": false
+    },
+    "2190": {
+      "sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "merged": false,
+      "draft": true
     }
   },
   "candidate": "43fb8b9019f3cdd877044fa1971e23da84304231",
@@ -126,7 +132,7 @@
       "id": 49314765833,
       "head": "d533558ade77d9cb5ca2bee7f0c7ac1fbc593a71",
       "scope": "paired cost of preparing W2 for repeated CI cases",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49316742654,
@@ -144,7 +150,7 @@
       "id": 49318035669,
       "head": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
       "scope": "Fast CI",
-      "result": "running"
+      "result": "success"
     },
     {
       "id": 49318977861,
@@ -157,6 +163,36 @@
       "head": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
       "scope": "recovery launcher pinned to direct Admin",
       "result": "success"
+    },
+    {
+      "id": 49322630239,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "229 pytest, 6 Vitest, Chromium, real held read",
+      "result": "success"
+    },
+    {
+      "id": 49322658832,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49324906843,
+      "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "scope": "FAX Fast CI",
+      "result": "running"
+    },
+    {
+      "id": 49325006846,
+      "head": "c44d4b3a4e17089dc2fd8311fb20a92f4e9a716e",
+      "scope": "reverse order, planner and exact collection",
+      "result": "success"
+    },
+    {
+      "id": 49327686198,
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "scope": "W2 Fast CI",
+      "result": "running"
     }
   ],
   "checkpoints": [
@@ -170,6 +206,24 @@
       "status": "restore and play through W5 succeeded",
       "retained": false,
       "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "W13",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "W26",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
+    },
+    {
+      "label": "W39",
+      "status": "restored in temporary job",
+      "retained": false,
+      "engine": "7d69b5991d586cf0fd2c324ef5836071c025561a"
     }
   ],
   "browser": {
@@ -178,12 +232,12 @@
     "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
     "result": "two real next-slot commands with two Saves and a new process",
     "late_fax": "running",
-    "latest_small": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e"
+    "latest_small": "aa7b74a3049066e662030af0f52ab79a4ac47466"
   },
-  "full_season": "7d69b599 past W5, direct run started",
+  "full_season": "7d69b599 past W39, aa7b74a3 past W5",
   "unified": {
     "pr": 2189,
-    "sha": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+    "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
     "draft": true,
     "source_heads": [
@@ -194,11 +248,12 @@
       "a0f5331e3fecbe768b374985bc1ca7b22e75b41e"
     ],
     "ancestors_verified": true,
-    "previous": "7d69b5991d586cf0fd2c324ef5836071c025561a",
-    "telemetry_candidate": "aa7b74a3049066e662030af0f52ab79a4ac47466",
-    "authority_delta": "924b982acc7e7f914aa6549c239429609c2a69d7"
+    "previous": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+    "authority_delta": "924b982acc7e7f914aa6549c239429609c2a69d7",
+    "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+    "ancestor_verified": true
   },
-  "next": "Inspect 49312825236, 49318977861, 49314765833 and 49318035669. Recheck #2189 before applying the trace-only follow-up aa7b74a3.",
+  "next": "Inspect 49312825236, 49318977861, 49324906843 and 49327686198. Preserve #2189 at aa7b74a3.",
   "local_recovery": {
     "engine": "aa7b74a3049066e662030af0f52ab79a4ac47466",
     "launcher": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
@@ -214,14 +269,21 @@
       "security": "C"
     },
     "pr2189": {
-      "sha": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
-      "sonar": "failure",
-      "reliability": "C",
-      "followup": "aa7b74a3049066e662030af0f52ab79a4ac47466"
+      "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "sonar": "success",
+      "check": 151772330635,
+      "codescene": "not reported for this non-buuk base",
+      "fast_ci": {
+        "passed": 5390,
+        "skipped": 5,
+        "overlap": 0,
+        "seconds": 1238
+      }
     },
     "pr2169": {
+      "sha": "924b982acc7e7f914aa6549c239429609c2a69d7",
       "codescene": "failure",
-      "below_ten": 32,
+      "below_ten": 31,
       "sonar": "success"
     }
   }

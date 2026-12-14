@@ -1,12 +1,13 @@
 {
-  "stage": 1,
+  "stage": 2,
   "base": "e8fb488147ea606d6083334c53c3f381c972e970",
   "handoff": "355fa7455111c62d397fa92c6ebcf6521be31d94",
   "pins": {
     "2169": {
       "sha": "8a0cc886c5d286d510bee027394c9a8db3961bc4",
       "base": "e8fb488147ea606d6083334c53c3f381c972e970",
-      "merged": false
+      "merged": false,
+      "latest": "20b8119a72dd0ce2ebe922263025906d889dbcfe"
     },
     "2171": {
       "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
@@ -65,10 +66,73 @@
       "id": 49310556954,
       "head": "ada1fb6b340bd09518a92804eb857a7ee83e30c7",
       "scope": "focused",
-      "result": "in_progress"
+      "result": "success"
+    },
+    {
+      "id": 49310919904,
+      "head": "a51a0497e69fdbd03dd351298a0d6064b46a0937",
+      "scope": "migration and archive",
+      "result": "failed: message for truncated input"
+    },
+    {
+      "id": 49311548887,
+      "head": "4a7252324b8a1dbe99a78be13ed36998a7f179df",
+      "scope": "migration, archive and first Chromium",
+      "result": "success"
+    },
+    {
+      "id": 49312635237,
+      "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
+      "scope": "focused Chromium, backend, recovery",
+      "result": "success"
+    },
+    {
+      "id": 49312825236,
+      "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+      "scope": "private FAX with independent restores",
+      "result": "running"
+    },
+    {
+      "id": 49313079210,
+      "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+      "scope": "Fast CI",
+      "result": "running"
+    },
+    {
+      "id": 49312036850,
+      "head": "20b8119a72dd0ce2ebe922263025906d889dbcfe",
+      "scope": "Fast CI",
+      "result": "running"
     }
   ],
-  "checkpoints": [],
-  "browser": "not_run",
-  "full_season": "not_run"
+  "checkpoints": [
+    {
+      "label": "prestart",
+      "status": "restore succeeded in temporary runner",
+      "retained": false
+    }
+  ],
+  "browser": {
+    "fixture": "W52 W4 two live editions",
+    "players": 8,
+    "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
+    "result": "two real next-slot commands with two Saves and a new process",
+    "late_fax": "pending"
+  },
+  "full_season": "playing W1",
+  "unified": {
+    "pr": 2189,
+    "sha": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+    "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+    "draft": true,
+    "source_heads": [
+      "5c5caa034698e0503f29c5e84766a7b108cb237f",
+      "780c586653a7a0a24e0c8af7a61d0afdf68b3a50",
+      "20b8119a72dd0ce2ebe922263025906d889dbcfe",
+      "f315e1982defe81a0682de52684827f76be59011",
+      "a0f5331e3fecbe768b374985bc1ca7b22e75b41e"
+    ],
+    "ancestors_verified": true
+  },
+  "next": "Inspect 49312825236, 49313079210 and #2169. Preserve pinned workflow SHA."
 }

@@ -27,7 +27,10 @@ from beta_engine.experiment_gen2.fax_regular_sources import sources
 
 def reference_plan():
     # Exact optional #2084 test specimen. This is absent from the source Run.
-    return json.loads(Path(__file__).with_name("gen2_fax_finals_2084.json").read_text())
+    plan = json.loads(Path(__file__).with_name("gen2_fax_finals_2084.json").read_text())
+    if canonical_hash(plan) != "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b":
+        raise ValueError("Changed #2084 diagnostic fixture")
+    return plan
 
 
 def stream(rt, name, model):
@@ -100,15 +103,16 @@ def checked_awards(rt, eid, terminal, contributions, plan):
     binding = authority.canonical_binding
     event = binding.source_event
     week = authority.edition.week
-    if (
-        (authority.draw.run_id, authority.draw.branch_id) != (rt.run_id, rt.branch_id)
-        or event.event_id != eid or event.season != plan["season"]
-        or event.tour_level != "WORLD_TOUR" or event.category not in plan["eligible_categories"]
-        or not authority.edition.ranked or event.ranking_status != "ranked"
-        or week.season_index or week.week != event.end_season_week
-        or terminal["fingerprint"] != authority.tournament_fingerprint
+    if (authority.draw.run_id, authority.draw.branch_id) != (rt.run_id, rt.branch_id):
+        raise ValueError(f"Foreign draw for {eid}")
+    if (event.event_id, event.season, event.tour_level) != (eid, plan["season"], "WORLD_TOUR"):
+        raise ValueError(f"Foreign event for {eid}")
+    if event.category not in plan["eligible_categories"] or not authority.edition.ranked:
+        raise ValueError(f"Ineligible category or unranked Edition {eid}")
+    if (week.season_index, week.week, terminal["fingerprint"]) != (
+        0, event.end_season_week, authority.tournament_fingerprint,
     ):
-        raise ValueError(f"Detached or ineligible terminal {eid}")
+        raise ValueError(f"Detached result for {eid}")
     draw = binding.draw_input
     entrants = {*draw.direct_main_player_ids, *draw.wild_card_player_ids, *draw.qualification_player_ids}
     awards = tuple(TournamentPlayerPointAwardAuthority.model_validate_json(json.dumps(a))
@@ -122,8 +126,8 @@ def checked_awards(rt, eid, terminal, contributions, plan):
 
 def winner(rt, eid, terminal):
     """Resolve the actual final by the bracket topology. Never promote a runner-up."""
-    binding = rt.history_edition(eid).canonical_binding
-    key = binding.plan(rt.history_edition(eid).draw).topology.terminal_group_id
+    authority = rt.history_edition(eid)
+    key = authority.canonical_binding.plan(authority.draw).topology.terminal_group_id
     if terminal["match_ids"].count(key) != 1:
         raise ValueError(f"No unique championship match for {eid}")
     champion = rt.match_detail(key)
@@ -180,6 +184,7 @@ def project(rt, seed, week):
     summary = {
         "what_if_only": True, "plan": canonical_hash(plan), "cutoff_week": week,
         "publication": official.fingerprint, "transition": transition.command_id,
+        "cutoff_closing_notice": False,
         "roster": len(players), "confirmed": len(played), "excluded_late": late,
         "eligible_awards": len(results), "eligible_points": sum(r.race_points for r in results),
         "race": race.fingerprint, "eligibility": race.eligibility_fingerprint,
@@ -193,10 +198,18 @@ def selection(rt, race, played):
         raise ValueError("The reference selection must use W60")
     direct = tuple(plan["direct_entry_event_ids"])
     winners = tuple(winner(rt, eid, played[eid]) for eid in direct)
+    return qualify(race, winners)
+
+
+def qualify(race, winners):
+    plan = reference_plan()
+    if race.cutoff_week.week != plan["cutoff_week"] or race.best_n != plan["race_best_n"]:
+        raise ValueError("Wrong W60 selection inputs")
     config = WorldTourFinalsParticipantSelectionConfiguration(
-        run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=0,
+        run_id=race.run_id, branch_id=race.branch_id, target_season_index=0,
         finals_event_id=plan["finals_event_id"], participant_capacity=plan["capacity"],
-        direct_entry_event_ids=direct, race_snapshot_fingerprint=race.fingerprint,
+        direct_entry_event_ids=tuple(plan["direct_entry_event_ids"]),
+        race_snapshot_fingerprint=race.fingerprint,
         calendar_content_fingerprint=race.eligibility_fingerprint,
         adopted_by_command_id="diagnostic-only-no-adoption",
     )

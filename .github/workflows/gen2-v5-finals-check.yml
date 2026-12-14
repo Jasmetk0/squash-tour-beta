@@ -5,6 +5,7 @@ on:
       - 'work/phase4-fax-finals-20261214'
     paths:
       - 'tools/*fax_finals*.py'
+      - 'tools/gen2_fax_finals_2084.json'
       - '.github/workflows/gen2-v5-finals-check.yml'
 
 permissions: {}
@@ -58,6 +59,7 @@ jobs:
       - name: Inspect the original Calendar and exercise the real 1,000-player W2 projection
         run: |
           export FAX_V5_SEED="$RUNNER_TEMP/source.db"
+          python tools/gen2_fax_finals.py --help
           python -m pytest -o addopts= -s -q tools/test_gen2_fax_finals.py
       - name: Check the source database and tracked files
         if: always()

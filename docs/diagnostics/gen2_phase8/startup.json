@@ -1,0 +1,399 @@
+{
+  "run": 49414337013,
+  "job": 152097790851,
+  "diagnostics": "585b763a2923c9b36c4bdf2231f0369356149c7f",
+  "host": [
+    "Ubuntu",
+    "Google Chrome 158.0.8127.88 ",
+    "Architecture: x86_64",
+    "CPU(s): 4",
+    "Model name: INTEL(R) XEON(R) PLATINUM 8573C",
+    "Mem: 15982 1229 11634 46 3509 14752"
+  ],
+  "method": "Private W4 SQLite from 8-player fixture on a single Linux runner. Cold baseline kept separate. Equal fresh processes, new Chrome profiles, same client build and input with warm OS file caches, ABBA. Four real matches per first slot, Save, fresh runtime and unanchored replay. Match and checkpoint hashes agree. Browser-generated command and revision IDs are not controlled. No full root parity claim.",
+  "units": {
+    "stats": [
+      "session_wall_s",
+      "waited_children_cpu_s",
+      "read_bytes",
+      "write_bytes",
+      "rchar",
+      "wchar"
+    ],
+    "io": "Linux /proc/self/io deltas including waited children, affected by caches and browser.",
+    "rss": "150 ms peak sum of tree RSS in bytes, may count shared pages twice",
+    "screen": "ms",
+    "action": "ms",
+    "start": "seconds to /health",
+    "requests": "route, milliseconds, status"
+  },
+  "samples": [
+    {
+      "tag": "cold",
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "input": "97a3eb9cc1c82a6f5e71d70766b984f23319397c686c4b5a779a7dabdb9f5041",
+      "screen": 11135,
+      "action": 11351,
+      "stats": [
+        12.4883,
+        5.75278,
+        168267776,
+        5308416,
+        80860845,
+        8176870
+      ],
+      "db": 638976,
+      "requests": [
+        [
+          "active",
+          40,
+          200
+        ],
+        [
+          "preview",
+          17,
+          200
+        ],
+        [
+          "execute",
+          515,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "save",
+          44,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "verified",
+          9,
+          200
+        ]
+      ],
+      "matches": "55867caae9835f5430af6b737bb5646c75ebda3a0426e8e9727e7e1f9f5c19dd",
+      "count": 4,
+      "cp": "721054d3c7555938e2cb5772ffa1335662857c4e3ec20f9492aaf8d8e41a38ec",
+      "start": 4.136043743999977,
+      "rss": {
+        "sample_count": 79,
+        "server": 257581056,
+        "parent": 257581056,
+        "workers": 0,
+        "combined": 1923330048,
+        "browser_and_driver": 1669152768
+      }
+    },
+    {
+      "tag": "A0",
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "input": "97a3eb9cc1c82a6f5e71d70766b984f23319397c686c4b5a779a7dabdb9f5041",
+      "screen": 4600,
+      "action": 4633,
+      "stats": [
+        5.73155,
+        5.40017,
+        163840,
+        4087808,
+        40840500,
+        7127159
+      ],
+      "db": 638976,
+      "requests": [
+        [
+          "active",
+          33,
+          200
+        ],
+        [
+          "preview",
+          21,
+          200
+        ],
+        [
+          "execute",
+          574,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "save",
+          43,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "verified",
+          7,
+          200
+        ]
+      ],
+      "matches": "55867caae9835f5430af6b737bb5646c75ebda3a0426e8e9727e7e1f9f5c19dd",
+      "count": 4,
+      "cp": "721054d3c7555938e2cb5772ffa1335662857c4e3ec20f9492aaf8d8e41a38ec",
+      "start": 3.8895035600000085,
+      "rss": {
+        "sample_count": 36,
+        "server": 264450048,
+        "parent": 264450048,
+        "workers": 0,
+        "combined": 1928409088,
+        "browser_and_driver": 1663959040
+      }
+    },
+    {
+      "tag": "B1",
+      "sha": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "input": "97a3eb9cc1c82a6f5e71d70766b984f23319397c686c4b5a779a7dabdb9f5041",
+      "screen": 3118,
+      "action": 3152,
+      "stats": [
+        4.23423,
+        3.88357,
+        86016,
+        4243456,
+        35084352,
+        7258610
+      ],
+      "db": 638976,
+      "requests": [
+        [
+          "active",
+          60,
+          200
+        ],
+        [
+          "preview",
+          21,
+          200
+        ],
+        [
+          "execute",
+          566,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "save",
+          42,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "verified",
+          7,
+          200
+        ]
+      ],
+      "matches": "55867caae9835f5430af6b737bb5646c75ebda3a0426e8e9727e7e1f9f5c19dd",
+      "count": 4,
+      "cp": "721054d3c7555938e2cb5772ffa1335662857c4e3ec20f9492aaf8d8e41a38ec",
+      "start": 2.395909094000018,
+      "rss": {
+        "sample_count": 26,
+        "server": 211968000,
+        "parent": 211968000,
+        "workers": 0,
+        "combined": 1874505728,
+        "browser_and_driver": 1662537728
+      }
+    },
+    {
+      "tag": "B2",
+      "sha": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "input": "97a3eb9cc1c82a6f5e71d70766b984f23319397c686c4b5a779a7dabdb9f5041",
+      "screen": 2992,
+      "action": 3026,
+      "stats": [
+        4.10206,
+        3.80466,
+        102400,
+        4087808,
+        35133198,
+        7123712
+      ],
+      "db": 638976,
+      "requests": [
+        [
+          "active",
+          55,
+          200
+        ],
+        [
+          "preview",
+          24,
+          200
+        ],
+        [
+          "execute",
+          587,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "save",
+          42,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "verified",
+          8,
+          200
+        ]
+      ],
+      "matches": "55867caae9835f5430af6b737bb5646c75ebda3a0426e8e9727e7e1f9f5c19dd",
+      "count": 4,
+      "cp": "721054d3c7555938e2cb5772ffa1335662857c4e3ec20f9492aaf8d8e41a38ec",
+      "start": 2.3153584199999955,
+      "rss": {
+        "sample_count": 25,
+        "server": 205062144,
+        "parent": 205062144,
+        "workers": 0,
+        "combined": 1865854976,
+        "browser_and_driver": 1663942656
+      }
+    },
+    {
+      "tag": "A3",
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "input": "97a3eb9cc1c82a6f5e71d70766b984f23319397c686c4b5a779a7dabdb9f5041",
+      "screen": 4670,
+      "action": 4704,
+      "stats": [
+        5.81584,
+        5.46804,
+        0,
+        4087808,
+        40837403,
+        7123005
+      ],
+      "db": 638976,
+      "requests": [
+        [
+          "active",
+          36,
+          200
+        ],
+        [
+          "preview",
+          24,
+          200
+        ],
+        [
+          "execute",
+          574,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "save",
+          42,
+          201
+        ],
+        [
+          "active",
+          5,
+          200
+        ],
+        [
+          "verified",
+          7,
+          200
+        ]
+      ],
+      "matches": "55867caae9835f5430af6b737bb5646c75ebda3a0426e8e9727e7e1f9f5c19dd",
+      "count": 4,
+      "cp": "721054d3c7555938e2cb5772ffa1335662857c4e3ec20f9492aaf8d8e41a38ec",
+      "start": 3.974575391000002,
+      "rss": {
+        "sample_count": 36,
+        "server": 264130560,
+        "parent": 264130560,
+        "workers": 0,
+        "combined": 1923796992,
+        "browser_and_driver": 1659666432
+      }
+    }
+  ],
+  "means": {
+    "columns": [
+      "control",
+      "candidate",
+      "change_percent"
+    ],
+    "start": [
+      3.932039,
+      2.355634,
+      -40.091299
+    ],
+    "screen": [
+      4635,
+      3055,
+      -34.088457
+    ],
+    "action": [
+      4668.5,
+      3089,
+      -33.833137
+    ],
+    "sum_rss": [
+      1926103040,
+      1870180352,
+      -2.903411
+    ],
+    "server_rss": [
+      264290304,
+      208515072,
+      -21.103775
+    ],
+    "cpu": [
+      5.434105,
+      3.844115,
+      -29.259464
+    ],
+    "first_get": [
+      34.5,
+      57.5,
+      66.666667
+    ]
+  }
+}

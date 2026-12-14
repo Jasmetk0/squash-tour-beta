@@ -1,0 +1,1044 @@
+{
+  "run": 49413816081,
+  "job": 152095947765,
+  "diagnostics": "e93cbccea4459a851868ad1b0b9dfd96e740a959",
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+  "host": [
+    "Ubuntu",
+    "Architecture: x86_64",
+    "CPU(s): 4",
+    "Model name: AMD EPYC 9V45 96-Core Processor",
+    "Mem: 15983 1161 11325 47 3887 14821"
+  ],
+  "pure": [
+    {
+      "tag": "A0",
+      "penalties": 0,
+      "fingerprint": "c50c7781209ae5a0ef2340ef42e95dd75d18c4f2184b3ffdcbcbf8eea8f28c58",
+      "previous": "5159d2d320f23eb2e5c7d6445676426666fa43ced2d9017c8dd104771c865150",
+      "inputs": "97adc0471bce8cc4e41126cfd88c40cbc1d8c177556e623e52735667e45ca8a5",
+      "rss": 84400,
+      "wall": 0.137328,
+      "cpu": 0.137319,
+      "samples": [
+        {
+          "wall": 0.143394,
+          "cpu": 0.143385,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.160225,
+          "cpu": 0.160197,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.089956,
+          "cpu": 0.089948,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.126242,
+          "cpu": 0.126207,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.137328,
+          "cpu": 0.137319,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "A0",
+      "penalties": 32,
+      "fingerprint": "5eebd00dc9285aab646ce95c3de4b4b1c4e0b20645b1b466be2f607466d673b1",
+      "previous": "ea80f6ebbd6fd1206efc555b9fbc43fe43affbc7ca49d007576a7387d4f4d84b",
+      "inputs": "851c0c997524a558fd0028489049b88fac2ec35564b49505d86f88f86c93b887",
+      "rss": 84436,
+      "wall": 0.154538,
+      "cpu": 0.154534,
+      "samples": [
+        {
+          "wall": 0.154538,
+          "cpu": 0.154534,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.171394,
+          "cpu": 0.171382,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.164193,
+          "cpu": 0.164185,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.112552,
+          "cpu": 0.112553,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.153522,
+          "cpu": 0.153502,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "A0",
+      "penalties": 128,
+      "fingerprint": "cc234d82f96f3731849e90db8bc2c6fba512406d44be4150baca5238c9db2318",
+      "previous": "0c9c85bd84a9fa9e693c8142737d7270e88f62eeab0e0a282d7fe2cad4052c49",
+      "inputs": "5f166e666d3162b2b77afe042894586774b0977f32c4915201b4acafbd5cf9ab",
+      "rss": 84988,
+      "wall": 0.219069,
+      "cpu": 0.219053,
+      "samples": [
+        {
+          "wall": 0.17986,
+          "cpu": 0.179842,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.233081,
+          "cpu": 0.233058,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.231336,
+          "cpu": 0.2313,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.219069,
+          "cpu": 0.219053,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.206119,
+          "cpu": 0.206106,
+          "rchar": 111,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B1",
+      "penalties": 0,
+      "fingerprint": "c50c7781209ae5a0ef2340ef42e95dd75d18c4f2184b3ffdcbcbf8eea8f28c58",
+      "previous": "5159d2d320f23eb2e5c7d6445676426666fa43ced2d9017c8dd104771c865150",
+      "inputs": "97adc0471bce8cc4e41126cfd88c40cbc1d8c177556e623e52735667e45ca8a5",
+      "rss": 84152,
+      "wall": 0.117329,
+      "cpu": 0.117278,
+      "samples": [
+        {
+          "wall": 0.123026,
+          "cpu": 0.123009,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.12261,
+          "cpu": 0.12261,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.068472,
+          "cpu": 0.068474,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.101291,
+          "cpu": 0.101286,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.117329,
+          "cpu": 0.117278,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B1",
+      "penalties": 32,
+      "fingerprint": "5eebd00dc9285aab646ce95c3de4b4b1c4e0b20645b1b466be2f607466d673b1",
+      "previous": "ea80f6ebbd6fd1206efc555b9fbc43fe43affbc7ca49d007576a7387d4f4d84b",
+      "inputs": "851c0c997524a558fd0028489049b88fac2ec35564b49505d86f88f86c93b887",
+      "rss": 85124,
+      "wall": 0.117051,
+      "cpu": 0.117061,
+      "samples": [
+        {
+          "wall": 0.116735,
+          "cpu": 0.116739,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.123467,
+          "cpu": 0.123474,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.129552,
+          "cpu": 0.129552,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.072239,
+          "cpu": 0.07223,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.117051,
+          "cpu": 0.117061,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B1",
+      "penalties": 128,
+      "fingerprint": "cc234d82f96f3731849e90db8bc2c6fba512406d44be4150baca5238c9db2318",
+      "previous": "0c9c85bd84a9fa9e693c8142737d7270e88f62eeab0e0a282d7fe2cad4052c49",
+      "inputs": "5f166e666d3162b2b77afe042894586774b0977f32c4915201b4acafbd5cf9ab",
+      "rss": 86192,
+      "wall": 0.115312,
+      "cpu": 0.115313,
+      "samples": [
+        {
+          "wall": 0.079176,
+          "cpu": 0.07917,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.126774,
+          "cpu": 0.126777,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.130572,
+          "cpu": 0.13053,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.068326,
+          "cpu": 0.068328,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.115312,
+          "cpu": 0.115313,
+          "rchar": 106,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B2",
+      "penalties": 0,
+      "fingerprint": "c50c7781209ae5a0ef2340ef42e95dd75d18c4f2184b3ffdcbcbf8eea8f28c58",
+      "previous": "5159d2d320f23eb2e5c7d6445676426666fa43ced2d9017c8dd104771c865150",
+      "inputs": "97adc0471bce8cc4e41126cfd88c40cbc1d8c177556e623e52735667e45ca8a5",
+      "rss": 84032,
+      "wall": 0.103928,
+      "cpu": 0.10393,
+      "samples": [
+        {
+          "wall": 0.111528,
+          "cpu": 0.111508,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.112766,
+          "cpu": 0.112759,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.06684,
+          "cpu": 0.066796,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.103928,
+          "cpu": 0.10393,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.102773,
+          "cpu": 0.102776,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B2",
+      "penalties": 32,
+      "fingerprint": "5eebd00dc9285aab646ce95c3de4b4b1c4e0b20645b1b466be2f607466d673b1",
+      "previous": "ea80f6ebbd6fd1206efc555b9fbc43fe43affbc7ca49d007576a7387d4f4d84b",
+      "inputs": "851c0c997524a558fd0028489049b88fac2ec35564b49505d86f88f86c93b887",
+      "rss": 84032,
+      "wall": 0.121843,
+      "cpu": 0.12183,
+      "samples": [
+        {
+          "wall": 0.101572,
+          "cpu": 0.101568,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.121843,
+          "cpu": 0.12183,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.145376,
+          "cpu": 0.145367,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.079343,
+          "cpu": 0.079338,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.135601,
+          "cpu": 0.135594,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "B2",
+      "penalties": 128,
+      "fingerprint": "cc234d82f96f3731849e90db8bc2c6fba512406d44be4150baca5238c9db2318",
+      "previous": "0c9c85bd84a9fa9e693c8142737d7270e88f62eeab0e0a282d7fe2cad4052c49",
+      "inputs": "5f166e666d3162b2b77afe042894586774b0977f32c4915201b4acafbd5cf9ab",
+      "rss": 84436,
+      "wall": 0.111736,
+      "cpu": 0.111738,
+      "samples": [
+        {
+          "wall": 0.070461,
+          "cpu": 0.070408,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.131707,
+          "cpu": 0.131698,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.128917,
+          "cpu": 0.12892,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.069853,
+          "cpu": 0.069855,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.111736,
+          "cpu": 0.111738,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "A3",
+      "penalties": 0,
+      "fingerprint": "c50c7781209ae5a0ef2340ef42e95dd75d18c4f2184b3ffdcbcbf8eea8f28c58",
+      "previous": "5159d2d320f23eb2e5c7d6445676426666fa43ced2d9017c8dd104771c865150",
+      "inputs": "97adc0471bce8cc4e41126cfd88c40cbc1d8c177556e623e52735667e45ca8a5",
+      "rss": 84012,
+      "wall": 0.138504,
+      "cpu": 0.138497,
+      "samples": [
+        {
+          "wall": 0.148803,
+          "cpu": 0.148755,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.154475,
+          "cpu": 0.154476,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.092022,
+          "cpu": 0.092025,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.124439,
+          "cpu": 0.124442,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.138504,
+          "cpu": 0.138497,
+          "rchar": 98,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "A3",
+      "penalties": 32,
+      "fingerprint": "5eebd00dc9285aab646ce95c3de4b4b1c4e0b20645b1b466be2f607466d673b1",
+      "previous": "ea80f6ebbd6fd1206efc555b9fbc43fe43affbc7ca49d007576a7387d4f4d84b",
+      "inputs": "851c0c997524a558fd0028489049b88fac2ec35564b49505d86f88f86c93b887",
+      "rss": 85172,
+      "wall": 0.157178,
+      "cpu": 0.156389,
+      "samples": [
+        {
+          "wall": 0.157178,
+          "cpu": 0.156389,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.172037,
+          "cpu": 0.172021,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.155636,
+          "cpu": 0.15562,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.117336,
+          "cpu": 0.117338,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.157465,
+          "cpu": 0.157466,
+          "rchar": 100,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    },
+    {
+      "tag": "A3",
+      "penalties": 128,
+      "fingerprint": "cc234d82f96f3731849e90db8bc2c6fba512406d44be4150baca5238c9db2318",
+      "previous": "0c9c85bd84a9fa9e693c8142737d7270e88f62eeab0e0a282d7fe2cad4052c49",
+      "inputs": "5f166e666d3162b2b77afe042894586774b0977f32c4915201b4acafbd5cf9ab",
+      "rss": 86152,
+      "wall": 0.219618,
+      "cpu": 0.219597,
+      "samples": [
+        {
+          "wall": 0.181311,
+          "cpu": 0.181293,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.233471,
+          "cpu": 0.233434,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.230543,
+          "cpu": 0.230544,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.179544,
+          "cpu": 0.179535,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        {
+          "wall": 0.219618,
+          "cpu": 0.219597,
+          "rchar": 101,
+          "wchar": 0,
+          "syscr": 2,
+          "syscw": 0,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      ]
+    }
+  ],
+  "l5": [
+    {
+      "tag": "A0",
+      "proof": "9247236a036968abd3b7a4d825cbf35c93fc13eb6c905a9139b5ce56f67a2fc9",
+      "week_wall": 18.698942764999998,
+      "week_cpu": 18.599181148,
+      "transition": 0.7099110190000033,
+      "commands": 97,
+      "matches": 112,
+      "saved": 65,
+      "replay": 18.701431692,
+      "metrics": [
+        {
+          "op": "closed",
+          "parent_cpu": 22.365747992,
+          "child_cpu": 0.00071,
+          "parent_hwm_kib": 570712,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 22.437761,
+          "cpu": 22.335769,
+          "rchar": 42554278,
+          "wchar": 29179891,
+          "syscr": 5781,
+          "syscw": 11159,
+          "read_bytes": 0,
+          "write_bytes": 30056448
+        },
+        {
+          "op": "restart_inspect",
+          "wall": 0.01142237300001625
+        },
+        {
+          "op": "closed",
+          "parent_cpu": 22.535631543,
+          "child_cpu": 0.000677,
+          "parent_hwm_kib": 616948,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 22.515781,
+          "cpu": 22.507079,
+          "rchar": 31861011,
+          "wchar": 63196,
+          "syscr": 3171,
+          "syscw": 37,
+          "read_bytes": 0,
+          "write_bytes": 86016
+        }
+      ],
+      "opens": [
+        1.1314619300000004,
+        1.1790687959999957
+      ]
+    },
+    {
+      "tag": "B1",
+      "proof": "9247236a036968abd3b7a4d825cbf35c93fc13eb6c905a9139b5ce56f67a2fc9",
+      "week_wall": 18.482623046000043,
+      "week_cpu": 18.339372795000003,
+      "transition": 0.7009504819999961,
+      "commands": 97,
+      "matches": 112,
+      "saved": 65,
+      "replay": 18.139951937999996,
+      "metrics": [
+        {
+          "op": "closed",
+          "parent_cpu": 22.935320146,
+          "child_cpu": 0.0006709999999999999,
+          "parent_hwm_kib": 573292,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 23.052624,
+          "cpu": 22.906698,
+          "rchar": 40606395,
+          "wchar": 39153616,
+          "syscr": 5781,
+          "syscw": 11616,
+          "read_bytes": 0,
+          "write_bytes": 40976384
+        },
+        {
+          "op": "restart_inspect",
+          "wall": 0.011761916000011752
+        },
+        {
+          "op": "closed",
+          "parent_cpu": 22.027479327,
+          "child_cpu": 0.0007059999999999999,
+          "parent_hwm_kib": 616620,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 22.033705,
+          "cpu": 21.999394,
+          "rchar": 31861709,
+          "wchar": 63217,
+          "syscr": 3171,
+          "syscw": 37,
+          "read_bytes": 0,
+          "write_bytes": 86016
+        }
+      ],
+      "opens": [
+        1.140931710000018,
+        1.1972355559999812
+      ]
+    },
+    {
+      "tag": "B2",
+      "proof": "9247236a036968abd3b7a4d825cbf35c93fc13eb6c905a9139b5ce56f67a2fc9",
+      "week_wall": 17.91278333400001,
+      "week_cpu": 17.79480036,
+      "transition": 0.6923758290000137,
+      "commands": 97,
+      "matches": 112,
+      "saved": 65,
+      "replay": 17.857533429,
+      "metrics": [
+        {
+          "op": "closed",
+          "parent_cpu": 21.640937402,
+          "child_cpu": 0.0006619999999999999,
+          "parent_hwm_kib": 574136,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 21.735081,
+          "cpu": 21.614338,
+          "rchar": 42554968,
+          "wchar": 29179909,
+          "syscr": 5780,
+          "syscw": 11159,
+          "read_bytes": 0,
+          "write_bytes": 30056448
+        },
+        {
+          "op": "restart_inspect",
+          "wall": 0.01014785600000323
+        },
+        {
+          "op": "closed",
+          "parent_cpu": 21.427781736,
+          "child_cpu": 0.0006479999999999999,
+          "parent_hwm_kib": 617352,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 21.431003,
+          "cpu": 21.399279,
+          "rchar": 31866184,
+          "wchar": 49130,
+          "syscr": 3171,
+          "syscw": 36,
+          "read_bytes": 0,
+          "write_bytes": 69632
+        }
+      ],
+      "opens": [
+        1.1143313720000094,
+        1.1020794469999942
+      ]
+    },
+    {
+      "tag": "A3",
+      "proof": "9247236a036968abd3b7a4d825cbf35c93fc13eb6c905a9139b5ce56f67a2fc9",
+      "week_wall": 17.461581550000005,
+      "week_cpu": 17.368615778,
+      "transition": 0.6919199399999911,
+      "commands": 97,
+      "matches": 112,
+      "saved": 65,
+      "replay": 17.386322952,
+      "metrics": [
+        {
+          "op": "closed",
+          "parent_cpu": 21.21401344,
+          "child_cpu": 0.000655,
+          "parent_hwm_kib": 578484,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 21.282095,
+          "cpu": 21.187042,
+          "rchar": 42554270,
+          "wchar": 29179889,
+          "syscr": 5781,
+          "syscw": 11159,
+          "read_bytes": 0,
+          "write_bytes": 30056448
+        },
+        {
+          "op": "restart_inspect",
+          "wall": 0.008007808000002115
+        },
+        {
+          "op": "closed",
+          "parent_cpu": 20.939365425,
+          "child_cpu": 0.000663,
+          "parent_hwm_kib": 617144,
+          "db_bytes": 14323712
+        },
+        {
+          "op": "footprint",
+          "wall": 20.920465,
+          "cpu": 20.912181,
+          "rchar": 31865485,
+          "wchar": 49118,
+          "syscr": 3172,
+          "syscw": 36,
+          "read_bytes": 0,
+          "write_bytes": 69632
+        }
+      ],
+      "opens": [
+        1.136084124999968,
+        1.1044842979999885
+      ]
+    }
+  ],
+  "method": "Actual Calendar Official Best 15, fixed synthetic 914 players, 3432 results, previous snapshot, 0/32/128 zeros, median of five calculations per fresh process. L5 W52 controlled schedule seed 231, 256 players, 8 × 8, one initial week then three measured weeks per fresh copy and cold restart with full unanchored replay. Week times exclude restart. Physical and logical process I/O include reporting. No additional restore in this microbenchmark.",
+  "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+  "summary": {
+    "columns": [
+      "control",
+      "candidate",
+      "change_percent"
+    ],
+    "seconds_0": [
+      0.137916,
+      0.110629,
+      -19.785594
+    ],
+    "seconds_32": [
+      0.155858,
+      0.119447,
+      -23.36165
+    ],
+    "seconds_128": [
+      0.219344,
+      0.113524,
+      -48.243736
+    ],
+    "week_wall": [
+      18.080262,
+      18.197703,
+      0.649554
+    ],
+    "week_cpu": [
+      17.983898,
+      18.067087,
+      0.46257
+    ],
+    "transition": [
+      0.700915,
+      0.696663,
+      -0.606681
+    ],
+    "replay": [
+      18.043877,
+      17.998743,
+      -0.250138
+    ],
+    "parent_hwm_kib": [
+      574598,
+      573714,
+      -0.153847
+    ],
+    "play_and_audit": [
+      43.578051,
+      44.126207,
+      1.257871
+    ]
+  }
+}

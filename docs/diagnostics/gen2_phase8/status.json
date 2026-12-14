@@ -11,10 +11,20 @@
   },
   "candidate": {
     "pr": 2202,
-    "sha": "a566d2bd472266ab6a00e9e6d1486a64a8e1f320",
+    "sha": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
     "isolated": 49411672869,
     "checks": 46,
-    "sqlite": 1
+    "sqlite": 1,
+    "precursor": "a566d2bd472266ab6a00e9e6d1486a64a8e1f320",
+    "precursor_failed": [
+      49412137866,
+      49412136971
+    ],
+    "fixed": [
+      49413516605,
+      49413516589
+    ],
+    "reason": "Only check W61 for an actual resolve-live-entry mapping. The old guard accessed state before rejecting unrelated requests."
   },
   "profile": {
     "run": 49410169532,
@@ -23,7 +33,71 @@
   "pair": {
     "run": 49412062325,
     "sha": "9eb05b23e23dc901180f3fa845068329c17be404",
-    "status": "pending"
+    "status": "in progress, precursor only"
   },
-  "merged": false
+  "merged": false,
+  "authority": {
+    "pr": 2210,
+    "sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+    "precursor": "8d813b41b2d03c1ba3db1c7cc43e1069f8fe64d4",
+    "precursor_isolated": 49413084006,
+    "focused": 59,
+    "additional": 78,
+    "integration": 1
+  },
+  "joint": {
+    "run": 49414765946,
+    "job": 152099304008,
+    "diagnostics": "0289bbdd5216eb05af274d560e2d9b82a24e0dff",
+    "pins": {
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "unified": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "original": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "finals": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "rank": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "boot": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "pr2196": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "pr2199": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "pr2200": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "pr2201": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "pr2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "pr2205": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "pr2206": "035ac929f3ef9250922310291663be6db131c1bf"
+    },
+    "tree": "bc98dd4e31bfee388508e014df0c37d25013dbcd",
+    "tests": 230,
+    "seconds": 193.65,
+    "log": [
+      "P8_UNIFIED fdfbb63e2f63b77333fb778e349cec45630c5d37",
+      "P8_TREE finals 0d03e4b8b432517d38436e838887ffdec8cdec4b a771533bdc9d34d8491153e40383d6518d1e4c64 5be7ed37e4855069c9c601c017353893fd6c1de4",
+      "P8_TREE rank 5930010650a2b7ae5192f34dbc58e1e84027f3a3 87d829c96d2d7dc22856b9a691270ef37b92341b 0bd1fbe72a7b9a127b4c8f7c5c4bc2c5119adc1e",
+      "P8_TREE boot 2b676f9aa73dd7faddd8913d08e78df44992b8f7 5a34d287d73ff44e380d9a352abddb751788e88c 5c8f365c55f3bdee981aeedbd7e94ad27cc5a5c5",
+      "P8_TREE pr2196 8af2555fd2e0f85a69352ac83a9bcb27031ec72a 2930c050a979446be54420d327f90f6abe20ce99 35a5ba69b8a50a45d74be8fcacf0f55cb25c9add",
+      "P8_TREE pr2199 da8e9fc46f86ef4dda902adf30bc416d9361572e 35cd637bd58d1f519973a1f9b1070dd723ce7b6a a2cc1c07c900b631614c5c1bd16101c536b105c4",
+      "P8_TREE pr2200 007fcb8c23fb70b6dcddd2ee201cea4bd910d604 cc1f5c118ae9d7dc91e92b9e851cb69ba8a54e5e 9a858aa967a9d5551db3f1630560766bcda16069",
+      "P8_TREE pr2201 05f599fa8f58d7370dfb031e5e7d1a90e6389582 87c279bb00a0c0fbb5ff524b998b3b4be101d2ce 0397f041503465218044b741e755109082dc2776",
+      "P8_TREE pr2204 7e726802ab09f596d27d478dd8e96bfdfecf45ad 80b6f2cc4cea5f797d2f941919fc53d42d71097c 6bf863d0dec2f855c38afce77e0072f25a537371",
+      "P8_TREE pr2205 c55f9b23071dc9417a2f8160ca363ea79d30b29d 7252d4f21609647c6c654abc1360db88f1c12319 1a344a0022b984c612b769494e2576fc229f915e",
+      "P8_TREE pr2206 035ac929f3ef9250922310291663be6db131c1bf 2ffe20b3d8ce2c2c55ac0421bd616f9155777c0b bc98dd4e31bfee388508e014df0c37d25013dbcd",
+      "P8_COMBINED 2ffe20b3d8ce2c2c55ac0421bd616f9155777c0b bc98dd4e31bfee388508e014df0c37d25013dbcd"
+    ],
+    "notes": "Temporary detached checkout. No merge or remote integration branch. Excludes later PRs 2208, 2211, 2212."
+  },
+  "rank": {
+    "pr": 2214,
+    "sha": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+    "pair": 49413816081,
+    "summary": "ranking.json",
+    "profile": 49413586435
+  },
+  "startup": {
+    "pr": 2213,
+    "sha": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+    "summary": "startup.json"
+  },
+  "new_findings": [
+    "Older W61 precursor breaks one malformed-command contract in all three platform jobs. Corrected on ffc0d4a5.",
+    "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
+    "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
+  ]
 }

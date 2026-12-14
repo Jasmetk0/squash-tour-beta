@@ -1,0 +1,2150 @@
+{
+  "phase": 8,
+  "area": "MatchEngine / L5 slot encoding",
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "pr": 2199,
+  "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+  "production_files": [
+    "src/beta_engine/experiment_gen2/slot_encoding.py"
+  ],
+  "tests": {
+    "short_linux": {
+      "run": 49411060908,
+      "job": 152086165826,
+      "passed": 34,
+      "seconds": 172.42
+    },
+    "portability": {
+      "run": 49411760845,
+      "harness": "eb04fe38f508372de253f8ec3142fb41469519e4",
+      "windows": {
+        "job": 152088676834,
+        "host": "Windows Server 2022 AMD64 guest, AMD EPYC 9V45, 2 cores / 4 logical, RAM and disk not established, not the reference PC",
+        "python": "3.12.10",
+        "passed": [
+          13,
+          1,
+          5
+        ]
+      },
+      "arm": {
+        "job": 152088677428,
+        "host": "Ubuntu 24.04 ARM64",
+        "python": "3.11.16",
+        "passed": [
+          13,
+          1,
+          5
+        ]
+      },
+      "checks": [
+        "canonical writer ABI and parity",
+        "recovery, hybrid handoff and audit",
+        "internal HTTP, slot checks, Save, restart and full audit with writer verify"
+      ]
+    },
+    "internal": {
+      "run": 49411491643,
+      "job": 152087710534,
+      "passed": [
+        11,
+        25
+      ]
+    },
+    "fast": {
+      "run": 49411491691,
+      "status": "pending"
+    }
+  },
+  "change": "Join verified canonical fragments once per checkpoint or ledger pass. No changes to match simulation, validation, seeds, default runtime, native writer or persistent format.",
+  "profiling": [
+    {
+      "level": "L5",
+      "run": 49410111634,
+      "job": 152082765122,
+      "harness": "7d2196171ce6a662feb24a4bbb590216080c59e2",
+      "python": "3.11.16",
+      "writer": "off",
+      "work": "scripts/benchmark_match_engine.py set (24 production snapshots)",
+      "wall_s": [
+        2.403,
+        2.615
+      ],
+      "cpu_s": [
+        2.403,
+        2.614
+      ],
+      "profiled_wall_s": 3.968,
+      "created_events": 6667,
+      "canonical_hash_calls": 13334,
+      "rng_derive_calls": 81959,
+      "profiled_match_engine_s": 3.683,
+      "digest": "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4"
+    },
+    {
+      "level": "L5",
+      "run": 49410324180,
+      "job": 152083500504,
+      "harness": "4d8af86a6477ad1a1677500b883a051caab5ab45",
+      "python": "3.11.16",
+      "writer": "on",
+      "work": "256 players, W52, 8 × 8, 3 weeks. cProfile on segment process, no replay",
+      "commands": 66,
+      "saves": 50,
+      "matches": 62,
+      "slots": 5,
+      "compositions": 10,
+      "wall_inside_weeks_s": 21.461,
+      "profiled_slot_apply_s": 14.718,
+      "profiled_match_engine_s": 11.414,
+      "profiled_control_rally_s": 4.581,
+      "profiled_composition_s": 1.557,
+      "profiled_json_guards_s": 1.168,
+      "native_writer_calls": 44946,
+      "peak_parent_kib": 582764,
+      "notes": "Nested, instrumented costs. Guard total includes capture. Different runners and workloads. Initial host metadata probe 49409978835 stopped before measurement because no cgroup v2 files existed."
+    }
+  ],
+  "ipc": {
+    "level": "L2",
+    "run": 49411347595,
+    "job": 152087183758,
+    "harness": "8a6171adb8f54eec355ada012fc0b1a82bbd21ba",
+    "host": [
+      "Successfully set up CPython (3.11.16)",
+      "CPU(s):                                  4",
+      "Model name:                              Intel(R) Xeon(R) 6975P-C",
+      "Thread(s) per core:                      2",
+      "Core(s) per socket:                      2",
+      "MemTotal:       16077528 kB"
+    ],
+    "order": [
+      0,
+      2,
+      4,
+      4,
+      2,
+      0
+    ],
+    "batch_sizes": [
+      24,
+      1,
+      2,
+      8,
+      24
+    ],
+    "writer": "on",
+    "scope": "Fresh processes per trial, pool reused across five batches. First 24 include spawn. Exact MatchInputSnapshot and MatchResult JSON. End-to-end CPU includes startup, input preparation and proof hashing. Batch wall excludes proof, setup and shutdown. Sampled tree RSS at ~100 ms may miss peaks and count shared pages twice. Payload excludes framing. No SQLite or L5 commands in IPC experiment.",
+    "fingerprints": [
+      "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4",
+      "7eb7e46f6d7c725b63216e731ebd290267e3ae6ac04228418562b606ee6a03a8",
+      "957bb40c53ba132a76ebd48ee5ea586f6c9908372af3e09bb042a09519507a6d",
+      "0243f344469606b5e0a91c3dc214ccc54e8acb136df70be3cd9aa01aef89215c",
+      "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4"
+    ],
+    "tx_per_batch": [
+      207657,
+      8644,
+      17301,
+      69131,
+      207657
+    ],
+    "rx_per_batch": [
+      18571356,
+      898821,
+      2047327,
+      6939431,
+      18571356
+    ],
+    "means": [
+      {
+        "workers": 0,
+        "wall_per_batch": [
+          2.233074,
+          0.090033,
+          0.204022,
+          0.76532,
+          2.15135
+        ],
+        "parent_cpu_per_batch": [
+          2.232942,
+          0.089933,
+          0.203957,
+          0.765195,
+          2.150892
+        ],
+        "validation_cpu_per_batch": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_parent_mib": 170.94140625,
+        "peak_tree_mib": 169.4375,
+        "total_cpu": 7.0605787079999995
+      },
+      {
+        "workers": 2,
+        "wall_per_batch": [
+          1.974599,
+          0.126305,
+          0.170279,
+          0.537827,
+          1.59002
+        ],
+        "parent_cpu_per_batch": [
+          1.379217,
+          0.029998,
+          0.069125,
+          0.362944,
+          1.244486
+        ],
+        "validation_cpu_per_batch": [
+          1.355159,
+          0.028197,
+          0.065726,
+          0.354073,
+          1.222312
+        ],
+        "peak_parent_mib": 201.25390625,
+        "peak_tree_mib": 326.96875,
+        "total_cpu": 11.566245481500001
+      },
+      {
+        "workers": 4,
+        "wall_per_batch": [
+          2.007944,
+          0.127484,
+          0.173614,
+          0.526376,
+          1.5282
+        ],
+        "parent_cpu_per_batch": [
+          1.341517,
+          0.030036,
+          0.073915,
+          0.332841,
+          1.284858
+        ],
+        "validation_cpu_per_batch": [
+          1.328032,
+          0.028227,
+          0.070386,
+          0.324773,
+          1.277604
+        ],
+        "peak_parent_mib": 202.236328125,
+        "peak_tree_mib": 441.48828125,
+        "total_cpu": 14.4430628215
+      }
+    ],
+    "raw": [
+      {
+        "tree_peak_kib": 173456,
+        "n": 0,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 2.3160379870000014,
+            "cpu": 2.315903841,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.08991672199999812,
+            "cpu": 0.08971757999999985,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.20345525900000894,
+            "cpu": 0.20343558700000042,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.7667497840000124,
+            "cpu": 0.7665765179999999,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 2.1585742870000075,
+            "cpu": 2.157986029,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 7.207435875,
+        "worker_cpu": 0,
+        "peak_parent": 175072
+      },
+      {
+        "tree_peak_kib": 335288,
+        "n": 2,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 1.9685597380000104,
+            "cpu": 1.293105518,
+            "validation": 1.270494128,
+            "workers": [
+              [
+                12,
+                1.2192736710000005,
+                58956
+              ],
+              [
+                12,
+                1.284156193,
+                58388
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18588434,
+              "wchar": 226007,
+              "syscr": 353,
+              "syscw": 54,
+              "read_bytes": 0,
+              "write_bytes": 16384,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.12495035099999541,
+            "cpu": 0.029459441000000197,
+            "validation": 0.027883366000000187,
+            "workers": [
+              [
+                1,
+                0.0949206090000001,
+                58956
+              ]
+            ],
+            "tx": 8644,
+            "rx": 898821,
+            "parent_io": {
+              "rchar": 899085,
+              "wchar": 8862,
+              "syscr": 18,
+              "syscw": 2,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.17023080700001003,
+            "cpu": 0.0655990209999997,
+            "validation": 0.06205817499999977,
+            "workers": [
+              [
+                1,
+                0.104034599,
+                58388
+              ],
+              [
+                1,
+                0.12967982999999994,
+                58956
+              ]
+            ],
+            "tx": 17301,
+            "rx": 2047327,
+            "parent_io": {
+              "rchar": 2047746,
+              "wchar": 17737,
+              "syscr": 38,
+              "syscw": 4,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.5534398360000097,
+            "cpu": 0.3577939840000002,
+            "validation": 0.34804870200000027,
+            "workers": [
+              [
+                4,
+                0.4165708220000002,
+                58664
+              ],
+              [
+                4,
+                0.43784086300000014,
+                60236
+              ]
+            ],
+            "tx": 69131,
+            "rx": 6939431,
+            "parent_io": {
+              "rchar": 6940781,
+              "wchar": 70875,
+              "syscr": 128,
+              "syscw": 16,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 1.530995665000006,
+            "cpu": 1.1851605250000001,
+            "validation": 1.1643551050000012,
+            "workers": [
+              [
+                12,
+                1.243173856999999,
+                59176
+              ],
+              [
+                12,
+                1.2231449569999997,
+                60236
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18575186,
+              "wchar": 212889,
+              "syscr": 344,
+              "syscw": 48,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 4.635345368,
+        "worker_cpu": 6.860024,
+        "peak_parent": 205644
+      },
+      {
+        "tree_peak_kib": 452992,
+        "n": 4,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 1.9611250290000015,
+            "cpu": 1.292012219,
+            "validation": 1.2777762400000003,
+            "workers": [
+              [
+                7,
+                0.7982408679999998,
+                57032
+              ],
+              [
+                6,
+                0.8087520159999998,
+                58600
+              ],
+              [
+                6,
+                0.733074388,
+                58468
+              ],
+              [
+                5,
+                0.732901578,
+                58576
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18584022,
+              "wchar": 221437,
+              "syscr": 349,
+              "syscw": 56,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.12732822700000668,
+            "cpu": 0.029771239999999644,
+            "validation": 0.02815839099999984,
+            "workers": [
+              [
+                1,
+                0.09671190600000013,
+                58960
+              ]
+            ],
+            "tx": 8644,
+            "rx": 898821,
+            "parent_io": {
+              "rchar": 899081,
+              "wchar": 8862,
+              "syscr": 18,
+              "syscw": 2,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.17255696899999862,
+            "cpu": 0.07317423599999984,
+            "validation": 0.06975434800000002,
+            "workers": [
+              [
+                1,
+                0.09875486200000005,
+                58468
+              ],
+              [
+                1,
+                0.13070079199999984,
+                58632
+              ]
+            ],
+            "tx": 17301,
+            "rx": 2047327,
+            "parent_io": {
+              "rchar": 2047742,
+              "wchar": 17737,
+              "syscr": 38,
+              "syscw": 4,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.5332628639999939,
+            "cpu": 0.3395795760000002,
+            "validation": 0.3312624129999997,
+            "workers": [
+              [
+                2,
+                0.253475275,
+                57364
+              ],
+              [
+                1,
+                0.21964493500000004,
+                58960
+              ],
+              [
+                2,
+                0.3236983310000001,
+                58516
+              ],
+              [
+                3,
+                0.37101723799999986,
+                59144
+              ]
+            ],
+            "tx": 69131,
+            "rx": 6939431,
+            "parent_io": {
+              "rchar": 6940777,
+              "wchar": 70875,
+              "syscr": 128,
+              "syscw": 16,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 1.5125605180000008,
+            "cpu": 1.2765503629999997,
+            "validation": 1.2698808229999998,
+            "workers": [
+              [
+                6,
+                0.7134553369999999,
+                58960
+              ],
+              [
+                5,
+                0.7905177809999997,
+                58772
+              ],
+              [
+                7,
+                0.8032176360000005,
+                58516
+              ],
+              [
+                6,
+                0.7454461670000001,
+                59144
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18575182,
+              "wchar": 212889,
+              "syscr": 344,
+              "syscw": 48,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 4.713187297,
+        "worker_cpu": 9.651627,
+        "peak_parent": 205804
+      },
+      {
+        "tree_peak_kib": 451176,
+        "n": 4,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 2.054763402000006,
+            "cpu": 1.391022229,
+            "validation": 1.3782870330000008,
+            "workers": [
+              [
+                6,
+                0.7371587319999999,
+                58688
+              ],
+              [
+                6,
+                0.7877305590000003,
+                58744
+              ],
+              [
+                5,
+                0.87927796,
+                58132
+              ],
+              [
+                7,
+                0.7187644709999998,
+                56144
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18584022,
+              "wchar": 221437,
+              "syscr": 349,
+              "syscw": 56,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.12763955399999816,
+            "cpu": 0.030301227000000264,
+            "validation": 0.02829466500000022,
+            "workers": [
+              [
+                1,
+                0.09681128699999997,
+                56144
+              ]
+            ],
+            "tx": 8644,
+            "rx": 898821,
+            "parent_io": {
+              "rchar": 899081,
+              "wchar": 8862,
+              "syscr": 18,
+              "syscw": 2,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.17467190500001095,
+            "cpu": 0.0746562019999999,
+            "validation": 0.07101824400000023,
+            "workers": [
+              [
+                1,
+                0.09924293100000003,
+                58132
+              ],
+              [
+                1,
+                0.13305845699999996,
+                58688
+              ]
+            ],
+            "tx": 17301,
+            "rx": 2047327,
+            "parent_io": {
+              "rchar": 2047742,
+              "wchar": 17737,
+              "syscr": 38,
+              "syscw": 4,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.5194887890000075,
+            "cpu": 0.3261030070000004,
+            "validation": 0.31828372200000077,
+            "workers": [
+              [
+                2,
+                0.23208309500000013,
+                58744
+              ],
+              [
+                2,
+                0.34233744599999993,
+                58016
+              ],
+              [
+                2,
+                0.38231094499999996,
+                59292
+              ],
+              [
+                2,
+                0.20825353699999982,
+                58688
+              ]
+            ],
+            "tx": 69131,
+            "rx": 6939431,
+            "parent_io": {
+              "rchar": 6940777,
+              "wchar": 70875,
+              "syscr": 128,
+              "syscw": 16,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 1.5438387129999995,
+            "cpu": 1.2931660739999997,
+            "validation": 1.2853276559999984,
+            "workers": [
+              [
+                6,
+                0.7208020400000004,
+                59032
+              ],
+              [
+                6,
+                0.7515865370000001,
+                58688
+              ],
+              [
+                5,
+                0.7439603100000001,
+                58984
+              ],
+              [
+                7,
+                0.7645725140000001,
+                59420
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18575182,
+              "wchar": 212889,
+              "syscr": 346,
+              "syscw": 48,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 4.854443346,
+        "worker_cpu": 9.666868,
+        "peak_parent": 208376
+      },
+      {
+        "tree_peak_kib": 334344,
+        "n": 2,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 1.9806374190000042,
+            "cpu": 1.465328965,
+            "validation": 1.439823151,
+            "workers": [
+              [
+                12,
+                1.164199329,
+                58240
+              ],
+              [
+                12,
+                1.2806095439999996,
+                58688
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18584022,
+              "wchar": 217163,
+              "syscr": 349,
+              "syscw": 52,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.12766055299999834,
+            "cpu": 0.030536019999999997,
+            "validation": 0.02851052499999973,
+            "workers": [
+              [
+                1,
+                0.09590745800000011,
+                58240
+              ]
+            ],
+            "tx": 8644,
+            "rx": 898821,
+            "parent_io": {
+              "rchar": 899081,
+              "wchar": 8862,
+              "syscr": 18,
+              "syscw": 2,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.17032744000000832,
+            "cpu": 0.07265057899999983,
+            "validation": 0.06939298399999982,
+            "workers": [
+              [
+                1,
+                0.09697435999999993,
+                58688
+              ],
+              [
+                1,
+                0.1295902550000001,
+                58240
+              ]
+            ],
+            "tx": 17301,
+            "rx": 2047327,
+            "parent_io": {
+              "rchar": 2047742,
+              "wchar": 17737,
+              "syscr": 38,
+              "syscw": 4,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.5222135279999947,
+            "cpu": 0.3680940749999997,
+            "validation": 0.36009685499999966,
+            "workers": [
+              [
+                3,
+                0.40513655199999965,
+                59712
+              ],
+              [
+                5,
+                0.4428183779999997,
+                58608
+              ]
+            ],
+            "tx": 69131,
+            "rx": 6939431,
+            "parent_io": {
+              "rchar": 6940777,
+              "wchar": 70875,
+              "syscr": 128,
+              "syscw": 16,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 1.6490446239999983,
+            "cpu": 1.3038115319999997,
+            "validation": 1.2802693999999986,
+            "workers": [
+              [
+                12,
+                1.2352357250000003,
+                60068
+              ],
+              [
+                12,
+                1.1236147989999998,
+                58736
+              ]
+            ],
+            "tx": 207657,
+            "rx": 18571356,
+            "parent_io": {
+              "rchar": 18575182,
+              "wchar": 212889,
+              "syscr": 344,
+              "syscw": 48,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 4.951106595,
+        "worker_cpu": 6.686015,
+        "peak_parent": 206524
+      },
+      {
+        "tree_peak_kib": 173552,
+        "n": 0,
+        "batches": [
+          {
+            "count": 24,
+            "wall": 2.1501107389999987,
+            "cpu": 2.149979476,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 1,
+            "wall": 0.09014933100000633,
+            "cpu": 0.09014876700000007,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 2,
+            "wall": 0.20458924999999795,
+            "cpu": 0.20447922899999993,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 8,
+            "wall": 0.7638911870000129,
+            "cpu": 0.7638127959999998,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          },
+          {
+            "count": 24,
+            "wall": 2.1441260099999937,
+            "cpu": 2.143797105,
+            "validation": 0,
+            "workers": [],
+            "tx": 0,
+            "rx": 0,
+            "parent_io": {
+              "rchar": 98,
+              "wchar": 0,
+              "syscr": 2,
+              "syscw": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "cancelled_write_bytes": 0
+            }
+          }
+        ],
+        "parent_cpu": 6.913721541,
+        "worker_cpu": 0,
+        "peak_parent": 175016
+      }
+    ],
+    "decision": "Do not enable a match pool globally. The warm 24-match batch accelerated but aggregate CPU and simultaneous RSS rose. One-match latency worsened. Original #2189 has no active match pool."
+  },
+  "benchmarks": {
+    "method": "Pinned tools/gen2_controlled_bench/matrix.py and segment.py with diagnostic child and Restore wrapper. B = #2189, S = #2199. BSSB. Prepare a single native HTTP/SQLite source per scenario. Verify every private copy by SHA-256. One process for play and Save, another for restart and replay_audit(from_anchor=False). Separate Restore to penultimate week and reopen. Both runtimes G2_L5/G2_SHARE/G2_INCR/G2_K27/G2_SERIAL_RESULT_BYTES=1, G2_CPP_CANONICAL=on, PYTHONHASHSEED=0, no slot pool or row sharing. W52 synthetic schedule from #2096, seed 231. Technical Run IDs belong to the prepared fixture; do not compare absolute times across scenarios.",
+    "integrity": "matrix.compare(roots=True) compares all ordered command, preview and result digests, match JSON, inspection and logical history, every Saved identity and root. After Restore, reopen and compare checkpoint, Tour, lifecycle and health and new root against all arms. Database lengths are not evidence of physical file equality.",
+    "metrics": "Means are [B, S, percent change]. Seconds and MiB, bytes elsewhere. Total includes process startup, cold reopen, Save, replay, proof and timing instrumentation, excludes source prep and Restore. Parent/child CPU from process_time and reaped descendants. Peak tree RSS sampled ~100ms, shared pages counted repeatedly, parent high water from getrusage. DB+WAL sampled at week boundaries. /proc/self/io includes interpreter, file cache and harness I/O. Logical OS char counters are separate from logical L5Store blob counters. Store counters sampled before Driver.close and exclude separate audit store. Zero physical read means kernel did not charge storage reads, not absence of database reads.",
+    "short": {
+      "level": "L2",
+      "run": 49411060908,
+      "job": 152086165826,
+      "harness": "0667b2176f0a7db0f9504bf30b313d32f7f9b9be",
+      "input": {
+        "args": {
+          "trees": "/home/runner/work/squash-tour-beta/squash-tour-beta/trees",
+          "work": "/home/runner/work/_temp/work",
+          "out": "/home/runner/work/_temp/out",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+          "profile_next": false,
+          "order": "BSSB",
+          "population": 64,
+          "width": 52,
+          "editions": 4,
+          "size": 8,
+          "weeks": 3,
+          "block": 3,
+          "input_hash": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95"
+        },
+        "pins": {
+          "original": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "integrated": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e"
+        },
+        "modes": {
+          "A": [
+            "original",
+            0,
+            "full",
+            0
+          ],
+          "B": [
+            "integrated",
+            0,
+            "full",
+            0
+          ],
+          "S": [
+            "candidate",
+            0,
+            "full",
+            0
+          ],
+          "R": [
+            "candidate",
+            0,
+            "full",
+            1
+          ],
+          "P": [
+            "candidate",
+            4,
+            "full",
+            0
+          ],
+          "K": [
+            "candidate",
+            4,
+            "compact",
+            0
+          ],
+          "C": [
+            "candidate",
+            4,
+            "compact",
+            1
+          ]
+        },
+        "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+        "bytes": 557056,
+        "harness": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+        "segment": "8c1cccc290137b38c68534f996589021df2dd8d744e5507242337e7ce1b2d1b2",
+        "native_fixture": "b0d0ba7ecf23e2d77d8f951a808f741fa348eb6f203e30fd9fef8cf17d1b8dbc",
+        "python": "3.11.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "sqlite": "3.46.1",
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_model": "model name\t: AMD EPYC 9V45 96-Core Processor",
+        "deps": {
+          "sqlalchemy": "2.1.6",
+          "pydantic": "2.14.2",
+          "pydantic-core": "2.50.2",
+          "fastapi": "0.162.0",
+          "pytest": "9.2.0"
+        }
+      },
+      "means": {
+        "total": [
+          17.51023,
+          17.34676,
+          -0.934
+        ],
+        "cpu": [
+          15.44911,
+          15.25847,
+          -1.234
+        ],
+        "opening": [
+          0.84332,
+          0.78286,
+          -7.169
+        ],
+        "restart": [
+          0.80832,
+          0.80262,
+          -0.706
+        ],
+        "play": [
+          4.09638,
+          3.9357,
+          -3.923
+        ],
+        "slots": [
+          3.0891,
+          2.9435,
+          -4.713
+        ],
+        "preview": [
+          0.26617,
+          0.27028,
+          1.545
+        ],
+        "execute": [
+          3.36501,
+          3.21463,
+          -4.469
+        ],
+        "inspect": [
+          0.02208,
+          0.01992,
+          -9.796
+        ],
+        "save": [
+          0.31041,
+          0.30603,
+          -1.41
+        ],
+        "replay": [
+          4.37937,
+          4.38038,
+          0.023
+        ],
+        "restore": [
+          1.15359,
+          1.15661,
+          0.262
+        ],
+        "restore_cpu": [
+          1.15272,
+          1.15551,
+          0.242
+        ],
+        "parent_hwm_mib": [
+          403.08984,
+          403.91016,
+          0.204
+        ],
+        "tree_peak_mib": [
+          403.25781,
+          404.30078,
+          0.259
+        ],
+        "play_tree_mib": [
+          379.72461,
+          376.67969,
+          -0.802
+        ],
+        "db_wal": [
+          8152344,
+          8152344,
+          0
+        ],
+        "db": [
+          3993600,
+          3993600,
+          0
+        ],
+        "read": [
+          0,
+          0,
+          null
+        ],
+        "write": [
+          9242624,
+          9179136,
+          -0.687
+        ],
+        "logical_read": [
+          64804346.5,
+          64822834,
+          0.029
+        ],
+        "logical_write": [
+          8968883,
+          8913425,
+          -0.618
+        ],
+        "blobs_read": [
+          58,
+          58,
+          0
+        ],
+        "blobs_written": [
+          261,
+          261,
+          0
+        ],
+        "compositions": [
+          10,
+          10,
+          0
+        ]
+      },
+      "raw": [
+        {
+          "trial": "1B",
+          "arm": "B",
+          "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+          "times": {
+            "inspect": 0.021935618000043178,
+            "preview": 0.267612523999901,
+            "execute": 3.362198139000043,
+            "next-slot": 3.0922599729999547,
+            "save": 0.30762208200025043,
+            "confirm-result": 0.13977364899994882,
+            "create-edition": 0.03931954000006499,
+            "transition": 0.20106266499988124,
+            "submit": 0.10427892199999178,
+            "approve": 0.024500205000094866,
+            "draw": 0.028615709000007428
+          },
+          "rankings": [
+            {
+              "authorities": 4,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 8,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 4,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            }
+          ],
+          "runtime_phases": {
+            "preview": 0.11601237299981904,
+            "apply": 2.7565750329999332,
+            "increment": 0.21771436100027586,
+            "journal": 0.016566547000195442,
+            "validate": 0.04471137100006217,
+            "life_history": 0.013529653999853508,
+            "close": 0.006624584999940453
+          },
+          "replay": 4.305147515999977,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 38,
+          "saves": 30,
+          "matches": 34,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 8.694234973999983,
+              "tree_peak_kib": 388328
+            },
+            {
+              "offset": 3,
+              "wall": 8.627337522999994,
+              "tree_peak_kib": 412960
+            }
+          ],
+          "total_wall": 17.321572496999977,
+          "parent_cpu": 15.257399027999998,
+          "child_cpu": 0.001367,
+          "parent_hwm_kib": 412732,
+          "tree_peak_kib": 412960,
+          "db_bytes": 3993600,
+          "initial_open": 0.8668862260000196,
+          "cold_reopen": [
+            0.7912977080000019
+          ],
+          "play_wall": 4.093576001999963,
+          "peak_db_wal_bytes": 8152344,
+          "early": [
+            0.8489321960000211,
+            0.10918561999994836,
+            3.135458185999994
+          ],
+          "late": [
+            0.8489321960000211,
+            0.10918561999994836,
+            3.135458185999994
+          ],
+          "end": [
+            0,
+            7
+          ],
+          "io": [
+            {
+              "rchar": 33723950,
+              "wchar": 8961127,
+              "syscr": 3529,
+              "syscw": 3451,
+              "read_bytes": 0,
+              "write_bytes": 9220096,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 31061756,
+              "wchar": 63219,
+              "syscr": 2872,
+              "syscw": 37,
+              "read_bytes": 0,
+              "write_bytes": 86016,
+              "cancelled_write_bytes": 65536
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 58,
+              "blobs_written": 261,
+              "bloom_positive": 0,
+              "bytes_read": 3216359,
+              "bytes_written": 3148474,
+              "headers_read": 31,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 5
+            },
+            {
+              "blobs_read": 50,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 3258516,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 22312,
+            "bytes": 96669063,
+            "composed_slots": 10,
+            "reused_results": 68
+          },
+          "restore": {
+            "wall": 1.1678956160000098,
+            "cpu": 1.1669618860000002,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "b3e10613acf1d6dc54f172d1de6032814ca6dfe5be6230b52bf6d9669b6d5225",
+              "tour": "b712f3926920131a5f64f4fbdbbf9d22d617e24081a610ff3d2d5ac6662caaa6",
+              "week": [
+                0,
+                6
+              ],
+              "events": 6,
+              "receipts": 25,
+              "history": {
+                "lifecycle.states": [
+                  6,
+                  "d4195d3f5d72a2ed77c9c1e1697e6e1a4b8c36867880777ad7e93927b9c926b8"
+                ],
+                "health.states": [
+                  6,
+                  "3fab0b31b40504f81c6ca503a1ae3dd919a7199079eec29ddb475a095ee8273f"
+                ]
+              }
+            },
+            "root": "1e845e80068372290998ff6dbf6a0409d2ee3867874d68ace538b15f6d37622b"
+          },
+          "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e"
+        },
+        {
+          "trial": "2S",
+          "arm": "S",
+          "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+          "times": {
+            "inspect": 0.020034154000086346,
+            "preview": 0.28958595300025536,
+            "execute": 3.234052269999893,
+            "next-slot": 2.9561468170000467,
+            "save": 0.31026986499995246,
+            "confirm-result": 0.14443944499998906,
+            "create-edition": 0.04676112900011731,
+            "transition": 0.226729166000041,
+            "submit": 0.09887573599996813,
+            "approve": 0.02327782100002196,
+            "draw": 0.027408108999964043
+          },
+          "rankings": [
+            {
+              "authorities": 4,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 8,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 4,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            }
+          ],
+          "runtime_phases": {
+            "preview": 0.11665510099982157,
+            "apply": 2.678520336999611,
+            "increment": 0.187937035000175,
+            "journal": 0.01830645800015418,
+            "validate": 0.043943093999985194,
+            "life_history": 0.014863265999906616,
+            "close": 0.006835481999928561
+          },
+          "replay": 4.3761803029999555,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 38,
+          "saves": 30,
+          "matches": 34,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 8.535192171999995,
+              "tree_peak_kib": 385720
+            },
+            {
+              "offset": 3,
+              "wall": 8.795940331999986,
+              "tree_peak_kib": 413980
+            }
+          ],
+          "total_wall": 17.33113250399998,
+          "parent_cpu": 15.255380551,
+          "child_cpu": 0.00136,
+          "parent_hwm_kib": 413472,
+          "tree_peak_kib": 413980,
+          "db_bytes": 3993600,
+          "initial_open": 0.7618115119999516,
+          "cold_reopen": [
+            0.7945332609999696
+          ],
+          "play_wall": 3.9808559480000554,
+          "peak_db_wal_bytes": 8152344,
+          "early": [
+            0.7647486070000014,
+            0.14140469500000563,
+            3.0747026460000484
+          ],
+          "late": [
+            0.7647486070000014,
+            0.14140469500000563,
+            3.0747026460000484
+          ],
+          "end": [
+            0,
+            7
+          ],
+          "io": [
+            {
+              "rchar": 33756673,
+              "wchar": 8864304,
+              "syscr": 3529,
+              "syscw": 3445,
+              "read_bytes": 0,
+              "write_bytes": 9109504,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 31066161,
+              "wchar": 49120,
+              "syscr": 2872,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632,
+              "cancelled_write_bytes": 65536
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 58,
+              "blobs_written": 261,
+              "bloom_positive": 0,
+              "bytes_read": 3216359,
+              "bytes_written": 3148474,
+              "headers_read": 31,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 5
+            },
+            {
+              "blobs_read": 50,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 3258516,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 22312,
+            "bytes": 96669063,
+            "composed_slots": 10,
+            "reused_results": 68
+          },
+          "restore": {
+            "wall": 1.1204980530000057,
+            "cpu": 1.11928822,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "b3e10613acf1d6dc54f172d1de6032814ca6dfe5be6230b52bf6d9669b6d5225",
+              "tour": "b712f3926920131a5f64f4fbdbbf9d22d617e24081a610ff3d2d5ac6662caaa6",
+              "week": [
+                0,
+                6
+              ],
+              "events": 6,
+              "receipts": 25,
+              "history": {
+                "lifecycle.states": [
+                  6,
+                  "d4195d3f5d72a2ed77c9c1e1697e6e1a4b8c36867880777ad7e93927b9c926b8"
+                ],
+                "health.states": [
+                  6,
+                  "3fab0b31b40504f81c6ca503a1ae3dd919a7199079eec29ddb475a095ee8273f"
+                ]
+              }
+            },
+            "root": "1e845e80068372290998ff6dbf6a0409d2ee3867874d68ace538b15f6d37622b"
+          },
+          "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e"
+        },
+        {
+          "trial": "3S",
+          "arm": "S",
+          "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+          "times": {
+            "inspect": 0.019800978999967356,
+            "preview": 0.2509788989997901,
+            "execute": 3.1952012590000436,
+            "next-slot": 2.930846178999957,
+            "save": 0.3017912600000727,
+            "confirm-result": 0.13281280499995773,
+            "create-edition": 0.03851413199993203,
+            "transition": 0.1958639099999573,
+            "submit": 0.09841533900004151,
+            "approve": 0.02250525900001321,
+            "draw": 0.027222533999974985
+          },
+          "rankings": [
+            {
+              "authorities": 4,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 8,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 4,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            }
+          ],
+          "runtime_phases": {
+            "preview": 0.11254484800002729,
+            "apply": 2.6529162259999453,
+            "increment": 0.18698495399991089,
+            "journal": 0.01577190499989456,
+            "validate": 0.04247680999998238,
+            "life_history": 0.013034183999934612,
+            "close": 0.006680235000089851
+          },
+          "replay": 4.384585077999986,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 38,
+          "saves": 30,
+          "matches": 34,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 8.429698673999951,
+              "tree_peak_kib": 385720
+            },
+            {
+              "offset": 3,
+              "wall": 8.93268016799999,
+              "tree_peak_kib": 414028
+            }
+          ],
+          "total_wall": 17.36237884199994,
+          "parent_cpu": 15.258815463000001,
+          "child_cpu": 0.001375,
+          "parent_hwm_kib": 413736,
+          "tree_peak_kib": 414028,
+          "db_bytes": 3993600,
+          "initial_open": 0.8039120480000292,
+          "cold_reopen": [
+            0.8106995489999917
+          ],
+          "play_wall": 3.890540761000011,
+          "peak_db_wal_bytes": 8152344,
+          "early": [
+            0.7745745359999887,
+            0.10562723599997526,
+            3.010338989000047
+          ],
+          "late": [
+            0.7745745359999887,
+            0.10562723599997526,
+            3.010338989000047
+          ],
+          "end": [
+            0,
+            7
+          ],
+          "io": [
+            {
+              "rchar": 33756673,
+              "wchar": 8864294,
+              "syscr": 3529,
+              "syscw": 3445,
+              "read_bytes": 0,
+              "write_bytes": 9109504,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 31066161,
+              "wchar": 49132,
+              "syscr": 2872,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632,
+              "cancelled_write_bytes": 65536
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 58,
+              "blobs_written": 261,
+              "bloom_positive": 0,
+              "bytes_read": 3216359,
+              "bytes_written": 3148474,
+              "headers_read": 31,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 5
+            },
+            {
+              "blobs_read": 50,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 3258516,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 22312,
+            "bytes": 96669063,
+            "composed_slots": 10,
+            "reused_results": 68
+          },
+          "restore": {
+            "wall": 1.192723466000018,
+            "cpu": 1.1917292670000001,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "b3e10613acf1d6dc54f172d1de6032814ca6dfe5be6230b52bf6d9669b6d5225",
+              "tour": "b712f3926920131a5f64f4fbdbbf9d22d617e24081a610ff3d2d5ac6662caaa6",
+              "week": [
+                0,
+                6
+              ],
+              "events": 6,
+              "receipts": 25,
+              "history": {
+                "lifecycle.states": [
+                  6,
+                  "d4195d3f5d72a2ed77c9c1e1697e6e1a4b8c36867880777ad7e93927b9c926b8"
+                ],
+                "health.states": [
+                  6,
+                  "3fab0b31b40504f81c6ca503a1ae3dd919a7199079eec29ddb475a095ee8273f"
+                ]
+              }
+            },
+            "root": "1e845e80068372290998ff6dbf6a0409d2ee3867874d68ace538b15f6d37622b"
+          },
+          "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e"
+        },
+        {
+          "trial": "4B",
+          "arm": "B",
+          "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+          "times": {
+            "inspect": 0.02222532900003671,
+            "preview": 0.2647267720003015,
+            "execute": 3.3678227890000016,
+            "next-slot": 3.0859413080000877,
+            "save": 0.3131911620000096,
+            "confirm-result": 0.14669786799998974,
+            "create-edition": 0.04167009900015728,
+            "transition": 0.20550124399989045,
+            "submit": 0.10227503400005844,
+            "approve": 0.023521099000049617,
+            "draw": 0.026942909000069903
+          },
+          "rankings": [
+            {
+              "authorities": 4,
+              "matches": 16,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 8,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            },
+            {
+              "authorities": 4,
+              "matches": 4,
+              "rows": 8,
+              "row_groups": 4,
+              "calendars": 4
+            }
+          ],
+          "runtime_phases": {
+            "preview": 0.11804921300000615,
+            "apply": 2.775795007000113,
+            "increment": 0.2165299519998598,
+            "journal": 0.016281770000091456,
+            "validate": 0.04460935599996674,
+            "life_history": 0.013653075000036097,
+            "close": 0.007094475999963379
+          },
+          "replay": 4.4535981520000405,
+          "pool": {
+            "worker_hwm_mb": 0
+          },
+          "replay_pool": {},
+          "first": [
+            0,
+            4
+          ],
+          "commands": 38,
+          "saves": 30,
+          "matches": 34,
+          "processes": [
+            {
+              "offset": 0,
+              "wall": 8.661457331000008,
+              "tree_peak_kib": 389348
+            },
+            {
+              "offset": 3,
+              "wall": 9.037422633999995,
+              "tree_peak_kib": 412912
+            }
+          ],
+          "total_wall": 17.698879965000003,
+          "parent_cpu": 15.638033773,
+          "child_cpu": 0.001425,
+          "parent_hwm_kib": 412796,
+          "tree_peak_kib": 412912,
+          "db_bytes": 3993600,
+          "initial_open": 0.8197589149999658,
+          "cold_reopen": [
+            0.8253492800000117
+          ],
+          "play_wall": 4.099191140000016,
+          "peak_db_wal_bytes": 8152344,
+          "early": [
+            0.8475424929999917,
+            0.10865477400000145,
+            3.142993873000023
+          ],
+          "late": [
+            0.8475424929999917,
+            0.10865477400000145,
+            3.142993873000023
+          ],
+          "end": [
+            0,
+            7
+          ],
+          "io": [
+            {
+              "rchar": 33756749,
+              "wchar": 8864301,
+              "syscr": 3529,
+              "syscw": 3445,
+              "read_bytes": 0,
+              "write_bytes": 9109504,
+              "cancelled_write_bytes": 32768
+            },
+            {
+              "rchar": 31066238,
+              "wchar": 49119,
+              "syscr": 2872,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632,
+              "cancelled_write_bytes": 65536
+            }
+          ],
+          "db": [
+            {
+              "blobs_read": 58,
+              "blobs_written": 261,
+              "bloom_positive": 0,
+              "bytes_read": 3216359,
+              "bytes_written": 3148474,
+              "headers_read": 31,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 5
+            },
+            {
+              "blobs_read": 50,
+              "blobs_written": 0,
+              "bloom_positive": 0,
+              "bytes_read": 3258516,
+              "bytes_written": 0,
+              "headers_read": 1,
+              "index_hits": 0,
+              "index_misses": 0,
+              "scans": 0,
+              "segments_loaded": 0
+            }
+          ],
+          "writer": {
+            "calls": 22312,
+            "bytes": 96669063,
+            "composed_slots": 10,
+            "reused_results": 68
+          },
+          "restore": {
+            "wall": 1.1392815350000092,
+            "cpu": 1.138487803,
+            "logical": {
+              "head": "phase8-restore",
+              "cp": "b3e10613acf1d6dc54f172d1de6032814ca6dfe5be6230b52bf6d9669b6d5225",
+              "tour": "b712f3926920131a5f64f4fbdbbf9d22d617e24081a610ff3d2d5ac6662caaa6",
+              "week": [
+                0,
+                6
+              ],
+              "events": 6,
+              "receipts": 25,
+              "history": {
+                "lifecycle.states": [
+                  6,
+                  "d4195d3f5d72a2ed77c9c1e1697e6e1a4b8c36867880777ad7e93927b9c926b8"
+                ],
+                "health.states": [
+                  6,
+                  "3fab0b31b40504f81c6ca503a1ae3dd919a7199079eec29ddb475a095ee8273f"
+                ]
+              }
+            },
+            "root": "1e845e80068372290998ff6dbf6a0409d2ee3867874d68ace538b15f6d37622b"
+          },
+          "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e"
+        }
+      ]
+    },
+    "dense": {
+      "run": 49412221448,
+      "job": 152090287872,
+      "harness": "8a7af5bff3adf3c58a887df44b25ed7e92c3f4c9",
+      "status": "pending"
+    }
+  },
+  "guard": {
+    "pr": 2208,
+    "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "candidate": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+    "change": "Check point-in-time slot bytes before journalling even when no serial results are reusable. Scope the evidence to one Execute and clear it on every exit. Disabled result reuse now takes the same Execute lock as normal mode.",
+    "files": [
+      "src/beta_engine/experiment_gen2/runtime_l5.py",
+      "src/beta_engine/experiment_gen2/slot_encoding.py",
+      "tests/api/test_gen2_internal.py"
+    ],
+    "probe": {
+      "run": 49412510995,
+      "job": 152091329794,
+      "harness": "09616363f2277c8fb6da59f8431a0245d0848049",
+      "method": "Same #2189 runtime, synthetic internal late score mutation on a fresh native W52 SQLite source. This does not demonstrate ordinary UI failure, compromise of Saved data or an external attack.",
+      "fields": [
+        "action",
+        "reuse",
+        "partial",
+        "pending",
+        "draft_rows",
+        "saved_head_unchanged"
+      ],
+      "rows": [
+        [
+          "next-slot",
+          true,
+          false,
+          0,
+          0,
+          true
+        ],
+        [
+          "next-slot",
+          false,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          true,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          false,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-slot",
+          true,
+          true,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          true,
+          true,
+          1,
+          1,
+          true
+        ]
+      ]
+    },
+    "checks": {
+      "focused": {
+        "run": 49413331362,
+        "job": 152094234606,
+        "harness": "c9144f1b8cdbf683af802283c4368a5a97d486f9",
+        "standalone_step": "success"
+      },
+      "combined": {
+        "run": 49414325009,
+        "job": 152097751366,
+        "harness": "607893d0a5526d98cf1cae2644f013e573b4cea4",
+        "finals": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+        "status": "pending"
+      },
+      "fast": {
+        "run": 49414781352,
+        "status": "pending"
+      },
+      "internal": {
+        "run": 49414781361,
+        "status": "pending"
+      }
+    }
+  },
+  "provisional": true
+}

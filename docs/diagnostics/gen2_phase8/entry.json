@@ -1,0 +1,456 @@
+{
+  "phase": 8,
+  "source_pr": 2189,
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "owner_merge_only": true,
+  "status": "Isolated Drafts. Separate review/acceptance of the final integrated head remains necessary.",
+  "limitations": [
+    "Linux GitHub-hosted runners, not reference Windows.",
+    "Synthetic and fictional FAX data only.",
+    "Focused test sets overlap. Do not sum their counts.",
+    "No runtime or seed default changes. No persistent database or archive was published."
+  ],
+  "submissions": {
+    "pr": 2200,
+    "sha": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+    "checks": {
+      "run": 49411103340,
+      "job": 152086316022,
+      "diagnostic_sha": "5c883ce3f664ac29c42a5a6725cc5ff7240f7089"
+    },
+    "passed": 117,
+    "pytest_s": 28.32,
+    "contract": "Require equality of original decision slots, lifecycle digest, Calendar audit, action batch and writer-projected submissions in Draw and first live Qualification.",
+    "negative_control": {
+      "tested": 7,
+      "passed": 3,
+      "unexpectedly_accepted": [
+        "changed submission validation_authority_id",
+        "changed submission provenance",
+        "altered independently hashed frozen slot",
+        "edited validation audit after a successful read"
+      ],
+      "scope": "Saved components exercised on independent in-memory copies derived from HTTP/SQLite and cold restart, not a bypass of the enclosing Saved content hash."
+    },
+    "older_v5": {
+      "sha": "281cdc1151ef6e00db11ef2e3153b52d8ea0928c",
+      "checks": {
+        "run": 49410684160,
+        "job": 152084801559,
+        "diagnostic_sha": "805432ea67b0050d61919161830cb51e13f73901"
+      },
+      "large_step_passed": true,
+      "players": 1000,
+      "decisions_by_year_week_30_36": [
+        583,
+        415,
+        596,
+        690,
+        568,
+        584,
+        713
+      ],
+      "tested": "W1 joint live Q, Main, Save, fresh process and verified receipt",
+      "pytest_s": 366.77,
+      "wall_s": 368.42,
+      "cpu_s": 368.1,
+      "max_individual_rss_kib": 1865588,
+      "workflow_result": "failure in small fixture due to default legacy calendar. Corrected in final fixture only.",
+      "scope": "Earlier SHA, separate fixture with generated technical IDs. Different input from #2201 pair. Do not compare timings."
+    },
+    "initial_fixture_failure": {
+      "run": 49410833647,
+      "job": 152085341985,
+      "reason": "Implicit legacy calendar incompatible with synthetic native population. Fixture corrected to explicit W61 with 3-season horizon, no seasons simulated."
+    },
+    "note": "Hashes are checked by existing Saved readers. New validation binds their results to immutable applications, decision positions, full projection and calendar audit instead of checking only a subset of submission fields."
+  },
+  "public_evidence": {
+    "pr": 2201,
+    "sha": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+    "checks": {
+      "run": 49411343243,
+      "job": 152087167447,
+      "diagnostic_sha": "8e1ae6bc70d1806508a403a0852e35ef36d28ee0"
+    },
+    "passed": 145,
+    "pytest_s": 78.02,
+    "contract": "Per command and per Edition, derive visible ranking digest once for each exact week. Check ownership, original date, personal Turn Pro and decision provenance for each applicant.",
+    "negatives": [
+      "foreign Run and Branch",
+      "new publication, same ordinal on a different calendar",
+      "late or missing Turn Pro after successful read",
+      "wrong window and future ranking",
+      "rollback, stale commit and concurrent requests"
+    ],
+    "observed": "Two applicants. Two previews and one commit project the then-public evidence exactly three times.",
+    "paired": {
+      "checks": {
+        "run": 49411660990,
+        "job": 152088318402,
+        "diagnostic_sha": "50d248facf8d2ae2c1ec5902ae37b9a4d3ea0875"
+      },
+      "baseline": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "candidate": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "method": "A1 B1 B2 A2, four new Python processes on one runner. Independent copies of one byte-identical FAX v5 pre-Entry SQLite. Population 1000, seed 200001, 80 editions, native Turn Pro and deterministic Phase 5 technical IDs. Native check before/after each run.",
+      "measured": "Production HTTP and SQLite for all seven prestart windows YW30 through YW36 including Preview, commit and Save. Also includes the initial SQLite backup, database checks, local server start/stop, and revision validation. Setup, copying the base directory, reopen and checkpoint verification are outside the measured block.",
+      "units": "Wall and process CPU seconds. Cumulative process peak KiB, no workers in this phase. /proc/self/io logical bytes rchar and wchar, syscall counts syscr and syscw, kernel-accounted bytes read_bytes and write_bytes. Cache state uncontrolled.",
+      "limits": "Native SQLite checkpoint create/restore and fresh process verification. No migrated anchor-free L5 replay, no season performance claim. Two observations per side are descriptive only.",
+      "summary_columns": [
+        "A1",
+        "B1",
+        "B2",
+        "A2",
+        "mean_A",
+        "mean_B",
+        "percent_change_vs_A"
+      ],
+      "same": true,
+      "table": {
+        "rchar": [
+          8955735166,
+          8955687871,
+          8955742171,
+          8955742090,
+          8955738628,
+          8955715021,
+          -0.000264
+        ],
+        "wchar": [
+          845098918,
+          845291135,
+          845080305,
+          845080305,
+          845089611.5,
+          845185720,
+          0.011373
+        ],
+        "syscr": [
+          2116613,
+          2116610,
+          2116617,
+          2116613,
+          2116613,
+          2116613.5,
+          0.000024
+        ],
+        "syscw": [
+          285355,
+          285366,
+          285354,
+          285354,
+          285354.5,
+          285360,
+          0.001927
+        ],
+        "read_bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          835158016,
+          835366912,
+          835133440,
+          835133440,
+          835145728,
+          835250176,
+          0.012507
+        ],
+        "cancelled_write_bytes": [
+          16609280,
+          16609280,
+          16609280,
+          16609280,
+          16609280,
+          16609280,
+          0
+        ],
+        "cpu": [
+          130.629447,
+          131.115117,
+          130.652942,
+          132.014538,
+          131.321993,
+          130.88403,
+          -0.333503
+        ],
+        "wall": [
+          133.751922,
+          134.235153,
+          133.729609,
+          135.063025,
+          134.407474,
+          133.982381,
+          -0.316271
+        ],
+        "peak_kib": [
+          1145256,
+          1145348,
+          1162032,
+          1162000,
+          1153628,
+          1153690,
+          0.005374
+        ],
+        "preview.wall": [
+          20.463906,
+          20.348963,
+          19.706054,
+          20.680019,
+          20.571963,
+          20.027509,
+          -2.646583
+        ],
+        "preview.cpu": [
+          20.526092,
+          20.416855,
+          19.762723,
+          20.732639,
+          20.629366,
+          20.089789,
+          -2.615575
+        ],
+        "commit.wall": [
+          39.892294,
+          39.678602,
+          39.683539,
+          40.087417,
+          39.989856,
+          39.681071,
+          -0.772158
+        ],
+        "commit.cpu": [
+          38.495223,
+          38.282894,
+          38.309519,
+          38.737829,
+          38.616526,
+          38.296207,
+          -0.829488
+        ],
+        "working-draft.wall": [
+          3.090842,
+          3.336406,
+          3.332747,
+          3.03273,
+          3.061786,
+          3.334577,
+          8.909522
+        ],
+        "working-draft.cpu": [
+          3.096357,
+          3.34049,
+          3.338986,
+          3.037819,
+          3.067088,
+          3.339738,
+          8.88954
+        ],
+        "save.wall": [
+          52.959719,
+          52.87289,
+          53.485424,
+          53.571608,
+          53.265664,
+          53.179157,
+          -0.162406
+        ],
+        "save.cpu": [
+          51.976994,
+          51.855647,
+          52.504234,
+          52.592612,
+          52.284803,
+          52.179941,
+          -0.20056
+        ],
+        "entry.wall": [
+          60.3562,
+          60.027565,
+          59.389593,
+          60.767436,
+          60.561818,
+          59.708579,
+          -1.408873
+        ],
+        "entry.cpu": [
+          59.021315,
+          58.699749,
+          58.072242,
+          59.470468,
+          59.245892,
+          58.385996,
+          -1.451402
+        ],
+        "reopen.wall": [
+          8.479796,
+          8.51567,
+          8.693464,
+          8.61926,
+          8.549528,
+          8.604567,
+          0.643767
+        ],
+        "reopen.cpu": [
+          8.337122,
+          8.399061,
+          8.54867,
+          8.499861,
+          8.418492,
+          8.473865,
+          0.657766
+        ],
+        "reopen.peak_kib": [
+          894232,
+          894312,
+          895880,
+          895576,
+          894904,
+          895096,
+          0.021455
+        ],
+        "create.wall": [
+          14.407731,
+          13.978187,
+          14.091747,
+          14.277557,
+          14.342644,
+          14.034967,
+          -2.14519
+        ],
+        "restore.wall": [
+          13.807613,
+          13.559396,
+          13.900162,
+          13.829784,
+          13.818699,
+          13.729779,
+          -0.643472
+        ],
+        "slot.-7": [
+          8.137092,
+          8.649882,
+          8.1978,
+          8.208323,
+          8.172708,
+          8.423841,
+          3.072831
+        ],
+        "slot.-6": [
+          8.057718,
+          8.295943,
+          8.122014,
+          8.081045,
+          8.069381,
+          8.208979,
+          1.729959
+        ],
+        "slot.-5": [
+          8.770555,
+          8.424803,
+          8.345043,
+          8.914124,
+          8.84234,
+          8.384923,
+          -5.173026
+        ],
+        "slot.-4": [
+          9.086307,
+          8.815249,
+          8.657368,
+          9.056119,
+          9.071213,
+          8.736309,
+          -3.691948
+        ],
+        "slot.-3": [
+          8.779823,
+          8.554567,
+          8.780075,
+          8.951711,
+          8.865767,
+          8.667321,
+          -2.23834
+        ],
+        "slot.-2": [
+          8.634232,
+          8.526983,
+          8.360469,
+          8.630819,
+          8.632526,
+          8.443726,
+          -2.187071
+        ],
+        "slot.-1": [
+          8.890473,
+          8.760138,
+          8.926824,
+          8.925295,
+          8.907884,
+          8.843481,
+          -0.722989
+        ]
+      },
+      "hardware": {
+        "runner": "ubuntu-latest",
+        "CPU": "AMD EPYC 9V74",
+        "vcpus": 4,
+        "ram_MiB": 15983,
+        "python": "3.11.16",
+        "workers": 0,
+        "pythonhashseed": 0
+      },
+      "decision_counts": {
+        "FAX-ACCEPT-WT-001:main": 425,
+        "FAX-ACCEPT-WT-002:main": 153,
+        "FAX-ACCEPT-WT-001:qualification": 122,
+        "FAX-ACCEPT-WT-002:qualification": 46,
+        "FAX-ACCEPT-WT-003:main": 410,
+        "FAX-ACCEPT-WT-003:qualification": 94,
+        "FAX-ACCEPT-WT-004:main": 426,
+        "FAX-ACCEPT-WT-004:qualification": 120,
+        "FAX-ACCEPT-WT-005:main": 414,
+        "FAX-ACCEPT-WT-006:main": 169,
+        "FAX-ACCEPT-WT-006:qualification": 55,
+        "FAX-ACCEPT-WT-005:qualification": 107,
+        "FAX-ACCEPT-WT-007:main": 437,
+        "FAX-ACCEPT-WT-007:qualification": 117,
+        "FAX-ACCEPT-WT-008:main": 416,
+        "FAX-ACCEPT-WT-009:main": 429,
+        "FAX-ACCEPT-WT-010:main": 157
+      },
+      "decisions": 4097,
+      "ranked": 870,
+      "identity": {
+        "input": "f8a891e77cc5da42dbb80de2347c031a65f907a40bc3916d0fa44e8955c68c2b",
+        "revisions": "b45df2a1b131349e4caa32dd2363540657d9ed4567c81d3dd6673ae2a88556e9",
+        "count": 12,
+        "responses": "1a9bf4adfbc846efaa8a6fe4924d49c2cc04cf2d5cdf44b02421f5a035180197",
+        "head": "saved-revision-1f6dcd320eb15af883926734c4dc4d67",
+        "root": "0440c57a2077af524a9ce45a883406c94e87c9390925f20b99057434667531fa"
+      },
+      "db_bytes_each": [
+        301654016,
+        301654016,
+        301654016,
+        301654016
+      ],
+      "restored_bytes_each": [
+        301654016,
+        301654016,
+        301654016,
+        301654016
+      ],
+      "http_rows": 56,
+      "readout": "Preview and commit together -1.41%. The two Main-only slots took +2.41%, five slots with Qualification took -2.81%. Working Draft reads +8.91%. Overall -0.32%, within run variation. Retain the ownership and scope tests. No broad performance claim.",
+      "source_calendar": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "rehearsal_workflow": ".github/workflows/phase8-entry-pair.yml",
+      "run_results_ref": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49411660990/job/152088318402"
+    }
+  }
+}

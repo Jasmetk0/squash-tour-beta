@@ -3,7 +3,7 @@
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
 **Verze dokumentu:** 91
-**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány otevřené směry: Runový Squash Level, pozdější testování extrémně atypických Runů a využití archivu vývoje projektu (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
+**Aktualizováno:** 14. 12. 2026 – na žádost vlastníka zaznamenány otevřené směry: Runový Squash Level, pozdější testování extrémně atypických Runů, využití archivu vývoje projektu a nastavitelné využití výkonu zařízení (30.1). Nejde o definitivní rozhodnutí, implementační zadání ani změnu rozsahu pre-alphy.
 
 **Historická aktualizace v90:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
 
@@ -5901,6 +5901,17 @@ Možné způsoby využití (návrhy k diskusi, ne schválené funkce):
 - Z historických poznatků navrhovat další vývojové směry, testovací scénáře a dokumentační konsolidace, vždy odděleně od definitivních rozhodnutí vlastníka.
 
 **[OTEVŘENO]** Konkrétní rozsah, forma přístupu (ruční dotazy, index, reporty či případná automatizace), proces využití ve vývoji, pravidla aktualizace Masteru a priority. Master zůstává jediným produktovým canonem podle 36.1–36.2; archiv je zdrojem historických důkazů, nikoli paralelní autoritou. Aktuální implementaci nadále ověřovat v přesném zdrojovém commitu, kódu a testech. Nepovažovat indexovanou položku za důkaz zachovaného originálu, nevyvozovat neviděná rozhodnutí, respektovat pravidla soukromých dat a výslovného oprávnění k originálům podle dokumentace archivu. Tento zápis nepotvrzuje úplnost ani aktivaci archivačního provozu a neukládá žádné nové povinnosti pro release.
+
+
+### 30.1.4 Nastavitelné využití výkonu zařízení — výpočetní profily
+
+**[SMĚR][POZDĚJI]** V některé pozdější verzi umožnit uživateli v nastavení Squash Enginu volit, kolik dostupného výpočetního výkonu a prostředků svého počítače či jiného podporovaného zařízení chce enginu poskytnout. Cílem je přizpůsobit rychlost simulace a dalších náročných operací aktuálnímu hardwaru, potřebě souběžně používat jiné aplikace, spotřebě energie a dostupné paměti. Nejde o schválenou implementaci ani povinný rozsah první pre-alphy.
+
+- Možné pracovní profily (pouze příklady): úsporný režim s rezervou pro ostatní aplikace, vyvážený režim, vysoký/maximální výkon v bezpečných mezích zařízení, automatické přizpůsobení a vlastní konfigurace. Konkrétní názvy, výchozí režim a parametry nejsou rozhodnuté.
+- Prozkoumat nastavení počtu využívaných CPU jader/vláken či souběžných workerů, priority a tempa výpočtů, rozpočtu RAM a strategie cache, případně diskové zátěže a využití GPU, pokud pro to existuje vhodný a ověřený výpočetní backend. Rozlišovat uživatelský cíl nebo měkký rozpočet od skutečně vynutitelného limitu; nepřislíbit přesnou spotřebu ani zrychlení bez měření a podpory platformy.
+- Zvážit zobrazení zjištěného hardwaru, aktuálního využití zdrojů, dostupné rezervy, orientačního dopadu profilu na dobu operace a varování před nedostatkem prostředků. Při návrhu zachovat responzivitu Adminu, bezpečnost Save/recovery a přiměřený fallback při nedostatku paměti. Případná změna profilu během běžící úlohy musí mít bezpečnou hranici; nesmí způsobit částečnou autoritativní mutaci ani poškození historie.
+- Důsledně oddělit tento provozní profil od již rozhodnuté Runové úrovně podrobnosti sportovní simulace (17.7) a od sportovních pravidel. Při totožných relevantních vstupech, verzi modelu, seedu a kompatibilním runtime nesmí změna pouze výpočetního profilu měnit zápasy, losy, ranking nebo jiné autoritativní sportovní výsledky. Navázat na 17.4, 17.6 a existující determinismus a simultaneitu slotů; nejde o novou záruku reprodukce mezi libovolnými platformami ani verzemi. Nezavádět tiché zjednodušování modelu při omezení zdrojů.
+- **[OTEVŘENO]** Přesný rozsah ovládání CPU/RAM a dalších prostředků, globální nastavení aplikace versus override jednotlivé úlohy, automatické zjišťování hardwaru, dostupné režimy a jejich priority, bezpečné rezervy, chování při souběhu práce, možnost dynamické změny za běhu, měřitelné výkonové/energetické dopady a podpora konkrétních zařízení a operačních systémů. Před rozhodnutím změřit reprezentativní i atypické Runy (30.1.2) a ověřit shodu autoritativních výsledků napříč podporovanými profily. Stávající pre-alpha brány, výkonnostní reference a sportovní modely zůstávají nezměněny.
 
 ---
 

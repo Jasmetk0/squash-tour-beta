@@ -32,15 +32,52 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          ref: 642e209574408af660c8c44713e6e6133812aad9
           path: baseline
-      - name: Controlled 256 players W52 closed results
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 5930010650a2b7ae5192f34dbc58e1e84027f3a3
+          path: candidate
+      - name: Targeted calendars, expiry, zero ordering, prior publication and tie checks
         run: |
-          cd baseline
-          export PYTHONPATH=$PWD/src:$PWD:$PWD/tools/gen2_controlled_bench:$PWD/../schedule/scripts
+          cd candidate
+          test "$(git rev-parse HEAD)" = "5930010650a2b7ae5192f34dbc58e1e84027f3a3"
+          lscpu | head -26
+          free -m
+          python -m pytest -ra --tb=short tests/domain/test_{calendar_official_ranking,calendar_native_ranking_bridge,calendar_ranking_source_history,native_official_ranking_seams,official_ranking,ranking_disciplinary_zeros,run_calendar_horizon_limits,run_calendar_ranking_race_report}.py
+      - name: Fixed 914 players and 3432 results, full snapshots, increasing disciplinary history
+        run: |
+          set -euo pipefail
+          for tag in A0 B1 B2 A3; do
+            (case "$tag" in A*) cd baseline;; B*) cd candidate;; esac
+             python -u ../tools/phase8_rankbench.py calc "$tag") | tee -a "$RUNNER_TEMP/ranking.txt"
+          done
+      - name: Controlled W52 paired L5 gameplay and no-anchor replay
+        run: |
+          set -euo pipefail
+          (
+           cd baseline
+           test "$(git rev-parse HEAD)" = "642e209574408af660c8c44713e6e6133812aad9"
+           export PYTHONPATH=$PWD/src:$PWD:$PWD/tools/gen2_controlled_bench:$PWD/../schedule/scripts
           export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1
           seg=tools/gen2_controlled_bench/segment.py
-          args=("$RUNNER_TEMP/rank.sqlite" --population 256 --width 52 --editions 8 --size 8 --weeks 4 --offset 0)
-          python "$seg" prepare "${args[@]}" > "$RUNNER_TEMP/source.out"
-          python "$seg" segment "${args[@]}" > "$RUNNER_TEMP/trace.out"
-          python -u ../tools/phase8_rank.py "$RUNNER_TEMP/rank.sqlite"
+           args=("$RUNNER_TEMP/base.db" --population 256 --width 52 --editions 8 --size 8 --weeks 1 --offset 0)
+           python "$seg" prepare "${args[@]}" > "$RUNNER_TEMP/source.out"
+           python "$seg" segment "${args[@]}" > "$RUNNER_TEMP/trace.out"
+           sha256sum "$RUNNER_TEMP/base.db"
+          )
+          for tag in A0 B1 B2 A3; do
+            (
+              case "$tag" in A*) cd baseline;; B*) cd candidate;; esac
+              export PYTHONPATH=$PWD/src:$PWD:$PWD/tools/gen2_controlled_bench:$PWD/../schedule/scripts
+          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1
+          seg=tools/gen2_controlled_bench/segment.py
+              target="$RUNNER_TEMP/$tag.db"
+              cp "$RUNNER_TEMP/base.db" "$target"
+              cmp "$RUNNER_TEMP/base.db" "$target"
+              python -u ../tools/phase8_rankbench.py play "$tag" "$target" 3 1 > "$RUNNER_TEMP/$tag.txt"
+              python -u ../tools/phase8_rankbench.py play "$tag" "$target" 0 4 >> "$RUNNER_TEMP/$tag.txt"
+            )
+          done
+          python -u tools/phase8_rankbench.py summary

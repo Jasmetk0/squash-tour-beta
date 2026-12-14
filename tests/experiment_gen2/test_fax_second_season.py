@@ -8,6 +8,8 @@ from types import SimpleNamespace as Record
 import pytest
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
+from beta_engine.application.fax_opening_draw import draw_from_field
+from beta_engine.application.native_entry_validation import validate_native_decisions
 from beta_engine.application.fax_reference_entry_schedule import operations_due
 from beta_engine.application.fax_second_season import prepare_second_season
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
@@ -15,14 +17,18 @@ from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.entries import EntryTarget
 from beta_engine.domain.finals import WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult
 from beta_engine.domain.rankings.calendar_official import (
     CalendarRankingPlayer, CalendarRankingResult, CalendarRankingWeek, calculate_calendar_official_ranking,
 )
 from beta_engine.domain.rankings.official import OfficialRankingPolicy, RankingWeek
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
-from beta_engine.domain.tournaments.opening_main import regular_command
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt, CalendarTourTransition
+from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE, regular_command
+from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
+from beta_engine.experiment_gen2 import fax_finals_notice, fax_regular_entry as entry
+from beta_engine.experiment_gen2.fax_regular_draw import _notice, _qualified
 from beta_engine.experiment_gen2.fax_second_preview import boundary_work, race_preview, reviewed_calendar
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.api.fax_reference_points import FAX_2000_QUALIFICATION_V1
@@ -78,10 +84,10 @@ def open_pair(path):
     applied = apply(service, review.setup, "season-two", 1, prior.state.fingerprint)
     saved = RunWorkingDraftService(repository, ids("r1", "audit1")).save(**SCOPE, expected_draft_version=2)
     assert saved.saved_revision.payload["content"]["run_package_state"]["fingerprint"] == applied.state.fingerprint
-    repository.engine.dispose()
+    repository._engine.dispose()
     reopened = repo(url)
     state = RunPackageService(reopened).get(**SCOPE)
-    reopened.engine.dispose()
+    reopened._engine.dispose()
     assert state == applied.state
     after = CalendarPackageRunAdapter.project_calendar(state, package_id=original.package_id)
     assert after.content_fingerprint == old.content_fingerprint
@@ -192,3 +198,211 @@ def test_tampering_after_success_cannot_reuse_a_review(pair):
     event.payload["host_country"] = "QAT"
     with pytest.raises(G2IntegrityError):
         reviewed_calendar(pair.review, state)
+
+
+def ranking(week, pids=("p0", "p1"), *, previous=None, results=()):
+    return calculate_calendar_official_ranking(
+        **SCOPE, run_calendar=CLOCK, week=CalendarRankingWeek(season_index=week.season_index, week=week.week),
+        policy=OfficialRankingPolicy(policy_id=f"best-15-s{week.season_index + 1}"),
+        players=tuple(CalendarRankingPlayer(
+            player_id=p, tie_break_token=p, tour_entry_week=CalendarRankingWeek(season_index=0, week=1),
+        ) for p in pids),
+        results=results, previous=previous,
+    )
+
+
+def test_rolling_official_retains_s1_result_until_its_actual_expiry(pair):
+    old = CalendarRankingResult(
+        edition_id=S1 + "001", player_id="p1", source_fingerprint="e" * 64,
+        completed_week=CalendarRankingWeek(season_index=0, week=1),
+        first_publication_week=CalendarRankingWeek(season_index=0, week=2),
+        main_points=pair.first[S1 + "001"].ranking_points_table["champion"],
+    )
+    new = CalendarRankingResult(
+        edition_id=S2 + "001", player_id="p0", source_fingerprint="c" * 64,
+        completed_week=CalendarRankingWeek(season_index=1, week=1),
+        first_publication_week=CalendarRankingWeek(season_index=1, week=2),
+        main_points=pair.second[S2 + "001"].ranking_points_table["champion"],
+    )
+    last = ranking(at(0, 61), results=(old,))
+    start = ranking(at(1, 1), previous=last, results=(old,))
+    assert start.rows[0].counted_results == (old,)
+    with pytest.raises(ValueError, match="future leakage"):
+        ranking(at(1, 1), previous=last, results=(old, new))
+    following = ranking(at(1, 2), previous=start, results=(old, new))
+    assert following.rows[0].counted_results == (new,)
+    assert following.rows[1].points == 0
+    assert start.rows == last.rows
+
+
+def test_season_scoped_race_excludes_late_removed_or_reused_editions(pair):
+    official = ranking(at(1, 60))
+    transition = CalendarTourTransition(
+        command_id="controlled-transition-s2-w60", target_week=at(1, 60), completed_week=at(1, 59),
+        ranking_fingerprint=official.fingerprint, sporting_advance_fingerprint="a" * 64,
+        health_fingerprint="b" * 64, public_event={}, retired_player_ids=(), ages=(),
+    )
+    players = tuple(WorldTourFinalsRacePlayer(player_id=p, tie_break_token=p) for p in ("p0", "p1"))
+    result = WorldTourFinalsRaceResult(
+        **SCOPE, edition_id=S2 + "021", event_id=S2 + "021", player_id="p0",
+        completed_week=RankingWeek(season_index=1, week=16), source_award_fingerprint="f" * 64,
+        race_points=pair.second[S2 + "021"].ranking_points_table["champion"],
+    )
+
+    def race(row, snapshot=official):
+        return race_preview(pair.review, pair.state, transition, snapshot, players, (row,))
+
+    projection = race(result)
+    assert projection.target_season_index == 1 and projection.best_n == 15
+    assert projection.rows[0].race_points == pair.first[S1 + "002"].ranking_points_table["champion"]
+    for eid, week in ((S1 + "021", 16), (S2 + "027", 20), (S2 + "079", 60), (S2 + "021", 17)):
+        with pytest.raises(ValueError, match="Ineligible S2"):
+            race(result.model_copy(update={
+                "edition_id": eid, "event_id": eid, "completed_week": RankingWeek(season_index=1, week=week),
+            }))
+    with pytest.raises(ValueError, match="another season"):
+        race(result.model_copy(update={"completed_week": RankingWeek(season_index=0, week=16)}))
+    with pytest.raises(ValueError, match="another Run/Branch"):
+        race(result.model_copy(update={"branch_id": "foreign"}))
+    with pytest.raises(ValueError, match="cutoff publication"):
+        race(result, ranking(at(0, 60)))
+
+
+# The following harness supplies a controlled W52 prefix, lifecycle, AI choices
+# and publication inputs. It has no L5 ledger and cannot grant Saved trust.
+class Projection(Record):
+    def model_copy(self, *, update):
+        return Record(**{**vars(self), **update})
+
+
+class Policy:
+    requires_turn_pro = True
+
+    def model_dump(self, **kwargs):
+        return {"policy": "v87"}
+
+
+def choices(_world, life, _entities, _packages, _roster, windows):
+    decisions = []
+    for target, events, occupied in windows:
+        for index, event in enumerate(events):
+            start = index * 64 + (0 if target == EntryTarget.MAIN else 36)
+            stop = start + (36 if target == EntryTarget.MAIN else 20)
+            for player in life.players[start:stop]:
+                assert player.player_id not in occupied
+                decisions.append(EntryDecisionEvidence(
+                    event_id=event, player_id=player.player_id, target=target.value,
+                    source_decision_fingerprint=canonical_hash([event, player.player_id, life.week.ordinal]),
+                ))
+    return tuple(sorted(decisions, key=lambda d: (d.event_id, d.player_id, d.target)))
+
+
+def receipt(at_week, payload):
+    command_id = regular_command(at_week)
+    command = {"command_id": command_id, "action": "resolve-live-entry", "data": REGULAR_SCOPE}
+    return CalendarTourReceipt(
+        command_id=command_id, request={"command": command},
+        result={"command_id": command_id, "action": "resolve-live-entry", "entry": payload},
+    )
+
+
+def seed_main(rt, life, entities, plans):
+    week = life.week
+    due = operations_due(plans, week)
+    rows = choices(None, life, entities, None, None, [(EntryTarget.MAIN, due["main_open"], set())])
+    resolved, batch = validate_native_decisions(
+        life, rows, slot_ordinal=1, batch_fp=canonical_hash([d.model_dump(mode="json") for d in rows]),
+        context=canonical_hash(due), policy_id="native_entry_concurrent.v1",
+    )
+    closed = []
+    if week.week == 53:
+        prior = at(0, 52)
+        closed = entry._close_mains(
+            rt, life, prior, rt.history_receipt(regular_command(prior)), due["main_close"], regular_command(week),
+        )
+    return {
+        "schema_version": "fax_regular_week.v1", "week": week.model_dump(mode="json"),
+        "validation": resolved.model_dump(mode="json"), "submission_batch_fingerprint": batch.fingerprint,
+        "main_closed": closed, "prior_notices": [], "announcements": entry.notices(entities, plans, week),
+    }
+
+
+def exercise(pair, monkeypatch):
+    plans = pair.review.entries
+    all_events = {**pair.first, **pair.second}
+    entities = {e.source_entity_id: (e, all_events[e.source_entity_id]) for e in pair.state.entities
+                if e.source_entity_id in all_events}
+    lives, rankings, history = {}, {}, {}
+    players = tuple(Record(player_id=f"p{i:03d}", status="active", tie_break_token=f"p{i:03d}",
+                           tour_entry_week=at(0, 1)) for i in range(128))
+    rt = Record(**SCOPE, world=Record(bootstrap_seed=200001), history_receipt=history.get,
+                history_at=lambda ordinal: (lives[ordinal], None), ranking_at=rankings.get)
+    monkeypatch.setattr(entry, "active_roster", lambda *_: None)
+    monkeypatch.setattr(entry, "window_decisions", choices)
+    # S1 Finals publication is a separate command, outside this component test.
+    monkeypatch.setattr(fax_finals_notice, "planned", lambda _: None)
+    for ordinal in range(51, 64):
+        week = entry_position(CLOCK, ordinal)
+        life = Record(**SCOPE, policy=Policy(), players=players, week=week, fingerprint=canonical_hash(ordinal))
+        lives[ordinal] = life
+        rankings[ordinal] = ranking(week, tuple(p.player_id for p in players), previous=rankings.get(ordinal - 1))
+        rt.signed = Projection(week=week, opening_finals_race=True)
+        if ordinal < 53:
+            result = seed_main(rt, life, entities, plans)
+        else:
+            work = boundary_work(pair.review, week)
+            due = {**dict.fromkeys(("main_open", "main_close", "qualification", "draw"), ()), **work["operations"]}
+            result = entry._resolve_week(
+                rt, Record(command_id=work["command_id"]), life, (pair.state, entities, plans), due,
+            )
+        history[regular_command(week)] = receipt(week, result)
+    return rt, entities, history
+
+
+def rebuild(rt, entities, pair, eid):
+    plans = pair.review.entries
+    dates, = [p for p in plans if p.event_id == eid]
+    rt.signed = Projection(week=dates.draw, opening_finals_race=True)
+    _notice(rt, pair.state, entities[eid][0], dates)
+    authority, field, wc, _ = _qualified(rt, pair.state, entities, plans, dates)
+    seed = int(canonical_hash([rt.world.bootstrap_seed, eid, "draw"])[:12], 16)
+    return draw_from_field(authority, field, wc, seed)
+
+
+def test_controlled_main_q_draw_and_replay_across_finals(pair, monkeypatch):
+    rt, entities, history = exercise(pair, monkeypatch)
+    eid = S2 + "001"
+    assert len(history) == 13
+    for season, week, present in [(0, 53, False), (0, 54, True), (0, 61, True), (1, 1, False)]:
+        row = history[regular_command(at(season, week))].result["entry"]
+        assert any(n["event_id"] == eid for n in row["prior_notices"] + row["announcements"]) == present
+    second, copies, replay = exercise(pair, monkeypatch)
+    assert history == replay
+    for key in ("001", "002", "003", "004"):
+        inputs, draw = rebuild(rt, entities, pair, S2 + key)
+        assert inputs.event_id == draw.event_id == S2 + key
+        expected = 56 if key in ("001", "002") else 57 if key == "003" else 58
+        assert inputs.ranking_snapshot_fingerprint == rt.ranking_at(at(0, expected).ordinal).fingerprint
+        assert len(inputs.qualification_player_ids) == pair.second[S2 + key].qualification_draw_size
+        assert len(inputs.wild_card_player_ids) == 2
+        assert (inputs, draw) == rebuild(second, copies, pair, S2 + key)
+
+
+@pytest.mark.parametrize("damage", ["notice", "cut", "owner", "ranking", "pro"])
+def test_cannot_reconstruct_a_missing_or_foreign_opening(pair, monkeypatch, damage):
+    rt, entities, history = exercise(pair, monkeypatch)
+    eid = S2 + "001"
+    rebuild(rt, entities, pair, eid)
+    if damage == "notice":
+        history.pop(regular_command(at(0, 54)))
+    elif damage == "cut":
+        history[regular_command(at(0, 56))].result["entry"]["main_closed"][0]["ranking"] = "0" * 64
+    elif damage == "owner":
+        rt.branch_id = "other"
+    elif damage == "ranking":
+        rt.ranking_at = lambda _: ranking(at(0, 57))
+    else:
+        life, _ = rt.history_at(at(0, 57).ordinal)
+        life.players[0].tour_entry_week = at(0, 56)
+    with pytest.raises((ValueError, G2IntegrityError)):
+        rebuild(rt, entities, pair, eid)

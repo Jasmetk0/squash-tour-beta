@@ -302,12 +302,6 @@ def execute(
         raise conflict(exc) from exc
 
 
-class TourSaveRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    expected_draft_version: int = Field(ge=1)
-    expected_calendar_tour_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-
-
 @router.get("/players/{player_id}")
 def player(
     run_id: str,

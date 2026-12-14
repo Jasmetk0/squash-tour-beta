@@ -36,8 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16746821194/zip" > "$RUNNER_TEMP/older.zip"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16748049719/zip" > "$RUNNER_TEMP/current.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16754240777/zip" > "$RUNNER_TEMP/current.zip"
       - name: Compare original native identity, receipt bytes, official publications and migration
         run: |
           set -euo pipefail
-          python -I tools/check_phase5_fax_manifest.py "$RUNNER_TEMP/current.zip" 28307ebe7bf82089920f928375b4867b9089238ecf6e233dc295e2ba949f41f8 a8b129234f449dd676c48413624edcc5b0e5580c --tree producer --emit-index --compare "$RUNNER_TEMP/older.zip" cb6ecfb95df278728eef08ee93193fd0693e9878e6f700448ba891f1ee598279 b86e9b69d12bbc7db335913694a0ec272a1da66d
+          python -I tools/check_phase5_fax_manifest.py "$RUNNER_TEMP/current.zip" 21771b0c8c731cce3e4e9152bd38f3366eaa0d6e15d092c375c07d69f94d4951 a8b129234f449dd676c48413624edcc5b0e5580c --tree producer --emit-index --compare "$RUNNER_TEMP/older.zip" cb6ecfb95df278728eef08ee93193fd0693e9878e6f700448ba891f1ee598279 b86e9b69d12bbc7db335913694a0ec272a1da66d

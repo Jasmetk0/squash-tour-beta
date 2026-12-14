@@ -1,0 +1,213 @@
+name: Phase 8 Entry A B B A
+on:
+  push:
+    branches: ['work/phase8-prestart-public-pair-20261214']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 05f599fa8f58d7370dfb031e5e7d1a90e6389582
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Confirm independent checkout and pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "05f599fa8f58d7370dfb031e5e7d1a90e6389582"
+          git log --oneline -2
+          git diff --check HEAD~1 HEAD
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Pin both worktrees and the shared private 1000-player FAX
+        run: |
+          set -euo pipefail
+          umask 077
+          df -h "$RUNNER_TEMP"
+          nproc
+          free -m
+          grep -m1 'model name' /proc/cpuinfo
+          git worktree add --detach "$RUNNER_TEMP/before" 60c378bf209b559c3809a7a6c0225aba5ee52089
+          cat >"$RUNNER_TEMP/entry.py" <<'PY'
+          """Short controlled HTTP/SQLite rehearsal. Private DB copies stay in RUNNER_TEMP."""
+          from collections import Counter
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import resource
+          import shutil
+          import sqlite3
+          import subprocess
+          import sys
+          import time
+          from unittest.mock import patch
+
+          from beta_engine.api import deps
+          from beta_engine.domain.run_packages import canonical_hash
+          from tools import phase4_fax_play as play
+          from tools.phase5_fax_inputs import key, digest, PRIVATE
+          from tests.api import test_fax_opening_competition as test_opening
+
+          TEMP = Path(os.environ["RUNNER_TEMP"]).resolve()
+          LABEL = sys.argv[1]
+          ROOT = TEMP / ("entry-" + LABEL)
+          DB = ROOT / "pair.db"
+          SHA = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          assert SHA == sys.argv[2]
+          assert Path(deps.__file__).resolve().is_relative_to(Path.cwd() / "src")
+          assert ROOT.resolve().parent == TEMP and __debug__
+          os.umask(0o077)
+
+
+          def counters():
+              raw = Path("/proc/self/io").read_text().splitlines()
+              items = {name: int(x) for name, x in (line.split(": ") for line in raw)}
+              return {**items, "cpu": time.process_time(), "wall": time.perf_counter()}
+
+
+          def elapsed(before):
+              after = counters()
+              return {k: round(v - before[k], 6) for k, v in after.items()} | {
+                  "peak_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              }
+
+
+          def history(db):
+              with sqlite3.connect(db.resolve(strict=True).as_uri() + "?mode=ro", uri=True) as conn:
+                  return [[rid, hashlib.sha256(raw.encode() if isinstance(raw, str) else raw).hexdigest()]
+                          for rid, raw in conn.execute(
+                              "SELECT revision_id, payload_json FROM branch_saved_revisions ORDER BY rowid")]
+
+
+          def validate():
+              issued = Counter()
+              measures = []
+              evidence = []
+              original = test_opening._request
+              def identity(kind):
+                  index = issued[kind]
+                  issued[kind] += 1
+                  return key(kind, "validate", index)
+
+              def timed(method, url, payload=None):
+                  mark = counters()
+                  code, result = original(method, url, payload)
+                  info = elapsed(mark)
+                  name = url.rsplit("/", 1)[-1]
+                  info.update(op=name, status=code)
+                  if name in ("commit", "preview"):
+                      evidence.append(canonical_hash(result))
+                      info["count"] = len(result["validations"])
+                      info["offset"] = result["week"]["year_week"] - 37
+                  measures.append(info)
+                  return code, result
+
+              shutil.copytree(PRIVATE, ROOT)
+              initial = digest(ROOT / "fresh.db")
+              start = counters()
+              with patch.object(deps, "_new_product_entity_id", identity), patch.object(test_opening, "_request", timed):
+                  play.validate(ROOT)
+              totals = elapsed(start)
+              ledger = history(DB)
+              assert len(evidence) == 14 and len(ledger) >= 8
+              groups = {}
+              for operation in ("preview", "commit", "working-draft", "save"):
+                  steps = [x for x in measures if x["op"] == operation]
+                  assert len(steps) == 7, (operation, len(steps))
+                  groups[operation] = {k: round(sum(x[k] for x in steps), 6) for k in ("wall", "cpu")}
+              identity_data = {"input": initial, "revisions": canonical_hash(ledger), "count": len(ledger),
+                               "responses": canonical_hash(evidence), "head": ledger[-1][0], "root": ledger[-1][1]}
+              result = {"sha": SHA, "case": LABEL, "identity": identity_data, "db_bytes": DB.stat().st_size,
+                        "groups": groups, "totals": totals}
+              print("ENTRY_RUN", json.dumps(result), flush=True)
+              (ROOT / "result.json").write_text(json.dumps(result))
+              for step in measures:
+                  if step["op"] in ("commit", "preview"):
+                      print("ENTRY_HTTP", LABEL, json.dumps(step), flush=True)
+
+
+          def reopen():
+              result = play.receipt(ROOT, "result")
+              head = result["identity"]["head"]
+              scope = play.scope_of(ROOT)
+              start = counters()
+              with play._restart(ROOT) as server:
+                  play.saved(server.app.state.runtime.repository, scope, head)
+              print("ENTRY_REOPEN", LABEL, json.dumps(elapsed(start)), flush=True)
+              archive = ROOT / "archive"
+              restored = ROOT / "restored.db"
+
+              def checkpoint(*args):
+                  mark = time.perf_counter()
+                  output = subprocess.check_output([sys.executable, "-m", "tools.phase6_checkpoint", *map(str, args)], text=True)
+                  print("ENTRY_ARCHIVE", LABEL, args[0], round(time.perf_counter() - mark, 6), flush=True)
+                  return json.loads(output.splitlines()[-1])
+
+              receipt = checkpoint("create", DB, archive, "--run", scope["run_id"], "--branch", scope["branch_id"],
+                                   "--saved-head", head, "--root", result["identity"]["root"], "--native")
+              checked = checkpoint("restore", archive, restored, "--manifest-sha256", receipt["manifest_sha256"])
+              assert checked["saved_head"] == head and checked["root"] == result["identity"]["root"]
+              assert history(DB) == history(restored) and digest(archive / "career.sqlite") == digest(restored)
+              print("ENTRY_RESTORED", LABEL, restored.stat().st_size, flush=True)
+              if LABEL == "A2":
+                  all_runs = [play.receipt(TEMP / ("entry-" + n), "result") for n in ("A1", "B1", "B2", "A2")]
+                  assert all(r["identity"] == result["identity"] for r in all_runs)
+                  print("ENTRY_AGREEMENT", json.dumps(result["identity"]), flush=True)
+
+
+          if __name__ == "__main__":
+              (validate if sys.argv[3] == "validate" else reopen)()
+          PY
+          python -m py_compile "$RUNNER_TEMP/entry.py"
+          cd "$RUNNER_TEMP/before"
+          for stage in create restart history check; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+          df -h "$RUNNER_TEMP"
+      - name: A1 seven Entry windows, commit, save, reopen and private Restore
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/before"
+          python -u "$RUNNER_TEMP/entry.py" A1 60c378bf209b559c3809a7a6c0225aba5ee52089 validate
+          python -u "$RUNNER_TEMP/entry.py" A1 60c378bf209b559c3809a7a6c0225aba5ee52089 reopen
+          git diff --exit-code
+          df -h "$RUNNER_TEMP"
+      - name: B1 seven Entry windows, commit, save, reopen and private Restore
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$GITHUB_WORKSPACE"
+          python -u "$RUNNER_TEMP/entry.py" B1 05f599fa8f58d7370dfb031e5e7d1a90e6389582 validate
+          python -u "$RUNNER_TEMP/entry.py" B1 05f599fa8f58d7370dfb031e5e7d1a90e6389582 reopen
+          git diff --exit-code
+          df -h "$RUNNER_TEMP"
+      - name: B2 seven Entry windows, commit, save, reopen and private Restore
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$GITHUB_WORKSPACE"
+          python -u "$RUNNER_TEMP/entry.py" B2 05f599fa8f58d7370dfb031e5e7d1a90e6389582 validate
+          python -u "$RUNNER_TEMP/entry.py" B2 05f599fa8f58d7370dfb031e5e7d1a90e6389582 reopen
+          git diff --exit-code
+          df -h "$RUNNER_TEMP"
+      - name: A2 seven Entry windows, commit, save, reopen and private Restore
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/before"
+          python -u "$RUNNER_TEMP/entry.py" A2 60c378bf209b559c3809a7a6c0225aba5ee52089 validate
+          python -u "$RUNNER_TEMP/entry.py" A2 60c378bf209b559c3809a7a6c0225aba5ee52089 reopen
+          git diff --exit-code
+          df -h "$RUNNER_TEMP"
+

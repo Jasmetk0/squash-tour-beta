@@ -6,7 +6,7 @@ import pstats,cProfile,sys,time
 from types import SimpleNamespace
 from segment import Driver
 
-args=SimpleNamespace(database=Path(sys.argv[1]),population=256,width=52,editions=8,size=8,weeks=1,offset=4)
+args=SimpleNamespace(mode="segment",database=Path(sys.argv[1]),population=256,width=52,editions=8,size=8,weeks=1,offset=4)
 driver=Driver(args)
 try:
     rt=driver.rt

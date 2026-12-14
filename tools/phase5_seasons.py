@@ -155,6 +155,9 @@ def main():
                            mode="segment", database=directory / "migrated.sqlite")
     staged, migration, cp = bench.build_source(args, directory)
     assert staged == args.database
+    # The migration service clears inherited experiment switches. The frozen
+    # benchmark expects these explicit serial settings in its own driver.
+    os.environ.update(G2_PARALLEL="0", G2_SLOT_RANKING="0")
     totals = Counter()
     failures = []
     for season in range(1, 6):

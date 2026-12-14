@@ -55,7 +55,7 @@ jobs:
           python3 -I - <<'PY'
           import hashlib, io, json, os, subprocess, zipfile
           root="repos/Jasmetk0/squash-tour-beta/actions/artifacts/"
-          for archive,signature in [[16731277516,"0663c9e6426fbc8fe1d67589b6826372366efb7ed2fd75a0d4d39d456dc00f82"]]:
+          for archive,signature in [[16733132086,"08bc0c7e4db731600522b80cb525e1430b8e0670e69bb814d0292ce50a1af679"]]:
               payload=subprocess.check_output(["gh","api",root+str(archive)+"/zip"],env=dict(os.environ,GH_TOKEN=os.environ["GH_READ"]))
               assert hashlib.sha256(payload).hexdigest()==signature
               with zipfile.ZipFile(io.BytesIO(payload)) as z:

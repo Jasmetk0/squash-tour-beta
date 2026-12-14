@@ -25,7 +25,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=25) as res:
                   return json.load(res)
           print("BUUK",read("commits/buuk")["sha"])
-          for n,sha in {"2169":"245c026515fb572f66d2b77018112fc2c1b8b01d","2184":"5c8df0689457e68bb11fd31630ee317cb44bfb07","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"a2ff8f68107c52fb036cb67bc71837eea31b5c0f"}.items():
+          for n,sha in {"2169":"245c026515fb572f66d2b77018112fc2c1b8b01d","2171":"2047d7b91530b10b4ef10f92072ae915ba5bf60c","2174":"6c25b8b53279f75753b8b87efe826b9e59451675","2178":"eec38a03a5da7c6d764979cfd44bcfb3007477e9","2179":"2e894eb5c949fa9db20ac05cc29c8393f2fc035f","2182":"b6e33a6ac5d0a6085847bcee2ed360119f617e1c","2183":"d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3","2184":"5c8df0689457e68bb11fd31630ee317cb44bfb07","2185":"a98b396b29dc716fcf044d4eeb2d149cd28a0911","2186":"a2ff8f68107c52fb036cb67bc71837eea31b5c0f"}.items():
               pr = read("pulls/"+n)
               assert pr["head"]["sha"] == sha
               rows = []
@@ -55,7 +55,7 @@ jobs:
           python3 -I - <<'PY'
           import hashlib, io, json, os, subprocess, zipfile
           root="repos/Jasmetk0/squash-tour-beta/actions/artifacts/"
-          for archive,signature in [[16733132086,"08bc0c7e4db731600522b80cb525e1430b8e0670e69bb814d0292ce50a1af679"]]:
+          for archive,signature in [[16736826166,"89708034de44809bfa82624f826a13948649dd8be823c18c9787f5d44f3f2eb9"]]:
               payload=subprocess.check_output(["gh","api",root+str(archive)+"/zip"],env=dict(os.environ,GH_TOKEN=os.environ["GH_READ"]))
               assert hashlib.sha256(payload).hexdigest()==signature
               with zipfile.ZipFile(io.BytesIO(payload)) as z:

@@ -5920,6 +5920,17 @@ Následující body byly zaznamenány na výslovnou žádost Radima jako **[SMĚ
 - Důsledně oddělit tento provozní profil od již rozhodnuté Runové úrovně podrobnosti sportovní simulace (17.7) a od sportovních pravidel. Při totožných relevantních vstupech, verzi modelu, seedu a kompatibilním runtime nesmí změna pouze výpočetního profilu měnit zápasy, losy, ranking nebo jiné autoritativní sportovní výsledky. Navázat na 17.4, 17.6 a existující determinismus a simultaneitu slotů; nejde o novou záruku reprodukce mezi libovolnými platformami ani verzemi. Nezavádět tiché zjednodušování modelu při omezení zdrojů.
 - **[OTEVŘENO]** Přesný rozsah ovládání CPU/RAM a dalších prostředků, globální nastavení aplikace versus override jednotlivé úlohy, automatické zjišťování hardwaru, dostupné režimy a jejich priority, bezpečné rezervy, chování při souběhu práce, možnost dynamické změny za běhu, měřitelné výkonové/energetické dopady a podpora konkrétních zařízení a operačních systémů. Před rozhodnutím změřit reprezentativní i atypické Runy (30.1.2) a ověřit shodu autoritativních výsledků napříč podporovanými profily. Stávající pre-alpha brány, výkonnostní reference a sportovní modely zůstávají nezměněny.
 
+
+#### Doporučený minimální rozsah pro pre-alpha — návrh ChatGPT k pozdějšímu projednání
+
+**[SMĚR][NÁVRH CHATGPT][OTEVŘENO, 14. 12. 2026]** Pokud to nebude vyžadovat rozsáhlý zásah do Gen II, zvážit v pre-alphě jednoduché globální nastavení výkonu aplikace (nikoli sportovní konfiguraci jednotlivého Runu) se třemi režimy: úsporný (rezerva pro ostatní aplikace), vyvážený (navrhovaný default) a maximální výkon (využití dostupných prostředků v bezpečných mezích). Jde o nezávazné doporučení, které vlastník požádal zaznamenat; nikoli schválenou implementaci, povinný release gate nebo změnu nynějšího plánu.
+
+- Minimální technický rozsah: ovlivnění počtu výpočetních vláken/workerů, priority či tempa výpočtů tam, kde to platforma podporuje, a základní správa RAM/cache s bezpečnými rezervami, základním zohledněním dostupného hardwaru a ochranou responzivity Adminu. Konkrétní parametry odvodit z benchmarků; více zdrojů nemusí znamenat rychlejší výpočet. Nepředpokládat vynutitelné procentní limity ani garantované zrychlení.
+- Změnu režimu během úlohy povolit pouze na bezpečné hranici; jinak nové nastavení použít až při další úloze. Zachovat determinismus, sportovní výsledky při totožných vstupech, seedu, verzi modelu a kompatibilním runtime, integritu historie a Save/recovery. Profil výkonu není úroveň podrobnosti simulace (17.7).
+- Do pozdějších verzí doporučit vlastní profily, uživatelské nastavení rozpočtu RAM, pokročilou adaptaci na hardware, teplotu a baterii a případné využití GPU jen po ověření vhodnosti. Přesná nastavení, mechanismy, podpora zařízení a skutečný rozsah pre-alphy zůstávají otevřené.
+
+**[ODLOŽENO K PROJEDNÁNÍ S VLASTNÍKEM]** Po dokončení aktuálně naplánovaného vývoje Gen II vyhodnotit stávající architekturu, měření a náklady; až poté rozhodnout, zda a v jakém rozsahu doporučení přijmout do pre-alphy. Zatím žádná nová povinnost implementace ani změna podmínek vydání.
+
 ---
 
 # 31. Rozhodovací brána první pre-alpha verze

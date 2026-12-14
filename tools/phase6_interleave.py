@@ -90,6 +90,7 @@ async def interleave(db, baseline):
                     raise AssertionError("A sibling Branch reused the viewer's token")
                 assert reads._identity(fork, reads._snapshot(fork, session.version))["branch_id"] == "alternate"
             print("FORK", "pinned and isolated", flush=True)
+            return initial
 
 
 def exercise(root):
@@ -101,12 +102,17 @@ def exercise(root):
         call("GET", admin.base_url + TOUR + "/v2/active", 404)
     subprocess.run(invoke("migrate", source, db, "--run", "run", "--branch", "branch", "--saved-head", head),
                    check=True, timeout=120)
-    asyncio.run(interleave(db, head))
+    initial = asyncio.run(interleave(db, head))
     with serve(db, "--run", "run", "--branch", "branch") as (base, _):
         restored = call("GET", base + TOUR + "/v2/active", 200)
         assert restored["saved_head_revision_id"] == "restored" and restored["data"]["saved"]
         assert restored["checkpoint_fingerprint"] == view["checkpoint_fingerprint"]
-        assert restored["tour_fingerprint"] == view["tour_fingerprint"]
+        # Production CP hashes survive migration. The L5 Tour fingerprint
+        # binds its segmented manifest and must equal the pre-mutation L5 value.
+        assert (restored["checkpoint_fingerprint"], restored["tour_fingerprint"]) == initial
+        assert restored["data"]["players"] == view["players"]
+        assert restored["data"]["next_slot"] == view["next_slot"]
+        assert restored["data"]["week"] == view["state"]["week"]
         call("GET", base + TOUR.replace("/branch/", "/alternate/") + "/v2/active", 404)
         call("GET", base + TOUR.replace("/admin/", "/viewer/") + "/v2/active", 404)
         print("RESTORED", "reopened, original state, new revision, scope intact", flush=True)

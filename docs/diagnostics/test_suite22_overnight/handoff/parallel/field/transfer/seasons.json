@@ -1,0 +1,193 @@
+{
+  "sha": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    4
+  ],
+  "label": "seasons",
+  "start": "2026-12-15T08:23:37.809220+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "-m",
+    "not long_season",
+    "tests/api/test_saved_v2_long_seasons.py",
+    "tests/api/test_native_season_archive_wide.py"
+  ],
+  "wall_s": 1592.0231274560028,
+  "finish": "2026-12-15T08:50:09.832545+00:00",
+  "returncode": 0,
+  "user_s": 1179.631014,
+  "sys_s": 48.461202,
+  "peak_kib": 1617444,
+  "inblock": 5552,
+  "oublock": 1935824,
+  "log_sha256": "155b8c2a1c2d7a2368db444537d0156744f0262bbdaf7ec769e31472af06e229",
+  "events_sha256": "b77166e3adfb40732735f37eb2ddcb82b9989772131317de9c96c9f1acfd1e89",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "b77166e3adfb40732735f37eb2ddcb82b9989772131317de9c96c9f1acfd1e89",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 569.054346,
+        "ru_stime": 32.92363,
+        "ru_maxrss": 1617444,
+        "ru_inblock": 888,
+        "ru_oublock": 1351368
+      },
+      "waited_children": {
+        "ru_utime": 608.689875,
+        "ru_stime": 15.410708,
+        "ru_maxrss": 1171012,
+        "ru_inblock": 4632,
+        "ru_oublock": 584232
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T08:23:37.983297+00:00",
+    "exit_code": 0,
+    "selected_cases": 44,
+    "cases_with_teardown_report": 44,
+    "collection_seconds": 6.672121146999416,
+    "test_process_wall_seconds": 1589.403532884,
+    "test_process_runner_minutes": 26.4900588814,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.02497906098869862,
+      "call": 1574.9889113130048,
+      "teardown": 0.0692336870051804
+    },
+    "phase_outcomes": {
+      "setup:passed": 44,
+      "call:passed": 44,
+      "teardown:passed": 44
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]",
+        "seconds": 738.3258190920023
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+        "seconds": 724.6076682590028
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_restore_recaptures_tour_with_the_authenticated_target",
+        "seconds": 93.27499787200213
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_phase_reports_the_child_traceback",
+        "seconds": 10.025183621004544
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_phase_reports_child_exit_without_a_message",
+        "seconds": 8.74557711899979
+      },
+      {
+        "node_id": "tests/api/test_native_season_archive_wide.py::test_archive_checks_identity_before_ignoring_a_legitimate_head_change[saved_head_revision_id]",
+        "seconds": 0.025936331003322266
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_restore_target_lineage_is_finite_and_complete[None]",
+        "seconds": 0.014479850997304311
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_restore_target_lineage_is_finite_and_complete[r2]",
+        "seconds": 0.009440389996598242
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_restore_target_lineage_is_finite_and_complete[r3]",
+        "seconds": 0.008014098999410635
+      },
+      {
+        "node_id": "tests/api/test_saved_v2_long_seasons.py::test_restore_target_lineage_is_finite_and_complete[r1]",
+        "seconds": 0.007242683994263643
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.011174875995493494,
+        "setups": 8
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.0006871600053273141,
+        "setups": 16
+      },
+      {
+        "fixture": "python.py:1230::index",
+        "seconds": 0.0004294379978091456,
+        "setups": 11
+      },
+      {
+        "fixture": "python.py:1230::changes",
+        "seconds": 0.00029412399453576654,
+        "setups": 11
+      },
+      {
+        "fixture": "python.py:1230::read",
+        "seconds": 0.0002301070053363219,
+        "setups": 7
+      },
+      {
+        "fixture": "python.py:1230::oldest_parent",
+        "seconds": 0.00016676200175425038,
+        "setups": 5
+      },
+      {
+        "fixture": "python.py:1230::damage",
+        "seconds": 0.0001599810020707082,
+        "setups": 7
+      },
+      {
+        "fixture": "python.py:1230::field",
+        "seconds": 0.00010858300447580405,
+        "setups": 4
+      },
+      {
+        "fixture": "tmpdir.py:313::tmp_path_factory",
+        "seconds": 8.466800136375241e-05,
+        "setups": 1
+      },
+      {
+        "fixture": "python.py:1230::operation",
+        "seconds": 6.759199823136441e-05,
+        "setups": 3
+      }
+    ]
+  }
+}

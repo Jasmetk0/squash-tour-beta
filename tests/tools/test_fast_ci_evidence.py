@@ -787,3 +787,19 @@ def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
     summary["phase_outcomes"]["call:passed"] = True
     with pytest.raises(ValueError, match="integer phase counts"):
         read_events(path / "events.jsonl", summary, strict=True)
+
+
+def test_selector_audit_covers_its_explicit_modules_and_telemetry_inputs():
+    from tools.selector_collection import CONSUMERS, OUTCOME, PROVIDER, TOURNAMENT
+
+    source = ROOT / ".github/workflows/test-suite-selector-audit.yml"
+    spec = yaml.load(source.read_text(), Loader=yaml.BaseLoader)
+    paths = spec["on"]["pull_request"]["paths"]
+    required = {
+        str(source.relative_to(ROOT).as_posix()), *CONSUMERS, OUTCOME, PROVIDER, TOURNAMENT,
+        "tools/pytest_telemetry.py", "tools/selector_collection.py", "tools/verify_critical_matrix.py",
+        "tools/fast_ci_critical_witness.json", "tools/tests/**", ".github/requirements/fast-ci-linux.lock.txt",
+        "tests/conftest.py", "tests/api/conftest.py", "pyproject.toml",
+    }
+    assert required <= set(paths)
+    assert len(set(paths)) == len(paths)

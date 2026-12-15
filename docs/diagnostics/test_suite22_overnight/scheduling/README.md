@@ -87,7 +87,7 @@ and the additional cases introduced by this PR.
 
 The proposed placement narrows the #2192 phase-load standard deviation from
 140.19 to 52.84 seconds. Fourteen and fifteen buy no smaller maximum in any
-sample. Twelve regresses the #2195 case by 42.51 seconds versus thirteen.
+of the original six runs. Twelve regresses the #2195 case by 42.51 seconds versus thirteen.
 We retain thirteen pending a repeat on the final revision. A 20-minute Fast CI
 wall time cannot be inferred. Even #2192 spent 245 seconds in preflight before
 shard availability, plus 213 seconds waiting on its last-finishing shard.
@@ -153,6 +153,7 @@ a job's creation to its start. Concurrent waits add up. Billing is unknown.
 | [#2192](hosted/49381009552.json) | 5,159 | 12,000 | 1,702 | 11,236.71 | 140.19 | 1,095 | 1,513 |
 | [#2216 pilot](hosted/49423440632.json) | 5,213 | 11,909 | 22,997 | 11,153.21 | 90.63 | 1,096 | 3,841 |
 | [#2217 original planner](hosted/49425682271.json) | 5,172 | 11,682 | 16,275 | 10,900.71 | 134.83 | 1,062 | 3,475 |
+| [#2216 second](hosted/49437913670.json) | 5,222 | 11,245 | 28 | 10,491.04 | 115.21 | 1,041 | 1,179 |
 
 The pilot paid 47.223 seconds for a single outer setup on shard 4. In #2192
 the two charges were 33.065 and 46.061 seconds. With different additions the
@@ -166,6 +167,53 @@ The queue explains why work can be more balanced while elapsed time increases.
 ceiling on those overheads, including verified pip cache hits. Retain the
 separate preflight, locked fresh environments and complete pytest discovery.
 No result is imported from a previous workflow.
+
+## Six later runs with frozen hints
+
+The [second #2216 run](hosted/49437913670.json) on
+`df5a956bafc74fe29140478be41625345d303da3`, tested as
+`a7d5af465a2255df7822e1ca5ff5cdbefb13310d`, had 5,217 passes and the same
+five planned skips. Every original case retained its outcome. Shard 4 again
+paid for the outer setup once (37.137 s). The final shard took 1,041 s after
+126 s before shard creation and a further 2 s wait. The final checks took
+10 s. The workflow finished in **19:39**, with 11,480 s of total job runtime
+(191.33 runner-minutes). The two observed elapsed times differ by 44:22.
+One sub-20-minute result cannot establish stability.
+
+[Full replay](holdouts.json) keeps the training pair and weight file unchanged.
+It uses every shard again, with each later run's own cases and paid setup
+durations. Neither #2216 run moved a single case at width 13. Both reproduced
+all 13 observed phase sums. In the other runs, placement is a counterfactual.
+The table measures the largest sum of pytest phases in seconds. Runner startup,
+fresh installation, collection, waiting and tail checks would be additional.
+
+| Run | Observed | 12 | 13 | 14 | 15 |
+|---|---:|---:|---:|---:|---:|
+| [#2216 first](hosted/49423440632.json) | 1035.354 | 1083.676 | 1035.354 | 922.805 | 864.845 |
+| [#2217](hosted/49425682271.json) | 1004.644 | 1004.644 | 1004.644 | 1004.644 | 1004.644 |
+| [#2219 first](hosted/49429857718.json) | 995.202 | 946.478 | 946.478 | 946.478 | 946.478 |
+| [#2221](hosted/49432802783.json) | 973.342 | 955.752 | 877.035 | 832.587 | 832.587 |
+| [#2219 second](hosted/49437489470.json) | 963.859 | 1064.355 | 1009.420 | 876.978 | 882.360 |
+| [#2216 second](hosted/49437913670.json) | 984.884 | 989.442 | 984.884 | 984.884 | 984.884 |
+
+Larger widths can help some of these later runs. No new runner is enabled.
+The #2219 second run is a useful counterexample. At 13, the frozen estimates
+reduce combined setup cost by 43.653 s while increasing the longest phase
+sum by 45.561 s. Fixture logic can change cost without changing a single ID.
+[Two reciprocal holdouts](fifa-refresh.json) replace only the seven FIFA
+module estimates, training on one matching #2219 fixture revision and testing
+on the other. The 13-way maximum becomes 960.769 s on the second and remains
+946.478 s on the first. This small, separate experiment leaves the actual
+hint file untouched. Recalibrate on the integrated revision after changing
+the fixtures. Check the critical path and the sum of work together.
+
+For replay, use each `pin` from `holdouts.json` with
+`tools.critical_costs.read_capture`, its own unpacked directory and the
+`consumers` from `study.json` converted to sets. Pass the capture, the
+frozen `read_weights` output and the same sets to `scenario_table`.
+For each reciprocal trial use `calibrate(training, [training], groups)`
+to override just the seven listed entries. Input fingerprints, environment,
+head, checkout and original results are required for each capture.
 
 ## Alternatives and integrity controls
 

@@ -10,12 +10,15 @@ import gc
 import hashlib
 import json
 import math
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
 
 import pytest
 from pydantic import BaseModel, ConfigDict
 from pydantic_core import to_json
 
-from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, execute, inspect
 from tests.api.test_saved_revision_history_api import ApiServer
 
@@ -28,18 +31,77 @@ def _memo():
     return checkpoint_prefix_memo
 
 
-@pytest.fixture
-def raw_checkpoint(tmp_path, prepared_slots):
-    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+def _backup(source, path):
+    # A missing input must never be recreated as an empty database.
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = path.with_name(path.name + suffix)
+        if sidecar.exists() or sidecar.is_symlink():
+            raise FileExistsError(sidecar)
+    if not isinstance(source, (str, os.PathLike)):
+        # Only an immutable seed with its own clone operation can bypass
+        # the file reader. Never pass an arbitrary object to SQLite.
+        source.clone(path)
+        return
+    uri = Path(source).absolute().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as src:
+        with path.open("xb"):
+            pass
+        try:
+            with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=rw", uri=True)) as dst:
+                src.backup(dst)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
 
-    path = tmp_path / "decode-cpu-reuse.db"
-    copy_database(prepared_slots, path)
+
+def _copy_input(prepared_slots, path):
+    # Back up committed SQLite state (including WAL) on every use. A path
+    # or a hash of the source's main file alone cannot identify that state.
+    _backup(prepared_slots, path)
+    for suffix in ("-wal", "-journal"):
+        sidecar = path.with_name(path.name + suffix)
+        assert not sidecar.exists() or sidecar.stat().st_size == 0
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256")
+    flags = {k: v for k, v in os.environ.items()
+             if k.startswith(("BETA_ENGINE_", "GLOBAL_SLOT_", "SAVED_V2_", "SQUASH_", "G2_"))}
+    digest.update(json.dumps(flags, sort_keys=True).encode())
+    return digest.digest()
+
+
+@pytest.fixture(scope="module")
+def _checkpoint_input(tmp_path_factory, prepared_slots):
+    """Retain the digest and immutable real HTTP input text only."""
+    _memo().clear()
+    try:
+        path = tmp_path_factory.mktemp("decode-checkpoint") / "decode-cpu-reuse.db"
+        signature = _copy_input(prepared_slots, path)
+        return signature, _build_checkpoint(path)
+    finally:
+        # The real server can populate the memo even when setup fails.
+        _memo().clear()
+
+
+@pytest.fixture
+def raw_checkpoint(tmp_path, prepared_slots, _checkpoint_input):
+    signature, raw = _checkpoint_input
+    # Also covers externally supplied and alternate-calendar inputs.
+    observed = _copy_input(prepared_slots, tmp_path / "decode-cpu-reuse.db")
+    assert observed == signature, "Prepared database or checkpoint settings changed"
+    return raw
+
+
+def _build_checkpoint(path):
+    from beta_engine.infrastructure.db.models import (
+        CalendarPlayerSportingCheckpointModel,
+    )
+
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         execute(server, command(inspect(server), "next-match", name="decode-cpu-first-result"))
         with server.app.state.runtime.repository._session_factory() as session:
             raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
+    assert type(raw) is str
     assert len(json.loads(raw)["events"]) >= 2
-    _memo().clear()  # the server above legitimately remembered states
     return raw
 
 
@@ -57,7 +119,9 @@ def _full(value):
 
 
 def _decode(body):
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        parse_checkpoint_json,
+    )
 
     return parse_checkpoint_json(None, _decoded=body, _json_decoded=True)
 
@@ -140,7 +204,9 @@ EDGE_VALUES = [
 
 @pytest.mark.parametrize("value", EDGE_VALUES)
 def test_to_json_text_parses_to_the_same_typed_value_as_json_dumps(value):
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import _json_part_text
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        _json_part_text,
+    )
 
     # Every value here is a json.loads output (the only declared input).
     assert repr(_typed(json.loads(json.dumps(value)))) == repr(_typed(value))
@@ -148,7 +214,9 @@ def test_to_json_text_parses_to_the_same_typed_value_as_json_dumps(value):
 
 
 def test_a_value_the_fast_encoder_cannot_write_takes_the_original_path():
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import _json_part_text
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        _json_part_text,
+    )
 
     surrogate = {"name": "\ud800"}
     assert _json_part_text(surrogate) == json.dumps(surrogate)
@@ -156,7 +224,9 @@ def test_a_value_the_fast_encoder_cannot_write_takes_the_original_path():
 
 def test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces():
     # Documented boundary: these bodies are never declared _json_decoded.
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import _json_part_text
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        _json_part_text,
+    )
 
     assert json.loads(_json_part_text({None: 1})) != json.loads(json.dumps({None: 1}))
     with pytest.raises(TypeError):
@@ -233,7 +303,9 @@ def _picked_leaves(body):
 
 
 def _both_outcomes(body):
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        parse_checkpoint_json,
+    )
 
     original = _outcome(lambda: parse_checkpoint_json(json.dumps(body)))
     fast = _outcome(lambda: parse_checkpoint_json(None, _decoded=body, _json_decoded=True))

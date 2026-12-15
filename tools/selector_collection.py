@@ -105,7 +105,15 @@ def checked_id(case):
     return case.node_id
 
 
+def require_sequence(cases):
+    # Marker, fixture and explicit-path checks revisit the same ordered rows.
+    # A one-shot iterator can otherwise be exhausted by the ID check alone.
+    if type(cases) not in (list, tuple):
+        raise ValueError("Expected an ordered, reusable selector sequence")
+
+
 def validate(cases):
+    require_sequence(cases)
     nodes = list(map(checked_id, cases))
     if not nodes or len(set(nodes)) != len(nodes):
         raise ValueError("Expected distinct non-empty node IDs")
@@ -184,6 +192,7 @@ def _require_paths(paths, explicit):
 
 
 def in_module(cases, path):
+    require_sequence(cases)
     return [case for case in cases if case.node_id.startswith(path + "::")]
 
 

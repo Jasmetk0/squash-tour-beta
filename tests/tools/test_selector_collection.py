@@ -76,6 +76,8 @@ def test_tools_cannot_disappear_from_both_default_selections_after_root_expansio
     roots = ["tests", "tools/tests"]
     require_tools(path, [TOOL], [TEST], ["tests"])
     require_tools(path, [TOOL], [TEST, TOOL], roots)
+    with pytest.raises(ValueError, match="ordered, reusable"):
+        require_tools(path, [TOOL], iter([TEST, TOOL]), roots)
     with pytest.raises(ValueError):
         require_tools(path, [TEST], [TEST, TOOL], roots)
     with pytest.raises(ValueError):
@@ -135,6 +137,13 @@ def _reviewed_cases(*paths):
 def test_linux_default_rejects_same_count_replacement_and_marker_demotion_in_both_runs():
     reviewed = _reviewed_cases()
     require_default([*reviewed, TEST])
+    require_default(tuple(reviewed))
+    # A one-shot iterator previously exhausted itself during ID validation.
+    unmarked = (case._replace(markers=()) for case in reviewed)
+    unbound = (case._replace(fixtures=()) for case in reviewed)
+    for invalid in (unmarked, unbound, set(reviewed)):
+        with pytest.raises(ValueError, match="ordered, reusable"):
+            require_default(invalid)
     target = next(case for case in reviewed if case.node_id.startswith(CONSUMERS[-1] + "::"))
     others = [case for case in reviewed if case != target]
     for replacement in (TEST, target._replace(markers=("smoke",))):

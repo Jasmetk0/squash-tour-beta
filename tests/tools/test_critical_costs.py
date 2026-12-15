@@ -113,6 +113,13 @@ def test_planned_item_must_start_once_in_the_same_order():
     items[0].nodeid = "a::one"
     for item in items:
         runner.pytest_runtest_protocol(item)
+    with pytest.raises(RuntimeError, match="Incomplete critical"):
+        runner.checked_result(pytest.ExitCode.OK, None)
+    with pytest.raises(RuntimeError, match="teardown order"):
+        runner.pytest_runtest_logreport(SimpleNamespace(when="teardown", nodeid="a::two"))
+    for item in items:
+        runner.pytest_runtest_logreport(SimpleNamespace(when="call", nodeid=item.nodeid))
+        runner.pytest_runtest_logreport(SimpleNamespace(when="teardown", nodeid=item.nodeid))
     assert runner.checked_result(pytest.ExitCode.OK, None) == 0
     with pytest.raises(RuntimeError, match="planned items"):
         runner.pytest_runtest_protocol(items[-1])

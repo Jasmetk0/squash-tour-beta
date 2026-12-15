@@ -1,6 +1,5 @@
 """Reusable, genuinely produced SQLite input for global-slot acceptance."""
 
-from hashlib import file_digest
 import json
 import os
 from pathlib import Path
@@ -110,14 +109,14 @@ def prepared_slots_v2(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def storage_fault_seed(tmp_path_factory):
-    """Build the real native source once; fault tests write to private copies."""
+    """Keep the W6 backup in immutable memory. No consumer gets the source path."""
     from tests.api.test_storage_fault_resilience_http import build_storage_fault_seed
 
     seed = build_storage_fault_seed(tmp_path_factory.mktemp("storage-faults"))
-    with seed.open("rb") as source:
-        fingerprint = file_digest(source, "sha256").digest()
-    yield seed
-    with seed.open("rb") as source:
-        assert file_digest(source, "sha256").digest() == fingerprint, (
-            "A storage-fault test changed the shared SQLite seed"
-        )
+    fingerprint = seed.digest
+    try:
+        yield seed
+    finally:
+        seed.verify()
+        if seed.digest != fingerprint:
+            raise AssertionError("A consumer replaced the storage-fault seed")

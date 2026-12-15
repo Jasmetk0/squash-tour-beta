@@ -24,6 +24,7 @@ import pytest
 from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_tour_flow import command, inspect, tour_url
 from tests.api.test_saved_revision_history_api import ApiServer
+from tests.support.sqlite_seed import SQLiteSeed, finish_seed_server
 from tests.support.storage_faults import (
     StorageFaultInjector,
     changed_tables,
@@ -91,20 +92,28 @@ def history(server):
 
 @pytest.fixture(scope="module")
 def prepared(storage_fault_seed):
+    if not isinstance(storage_fault_seed, SQLiteSeed):
+        raise TypeError("Storage fault cases require the immutable W6 seed")
     return storage_fault_seed
 
 
 def build_storage_fault_seed(directory):
     source, base = directory / "prepared.db", directory / "base.db"
     with pytest.MonkeyPatch.context() as patch:
-        import beta_engine.api.deps as deps
+        from beta_engine.api import deps
 
         patch.setattr(deps, "uuid4", Ids())
-        with ApiServer(database_url=f"sqlite:///{source}") as server:
-            ready(server, 6)
-        engine_of(server).dispose()
+        server = ApiServer(database_url=f"sqlite:///{source}")
+        try:
+            with server:
+                ready(server, 6)
+                receipt = inspect(server)
+        finally:
+            finish_seed_server(server)
+    if receipt["saved"] is not True or receipt["run_calendar"]["weeks_per_year"] != 6:
+        raise AssertionError("Storage faults require a saved W6 Run")
     compact_copy(source, base)
-    return base
+    return SQLiteSeed.capture(base, expected_head=receipt["saved_head_revision_id"])
 
 
 def _execute_request(server, name):

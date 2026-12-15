@@ -8,7 +8,7 @@ import json
 from statistics import mean
 
 from fixtures import BUILDERS, fixture_name
-from series import LABELS, capture, read_artifact, workspace
+from series import LABELS, capture, fixture_events, read_artifact, workspace
 
 from scripts.profile_native_week_ab import digest, exact_commit, git, require, write
 
@@ -20,6 +20,13 @@ def manifest(pin):
             header, name = entry.split("\t", 1)
             files[name] = header
     return files
+
+
+def input_counts(files):
+    return {
+        root: sum(path.startswith(root + "/") for path in files)
+        for root in ("src", "scripts", "config")
+    }
 
 
 def unchanged_inputs(baseline, candidate):
@@ -39,10 +46,7 @@ def unchanged_inputs(baseline, candidate):
         "added": sorted(added),
         "unchanged_paths": len(same),
         "unchanged_path_mode_type_oid_sha256": digest(same),
-        "unchanged_file_counts": {
-            root: sum(path.startswith(root + "/") for path in same)
-            for root in ("src", "scripts", "config")
-        },
+        "unchanged_file_counts": input_counts(same),
     }
 
 
@@ -53,62 +57,58 @@ def contracts(path, builder, ref, candidate):
 
 
 def direct_calls(tests, builder):
-    return {
-        fn.name: sum(
-            isinstance(n, ast.Call)
-            and isinstance(n.func, ast.Name)
-            and n.func.id == builder
-            for n in ast.walk(fn)
-        )
-        for fn in tests
-    }
+    def matches(node):
+        if not isinstance(node, ast.Call):
+            return False
+        return isinstance(node.func, ast.Name) and node.func.id == builder
+
+    return {fn.name: sum(map(matches, ast.walk(fn))) for fn in tests}
 
 
-def check_source(path, builder, before, after):
-    old, new = ast.parse(before), ast.parse(after)
-    fixture = fixture_name(builder)
-    old_tests = [n for n in old.body if isinstance(n, ast.FunctionDef)]
-    new_tests = [
-        n
-        for n in new.body
-        if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
-    ]
+def restore_subset(stmt, binding, path):
+    """Two original tests index the builder result directly."""
+    require(isinstance(stmt, ast.Assign), f"{path}: changed subset")
+    subscript = stmt.value
+    require(isinstance(subscript, ast.Subscript), f"{path}: changed subset")
+    expected = ast.Name(id="sets", ctx=ast.Load())
+    require(ast.dump(subscript.value) == ast.dump(expected), f"{path}: changed subset")
+    subscript.value = binding.value
+
+
+def restore_call(path, original, current, binding):
+    fixture = binding.targets[0].id
+    expected = ast.parse(f"def f({fixture}): pass").body[0].args
     require(
-        [n.name for n in old_tests] == [n.name for n in new_tests],
+        ast.dump(current.args) == ast.dump(expected),
+        f"{path}: unexpected fixture binding",
+    )
+    current.args = ast.parse("def f(): pass").body[0].args
+    if ast.dump(original.body[0]) == ast.dump(binding):
+        current.body.insert(0, binding)
+    else:
+        require(fixture == "sets", f"{path}: unexpected change")
+        restore_subset(current.body[0], binding, path)
+    require(
+        ast.dump(original) == ast.dump(current),
+        f"{path}::{original.name}: changed test body",
+    )
+
+
+def restore_tests(path, originals, tests, binding):
+    require(
+        [n.name for n in originals] == [n.name for n in tests],
         f"{path}: tests differ",
     )
-    direct = {
-        "before": direct_calls(old_tests, builder),
-        "after": direct_calls(new_tests, builder),
-    }
     moved = []
-    binding = ast.parse(f"{fixture} = {builder}()").body[0]
-    for a, b in zip(old_tests, new_tests, strict=True):
-        if ast.dump(a) == ast.dump(b):
-            continue
-        moved.append(a.name)
-        require(
-            ast.dump(b.args)
-            == ast.dump(ast.parse(f"def f({fixture}): pass").body[0].args),
-            f"{path}: unexpected fixture binding",
-        )
-        b.args = ast.parse("def f(): pass").body[0].args
-        if ast.dump(a.body[0]) == ast.dump(binding):
-            b.body.insert(0, binding)
-        else:
-            require(fixture == "sets", f"{path}: unexpected change")
-            subscript = b.body[0].value
-            require(
-                isinstance(subscript, ast.Subscript)
-                and ast.dump(subscript.value)
-                == ast.dump(ast.Name(id="sets", ctx=ast.Load())),
-                f"{path}: changed subset",
-            )
-            subscript.value = binding.value
-        require(ast.dump(a) == ast.dump(b), f"{path}::{a.name}: changed test body")
-    # Include every import, constant and marker. Permit only the support import,
-    # fixture definitions and relocation of the module-level marker below imports.
-    extra = ast.parse(f"""
+    for original, current in zip(originals, tests, strict=True):
+        if ast.dump(original) != ast.dump(current):
+            restore_call(path, original, current, binding)
+            moved.append(original.name)
+    return moved
+
+
+def fixture_declarations(builder, fixture):
+    return ast.parse(f"""
 from tests.support.fifa_reports import report_copies
 @pytest.fixture(scope="module")
 def _report_copies():
@@ -117,9 +117,37 @@ def _report_copies():
 @pytest.fixture
 def {fixture}(_report_copies):
     return _report_copies()
-""")
+""").body
+
+
+def expected_body(original, tests, additions):
+    """Move the marker below all imports and leave every other statement in order."""
+    imports = [n for n in original.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+    constants = [n for n in original.body if isinstance(n, ast.Assign)]
     require(
-        sorted(map(ast.dump, old.body + extra.body)) == sorted(map(ast.dump, new.body)),
+        len(imports + constants + tests) == len(original.body), "Unexpected baseline"
+    )
+    return [*imports, additions[0], *constants, *additions[1:], *tests]
+
+
+def test_functions(module):
+    functions = (n for n in module.body if isinstance(n, ast.FunctionDef))
+    return [fn for fn in functions if fn.name.startswith("test_")]
+
+
+def check_source(path, builder, before, after):
+    old, new = ast.parse(before), ast.parse(after)
+    fixture = fixture_name(builder)
+    originals, tests = test_functions(old), test_functions(new)
+    direct = {
+        "before": direct_calls(originals, builder),
+        "after": direct_calls(tests, builder),
+    }
+    binding = ast.parse(f"{fixture} = {builder}()").body[0]
+    moved = restore_tests(path, originals, tests, binding)
+    body = expected_body(old, originals, fixture_declarations(builder, fixture))
+    require(
+        list(map(ast.dump, body)) == list(map(ast.dump, new.body)),
         f"{path}: unexpected module change",
     )
     return {
@@ -127,63 +155,55 @@ def {fixture}(_report_copies):
         "builder": builder,
         "using_copy": moved,
         "direct_calls_in_test_bodies": direct,
-        "tests": len(old_tests),
+        "tests": len(originals),
         "assert_statements": sum(isinstance(n, ast.Assert) for n in ast.walk(old)),
-        "original_functions_ast_sha256": digest(list(map(ast.dump, old_tests))),
+        "original_functions_ast_sha256": digest(list(map(ast.dump, originals))),
     }
 
 
-def fixture_counts(run, modules, shared):
+def setup_summary(run, path, name, expected):
     counts = run["fixture_invocations"]
-    seconds = run["fixture_seconds"]
+    keys = [k for k in counts if k.startswith(f"{path}:") and k.endswith(f"::{name}")]
+    observed = sum(counts[k] for k in keys)
+    require(observed == expected, f"{path}: unexpected {name} setups")
+    seconds = sum(run["fixture_seconds"][k] for k in keys)
+    return {"setups": observed, "seconds": round(seconds, 6)}
+
+
+def fixture_counts(run, modules, shared):
     checks = {}
     for path, spec in modules.items():
-        for name, expected in (
-            ("_report_copies", 1),
-            (spec["fixture"], len(spec["using_copy"])),
-        ):
-            keys = [
-                k
-                for k in counts
-                if k.startswith(f"{path}:") and k.endswith(f"::{name}")
-            ]
-            observed = sum(counts[k] for k in keys)
-            require(
-                observed == (expected if shared else 0),
-                f"{path}: unexpected {name} setups",
-            )
-            if observed:
-                checks[f"{path}::{name}"] = {
-                    "setups": observed,
-                    "seconds": round(sum(seconds[k] for k in keys), 6),
-                }
+        expected = {"_report_copies": 1, spec["fixture"]: len(spec["using_copy"])}
+        for name, count in expected.items():
+            summary = setup_summary(run, path, name, count if shared else 0)
+            if summary["setups"]:
+                checks[f"{path}::{name}"] = summary
     return checks
 
 
-def charged_calls(directory, label, modules):
-    """Charge the module build to its first function fixture, verified in pytest events."""
-    records = read_artifact(capture(directory, label), "events.jsonl")
-    fixtures = [
-        r for r in map(json.loads, records.splitlines()) if r["kind"] == "fixture_setup"
+def first_consumer(path, spec, fixtures, label):
+    rows = [r for r in fixtures if r["fixture"].startswith(path + ":")]
+    consumers = spec["using_copy"]
+    if label == "be":
+        consumers = consumers[::-1]
+    expected = [("_report_copies", "module", path)]
+    expected.extend((spec["fixture"], "function", f"{path}::{n}") for n in consumers)
+    actual = [
+        (r["fixture"].split("::")[-1], r["scope"], r["owner_node_id"]) for r in rows
     ]
+    require(actual == expected, f"{label} {path}: unexpected order of private copies")
+    return consumers[0]
+
+
+def charged_calls(fixtures, label, modules):
+    """Charge the module build to its first function fixture, verified in pytest events."""
+    shared = label.startswith("b")
     calls = {}
     for path, spec in modules.items():
         direct = spec["direct_calls_in_test_bodies"]
-        charged = dict(direct["before" if label.startswith("a") else "after"])
-        if label.startswith("b"):
-            rows = [r for r in fixtures if r["fixture"].startswith(path + ":")]
-            expected = spec["using_copy"][::-1] if label == "be" else spec["using_copy"]
-            actual = [
-                r["owner_node_id"]
-                for r in rows
-                if r["fixture"].endswith("::" + spec["fixture"])
-            ]
-            require(
-                rows[0]["fixture"].endswith("::_report_copies")
-                and actual == [path + "::" + n for n in expected],
-                f"{label} {path}: unexpected order of private copies",
-            )
-            charged[expected[0]] += 1
+        charged = dict(direct["after" if shared else "before"])
+        if shared:
+            charged[first_consumer(path, spec, fixtures, label)] += 1
         calls.update({path + "::" + test: n for test, n in charged.items()})
     return calls
 
@@ -217,19 +237,28 @@ def verify_identity(run, label, expected, reference):
         label,
     )
     require(
-        run["evidence"] == label.endswith("e")
-        and run["reverse"] == (label == "be"),
+        run["evidence"] == label.endswith("e") and run["reverse"] == (label == "be"),
         label,
     )
     require(
-        run["nodes"] == (reference["nodes"][::-1] if label == "be" else reference["nodes"]),
+        run["nodes"]
+        == (reference["nodes"][::-1] if label == "be" else reference["nodes"]),
         f"{label}: different nodes",
     )
     require(
         all(run[k] == v for k, v in reference["environment"].items()),
         f"{label}: different environment",
     )
-    require(list(run["node_seconds"]) == run["nodes"], f"{label}: execution order changed")
+    require(
+        list(run["node_seconds"]) == run["nodes"], f"{label}: execution order changed"
+    )
+
+
+def per_module(seconds, modules):
+    totals = dict.fromkeys(modules, 0.0)
+    for node, elapsed in seconds.items():
+        totals[node.partition("::")[0]] += elapsed
+    return {module: round(value, 6) for module, value in totals.items()}
 
 
 def summarize_run(run, modules, charges, shared):
@@ -253,12 +282,7 @@ def summarize_run(run, modules, charges, shared):
         "report_fixtures": fixture_counts(run, modules, shared),
         "builder_calls_by_node_in_list_order": [charges[n] for n in nodes],
         "seconds_by_node_in_list_order": [round(seconds[n], 6) for n in nodes],
-        "seconds_by_module": {
-            m: round(
-                sum(t for n, t in seconds.items() if n.startswith(m + "::")), 6
-            )
-            for m in modules
-        },
+        "seconds_by_module": per_module(seconds, modules),
     }
 
 
@@ -289,6 +313,14 @@ def abba(runs):
     return delta
 
 
+def expected_nodes(modules):
+    return [
+        f"{path}::{name}"
+        for path, spec in modules.items()
+        for name in spec["direct_calls_in_test_bodies"]["before"]
+    ]
+
+
 def compare(directory, modules, ref, candidate):
     runs = {
         label: json.loads(read_artifact(capture(directory, label), "run.json"))
@@ -301,12 +333,16 @@ def compare(directory, modules, ref, candidate):
         len(nodes) == len(set(nodes)) == sum(v["tests"] for v in modules.values()),
         "Collection mismatch",
     )
+    require(nodes == expected_nodes(modules), "Collection differs from test source")
     result = {"environment": environment, "nodes": nodes, "runs": {}}
     for label, run in runs.items():
         expected = ref if label.startswith("a") else candidate
         verify_identity(run, label, expected, result)
-        charges = charged_calls(directory, label, modules)
-        result["runs"][label] = summarize_run(run, modules, charges, expected == candidate)
+        fixtures = fixture_events(capture(directory, label), run)
+        charges = charged_calls(fixtures, label, modules)
+        result["runs"][label] = summarize_run(
+            run, modules, charges, expected == candidate
+        )
     compare_fingerprints(runs, modules)
     result["unwrapped_abba_means"] = abba(runs)
     return result
@@ -326,9 +362,7 @@ if __name__ == "__main__":
     directory = workspace()
     if args.measurements:
         evidence.update(
-            compare(
-                directory, evidence["modules"], args.baseline, args.candidate
-            )
+            compare(directory, evidence["modules"], args.baseline, args.candidate)
         )
     name = "measurements.json" if args.measurements else "contracts.json"
     write(directory / name, evidence)

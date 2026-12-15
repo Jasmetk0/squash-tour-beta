@@ -80,8 +80,16 @@ runs verify the per-module totals and output hashes.
 [proof.py](proof.py) restores only the known fixture bindings in memory
 and requires the full function syntax trees to match, including all 246 assertion statements,
 loops, conditions and exception checks. It also checks the remaining imports, markers
-and module declarations. Counts describe source statements. The behavioral
+and module declarations in order. Counts describe source statements. The behavioral
 controls below exercise real failures.
+
+For all six captures the comparison requires the selected nodes to match the
+source, reversing only the separate candidate evidence pass. Raw telemetry must
+account for every successful setup, call and teardown in order, and reproduce
+the per-node, phase and fixture totals. Replaying all six original captures with
+these checks reproduced [measurements.json](measurements.json) byte for byte
+(SHA-256 `157a5f540b62091273881a489a5fc5b43037c7ea245c8d1d87a63750baa5b5ed`).
+This replay checks the original observations and adds no timed run.
 
 A denotes the control and B the test change. Each row is a fresh single-CPU process
 with the same 36 original cases, checkout-specific imports and the locked dependencies.
@@ -187,7 +195,11 @@ internal-release or merge approval.
 
 Use two clean checkouts and the hash-locked Fast CI Python environment. Run the scripts
 from this directory by absolute path with the working directory set to the checkout
-under measurement. Set `PYTHONPATH=src:.`, `PYTHONHASHSEED=0` and a private `TMPDIR`.
+under measurement. Set `PYTHONPATH=src:.` and `PYTHONHASHSEED=0`. Use a trusted
+working directory outside the checkouts to create `FIFA_MEASUREMENT_ROOT`.
+The measurement directory must be an absolute path without symlinks, owned by
+the current user and inaccessible to other users. There is no fallback to a
+system temporary directory for the evidence.
 The local measurements pinned each fresh Linux process to CPU 0. Substitute an available
 CPU consistently on other machines. Set `PYTHON`, `TOOLS`, `A` and `B` to absolute paths of
 the interpreter, this directory and the two clean checkouts. Run from outside both trees.
@@ -199,13 +211,14 @@ the archived measurements. The revised diagnostics have a new driver fingerprint
 Keep the six measurements together and never combine results from different drivers.
 
 ```bash
-set -eu
+set -euC
+umask 077
 base=642e209574408af660c8c44713e6e6133812aad9
 candidate=4f3cdc29642c312c64b47eb37a04880184b11782
 export PYTHONPATH=src:. PYTHONHASHSEED=0
-TMPDIR=$(mktemp -d)
-export TMPDIR
-OUT="$TMPDIR/fifa-fixtures"
+FIFA_MEASUREMENT_ROOT=$(mktemp -d "$(pwd -P)/fifa-fixtures.XXXXXXXX")
+export FIFA_MEASUREMENT_ROOT
+export TMPDIR="$FIFA_MEASUREMENT_ROOT"
 for run in a1 b1 b2 a2; do
     case "$run" in
         a*) cd "$A" ;;
@@ -218,7 +231,7 @@ taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" ae
 cd "$B"
 taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" be
 "$PYTHON" "$TOOLS/proof.py" "$base" "$candidate" --measurements
-taskset -c 0 "$PYTHON" "$TOOLS/graph.py" > "$OUT/graphs.jsonl"
+taskset -c 0 "$PYTHON" "$TOOLS/graph.py" > "$FIFA_MEASUREMENT_ROOT/graphs.jsonl"
 taskset -c 0 "$PYTHON" "$TOOLS/controls.py"
 taskset -c 0 "$PYTHON" "$TOOLS/controls.py" --standalone
 "$PYTHON" -m pytest tests/application/test_fifa_report_fixtures.py
@@ -226,6 +239,9 @@ taskset -c 0 "$PYTHON" "$TOOLS/controls.py" --standalone
 
 At the diagnostics head, `python -m pytest tests/tools/test_fifa_measurement_integrity.py`
 checks all six recorded labels, their mean values and rejection of 48 substitutions.
+It also tests invalid event sequences and totals on a small in-memory example.
+On POSIX it rejects non-private or linked measurement paths, unknown input names
+and links to another file.
 It runs in a separate process with its own inputs and creates no application data.
 It does not replace any of the real measurements.
 

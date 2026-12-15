@@ -5,12 +5,21 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from controls import export, verify_cases
 from fixtures import BUILDERS, fixture_name
 from graph import config_access
 from proof import abba, verify_identity
-from series import LABELS, capture, read_artifact, workspace
+from series import (
+    LABELS,
+    ROOT_VARIABLE,
+    capture,
+    measurement_root,
+    read_artifact,
+    verify_events,
+    workspace,
+)
 
 from scripts.profile_native_week_ab import require
 
@@ -63,12 +72,27 @@ def verify_corruptions(run, label, pin, data):
         rejected(verify_identity, label, {**run, **change}, label, pin, data)
 
 
-def verify_io():
-    root = workspace()
+def verify_root(root):
+    alias = root / "alias"
+    alias.symlink_to(root, target_is_directory=True)
+    public = root / "public"
+    public.mkdir()
+    public.chmod(0o750)
+    rejected(measurement_root, ROOT_VARIABLE, None)
+    rejected(measurement_root, "absolute", "./relative")
+    rejected(measurement_root, "outside the checkout", Path.cwd())
+    rejected(measurement_root, "dedicated", Path.cwd().parent)
+    rejected(measurement_root, "private", public)
+    rejected(measurement_root, "Create", root / "missing")
+    for path in (alias, alias / "public", public / ".."):
+        rejected(measurement_root, "links or traversal", path)
+
+
+def verify_io(root):
     rejected(capture, "Unknown measurement", root, "../a1")
     rejected(read_artifact, "Unknown file", root, "../run.json")
     record = capture(root, "a1")
-    record.mkdir()
+    record.mkdir(mode=0o700)
     target = record / "run.json"
     target.write_text("{}", encoding="utf-8")
     require(read_artifact(record, "run.json") == "{}", "Missing local evidence")
@@ -76,6 +100,46 @@ def verify_io():
     rejected(read_artifact, "Expected a regular", record, "events.jsonl")
     (root / "fx-b1").symlink_to(record, target_is_directory=True)
     rejected(capture, "Invalid measurement", root, "b1")
+    rejected(read_artifact, "canonical", root / "fx-b1", "run.json")
+    (record / "measurements.json").hardlink_to(target)
+    rejected(read_artifact, "hard link", record, "run.json")
+    rejected(read_artifact, "Expected a regular", root, "measurements.json")
+
+
+def verify_event_guards():
+    run = {
+        "nodes": ["case"],
+        "phases": {"setup": 1, "call": 1, "teardown": 1},
+        "node_seconds": {"case": 3},
+        "fixture_invocations": {"copy": 1},
+        "fixture_seconds": {"copy": 0.5},
+    }
+    selection = {"kind": "selection", "node_ids": run["nodes"]}
+    fixture = {"kind": "fixture_setup", "fixture": "copy", "seconds": 0.5}
+    base = {
+        "kind": "phase",
+        "node_id": "case",
+        "outcome": "passed",
+        "xfail": False,
+        "seconds": 1,
+    }
+    setup, call, end = ({**base, "phase": name} for name in run["phases"])
+    events = [selection, fixture, setup, call, end]
+    require(verify_events(run, events) == [fixture], "Missing fixture event")
+    rejected(verify_events, "Wrong selection", run, events[1:])
+    rejected(verify_events, "Wrong fixture count", run, [selection, setup, call, end])
+    rejected(verify_events, "pytest phases", run, events[:-1])
+    rejected(verify_events, "Unexpected pytest event", run, [*events, selection])
+    changes = (
+        ({"phase": "setup"}, "pytest phases"),
+        ({"node_id": "other"}, "pytest phases"),
+        ({"outcome": "failed"}, "Unexpected outcome"),
+        ({"xfail": True}, "Unexpected outcome"),
+        ({"seconds": 2}, "Inconsistent"),
+        ({"seconds": -1}, "Invalid"),
+    )
+    for change, message in changes:
+        rejected(verify_events, message, run, [*events[:3], {**call, **change}, end])
 
 
 def verify_flags():
@@ -116,7 +180,12 @@ if __name__ == "__main__":
     verify_recorded(json.loads(data))
     verify_flags()
     verify_export_selection()
+    verify_event_guards()
     if os.name == "posix":
-        verify_io()
-        verify_xml(workspace())
-    print("Validated all six labels and rejected 48 changes to their recorded identities.")
+        with TemporaryDirectory(dir=workspace()) as temp:
+            verify_root(Path(temp))
+            verify_io(Path(temp))
+            verify_xml(Path(temp))
+    print(
+        "Validated all six labels and rejected 48 changes to their recorded identities."
+    )

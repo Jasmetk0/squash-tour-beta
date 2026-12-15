@@ -17,7 +17,7 @@ def test_fifa_measurement_comparison_rejects_altered_evidence():
     with TemporaryDirectory() as work:
         env = os.environ.copy()
         env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root)))
-        env["TMPDIR"] = str(Path(work).resolve())
+        env["FIFA_MEASUREMENT_ROOT"] = str(Path(work).resolve())
         child = subprocess.run(
             [sys.executable, str(script)],
             check=True,

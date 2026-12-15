@@ -1,0 +1,33 @@
+{
+  "branch": "suite22/overnight-domain-parity",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "71d491f8c0f710a89fd4464dd46c10bbeccf0dcb",
+  "recommendation": "Suitable for a separate test-only Draft. The chosen scores agree with the documented rules in their stated scopes. Two fixtures can distinguish additional regressions without adding cases. Keep compatibility coverage separate from acceptance of the canonical sporting paths.",
+  "evidence": {
+    "sha256": "33ba684e78a6b1a4d4ec4ae745cc4fe89ac765601e840a108129ab30a3c1a8dd",
+    "checksums_manifest_sha256": "d1d30387b76ed71c84e9939f72c08bded77472efab30d1ff4866f871c429eb64",
+    "review": "Independent static inspection and arithmetic only. Verified 74 local checksums, two 667-file Git manifests, 37 LF source anchors, the ten single-span substitutions and their recorded import hashes, 53 run records with 505 calls including repeats. No pytest, product runtime or remote access.",
+    "preservation": "Five test modules, 248 inserted lines, no deletions. The only import addition is pytest in test_finals_engine.py. All 19 original test functions and original helpers survive. Their 28 collected cases appear in both full orders.",
+    "controls": "The supplied reports show 28 of 28 and 37 of 37 passing in each direction, 11 and 20 critical cases, and all nine additions passing alone.",
+    "sensitivity": "Per order the baseline detects 1 of 10 faults in 4 of 45 calls. The candidate detects all 10 in 19 of 67 calls and retains all four original failures. Both directions agree, every addition detects a fault. Two expensive Finals simulations were omitted from the direct-win mutation only. The adjacent terminal-result control already detects uncapped Best N on the baseline and misses a cap of two.",
+    "qualification": "These are selected cohorts. Results do not establish repository-wide novelty, timing savings, live integration or release readiness."
+  },
+  "sporting_review": [
+    "Master 15.14, lines 3084-3101. Recomputed all six BO5 fixtures in test_finals_engine.py:193-254. Eighteen legal games yield two genuine ties, wins 2/2/1/1 and points 12/12/6/6. Direct wins give p4,p1,p5,p7 despite point margins -21,60,-33,-6. The actual legacy route runs through finals_service.py:139-145 and finals/engine.py:167-215,275-290. Its sort omits group points. The rejected alternative would rank p1 above p2 despite group points 8 vs 14. The candidate agrees with the separate v2/v3 standings diagnostics on this fixture only. It does not impose an eight-player Finals rule.",
+    "Master 18.2 and 18.5.1, docs/NATIVE_FINAL_WEEK_CLOSING.md:24-28. native_full_simulation_closure.py:66-77 supplies the outgoing policy. The four results are published after completion. The first has age four at the W4 closing boundary, so 100/160/190 become 60/90/105. This case has no last-week terminal award. Keep test_calendar_terminal_result.py:55-81.",
+    "docs/RUN_CALENDAR_RANKING_RACE_REPORT_V83.md:5-7 and application/services.py:318-331. The unversioned report uses W61 and Best 12. The weak seventh award stays active in Race. Totals 1200 and 1260 are correct. A recency-first selection gives 1160. Official Best 15 and the separately configured Finals Race remain independent.",
+    "Master 26.1, lines 4768-4774. A zero-score field is possible and race.py:169-193 validates the token order. application/finals_race_replacement.py:177,281 reaches the tested functions. B rank 7 can decline and A rank 8 takes seed 6. The lexical fault fails the first offer. The reseed fault reaches a genuine effective-field validation error at race_replacement.py:67-70,362 before the final test assertions. This concerns the field, with no draw repair tested."
+  ],
+  "actionable_gaps": [
+    {
+      "location": "tests/domain/test_calendar_season_closing.py:74-78",
+      "finding": "The three active awards decrease monotonically with publication date. Oldest-first selection also passes, including the two-award adjacent case.",
+      "suggestion": "Swap the publication weeks for 60 and 30 while retaining the expected totals and order. The oldest and newest alternatives then select 30 and 15 instead of 60."
+    },
+    {
+      "location": "tests/domain/test_calendar_postseason_knockout_version.py:97-137",
+      "finding": "An outer-only Run or Branch edit disagrees with all nested matches and would be rejected by calendar_followup_knockout.py:77-89 before real replay. The synthetic v10 checkpoint also omits a real season boundary. The v5/v10 reducer path exists via calendar_followup_knockout_service.py:252-270 and infrastructure/db/calendar_sporting_checkpoint.py:443. All three fault types fail at test line 131 on the real nested error, without a stub exception. This proves error precedence only.",
+      "suggestion": "Keep the nested and outer event identities aligned by changing the checkpoint copy's run_id, branch_id or fingerprint instead. Keep the matching control with first sequence two and the real replay observer. Do not claim validated checkpoint replay."
+    }
+  ]
+}

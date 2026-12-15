@@ -191,3 +191,39 @@ def test_requires_reason_and_never_uses_player_id_fallback():
         assert str(exc) == "Finals withdrawal reason is required"
     else:
         raise AssertionError("blank reason accepted")
+
+
+def test_tied_replacements_follow_frozen_race_order_through_decline_and_reseeding() -> None:
+    # All scores are zero. The stored tokens put B before A before C.
+    source = _race().model_dump()
+    for row, name in zip(source["rows"][6:], ("B", "A", "C"), strict=True):
+        row["player_id"] = name
+    race = WorldTourFinalsRaceSnapshot.model_validate(source)
+    selection = _selection(race)
+    initial = initial_effective_participant_state(selection, command_id="initial")
+
+    preview = preview_race_replacement(
+        race=race, selection=selection, effective=initial,
+        withdrawn_player_id="P3", withdrawal_reason="injury",
+        vacancy_id="vacancy", command_id="preview",
+    )
+    assert (preview.offered_candidate_player_id, preview.offered_candidate_race_rank) == ("B", 7)
+    second, state = decide_race_replacement(
+        preview=preview, race=race, selection=selection, effective=initial,
+        decision="decline", command_id="decline-B",
+    )
+    assert state is None
+    assert (second.offered_candidate_player_id, second.offered_candidate_race_rank) == ("A", 8)
+
+    accepted, state = decide_race_replacement(
+        preview=second, race=race, selection=selection, effective=initial,
+        decision="accept", command_id="accept-A",
+    )
+    assert state is not None
+    assert [(d.player_id, d.race_rank, d.decision) for d in accepted.decisions] == [
+        ("B", 7, "declined"), ("A", 8, "accepted"),
+    ]
+    assert [(p.player_id, p.race_rank, p.seed) for p in state.participants] == [
+        ("P1", 1, 1), ("P2", 2, 2), ("P4", 4, 3),
+        ("P5", 5, 4), ("P6", 6, 5), ("A", 8, 6),
+    ]

@@ -98,3 +98,21 @@ def test_changed_case_count_prevents_obsolete_setup_discount():
     assert assign_modules(modules, 2, measured=prices, consumers=groups) == (
         {"a", "d"}, {"b", "c"},
     )
+
+
+def test_followup_consumers_join_only_at_a_profitable_complete_case_count():
+    modules = Counter({"eight": 2, "scored": 2, "other": 1})
+    prices = {"eight": (2, 362.701), "scored": (2, 256.328), "other": (1, 600)}
+    items = [SimpleNamespace(nodeid=f"{path}::week[{width}]", fixturenames=["saved_followup_week_two"])
+             for path in ("eight", "scored") for width in (52, 80)]
+    groups = shared_consumers(items)
+    assert groups["saved_followup_week_two"] == {"eight", "scored"}
+    assert assign_modules(modules, 2, measured=prices, consumers=groups) == (
+        {"eight", "scored"}, {"other"},
+    )
+    plan = assign_modules(modules, 3, measured=prices, consumers=groups)
+    assert all(len(batch) == 1 for batch in plan)
+    modules["scored"] = 1
+    assert assign_modules(modules, 3, measured=prices, consumers=groups) == (
+        {"other"}, {"eight"}, {"scored"},
+    )

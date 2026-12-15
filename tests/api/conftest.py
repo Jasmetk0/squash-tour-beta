@@ -109,3 +109,58 @@ def storage_fault_seed(tmp_path_factory):
         assert file_digest(source, "sha256").digest() == fingerprint, (
             "A storage-fault test changed the shared SQLite seed"
         )
+
+
+@pytest.fixture(scope="session")
+def saved_followup_week_two(tmp_path_factory):
+    """Build the identical W2 input once per Run clock, never share a writable copy."""
+    from contextlib import closing
+    import sqlite3
+    from time import perf_counter
+
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from tests.api.test_calendar_continuation_flow import root, save_continuation
+    from tests.api.test_calendar_population_sporting_checkpoint import play, prepare, save
+    from tests.api.test_calendar_sporting_week_flow import advance, weekly_command
+    from tests.api.test_saved_revision_history_api import ApiServer, _request
+
+    directory = tmp_path_factory.mktemp("followup-w2")
+    saved = {}
+
+    def backup(source, target):
+        assert not target.exists()
+        with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src:
+            with closing(sqlite3.connect(target)) as dst:
+                src.backup(dst)
+
+    def prepare_week(clock):
+        started = perf_counter()
+        work = directory / f"{clock.weeks_per_year}.db"
+        seed = work.with_suffix(".seed")
+        with ApiServer(database_url=f"sqlite:///{work}") as server:
+            repo, head = prepare(server, clock)
+            match, _ = play(server, head)
+            opening = save(server, match)
+            code, view = _request("GET", root(server))
+            assert code == 200 and view["saved"]
+            transition, _ = advance(server, weekly_command(view))
+            week = save_continuation(server, transition)
+            assert repo.verify_branch_saved_revision_hash(revision_id=week["revision_id"])
+        backup(work, seed)
+        with seed.open("rb") as stream:
+            digest = file_digest(stream, "sha256").digest()
+        print("FOLLOWUP_SEED", clock.weeks_per_year, perf_counter() - started, flush=True)
+        return seed, digest, opening["revision_id"], week["revision_id"]
+
+    def clone(width, path):
+        clock = RunCalendar(width, width, 2030, 3)
+        if clock not in saved:
+            saved[clock] = prepare_week(clock)
+        seed, _, opening_id, week_id = saved[clock]
+        backup(seed, path)
+        return opening_id, week_id
+
+    yield clone
+    for seed, digest, _, _ in saved.values():
+        with seed.open("rb") as stream:
+            assert file_digest(stream, "sha256").digest() == digest

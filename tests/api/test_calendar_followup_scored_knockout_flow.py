@@ -7,14 +7,13 @@ import copy
 
 import pytest
 
-from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.calendar_sporting_checkpoint import COMPONENT_KEY
 from beta_engine.infrastructure.db.calendar_standalone_match_state import load_saved_calendar_match
 from tests.api.test_calendar_continuation_flow import root, save_continuation
 from tests.api.test_calendar_followup_knockout_flow import command, tournament_url
-from tests.api.test_calendar_population_sporting_checkpoint import play, prepare, restore, save
+from tests.api.test_calendar_population_sporting_checkpoint import restore
 from tests.api.test_calendar_sporting_week_flow import advance, weekly_command
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -34,16 +33,13 @@ def scored_command(view):
 
 
 @pytest.mark.parametrize("width", [52, 80])
-def test_scored_later_knockout_authentic_points_save_and_recovery(tmp_path, width):
+def test_scored_later_knockout_authentic_points_save_and_recovery(tmp_path, width, saved_followup_week_two):
     database = f"sqlite:///{tmp_path / 'later-scored.db'}"
+    _, week_id = saved_followup_week_two(width, tmp_path / "later-scored.db")
     with ApiServer(database_url=database) as server:
-        repo, head = prepare(server, RunCalendar(width, width, 2030, 3))
-        opening, _ = play(server, head)
-        save(server, opening)
-        _, view = _request("GET", root(server))
-        week, _ = advance(server, weekly_command(view))
-        save_continuation(server, week)
-        _, ready = _request("GET", root(server))
+        repo = server.app.state.runtime.repository
+        code, ready = _request("GET", root(server))
+        assert code == 200 and ready["saved_head_revision_id"] == week_id
         request = scored_command(ready)
         scored_url = tournament_url(server).replace("/simulate", "/simulate-scored")
 

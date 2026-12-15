@@ -73,6 +73,8 @@ MODULE_SECONDS = {
 SHARED_SETUP_SECONDS = {
     "prepared_slots": 41.855,
     "storage_fault_seed": 42.441,
+    # Net saving for the two clocks after backup/reopen, paired run 49314765833.
+    "saved_followup_week_two": 16.636,
 }
 
 

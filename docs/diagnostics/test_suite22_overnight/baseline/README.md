@@ -101,3 +101,49 @@ attempt, grouping, and complete untampered phase outcomes with negative
 controls. Each consuming gate must still fail closed if the producer fails,
 is skipped or goes stale. A smoke invocation cannot substitute for a release
 gate. Preserve the existing manual Full Test Suite and dedicated long runs.
+
+## Why the workflows ran
+
+[triggers.jsonl](triggers.jsonl) reconstructs the path hits for each successful
+workflow in #2192. Compare the 82 unique paths from `git diff --no-renames
+--name-only -z 3a14d21fc6f19050176232073e4a7d1b07eeba3b
+642e209574408af660c8c44713e6e6133812aad9` with that tree's positive
+`pull_request.paths` entries. The observed patterns use literal components,
+`*` within a directory and `**` across directories. Each row includes the
+workflow blob SHA-256. Fast CI started on the PR and applied its own job filters.
+The 82-path reconstruction covers this PR only. It cannot certify GitHub's
+file truncation behavior on a large unrelated PR.
+
+* `src/beta_engine/domain/tournaments/calendar_global_slots.py` matched 10
+  separate workflows containing 21,010 successful job-seconds.
+  `src/beta_engine/domain/players/calendar_continuation_match.py` matched
+  five containing 14,576. These groups overlap. A changed global-slot
+  fingerprint path was actually exercised in native play. Do not count
+  every workflow with a second matching path as redundant.
+* The only published trigger for the 8,743 seconds of Saved v2 jobs was
+  `tests/api/test_saved_v2_digest_reuse_http.py`. The real PR also changed
+  global slot, match and canonical record production paths and
+  `tests/api/conftest.py`. Dropping that trigger would have suppressed a
+  relevant acceptance. A synthetic isolated fixture edit cannot justify
+  credit for that historical workload.
+
+## Two fixed-calendar cases
+
+[fixed-calendar.json](fixed-calendar.json) records the six exact duration
+lines available from the three core jobs in run 49381009065. The real
+W52/W61/W80 environment reaches `prepared_slots` in 26 of the 28 cases.
+The remaining two stay on W52 in all three invocations.
+
+| Case | Code path | W52 job | W61 job | W80 job |
+|---|---|---:|---:|---:|
+| Identical match encodings | `prepared_slots_v2` calls `ready(server, 52)`, setup seconds | 96.53 | 96.84 | 79.46 |
+| Actual native root after birth | Test constructs W52 explicitly, call seconds | 38.04 | 39.70 | 33.85 |
+
+The two logged phases alone sum to 249.85 seconds across W61 and W80.
+This is observed work, with no claimed saving. The test module runs as one
+unit after different preceding service and cache histories. Dependencies were
+installed with `pip install -e . pytest` in each job, without a common
+authenticated environment receipt. Retain all three invocations. Before
+consolidation, compare exact ordered outcomes and real fault detection on
+the actual width-specific job inputs, including the independent Saved v2
+digest path. Keep the full manual matrix.

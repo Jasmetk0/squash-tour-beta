@@ -1,0 +1,61 @@
+{
+  "run": 49381009065,
+  "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+  "measurements": [
+    {
+      "job": 151979349926,
+      "log_at": "2026-12-14T20:22:22.8426945Z",
+      "global_slot_calendar": 52,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_tournament_result_hash_reuses_only_identical_match_encodings",
+      "phase": "setup",
+      "seconds": 96.53
+    },
+    {
+      "job": 151979349926,
+      "log_at": "2026-12-14T20:22:22.8431649Z",
+      "global_slot_calendar": 52,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_first_global_edition_after_birth_keeps_the_actual_native_root",
+      "phase": "call",
+      "seconds": 38.04
+    },
+    {
+      "job": 151979349580,
+      "log_at": "2026-12-14T20:23:26.1953148Z",
+      "global_slot_calendar": 61,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_tournament_result_hash_reuses_only_identical_match_encodings",
+      "phase": "setup",
+      "seconds": 96.84
+    },
+    {
+      "job": 151979349580,
+      "log_at": "2026-12-14T20:23:26.1957787Z",
+      "global_slot_calendar": 61,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_first_global_edition_after_birth_keeps_the_actual_native_root",
+      "phase": "call",
+      "seconds": 39.7
+    },
+    {
+      "job": 151979349820,
+      "log_at": "2026-12-14T20:21:16.2315536Z",
+      "global_slot_calendar": 80,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_tournament_result_hash_reuses_only_identical_match_encodings",
+      "phase": "setup",
+      "seconds": 79.46
+    },
+    {
+      "job": 151979349820,
+      "log_at": "2026-12-14T20:21:16.2318989Z",
+      "global_slot_calendar": 80,
+      "actual_calendar": 52,
+      "node": "tests/api/test_calendar_global_slots.py::test_first_global_edition_after_birth_keeps_the_actual_native_root",
+      "phase": "call",
+      "seconds": 33.85
+    }
+  ],
+  "module": "tests/api/test_calendar_global_slots.py"
+}

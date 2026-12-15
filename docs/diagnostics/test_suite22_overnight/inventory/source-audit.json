@@ -1,0 +1,669 @@
+{
+  "schema": "squash.source-audit.v1",
+  "code": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+  "cli": {
+    "revision": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "scope": "Static evidence on a fixed baseline. Role and technology filters apply to the reviewed module or workflow. The nested inventory preserves the earlier classification. Only node_reviews describes an individual Gen II case. No execution, retirement or selection credit.",
+    "baseline_role_differences": {
+      "modules": 792,
+      "workflows": 34
+    },
+    "checked_source": {
+      "citations": 3148,
+      "files": 2296,
+      "blobs": 2296
+    },
+    "modules": {
+      "total": 1465,
+      "technology": {
+        "tooling": 200,
+        "saved_v2": 31,
+        "shared": 307,
+        "gen1": 484,
+        "mixed": 22,
+        "gen2": 5,
+        "web": 416
+      },
+      "roles": {
+        "A": 11,
+        "B": 1230,
+        "C": 768,
+        "D": 478,
+        "E": 163,
+        "F": 423,
+        "G": 0,
+        "U": 0
+      }
+    },
+    "workflows": {
+      "total": 60,
+      "technology": {
+        "mixed": 12,
+        "gen1": 42,
+        "saved_v2": 3,
+        "shared": 2,
+        "tooling": 1
+      },
+      "roles": {
+        "A": 8,
+        "B": 58,
+        "C": 57,
+        "D": 54,
+        "E": 46,
+        "F": 19,
+        "G": 0,
+        "U": 0
+      }
+    },
+    "gen2_mechanisms": {
+      "migration-runtime": 3,
+      "synthetic": 18,
+      "isolated-storage": 1,
+      "component": 14,
+      "live-store": 6,
+      "subprocess-codec": 7
+    }
+  },
+  "classification_changes": {
+    "file": "source-changes.json.gz",
+    "sha256": "06de389ab5b028683cf851172101820e3e44a883b16a59a24d0885d1fd46e840",
+    "uncompressed_sha256": "9f3bd85f6b635fe43e34981ba354d8fbfaf52bb08d97de674490025d49d27519"
+  },
+  "totals_by_module_technology": {
+    "tooling": {
+      "support or driver": 103,
+      "pytest": 91,
+      "pytest_nodes": 1469,
+      "critical": 1252,
+      "smoke": 8,
+      "long": 0,
+      "unittest declaration sites": 1,
+      "node:test declaration sites": 1,
+      "vitest": 4,
+      "vitest_cases": 14
+    },
+    "saved_v2": {
+      "support or driver": 18,
+      "pytest": 13,
+      "pytest_nodes": 94,
+      "critical": 53,
+      "smoke": 41,
+      "long": 3
+    },
+    "shared": {
+      "support or driver": 18,
+      "pytest": 289,
+      "pytest_nodes": 3272,
+      "critical": 2147,
+      "smoke": 176,
+      "long": 0
+    },
+    "gen1": {
+      "support or driver": 83,
+      "pytest": 401,
+      "pytest_nodes": 2905,
+      "critical": 1645,
+      "smoke": 492,
+      "long": 3
+    },
+    "mixed": {
+      "support or driver": 7,
+      "pytest": 15,
+      "pytest_nodes": 117,
+      "critical": 49,
+      "smoke": 104,
+      "long": 0
+    },
+    "gen2": {
+      "pytest": 4,
+      "pytest_nodes": 42,
+      "critical": 30,
+      "smoke": 0,
+      "long": 0,
+      "support or driver": 1
+    },
+    "web": {
+      "vitest": 411,
+      "vitest_cases": 4157,
+      "support or driver": 5
+    }
+  },
+  "mechanisms": {
+    "migration-runtime": {
+      "ids": 3,
+      "critical": 0
+    },
+    "synthetic": {
+      "ids": 18,
+      "critical": 16
+    },
+    "isolated-storage": {
+      "ids": 1,
+      "critical": 1
+    },
+    "component": {
+      "ids": 14,
+      "critical": 13
+    },
+    "live-store": {
+      "ids": 6,
+      "critical": 2
+    },
+    "subprocess-codec": {
+      "ids": 7,
+      "critical": 2
+    }
+  },
+  "checks": {
+    "driver": "b83e83e4b8fd8d04cc92c70e91b5f63f767fc5c848ab0c03b4a6cb2e249d1510",
+    "rows": [
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-vv",
+          "--tb=short",
+          "tests/tools/test_suite_inventory.py",
+          "tests/tools/test_suite_inventory_anchors.py",
+          "tests/tools/test_suite_inventory_collection.py",
+          "tests/tools/test_suite_inventory_evidence.py",
+          "tests/tools/test_suite_inventory_paths.py",
+          "tests/tools/test_suite_inventory_review.py",
+          "tests/tools/test_suite_inventory_workflows.py"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "module-order",
+        "start": "2026-12-15T10:52:18.133677+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:53:00.515818+00:00",
+        "exit_code": 0,
+        "wall_s": 42.38165330400079,
+        "user_s": 4.08577,
+        "sys_s": 0.605084,
+        "peak_kib": 184524,
+        "inblock": 88,
+        "oublock": 7256,
+        "log_sha256": "cdc3a63cafbc4821dabf305055f9ec40f65fa9f935ac63855db23420fd0b2555",
+        "summary": "============================= 31 passed in 30.22s ==============================",
+        "passed": [
+          "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+          "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+          "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+          "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+          "tests/tools/test_suite_inventory_anchors.py::test_frozen_git_tree_ignores_links_and_reads_each_blob_once",
+          "tests/tools/test_suite_inventory_anchors.py::test_missing_commit_is_an_error_not_an_empty_proof",
+          "tests/tools/test_suite_inventory_anchors.py::test_malformed_or_ambiguous_tree_does_not_certify_an_entry",
+          "tests/tools/test_suite_inventory_anchors.py::test_batch_must_be_complete_ordered_and_exact",
+          "tests/tools/test_suite_inventory_anchors.py::test_wrong_lines_and_foreign_components_are_rejected",
+          "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+          "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+          "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+          "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+          "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+          "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+          "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+          "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+          "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+          "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+          "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+          "tests/tools/test_suite_inventory_review.py::test_same_fixed_identity_links_case_fixtures_and_role_evidence",
+          "tests/tools/test_suite_inventory_review.py::test_mechanisms_and_workflow_labels_are_independent",
+          "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+          "tests/tools/test_suite_inventory_review.py::test_original_assignments_can_be_reconstructed_with_corrected_rows",
+          "tests/tools/test_suite_inventory_review.py::test_incomplete_classification_cannot_substitute_for_the_review",
+          "tests/tools/test_suite_inventory_review.py::test_edited_or_independently_resealed_reports_fail_closed",
+          "tests/tools/test_suite_inventory_review.py::test_ambiguous_and_unknown_queries_fail",
+          "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference",
+          "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+          "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+          "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence"
+        ]
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-vv",
+          "--tb=short",
+          "tests/tools/test_suite_inventory_workflows.py",
+          "tests/tools/test_suite_inventory_review.py",
+          "tests/tools/test_suite_inventory_paths.py",
+          "tests/tools/test_suite_inventory_evidence.py",
+          "tests/tools/test_suite_inventory_collection.py",
+          "tests/tools/test_suite_inventory_anchors.py",
+          "tests/tools/test_suite_inventory.py"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "reverse",
+        "start": "2026-12-15T10:53:01.687171+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:53:42.596791+00:00",
+        "exit_code": 0,
+        "wall_s": 40.90943537100247,
+        "user_s": 4.074339,
+        "sys_s": 0.49931699999999996,
+        "peak_kib": 176192,
+        "inblock": 0,
+        "oublock": 7160,
+        "log_sha256": "5ec20087ba227e3b8f2446adfdc32215cb565707fa46fb84adf3d49751ee7956",
+        "summary": "============================= 31 passed in 29.73s ==============================",
+        "passed": [
+          "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+          "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+          "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence",
+          "tests/tools/test_suite_inventory_review.py::test_same_fixed_identity_links_case_fixtures_and_role_evidence",
+          "tests/tools/test_suite_inventory_review.py::test_mechanisms_and_workflow_labels_are_independent",
+          "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+          "tests/tools/test_suite_inventory_review.py::test_original_assignments_can_be_reconstructed_with_corrected_rows",
+          "tests/tools/test_suite_inventory_review.py::test_incomplete_classification_cannot_substitute_for_the_review",
+          "tests/tools/test_suite_inventory_review.py::test_edited_or_independently_resealed_reports_fail_closed",
+          "tests/tools/test_suite_inventory_review.py::test_ambiguous_and_unknown_queries_fail",
+          "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference",
+          "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+          "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+          "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+          "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+          "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+          "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+          "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+          "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+          "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+          "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+          "tests/tools/test_suite_inventory_anchors.py::test_frozen_git_tree_ignores_links_and_reads_each_blob_once",
+          "tests/tools/test_suite_inventory_anchors.py::test_missing_commit_is_an_error_not_an_empty_proof",
+          "tests/tools/test_suite_inventory_anchors.py::test_malformed_or_ambiguous_tree_does_not_certify_an_entry",
+          "tests/tools/test_suite_inventory_anchors.py::test_batch_must_be_complete_ordered_and_exact",
+          "tests/tools/test_suite_inventory_anchors.py::test_wrong_lines_and_foreign_components_are_rejected",
+          "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+          "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+          "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+          "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+          "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible"
+        ]
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "tools.suite_inventory",
+          "review",
+          "--verify-source"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "summary",
+        "start": "2026-12-15T10:53:43.043051+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:53:51.393288+00:00",
+        "exit_code": 0,
+        "wall_s": 8.34964522500377,
+        "user_s": 0.713509,
+        "sys_s": 0.231814,
+        "peak_kib": 117936,
+        "inblock": 3304,
+        "oublock": 8,
+        "log_sha256": "567c26561ebaf563f0a275f9a22b24186d6e9ac752deee6b4ed68303f4225768",
+        "summary": "}",
+        "overview": {
+          "revision": {
+            "sha": "642e209574408af660c8c44713e6e6133812aad9",
+            "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+          },
+          "scope": "Static evidence on a fixed baseline. Role and technology filters apply to the reviewed module or workflow. The nested inventory preserves the earlier classification. Only node_reviews describes an individual Gen II case. No execution, retirement or selection credit.",
+          "baseline_role_differences": {
+            "modules": 792,
+            "workflows": 34
+          },
+          "checked_source": {
+            "citations": 3148,
+            "files": 2296,
+            "blobs": 2296
+          },
+          "modules": {
+            "total": 1465,
+            "technology": {
+              "tooling": 200,
+              "saved_v2": 31,
+              "shared": 307,
+              "gen1": 484,
+              "mixed": 22,
+              "gen2": 5,
+              "web": 416
+            },
+            "roles": {
+              "A": 11,
+              "B": 1230,
+              "C": 768,
+              "D": 478,
+              "E": 163,
+              "F": 423,
+              "G": 0,
+              "U": 0
+            }
+          },
+          "workflows": {
+            "total": 60,
+            "technology": {
+              "mixed": 12,
+              "gen1": 42,
+              "saved_v2": 3,
+              "shared": 2,
+              "tooling": 1
+            },
+            "roles": {
+              "A": 8,
+              "B": 58,
+              "C": 57,
+              "D": 54,
+              "E": 46,
+              "F": 19,
+              "G": 0,
+              "U": 0
+            }
+          },
+          "gen2_mechanisms": {
+            "migration-runtime": 3,
+            "synthetic": 18,
+            "isolated-storage": 1,
+            "component": 14,
+            "live-store": 6,
+            "subprocess-codec": 7
+          }
+        }
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "tools.suite_inventory",
+          "review",
+          "--mechanism",
+          "migration-runtime",
+          "--role",
+          "A"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "migrations",
+        "start": "2026-12-15T10:53:51.879030+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:53:56.270181+00:00",
+        "exit_code": 0,
+        "wall_s": 4.3910603469994385,
+        "user_s": 0.385227,
+        "sys_s": 0.071711,
+        "peak_kib": 83488,
+        "inblock": 0,
+        "oublock": 16,
+        "log_sha256": "c51e8ee454f4cd32ea6c42fd77848a49a2475d709e00f3db72b88e499bae5060",
+        "summary": "}",
+        "ids": [
+          "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart",
+          "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+          "tests/experiment_gen2/test_gen2_hybrid_handoff.py::test_switch_at_recovery_save_and_full_replay"
+        ]
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "tools.suite_inventory",
+          "review",
+          "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "case",
+        "start": "2026-12-15T10:53:56.691271+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:54:00.831865+00:00",
+        "exit_code": 0,
+        "wall_s": 4.140497571999731,
+        "user_s": 0.377901,
+        "sys_s": 0.060801999999999995,
+        "peak_kib": 83472,
+        "inblock": 0,
+        "oublock": 16,
+        "log_sha256": "177a5aaa0afb98ec1a9f955c7c4e3023f5b1ae9df1304a0d246f63e938dea364",
+        "summary": "}"
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "tools.suite_inventory",
+          "review",
+          ".github/workflows/saved-v2-acceptance.yml"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "legacy",
+        "start": "2026-12-15T10:54:01.348549+00:00",
+        "expected_return": 0,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:54:06.035214+00:00",
+        "exit_code": 0,
+        "wall_s": 4.686588386997755,
+        "user_s": 0.41075599999999995,
+        "sys_s": 0.09549099999999999,
+        "peak_kib": 83496,
+        "inblock": 0,
+        "oublock": 16,
+        "log_sha256": "99f3c2cdd2aba8121612e33f734b54f29e675fa018434e521b470d23610ccba0",
+        "summary": "}"
+      },
+      {
+        "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+        "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+        "argv": [
+          "-m",
+          "tools.suite_inventory",
+          "review",
+          "tests/api/test_gen2_internal.py::absent"
+        ],
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "label": "bad",
+        "start": "2026-12-15T10:54:06.507335+00:00",
+        "expected_return": 2,
+        "affinity": [
+          0
+        ],
+        "finish": "2026-12-15T10:54:10.770930+00:00",
+        "exit_code": 2,
+        "wall_s": 4.263399545998254,
+        "user_s": 0.462827,
+        "sys_s": 0.057236999999999996,
+        "peak_kib": 83492,
+        "inblock": 0,
+        "oublock": 8,
+        "log_sha256": "556c663fccc392f7792628ec6fc2f20240760f9100401b0a8a42d8c38c0ea2db",
+        "summary": "__main__.py: error: No collected case for tests/api/test_gen2_internal.py::absent"
+      }
+    ]
+  },
+  "collection": {
+    "pin": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+    "source": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "method": "explicit tests and tools/tests, all IDs against the archive, ordered fixture names and marks on default tests against an independent control, no runtime credit",
+    "all_count": 7930,
+    "all_sha256_lf": "70a9214f1c75c74d72276f1c90a86b3b84a11ca0caaf0eec7ee0da04b68ee679",
+    "critical_count": 5190,
+    "critical_sha256_lf": "5c227ef9b7e383c769be26fc45ee327f555bbf69d484ab6a02804b6c8f28f472",
+    "base_default_count": 7859,
+    "base_default_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "base_all_count": 7899,
+    "base_all_sha256_lf": "6982b1a94250b2715c4223aad51c500b65d93a33627c12276958b41fbed47d2a",
+    "new": [
+      "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+      "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+      "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+      "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+      "tests/tools/test_suite_inventory_anchors.py::test_frozen_git_tree_ignores_links_and_reads_each_blob_once",
+      "tests/tools/test_suite_inventory_anchors.py::test_missing_commit_is_an_error_not_an_empty_proof",
+      "tests/tools/test_suite_inventory_anchors.py::test_malformed_or_ambiguous_tree_does_not_certify_an_entry",
+      "tests/tools/test_suite_inventory_anchors.py::test_batch_must_be_complete_ordered_and_exact",
+      "tests/tools/test_suite_inventory_anchors.py::test_wrong_lines_and_foreign_components_are_rejected",
+      "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+      "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+      "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+      "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+      "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+      "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+      "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+      "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+      "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+      "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+      "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+      "tests/tools/test_suite_inventory_review.py::test_same_fixed_identity_links_case_fixtures_and_role_evidence",
+      "tests/tools/test_suite_inventory_review.py::test_mechanisms_and_workflow_labels_are_independent",
+      "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+      "tests/tools/test_suite_inventory_review.py::test_original_assignments_can_be_reconstructed_with_corrected_rows",
+      "tests/tools/test_suite_inventory_review.py::test_incomplete_classification_cannot_substitute_for_the_review",
+      "tests/tools/test_suite_inventory_review.py::test_edited_or_independently_resealed_reports_fail_closed",
+      "tests/tools/test_suite_inventory_review.py::test_ambiguous_and_unknown_queries_fail",
+      "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference",
+      "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+      "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+      "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence"
+    ],
+    "metrics": {
+      "wall_s": 84.05368258599628,
+      "user_s": 15.783053,
+      "sys_s": 0.9396059999999999,
+      "peak_kib": 299636,
+      "inblock": 29624,
+      "oublock": 2928,
+      "log_sha256": "dc3c4323e7ecd7b4eaebb880510434fadabfa303e2b40e4fe87fdbeac3c9bc53"
+    },
+    "qa": {
+      "sha": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+      "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+      "argv": [
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-vv",
+        "--tb=short",
+        "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence",
+        "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+        "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+        "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference",
+        "tests/tools/test_suite_inventory_review.py::test_ambiguous_and_unknown_queries_fail",
+        "tests/tools/test_suite_inventory_review.py::test_edited_or_independently_resealed_reports_fail_closed",
+        "tests/tools/test_suite_inventory_review.py::test_incomplete_classification_cannot_substitute_for_the_review",
+        "tests/tools/test_suite_inventory_review.py::test_original_assignments_can_be_reconstructed_with_corrected_rows",
+        "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+        "tests/tools/test_suite_inventory_review.py::test_mechanisms_and_workflow_labels_are_independent",
+        "tests/tools/test_suite_inventory_review.py::test_same_fixed_identity_links_case_fixtures_and_role_evidence",
+        "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+        "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+        "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+        "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+        "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+        "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+        "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+        "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+        "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+        "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+        "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+        "tests/tools/test_suite_inventory_anchors.py::test_wrong_lines_and_foreign_components_are_rejected",
+        "tests/tools/test_suite_inventory_anchors.py::test_batch_must_be_complete_ordered_and_exact",
+        "tests/tools/test_suite_inventory_anchors.py::test_malformed_or_ambiguous_tree_does_not_certify_an_entry",
+        "tests/tools/test_suite_inventory_anchors.py::test_missing_commit_is_an_error_not_an_empty_proof",
+        "tests/tools/test_suite_inventory_anchors.py::test_frozen_git_tree_ignores_links_and_reads_each_blob_once",
+        "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+        "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+        "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+        "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references"
+      ],
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "label": "reverse-nodes",
+      "start": "2026-12-15T11:00:19.495592+00:00",
+      "expected_return": 0,
+      "affinity": [
+        0
+      ],
+      "finish": "2026-12-15T11:00:45.110647+00:00",
+      "exit_code": 0,
+      "wall_s": 25.614804254000774,
+      "user_s": 3.742222,
+      "sys_s": 0.503512,
+      "peak_kib": 183852,
+      "inblock": 1536,
+      "oublock": 7472,
+      "log_sha256": "38bdceee868ce4b54699de81ecb0068bc99e6092d54af67dd6ab7eeedf73ef20",
+      "summary": "============================= 31 passed in 18.98s ==============================",
+      "passed": [
+        "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence",
+        "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+        "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+        "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference",
+        "tests/tools/test_suite_inventory_review.py::test_ambiguous_and_unknown_queries_fail",
+        "tests/tools/test_suite_inventory_review.py::test_edited_or_independently_resealed_reports_fail_closed",
+        "tests/tools/test_suite_inventory_review.py::test_incomplete_classification_cannot_substitute_for_the_review",
+        "tests/tools/test_suite_inventory_review.py::test_original_assignments_can_be_reconstructed_with_corrected_rows",
+        "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+        "tests/tools/test_suite_inventory_review.py::test_mechanisms_and_workflow_labels_are_independent",
+        "tests/tools/test_suite_inventory_review.py::test_same_fixed_identity_links_case_fixtures_and_role_evidence",
+        "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+        "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+        "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+        "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+        "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+        "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+        "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+        "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+        "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+        "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+        "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+        "tests/tools/test_suite_inventory_anchors.py::test_wrong_lines_and_foreign_components_are_rejected",
+        "tests/tools/test_suite_inventory_anchors.py::test_batch_must_be_complete_ordered_and_exact",
+        "tests/tools/test_suite_inventory_anchors.py::test_malformed_or_ambiguous_tree_does_not_certify_an_entry",
+        "tests/tools/test_suite_inventory_anchors.py::test_missing_commit_is_an_error_not_an_empty_proof",
+        "tests/tools/test_suite_inventory_anchors.py::test_frozen_git_tree_ignores_links_and_reads_each_blob_once",
+        "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+        "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+        "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+        "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references"
+      ]
+    }
+  }
+}

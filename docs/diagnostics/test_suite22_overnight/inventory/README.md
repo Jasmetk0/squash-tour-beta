@@ -2,6 +2,10 @@
 
 This audit is pinned to `buuk` commit `642e209574408af660c8c44713e6e6133812aad9`, tree `53382478a6d29c74a7f6ad8339449f47194ab633`. It precedes the inventory implementation and the parallel candidates. No selector, gate, sports rule or production path consumes the report. Every entry remains in scope pending equivalent evidence and owner approval.
 
+## Current retention advice
+
+Start with the [source review](SOURCE_REVIEW.md) or `python -m tools.suite_inventory review`. It extends the first pass to all 1,465 modules, support files and drivers, all 60 workflows and 49 individual Gen II cases. It updates 792 module classifications and 34 workflow classifications. The first-pass data below remains available to reproduce the collection, timings, dependency graph and classification changes.
+
 ## What was measured
 
 | Scope | Modules | Cases | Interpretation |

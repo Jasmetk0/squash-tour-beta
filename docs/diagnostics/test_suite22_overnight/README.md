@@ -5,11 +5,20 @@ Tento audit nemění žádný aktivní spouštěč, sportovní pravidlo, simulac
 release gate ani produkční data. Jeho nástroje slouží k dohledání kontraktu.
 Rozhodnutí o změně běžné akceptace patří vlastníkovi.
 
+## Rozšířená kontrola relevance
+
+Pro rozhodnutí o zachování testů použij [rozbor zdrojového kódu](inventory/SOURCE_REVIEW.md).
+Obsahuje 1 465 modulů, pomocných souborů a spouštěčů, 60 workflow a samostatný
+rozbor 49 jednotlivých případů Gen II. U 792 souborů a 34 workflow mění první
+klasifikaci. Původní inventář a všechna jeho měření jsou zachovaná.
+Žádný ze tří skutečných migračních scénářů není ve výchozí sadě 5 159 kritických
+testů. Ověření těchto scénářů v příslušných akceptacích je proto dál potřebné.
+
 ## Kde hledat důkaz
 
 | Otázka | Podklad | Hranice důkazu |
 |---|---|---|
-| Který test, generace, produkční větev, fixture, marker a příkaz | [Inventář](inventory/README.md) a [komprimovaný graf](inventory/inventory.json.gz) | 2 577 cest. Ruční kontrola 191 modulů včetně 50 nejnákladnějších a všech 60 workflow. Nepřímo odvozenou roli je třeba před odebráním případu ověřit v kódu. |
+| Který test, generace, produkční větev, fixture, marker a příkaz | [Inventář](inventory/README.md) a [komprimovaný graf](inventory/inventory.json.gz) | 2 577 cest. V prvním průchodu kontrola 191 modulů včetně 50 nejnákladnějších a všech 60 workflow. Nepřímo odvozenou roli je třeba před odebráním případu ověřit v kódu. |
 | Co se spustilo na #2192 a co se opakuje | [Výchozí měření](baseline/README.md), [přímé výskyty](baseline/overlap-direct.json) a [spouštěče](baseline/triggers.jsonl) | 23 úspěšných workflow. Příkaz bez výpisu všech případů je označen zvlášť. |
 | Která historie a migrace vyžaduje Gen I | [Saved v2, L2 a L5](legacy/README.md) a [69 případů v šesti modulech](legacy/contracts.json) | W6 a tři dlouhé kalendáře mají odlišné role. Ověření nového runtime dosud nenahrazuje starý formát. |
 | Co může vynechat změněný browser skript | [Browser workflow](browser/README.md) a [graf pomocných skriptů](browser/browser.json) | 29 workflow včetně šesti stávajících hybridních selektorů. Statický zásah do spouštěče nedokládá provedení v prohlížeči. |
@@ -34,8 +43,8 @@ evidujeme 29 případů Node, čtyři metody unittest zjištěné pouze kolekcí
 a 235 souborů podpory nebo spouštěcích skriptů.
 
 Klasifikace A–F se překrývá. Ze souborů pytestu má roli A (Gen II) sedm,
-B (sdílené jádro) 624, C (kompatibilita) 485, D (migrace a obnova) 141,
-E (rozšířená akceptace) 19 a F (diagnostika) 110. Z 89 pytest modulů se
+B (sdílené jádro) 701, C (kompatibilita) 537, D (migrace a obnova) 355,
+E (rozšířená akceptace) 60 a F (diagnostika) 193. Z 89 pytest modulů se
 slovem `native` v názvu spadá do A pouze jeden. Souhrn typu A zahrnuje
 49 případů, z toho 34 v běžné kritické matici. Přímý vztah k L2 je třeba
 zkontrolovat i v L5 a v importéru.

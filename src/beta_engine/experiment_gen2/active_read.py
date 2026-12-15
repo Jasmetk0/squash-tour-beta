@@ -144,7 +144,7 @@ async def _dispatch(source, parts, count):
     return task.result()
 
 
-async def _lookup(rt, eid, digest, version, token):
+async def _lookup(rt, eid, digest, version, token, serial=None):
     start, values = _locate(rt, eid, digest)
     if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
         source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
@@ -156,7 +156,7 @@ async def _lookup(rt, eid, digest, version, token):
                 raise G2ConflictError("Incomplete segment, use full inspection")
             return result[eid]
     projection = history._Projection(rt, {eid: digest})
-    complete = await snapshot_scan.scan(
+    complete = await (serial or snapshot_scan.SerialReader()).scan(
         projection, values, lambda: _require_same(rt, version, token), require_boundary=start > 0,
     )
     if not complete or eid not in projection.rows:
@@ -191,6 +191,7 @@ class ActiveRead:
     def __init__(self, rt):
         self.version = _version(rt)
         self.lock = asyncio.Lock()
+        self.serial = snapshot_scan.SerialReader()
         self.token = None
         self.cache = OrderedDict()
 
@@ -214,7 +215,7 @@ class ActiveRead:
         if full is not None:
             value = full[eid]
         else:
-            value = await _lookup(rt, eid, digest, self.version, token)
+            value = await _lookup(rt, eid, digest, self.version, token, self.serial)
         _require_same(rt, self.version, token)
         self.cache[index] = (eid, value)
         if len(self.cache) > 24:
@@ -225,7 +226,7 @@ class ActiveRead:
         async with self.lock:
             _require_same(rt, self.version, token)
             if _verified_rows(rt, reader, self.version) is None:
-                await _preload(rt, reader, self.version, token)
+                await _preload(rt, reader, self.version, token, self.serial)
             _require_same(rt, self.version, token)
             return _check_complete(rt, reader.attach(rt, inspect(rt)))
 
@@ -243,7 +244,7 @@ async def _parallel_prefix(rt, ids, events):
     return await _dispatch(source, parts, count)
 
 
-async def _preload(rt, reader, version, token):
+async def _preload(rt, reader, version, token, serial):
     """Populate only from a complete, still-current scan. Never retry a failed pool inline."""
     editions = history._directory(rt, "tour.editions")
     events = history._directory(rt, "cp.events")
@@ -256,7 +257,7 @@ async def _preload(rt, reader, version, token):
     rows = None if extend else await _parallel_prefix(rt, projection.ids, events)
     _require_same(rt, version, token)
     if rows is None:
-        await snapshot_scan.scan(projection, tail, lambda: _require_same(rt, version, token))
+        await serial.scan(projection, tail, lambda: _require_same(rt, version, token))
     else:
         projection.rows = rows
     ordered = projection.finish()

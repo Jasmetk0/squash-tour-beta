@@ -114,7 +114,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
         return _with_pending_entry(runtime, view)
 
-    def check_position(request):
+    def check_position(request, *, writing=False):
         token = request.headers.get("X-Gen2-Snapshot")
         if token is None:
             return  # Legacy clients retain their original command/receipt checks.
@@ -123,6 +123,8 @@ def create_gen2_admin_app(database, run_id, branch_id):
         from beta_engine.experiment_gen2.active_read import _require_same
 
         _require_same(app.state.gen2, app.state.active_read.version, token)
+        if writing:
+            app.state.active_read.serial.interrupt()
 
     if experimental:
         from beta_engine.experiment_gen2.active_read import mount
@@ -173,7 +175,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
         try:
             runtime = app.state.gen2
             def commit():
-                check_position(request)
+                check_position(request, writing=True)
                 with app.state.edition_history.append_scope(runtime):
                     return runtime.execute(payload.model_dump(mode="json"))
 
@@ -194,7 +196,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
         try:
             runtime = app.state.gen2
             runtime._check_head()
-            check_position(request)
+            check_position(request, writing=True)
             if (
                 payload.expected_draft_version != runtime.draft_version
                 or payload.expected_calendar_tour_fingerprint != runtime.tour_fingerprint

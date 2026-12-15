@@ -2,8 +2,10 @@
 
 import asyncio
 from contextvars import Context
+from functools import partial
 
 from beta_engine.experiment_gen2 import edition_inspection as history
+from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 
 
@@ -37,22 +39,50 @@ def _steps(projection, pending):
             del completed, direct, week
 
 
-async def scan(projection, digests, check, *, require_boundary=False):
-    """The owner can accept commands while reading, even without child processes.
+class SerialReader:
+    """One suspended scan per Admin admission lock, on the SQLite owner thread."""
 
-    Neither the SQLite connection nor the changing runtime may move to another
-    thread. Keep private replay/encoding ContextVars inside the generator and
-    verify the read position every time the event loop returns control.
-    """
-    pending = iter(digests)
-    if require_boundary and history._event(projection.runtime, next(pending)) is not None:
-        return False
-    scope = Context()
-    steps = _steps(projection, pending)
-    try:
-        while scope.run(next, steps, False):
-            await asyncio.sleep(0.001)
+    def __init__(self):
+        self._release = None
+
+    def interrupt(self):
+        # A confirmed writer should not make its own GC walk a suspended
+        # week's players and rallies. Closing the generator also exits the
+        # private verification scope. Never cancel the caller's asyncio task.
+        if self._release is not None:
+            release, self._release = self._release, None
+            release()
+
+    async def scan(self, projection, digests, check, *, require_boundary=False):
+        digests = tuple(digests)
+        while True:
+            result = await self._attempt(projection, digests, check, require_boundary)
+            if result is not None:
+                return result
+            # A rejected command can leave the exact same snapshot. Start
+            # again from authenticated bytes under the existing reader lock.
+            # Nothing projected by the interrupted attempt is evidence.
+            projection.rows.clear()
             check()
-    finally:
-        scope.run(steps.close)
-    return True
+
+    async def _attempt(self, projection, digests, check, require_boundary):
+        if self._release is not None:
+            raise G2ConflictError("Another serial Admin read is still active")
+        pending = iter(digests)
+        if require_boundary and history._event(projection.runtime, next(pending)) is not None:
+            return False
+        # Keep replay/encoding ContextVars private even when the owner closes
+        # this suspended generator from a different request.
+        scope = Context()
+        steps = _steps(projection, pending)
+        release = self._release = partial(scope.run, steps.close)
+        try:
+            while scope.run(next, steps, False):
+                await asyncio.sleep(0.001)
+                check()
+                if self._release is not release:
+                    return None
+        finally:
+            if self._release is release:
+                self.interrupt()
+        return True

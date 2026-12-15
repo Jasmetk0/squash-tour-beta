@@ -1,0 +1,60 @@
+{
+  "base": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+  "pin": "67c45c0f9c6322f9e5031869b840af1547b61544",
+  "module": "tests/api/test_native_season_archive_wide.py",
+  "source_sha256": "23437e02acf629efae8bb371d5d86990db0b904f7b3cc883a8762b9864215bb6",
+  "scope": "Static AST and arithmetic review over previously captured real GET JSON. No pytest, HTTP, fault injection or SQLite read in this independent pass.",
+  "unchanged": "Only the wide test module differs. Extension helper inlining recovers the complete original main test AST including parameters, markers, calls, earlier/later assertions, two server contexts and the 409 negative. All other original functions except the extracted closed-season assertion body retain AST. Both ranking and country mirror helpers inline exactly. Old forward and backward non-comparability checks and forward point-table reason are separately preserved. The same reason is also required backwards.",
+  "get_sequence": "Five GETs initially, four repeated pre-extension, four plus index post-extension, index plus four after restart, then the rejected open-season GET. 20 direct archive calls outside any preparation helper. All query strings, repetition and order preserved.",
+  "initial_and_repeated": [
+    "get(server, '/seasons')",
+    "get(server, '/seasons/0')",
+    "get(server, '/seasons/1')",
+    "get(server, '/seasons/1?compare_to=0')",
+    "get(server, '/seasons/0?compare_to=1')",
+    "closed_season_reads(server)"
+  ],
+  "records": [
+    {
+      "width": 52,
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "record_sha256": "2342aa954dbe5dc80ee99c6dd94d82a92efce41e9ad9290cf22ac7fd836ca73c",
+      "unchanged": true,
+      "standings_rows_by_direction_countries_players": [
+        4,
+        8,
+        4,
+        8
+      ],
+      "points_per_season": [
+        440,
+        880
+      ]
+    },
+    {
+      "width": 6,
+      "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "record_sha256": "8671569dc4b5838865b6df371efb97f6d8d55ec5e0c53a8a59ab30babe704e31",
+      "unchanged": true,
+      "standings_rows_by_direction_countries_players": [
+        4,
+        8,
+        4,
+        8
+      ],
+      "points_per_season": [
+        440,
+        880
+      ]
+    }
+  ],
+  "independent_record_checks": "Each archive contains the five initial endpoint keys, a common Run, Branch and Saved HEAD, two typed indices, and complete two-way key sets. Every player and country numerator and signed delta was recomputed by identity from the single-season responses. Per-country sums from players, duplicated selected/comparison fields and legacy country_deltas also agree in these records.",
+  "limits": [
+    "Artifacts are post-extension archives served by the capture checkout from copied pre-Restore sources. They cannot replace final-head pre-extension, in-flight or restart runs.",
+    "All observed rows are present on both sides. One-sided absence is exercised by synthetic guards only.",
+    "The candidate checks exact integer types in detailed metrics, not every independent summary value or summary index. Python equality can accept booleans for 0/1 on the summary side.",
+    "The candidate oracle consumes detail, not every redundant top-level projection or historical identity. Matching the current single-season summaries cannot rule out a common underlying defect."
+  ]
+}

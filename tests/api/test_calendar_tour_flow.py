@@ -72,6 +72,12 @@ def execute(server, cmd):
 
 
 def save_tour(server):
+    revision, _ = save_tour_and_inspect(server)
+    return revision
+
+
+def save_tour_and_inspect(server):
+    """Return only the fresh HTTP view read after this particular Save."""
     view = inspect(server)
     assert not view["saved"]
     code, result = _request(
@@ -86,8 +92,11 @@ def save_tour(server):
     assert result["schema_version"] == "calendar_tour_save_receipt.v1"
     assert "payload" not in result["saved_revision"]
     assert len(json.dumps(result)) < 16000
-    assert inspect(server)["saved"]
-    return result["saved_revision"]
+    saved = inspect(server)
+    revision = result["saved_revision"]
+    assert saved["saved"]
+    assert saved["saved_head_revision_id"] == revision["revision_id"]
+    return revision, saved
 
 
 def setup(server, clock, count=8, *, initialize=True):

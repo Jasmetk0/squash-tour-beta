@@ -1,0 +1,156 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "code": "9dbbd1c5575f557a26c66b7e4c4795103a0d6004",
+  "tree": "119830e7d7d986936eef7098d5cc3fe1e8ae2c8e",
+  "scope": {
+    "tests/api/test_calendar_tour_flow.py": {
+      "base_functions": [
+        "test_configured_tour_two_weeks_real_matches_rankings_and_restart"
+      ],
+      "retained_decorators": true,
+      "added_functions": [],
+      "sha256": "86c6daec860b4fdb25922a3006deeeee66aae16c5adaa8a925435a630b43d517"
+    },
+    "tests/api/test_native_season_archive_wide.py": {
+      "base_functions": [
+        "test_two_closed_seasons_archive_compare_extend_and_restart"
+      ],
+      "retained_decorators": true,
+      "added_functions": [
+        "test_a_different_conflict_cannot_prove_the_open_season_is_excluded",
+        "test_absent_is_not_a_zero_in_the_comparison",
+        "test_archive_checks_identity_before_ignoring_a_legitimate_head_change",
+        "test_cold_projection_cannot_change_a_json_type",
+        "test_consistent_but_incomplete_comparisons_cannot_cover_for_each_other",
+        "test_reopened_view_must_belong_to_the_same_saved_calendar",
+        "test_same_extension_id_does_not_prove_the_same_review_or_input"
+      ],
+      "sha256": "605634d7e016beb8fd1c83d8e0d9a4bf7521ba5d138e960bd0241185ef158966"
+    },
+    "tests/api/test_saved_v2_long_seasons.py": {
+      "base_functions": [
+        "test_saved_v2_phase_reports_child_exit_without_a_message",
+        "test_saved_v2_restore_recaptures_tour_with_the_authenticated_target",
+        "test_saved_v2_two_closed_seasons_save_restart_restore"
+      ],
+      "retained_decorators": true,
+      "added_functions": [
+        "test_clock_and_next_command_take_independent_reads",
+        "test_restore_prefix_rejects_node_substitution_and_the_wrong_target",
+        "test_restore_prefix_rejects_rewrites_even_with_the_same_count",
+        "test_restore_target_lineage_is_finite_and_complete",
+        "test_save_inspection_rejects_another_saved_head",
+        "test_saved_v2_phase_reports_the_child_traceback",
+        "test_wide_helper_boundaries_reject_a_different_head_before_preview"
+      ],
+      "sha256": "8183ff573640f76fb959d56dbabfdc92ea1b51b78bd8a16b448432688740e7ee"
+    }
+  },
+  "history": [
+    {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "subject": "Reuse the verified post-Save HTTP inspection within one step and stream v2 node checks",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1"
+    },
+    {
+      "commit": "ecbbedd0be6cce34cd48cdb97275a8b773900151",
+      "subject": "Preserve independent clock and next-command reads after every seasonal Save",
+      "tree": "6f0bd9be1f9f0381af9733a6debc0108828f5370"
+    },
+    {
+      "commit": "daff19c0f66d1b3644476dbc3fe89dbf5ae89ecd",
+      "subject": "Carry the receipt-bound view across the wide scenario's helper boundaries",
+      "tree": "a918a9a1ea065e49ed1a08f3853430b22f8db8de"
+    },
+    {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "subject": "Fail before Restore on a missing or cyclic Saved lineage",
+      "tree": "7667eb0d5e28a32934f8dad929738821fa59c90d"
+    },
+    {
+      "commit": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "subject": "Verify every original Saved envelope and Restore link across a real restart",
+      "tree": "f51c1cf47c679d3461b199e947da6fa755abcaef"
+    },
+    {
+      "commit": "67c45c0f9c6322f9e5031869b840af1547b61544",
+      "subject": "Cross-check both season comparisons against independently read player and country summaries",
+      "tree": "009897cc91631e6219436e8b9a06dc7a61094f60"
+    },
+    {
+      "commit": "482ddf7ea0ea081f14211510aaf8073f32dbe221",
+      "subject": "Reject boolean scores and type drift in independent archive and post-save reads",
+      "tree": "d25ae5f9bd1638f3b666d7061c3d7d1cb6c7d305"
+    },
+    {
+      "commit": "c370f635b0f7d400ca479230d382f79513d07471",
+      "subject": "Bind every season response to its actual branch and receipt before normalizing extension data",
+      "tree": "a5ec5b3a00fddb40f62043d1152893c9269e1e33"
+    },
+    {
+      "commit": "215bc9cc94f679170b55711d9de57566ed6ef401",
+      "subject": "Match extension reviews to their predecessors and verify the phase-specific Tour fingerprint",
+      "tree": "a504011621b1e36229eb4516760bfd76dfa2326f"
+    },
+    {
+      "commit": "74df19e95b5e0704c68fd1a9aa7281fe6c7b98b8",
+      "subject": "Check both closed seasons and the complete fixed calendar on the reopened Run",
+      "tree": "27b29b9b3280e04658ffafc9ae9641a68cabd7aa"
+    },
+    {
+      "commit": "9dbbd1c5575f557a26c66b7e4c4795103a0d6004",
+      "subject": "Keep archive metadata tied to independent summaries and reject unrelated conflicts",
+      "tree": "119830e7d7d986936eef7098d5cc3fe1e8ae2c8e"
+    }
+  ],
+  "local_tests": [
+    {
+      "pin": "67c45c0f9c6322f9e5031869b840af1547b61544",
+      "log": "extended.log",
+      "log_sha256": "57dd87dc588a677a66536791fe4bcca01f95827261d5d74ccfcb45fa43c5f01a",
+      "summary": "32 passed, 10 deselected in 188.75s (0:03:08)"
+    },
+    {
+      "pin": "482ddf7ea0ea081f14211510aaf8073f32dbe221",
+      "log": "extended-final.log",
+      "log_sha256": "06b2434328f3a308ecd79202ab895846abb93f9d96f603e9bcdfb26f927b68c1",
+      "summary": "33 passed, 10 deselected in 127.56s (0:02:07)"
+    },
+    {
+      "pin": "c370f635b0f7d400ca479230d382f79513d07471",
+      "log": "identity.log",
+      "log_sha256": "b5493ca3ad5734ccd41dd8b00146a5183294ee49a8d4a324eab10582c4f2139f",
+      "summary": "37 passed, 10 deselected in 165.80s (0:02:45)"
+    },
+    {
+      "pin": "215bc9cc94f679170b55711d9de57566ed6ef401",
+      "log": "identity-final.log",
+      "log_sha256": "2d70d5d8cea30e657fdfbd5ad2a56d3d99204e7f00b034eccca35a9a8cfcdc2d",
+      "summary": "38 passed, 10 deselected in 91.61s (0:01:31)"
+    },
+    {
+      "pin": "74df19e95b5e0704c68fd1a9aa7281fe6c7b98b8",
+      "log": "identity-pinned.log",
+      "log_sha256": "c475401a00be02515c757ef82528bf45fe216c9a7e2358c46599585d6c17c5f9",
+      "summary": "39 passed, 10 deselected in 96.39s (0:01:36)"
+    },
+    {
+      "pin": "74df19e95b5e0704c68fd1a9aa7281fe6c7b98b8",
+      "log": "medium.log",
+      "log_sha256": "92e1642731f07270b697eaf4aa1986edf1b57b37380d995d7d713ba7a45ac241",
+      "summary": "2 passed, 200 warnings in 434.50s (0:07:14)"
+    },
+    {
+      "pin": "9dbbd1c5575f557a26c66b7e4c4795103a0d6004",
+      "log": "closure-qa.log",
+      "log_sha256": "d795037d6a133fab465eb1b62e04a7cb274dfc3d597969451f973c0d1f83afb5",
+      "summary": "41 passed, 10 deselected in 118.11s (0:01:58)"
+    }
+  ],
+  "collection_note": "The last four pr_critical invocations also select the separate long-clock workflow policy. Two named smoke controls run separately. Counts from progressive changes overlap and must never be added across revisions.",
+  "long_policy": "All four widths and long markers preserved on both HTTP modules. No new trigger, timeout, mock of an acceptance operation, dependency or product code change.",
+  "discarded": [
+    "Environment interruption in #2193 W61 attempt 1 and #2195 W52 attempt 1. No credit.",
+    "Independent extra archive captures on the #2193 W61 backup timed out twice under load. One extra #2195 W52 capture also timed out. These were supplemental after the successful long nodes, separate from their acceptance."
+  ]
+}

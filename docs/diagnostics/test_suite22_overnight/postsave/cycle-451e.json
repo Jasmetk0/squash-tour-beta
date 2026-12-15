@@ -1,0 +1,50 @@
+{
+  "scope": "Artificial SQLite, exact _lineage AST. Trace stops observed iteration no later than first longer-than-table lineage.",
+  "cases": [
+    {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "case": "self",
+      "result": "review stop at 23 over 22"
+    },
+    {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "case": "self",
+      "result": "review stop at 23 over 22"
+    },
+    {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "case": "self",
+      "result": "AssertionError: Missing or repeated Saved revision: rev22"
+    },
+    {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "case": "loop",
+      "result": "review stop at 23 over 22"
+    },
+    {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "case": "loop",
+      "result": "review stop at 23 over 22"
+    },
+    {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "case": "loop",
+      "result": "AssertionError: Missing or repeated Saved revision: rev21"
+    },
+    {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "case": "control",
+      "result": "passed"
+    },
+    {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "case": "control",
+      "result": "passed"
+    },
+    {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "case": "control",
+      "result": "passed"
+    }
+  ]
+}

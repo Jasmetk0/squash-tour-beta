@@ -1,0 +1,2071 @@
+{
+  "scope": "In-memory fault controls over independent five-GET recordings on copied post-extension, pre-Restore SQLite snapshots. The expected head is fixed from the clean archive before injecting faults. The GET adapter is supplied only to isolated test helpers. No database or product mutation. These observations do not replace the live W6 or long scenarios.",
+  "pins": {
+    "control": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+    "intermediate": "67c45c0f9c6322f9e5031869b840af1547b61544",
+    "strict_types": "482ddf7ea0ea081f14211510aaf8073f32dbe221",
+    "candidate": "9dbbd1c5575f557a26c66b7e4c4795103a0d6004"
+  },
+  "blobs": {
+    "control": "635441efae24af205fe18ac94855804b3b2084d3ea4f5bce8894df6409de9a5b",
+    "intermediate": "23437e02acf629efae8bb371d5d86990db0b904f7b3cc883a8762b9864215bb6",
+    "strict_types": "19300c949e0233fe4c28946a2616b410cf972e7ad5c370779d4fbbca949b68ee",
+    "candidate": "605634d7e016beb8fd1c83d8e0d9a4bf7521ba5d138e960bd0241185ef158966"
+  },
+  "probes": [
+    {
+      "label": "postsave-w6-1",
+      "capture": {
+        "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "width": 6,
+        "source_sha256": "c6b9987e6a03119aa0ad697dd24ebd2d665ce882aee0b6319076bf08eeeb972d",
+        "unchanged": true,
+        "checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "record_sha256": "8671569dc4b5838865b6df371efb97f6d8d55ec5e0c53a8a59ab30babe704e31",
+        "keys": [
+          "/seasons",
+          "/seasons/0",
+          "/seasons/1",
+          "/seasons/1?compare_to=0",
+          "/seasons/0?compare_to=1"
+        ],
+        "wall_s": 70.85015626999939,
+        "user_s": 26.968543,
+        "sys_s": 2.1392189999999998,
+        "rss_kib": 731668,
+        "inblock": 4616,
+        "oublock": 79952
+      },
+      "counts": {
+        "control": 6,
+        "intermediate": 23,
+        "strict_types": 28,
+        "candidate": 54
+      },
+      "mutations": 54,
+      "tests": {
+        "healthy": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          }
+        },
+        "boolean_summary_first": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "9de133ec11b060b90e8f3c615eff6fee7b5f2cac89c18b9dd4348a212c643857"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "9de133ec11b060b90e8f3c615eff6fee7b5f2cac89c18b9dd4348a212c643857"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_second": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "83cc1ba0fa58e7a0dec44af92759f4bd97155424b101011239c62213e7ae7a20"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "83cc1ba0fa58e7a0dec44af92759f4bd97155424b101011239c62213e7ae7a20"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_detail_selected_season_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "1d2636ae1b4ca4e420766195732704028fb77bff6e9bf207ce569ffe2fff065d"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_detail_comparison_season_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "a788aa0d7ed796964bdaf92ec9d83541cc520c243832710e08bee7aab943e0a0"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "empty_reverse_differences": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "72481bd87b92984ec6dfae5a1eaa713ec2f1dd9425558e7648f6604416c22393"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_archive_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "212edcb37a45263eb244a1002d79edc5411d8eb9be66250a98f3f3418c0ad50b"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "212edcb37a45263eb244a1002d79edc5411d8eb9be66250a98f3f3418c0ad50b"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_drop_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "6e0e92819c7dca116c0e9e4bb3c5ee8aa6b257531e0b3c4b5a3368c129beb353"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_duplicate_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "a802825bd6b6da89881316f28955586f2c19402d51f93d77ad8454246b795cca"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_drop_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "af9616e87f338d8b1b06f2c4f1f12e9a7958ecd1bd86a25adb121753218d549b"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_delta_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "36751ec2956233bad8f87d778451f4a67b70ed4eba7744392624e5c465b62183"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "identity_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5ae9cd3dcfeba70bbf8816379bdfcfe7062b62beb6f5f673c44f30cf6277b9f7"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "presence_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "83a0d3d28e284020a11fb48f3c8d6c715e17606d8fb4da22b3f6c770f28a296b"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_titles_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "c515711a5eb1574d07de22bc1826d608a8053e3b10843118e0fb94b617f8794e"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_titles_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "88882f76b3908689cb7368bafeb563be97c3fd4e48a40cde40e70a405f9d4d3a"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "88882f76b3908689cb7368bafeb563be97c3fd4e48a40cde40e70a405f9d4d3a"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "missing_delta_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "767411727c255715fa5a962aef324abd1d297f73730822437b22eaa1567c68dd"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_drop_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "860b36112d9d5bf9559a96e1c6e9b63dced0b60d322bf2299ab0a9abec6727bf"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_duplicate_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "c4b6018e1280b1f98bf561f0dc45ee602d407b3125406e181e9c80a0e816f07d"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_drop_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "9785ec532e0f6e06ef86b3dab43a076ed44d7b053438f364ec57a7ccbc2d837f"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_delta_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "095dd52500a8e063a4485a60ba47f79535b6fd75e8308b1a8ad1bf0e75b02387"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "identity_countries": {
+          "control": {
+            "status": "rejected",
+            "error": "KeyError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "presence_countries": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_titles_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "48c7804af0f0a24e2afe7c0faed648f46fa2564b72f7cb689f314358b841d9ea"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_titles_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "c3c3a57f511e9b213e17175fc7d1ef06d91c451703f9288db640b8bf5bc46813"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "c3c3a57f511e9b213e17175fc7d1ef06d91c451703f9288db640b8bf5bc46813"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "missing_delta_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "8d225e1340aaac61922cede256471cc699139da9e4006b01d254e6186a8347a3"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "broken_doubled_points": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "stale_ranking_boundary": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "incorrect_comparable": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "other_width": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "453d0365bfb66415c6b34671998b18caf52f7fd869d078b79f9bfdd650bed775"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "453d0365bfb66415c6b34671998b18caf52f7fd869d078b79f9bfdd650bed775"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "453d0365bfb66415c6b34671998b18caf52f7fd869d078b79f9bfdd650bed775"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "64876ee7daf42d4c9ec7accff0c240d9fa2a3c04c4808024f223399e78c3945c"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "64876ee7daf42d4c9ec7accff0c240d9fa2a3c04c4808024f223399e78c3945c"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "64876ee7daf42d4c9ec7accff0c240d9fa2a3c04c4808024f223399e78c3945c"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "890ce3fe4520bb0427189be41165bd2c776468c722cea35492e472ce524ddd0c"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "890ce3fe4520bb0427189be41165bd2c776468c722cea35492e472ce524ddd0c"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "890ce3fe4520bb0427189be41165bd2c776468c722cea35492e472ce524ddd0c"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "35f91792197cb86a14a4ab96ee8ca240ea5ef81f3de1cd1fd63b4100bbd6a5ce"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "35f91792197cb86a14a4ab96ee8ca240ea5ef81f3de1cd1fd63b4100bbd6a5ce"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "35f91792197cb86a14a4ab96ee8ca240ea5ef81f3de1cd1fd63b4100bbd6a5ce"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "3f1e585516e829e1d57cc43567cc0819e9d1bf16df54584dfd460540cc025a5e"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "3f1e585516e829e1d57cc43567cc0819e9d1bf16df54584dfd460540cc025a5e"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "3f1e585516e829e1d57cc43567cc0819e9d1bf16df54584dfd460540cc025a5e"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "98aa28642e8c8f4044c74c16b15a7bd0ca3e6927a8d052300f6db0a5fa4c7016"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "98aa28642e8c8f4044c74c16b15a7bd0ca3e6927a8d052300f6db0a5fa4c7016"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "98aa28642e8c8f4044c74c16b15a7bd0ca3e6927a8d052300f6db0a5fa4c7016"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_run_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "f327cc966483234847210726678bdb0bf2b115ac5d579ae2564a0b915c38df8d"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "f327cc966483234847210726678bdb0bf2b115ac5d579ae2564a0b915c38df8d"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "f327cc966483234847210726678bdb0bf2b115ac5d579ae2564a0b915c38df8d"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_branch_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "1757c047759e4f21dca3acd638361ddbc285e2008c0db4c484c71cbf580d8794"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "1757c047759e4f21dca3acd638361ddbc285e2008c0db4c484c71cbf580d8794"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "1757c047759e4f21dca3acd638361ddbc285e2008c0db4c484c71cbf580d8794"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_saved_head_revision_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "bcf7de0afa2c8f48c80bce64e8de6296de1f1f9c707cc1550406d6fc0cecbfeb"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "projection_branch_comparison": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "1433ff5368ddca0193e2f73ca57f97a0f56b390636b84de0b820728b5599b991"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "1433ff5368ddca0193e2f73ca57f97a0f56b390636b84de0b820728b5599b991"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "1433ff5368ddca0193e2f73ca57f97a0f56b390636b84de0b820728b5599b991"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "projection_branch_selected": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "592d912ef46608cd25ed9bdc1628a9e7cbb2184b01284d706d1f16c9f710462b"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "592d912ef46608cd25ed9bdc1628a9e7cbb2184b01284d706d1f16c9f710462b"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "592d912ef46608cd25ed9bdc1628a9e7cbb2184b01284d706d1f16c9f710462b"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_finals": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "f6aad59979f8b4c4c956aeaf3e8f29d211c94963dc09655477d6889020a75149"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "f6aad59979f8b4c4c956aeaf3e8f29d211c94963dc09655477d6889020a75149"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "f6aad59979f8b4c4c956aeaf3e8f29d211c94963dc09655477d6889020a75149"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_duplicate": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "ae482a9faeb7b9d9a6613dea06b8232fa2c7bb7aafdfba1eee4584dd7b585908"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "ae482a9faeb7b9d9a6613dea06b8232fa2c7bb7aafdfba1eee4584dd7b585908"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "ae482a9faeb7b9d9a6613dea06b8232fa2c7bb7aafdfba1eee4584dd7b585908"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "detail_selected_overview": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "279ffb16421a775b1886f0cc77df5ec35127421721ef946a71e3ce9987af0d52"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "279ffb16421a775b1886f0cc77df5ec35127421721ef946a71e3ce9987af0d52"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "279ffb16421a775b1886f0cc77df5ec35127421721ef946a71e3ce9987af0d52"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "detail_comparison_overview": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "2cffa7d14374eb7ea875471bd9b34612d20a89178210ec515e8bdef011c4c5fd"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "2cffa7d14374eb7ea875471bd9b34612d20a89178210ec515e8bdef011c4c5fd"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "2cffa7d14374eb7ea875471bd9b34612d20a89178210ec515e8bdef011c4c5fd"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "unrelated_summary": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "4362dc2382cb688ea6e32a6331c6a00ba09d2f5f1776abee90032e1e5a6c4e41"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "4362dc2382cb688ea6e32a6331c6a00ba09d2f5f1776abee90032e1e5a6c4e41"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "4362dc2382cb688ea6e32a6331c6a00ba09d2f5f1776abee90032e1e5a6c4e41"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_missing_comparison": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "013423f7889fe483f2e111134903be55c87219abd1a31aa86937f65fb5e06f22"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        }
+      }
+    },
+    {
+      "label": "2193-w52-1",
+      "capture": {
+        "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "width": 52,
+        "source_sha256": "077aed58c0bdf85ea64346b5660a82bde951a289d5a38836b68403553f13932e",
+        "unchanged": true,
+        "checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "record_sha256": "2342aa954dbe5dc80ee99c6dd94d82a92efce41e9ad9290cf22ac7fd836ca73c",
+        "keys": [
+          "/seasons",
+          "/seasons/0",
+          "/seasons/1",
+          "/seasons/1?compare_to=0",
+          "/seasons/0?compare_to=1"
+        ],
+        "wall_s": 169.7099970170002,
+        "user_s": 54.718217,
+        "sys_s": 2.8142389999999997,
+        "rss_kib": 1169256,
+        "inblock": 119424,
+        "oublock": 122024
+      },
+      "counts": {
+        "control": 6,
+        "intermediate": 23,
+        "strict_types": 28,
+        "candidate": 54
+      },
+      "mutations": 54,
+      "tests": {
+        "healthy": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          }
+        },
+        "boolean_summary_first": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "b1a09d9a857f68b279d229970ab1c3939297901ea380fdf0b7ebcf009029163c"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "b1a09d9a857f68b279d229970ab1c3939297901ea380fdf0b7ebcf009029163c"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_second": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "c69f7d91586a5f6373e5531417b91423c0392f4b4dd8f9f9505bc0fccc75fbaf"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "c69f7d91586a5f6373e5531417b91423c0392f4b4dd8f9f9505bc0fccc75fbaf"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_detail_selected_season_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5ca83decdbe012ad484607541112a162daa1cf499800ce3782d69f40370369cc"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_detail_comparison_season_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "bbf397d306a8276b67d8b592b09a20206cbc9bae0c4382131830767db2ac5f27"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "empty_reverse_differences": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "74e45dac62c38ffca9a0fd6c04ee64f7ca0c050e355fb6294c2988ac7c66eea2"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_archive_index": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "9b10df37d3bea21c64d448af14af06acd9a3132f746952bc3c7684562a299e0f"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "9b10df37d3bea21c64d448af14af06acd9a3132f746952bc3c7684562a299e0f"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_drop_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "25b4d6d960e831ea57e0ca598eca2ff2f33d0a7740511168b78741ca41a306fa"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_duplicate_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "db16791c82a091aa443c07c32c119a06ecf516c6f89bbdeca17eed5be9091ad0"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_drop_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "11db5229df366d0743fe17fe866234bd61a6ea870d280b00286f1904a8761c2d"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_delta_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5ae8e70fa5c74ebe19c0ee54b5c1ef00022803cac22be9bc70b937024dd77f0d"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "identity_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "822bd03b717f43da2cabe2851c6a7920f55f1f1bfc0457d5c3f786098fdcddf9"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "presence_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "de37ba043a6a8cb394eba0653be421c59e366ae239a8b9323e691053ed4afd65"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_titles_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "2fcad58c49a65506d8c248c145db71a820ab14b4ddc888b2382c68a64b56eb24"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_titles_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "a86de2df40ed7261a0284a6c09d780802cbd9e253e1934ee0da64b963150ad3a"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "a86de2df40ed7261a0284a6c09d780802cbd9e253e1934ee0da64b963150ad3a"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "missing_delta_players": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "7b68fa1666d9e36158afdb2ef557dce864ff06b1335695a8caea3555957b3c1d"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_drop_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "77836deec9f4c12f64bc2529a57be867fe520ecd7fe3ab0e8d2f36543ceefee4"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "reverse_duplicate_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "cfe4bd9a7cd026153342d7b387165bc0ec82bbbe618fc7e1e723315933620310"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_drop_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5c1fdaf999d8959a17e2b2e1efd049a4d06645634aec475a2e5ccc013daec3ac"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_delta_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "568901b1d719661d3e3b775430d2c941c17e3731389c1155d016331e066b9ad4"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "identity_countries": {
+          "control": {
+            "status": "rejected",
+            "error": "KeyError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "presence_countries": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_titles_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "4395b20d88975cc79be0ae53b18c16da7df412376470c6bf10e1a6086672d3dc"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "boolean_summary_titles_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "10481d5f6d0581e35eb0a5acfedcb326537d6a6717561454e561b525756ba1b5"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "10481d5f6d0581e35eb0a5acfedcb326537d6a6717561454e561b525756ba1b5"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "missing_delta_countries": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "0ef2de7a33e16f92019730d35c615f860ba5e726214d67a198d19429cf607dd5"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "broken_doubled_points": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "stale_ranking_boundary": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "incorrect_comparable": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "other_width": {
+          "control": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "intermediate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "strict_types": {
+            "status": "rejected",
+            "error": "AssertionError"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "d9547b9b33f730dfe6f59a25efacf9ee696c03eaeeeebebaca05c70c542ebc26"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "d9547b9b33f730dfe6f59a25efacf9ee696c03eaeeeebebaca05c70c542ebc26"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "d9547b9b33f730dfe6f59a25efacf9ee696c03eaeeeebebaca05c70c542ebc26"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "23042bce945e345c1b311b5c8e2ea2a3923a41f9d4560f978fd51fc81097f3d5"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "23042bce945e345c1b311b5c8e2ea2a3923a41f9d4560f978fd51fc81097f3d5"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "23042bce945e345c1b311b5c8e2ea2a3923a41f9d4560f978fd51fc81097f3d5"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_0": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_1": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "d05996dea831dc48b94d4ed4461d72c2d73f8f0429da2f4d6d37212259bb8652"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "d05996dea831dc48b94d4ed4461d72c2d73f8f0429da2f4d6d37212259bb8652"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "d05996dea831dc48b94d4ed4461d72c2d73f8f0429da2f4d6d37212259bb8652"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "1711f13c1908f77aace65bb794c8d9edc9b98e9f28211ec7ca5f5cef273adb2a"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "1711f13c1908f77aace65bb794c8d9edc9b98e9f28211ec7ca5f5cef273adb2a"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "1711f13c1908f77aace65bb794c8d9edc9b98e9f28211ec7ca5f5cef273adb2a"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_2": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_3": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_run_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "8cd8cb11653af4186674f3c2770bc3328d7cab30226ed55d0e56dc1150568242"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "8cd8cb11653af4186674f3c2770bc3328d7cab30226ed55d0e56dc1150568242"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "8cd8cb11653af4186674f3c2770bc3328d7cab30226ed55d0e56dc1150568242"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_branch_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "f445e380587944fe2a01db92bf5a926ab859b3bb8e72922fc1c85a3a3bb0089d"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "f445e380587944fe2a01db92bf5a926ab859b3bb8e72922fc1c85a3a3bb0089d"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "f445e380587944fe2a01db92bf5a926ab859b3bb8e72922fc1c85a3a3bb0089d"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "wrong_saved_head_revision_id_4": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_run_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "dc11a84498c551b93bdb4272bd720578702959897e30b83df3c22ce22c8a9e86"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "dc11a84498c551b93bdb4272bd720578702959897e30b83df3c22ce22c8a9e86"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "dc11a84498c551b93bdb4272bd720578702959897e30b83df3c22ce22c8a9e86"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_branch_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5505995c5aa10c346076689149308df150b42bf282253e6524b3ab232fa87bb5"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "5505995c5aa10c346076689149308df150b42bf282253e6524b3ab232fa87bb5"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "5505995c5aa10c346076689149308df150b42bf282253e6524b3ab232fa87bb5"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "coordinated_saved_head_revision_id": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "a78cf37b5e3bbf6f2e9d5b0e24e41afc67a6fd5dc3654e3544c08def56e73550"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "projection_branch_comparison": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "f2c61635a2575b6ce36f5f162013f0c9659605402923f528e029f8ea1eb782db"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "f2c61635a2575b6ce36f5f162013f0c9659605402923f528e029f8ea1eb782db"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "f2c61635a2575b6ce36f5f162013f0c9659605402923f528e029f8ea1eb782db"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "projection_branch_selected": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "858e4eb16904df3edfcbf85e8d1a35b023caebdf13cbac2355411d97d6bb9fd2"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "858e4eb16904df3edfcbf85e8d1a35b023caebdf13cbac2355411d97d6bb9fd2"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "858e4eb16904df3edfcbf85e8d1a35b023caebdf13cbac2355411d97d6bb9fd2"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_finals": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "ee5b8882d9f6c914bf2785824a5ab3fc4e005bae15bf996ac5287595cf26e068"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "ee5b8882d9f6c914bf2785824a5ab3fc4e005bae15bf996ac5287595cf26e068"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "ee5b8882d9f6c914bf2785824a5ab3fc4e005bae15bf996ac5287595cf26e068"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_duplicate": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "5c65aa3c3bfed642a47e7f1df2bc9b74ca6c72988440befdc917c169bc1569b0"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "5c65aa3c3bfed642a47e7f1df2bc9b74ca6c72988440befdc917c169bc1569b0"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "5c65aa3c3bfed642a47e7f1df2bc9b74ca6c72988440befdc917c169bc1569b0"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "detail_selected_overview": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "ef3ea41aa2f83b3ac3a88e9eaa1058059d81e91363eca79715474493c2125d64"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "ef3ea41aa2f83b3ac3a88e9eaa1058059d81e91363eca79715474493c2125d64"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "ef3ea41aa2f83b3ac3a88e9eaa1058059d81e91363eca79715474493c2125d64"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "detail_comparison_overview": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "3f84b37e40a021d46a93280854bfac5072c4f3d86b4a10187610dab1eade22ee"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "3f84b37e40a021d46a93280854bfac5072c4f3d86b4a10187610dab1eade22ee"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "3f84b37e40a021d46a93280854bfac5072c4f3d86b4a10187610dab1eade22ee"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "unrelated_summary": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "c9f2261f7f83f3a62850ffe7cb7cb95178a0e18679b7911dbdc0fa6d9979eac8"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "c9f2261f7f83f3a62850ffe7cb7cb95178a0e18679b7911dbdc0fa6d9979eac8"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "c9f2261f7f83f3a62850ffe7cb7cb95178a0e18679b7911dbdc0fa6d9979eac8"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        },
+        "compact_missing_comparison": {
+          "control": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "intermediate": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "strict_types": {
+            "status": "accepted",
+            "return_sha256": "923f9a990af0d5bd5127fa7acd9c2c0322ed811b10a3404e4367908162914ec7"
+          },
+          "candidate": {
+            "status": "rejected",
+            "error": "AssertionError"
+          }
+        }
+      }
+    }
+  ],
+  "reader_resources": {
+    "wall_s": 2.3316243730005226,
+    "user_s": 1.025112,
+    "sys_s": 0.05089,
+    "peak_kib": 17732,
+    "inblock": 16,
+    "oublock": 0
+  }
+}

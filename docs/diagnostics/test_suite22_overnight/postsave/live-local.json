@@ -1,0 +1,408 @@
+{
+  "records": [
+    {
+      "label": "postsave-w6-1",
+      "run": {
+        "ref": "postsave",
+        "clock": "w6",
+        "head": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "tree": "f51c1cf47c679d3461b199e947da6fa755abcaef",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "pytest": "9.2.0",
+        "sqlite": "3.53.1",
+        "cpu": [
+          1
+        ],
+        "started": "2026-12-15T02:32:12.525468+00:00",
+        "completed": "2026-12-15T02:44:31.603389+00:00",
+        "exit_code": 0,
+        "wall_s": 739.0775500649997,
+        "user_s": 575.809786,
+        "sys_s": 14.117873,
+        "largest_rss_kib": 1072192,
+        "inblock": 15008,
+        "oublock": 665720,
+        "tracked_diff": [],
+        "pytest_phases_s": {
+          "call": 729.95
+        },
+        "pytest_result": [
+          "1 passed in 735.13s (0:12:15)"
+        ],
+        "before_restore": {
+          "revisions": 35,
+          "revisions_sha256": "569a4152203910a5f041dddda79adeeb3fd1823cbd52121621e858ce433d251e",
+          "nodes": 2473,
+          "nodes_sha256": "98c0bedad122579b8107d8fdec53b2a6ba32d4c10360db69558c7f026e0a9de8",
+          "db_bytes": 40685568
+        },
+        "after_restore": {
+          "revisions": 37,
+          "revisions_sha256": "9ca6696ab8c9399455630830a0d5e782926ff1faceac58039a902fb36354f50e",
+          "nodes": 2496,
+          "nodes_sha256": "ec0d5a29b0f395c5b323c3e768f4f7ddecaaed442e530889d554467e1534c909",
+          "db_bytes": 40685568
+        }
+      },
+      "log_sha256": "65349b57be5ca4bad29978f8c7f35c880e59f1838c5b56ee8407f900b024d87e",
+      "postcheck": {
+        "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+        "label": "postsave-w6-1",
+        "source_files_sha256_before_after": [
+          "c6b9987e6a03119aa0ad697dd24ebd2d665ce882aee0b6319076bf08eeeb972d",
+          "1eb4f2d689e4780deb974978e4f07cb8be640ff73ac021797f4b649917033a6c"
+        ],
+        "unchanged": true,
+        "source_revisions": 35,
+        "result_revisions": 37,
+        "source_nodes": 2473,
+        "result_nodes": 2496,
+        "old_nodes_lost": 0,
+        "prefix_columns": [
+          "branch_id",
+          "change_summary_json",
+          "content_hash",
+          "content_hash_algorithm",
+          "created_at",
+          "kind",
+          "parent_revision_id",
+          "payload_json",
+          "payload_schema_version",
+          "revision_id",
+          "run_id",
+          "sequence"
+        ],
+        "added_kinds": [
+          "branch_restore",
+          "calendar_tour_authority"
+        ],
+        "checks": {
+          "old_envelope": "prefix",
+          "immutable_change_summary": "prefix",
+          "wrong_restore_target": "prefix",
+          "false_restore_parent": "prefix",
+          "duplicate_sequence": "prefix",
+          "final_identity": "prefix",
+          "node_delete": "prefix",
+          "node_body": "node_sha256"
+        },
+        "insert_only_rejections": {
+          "node_delete": "saved_revision_nodes is insert-only",
+          "node_body": "saved_revision_nodes is insert-only"
+        },
+        "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+        "wall_seconds": 17.923540337000304,
+        "cpu_seconds": 1.4626603860000005,
+        "maxrss": 199628
+      }
+    },
+    {
+      "label": "2193-w52-1",
+      "run": {
+        "ref": "2193",
+        "clock": "w52",
+        "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "pytest": "9.2.0",
+        "sqlite": "3.53.1",
+        "cpu": [
+          3
+        ],
+        "started": "2026-12-14T22:41:05.366122+00:00",
+        "completed": "2026-12-14T23:37:11.932743+00:00",
+        "exit_code": 0,
+        "wall_s": 3366.566089972,
+        "user_s": 2731.641292,
+        "sys_s": 38.299666,
+        "largest_rss_kib": 1781404,
+        "inblock": 32504,
+        "oublock": 5257400,
+        "tracked_diff": [],
+        "pytest_phases_s": {
+          "call": 3355.61
+        },
+        "pytest_result": [
+          "1 passed in 3362.07s (0:56:02)"
+        ],
+        "before_restore": {
+          "revisions": 127,
+          "revisions_sha256": "4aec7c619da97a28e59913303da90f857f5bab3715cba2b8e4624eef039b9334",
+          "nodes": 4720,
+          "nodes_sha256": "9116da5d180dfd70e0cb41115125321f7562ce9409c3228ae65e94df159c19d1",
+          "db_bytes": 62267392
+        },
+        "after_restore": {
+          "revisions": 129,
+          "revisions_sha256": "3c8d5c6d8ccbc5279e570d73450fcd3b9627c229c2aba59d86524b45f42b6f44",
+          "nodes": 4748,
+          "nodes_sha256": "1a9356db586f9121cf7976dc30a527c43b316081ce6fddc8d799bc0f1a02dfe1",
+          "db_bytes": 62267392
+        }
+      },
+      "log_sha256": "5f61a26d6f02b5c70ac9bb18da0ae18f846b40b3126ae97c79d40db262585cea",
+      "postcheck": {
+        "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+        "label": "2193-w52-1",
+        "source_files_sha256_before_after": [
+          "077aed58c0bdf85ea64346b5660a82bde951a289d5a38836b68403553f13932e",
+          "d45ebb6e4b7a09e83efdef9b67a7ced8b8d460a459330b0edbfa05f3a6719614"
+        ],
+        "unchanged": true,
+        "source_revisions": 127,
+        "result_revisions": 129,
+        "source_nodes": 4720,
+        "result_nodes": 4748,
+        "old_nodes_lost": 0,
+        "prefix_columns": [
+          "branch_id",
+          "change_summary_json",
+          "content_hash",
+          "content_hash_algorithm",
+          "created_at",
+          "kind",
+          "parent_revision_id",
+          "payload_json",
+          "payload_schema_version",
+          "revision_id",
+          "run_id",
+          "sequence"
+        ],
+        "added_kinds": [
+          "branch_restore",
+          "calendar_tour_authority"
+        ],
+        "checks": {
+          "old_envelope": "prefix",
+          "immutable_change_summary": "prefix",
+          "wrong_restore_target": "prefix",
+          "false_restore_parent": "prefix",
+          "duplicate_sequence": "prefix",
+          "final_identity": "prefix",
+          "node_delete": "prefix",
+          "node_body": "node_sha256"
+        },
+        "insert_only_rejections": {
+          "node_delete": "saved_revision_nodes is insert-only",
+          "node_body": "saved_revision_nodes is insert-only"
+        },
+        "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+        "wall_seconds": 20.146677453999928,
+        "cpu_seconds": 2.1881796520000005,
+        "maxrss": 200920
+      }
+    },
+    {
+      "label": "2193-w61-2",
+      "run": {
+        "ref": "2193",
+        "clock": "w61",
+        "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "pytest": "9.2.0",
+        "sqlite": "3.53.1",
+        "cpu": [
+          3
+        ],
+        "started": "2026-12-15T00:58:21.742546+00:00",
+        "completed": "2026-12-15T02:07:56.001233+00:00",
+        "exit_code": 0,
+        "wall_s": 4174.258147059,
+        "user_s": 3313.28425,
+        "sys_s": 46.71235,
+        "largest_rss_kib": 1889916,
+        "inblock": 64656,
+        "oublock": 6351864,
+        "tracked_diff": [],
+        "pytest_phases_s": {
+          "call": 4162.16
+        },
+        "pytest_result": [
+          "1 passed in 4168.09s (1:09:28)"
+        ],
+        "before_restore": {
+          "revisions": 145,
+          "revisions_sha256": "bec2f720796ff4144980b663d51b361a57ac32abcd1d724397913365e0ebfa16",
+          "nodes": 5345,
+          "nodes_sha256": "5f6d1c801df7155af8f3aa8bb19e999f560dd12e43a1aef4ae6d4e8c4214fe8b",
+          "db_bytes": 69177344
+        },
+        "after_restore": {
+          "revisions": 147,
+          "revisions_sha256": "6ad956f793f9278976fe621f9e7abeab9c07b7db6296786c2c35174f7a18c503",
+          "nodes": 5373,
+          "nodes_sha256": "fc76651d53a366ea6c1ef8d57a90e2336bec6af5603004bcaf0401735fec7e6f",
+          "db_bytes": 69177344
+        }
+      },
+      "log_sha256": "93decee6d24f6b39afe53a0a28831ce178a1b13699efe4fd853d21d52596664f",
+      "postcheck": {
+        "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+        "label": "2193-w61-2",
+        "source_files_sha256_before_after": [
+          "5b45de325b18da49ef8dba72487325739a05567198070bbbebd6471b58406e7b",
+          "689e2f0f9d3852a4a1d94061b0f9e529738818429cf4c13929cd20bff80a8220"
+        ],
+        "unchanged": true,
+        "source_revisions": 145,
+        "result_revisions": 147,
+        "source_nodes": 5345,
+        "result_nodes": 5373,
+        "old_nodes_lost": 0,
+        "prefix_columns": [
+          "branch_id",
+          "change_summary_json",
+          "content_hash",
+          "content_hash_algorithm",
+          "created_at",
+          "kind",
+          "parent_revision_id",
+          "payload_json",
+          "payload_schema_version",
+          "revision_id",
+          "run_id",
+          "sequence"
+        ],
+        "added_kinds": [
+          "branch_restore",
+          "calendar_tour_authority"
+        ],
+        "checks": {
+          "old_envelope": "prefix",
+          "immutable_change_summary": "prefix",
+          "wrong_restore_target": "prefix",
+          "false_restore_parent": "prefix",
+          "duplicate_sequence": "prefix",
+          "final_identity": "prefix",
+          "node_delete": "prefix",
+          "node_body": "node_sha256"
+        },
+        "insert_only_rejections": {
+          "node_delete": "saved_revision_nodes is insert-only",
+          "node_body": "saved_revision_nodes is insert-only"
+        },
+        "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+        "wall_seconds": 52.369487721999576,
+        "cpu_seconds": 2.8963193390000006,
+        "maxrss": 201812
+      }
+    },
+    {
+      "label": "2195-w52-2",
+      "run": {
+        "ref": "2195",
+        "clock": "w52",
+        "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "pytest": "9.2.0",
+        "sqlite": "3.53.1",
+        "cpu": [
+          4
+        ],
+        "started": "2026-12-15T01:02:59.252291+00:00",
+        "completed": "2026-12-15T02:35:48.288220+00:00",
+        "exit_code": 0,
+        "wall_s": 5569.035438886,
+        "user_s": 3195.278326,
+        "sys_s": 53.748236,
+        "largest_rss_kib": 1878012,
+        "inblock": 122224,
+        "oublock": 5225672,
+        "tracked_diff": [],
+        "pytest_phases_s": {
+          "call": 5552.44
+        },
+        "pytest_result": [
+          "1 passed in 5562.20s (1:32:42)"
+        ],
+        "before_restore": {
+          "revisions": 127,
+          "revisions_sha256": "87f3b04ab235a883cbb79fbe7feaaea8ec08074d7cd9797876cf2cf98dd7dfe8",
+          "nodes": 4700,
+          "nodes_sha256": "4e4f0f0ecb98db660efad50f5b080b450bd1da599dc580476a32a9bcab160cc3",
+          "db_bytes": 62218240
+        },
+        "after_restore": {
+          "revisions": 129,
+          "revisions_sha256": "d3c808259216873bbbbe3d4a2de124896171fa0251022f7368c3396443db7de5",
+          "nodes": 4728,
+          "nodes_sha256": "36805d905acd75b4ab0efd235afeb065caba60850f2f4940ba74d908834f2d37",
+          "db_bytes": 62218240
+        },
+        "after_proof_replayed": "2026-12-15T02:36:41.556022+00:00"
+      },
+      "log_sha256": "a8b88c8f546372e4a03fa170f5cb285432bee281ea7dd203385bb4017352cb80",
+      "postcheck": {
+        "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+        "label": "2195-w52-2",
+        "source_files_sha256_before_after": [
+          "586e8321a135ed98c5b2747ce0b1d02e1728cf0669b7ea8aa0ebb9079e3b9350",
+          "d5596bdd0de27887d87357c9dbf8549d51d8c8730cdd729574b7bdc575266421"
+        ],
+        "unchanged": true,
+        "source_revisions": 127,
+        "result_revisions": 129,
+        "source_nodes": 4700,
+        "result_nodes": 4728,
+        "old_nodes_lost": 0,
+        "prefix_columns": [
+          "branch_id",
+          "change_summary_json",
+          "content_hash",
+          "content_hash_algorithm",
+          "created_at",
+          "kind",
+          "parent_revision_id",
+          "payload_json",
+          "payload_schema_version",
+          "revision_id",
+          "run_id",
+          "sequence"
+        ],
+        "added_kinds": [
+          "branch_restore",
+          "calendar_tour_authority"
+        ],
+        "checks": {
+          "old_envelope": "prefix",
+          "immutable_change_summary": "prefix",
+          "wrong_restore_target": "prefix",
+          "false_restore_parent": "prefix",
+          "duplicate_sequence": "prefix",
+          "final_identity": "prefix",
+          "node_delete": "prefix",
+          "node_body": "node_sha256"
+        },
+        "insert_only_rejections": {
+          "node_delete": "saved_revision_nodes is insert-only",
+          "node_body": "saved_revision_nodes is insert-only"
+        },
+        "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+        "wall_seconds": 35.27364254499935,
+        "cpu_seconds": 2.1530387510000004,
+        "maxrss": 200988
+      }
+    }
+  ],
+  "snapshot_limit": "Single local runs with different clocks, random IDs, code and CPU contention. Never pair these for speed. The fourth process wrote its timings, then its console closed. Its read-only SQLite summaries were completed subsequently from the retained inputs.",
+  "readback_limit": "The historical label duplicate_sequence injects a gap of five in this readback. The separate independent prefix probe exercises an actual duplicate. Two insert-only rejection controls used private SQLite backups. Separate malformed table projections reached the test assertions.",
+  "cpu": "Linux RUSAGE_CHILDREN for the local process and its waited descendants. CPU seconds are user plus system. Per-process maximum RSS is in KiB. I/O figures are Linux inblock/oublock, not physical bytes. No billing or remote job times are implied."
+}

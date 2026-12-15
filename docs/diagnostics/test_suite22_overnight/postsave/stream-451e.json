@@ -1,0 +1,119 @@
+{
+  "pins": {
+    "base": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "test_sha": "e6e800ccc607b643ca8627ee9f3b559b8f27f65003398f993de515d2a283e4be",
+      "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2"
+    },
+    "2193": {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "test_sha": "d009b920e85c4ae42aaf9bc3053a385a77a4f47c64c977e61ca8b415b438dc9a",
+      "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2"
+    },
+    "guard2193": {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "test_sha": "a7b3cd830196c52a4e8bf54eab5049fd5b89bf8a8fc643dd010272000143dd43",
+      "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2"
+    }
+  },
+  "nature": "synthetic SQLite rows, exact selected function AST, no HTTP execution or full envelope authentication",
+  "cases": [
+    {
+      "case": "control",
+      "outcomes": {
+        "base": [
+          22,
+          16899
+        ],
+        "2193": [
+          22,
+          16899
+        ],
+        "guard2193": [
+          22,
+          16899
+        ]
+      }
+    },
+    {
+      "case": "wrong format",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "twenty only",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "bad last prefix",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "empty node set",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "wrong first node",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "wrong middle node",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "wrong last node",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "bad last hash",
+      "outcomes": {
+        "base": "AssertionError",
+        "2193": "AssertionError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "missing parent",
+      "outcomes": {
+        "base": "KeyError",
+        "2193": "KeyError",
+        "guard2193": "AssertionError"
+      }
+    },
+    {
+      "case": "unreferenced under inspected head",
+      "outcomes": {
+        "base": "AssertionError from caller lineage",
+        "2193": "AssertionError from caller lineage",
+        "guard2193": "AssertionError from caller lineage"
+      }
+    }
+  ]
+}

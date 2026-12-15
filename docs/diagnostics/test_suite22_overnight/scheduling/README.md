@@ -15,17 +15,17 @@ Linux. The new root adds them to ordinary discovery. It does not turn a Linux
 execution into Windows evidence.
 
 The [scheduler-only audit](collection.json) of code
-`08e5bd11e9a07468e3d1f65413012d7fd7d82015` collected 5,222 distinct critical IDs. Filtering away
-the 17 previously undiscovered cases and 46 new scheduling controls recovered
+`2736a5e7fa41e86524c7a2f6dd23d19c7c7af37c` collected 5,223 distinct critical IDs. Filtering away
+the 17 previously undiscovered cases and 47 new scheduling controls recovered
 the exact 5,159 ordered IDs from run 49381009552. The 13 partitions contained
-2, 230, 416, 485, 357, 278, 544, 435, 323, 1,034, 372, 339 and 407 IDs. The smallest
+2, 129, 301, 437, 451, 438, 489, 495, 343, 787, 359, 579 and 413 IDs. The smallest
 partition holds the inseparable W52/W80 result-closure module. The offline checks
 do not establish the outcomes of a future execution.
 
-The unfiltered locked collection grew from 7,859 to 7,945. Filtering the
+The unfiltered locked collection grew from 7,859 to 7,946. Filtering the
 additions recovered identical ordered triples of ID, resolved fixture names and
 marker names for every existing case. The hashes in `collection.json` use compact
-ASCII JSON. All 93 focused cases in the reproduction command below passed.
+ASCII JSON. All 94 focused cases in the reproduction command below passed.
 The pre-existing SQLAlchemy reset-listener deprecation warning remains visible.
 
 The old hints lacked `tests/api/test_gen2_internal.py`. The three critical
@@ -215,6 +215,56 @@ For each reciprocal trial use `calibrate(training, [training], groups)`
 to override just the seven listed entries. Input fingerprints, environment,
 head, checkout and original results are required for each capture.
 
+## Third run and a separate FIFA prediction
+
+[Run 49442603371](hosted/49442603371.json) tested
+`34df273b734e388b6dc448965169290df0871e0d` on checkout
+`42d918634085e35d8280c6df41aea835b0ec3af7`. The
+[previous 5,222-case plan](collection-08e5bd11.json) again yielded
+5,217 passes and the same five conditional skips. The result SHA-256
+matches run 49437913670 exactly. Shard 4 again paid one outer setup
+(32.841 s). The 13 jobs used 11,213 s with 23 s of cumulative shard
+waits. They contained 10,452.19 s of pytest phases and 377.32 s of
+collection. The full workflow took **20:06** (141 + 2 + 1,052 + 11 s).
+All jobs used 11,461 s, or 191.02 runner-minutes. Neither this run nor
+its predecessor establishes a reliable time reduction.
+
+The [separate third evaluation](third-replay.json) verifies the unchanged
+placement against this run. It also evaluates the seven previously estimated
+FIFA values on [#2219 run 49442781674](hosted/49442781674.json) without
+training on that run. It checks the original fixture and all seven module
+blobs. [Individual phases](fifa-last.json) again verify the same 36 passing
+IDs. They used 160.742 s including 0.187 s across the 20 later consumers.
+The three additional controls took 0.165 s. The workflow used 11,120 job
+seconds and finished in 20:26.
+
+| #2219 third run, 13 shards | Observed | Frozen #2216 model | Model with seven refreshed costs |
+|---|---:|---:|---:|
+| Longest phase sum in s | 1014.654 | 849.506 | 822.725 |
+| Total phase sum in s | 10140.740 | 10099.039 | 10099.039 |
+| Standard deviation in s | 146.657 | 52.166 | 48.111 |
+
+Both forecasts assume one fewer outer W52 setup. The incremental
+26.781 s improvement in maximum is purely modeled. The separate branch
+was running its original planner. Keep these seven values out of the
+base hint file until the corresponding fixtures are integrated and
+measured together.
+
+An offline input change at `2736a5e7fa41e86524c7a2f6dd23d19c7c7af37c`
+adds distinct, positive, exact integer IDs for captures, reference and
+training, with explicit membership checks before reading any archive or
+sample. A duplicated run or a boolean equal to integer 1 must not receive
+a second training vote. Both input routes reproduced the original six runs'
+hints, sample rows and 42 forecasts byte for byte. The new critical
+regression case changes the collection and potentially the placements,
+which requires a fresh check of the actual head.
+
+[Independent qualification](schedule-qa-2736a5e7.json) rejected 35 malformed
+source sets before opening files in each input mode. Three valid sets per
+mode reached the reader. A separate calculation reproduced all 573 weights,
+42 original forecasts and 14 reciprocal FIFA forecasts. It checked the
+historical arithmetic, without executing the product.
+
 ## Alternatives and integrity controls
 
 [Width experiment](split-width.json) treats the two actual parameter IDs of
@@ -234,7 +284,7 @@ compares the recorded selection before publishing. The [hook replay](earth-sched
 covers every Earth ID with an omission, a replacement and a path substitution.
 The audit requires the 17 known cases before publishing the plan. A new
 valid case can be added. Order is preserved from the original collection.
-The [final independent replay](scheduler-qa-08e5bd11.json) ran 12 isolated CLI
+The [independent replay of the scheduling hooks](scheduler-qa-08e5bd11.json) ran 12 isolated CLI
 probes on the revised code. Its separate 5,213-case input checks allocation
 against the earlier pilot. A deliberate skip can still give pytest a valid
 teardown. Only the aggregate verifier can enforce the accepted skip policy.

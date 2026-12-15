@@ -160,6 +160,31 @@ def validate_report(row, strict):
         raise ValueError(f"Unplanned skip for {row['node_id']}")
 
 
+def unique_fields(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("Duplicate JSON field in critical evidence")
+    return record
+
+
+def invalid_constant(_value):
+    raise ValueError("Non-finite JSON constant in critical evidence")
+
+
+def decode_record(payload):
+    record = json.loads(payload, object_pairs_hook=unique_fields, parse_constant=invalid_constant)
+    if type(record) is not dict:
+        raise ValueError("Expected a JSON object in critical evidence")
+    return record
+
+
+def check_stream(summary, digest, phases):
+    outcomes = Counter(f"{phase}:{status}" for reports in phases.values() for phase, status in reports)
+    check_fields(summary, {"events_sha256": digest.hexdigest(), "phase_outcomes": dict(outcomes)})
+    if any(type(n) is not int for n in summary["phase_outcomes"].values()):
+        raise ValueError("Expected integer phase counts in critical evidence")
+
+
 def read_events(path, summary, strict):
     phases = defaultdict(list)
     nested = defaultdict(set)
@@ -167,11 +192,11 @@ def read_events(path, summary, strict):
     with path.open("rb") as events:
         first = events.readline()
         digest.update(first)
-        selection = json.loads(first)
+        selection = decode_record(first)
         check_fields(selection, {"kind": "selection"})
         for line in events:
             digest.update(line)
-            row = json.loads(line)
+            row = decode_record(line)
             if row["kind"] != "fixture_setup":
                 record_report(row, phases, strict)
                 if strict and row["kind"] == "subtest":
@@ -179,8 +204,7 @@ def read_events(path, summary, strict):
             elif strict and row.keys() != {"kind", "fixture", "scope", "owner_node_id", "seconds"}:
                 raise ValueError("Malformed fixture timing record")
     if strict:
-        outcomes = Counter(f"{phase}:{status}" for reports in phases.values() for phase, status in reports)
-        check_fields(summary, {"events_sha256": digest.hexdigest(), "phase_outcomes": dict(outcomes)})
+        check_stream(summary, digest, phases)
         for node in REVIEWED_SUBTESTS.keys() & phases.keys():
             missing = REVIEWED_SUBTESTS[node] - nested[node]
             if missing:
@@ -230,7 +254,7 @@ def critical_witness():
     text = WITNESS.read_text(encoding="utf-8")
     if sha256(text.encode()).hexdigest() != WITNESS_SHA256:
         raise ValueError("Critical witness SHA-256 differs from its reviewed pin")
-    record = json.loads(text)
+    record = decode_record(text)
     check_fields(record, {"schema_version": 1})
     nodes = record["node_ids"]
     if len(nodes) < MIN_CRITICAL or nodes != sorted(set(nodes)):
@@ -256,7 +280,7 @@ def check_collection(nodes):
 
 
 def read_artifact(path: Path, run: str, head: str, partition: int | None, proof=None, *, audit_only=False):
-    summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
+    summary = decode_record((path / "summary.json").read_text(encoding="utf-8"))
     attempt = None
     if proof:
         attempt = proof.attempt if audit_only else int(path.name.rsplit("-", 1)[1])

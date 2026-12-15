@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tools.pytest_telemetry import REQUIRED_SEEDS, require_seed
 from tools.selector_collection import (
     CONSUMERS,
     CRITICAL_EARTH,
@@ -126,7 +127,8 @@ def test_standalone_collection_permits_platform_skips_but_never_failed_collector
 
 
 def _reviewed_cases(*paths):
-    return [Case(node, (), ("pr_critical",)) for node in sorted(critical_witness())
+    return [Case(node, (REQUIRED_SEEDS[node],) if node in REQUIRED_SEEDS else (), ("pr_critical",))
+            for node in sorted(critical_witness())
             if not paths or node.partition("::")[0] in paths]
 
 
@@ -154,6 +156,24 @@ def test_unmarked_config_cases_survive_an_implicit_marker_filter_on_both_runs():
         require_same("same implicit marker filter", incomplete, incomplete)
         with pytest.raises(ValueError):
             require_domain(incomplete, marked)
+
+
+def test_even_matching_selections_cannot_hide_a_lost_seed():
+    cases = _reviewed_cases(PROVIDER, *CONSUMERS)
+    assert sum(case.node_id in REQUIRED_SEEDS for case in cases) == 18
+    lost = [case._replace(fixtures=()) for case in cases]
+    require_same("coordinated loss", lost, lost)
+    with pytest.raises(ValueError, match="storage_fault_seed"):
+        require_storage(lost, lost)
+
+
+def test_each_shared_history_seed_must_still_resolve_on_its_reviewed_cases():
+    assert len(REQUIRED_SEEDS) == 25
+    assert REQUIRED_SEEDS.keys() <= critical_witness()
+    for node, seed in REQUIRED_SEEDS.items():
+        require_seed(node, ("tmp_path", seed, "additional_fixture"))
+        with pytest.raises(ValueError, match=seed):
+            require_seed(node, ("other_seed",))
 
 
 def test_each_explicit_storage_module_matches_its_default_sequence_and_fixtures():

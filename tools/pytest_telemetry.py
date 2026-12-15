@@ -26,6 +26,69 @@ EXTERNAL_INPUTS = frozenset({
 })
 
 
+# Reviewed fixture bindings at 642e20957, limited to real shared history
+# and storage fault inputs. Same-ID replacement can affect both sides of
+# a selector comparison. Additional fixtures and new cases remain valid.
+REQUIRED_SEEDS = {
+    ("tests/api/test_calendar_global_slots.py::"
+     "test_save_reuses_only_an_unchanged_authenticated_sporting_component"): "prepared_slots",
+    ("tests/api/test_calendar_global_slots.py::"
+     "test_successful_global_save_seeds_next_checkpoint_decode[False]"): "prepared_slots",
+    ("tests/api/test_calendar_global_slots.py::"
+     "test_successful_global_save_seeds_next_checkpoint_decode[True]"): "prepared_slots",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-after_commit]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-before_commit]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-after_commit]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-before_commit]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-first_write]"): "storage_fault_seed",
+    ("tests/api/test_crash_phase_recovery_http.py::"
+     "test_two_engine_instances_on_one_database_apply_each_command_exactly_once"): "storage_fault_seed",
+    ("tests/api/test_gen2_internal.py::"
+     "test_serial_result_bytes_are_exact_and_scoped"): "prepared_slots",
+    ("tests/api/test_native_working_checkpoint_fingerprint.py::"
+     "test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"): "prepared_slots",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_failed_commit_itself_is_not_counted_as_committed"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_fault_after_save_committed_never_promises_rollback[busy]"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_fault_after_save_committed_never_promises_rollback[memory]"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_fault_before_commit_never_claims_a_commit[memory]"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_fault_before_commit_never_claims_a_commit[sqlite_busy]"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_commit_boundary_http.py::"
+     "test_online_integrity_checks_run_one_at_a_time_and_are_bounded"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_crash_operations_http.py::"
+     "test_save_status_recognises_a_save_whose_reply_was_lost[after_commit]"): "storage_fault_seed",
+    ("tests/api/test_resilience_v2_crash_operations_http.py::"
+     "test_save_status_recognises_a_save_whose_reply_was_lost[before_commit]"): "storage_fault_seed",
+    ("tests/api/test_saved_v2_digest_reuse_http.py::"
+     "test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node"): "digest_seed",
+    ("tests/api/test_saved_v2_digest_reuse_http.py::"
+     "test_warm_tour_reads_do_not_materialize_every_historical_payload"): "digest_seed",
+    ("tests/api/test_storage_fault_resilience_http.py::"
+     "test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control"): "storage_fault_seed",
+    ("tests/api/test_storage_fault_resilience_http.py::"
+     "test_storage_health_endpoint_is_read_only_and_reports_integrity"): "storage_fault_seed",
+    ("tests/api/test_storage_fault_resilience_http.py::"
+     "test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once"): "storage_fault_seed",
+}
+
+
+def require_seed(node_id, fixture_names):
+    expected = REQUIRED_SEEDS.get(node_id)
+    if expected and expected not in fixture_names:
+        raise ValueError(f"{node_id} lost its reviewed {expected} fixture")
+
+
 def checked_inputs():
     external = EXTERNAL_INPUTS.intersection(os.environ)
     if external:
@@ -44,6 +107,23 @@ def checked_inputs():
     return actual
 
 
+def settings_digest():
+    # pytest sets the active test and its own version during pytest.main.
+    # The summary already records the version independently.
+    settings = {
+        key: value for key, value in os.environ.items()
+        if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_", "GLOBAL_SLOT_", "NATIVE_GROUP_", "SAVED_V2_"))
+        and key not in {"PYTEST_CURRENT_TEST", "PYTEST_VERSION"}
+    }
+    settings["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED")
+    # Normalize the checked-out source root, never emit runner paths.
+    settings["PYTHONPATH"] = [
+        "<checkout>/src" if Path(entry).resolve() == Path.cwd() / "src" else entry
+        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    ]
+    return sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+
+
 def fast_ci_identity():
     # Local profiling and archived v1 telemetry have no acceptance identity.
     # The Fast CI verifier always requires it, including on partial retries.
@@ -52,23 +132,12 @@ def fast_ci_identity():
     actual = checked_inputs()
     lock = Path(".github/requirements/fast-ci-linux.lock.txt")
     installed = sorted((dist.name, dist.version) for dist in distributions())
-    settings = {
-        key: value for key, value in os.environ.items()
-        if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_", "GLOBAL_SLOT_", "NATIVE_GROUP_", "SAVED_V2_"))
-        and key != "PYTEST_CURRENT_TEST"
-    }
-    settings["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED")
-    # Normalize the checked-out source root, never emit runner paths.
-    settings["PYTHONPATH"] = [
-        "<checkout>/src" if Path(entry).resolve() == Path.cwd() / "src" else entry
-        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
-    ]
     return {
         "checkout_sha": actual,
         "pr_base_sha": os.environ["TEST_TELEMETRY_PR_BASE"],
         "lock_sha256": sha256(lock.read_bytes()).hexdigest(),
         "installed_sha256": sha256(json.dumps(installed).encode()).hexdigest(),
-        "settings_sha256": sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest(),
+        "settings_sha256": settings_digest(),
         "implementation": platform.python_implementation(),
         "optimization": sys.flags.optimize,
         "sqlite": sqlite3.sqlite_version,
@@ -175,9 +244,18 @@ class PytestTelemetry:
     @pytest.hookimpl(trylast=True)
     def pytest_collection_finish(self, session):
         # The existing partition hook executes first. Keep duplicates visible.
+        if self.identity:
+            for item in session.items:
+                require_seed(item.nodeid, item.fixturenames)
         nodes = [item.nodeid for item in session.items]
         self.selected = len(nodes)
         self.event("selection", node_ids=nodes)
+
+    def pytest_runtest_logstart(self, nodeid, location):
+        # A later test could restore a leak before the final check. Stop
+        # before running it with a different engine or storage selection.
+        if self.identity and settings_digest() != self.identity["settings_sha256"]:
+            raise ValueError("Critical test environment changed between cases")
 
     def pytest_runtest_logreport(self, report):
         # pytest creates the outer report first, then labels unittest subtests
@@ -234,8 +312,9 @@ class PytestTelemetry:
         with (self.path / "events.jsonl").open("wb") as self.stream:
             try:
                 code = pytest.main(args, plugins=[*plugins, self])
-                if self.identity and code == pytest.ExitCode.OK:
-                    checked_inputs()
+                possible_success = code in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
+                if self.identity and possible_success and fast_ci_identity() != self.identity:
+                    raise ValueError("Critical test environment changed during pytest")
                 result = code
                 return result
             finally:

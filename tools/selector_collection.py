@@ -10,6 +10,8 @@ from typing import NamedTuple
 
 import pytest
 
+from tools.pytest_telemetry import require_seed
+
 OUTCOME = "tests/domain/test_match_result_outcome_integrity.py"
 TOURNAMENT = "tests/domain/test_tournament_config.py"
 EARTH = "tools/tests/test_audit_earth_packages.py"
@@ -145,6 +147,8 @@ def _critical_nodes(cases):
     nodes = set(validate(cases))
     if any("pr_critical" not in case.markers for case in cases):
         raise ValueError("Noncritical case in the pr_critical selection")
+    for case in cases:
+        require_seed(case.node_id, case.fixtures)
     return nodes
 
 

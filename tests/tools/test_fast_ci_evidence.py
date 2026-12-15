@@ -33,6 +33,7 @@ from tools.verify_critical_matrix import (
     check_plan,
     checkout_proof,
     critical_witness,
+    decode_record,
     outcome,
     read_events,
     verify,
@@ -412,6 +413,14 @@ def checkout(tmp_path, monkeypatch):
         "    assert sample == 42\n"
         "    if os.environ.get('LEAK_FIXTURE') == '1':\n"
         "        os.environ['GLOBAL_SLOT_PREPARED_DATABASE'] = '/private/source'\n"
+        "    if key := os.environ.get('CHANGE_SETTING'):\n"
+        "        os.environ[key] = 'private-value'\n"
+        "        if os.environ.get('RESTORE_SETTING'):\n"
+        "            del os.environ[key]\n"
+        "if os.environ.get('SECOND_CASE'):\n"
+        "    @pytest.mark.pr_critical\n"
+        "    def test_second():\n"
+        "        os.environ.pop(os.environ['CHANGE_SETTING'], None)\n"
     )
     git("add", "--", str(lock), "test_example.py")
     tree = git("write-tree")
@@ -426,11 +435,8 @@ def checkout(tmp_path, monkeypatch):
     return head, base, merge, lock
 
 
-@pytest.mark.parametrize("leak", [False, True])
-def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak):
-    head, base, merge, _ = checkout
-    directory = tmp_path / "pytest-shard-0-attempt-1"
-    result = subprocess.run(
+def run_partition(head, directory, leak=False):
+    return subprocess.run(
         [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
          "--partitions", "1", "--telemetry-dir", str(directory)],
         check=False, timeout=60, capture_output=True, text=True,
@@ -438,6 +444,13 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
              "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider",
              "LEAK_FIXTURE": str(int(leak))},
     )
+
+
+@pytest.mark.parametrize("leak", [False, True])
+def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak):
+    head, base, merge, _ = checkout
+    directory = tmp_path / "pytest-shard-0-attempt-1"
+    result = run_partition(head, directory, leak)
     summary, rows = load(directory)
     assert summary["schema_version"] == 2
     assert summary["identity"]["lock_sha256"] == checkout_proof(head, base, merge, 1).lock
@@ -452,6 +465,43 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
         assert "/private/source" not in result.stderr
     else:
         assert result.returncode == summary["exit_code"] == 0, result.stderr
+
+
+@pytest.mark.parametrize("variable", [
+    "BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "SQUASH_ENGINE_MODE", "SQUASH_GEN2_SERIAL_RESULT_BYTES",
+    "G2_K27", "PYTHONHASHSEED", "PYTHONPATH", "PYTEST_ADDOPTS",
+])
+def test_success_does_not_certify_an_environment_leak(checkout, tmp_path, variable, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("CHANGE_SETTING", variable)
+    directory = tmp_path / "report"
+    result = run_partition(head, directory)
+    summary, rows = load(directory)
+    assert any(r["kind"] == "phase" and r["phase"] == "teardown" for r in rows)
+    assert result.returncode != 0 and summary["exit_code"] is None
+    assert "Critical test environment changed during pytest" in result.stderr
+    assert "private-value" not in result.stderr
+
+
+@pytest.mark.parametrize("restore", [True, False])
+def test_another_case_cannot_cover_up_a_leak(checkout, tmp_path, restore, monkeypatch):
+    head, *_ = checkout
+    key = "BETA_ENGINE_NEW_RUN_SAVED_STORAGE"
+    monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("CHANGE_SETTING", key)
+    monkeypatch.setenv("SECOND_CASE", "1")
+    if restore:
+        monkeypatch.setenv("RESTORE_SETTING", "1")
+    directory = tmp_path / "report"
+    result = run_partition(head, directory)
+    summary, rows = load(directory)
+    ran_second = any(r.get("node_id") == "test_example.py::test_second" for r in rows)
+    if restore:
+        assert ran_second and result.returncode == summary["exit_code"] == 0
+    else:
+        assert not ran_second and result.returncode != 0
+        assert "Critical test environment changed between cases" in result.stdout
+        assert "private-value" not in result.stdout
 
 
 def test_merge_proof_uses_real_git_and_rejects_branch_drift_and_dirty_inputs(checkout, monkeypatch):
@@ -715,3 +765,25 @@ gh() {
              "GITHUB_REPOSITORY": "test/project", "GITHUB_BASE_REF": "buuk", "HEAD_SHA": HEAD, "BASE_SHA": PROOF.base},
     )
     assert (result.returncode == 0) is valid
+
+
+@pytest.mark.parametrize("record", [
+    '{"outcome":"failed","outcome":"passed"}',
+    '{"xfail":true,"xfail":false}',
+    '{"kind":"collection_failure","kind":"selection"}',
+    '{"identity":{"checkout_sha":"old","checkout_sha":"new"}}',
+    '{"exit_code":1,"exit_code":0}',
+    '{"phase_outcomes":{"call:passed":1,"call:passed":1}}',
+    '{"seconds":NaN}', '{"seconds":Infinity}', '{"seconds":-Infinity}', '[]',
+])
+def test_ambiguous_evidence_is_never_accepted(record):
+    with pytest.raises(ValueError):
+        decode_record(record)
+
+
+def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
+    path = artifact(tmp_path, 0, [CASE], roster={CASE})
+    summary, _ = load(path)
+    summary["phase_outcomes"]["call:passed"] = True
+    with pytest.raises(ValueError, match="integer phase counts"):
+        read_events(path / "events.jsonl", summary, strict=True)

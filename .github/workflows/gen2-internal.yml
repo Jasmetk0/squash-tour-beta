@@ -1,6 +1,7 @@
 name: Internal Gen II migration and fallback
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - work/gen2-internal-integration-20261213
@@ -10,6 +11,23 @@ on:
       - 'src/beta_engine/api/gen2_admin.py'
       - 'src/beta_engine/main.py'
       - 'src/beta_engine/application/calendar_tour_service.py'
+      - 'src/beta_engine/application/calendar_tour_season_summary.py'
+      - 'src/beta_engine/application/calendar_global_slot_service.py'
+      - 'src/beta_engine/api/routers/admin_calendar_tour.py'
+      - 'src/beta_engine/api/routers/run_containers.py'
+      - 'src/beta_engine/application/run_saved_revision_restore_service.py'
+      - 'src/beta_engine/application/run_working_draft_service.py'
+      - 'src/beta_engine/infrastructure/db/saved_revision_restore_coverage.py'
+      - 'src/beta_engine/infrastructure/db/repositories.py'
+      - 'src/beta_engine/infrastructure/db/saved_v2_*.py'
+      - 'tests/api/conftest.py'
+      - 'tests/api/test_calendar_global_slots.py'
+      - 'tests/api/test_calendar_tour_flow.py'
+      - 'tests/api/test_saved_revision_history_api.py'
+      - 'tests/api/test_saved_v2_long_seasons.py'
+      - 'tests/api/gen2_season_pair.py'
+      - 'tools/probe_gen2_completed_seasons.py'
+      - 'tests/api/test_gen2_season_parity.py'
       - 'tests/api/test_gen2_internal.py'
       - 'tests/api/test_gen2_closed_editions.py'
       - 'tests/api/test_gen2_inspection_workers.py'
@@ -17,6 +35,7 @@ on:
       - 'src/beta_engine/domain/tournaments/inspection_inputs.py'
       - 'src/beta_engine/application/calendar_tour_evidence.py'
       - 'tests/infrastructure/test_gen2_history_directory.py'
+      - '.github/requirements/fast-ci-linux.lock.txt'
       - '.github/workflows/gen2-internal.yml'
 
 permissions:
@@ -46,3 +65,10 @@ jobs:
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py \
             tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+      - name: Compare Saved v2 with L5 through a real W6 rollover, Restore and replay
+        run: |
+          python -m py_compile tools/probe_gen2_completed_seasons.py
+          python -m pytest -sv --maxfail=1 --durations=3 tests/api/test_gen2_season_parity.py
+      - name: Reject writes to tracked inputs
+        if: always()
+        run: git diff --exit-code HEAD -- .

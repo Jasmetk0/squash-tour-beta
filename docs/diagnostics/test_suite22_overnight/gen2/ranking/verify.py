@@ -16,17 +16,23 @@ def packed(name):
     return json.loads(gzip.decompress((HERE / name).read_bytes()))
 
 
+def check_pair(row):
+    arm, other = row["ranking_chain"]
+    assert arm == other
+    assert arm["republished_week6"] == arm["week6"]
+    assert len({arm["week5"], arm["week6"], arm["rollover"]}) == 3
+    assert row["saved_v2_revisions"] == 22
+    assert row["replay"]["revisions"] == 9
+    assert row["replay"]["steps"] == 8
+
+
 def check_run(runs, pin):
     current = runs["measurements"][pin]
     for record in current.values():
-        assert record["sha"] == pin and record["returncode"] == 0
-    for name in ("pair", "trace"):
-        row = current[name]["observations"]
-        arm, other = row["ranking_chain"]
-        assert arm == other and arm["republished_week6"] == arm["week6"]
-        assert len({arm["week5"], arm["week6"], arm["rollover"]}) == 3
-        assert row["saved_v2_revisions"] == 22
-        assert row["replay"]["revisions"] == 9 and row["replay"]["steps"] == 8
+        assert record["sha"] == pin
+        assert record["returncode"] == 0
+    check_pair(current["pair"]["observations"])
+    check_pair(current["trace"]["observations"])
     groups = [current[name] for name in ("pair", "directory", "admin")]
     assert runs["summary"][pin] == {
         "wall_s": round(sum(item["wall_s"] for item in groups), 3),
@@ -35,11 +41,7 @@ def check_run(runs, pin):
     }
 
 
-def check_responses(proof):
-    assert proof["earlier"] == EARLIER
-    assert Counter(entry["status"] for entry in proof["http"]) == {200: 81, 201: 43, 409: 23}
-    cases = proof["rows"]
-    documents = {row["name"] for row in proof["manifest"]}
+def check_cases(cases, documents):
     assert len({(row["source"], row["case"], row.get("role")) for row in cases}) == len(cases)
     assert all(row["source"] in documents for row in cases)
     assert all((row["case"] == "healthy") == (row["extended"] == "accepted") for row in cases)
@@ -48,6 +50,14 @@ def check_responses(proof):
         ("rejected", "rejected"): 13,
         ("accepted", "rejected"): 91,
     }
+
+
+def check_responses(proof):
+    assert proof["earlier"] == EARLIER
+    assert Counter(entry["status"] for entry in proof["http"]) == {200: 81, 201: 43, 409: 23}
+    documents = {row["name"] for row in proof["manifest"]}
+    assert len(documents) == len(proof["manifest"]) == 27
+    check_cases(proof["rows"], documents)
 
 
 def check_paths():
@@ -62,6 +72,14 @@ def check_paths():
     assert set(paths["current"]) == set(paths["earlier"]) | {"tests/api/gen2_season_ranking.py"}
 
 
+def check_encodings(probes):
+    assert len(probes) == 6
+    for probe in probes:
+        for name in ("ranking", "sport"):
+            raw = json.dumps(probe["value"], ensure_ascii=name == "ranking", sort_keys=True, separators=(",", ":"))
+            assert sha256(raw.encode()).hexdigest() == probe[name]
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with Python assertions enabled")
@@ -73,10 +91,7 @@ def main():
         assert pin == proof["pin"]
         check_run(runs, pin)
         check_responses(proof)
-    for probe in runs["encoding_probes"]:
-        for name in ("ranking", "sport"):
-            raw = json.dumps(probe["value"], ensure_ascii=name == "ranking", sort_keys=True, separators=(",", ":"))
-            assert sha256(raw.encode()).hexdigest() == probe[name]
+    check_encodings(runs["encoding_probes"])
     check_paths()
     print("Both paired observations and all 118 trigger records reconcile.")
 

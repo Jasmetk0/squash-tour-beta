@@ -52,3 +52,9 @@ python -m pytest -sv --maxfail=1 tests/application/test_ci_acceptance_phase_poli
 ```
 
 Reverting the ranking commits together restores the prior paired test. Reverting the full draft also restores the original path list. All Gen I acceptance remains independent. No production code, policy, fixture archive, outside data source or dependency was changed.
+
+### Hosted observation and offline review
+
+[Workflow 49511570938](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49511570938) ran on checkout `0812a0a4d47cfeb2e28bde6cf3a431588a71b8fc` from PR head `5628ae06e4fd58eec3b6f40b3df26711cc5922ce` against the stated base. The groups passed 11, 24 and 1 cases in 0.85, 121.32 and 218.01 pytest seconds. The whole workflow took 369 seconds, with 366 job seconds and two seconds from job creation to start. The two ranking chains agree and W6 was republished unchanged. This individual workflow did not clear the code review or give release approval.
+
+CodeScene flagged the offline recount function on that head. Its checks are now split by purpose. On isolated copies the revised helper accepts the healthy report and rejects 13 altered documents, including a removed encoding example and an extra manifest entry that the earlier recount accepted. See [retained results](hosted.json) for the workflow times, ranking digests and case outcomes. No runtime, test or selection change is part of that refactoring.

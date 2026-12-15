@@ -123,31 +123,32 @@ def test_training_uses_matching_case_identities_and_never_charges_a_shared_seed_
     }
 
 
+def telemetry(root, label, nodes, partition=None):
+    path = root / f"pytest-{label}-attempt-1"
+    path.mkdir()
+    execution = partition is not None
+    phases = {"setup": 1, "call": 2, "teardown": 3} if execution else {}
+    summary = {
+        "schema_version": 1, "pr_head_sha": "a" * 40, "partition": partition,
+        "partitions": 2, "selected_cases": len(nodes), "exit_code": 0,
+        "mode": "execution" if execution else "collection",
+        "ci": {"run_id": "11", "run_attempt": "1", "sha": "b" * 40},
+        "cases_with_teardown_report": len(nodes) if execution else 0,
+        "phase_seconds": phases, "python": "3.11.18",
+    }
+    rows = [{"kind": "selection", "node_ids": nodes}]
+    for phase, value in phases.items():
+        rows.append(dict(report(phase, value), node_id=nodes[0], outcome="passed", xfail=False))
+    (path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    (path / "events.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return path
+
+
 def archive(root: Path):
-    results = {}
-    paths = []
-    for partition in [None, 0, 1]:
-        name = "collection" if partition is None else f"shard-{partition}"
-        path = root / f"pytest-{name}-attempt-1"
-        path.mkdir()
-        paths.append(path)
-        nodes = ["test.py::one", "other.py::two"] if partition is None else [["test.py::one"], ["other.py::two"]][partition]
-        summary = {
-            "schema_version": 1, "pr_head_sha": "a" * 40, "partition": partition,
-            "partitions": 2, "selected_cases": len(nodes), "exit_code": 0,
-            "mode": "collection" if partition is None else "execution",
-            "ci": {"run_id": "11", "run_attempt": "1", "sha": "b" * 40},
-            "cases_with_teardown_report": 0 if partition is None else 1,
-            "phase_seconds": {} if partition is None else {"setup": 1, "call": 2, "teardown": 3},
-            "python": "3.11.18",
-        }
-        rows = [{"kind": "selection", "node_ids": nodes}]
-        if partition is not None:
-            results[nodes[0]] = "passed"
-            for phase, value in summary["phase_seconds"].items():
-                rows.append(dict(report(phase, value), node_id=nodes[0], outcome="passed", xfail=False))
-        (path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
-        (path / "events.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    results = {"test.py::one": "passed", "other.py::two": "passed"}
+    telemetry(root, "collection", list(results))
+    first = telemetry(root, "shard-0", ["test.py::one"], 0)
+    telemetry(root, "shard-1", ["other.py::two"], 1)
     output = root / "critical-results-attempt-1"
     output.mkdir()
     raw = json.dumps(results, sort_keys=True, separators=(",", ":")).encode()
@@ -157,30 +158,30 @@ def archive(root: Path):
         "environment": {"python": "3.11.18"}, "results_sha256": sha256(raw).hexdigest(),
         "input_sha256": costs.capture_digest(root),
     }
-    return paths, pin
+    return first / "events.jsonl", pin
+
+
+def inflate_call(events):
+    original = events.read_text(encoding="utf-8")
+    assert '"seconds": 2' in original
+    events.write_text(original.replace('"seconds": 2', '"seconds": 20'), encoding="utf-8")
 
 
 @pytest.mark.parametrize("fault", ["wrong_checkout", "environment", "head", "attempt", "timing", "missing", "extra", "result"])
 def test_changed_or_partial_telemetry_cannot_calibrate(tmp_path, fault):
-    paths, pin = archive(tmp_path)
+    events, pin = archive(tmp_path)
     assert costs.read_capture(tmp_path, pin, {}).exclusive() == {"test.py": 6, "other.py": 6}
-    if fault == "wrong_checkout":
-        pin["checkout"] = "c" * 40
-    elif fault == "environment":
-        pin["environment"]["python"] = "3.11.16"
-    elif fault == "head":
-        pin["head"] = "d" * 40
-    elif fault == "attempt":
-        pin["attempt"] = 2
-    elif fault == "timing":
-        events = paths[1] / "events.jsonl"
-        events.write_text(events.read_text(encoding="utf-8").replace('"seconds": 2', '"seconds": 20'), encoding="utf-8")
-    elif fault == "missing":
-        (paths[1] / "events.jsonl").unlink()
-    elif fault == "extra":
-        (tmp_path / "pytest-shard-1-attempt-2").mkdir()
-    else:
-        pin["results_sha256"] = "0" * 64
+    inject = {
+        "wrong_checkout": lambda: pin.update(checkout="c" * 40),
+        "environment": lambda: pin["environment"].update(python="3.11.16"),
+        "head": lambda: pin.update(head="d" * 40),
+        "attempt": lambda: pin.update(attempt=2),
+        "timing": lambda: inflate_call(events),
+        "missing": events.unlink,
+        "extra": (tmp_path / "pytest-shard-1-attempt-2").mkdir,
+        "result": lambda: pin.update(results_sha256="0" * 64),
+    }
+    inject[fault]()
     with pytest.raises(ValueError):
         costs.read_capture(tmp_path, pin, {})
 

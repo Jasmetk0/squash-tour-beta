@@ -319,7 +319,9 @@ def test_committed_noop_selector_still_requires_completion(project):
     assert project.run(ok=False) == [FULL]
 
 
-@pytest.mark.parametrize("receipt", ["b'wrong'", "sha[:-1]", "sha + b'\\n'", "sha + bytes([0])"])
+@pytest.mark.parametrize(
+    "receipt", ["b'wrong'", "sha[:-1]", "sha + b'\\n'", "sha + bytes([0])"]
+)
 def test_completion_requires_exact_checkout_bytes(project, receipt):
     (project.repo / HELPER).write_text(
         "import os\n"
@@ -335,7 +337,11 @@ def test_selector_refuses_a_receipt_path_argument(project, tmp_path):
     target = tmp_path / "unauthorized"
     result = subprocess.run(
         [sys.executable, "-I", str(project.repo / HELPER), str(target)],
-        cwd=project.repo / "web", env=project.env, capture_output=True, timeout=30, check=False,
+        cwd=project.repo / "web",
+        env=project.env,
+        capture_output=True,
+        timeout=30,
+        check=False,
     )
     assert result.returncode != 0 and b"takes no path arguments" in result.stderr
     assert not target.exists()

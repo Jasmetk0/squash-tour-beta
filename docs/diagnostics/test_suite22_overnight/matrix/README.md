@@ -1,6 +1,16 @@
 # Fast CI critical evidence and scope
 
-This is an internal test-infrastructure candidate based on `buuk@642e209574408af660c8c44713e6e6133812aad9`. The code and preflight checks end at `aa301874c67e7e32e2f2e89ab025ae840f825852`. They build on the earlier evidence pilot `caf9e4ff7e938625a62aa768cc1fb266bbb579ec`, extend the existing selector audit and add the controls below. No production code, engine rules, career data, shard weights or release acceptance workflows changed in this slice. No execution was consolidated. **There is no measured runner saving from these safeguards.** The owner should review the added coverage and cost before changing policy.
+This is an internal test-infrastructure candidate based on `buuk@642e209574408af660c8c44713e6e6133812aad9`. The code and preflight checks end at `5a09ba65b4251ff5ce6aad80f22cbbb64a102db9`. They build on the earlier evidence pilot `caf9e4ff7e938625a62aa768cc1fb266bbb579ec`, extend the existing selector audit and add the controls below. No production code, engine rules, career data, shard weights or release acceptance workflows changed in this slice. No execution was consolidated. **There is no measured runner saving from these safeguards.** The owner should review the added coverage and cost before changing policy.
+
+## First hosted proof
+
+[Proof, workflow jobs, digests and subsequent replay](schema-v2.json) bind the following observations to Draft #2223 at `726f278e2602c3cc4150fc7da548f079c7f2ab6d` and merge checkout `6a1934f4ab44b9bb422de95f9f2c317ed90f4dc9`. The parents are the stated base and that PR head in order.
+
+* [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49452636569) executed 5,202 distinct IDs. The 5,197 passes and five conditional skips preserved the entire earlier roster in order with no overlap. All 15 ZIP digests matched. Wall time was 21 min 19 s. Jobs totaled 11,817 s, including 11,476 s in the 13 shards. Sum of created-to-start intervals was 42 s across jobs. The critical path was 156 s before the last-finishing shard was created, 2 s to start, 1,109 s in shard 8 and 12 s tail. The workflow included frontend and World Package work. No billing observation or speed claim follows.
+* [Selector audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49452636692) ran for 116 s. All 11 signature digests and every count matched the earlier local selector probe, including 5,202 in each of the five critical collections.
+* [Standalone pilot](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49452636376) ran for 254 s. Both jobs passed. Its separate intentional stale-Save regression failed the Gen II migration, replay and fallback test as expected. No production change was retained.
+
+CodeScene flagged nested logic in the synthetic event generator and artifact intake on that head. The follow-up separates nested report emission and collection checking. It passed 336 local cases, the same ten identity probes and byte-for-byte replay of 19 archived matrices plus the first live schema v2 result. The original 17-run evidence below retains its own reader pin. Require fresh hosted checks after the change.
 
 ## Current selector and evidence
 
@@ -14,7 +24,7 @@ This is an internal test-infrastructure candidate based on `buuk@642e209574408af
 | Storage provider plus three users | 33 critical cases in the explicit reference and test-only probes, with matching ordered signatures from the unrestricted collection |
 | Earth tools module | 17 reviewed critical cases in both direct invocations. They must also be in the default collection once the tools root is enabled |
 
-The combined checkout is a local integration observation, with exact source and cherry-pick IDs in the certificate. No result is portable to a later combination. The [last local checks](local-final.json) identify which versions ran which tests. The last two changes after `5cf56e94` address unmarked preflight wiring and identity validation only. The selector audit itself, the reviewed witness and the 43 new critical cases did not change. Hosted collection and execution still need final-head verification.
+The combined checkout is a local integration observation, with exact source and cherry-pick IDs in the certificate. No result is portable to a later combination. The [last local checks](local-final.json) identify which versions ran which tests. The changes after `5cf56e94` address unmarked preflight wiring, identity validation and the follow-up extraction above. The selector audit itself, the reviewed witness and the 43 new critical cases did not change. Hosted collection and execution still need final-head verification.
 
 [Independent paired review](matrix-qa-0ebd63db.json) exposed coordinated loss that could previously produce matching results in two reduced collections. Both selector and strict pytest instrumentation now require 25 fixture bindings, covering five global-slot, 18 storage-fault and two digest cases. Independent deletion and substitution of each binding failed at all 25 sites, with the separate 18-site comparison for storage. A matching fixture name does not establish that the fixture still provides the same database. A separate real-fixture review remains necessary. [Scheduling interplay](matrix-scheduler-qa-0ebd63db.json) was checked at a previous combination.
 
@@ -102,7 +112,7 @@ Independent review examined 573 critical modules and 1,386 potentially reachable
 | #1827 through #2192 | 118 | 79 | 81 | 0 | 0 / 0 |
 | #2158 through #2192 | 6 | 5 | 5 | 0 | 0 / 0 |
 
-In the longer window, 84 additions came from previously focused Earth changes. The two recent additions were [#1922](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47887670058) and [#2019](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47504968611). GitHub recorded a skipped backend job for each. Applying the #2192 backend job total to those two additions gives a **gross estimate of 407.17 extra runner-minutes across 118 diffs**. Hosted cost and wall-time changes for this candidate are unmeasured.
+In the longer window, 84 additions came from previously focused Earth changes. The two recent additions were [#1922](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47887670058) and [#2019](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47504968611). GitHub recorded a skipped backend job for each. Applying the #2192 backend job total to those two additions gives a **gross estimate of 407.17 extra runner-minutes across 118 diffs**. The first hosted run above cannot isolate the incremental cost of these scope changes.
 
 [Earth-only #1302](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/37641314068/job/112860831647) ran the dedicated module with 397 passes in 11.60 pytest seconds and skipped the critical invocation. The candidate preserves that explicit preflight and also runs the full matrix on Earth changes. This repeats the 397 cases for early feedback. Their summed phases inside six recent matrices were 9.787–15.196 seconds. Investigate sharing only after proving the independent early failure role, entire input and selected IDs are preserved.
 

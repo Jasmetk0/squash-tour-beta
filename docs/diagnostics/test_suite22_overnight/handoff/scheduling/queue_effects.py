@@ -51,19 +51,37 @@ def schedule_bounds(slots, loads):
     return best, observed, max(fixed) + max(loads)
 
 
-def model(run, replay):
+def partition_jobs(run):
     jobs = sorted(
         (job for job in run["jobs"] if "partition" in job),
         key=lambda job: job["partition"],
     )
     if [job["partition"] for job in jobs] != list(range(WIDTH)):
         raise ValueError("Expected all 13 partitions exactly once")
-    plan = replay["scenarios"][str(WIDTH)]
-    check(run["cases"], plan["cases"])
+    return jobs
+
+
+def checked_slots(run, jobs, replay):
     check(seconds(run["created"], run["completed"]), run["elapsed_s"])
     slots = [time_slot(run, job, replay["observed"]["loads_s"]) for job in jobs]
     check(sum(job["job_s"] for job in jobs), run["shard_sums"]["job_s"])
     check(sum(job["wait_s"] for job in jobs), run["shard_sums"]["wait_s"])
+    return slots
+
+
+def slot_scenarios(slots, tail):
+    return {
+        "no_shard_wait_s": max(s["no_shard_wait"] for s in slots) + tail,
+        "no_collection_install_s": round(max(s["no_collection_install"] for s in slots) + tail, 3),
+        "collection_install_job_s": round(sum(s["collection_install"] for s in slots), 3),
+    }
+
+
+def model(run, replay):
+    jobs = partition_jobs(run)
+    plan = replay["scenarios"][str(WIDTH)]
+    check(run["cases"], plan["cases"])
+    slots = checked_slots(run, jobs, replay)
     tail = run["critical_path"]["tail_s"]
     elapsed = max(item["finish"] for item in slots) + tail
     check(elapsed, run["elapsed_s"])
@@ -76,9 +94,7 @@ def model(run, replay):
         "tail_s": tail, "largest_shard_job_s": run["max_shard_job_s"],
         "aggregate_job_s": run["sum_all_job_s"], "aggregate_wait_s": run["sum_all_wait_s"],
         "shard_job_s": run["shard_sums"]["job_s"], "shard_wait_s": run["shard_sums"]["wait_s"],
-        "no_shard_wait_s": max(s["no_shard_wait"] for s in slots) + tail,
-        "no_collection_install_s": round(max(s["no_collection_install"] for s in slots) + tail, 3),
-        "collection_install_job_s": round(sum(s["collection_install"] for s in slots), 3),
+        **slot_scenarios(slots, tail),
         "minimum_slots_for_1200s_by_work_only": lower_bound,
         "largest_job_alone_exceeds_budget": run["max_shard_job_s"] > budget,
         "replay_best_permutation_s": round(best + tail, 3),
@@ -87,28 +103,48 @@ def model(run, replay):
     }
 
 
-def summarize(rows):
-    def median_delta(field):
-        return round(statistics.median(r[field] - r["elapsed_s"] for r in rows), 3)
+def median_delta(rows, field):
+    return round(statistics.median(r[field] - r["elapsed_s"] for r in rows), 3)
 
+
+def under_budget(rows, field):
+    return sum(row[field] < 1200 for row in rows)
+
+
+def job_totals(rows):
     return {
         "runs": len(rows), "job_s": sum(x["aggregate_job_s"] for x in rows),
         "wait_s": sum(x["aggregate_wait_s"] for x in rows),
         "collection_install_job_s": round(sum(x["collection_install_job_s"] for x in rows), 3),
         "shard_job_s": sum(x["shard_job_s"] for x in rows),
-        "actual_under_1200s": sum(x["elapsed_s"] < 1200 for x in rows),
-        "no_shard_wait_under_1200s": sum(x["no_shard_wait_s"] < 1200 for x in rows),
-        "no_collection_install_under_1200s": sum(x["no_collection_install_s"] < 1200 for x in rows),
-        "fixed_start_replay_under_1200s": sum(x["replay_same_partition_indices_s"] < 1200 for x in rows),
+    }
+
+
+def summarize(rows):
+    return {
+        **job_totals(rows),
+        "actual_under_1200s": under_budget(rows, "elapsed_s"),
+        "no_shard_wait_under_1200s": under_budget(rows, "no_shard_wait_s"),
+        "no_collection_install_under_1200s": under_budget(rows, "no_collection_install_s"),
+        "fixed_start_replay_under_1200s": under_budget(rows, "replay_same_partition_indices_s"),
         "fixed_start_replay_wins": sum(x["replay_same_partition_indices_s"] < x["elapsed_s"] for x in rows),
         "fixed_start_replay_regressions": sum(x["replay_same_partition_indices_s"] > x["elapsed_s"] for x in rows),
         "fixed_start_replay_worst_delta_s": max(
             round(x["replay_same_partition_indices_s"] - x["elapsed_s"], 3) for x in rows
         ),
-        "no_shard_wait_median_delta_s": median_delta("no_shard_wait_s"),
-        "no_collection_install_median_delta_s": median_delta("no_collection_install_s"),
-        "fixed_start_replay_median_delta_s": median_delta("replay_same_partition_indices_s"),
+        "no_shard_wait_median_delta_s": median_delta(rows, "no_shard_wait_s"),
+        "no_collection_install_median_delta_s": median_delta(rows, "no_collection_install_s"),
+        "fixed_start_replay_median_delta_s": median_delta(rows, "replay_same_partition_indices_s"),
     }
+
+
+def summarize_groups(rows, groups):
+    results = {
+        key: summarize([rows[str(run)] for run in group["runs"]])
+        for key, group in groups.items()
+    }
+    results["night"] = summarize([row for row in rows.values() if row["pr"] >= 2216])
+    return results
 
 
 def main():
@@ -117,12 +153,7 @@ def main():
     if sources.keys() != replays.keys():
         raise ValueError("Inconsistent run sets")
     rows = {run: model(source, replays[run]) for run, source in sources.items()}
-    groups = read("comparison.json")["cohorts"]
-    results = {
-        key: summarize([rows[str(run)] for run in group["runs"]])
-        for key, group in groups.items()
-    }
-    results["night"] = summarize([row for row in rows.values() if row["pr"] >= 2216])
+    results = summarize_groups(rows, read("comparison.json")["cohorts"])
     print(json.dumps({"groups": results, "rows": rows}, indent=2, allow_nan=False))
 
 

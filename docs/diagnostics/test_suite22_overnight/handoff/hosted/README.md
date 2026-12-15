@@ -30,7 +30,7 @@ Referenčních 23 úspěšných běhů #2192 z události pull_request obsahuje 9
 
 ## Fast CI
 
-U 15 hlav s backendovou maticí činil medián 20:36. Pod 20 minut se dostaly tři. Součet úloh těchto Fast CI byl 176 100 s. Každý jednotlivý backendový běh vykázal 13 shardů, nulový překryv a pět plánovaných přeskočení. Přesná čísla testů jsou z ověření matice. Čtyři oddělené frontendové hlavy uvádějí dvě spuštění Vitestu. Jejich velikosti nelze prostě sečíst jako počet unikátních testů.
+U 15 hlav s backendovou maticí činil medián 20:36. Pod 20 minut se dostaly tři. Součet úloh těchto Fast CI byl 176 100 s. Každý jednotlivý backendový běh vykázal 13 shardů, nulový překryv a pět uzlů s výsledkem `skipped`. Přesná čísla testů jsou z ověření matice. Čtyři oddělené frontendové hlavy uvádějí dvě spuštění Vitestu. Jejich velikosti nelze prostě sečíst jako počet unikátních testů.
 
 | PR | Fast CI | Elapsed | Úlohy s | Prodlevy s | Úspěšné testy |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -85,4 +85,20 @@ Všech 14 souborů dokazujících vstup diagnostiky se na #2239 shoduje s buuk. 
 
 ## Přepočet bez připojení
 
-V tomto adresáři spusť `node verify.mjs`. Kontroluje návaznost zdrojových revizí, výpočet časů, oddělení událostí, identity úloh, výsledky matic, metadata artefaktů a hranice přenosu důkazů. Součástí je 22 negativních kontrol pouze nad kopií dat v paměti. Nepřipojuje se ke GitHubu a nepotvrzuje pravost původních odpovědí služby. Surové databáze, dokumenty hráčů ani adresy s přístupovými tokeny se nezveřejňují.
+V tomto adresáři spusť `node verify.mjs`. Kontroluje návaznost zdrojových revizí, výpočet časů, oddělení událostí, identity úloh, výsledky matic, metadata artefaktů a hranice přenosu důkazů. Součástí je 54 negativních kontrol pouze nad kopií dat v paměti. Nepřipojuje se ke GitHubu a nepotvrzuje pravost původních odpovědí služby. Surové databáze, dokumenty hráčů ani adresy s přístupovými tokeny se nezveřejňují.
+
+## Kontrola všech shardů ze stažených archivů
+
+U 16 backendových běhů včetně #2192 mám [přepočet z původních ZIPů](fast-replay.json.gz). Jeho vstupy jsou 16 kolekcí, 208 shardů a 16 výsledkových map. Všech 240 ZIPů odpovídalo délkou a SHA-256 metadatům. K plnému opakování je třeba stáhnout původní archivy, dokud jsou dostupné, do `ADRESÁŘ/RUN_ID/NÁZEV_ARTEFAKTU.zip` podle [cost.jsonl](cost.jsonl). V tomto adresáři pak `python -B -O read_fast.py ADRESÁŘ` ověří každý bajt vstupního ZIPu proti otisku, přečte JSON v paměti, ověří fáze a porovná zrekonstruovanou telemetrii s přiloženou. Offline `node verify.mjs` kontroluje uložené důkazy bez původních ZIPů a bez kontaktování GitHubu.
+
+* Katalog má 5 811 různých identit. Všech 5 159 z #2192 je v každé z 15 nových kolekcí. Dalších 652 identit leží vždy v jediném z těchto návrhů. Součet neznamená, že všech 5 811 už proběhlo společně na jediném SHA. Výsledek `skipped` není úspěch a stejný název sám nepotvrzuje ekvivalenci ověřovaného chování.
+* V každé sadě je přesně 13 disjunktních shardů. Pořadí reportovaných fází v shardu odpovídá jeho vlastnímu výběru. Sjednocená mapa výsledků odpovídá souboru `results.json` a jeho SHA-256 z primárního logu. Ve všech 16 případech se objevilo 17 dalších úspěšných pozorování `subtest`, celkem 272. Nejsou přičítána jako nové node ID.
+* Záznam `nodes` odkazuje nulovými indexy do společného `catalog`. První číslo v `shards[].cases` je index v `nodes` téhož běhu. Další hodnoty odpovídají sekundám setup, call a teardown. Chybějící call je `null`. Odkazy v `subtests` míří do vlastního seznamu `cases`. Důvody přeskočení v `skips` jsou doloženy přímo jen v telemetrii v2 na #2223. U v1 zůstává toto pole `null`.
+* V patnácti nových bězích je 78 037 pozorování, 77 962 prošlo a 75 bylo přeskočeno. Stejná čtveřice testů potřebuje omezený svazek a pátý test Windows junction. Výpisy logů a fáze potvrzují jejich totožnost včetně #2192. U v1 je důvod odvozený z kódu fixture a podmínky platformy. Jejich úspěšný průchod v tomto prostředí z výsledků nelze dovodit.
+* Součet časů všech 195 nových procesů shardů je 167 499,143 s. Z toho samotná kolekce uvnitř shardů 5 730,670 s. Dále 11 877,355 s setup, 149 378,777 s call a 68,684 s teardown. Patnáct samostatných auditů kolekce mělo celkem 430,059 s v procesech pytestu. Tyto časy už jsou součástí runtime příslušných úloh. Nepřičítám je k němu podruhé.
+
+## Nezávislé čtení
+
+[Kontrola na původním dokumentačním pinu](independent.json) obsahuje mapu kontrolních otisků a odkazy na 132 přímo přečtených logů shardů, z toho 47 s přeskočením, a všech 16 primárních logů. V původní formulaci omezující každý název kontroly na jediný běh byla chyba. Použil jsem odpověď Checks API na konkrétní SHA, kde se mohou opakovat i názvy z různých běhů. Nové ověření páruje každou úlohu podle ID a běhu. Ze 648 checků na těchto 19 Draftech bylo 504 úspěšných, jeden neúspěšný a 143 přeskočených. Poslední číslo obsahuje 64 checků v 35 plně přeskočených workflow a 79 ve 26 vykonaných workflow z události PR. Je oddělené od přeskočených uzlů pytestu.
+
+Nová verze [ověřovače](crosscheck.mjs) váže nezměněných šest původních datových souborů na nezávislé Git bloby, výsledky Fast CI na druhé čtení i na data ZIPů, stav oprávnění k vydání na obě rozhodnutí a každý z obou případů importu na skutečnou uloženou množinu týdnů. Kontroluje i dvě různé identity procesů a všechny použité HTTP role v obou W80. [Podrobné ověření Calendar](../calendar/README.md) uvádí i neúspěšné lokální pokusy. Tato kontrola konzistence spoléhá na správný původ předaných souborů. Sama nevydává potvrzení původu od GitHubu.

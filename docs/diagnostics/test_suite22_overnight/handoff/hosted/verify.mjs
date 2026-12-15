@@ -1,4 +1,5 @@
 // Offline consistency check of recorded GitHub observations. No network or credentials.
+import { linkEvidence } from './crosscheck.mjs'
 import { readFileSync } from 'node:fs'
 
 function read(name) {
@@ -149,12 +150,13 @@ function verify(receipts) {
   for (const row of overlap) {
     const local = native.jobs.find(item => item.job === row.native_job)
     const other = calendar.components.find(item => item.job === row.calendar_job)
-    check(local.node === row.node && other.executed_nodes.includes(row.node) && !row.reusable, row.node)
+    check(local.node === row.node && other.executed_nodes.includes(row.node) && row.reusable === false, row.node)
   }
   check(sum(overlap, 'native_job_s') === 2958, 'No savings credited')
   check(locks.workflows_scanned === 60 && locks.workflows.length === 26, 'Lock inventory')
   const gaps = locks.workflows.flatMap(w => w.locks).filter(l => l.selection === 'no_lock_only_trigger')
   check(gaps.length === 24, 'Initial lock edges')
+  linkEvidence(receipts)
   const split = {}
   for (const event of new Set(current.map(x => x.event))) {
     const scope = current.filter(row => row.event === event)
@@ -191,7 +193,40 @@ function challenge(receipts) {
     a => { a.native.pin = a.calendar.sha },
     a => { a.hybrid.rows[0].browser_result = 'skipped' },
     a => { a.hybrid.rows[0].options = [] },
-    a => { a.locks.workflows.pop() }
+    a => { a.locks.workflows.pop() },
+    a => { one(a, 2192).fast.checkout[0] = '0'.repeat(40) },
+    a => { one(a, 2192).fast.parents[0] = '0'.repeat(40) },
+    a => { one(a, 2222).fast.frontend = Array(4).fill('0 passed') },
+    a => { one(a, 2228).fast.frontend[3] = 'Tests  8 passed (9)' },
+    a => { one(a, 2231).observations[0].event = 'schedule' },
+    a => { one(a, 2216).observations[0].attempt = 2 },
+    a => { one(a, 2231).skipped_runs[0][1] = 'other.yml' },
+    a => { one(a, 2236).observations[0].jobs[0][0] = 123 },
+    a => { one(a, 2238).fast.primary_s += 1 },
+    a => { a.pins.find(r => r.number === 2238).checks.find(c => c.app === 'github-actions').run = '1' },
+    a => { a.calendar.gate.counts.passed = 31 },
+    a => { a.calendar.gate.gate.outstanding_required_checks.pop() },
+    a => { a.calendar.gate.gate.owner_decision_required = false },
+    a => { a.calendar.gate.gate.external_release_clearance = 'approved' },
+    a => { a.calendar.windows.gate.release_approved = true },
+    a => { a.calendar.import_gap.acceptance = 'passed' },
+    a => { a.calendar.import_gap.status = 'pending' },
+    a => { a.calendar.import_gap.observations.exclude_week58.release_approved = true },
+    a => { a.calendar.import_gap.observations.full_unresolved.release_approved = true },
+    a => { delete a.calendar.import_gap.observations.full_unresolved.saved.events['probe-w58'] },
+    a => { a.calendar.import_gap.observations.exclude_week58.saved.events['probe-w58'] = 58 },
+    a => { a.calendar.import_gap.observations.full_unresolved.save_status = 409 },
+    a => { a.calendar.browser.final_observed_week = 80 },
+    a => { a.calendar.run_id = a.native.run },
+    a => { a.calendar.jobs[2].artifact.id += 1 },
+    a => { a.calendar.components.find(c => c.reopen).reopen.pop() },
+    a => { a.calendar.components.filter(c => c.reopen).forEach(c => { delete c.reopen }) },
+    a => { const p = a.calendar.components.find(c => c.reopen).reopen
+      p[0].pid = p[1].pid },
+    a => { a.calendar.components.find(c => c.reopen).reopen[0].http_roles.pop() },
+    a => { delete a.native.join.observations[0].reusable },
+    a => { a.native.run = a.calendar.run_id },
+    a => { a.hybrid.rows[0].job_id = a.hybrid.rows[1].job_id }
   ]
   for (const [index, edit] of probes.entries()) {
     const changed = JSON.parse(JSON.stringify(receipts))

@@ -13,19 +13,29 @@ def load(name):
     return json.loads((HERE / (name + ".json")).read_bytes())
 
 
-def check_critical():
-    rows = load("critical")["records"]
+def check_matrix_coverage(rows):
     assert {r["pr_head"] for r in rows} == {p["head"] for p in load("paths")["prs"]}
     measured = [r for r in rows if r["backend"] == "success"]
-    assert len(rows) == 23 and len(measured) == 22
+    assert len(rows) == 23
+    assert len(measured) == 22
     assert sum(r["selected"] for r in measured) == 118269
     for row in measured:
         assert len(row["artifacts"]) == 2
         assert sum(row["outcomes"].values()) == row["selected"]
-    modules = [m for r in rows for m in r["test_modules"]]
+
+
+def check_module_results(modules):
     hits = [(k, v) for m in modules for k, v in m["critical_results"].items()]
-    assert len(modules) == 32 and len(hits) == 278
-    assert len({k for k, _ in hits}) == 258 and {v for _, v in hits} == {"passed"}
+    assert len(modules) == 32
+    assert len(hits) == 278
+    assert len({k for k, _ in hits}) == 258
+    assert {v for _, v in hits} == {"passed"}
+
+
+def check_critical():
+    rows = load("critical")["records"]
+    check_matrix_coverage(rows)
+    check_module_results([module for row in rows for module in row["test_modules"]])
 
 
 def check_negative():
@@ -39,24 +49,47 @@ def check_negative():
     return data
 
 
-def check_run(label, run, pin, nodes):
+def read_events(label, run):
     raw = gzip.decompress((HERE / "local" / (label + ".jsonl.gz")).read_bytes())
     assert sha256(raw).hexdigest() == run["events_sha256"]
-    events = list(map(json.loads, raw.splitlines()))
+    return list(map(json.loads, raw.splitlines()))
+
+
+def check_run(label, run, pin, nodes):
+    events = read_events(label, run)
     assert [r["node_ids"] for r in events if r["kind"] == "selection"] == [nodes]
     assert run["clean"] and run["local_checkout"] == pin
     assert run["summary"]["selected_cases"] == len(nodes)
     assert run["status"] == run["summary"]["exit_code"] == int(label == "full")
+    check_phases(events, nodes, label == "full")
+
+
+def check_phases(events, nodes, expect_failure):
     actual = [
         (r["node_id"], r["phase"], r["outcome"], r["xfail"])
         for r in events if r["kind"] == "phase"
     ]
-    failed = {(BROKEN, "call")} if label == "full" else set()
-    expected = [
+    assert actual == expected_phases(nodes, expect_failure)
+
+
+def expected_phases(nodes, expect_failure):
+    failed = {(BROKEN, "call")} if expect_failure else set()
+    return [
         (node, phase, "failed" if (node, phase) in failed else "passed", False)
         for node in nodes for phase in ("setup", "call", "teardown")
     ]
-    assert actual == expected
+
+
+def check_attempts(attempts, proof, nodes):
+    assert attempts["first"]["status"] == 1
+    assert "summary" not in attempts["first"]
+    assert attempts["full"]["argv"] == attempts["repeat"]["argv"]
+    assert len({r["lock"] for r in attempts.values()}) == 1
+    for key in ("full", "repeat"):
+        check_run(key, attempts[key], proof["before"], nodes)
+    subset = [n for n in nodes if n.split("::")[0] == proof["path"]]
+    assert len(subset) == 2
+    check_run("guard", attempts["guard"], proof["after"], subset)
 
 
 def main():
@@ -66,15 +99,7 @@ def main():
     proof = check_negative()
     nodes = load("roster")
     assert len(nodes) == len(set(nodes)) == 126 and BROKEN in nodes
-    attempts = load("local/attempts")
-    assert attempts["first"]["status"] == 1 and "summary" not in attempts["first"]
-    assert attempts["full"]["argv"] == attempts["repeat"]["argv"]
-    assert len({r["lock"] for r in attempts.values()}) == 1
-    for key in ("full", "repeat"):
-        check_run(key, attempts[key], proof["before"], nodes)
-    subset = [n for n in nodes if n.split("::")[0] == proof["path"]]
-    assert len(subset) == 2
-    check_run("guard", attempts["guard"], proof["after"], subset)
+    check_attempts(load("local/attempts"), proof, nodes)
     print("Parallel PR supplement, 126 original cases twice and two guarded CLI cases verified.")
 
 

@@ -5,7 +5,7 @@
     "read_end": "2026-12-15 12:42:01 UTC",
     "buuk": "642e209574408af660c8c44713e6e6133812aad9",
     "buuk_end": "642e209574408af660c8c44713e6e6133812aad9",
-    "source": "GitHub branch and PR metadata, Checks API (latest on the exact commit), classic commit statuses and Actions run list by source SHA. Activity on a branch or separate manual dispatch does not satisfy an automatic PR check. A skipped job is not a pass.",
+    "source": "GitHub branch and PR metadata, Checks API response for the exact commit, classic commit statuses and Actions run list by source SHA. Activity on a branch or separate manual dispatch does not satisfy an automatic PR check. A skipped job is not a pass.",
     "items": [
       {
         "number": "buuk",
@@ -383,7 +383,7 @@
         "incomplete": []
       }
     ],
-    "definition": "Latest check run per check name on each exact head from the GitHub checks endpoint. Timestamps denote sequential reads. #2240 refreshed after its CI finished. PR merge refs can change and are not themselves a substitute for checkout logs."
+    "definition": "Rows returned by the GitHub checks endpoint on each exact head. No manual deduplication by name. Distinct runs may use the same label. The read was sequential and #2240 was refreshed after its CI finished. A PR merge ref can change and does not replace the checkout in a log."
   },
   "summary": {
     "split": {

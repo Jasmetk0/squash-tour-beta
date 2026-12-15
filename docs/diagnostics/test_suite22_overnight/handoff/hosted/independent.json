@@ -1,0 +1,1237 @@
+{
+  "review": "Independent, read-only audit of hosted evidence",
+  "repository": "Jasmetk0/squash-tour-beta",
+  "evidence_revision": "97903bf0e04b60dcb08db6a4b4e06690113df23e",
+  "repository_prefix": "docs/diagnostics/test_suite22_overnight/handoff/hosted/",
+  "evidence_blobs": {
+    "scope.json": "989f3bf01a7ca8ed245fb169976b4bcbaaa44937",
+    "checks.jsonl": "3448b180bd860cae2049b1e1a082395bb378df92",
+    "cost.jsonl": "9866d0a4c2ba1a4b2db3cef67943b785d4d33a14",
+    "hybrid.json": "83c05b22c1607002514d9a17f8f571e0e9318573",
+    "native.json": "8599ecc45de983f2fde689fec4d3aeaa341cc32b",
+    "calendar.json": "bb6164985b9fd69a44c1706ddd1efea22384823d",
+    "locks.json": "8c3b679128784d631fcaca766d87ee0386fcc042",
+    "verify.mjs": "094b7dbe48b8e7b25d0ef2e596fd137c8c5a66ec",
+    "README.md": "43375db16a1ac5b699ba4aed680911edc1d72d6d"
+  },
+  "integration_pin": "642e209574408af660c8c44713e6e6133812aad9",
+  "source_observation_interval": [
+    "2026-12-15 12:29:12 UTC",
+    "2026-12-15 12:42:01 UTC"
+  ],
+  "method": [
+    "Parsed the pinned JSON and JSONL as data. Independently recomputed durations from timestamps, compared check IDs, run IDs, states and job names, reconstructed totals by event and compared the reported figures. Reviewed verify.mjs statically. No fetched code was executed.",
+    "Used read-only GitHub connector requests for all 20 recorded checkout Git objects plus the integrated commit, all 60 baseline workflow YAMLs and four dependency-lock blob IDs, 16 backend summary logs and a targeted scan of 132 backend shard logs.",
+    "Within each backend run, checked individual verbose SKIPPED node lines against the pytest summary for each affected job. Stopped the targeted scan after accounting for the five skipped outcomes reported by the complete matrix. All 13 shard logs were inspected on #2240. The sample contains 47 jobs with skips. No ZIP files or signed download URLs were collected here.",
+    "The code references for platform conditions are from the actual #2240 merge checkout. The same skipped node IDs are directly visible in every inspected backend matrix. The log snippets identify outcomes, not exact mount stderr or a complete external execution proof."
+  ],
+  "integrity": {
+    "checked_rosters": 28,
+    "cost_groups": 20,
+    "candidate_drafts": 19,
+    "checkout_git_objects_verified": 20,
+    "reference_checkout": [
+      "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "53382478a6d29c74a7f6ad8339449f47194ab633",
+      [
+        "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "71b859334d787f19433ae9d0016e545d54909a3d"
+      ]
+    ],
+    "integrated_commit": [
+      "642e209574408af660c8c44713e6e6133812aad9",
+      "53382478a6d29c74a7f6ad8339449f47194ab633",
+      [
+        "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "71b859334d787f19433ae9d0016e545d54909a3d"
+      ]
+    ],
+    "git_tuple_fields": [
+      "sha",
+      "tree",
+      "parents"
+    ],
+    "run_and_timing_discrepancies": 0,
+    "jobs_missing_from_check_roster": 0,
+    "divergent_check_job_records": 0,
+    "duplicate_jobs": 0,
+    "same_name_check_counts_by_head": [
+      [
+        "buuk",
+        3
+      ],
+      [
+        2189,
+        1
+      ],
+      [
+        2224,
+        14
+      ],
+      [
+        2226,
+        1
+      ],
+      [
+        2231,
+        1
+      ],
+      [
+        2238,
+        2
+      ],
+      [
+        2240,
+        8
+      ]
+    ],
+    "note": "Check names recur across distinct workflow runs on the same head. Retain check and workflow IDs. 'Latest check run per check name' is not a literal uniqueness invariant."
+  },
+  "accounting": {
+    "definition": "Executed duration is completed minus started. Queue delay is started minus created. Fast elapsed is workflow updated minus created. Runner seconds are additive resource use, not billed units or serial wall time.",
+    "reference_pull_request": {
+      "workflows": 23,
+      "executed_jobs": 90,
+      "job_s": 43699,
+      "queue_s": 8803,
+      "skipped_jobs_in_these_runs": 3,
+      "failed_jobs": 0
+    },
+    "reference_including_dynamic": {
+      "workflows": 24,
+      "executed_jobs": 93,
+      "job_s": 43982,
+      "queue_s": 8811,
+      "skipped_jobs_in_these_runs": 3,
+      "failed_jobs": 0
+    },
+    "candidate_total": {
+      "workflows": 72,
+      "executed_jobs": 448,
+      "job_s": 226914,
+      "queue_s": 5744,
+      "skipped_jobs_in_these_runs": 79,
+      "failed_jobs": 1
+    },
+    "candidate_by_event": {
+      "pull_request": {
+        "workflows": 26,
+        "executed_jobs": 312,
+        "job_s": 184795,
+        "queue_s": 4191,
+        "skipped_jobs_in_these_runs": 79,
+        "failed_jobs": 0
+      },
+      "dynamic": {
+        "workflows": 19,
+        "executed_jobs": 76,
+        "job_s": 8102,
+        "queue_s": 745,
+        "skipped_jobs_in_these_runs": 0,
+        "failed_jobs": 0
+      },
+      "workflow_dispatch": {
+        "workflows": 27,
+        "executed_jobs": 60,
+        "job_s": 34017,
+        "queue_s": 808,
+        "skipped_jobs_in_these_runs": 0,
+        "failed_jobs": 1
+      }
+    },
+    "candidate_backend_fast": {
+      "workflows": 15,
+      "executed_jobs": 260,
+      "job_s": 176100,
+      "queue_s": 3722,
+      "skipped_jobs_in_these_runs": 55,
+      "failed_jobs": 0,
+      "median_elapsed_s": 1236,
+      "below_1200_s": 3,
+      "observed_nodes": 78037,
+      "passed": 77962,
+      "skipped": 75
+    },
+    "candidate_frontend_only_fast": {
+      "workflows": 4,
+      "executed_jobs": 8,
+      "job_s": 367,
+      "queue_s": 16,
+      "skipped_jobs_in_these_runs": 24,
+      "failed_jobs": 0
+    },
+    "failed_candidate_jobs": [
+      {
+        "pr": 2224,
+        "run": 49455216172,
+        "job": 152238420828,
+        "event": "workflow_dispatch",
+        "job_s": 78
+      }
+    ],
+    "candidate_check_records": {
+      "all": 648,
+      "state": {
+        "success": 504,
+        "skipped": 143,
+        "failure": 1
+      },
+      "app": {
+        "github-actions": 591,
+        "sonarqubecloud": 19,
+        "github-advanced-security": 19,
+        "codescene-access": 19
+      },
+      "fully_skipped_workflows": 35,
+      "skipped_checks_in_fully_skipped_workflows": 64,
+      "skipped_jobs_in_other_workflows": 79
+    },
+    "interpretation": "Do not add skipped checks, skipped workflows and skipped pytest nodes. The 15 backend matrices are repeated observations. The four frontend-only runs contain two separate Vitest invocations each. Different test composition, code revisions and queue delays preclude a paired savings estimate."
+  },
+  "fast": {
+    "columns": "Node outcome SHA-256 values are the reported digest of sorted node-to-outcome maps in each Backend PR critical job. The same map proves neither equivalent test implementation nor a timing effect. The four frontend counts were cross-checked against the pinned cost records only.",
+    "runs": [
+      {
+        "pr": 2192,
+        "workflow_run": 49381009552,
+        "primary_job": 151997556810,
+        "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+        "elapsed_s": 1513,
+        "job_s": 12292,
+        "delay_s": 1906,
+        "passed": 5154,
+        "skipped": 5,
+        "distinct": 5159,
+        "node_outcome_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "shard_logs_read": 10,
+        "shard_jobs_read": [
+          151982312628,
+          151982312603,
+          151982312749,
+          151982312655,
+          151982312672,
+          151982312820,
+          151982313044,
+          151982312775,
+          151982313095,
+          151982312751
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 1,
+            "job": 151982312628,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 2,
+            "job": 151982312603,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 151982313044,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2216,
+        "workflow_run": 49450566871,
+        "primary_job": 152231574340,
+        "checkout": "188da7889d8b43462360c03dc0ab7d06a0c9863b",
+        "elapsed_s": 1173,
+        "job_s": 11130,
+        "delay_s": 30,
+        "passed": 5218,
+        "skipped": 5,
+        "distinct": 5223,
+        "node_outcome_sha256": "27a7c82555be4c3ecc5a4c58baca9e93ce4a528b8b91f6cf2ebdb0e397d81612",
+        "shard_logs_read": 12,
+        "shard_jobs_read": [
+          152223605640,
+          152223605735,
+          152223605660,
+          152223605624,
+          152223605597,
+          152223605728,
+          152223605644,
+          152223605609,
+          152223605668,
+          152223605631,
+          152223605642,
+          152223605712
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 5,
+            "job": 152223605597,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 7,
+            "job": 152223605644,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 12,
+            "job": 152223605712,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2217,
+        "workflow_run": 49527207113,
+        "primary_job": 152494741743,
+        "checkout": "c27ffa39da7c2625204bfd34bbcf85d26c7254b4",
+        "elapsed_s": 1289,
+        "job_s": 12412,
+        "delay_s": 35,
+        "passed": 5185,
+        "skipped": 5,
+        "distinct": 5190,
+        "node_outcome_sha256": "113172faf7d78bc1df88410eeaac1995226d0aa90ffb24ef95aaf3e43e3083c3",
+        "shard_logs_read": 8,
+        "shard_jobs_read": [
+          152482978284,
+          152482979237,
+          152482978114,
+          152482978416,
+          152482978299,
+          152482978357,
+          152482978386,
+          152482990444
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 4,
+            "job": 152482978416,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152482978357,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 10,
+            "job": 152482990444,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2219,
+        "workflow_run": 49442781674,
+        "primary_job": 152205911109,
+        "checkout": "007a98efe026f7edac9976ba7141e2d529abdbfd",
+        "elapsed_s": 1226,
+        "job_s": 11120,
+        "delay_s": 39,
+        "passed": 5157,
+        "skipped": 5,
+        "distinct": 5162,
+        "node_outcome_sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+        "shard_logs_read": 7,
+        "shard_jobs_read": [
+          152197191847,
+          152197191892,
+          152197191909,
+          152197191896,
+          152197191842,
+          152197191979,
+          152197191927
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 4,
+            "job": 152197191896,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 7,
+            "job": 152197191842,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152197191979,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2221,
+        "workflow_run": 49515659862,
+        "primary_job": 152454408140,
+        "checkout": "513faa25dd64565714c8c9f6fb7c1465a7a4495e",
+        "elapsed_s": 1234,
+        "job_s": 11460,
+        "delay_s": 31,
+        "passed": 5154,
+        "skipped": 5,
+        "distinct": 5159,
+        "node_outcome_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "shard_logs_read": 3,
+        "shard_jobs_read": [
+          152442947412,
+          152442947142,
+          152442970716
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 1,
+            "job": 152442947412,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 2,
+            "job": 152442947142,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152442970716,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2222,
+        "workflow_run": 49450993467,
+        "primary_job": 152224205673,
+        "checkout": "72d17333de2c1e9089678cc1c5a75f091f902493",
+        "elapsed_s": 105,
+        "job_s": 101,
+        "delay_s": 3,
+        "vitest_counts": [
+          254,
+          284
+        ]
+      },
+      {
+        "pr": 2223,
+        "workflow_run": 49455899079,
+        "primary_job": 152250159180,
+        "checkout": "f87e6bf6ca021b209af1f3428373b82dc6b0c7fe",
+        "elapsed_s": 1275,
+        "job_s": 12088,
+        "delay_s": 40,
+        "passed": 5197,
+        "skipped": 5,
+        "distinct": 5202,
+        "node_outcome_sha256": "89a7152c8ec7c3fe961c3569628c99150998368d2cebcece8186c99f6b4993be",
+        "shard_logs_read": 5,
+        "shard_jobs_read": [
+          152241975479,
+          152241975612,
+          152241975497,
+          152241975583,
+          152241975654
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 2,
+            "job": 152241975612,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152241975583,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 9,
+            "job": 152241975654,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2224,
+        "workflow_run": 49453045359,
+        "primary_job": 152240392071,
+        "checkout": "715a796b11580fe7ebafabbbcb4d355f57f35b7c",
+        "elapsed_s": 1236,
+        "job_s": 11523,
+        "delay_s": 29,
+        "passed": 5154,
+        "skipped": 5,
+        "distinct": 5159,
+        "node_outcome_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "shard_logs_read": 3,
+        "shard_jobs_read": [
+          152232047543,
+          152232047601,
+          152232047490
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 1,
+            "job": 152232047543,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 2,
+            "job": 152232047601,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152232047490,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2225,
+        "workflow_run": 49457937884,
+        "primary_job": 152256621972,
+        "checkout": "6aad8c603c13f794585e7640d1c5fc0b1b649e2e",
+        "elapsed_s": 1236,
+        "job_s": 11827,
+        "delay_s": 37,
+        "passed": 5194,
+        "skipped": 5,
+        "distinct": 5199,
+        "node_outcome_sha256": "ca4ddb9805c6193147441650098b3d602095c2cd126abb13b86d2fe5025b3cbf",
+        "shard_logs_read": 8,
+        "shard_jobs_read": [
+          152248558949,
+          152248558951,
+          152248558959,
+          152248559029,
+          152248558955,
+          152248558990,
+          152248559017,
+          152248559023
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 4,
+            "job": 152248559029,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152248558990,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 10,
+            "job": 152248559023,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2226,
+        "workflow_run": 49458941360,
+        "primary_job": 152259185869,
+        "checkout": "883aceac0d083938daa679c16b28fef6f0f93e80",
+        "elapsed_s": 1126,
+        "job_s": 10825,
+        "delay_s": 35,
+        "passed": 5158,
+        "skipped": 5,
+        "distinct": 5163,
+        "node_outcome_sha256": "60c6e3b0d70b5aa1c28817719604444b789e98d0234fc8da319604860ae23f95",
+        "shard_logs_read": 12,
+        "shard_jobs_read": [
+          152252040820,
+          152252040842,
+          152252040902,
+          152252040815,
+          152252040914,
+          152252040910,
+          152252040896,
+          152252040967,
+          152252040915,
+          152252040919,
+          152252040944,
+          152252040933
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 3,
+            "job": 152252040902,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 5,
+            "job": 152252040914,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152252040967,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2227,
+        "workflow_run": 49468875416,
+        "primary_job": 152284022832,
+        "checkout": "f0b0cabffe0fdf1d4af0db692720d143ab0d2593",
+        "elapsed_s": 88,
+        "job_s": 83,
+        "delay_s": 5,
+        "vitest_counts": [
+          254,
+          97
+        ]
+      },
+      {
+        "pr": 2228,
+        "workflow_run": 49463350575,
+        "primary_job": 152265725338,
+        "checkout": "c57276c02ae764788db3020ff1a664a7aa7440fa",
+        "elapsed_s": 102,
+        "job_s": 97,
+        "delay_s": 4,
+        "vitest_counts": [
+          254,
+          8
+        ]
+      },
+      {
+        "pr": 2229,
+        "workflow_run": 49493280865,
+        "primary_job": 152382263717,
+        "checkout": "a44fe41ca57a118ddb9c6813e6874f723f7f797e",
+        "elapsed_s": 1909,
+        "job_s": 12113,
+        "delay_s": 3211,
+        "passed": 5183,
+        "skipped": 5,
+        "distinct": 5188,
+        "node_outcome_sha256": "52305889d86401d87fc27b85985bf58f9e4a574d1d4c7e008ec45ece694c3dcd",
+        "shard_logs_read": 11,
+        "shard_jobs_read": [
+          152368949318,
+          152368949289,
+          152368949261,
+          152368949311,
+          152368949290,
+          152368949339,
+          152368949340,
+          152368949440,
+          152368949382,
+          152368949386,
+          152368949369
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 3,
+            "job": 152368949261,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152368949340,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 11,
+            "job": 152368949386,
+            "skipped_node_indexes": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2231,
+        "workflow_run": 49504639550,
+        "primary_job": 152416899565,
+        "checkout": "8886e194ff8376877c592c3f920bc16fa0519d7c",
+        "elapsed_s": 1320,
+        "job_s": 12742,
+        "delay_s": 36,
+        "passed": 5310,
+        "skipped": 5,
+        "distinct": 5315,
+        "node_outcome_sha256": "f42ee782fc4334de13fa91901b77e156a1caefb6dfbd3e96e76d32b5bf59f939",
+        "shard_logs_read": 11,
+        "shard_jobs_read": [
+          152404927008,
+          152404927098,
+          152404927177,
+          152404929860,
+          152404927087,
+          152404927119,
+          152404927207,
+          152404927373,
+          152404927134,
+          152404927254,
+          152404927300
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 8,
+            "job": 152404927207,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "shard": 11,
+            "job": 152404927254,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2235,
+        "workflow_run": 49504981647,
+        "primary_job": 152417784323,
+        "checkout": "6a57e8e8c7e5b0d14ce3c556cd9f7994002e76f9",
+        "elapsed_s": 1295,
+        "job_s": 12154,
+        "delay_s": 31,
+        "passed": 5154,
+        "skipped": 5,
+        "distinct": 5159,
+        "node_outcome_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "shard_logs_read": 3,
+        "shard_jobs_read": [
+          152406384719,
+          152406384907,
+          152406384904
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 1,
+            "job": 152406384719,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 2,
+            "job": 152406384907,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152406384904,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2236,
+        "workflow_run": 49526074781,
+        "primary_job": 152490095991,
+        "checkout": "602933947c055294d0766447ce0b6ee703b45000",
+        "elapsed_s": 1213,
+        "job_s": 11838,
+        "delay_s": 34,
+        "passed": 5157,
+        "skipped": 5,
+        "distinct": 5162,
+        "node_outcome_sha256": "b6834462d3ddfd1f2342ef5c03eab6a14782e74f173b95cc3fcabdf500410e9e",
+        "shard_logs_read": 8,
+        "shard_jobs_read": [
+          152479302170,
+          152479302331,
+          152479302295,
+          152479302319,
+          152479302233,
+          152479302106,
+          152479302459,
+          152479302297
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 1,
+            "job": 152479302170,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152479302106,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 10,
+            "job": 152479302297,
+            "skipped_node_indexes": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2237,
+        "workflow_run": 49528041296,
+        "primary_job": 152484766272,
+        "checkout": "688eeefa68c163b29b855fae6302770693eeb996",
+        "elapsed_s": 91,
+        "job_s": 86,
+        "delay_s": 4,
+        "vitest_counts": [
+          254,
+          25
+        ]
+      },
+      {
+        "pr": 2238,
+        "workflow_run": 49532353891,
+        "primary_job": 152512309661,
+        "checkout": "05f5b5442c05c4c37fe0c28d59588df3dcef70fe",
+        "elapsed_s": 1271,
+        "job_s": 11203,
+        "delay_s": 33,
+        "passed": 5163,
+        "skipped": 5,
+        "distinct": 5168,
+        "node_outcome_sha256": "b15cfccedda87820f29d2a02f2dc49a8e90ee62a1cc84b57111b109b3fcbff3e",
+        "shard_logs_read": 8,
+        "shard_jobs_read": [
+          152501336997,
+          152501337047,
+          152501336980,
+          152501336990,
+          152501337070,
+          152501337028,
+          152501337042,
+          152501337055
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 8,
+            "job": 152501337028,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 9,
+            "job": 152501337042,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 10,
+            "job": 152501337055,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2239,
+        "workflow_run": 49533103009,
+        "primary_job": 152514224946,
+        "checkout": "458c716b86b932b50351df41a42f19227a52480f",
+        "elapsed_s": 1192,
+        "job_s": 11361,
+        "delay_s": 63,
+        "passed": 5327,
+        "skipped": 5,
+        "distinct": 5332,
+        "node_outcome_sha256": "2651cf02074bd2359e3f3e32d5a8fedf7fa8b0783f44d64dea8273471bfe5efc",
+        "shard_logs_read": 10,
+        "shard_jobs_read": [
+          152503779199,
+          152503779212,
+          152503779390,
+          152503779514,
+          152503779263,
+          152503779311,
+          152503779295,
+          152503779464,
+          152503779317,
+          152503779341
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 3,
+            "job": 152503779390,
+            "skipped_node_indexes": [
+              4
+            ]
+          },
+          {
+            "shard": 4,
+            "job": 152503779514,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 6,
+            "job": 152503779263,
+            "skipped_node_indexes": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "pr": 2240,
+        "workflow_run": 49538263588,
+        "primary_job": 152534292088,
+        "checkout": "117afa9f32670f0bcae17a169d1dcd5d98bbf654",
+        "elapsed_s": 1344,
+        "job_s": 12304,
+        "delay_s": 38,
+        "passed": 5251,
+        "skipped": 5,
+        "distinct": 5256,
+        "node_outcome_sha256": "5b92f0f8722170e51dc3c66cbebc253b18654b549735116e09b961a39299509f",
+        "shard_logs_read": 13,
+        "shard_jobs_read": [
+          152521938069,
+          152521938062,
+          152521938054,
+          152521937958,
+          152521938227,
+          152521937969,
+          152521937960,
+          152521938088,
+          152521938018,
+          152521938102,
+          152521938019,
+          152521937999,
+          152521938059
+        ],
+        "skip_witnesses": [
+          {
+            "shard": 4,
+            "job": 152521938227,
+            "skipped_node_indexes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "shard": 8,
+            "job": 152521938018,
+            "skipped_node_indexes": [
+              3
+            ]
+          },
+          {
+            "shard": 9,
+            "job": 152521938102,
+            "skipped_node_indexes": [
+              4
+            ]
+          }
+        ]
+      }
+    ],
+    "skip_observations": {
+      "numeric_indexes": "Each skip_witnesses entry refers to the following zero-based, lexically sorted node list.",
+      "nodes": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "backend_runs": 16,
+      "total_shard_logs": 132,
+      "total_jobs_with_skips": 47,
+      "run_sets_identical": true,
+      "node_count_per_backend_run": 5,
+      "candidate_observed_skip_events": {
+        "bounded_tmpfs": 60,
+        "windows_junction": 15
+      },
+      "reference_observed_skip_events": {
+        "bounded_tmpfs": 4,
+        "windows_junction": 1
+      },
+      "checkout_for_source_review": "117afa9f32670f0bcae17a169d1dcd5d98bbf654",
+      "source_blobs": {
+        "tests/api/test_resilience_v3_verified_backup.py": "a8be52087b073d7bb0a6d59b1570004404c74840",
+        "tests/application/test_codeql_security_boundaries.py": "1b315bb3cd187087517e8c05ae71330af1f0b304",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py": "0f1e4e358f793ba54acea2cff611dba98f1e7255",
+        "tests/support/fault_kit.py": "0bb1e8c4eed1b30bea4a86d778578364df172927"
+      },
+      "bounded_tmpfs": {
+        "indexes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "anchors": [
+          "tests/api/test_resilience_v3_verified_backup.py:241-282",
+          "tests/infrastructure/test_resilience_v3_desktop_backup.py:54-63",
+          "tests/support/fault_kit.py:75-93"
+        ],
+        "meaning": "Each requires a bounded tmpfs. The helper explicitly skips on unsupported platforms or unsuccessful mount. The skipped results do not prove behavior under storage exhaustion."
+      },
+      "windows_junction": {
+        "indexes": [
+          3
+        ],
+        "anchor": "tests/application/test_codeql_security_boundaries.py:226-227",
+        "meaning": "The test requires an actual Windows junction and is guarded by os.name != 'nt'. A skip provides no success evidence."
+      },
+      "matrix_semantics": "tools/verify_critical_matrix.py:69-84,119-123 accepts a skip at setup or call and prints aggregate counts and the digest. The matrix alone cannot identify the skipped tests or their motives."
+    }
+  },
+  "hybrid": {
+    "run_ids": [
+      49538319750,
+      49538330676,
+      49538341733,
+      49538353431,
+      49538362964,
+      49538373265,
+      49538385594,
+      49538402168
+    ],
+    "workflow_dispatches": 8,
+    "run_span_s": 497,
+    "job_s": 2459,
+    "queue_s": 16,
+    "browser_s": 2129,
+    "affirmative_selectors": 6,
+    "matched_reported_upload_digests": 8
+  },
+  "native_calendar": {
+    "native": {
+      "run": 49534010349,
+      "event": "workflow_dispatch",
+      "elapsed_s": 992,
+      "job_s": 4222,
+      "jobs": 12
+    },
+    "calendar": {
+      "run": 49533103052,
+      "event": "pull_request",
+      "elapsed_s": 1238,
+      "job_s": 6475,
+      "jobs": 35,
+      "components": 31,
+      "successful_components": 31,
+      "rows_covered": 7,
+      "pytest_components": 27,
+      "unique_nodes": 140,
+      "declared_download_matches": 32,
+      "reported_upload_matches": 35
+    },
+    "overlap": {
+      "direct_node_pairs": 7,
+      "native_job_s": 2958,
+      "calendar_job_s": 3460,
+      "savings_credited_s": 0,
+      "permitted_transfers": 0,
+      "witness_job_pairs": [
+        [
+          152505437423,
+          152502774334
+        ],
+        [
+          152505437496,
+          152502774415
+        ],
+        [
+          152505437577,
+          152502774399
+        ],
+        [
+          152505437587,
+          152502774426
+        ],
+        [
+          152505437683,
+          152502774496
+        ],
+        [
+          152505437824,
+          152502774523
+        ],
+        [
+          152505437836,
+          152502774416
+        ]
+      ],
+      "basis": "Both amounts are already counted in their own events. The heads, dependency setup and surrounding controls differ. Two W80 components also reopen in two processes each. The 56-pass native group has no complete node list here."
+    },
+    "gate": {
+      "report_state": "failed",
+      "gate_counts": {
+        "passed": 14,
+        "pending": 9,
+        "blocked": 7,
+        "failed": 1,
+        "running": 0
+      },
+      "unresolved_required": 17,
+      "release_approved": false,
+      "owner_decision_required": true,
+      "windows_layer": "blocked",
+      "w30_checks": {
+        "passed": 7
+      },
+      "w80_browser_final_week": 6,
+      "w80_restart_role_counts": [
+        [
+          "w80-worker",
+          [
+            15,
+            15
+          ]
+        ],
+        [
+          "extension-final-w80",
+          [
+            17,
+            17
+          ]
+        ]
+      ],
+      "diagnostic_acceptance": "failed",
+      "description": "The 31 passing components span seven row names. A separate set of 31 release requirements contains 17 unresolved checks. Calendar evidence collection succeeded while the release gate failed. The generic W61 offset-1 to W52 import retained W58 in the full case and excluded it in the selective control. The application reopened in the same process."
+    }
+  },
+  "locks": {
+    "scope": "Read all workflow YAMLs from the baseline. Checked explicit lock-reference line numbers including matrix.lock indirection against the recorded files. This is not a runtime dependency graph.",
+    "workflows_read": 60,
+    "explicit_workflows": 26,
+    "references": 33,
+    "gaps": 24,
+    "workflows_with_gaps": 18,
+    "lock_blob_ids_matched": 4
+  },
+  "verifier_review": {
+    "method": "Static examples of modifications that the recorded verifier does not bind. The actual recorded values were checked independently. These are review findings, not executed mutation results.",
+    "priority": [
+      [
+        "131-154",
+        "Check the actual release and import fields, including every explicit false release flag, gate count and status, owner decision, W10/W58 event sets, HTTP outcomes, preserved inputs and reopen evidence. Validate seven W30 rows and the W80 six-week browser limit. The current checks admit contradictory nested release claims."
+      ],
+      [
+        "131-154",
+        "Bind the native and calendar run IDs, job IDs, statuses, durations, events, component IDs and reopen records to the cost data. Require reusable === false. Recompute the intersection and its cost from joined rows. Check both W80 process pairs and distinct PIDs."
+      ],
+      [
+        "40-74",
+        "Validate exact identity sets for snapshots, checked heads, observed and skipped workflows, job-to-check linkage and timestamps, including event and attempt. Reject duplicate or missing skipped runs, omitted count keys and mutable draft/merge flags. Check names are not unique."
+      ],
+      [
+        "77-108",
+        "Bind #2192 to the actual checkout and both Git parents. Validate primary wait time and PR identifier, actual successful shard jobs, complete status syntax, artifact IDs and sizes and exact Vitest counters. A string containing 'passed' is insufficient."
+      ],
+      [
+        "120-130",
+        "Match each manual workflow and job to its own record, require eight distinct run and job IDs, check scenario options, timestamps and selector presence. Recompute the 497-second span."
+      ],
+      [
+        "155-165,196-215",
+        "Validate lock pin, lock-pair counts, classifications and per-platform breakdown. Check stored summary equivalence in the same verification path as every negative probe."
+      ]
+    ]
+  },
+  "limits": "This report contains only normalized identifiers and counts. No sensitive payloads or artifact contents were included. It verifies internal consistency and selected source/log facts. It does not certify external release approval, authenticate all underlying artifacts, or measure performance savings."
+}

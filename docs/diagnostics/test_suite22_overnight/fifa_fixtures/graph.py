@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import collections
 import contextlib
 import hashlib
@@ -14,7 +13,9 @@ import sys
 import time
 from pathlib import Path
 
+from fixtures import BUILDERS, fixture_name
 from pydantic import BaseModel
+from series import read_artifact, workspace
 
 from scripts.profile_native_week_ab import digest, file_sha, git, require
 from tests.support.fifa_reports import _fingerprint, report_copies
@@ -47,6 +48,19 @@ def check_inputs(files, tracked):
     require(hashes == [tracked[p] for p in files], "Configuration differs from Git")
 
 
+_WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+
+
+def config_access(root, args):
+    path, _, flags = args
+    if isinstance(path, int):
+        return None
+    absolute = Path(os.path.abspath(os.fsdecode(path)))
+    if not absolute.is_relative_to(root / "config"):
+        return None
+    return absolute.relative_to(root).as_posix(), bool(flags & _WRITE_FLAGS)
+
+
 class ConfigReads:
     """Observe files opened by the builder itself. No instrumentation in timed runs."""
 
@@ -59,14 +73,13 @@ class ConfigReads:
         sys.addaudithook(self.record)
 
     def record(self, event, args):
-        if not self.active or event != "open" or isinstance(args[0], int):
+        if not self.active or event != "open":
             return
-        path, _, flags = args
-        path = Path(os.path.abspath(os.fsdecode(path)))
-        if not path.is_relative_to(self.root / "config"):
+        observed = config_access(self.root, args)
+        if observed is None:
             return
-        name = path.relative_to(self.root).as_posix()
-        if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC):
+        name, writing = observed
+        if writing:
             self.writes.add(name)
         self.opens[name] += 1
 
@@ -184,9 +197,12 @@ def probe(report):
 
 
 def run(commit, path, spec, trace):
+    name = BUILDERS[path]
+    fixture = fixture_name(name)
+    require(spec["fixture"] == fixture and spec["builder"] == name, "Unexpected factory")
     module = importlib.import_module(path.replace("/", ".")[:-3])
-    factory = getattr(module, spec["fixture"]).__wrapped__
-    builder = getattr(module, spec["builder"])
+    factory = getattr(module, fixture).__wrapped__
+    builder = getattr(module, name)
     start = time.process_time()
     source, inputs_digest, config = trace.build(builder)
     reference, source_ids = probe(source)
@@ -222,10 +238,8 @@ def run(commit, path, spec, trace):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("measurements", type=Path)
-    args = parser.parse_args()
-    checks = json.loads(args.measurements.read_text(encoding="utf-8"))
+    checks = json.loads(read_artifact(workspace(), "measurements.json"))
+    require(set(checks["modules"]) == set(BUILDERS), "Unexpected measurement modules")
     verify_lock()
     require(
         sys.flags.optimize == 0 and not git("status", "--porcelain"),
@@ -233,5 +247,6 @@ if __name__ == "__main__":
     )
     require(git("rev-parse", "HEAD") == checks["candidate"], "Expected exact candidate")
     observed = ConfigReads()
-    for path, spec in checks["modules"].items():
+    for path in BUILDERS:
+        spec = checks["modules"][path]
         print(json.dumps(run(checks["candidate"], path, spec, observed)), flush=True)

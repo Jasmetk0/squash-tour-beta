@@ -11,7 +11,10 @@ import tempfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
+
+from series import workspace
 
 from scripts.profile_native_week_ab import exact_commit, file_sha, require, write
 from tools.check_fast_ci_python_lock import main as verify_lock
@@ -57,7 +60,27 @@ def inject(root, relative, before, extra):
         require(file_sha(path) == evidence["original"], "Incomplete rollback")
 
 
-def exercise(root, module, tests, failure=None, expected=None, interrupted=False):
+@dataclass(frozen=True)
+class Expectation:
+    failure: str | None = None
+    message: str | None = None
+    interrupted: bool = False
+
+
+def verify_cases(path, tests, failure):
+    cases = list(ET.parse(path).iter("testcase"))
+    require([case.attrib["name"] for case in cases] == tests, "Missing cases")
+    failures = [case.attrib["name"] for case in cases if case.find("failure") is not None]
+    require(failures == ([failure] if failure else []), "Wrong failures")
+    for case in cases:
+        require(case.find("skipped") is None, "Skipped case")
+        require(case.find("error") is None, "Setup failure")
+
+
+SUCCESS = Expectation()
+
+
+def exercise(root, module, tests, expectation=SUCCESS):
     nodes = [f"{module}::{test}" for test in tests]
     with tempfile.TemporaryDirectory(dir=root) as temp:
         junit = Path(temp) / "results.xml"
@@ -84,36 +107,20 @@ def exercise(root, module, tests, failure=None, expected=None, interrupted=False
             stderr=subprocess.STDOUT,
             text=True,
         )
-        rc = 2 if interrupted else int(failure is not None)
+        rc = 2 if expectation.interrupted else int(expectation.failure is not None)
+        message = expectation.message
         require(
-            proc.returncode == rc and (not expected or expected in proc.stdout),
+            proc.returncode == rc and (not message or message in proc.stdout),
             proc.stdout[-2500:],
         )
-        if not interrupted:
-            cases = list(ET.parse(junit).iter("testcase"))
-            require([case.attrib["name"] for case in cases] == tests, "Missing cases")
-            require(
-                [
-                    case.attrib["name"]
-                    for case in cases
-                    if case.find("failure") is not None
-                ]
-                == ([failure] if failure else []),
-                "Wrong failures",
-            )
-            require(
-                not any(
-                    case.find("skipped") is not None or case.find("error") is not None
-                    for case in cases
-                ),
-                "Skipped case or setup failure",
-            )
+        if not expectation.interrupted:
+            verify_cases(junit, tests, expectation.failure)
         return {
             "nodes": nodes,
             "pytest_exit": rc,
-            "interrupted": interrupted,
-            "failed": failure,
-            "verified_message": expected,
+            "interrupted": expectation.interrupted,
+            "failed": expectation.failure,
+            "verified_message": message,
         }
 
 
@@ -172,7 +179,10 @@ def review(commit, candidate, baseline):
             evidence["heldout_leakage"] = {
                 **fault,
                 **exercise(
-                    checkout, RANKING, RULES, RULES[1], "assert ranking_id not in"
+                    checkout,
+                    RANKING,
+                    RULES,
+                    Expectation(RULES[1], "assert ranking_id not in"),
                 ),
             }
         with inject(
@@ -188,8 +198,7 @@ def review(commit, candidate, baseline):
                     checkout,
                     COUNTRY,
                     SIGNALS,
-                    SIGNALS[0],
-                    "consumer stopped after mutation",
+                    Expectation(SIGNALS[0], "consumer stopped after mutation"),
                 ),
             }
         if candidate:
@@ -206,8 +215,7 @@ def review(commit, candidate, baseline):
                         checkout,
                         COUNTRY,
                         [SIGNALS[1]],
-                        expected="preparation interrupted",
-                        interrupted=True,
+                        Expectation(message="preparation interrupted", interrupted=True),
                     ),
                 }
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -238,7 +246,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=exact_commit)
     parser.add_argument("candidate", type=exact_commit)
-    parser.add_argument("output", type=Path)
     parser.add_argument(
         "--standalone",
         action="store_true",
@@ -247,13 +254,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     verify_lock()
     require(sys.flags.optimize == 0, "Assertions required")
-    args.output.mkdir()
+    output = workspace() / ("singles" if args.standalone else "controls")
+    output.mkdir(mode=0o700)
     if args.standalone:
-        standalone(args.baseline, args.candidate, args.output)
+        standalone(args.baseline, args.candidate, output)
         sys.exit(0)
     for commit in (args.baseline, args.candidate):
         print(f"Testing {commit}", flush=True)
         write(
-            args.output / f"{commit}.json",
+            output / f"{commit}.json",
             review(commit, commit == args.candidate, args.baseline),
         )

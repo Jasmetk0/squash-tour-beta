@@ -5,10 +5,10 @@ from __future__ import annotations
 import argparse
 import ast
 import json
-from pathlib import Path
 from statistics import mean
 
-from fixtures import BUILDERS
+from fixtures import BUILDERS, fixture_name
+from series import LABELS, capture, read_artifact, workspace
 
 from scripts.profile_native_week_ab import digest, exact_commit, git, require, write
 
@@ -66,11 +66,7 @@ def direct_calls(tests, builder):
 
 def check_source(path, builder, before, after):
     old, new = ast.parse(before), ast.parse(after)
-    fixture = {
-        "build_signals": "result",
-        "build_dimension_evidence_scores": "result",
-        "build_resolution_sets": "sets",
-    }.get(builder, "audit")
+    fixture = fixture_name(builder)
     old_tests = [n for n in old.body if isinstance(n, ast.FunctionDef)]
     new_tests = [
         n
@@ -166,7 +162,7 @@ def fixture_counts(run, modules, shared):
 
 def charged_calls(directory, label, modules):
     """Charge the module build to its first function fixture, verified in pytest events."""
-    records = (directory / f"fx-{label}" / "events.jsonl").read_text(encoding="utf-8")
+    records = read_artifact(capture(directory, label), "events.jsonl")
     fixtures = [
         r for r in map(json.loads, records.splitlines()) if r["kind"] == "fixture_setup"
     ]
@@ -192,14 +188,8 @@ def charged_calls(directory, label, modules):
     return calls
 
 
-def compare(directory, modules, ref, candidate):
-    names = ("a1", "b1", "b2", "a2", "ae", "be")
-    runs = {
-        n: json.loads((directory / f"fx-{n}" / "run.json").read_text(encoding="utf-8"))
-        for n in names
-    }
-    control = runs["a1"]
-    environment = {
+def run_environment(control):
+    return {
         k: control[k]
         for k in (
             "source_tree",
@@ -219,59 +209,60 @@ def compare(directory, modules, ref, candidate):
             "new_run_storage",
         )
     }
-    nodes = control["nodes"]
+
+
+def verify_identity(run, label, expected, reference):
     require(
-        len(nodes) == len(set(nodes)) == sum(v["tests"] for v in modules.values()),
-        "Collection mismatch",
+        run["passed"] and run["pytest_exit"] == 0 and run["commit"] == expected,
+        label,
     )
-    result = {"environment": environment, "nodes": nodes, "runs": {}}
-    for label, run in runs.items():
-        expected = ref if label.startswith("a") else candidate
-        require(
-            run["passed"] and run["pytest_exit"] == 0 and run["commit"] == expected,
-            label,
-        )
-        require(
-            run["evidence"] == label.endswith("e")
-            and run["reverse"] == (label == "be"),
-            label,
-        )
-        require(
-            run["nodes"] == (nodes[::-1] if label == "be" else nodes),
-            f"{label}: different nodes",
-        )
-        require(
-            all(run[k] == v for k, v in environment.items()),
-            f"{label}: different environment",
-        )
-        seconds = run["node_seconds"]
-        require(list(seconds) == run["nodes"], f"{label}: execution order changed")
-        charges = charged_calls(directory, label, modules)
-        result["runs"][label] = {
-            **{
-                k: run[k]
-                for k in (
-                    "commit",
-                    "evidence",
-                    "reverse",
-                    "wall_s",
-                    "cpu_s",
-                    "VmHWM",
-                    "io",
-                    "phases",
-                )
-            },
-            "pytest_passed": len(nodes),
-            "report_fixtures": fixture_counts(run, modules, expected == candidate),
-            "builder_calls_by_node_in_list_order": [charges[n] for n in nodes],
-            "seconds_by_node_in_list_order": [round(seconds[n], 6) for n in nodes],
-            "seconds_by_module": {
-                m: round(
-                    sum(t for n, t in seconds.items() if n.startswith(m + "::")), 6
-                )
-                for m in modules
-            },
-        }
+    require(
+        run["evidence"] == label.endswith("e")
+        and run["reverse"] == (label == "be"),
+        label,
+    )
+    require(
+        run["nodes"] == (reference["nodes"][::-1] if label == "be" else reference["nodes"]),
+        f"{label}: different nodes",
+    )
+    require(
+        all(run[k] == v for k, v in reference["environment"].items()),
+        f"{label}: different environment",
+    )
+    require(list(run["node_seconds"]) == run["nodes"], f"{label}: execution order changed")
+
+
+def summarize_run(run, modules, charges, shared):
+    nodes = run["nodes"][::-1] if run["reverse"] else run["nodes"]
+    seconds = run["node_seconds"]
+    return {
+        **{
+            k: run[k]
+            for k in (
+                "commit",
+                "evidence",
+                "reverse",
+                "wall_s",
+                "cpu_s",
+                "VmHWM",
+                "io",
+                "phases",
+            )
+        },
+        "pytest_passed": len(nodes),
+        "report_fixtures": fixture_counts(run, modules, shared),
+        "builder_calls_by_node_in_list_order": [charges[n] for n in nodes],
+        "seconds_by_node_in_list_order": [round(seconds[n], 6) for n in nodes],
+        "seconds_by_module": {
+            m: round(
+                sum(t for n, t in seconds.items() if n.startswith(m + "::")), 6
+            )
+            for m in modules
+        },
+    }
+
+
+def compare_fingerprints(runs, modules):
     for path, spec in modules.items():
         left, right = (runs[n]["fingerprints"][path] for n in ("ae", "be"))
         extra = int(spec["builder"] == "build_dimension_evidence_scores")
@@ -283,6 +274,9 @@ def compare(directory, modules, ref, candidate):
         spec["report_sha256"] = left[0]
         spec["before_calls"] = len(left)
         spec["after_calls"] = len(right)
+
+
+def abba(runs):
     delta = {}
     for metric in ("wall_s", "cpu_s", "VmHWM"):
         a, b = (mean(runs[f"{arm}{i}"][metric] for i in [1, 2]) for arm in "ab")
@@ -292,7 +286,29 @@ def compare(directory, modules, ref, candidate):
             "saved": a - b,
             "percent_saved": (a - b) * 100 / a,
         }
-    result["unwrapped_abba_means"] = delta
+    return delta
+
+
+def compare(directory, modules, ref, candidate):
+    runs = {
+        label: json.loads(read_artifact(capture(directory, label), "run.json"))
+        for label in LABELS
+    }
+    control = runs["a1"]
+    environment = run_environment(control)
+    nodes = control["nodes"]
+    require(
+        len(nodes) == len(set(nodes)) == sum(v["tests"] for v in modules.values()),
+        "Collection mismatch",
+    )
+    result = {"environment": environment, "nodes": nodes, "runs": {}}
+    for label, run in runs.items():
+        expected = ref if label.startswith("a") else candidate
+        verify_identity(run, label, expected, result)
+        charges = charged_calls(directory, label, modules)
+        result["runs"][label] = summarize_run(run, modules, charges, expected == candidate)
+    compare_fingerprints(runs, modules)
+    result["unwrapped_abba_means"] = abba(runs)
     return result
 
 
@@ -300,18 +316,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=exact_commit)
     parser.add_argument("candidate", type=exact_commit)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--measurements", type=Path)
+    parser.add_argument("--measurements", action="store_true")
     args = parser.parse_args()
     evidence = {"baseline": args.baseline, "candidate": args.candidate}
     evidence["tracked_inputs"] = unchanged_inputs(args.baseline, args.candidate)
     evidence["modules"] = {
         p: contracts(p, b, args.baseline, args.candidate) for p, b in BUILDERS.items()
     }
+    directory = workspace()
     if args.measurements:
         evidence.update(
             compare(
-                args.measurements, evidence["modules"], args.baseline, args.candidate
+                directory, evidence["modules"], args.baseline, args.candidate
             )
         )
-    write(args.output, evidence)
+    name = "measurements.json" if args.measurements else "contracts.json"
+    write(directory / name, evidence)

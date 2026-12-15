@@ -185,32 +185,45 @@ Use two clean checkouts and the hash-locked Fast CI Python environment. Run the 
 from this directory by absolute path with the working directory set to the checkout
 under measurement. Set `PYTHONPATH=src:.`, `PYTHONHASHSEED=0` and a private `TMPDIR`.
 The local measurements pinned each fresh Linux process to CPU 0. Substitute an available
-CPU consistently on other machines. Set `PYTHON`, `TOOLS`, `OUT`, `A` and `B` to absolute
-paths of the interpreter, this directory, a fresh external output directory and the two
-checkouts. The following commands use the original baseline and candidate SHAs.
+CPU consistently on other machines. Set `PYTHON`, `TOOLS`, `A` and `B` to absolute paths of
+the interpreter, this directory and the two clean checkouts. Run from outside both trees.
+The comparison uses a private directory with fixed labels, exclusive writes and a bounded
+set of input files. Use the same private directory across all six runs and a separate,
+fresh directory for any new series. The following commands use the original baseline
+and fixture code pins. The driver at `30ed133d70cfcc8ab58703c21caf72fc8f3cbc50` produced
+the archived measurements. The revised diagnostics have a new driver fingerprint.
+Keep the six measurements together and never combine results from different drivers.
 
 ```bash
 set -eu
 base=642e209574408af660c8c44713e6e6133812aad9
 candidate=4f3cdc29642c312c64b47eb37a04880184b11782
 export PYTHONPATH=src:. PYTHONHASHSEED=0
+TMPDIR=$(mktemp -d)
+export TMPDIR
+OUT="$TMPDIR/fifa-fixtures"
 for run in a1 b1 b2 a2; do
     case "$run" in
         a*) cd "$A" ;;
         b*) cd "$B" ;;
     esac
-    taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" "$OUT/fx-$run"
+    taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" "$run"
 done
 cd "$A"
-taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" "$OUT/fx-ae" --evidence
+taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" ae
 cd "$B"
-taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" "$OUT/fx-be" --evidence --reverse
-"$PYTHON" "$TOOLS/proof.py" "$base" "$candidate" "$OUT/measurements.json" --measurements "$OUT"
-taskset -c 0 "$PYTHON" "$TOOLS/graph.py" "$OUT/measurements.json" > "$OUT/graphs.jsonl"
-taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate" "$OUT/controls"
-taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate" "$OUT/singles" --standalone
+taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" be
+"$PYTHON" "$TOOLS/proof.py" "$base" "$candidate" --measurements
+taskset -c 0 "$PYTHON" "$TOOLS/graph.py" > "$OUT/graphs.jsonl"
+taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate"
+taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate" --standalone
 "$PYTHON" -m pytest tests/application/test_fifa_report_fixtures.py
 ```
+
+At the diagnostics head, `python -m pytest tests/tools/test_fifa_measurement_integrity.py`
+checks all six recorded labels, their mean values and rejection of 48 substitutions.
+It runs in a separate process with its own inputs and creates no application data.
+It does not replace any of the real measurements.
 
 The ABBA runs use existing pytest telemetry without wrapping the report builders.
 The separate evidence runs wrap only the test module’s imported builder, invoke it

@@ -12,6 +12,8 @@ from collections import Counter, defaultdict
 from functools import wraps
 from pathlib import Path
 
+from series import LABELS, capture, workspace
+
 from scripts import process_measurement as process
 from scripts.profile_native_week_ab import file_sha, git, metadata, require, write
 from tools.check_fast_ci_python_lock import main as verify_lock
@@ -27,6 +29,14 @@ MODULES = {
     "observation_identity_resolutions": "build_resolution_sets",
 }
 BUILDERS = {f"tests/application/test_fifa_{k}.py": v for k, v in MODULES.items()}
+
+
+def fixture_name(builder):
+    return {
+        "build_signals": "result",
+        "build_dimension_evidence_scores": "result",
+        "build_resolution_sets": "sets",
+    }.get(builder, "audit")
 
 
 def io():
@@ -77,15 +87,7 @@ class Review:
                 setattr(module, name, self.capture(path, getattr(module, name)))
 
 
-def run(args):
-    verify_lock()
-    require(
-        sys.flags.optimize == 0 and not git("status", "--porcelain"),
-        "Require clean checkout",
-    )
-    require(os.environ.get("PYTHONHASHSEED") == "0", "Specify PYTHONHASHSEED=0")
-    args.directory.mkdir()
-    review = Review(args.evidence, args.reverse)
+def start_report(review):
     report = metadata()
     report.update(
         driver_sha256=file_sha(Path(__file__)),
@@ -94,12 +96,47 @@ def run(args):
         lock=file_sha(Path(".github/requirements/fast-ci-linux.lock.txt")),
         affinity=sorted(os.sched_getaffinity(0)),
         nodes=review.nodes,
-        reverse=args.reverse,
-        evidence=args.evidence,
+        reverse=review.reverse,
+        evidence=review.evidence,
         fingerprints=review.reports,
         passed=False,
     )
-    telemetry = PytestTelemetry(args.directory, partition=0, partitions=1, audit=False)
+    return report
+
+
+def verify_run(telemetry, review, report):
+    require(
+        telemetry.selected == len(telemetry.torn_down) == len(review.nodes) == 36
+        and telemetry.torn_down == set(review.nodes)
+        and telemetry.outcomes
+        == Counter({"setup:passed": 36, "call:passed": 36, "teardown:passed": 36}),
+        "Unexpected pytest coverage",
+    )
+    if review.evidence:
+        require(set(review.reports) == set(BUILDERS), "Missing report")
+        require(
+            all(len(set(h)) == 1 for h in review.reports.values()),
+            "Unstable report",
+        )
+    require(
+        git("rev-parse", "HEAD") == report["commit"]
+        and not git("status", "--porcelain"),
+        "Checkout changed during execution",
+    )
+
+
+def run(label):
+    verify_lock()
+    require(
+        sys.flags.optimize == 0 and not git("status", "--porcelain"),
+        "Require clean checkout",
+    )
+    require(os.environ.get("PYTHONHASHSEED") == "0", "Specify PYTHONHASHSEED=0")
+    directory = capture(workspace(), label)
+    directory.mkdir(mode=0o700)
+    review = Review(evidence=label.endswith("e"), reverse=label == "be")
+    report = start_report(review)
+    telemetry = PytestTelemetry(directory, partition=0, partitions=1, audit=False)
     before = io()
     wall, cpu = time.perf_counter(), time.process_time()
     try:
@@ -118,37 +155,14 @@ def run(args):
         )
         if status:
             return int(status)
-        require(
-            telemetry.selected == len(telemetry.torn_down) == len(review.nodes) == 36
-            and telemetry.torn_down == set(review.nodes)
-            and telemetry.outcomes
-            == Counter({"setup:passed": 36, "call:passed": 36, "teardown:passed": 36}),
-            "Unexpected pytest coverage",
-        )
-        if args.evidence:
-            require(set(review.reports) == set(BUILDERS), "Missing report")
-            require(
-                all(len(set(h)) == 1 for h in review.reports.values()),
-                "Unstable report",
-            )
-        require(
-            git("rev-parse", "HEAD") == report["commit"]
-            and not git("status", "--porcelain"),
-            "Checkout changed during execution",
-        )
+        verify_run(telemetry, review, report)
         report["passed"] = True
     finally:
-        write(args.directory / "run.json", report)
+        write(directory / "run.json", report)
     return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "directory", type=Path, help="new directory outside the measured checkout"
-    )
-    parser.add_argument(
-        "--evidence", action="store_true", help="hash outputs in a separate run"
-    )
-    parser.add_argument("--reverse", action="store_true")
-    sys.exit(run(parser.parse_args()))
+    parser.add_argument("label", choices=LABELS)
+    sys.exit(run(parser.parse_args().label))

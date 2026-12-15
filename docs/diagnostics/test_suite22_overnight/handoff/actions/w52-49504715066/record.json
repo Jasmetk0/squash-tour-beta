@@ -1,0 +1,125 @@
+{
+  "run": {
+    "id": 49504715066,
+    "name": "Pre-alpha W52 shared input",
+    "path": ".github/workflows/prealpha-w52-shared-input.yml",
+    "attempt": 1,
+    "created": "2026-12-15T09:09:52Z",
+    "run_started": "2026-12-15T09:09:52Z",
+    "updated": "2026-12-15T09:13:13Z",
+    "head": "72f0c0e3b412a078e6f21e3e8fafe63e40c10760",
+    "status": "success",
+    "count": 1,
+    "jobs": [
+      {
+        "id": 152403843282,
+        "name": "W52 cold lineage and checkpoint decoding",
+        "created": "2026-12-15T09:09:57Z",
+        "started": "2026-12-15T09:09:58Z",
+        "completed": "2026-12-15T09:13:12Z",
+        "status": "success",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "steps": [
+          [
+            "Set up job",
+            "2026-12-15T09:09:59Z",
+            "2026-12-15T09:10:00Z",
+            "success"
+          ],
+          [
+            "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "2026-12-15T09:10:00Z",
+            "2026-12-15T09:10:04Z",
+            "success"
+          ],
+          [
+            "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "2026-12-15T09:10:04Z",
+            "2026-12-15T09:10:05Z",
+            "success"
+          ],
+          [
+            "Install the locked dependencies",
+            "2026-12-15T09:10:05Z",
+            "2026-12-15T09:10:11Z",
+            "success"
+          ],
+          [
+            "Check the W52 workflow and failure handling",
+            "2026-12-15T09:10:11Z",
+            "2026-12-15T09:10:15Z",
+            "success"
+          ],
+          [
+            "Check all consumers against a freshly prepared W52 input",
+            "2026-12-15T09:10:15Z",
+            "2026-12-15T09:13:09Z",
+            "success"
+          ],
+          [
+            "Reject changes to tracked files",
+            "2026-12-15T09:13:09Z",
+            "2026-12-15T09:13:09Z",
+            "success"
+          ],
+          [
+            "Retain the same-job collection and phase evidence",
+            "2026-12-15T09:13:09Z",
+            "2026-12-15T09:13:10Z",
+            "success"
+          ],
+          [
+            "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "2026-12-15T09:13:10Z",
+            "2026-12-15T09:13:10Z",
+            "success"
+          ],
+          [
+            "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "2026-12-15T09:13:10Z",
+            "2026-12-15T09:13:11Z",
+            "success"
+          ],
+          [
+            "Complete job",
+            "2026-12-15T09:13:11Z",
+            "2026-12-15T09:13:11Z",
+            "success"
+          ]
+        ]
+      }
+    ]
+  },
+  "archive": {
+    "artifact_id": 16861917313,
+    "digest": "sha256:5b785f43e501982518e5841784b2f3c4cdcdc401fd11833075cbee4a5b855100",
+    "size_in_bytes": 7874,
+    "name": "w52-input-49504715066-1"
+  },
+  "summary": {
+    "id": 49504715066,
+    "status": "success",
+    "elapsed": 201,
+    "jobs_s": 194,
+    "wait_s": 1,
+    "job_count": 1,
+    "shards_s": 0,
+    "max_shard_s": null,
+    "max_shard_q": null,
+    "active": []
+  },
+  "log_checks": [
+    "2026-12-15T09:10:01.6629554Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +72f0c0e3b412a078e6f21e3e8fafe63e40c10760:refs/remotes/origin/work/suite22-overnight-shared-inputs",
+    "2026-12-15T09:10:02.8854354Z  * [new ref]         72f0c0e3b412a078e6f21e3e8fafe63e40c10760 -> origin/work/suite22-overnight-shared-inputs",
+    "2026-12-15T09:10:04.1111296Z 72f0c0e3b412a078e6f21e3e8fafe63e40c10760",
+    "2026-12-15T09:10:07.0891000Z   Using cached pytest-9.2.0-py3-none-any.whl (411 kB)",
+    "2026-12-15T09:10:15.8620518Z 86 passed in 3.31s",
+    "2026-12-15T09:10:15.9458676Z   TEST_TELEMETRY_PR_HEAD: 72f0c0e3b412a078e6f21e3e8fafe63e40c10760",
+    "2026-12-15T09:10:16.5504512Z platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+    "2026-12-15T09:13:08.4686445Z ================= 46 passed, 360 warnings in 171.35s (0:02:51) =================",
+    "2026-12-15T09:13:10.7268894Z Artifact w52-input-49504715066-1.zip successfully finalized. Artifact ID 16861917313",
+    "2026-12-15T09:13:10.7269815Z Artifact w52-input-49504715066-1 has been successfully uploaded! Final size is 7874 bytes. Artifact ID is 16861917313"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "run": 49498059473,
+  "head": "447400d9ed633f95d6d63e6a16b2dc6ad723763c",
+  "job": 152381137152,
+  "qa": 59,
+  "qa_s": 3.21,
+  "warnings": 360,
+  "pytest_s": 131.43,
+  "archive": {
+    "artifact_id": 16859695881,
+    "digest": "sha256:ae3d569b37d97df4c8a81088c41d24508cf36b6b050752f6f91012cd793117f6",
+    "size_in_bytes": 7911,
+    "name": "w52-input-49498059473-1"
+  },
+  "elapsed_s": 160,
+  "job_s": 154,
+  "wait_s": 2,
+  "events_sha256": "b2af3661ac1353c31c522ff9356754dd4d0b0a412d45fa3b44a78b6211641ceb",
+  "summary_sha256": "4490a218d7178aaf1887a3a30c108b619af57972d6d925fdbdea46ac83fb92ad",
+  "launcher_sha256": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+  "other_reader_sha256": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+  "workflow_sha256": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+  "roster_sha256": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25"
+}

@@ -479,8 +479,10 @@ jobs:
             npm run test -- --no-passWithNoTests
             exit 1
           fi
-          python3 -I "$proof/selector.py" "$proof/completed"
-          if [[ ! -f "$proof/completed" || "$(<"$proof/completed")" != "$GITHUB_SHA" ]]; then
+          # The shell owns both paths. The selector can write its receipt only to fd 3.
+          printf '%s' "$GITHUB_SHA" > "$proof/expected"
+          python3 -I "$proof/selector.py" 3> "$proof/completed"
+          if ! cmp -s "$proof/expected" "$proof/completed"; then
             echo "Missing selector completion. Running full Vitest and failing this step."
             npm run test -- --no-passWithNoTests
             exit 1

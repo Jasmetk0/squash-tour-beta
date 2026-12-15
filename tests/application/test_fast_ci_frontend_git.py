@@ -319,6 +319,28 @@ def test_committed_noop_selector_still_requires_completion(project):
     assert project.run(ok=False) == [FULL]
 
 
+@pytest.mark.parametrize("receipt", ["b'wrong'", "sha[:-1]", "sha + b'\\n'", "sha + bytes([0])"])
+def test_completion_requires_exact_checkout_bytes(project, receipt):
+    (project.repo / HELPER).write_text(
+        "import os\n"
+        "sha = os.environ['GITHUB_SHA'].encode('ascii')\n"
+        f"os.write(3, {receipt})\n"
+    )
+    project.prepare({"Card.tsx": "change"}, 1)
+    assert project.run(ok=False) == [FULL]
+
+
+def test_selector_refuses_a_receipt_path_argument(project, tmp_path):
+    project.prepare({"Card.tsx": "change"}, 1)
+    target = tmp_path / "unauthorized"
+    result = subprocess.run(
+        [sys.executable, "-I", str(project.repo / HELPER), str(target)],
+        cwd=project.repo / "web", env=project.env, capture_output=True, timeout=30, check=False,
+    )
+    assert result.returncode != 0 and b"takes no path arguments" in result.stderr
+    assert not target.exists()
+
+
 def test_missing_direct_test_falls_back_and_fails(project):
     project.prepare({"Card.test.tsx": "changed"}, 1)
     (project.repo / "web/src/Card.test.tsx").unlink()

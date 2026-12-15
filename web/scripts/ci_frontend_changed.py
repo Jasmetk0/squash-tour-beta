@@ -141,7 +141,7 @@ def changed_tests(pr: PullRequest) -> tuple[list[str], bool, bool]:
     return sorted(tests), removed, lost_test
 
 
-def main(completion: Path) -> None:
+def main() -> None:
     pr = PullRequest(
         *(
             os.environ.get(key, "")
@@ -171,9 +171,9 @@ def main(completion: Path) -> None:
         print("Verified diff has no changed or colocated frontend tests.")
     pr.tracked_paths()
     # Written only after successful execution and a final checkout check.
-    with completion.open("x", encoding="ascii") as receipt:
-        receipt.write(pr.checkout + "\n")
+    os.write(3, pr.checkout.encode("ascii"))
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    require(len(sys.argv) == 1, "The selector takes no path arguments")
+    main()

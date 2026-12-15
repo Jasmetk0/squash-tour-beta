@@ -1,5 +1,6 @@
 """Fail closed on omissions from the supplemental W52 fixture checks."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 WORKFLOW = ".github/workflows/prealpha-w52-shared-input.yml"
 QA = "python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py"
-RUN = 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\npython -m tools.run_w52_inputs "$RUNNER_TEMP/w52-evidence"\n'
+RUN = 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\npython -m tools.run_w52_inputs\n'
 
 
 @pytest.fixture
@@ -35,6 +36,7 @@ def require_commands(job):
     assert steps[0]["env"] == {"PYTHONPATH": "src:."}
     assert steps[1]["env"] == {
         "PYTHONPATH": "src:.:tests/api",
+        "TMPDIR": "${{ runner.temp }}",
         "TEST_TELEMETRY_PR_HEAD": "${{ github.event.pull_request.head.sha || github.sha }}",
     }
 
@@ -168,14 +170,46 @@ def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
         w52.CheckInputs.pytest_collection_finish(SimpleNamespace(config=config))
 
 
-def test_python_without_assertions_stops_before_preparation(tmp_path):
-    dst = tmp_path / "evidence"
-    result = subprocess.run(
-        [sys.executable, "-O", "-m", "tools.run_w52_inputs", str(dst)],
+def start_launcher(directory, *args, options=()):
+    return subprocess.run(
+        [sys.executable, *options, "-m", "tools.run_w52_inputs", *args],
         cwd=ROOT, capture_output=True, timeout=30, check=False,
+        env={**os.environ, "RUNNER_TEMP": str(directory), "TMPDIR": str(directory)},
     )
+
+
+def test_python_without_assertions_stops_before_preparation(tmp_path):
+    result = start_launcher(tmp_path, options=("-O",))
     assert result.returncode != 0 and b"W52 requires Python assertions" in result.stderr
-    assert not dst.exists()
+    assert not (tmp_path / "w52-evidence").exists()
+
+
+def test_arbitrary_cli_destination_is_rejected(tmp_path):
+    outside = tmp_path / "other"
+    result = start_launcher(tmp_path, str(outside))
+    assert result.returncode != 0 and b"takes no path arguments" in result.stderr
+    assert not outside.exists() and not (tmp_path / "w52-evidence").exists()
+
+
+def test_temporary_directory_cannot_silently_fall_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path.parent))
+    with pytest.raises(ValueError, match="runner temporary directory"):
+        w52.output_directory()
+
+
+def test_no_prior_evidence_is_consumed_or_overwritten(tmp_path, monkeypatch):
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    output = tmp_path / "w52-evidence"
+    output.mkdir()
+    original = output / "events.jsonl"
+    original.write_bytes(b"old")
+    with pytest.raises(FileExistsError):
+        w52.run(w52.output_directory())
+    assert original.read_bytes() == b"old"
 
 
 @pytest.mark.parametrize("extra", ["pr_critical", "long_season"])

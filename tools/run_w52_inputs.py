@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from tempfile import gettempdir
 
 from tools.pytest_telemetry import PytestTelemetry
 
@@ -21,48 +22,51 @@ INPUTS = {
 }
 
 
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
 def validate_flags(slots, raw):
-    if type(slots) is not bool or type(raw) is not bool:
-        raise ValueError("Expected Boolean W52 fixture flags")
-    if raw and not slots:
-        raise ValueError("Invalid W52 fixture binding")
+    require(type(slots) is bool and type(raw) is bool, "Expected Boolean W52 fixture flags")
+    require(slots or not raw, "Invalid W52 fixture binding")
 
 
 def read_roster():
     rows = json.loads(ROSTER.read_bytes())
     nodes = [node for node, _, _ in rows]
-    if len(nodes) != len(set(nodes)) or {node.split("::")[0] for node in nodes} != set(MODULES):
-        raise ValueError("Missing or duplicate W52 cases")
+    modules = {node.split("::")[0] for node in nodes}
+    require(len(nodes) == len(set(nodes)) and modules == set(MODULES), "Missing or duplicate W52 cases")
     for _, slots, raw in rows:
         validate_flags(slots, raw)
     return rows
 
 
 def check_role(item):
-    if item.get_closest_marker("smoke") is None:
-        raise ValueError(f"Missing smoke marker on {item.nodeid}")
+    require(item.get_closest_marker("smoke") is not None, f"Missing smoke marker on {item.nodeid}")
     for marker in ("long_season", "pr_critical"):
-        if item.get_closest_marker(marker) is not None:
-            raise ValueError(f"Review changed scope of {item.nodeid}")
+        require(item.get_closest_marker(marker) is None, f"Review changed scope of {item.nodeid}")
+
+
+def binding(item):
+    fixtures = set(item.fixturenames)
+    check_role(item)
+    raw = "raw_checkpoint" in fixtures
+    require(raw == ("_checkpoint_input" in fixtures), f"Unexpected checkpoint input for {item.nodeid}")
+    return [item.nodeid, "prepared_slots" in fixtures, raw]
 
 
 def validate_collection(items, expected):
-    actual = []
-    for item in items:
-        fixtures = set(item.fixturenames)
-        check_role(item)
-        if ("raw_checkpoint" in fixtures) != ("_checkpoint_input" in fixtures):
-            raise ValueError(f"Unexpected checkpoint input for {item.nodeid}")
-        actual.append([item.nodeid, "prepared_slots" in fixtures, "raw_checkpoint" in fixtures])
-    if actual != expected:
-        raise ValueError("Review the W52 case list or fixture bindings before accepting changes")
+    actual = [binding(item) for item in items]
+    require(actual == expected, "Review the W52 case list or fixture bindings before accepting changes")
 
 
 def check_environment():
-    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in os.environ or any(key.startswith("GLOBAL_SLOT_") for key in os.environ):
-        raise ValueError("A default W52 run must prepare its own input")
-    if any(key in os.environ for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")):
-        raise ValueError("W52 cannot inherit pytest overrides")
+    supplied = any(key.startswith("GLOBAL_SLOT_") for key in os.environ)
+    require(not supplied and "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" not in os.environ,
+            "A default W52 run must prepare its own input")
+    require(os.environ.keys().isdisjoint({"PYTEST_ADDOPTS", "PYTEST_PLUGINS"}),
+            "W52 cannot inherit pytest overrides")
 
 
 class CheckInputs:
@@ -74,8 +78,7 @@ class CheckInputs:
     @staticmethod
     def pytest_collection_finish(session):
         check_environment()
-        if session.config.getoption("runxfail"):
-            raise ValueError("W52 cannot suppress xfail results")
+        require(not session.config.getoption("runxfail"), "W52 cannot suppress xfail results")
         validate_collection(session.items, read_roster())
 
 
@@ -84,45 +87,46 @@ def fixture_record(event):
     if name not in INPUTS:
         return None
     path, _, line = source.rpartition(":")
-    if (path, event["scope"]) != INPUTS[name] or not line.isdecimal():
-        raise ValueError("Unexpected W52 fixture provider or scope")
+    require((path, event["scope"]) == INPUTS[name] and line.isdecimal(),
+            "Unexpected W52 fixture provider or scope")
     return "fixture", name, event["owner_node_id"]
 
 
 def read_record(event):
     kind = event["kind"]
     if kind == "selection":
-        return "selection", event["node_ids"]
+        return "selection", event["node_ids"], None
     if kind == "fixture_setup":
         return fixture_record(event)
-    if kind != "phase":
-        raise ValueError(f"Unexpected W52 report {kind}")
-    if event["outcome"] != "passed" or event["xfail"] is not False:
-        raise ValueError("Incomplete W52 execution")
+    require(kind == "phase", f"Unexpected W52 report {kind}")
+    require(event["outcome"] == "passed" and event["xfail"] is False, "Incomplete W52 execution")
     return "phase", event["node_id"], event["phase"]
 
 
+def case_records(node, raw, first):
+    if node == first:
+        yield "fixture", "_checkpoint_input", MODULES[1]
+    if node.startswith(MODULES[1] + "::"):
+        yield "fixture", "_clean_memo", node
+    if raw:
+        yield "fixture", "raw_checkpoint", node
+    for phase in ("setup", "call", "teardown"):
+        yield "phase", node, phase
+
+
 def expected_records(roster):
-    yield "selection", [row[0] for row in roster]
+    yield "selection", [row[0] for row in roster], None
     yield "fixture", "prepared_slots_w52", ""
     yield "fixture", "prepared_slots", ""
     first = next(node for node, _, raw in roster if raw)
     for node, _, raw in roster:
-        if node == first:
-            yield "fixture", "_checkpoint_input", MODULES[1]
-        if node.startswith(MODULES[1] + "::"):
-            yield "fixture", "_clean_memo", node
-        if raw:
-            yield "fixture", "raw_checkpoint", node
-        for phase in ("setup", "call", "teardown"):
-            yield "phase", node, phase
+        yield from case_records(node, raw, first)
 
 
 def verify_run(events, roster):
     """Require every producer before its consumer, including per-test memo cleanup."""
     observed = filter(None, map(read_record, events))
-    if list(observed) != list(expected_records(roster)):
-        raise ValueError("Incomplete or out-of-order W52 evidence")
+    require(list(observed) == list(expected_records(roster)), "Incomplete or out-of-order W52 evidence")
 
 
 def run(output):
@@ -144,5 +148,14 @@ def run(output):
     return 0
 
 
+def output_directory():
+    # The runner supplies its own private temporary root, independent of PR inputs.
+    root = Path(gettempdir())
+    expected = Path(os.environ["RUNNER_TEMP"])
+    require(expected.is_absolute() and root.samefile(expected), "W52 requires the runner temporary directory")
+    return root / "w52-evidence"
+
+
 if __name__ == "__main__":
-    sys.exit(run(Path(sys.argv[1])))
+    require(len(sys.argv) == 1, "The W52 launcher takes no path arguments")
+    sys.exit(run(output_directory()))

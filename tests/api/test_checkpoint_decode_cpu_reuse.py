@@ -32,18 +32,15 @@ def _memo():
 
 
 def _backup(source, path):
-    # A missing input must never be recreated as an empty database.
-    for suffix in ("-wal", "-shm", "-journal"):
-        sidecar = path.with_name(path.name + suffix)
-        if sidecar.exists() or sidecar.is_symlink():
-            raise FileExistsError(sidecar)
-    if not isinstance(source, (str, os.PathLike)):
-        from tests.support.sqlite_seed import SQLiteSeed
+    from tests.support.sqlite_seed import SQLiteSeed, _require_standalone
 
-        if not isinstance(source, SQLiteSeed):
-            raise TypeError("Expected a SQLite path or sealed seed")
+    if isinstance(source, SQLiteSeed):
         source.clone(path)
         return
+    if not isinstance(source, (str, os.PathLike)):
+        raise TypeError("Expected a SQLite path or sealed seed")
+    _require_standalone(path)
+    # A missing input must never be recreated as an empty database.
     uri = Path(source).absolute().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as src:
         with path.open("xb"):

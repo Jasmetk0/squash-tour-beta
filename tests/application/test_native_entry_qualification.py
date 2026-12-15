@@ -218,8 +218,11 @@ def test_opening_notice_is_public_only_from_the_signed_opening_command():
         "play_week": entry_position(calendar, 8).model_dump(mode="json"),
     }
     receipt = Record(
-        request={"command": {"action": "resolve-live-entry", "data": {"scope": "fax-opening-week.v1"}}},
-        result={"action": "resolve-live-entry", "entry": {
+        command_id="entry",
+        request={"explicit_confirmation": True, "command": {
+            "action": "resolve-live-entry", "command_id": "entry", "data": {"scope": "fax-opening-week.v1"},
+        }},
+        result={"action": "resolve-live-entry", "command_id": "entry", "entry": {
             "schema_version": "fax_opening_week.v1", "opening_public_event": dict(event, private=True),
             "week": week, "validation": {"secret": "not public"},
             "preannounced_hosts": [{"host_country": "SWE", "play_week": entry_position(calendar, 1).model_dump(mode="json")}],

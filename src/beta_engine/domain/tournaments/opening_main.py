@@ -97,7 +97,10 @@ def _confirmed_entry(receipt, scope):
 
 
 def _require_opening_publication(first, event, entry):
-    _confirmed_entry(first, {"scope": "fax-opening-week.v1"})
+    try:
+        _confirmed_entry(first, {"scope": "fax-opening-week.v1"})
+    except ValueError as exc:
+        raise ValueError("Invalid opening public event") from exc
     if (
         event["kind"] != "opening_edition_announced"
         or event["week"] != entry["week"]

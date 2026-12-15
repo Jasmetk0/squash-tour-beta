@@ -206,8 +206,9 @@ def second_week_tour():
     current = {"schema_version": "fax_second_week.v1", "week": at(1).model_dump(mode="json"),
                "prior_notices": [host, first], "announcements": [live_notice("USA", 1, 4)]}
     def receipt(scope, entry):
-        cmd = {"action": "resolve-live-entry", "data": {"scope": scope}}
-        return SimpleNamespace(request={"command": cmd}, result={"action": cmd["action"], "entry": entry})
+        cmd = {"action": "resolve-live-entry", "command_id": scope, "data": {"scope": scope}}
+        return SimpleNamespace(command_id=scope, request={"command": cmd, "explicit_confirmation": True},
+                               result={"action": cmd["action"], "command_id": scope, "entry": entry})
 
     return SimpleNamespace(
         editions=(), opening_finals_race=object(), week=at(1),
@@ -274,7 +275,7 @@ def regular_state():
         "announcements": [live_notice("FRA", 2, 10)], "draws": ["event-5", "event-6"],
     }
     receipt = CalendarTourReceipt(
-        command_id=command["command_id"], request={"command": command},
+        command_id=command["command_id"], request={"command": command, "explicit_confirmation": True},
         result={"command_id": command["command_id"], "action": command["action"], "entry": entry},
     )
     return SimpleNamespace(receipts=(receipt,), editions=(), opening_finals_race=object(), week=now)

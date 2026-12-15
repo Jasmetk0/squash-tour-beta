@@ -18,10 +18,11 @@ Never collapse status labels. A `[DECIDED]` rule, `[PROVISIONAL]` direction, `[T
 
 ## Start here and working model
 
-Read `CURRENT_STATE.md` for the audited baseline, gaps and next Codex task, then
+Read `CURRENT_STATE.md` for the audited baseline, gaps and next task, then
 `ROADMAP.md` for the pre-alpha dependency path. The Master chapter 36 owns the
-Development Operating Model: user = product owner and merge decision; Work =
-technical lead/continuity/task preparation; Codex = implementation and review.
+Development Operating Model: user = product owner and merge decision; coordinating
+ChatGPT conversation = technical lead, continuity, implementation and review coordination;
+Codex = optional bounded repository implementation or review.
 Verify current `buuk`, latest merge and actual code before choosing work. One
 coherent vertical slice per PR; prefer integration blockers over isolated polish.
 For the month-long Claude trial, current repair handoff and review checklist, use
@@ -29,10 +30,7 @@ For the month-long Claude trial, current repair handoff and review checklist, us
 Update current-state evidence when its boundary changes, and consolidate Master
 updates at checkpoints/on request. Return the complete Master after changing it.
 Consider an integration checkpoint after 5–10 significant PRs or a subsystem.
-In the ordinary ChatGPT + Codex workflow, ChatGPT owns planning, Master continuity
-and review coordination; Codex owns repository implementation, debugging, tests and
-PR preparation. The user owns product decisions and merge. Prepare one complete
-Codex task at a time; do not duplicate implementation in both environments.
+**Unified ChatGPT workflow (owner-confirmed, 15 December 2026):** Chat and Work are now one ChatGPT experience. Historical references to Work mean the coordinating technical-lead role, not a separate required mode or product capability. Use the same conversation for planning, implementation, testing, documentation and review when its tools suffice. Codex remains optional for a justified bounded task; ChatGPT and Codex draw from a shared allowance. Choose the lightest adequate available model/effort and avoid duplicate work. Prepare a Codex prompt only when actually delegating or handing off. The user owns product decisions and merge. Before any uncertain removal or modification, pause and seek owner approval; preserve history and verified contracts.
 Pre-alpha scope comes from the entire Master, with §31.41 governing the first
 release for the functions it reschedules. Include applicable decided rules and
 sufficiently specified strong directions. Preserve PROVISIONAL/OPEN/DEFERRED labels. Resolve necessary
@@ -47,9 +45,9 @@ autonomous; genuinely open product mechanics require the owner's decision.
 
 For historical ATP Tour and Grand Slam editions, read the [research and edition approval workflow](docs/ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md) before editing source data, calendar mappings or sporting profiles. Complete the historical research phase first, then submit one W52 conversion proposal per edition. Radim must explicitly approve each exact proposal before it is written to a production package. Planned tournament dates and draw capacities govern the proposal; incidental match moves and withdrawals remain source context.
 
-**Project-wide release compliance (owner decision 29 November 2026):** Follow the [product-wide legal, compliance and external-release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for all code, content, dependencies, data, assets, integrations and distribution. Identify material risks at intake, record them in relevant PRs, and have Work maintain one release risk/clearance register. No external release (including free demos or external testing) without scope-specific review, resolution or exclusion of release-blocking risks, mandatory engineering evidence and explicit owner approval. This is independent of internal technical acceptance and applies beyond tennis.
+**Project-wide release compliance (owner decision 29 November 2026):** Follow the [product-wide legal, compliance and external-release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for all code, content, dependencies, data, assets, integrations and distribution. Identify material risks at intake, record them in relevant PRs, and have the coordinating ChatGPT conversation maintain one release risk/clearance register. No external release (including free demos or external testing) without scope-specific review, resolution or exclusion of release-blocking risks, mandatory engineering evidence and explicit owner approval. This is independent of internal technical acceptance and applies beyond tennis.
 
-**Historical data rights (owner request 29 November 2026):** Before historical tennis data collection, review [the rights and release gate](docs/TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Work owns permission tracking and the legal release backlog. Pause systematic extraction from restricted or unclear sources pending permission or reviewed legal basis; sporting verification and owner edition approval do not clear distribution rights. Do not distribute uncleared historical packages or branding. Preserve the independent fictional FAX path.
+**Historical data rights (owner request 29 November 2026):** Before historical tennis data collection, review [the rights and release gate](docs/TENNIS_DATA_RIGHTS_RELEASE_GATE.md). The coordinating ChatGPT conversation owns permission tracking and the legal release backlog. Pause systematic extraction from restricted or unclear sources pending permission or reviewed legal basis; sporting verification and owner edition approval do not clear distribution rights. Do not distribute uncleared historical packages or branding. Preserve the independent fictional FAX path.
 
 Project map: `src/beta_engine/domain` pure rules; `application` commands/services;
 `infrastructure` persistence/adapters; `api/routers` HTTP; `web/src` Admin/Viewer;

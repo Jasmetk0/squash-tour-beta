@@ -8,7 +8,7 @@ Edice je jedna série v jednom zdrojovém roce. Rozsah zahrnuje mužskou dvouhru
 
 ## Právní a licenční podmínky (29. listopadu 2026)
 
-Před další systematickou rešerší a před jakoukoli externí distribucí postupuj podle [právní a licenční brány](TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Work eviduje oprávnění ke sběru a distribuci odděleně od sportovní úplnosti a schválení W52. U omezených či právně nejasných zdrojů pozastav systematické získávání do doložení oprávnění nebo právně posouzeného základu. Nevyřešené balíčky se nesmějí veřejně šířit; interní technická akceptace a fiktivní FAX zůstávají samostatné.
+Před další systematickou rešerší a před jakoukoli externí distribucí postupuj podle [právní a licenční brány](TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Řídicí konverzace ChatGPT eviduje oprávnění ke sběru a distribuci odděleně od sportovní úplnosti a schválení W52. U omezených či právně nejasných zdrojů pozastav systematické získávání do doložení oprávnění nebo právně posouzeného základu. Nevyřešené balíčky se nesmějí veřejně šířit; interní technická akceptace a fiktivní FAX zůstávají samostatné.
 
 ## 1. Rešerše původních tenisových dat
 
@@ -30,7 +30,7 @@ Pokrytí znamená doložený nominální rozsah podle tabulky, s výslovným sta
 
 ## 2. Návrh převodu jedné edice
 
-Po dokončení zdrojové etapy vezmi jednu edici, počínaje od roku 1990. Rutinní převod a datovou práci dělej v běžných ChatGPT chatech bez čerpání Codex kreditů. Složité společné formáty a změny enginu koordinuje Work podle Masteru §36.
+Po dokončení zdrojové etapy vezmi jednu edici, počínaje od roku 1990. Rutinní převod a datovou práci dělej přímo v ChatGPT; Codex využívej jen pro odůvodněnou ohraničenou práci v rámci sdíleného limitu. Složité společné formáty a změny enginu koordinuje řídicí konverzace ChatGPT podle Masteru §36.
 
 Předlož vlastníkovi jeden kontrolovatelný návrh se stabilním ID edice a konkrétními verzemi zdrojů. U každého převáděného údaje ukaž **dobový plán → hodnotu pro engine → odůvodnění volby**. Rozepiš Category/Series/Edition, kvalifikaci a hlavní soutěž, W52 týdny a dny kol, počty hráčů, WC, nasazení, BYE, postupy, bodování a všechny squashové adaptace. Použij [stávající W52 pravidla](ATP_EARTH_WEEK_MAPPING_V1.md) a [kontrakt sportovních profilů](ATP_SQUASH_SPORTING_PROFILES_V1.md). Zdrojový rok a datum ponech vedle výsledné Run Season/Week. Výslovně ukaž nejasnosti kolem překryvů, hranic sezon, ISO W53 a formátů, které engine neumí vyjádřit. Zkušební projekce ve výzkumných souborech je diagnostika. Produkční sloty a adaptace získají platnost schválením podle další části.
 
@@ -42,7 +42,7 @@ Dosavadní výzkumné návrhy a testovací profily zůstávají podklady. Při p
 
 ## 4. Implementace a ověření
 
-Po potvrzení edice uplatni schválený návrh ve stávajícím verzovaném modelu Category/Series/Calendar/Setup. Pracuj v kontrolovatelných Draft dávkách a před úpravou sdíleného katalogu zkontroluj ostatní otevřené PR. Více předem schválených edic smí být v jedné datové dávce. Každý souhlas zůstává dohledatelný k jednotlivé edici. Work vlastní koordinaci sdíleného runtime a integrační ověření. Radim rozhoduje o merge.
+Po potvrzení edice uplatni schválený návrh ve stávajícím verzovaném modelu Category/Series/Calendar/Setup. Pracuj v kontrolovatelných Draft dávkách a před úpravou sdíleného katalogu zkontroluj ostatní otevřené PR. Více předem schválených edic smí být v jedné datové dávce. Každý souhlas zůstává dohledatelný k jednotlivé edici. Řídicí konverzace ChatGPT vlastní koordinaci sdíleného runtime a integrační ověření. Radim rozhoduje o merge.
 
 Ověř stabilní identitu, vazbu profilu na skutečný výskyt, správný W52 kalendář včetně podporovaného posunu, Preview, Confirm, explicitní Save a plánování z připnutého Saved zdroje po restartu. Pro stav **odehráno a obnoveno** musí skutečný HTTP/SQLite Run projít Entry, kvalifikací podle formátu, hlavní soutěží, publikací bodů, Save a opětovným otevřením. Testovací kandidáty a produkční ověření vykazuj podle jejich skutečného rozsahu. Používej cílené testy a příslušné existující audity.
 

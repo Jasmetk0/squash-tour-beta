@@ -6,7 +6,7 @@ This directory is a long-lived research library for **all planned versions** of 
 
 Follow [AGENTS.md](../AGENTS.md) and the existing documentation precedence. The canonical product authority remains [SQUASH_ENGINE_MASTER_VISION.md](../SQUASH_ENGINE_MASTER_VISION.md) and newer explicit owner decisions. [CURRENT_STATE.md](../CURRENT_STATE.md) is implementation evidence, not proof of everything envisioned; [ROADMAP.md](../ROADMAP.md) summarizes delivery dependencies.
 
-A study must **never** silently convert a `[LATER]`, `[OPEN]`, `[PROVISIONAL]` or research hypothesis into a `[DECIDED]` pre-alpha requirement. Only the product owner can accept product changes. ChatGPT Work coordinates assessment and any later proposal for canon/implementation. AI-generated research is subject to independent verification.
+A study must **never** silently convert a `[LATER]`, `[OPEN]`, `[PROVISIONAL]` or research hypothesis into a `[DECIDED]` pre-alpha requirement. Only the product owner can accept product changes. The coordinating ChatGPT conversation (technical lead) coordinates assessment and any later proposal for canon/implementation. AI-generated research is subject to independent verification.
 
 ## Workflow
 

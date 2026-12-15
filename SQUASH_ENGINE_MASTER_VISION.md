@@ -7268,8 +7268,8 @@ V87 zde konsoliduje výslovná produktová potvrzení, nikoliv merge Claude runt
 ## 36.1 Role a autorita
 
 - Uživatel je product owner / game designer: rozhoduje produktová pravidla, skutečné otevřené chování a schvaluje merge PR. Nemusí určovat architekturu, pořadí souborů, databázové změny nebo testovací strategii.
-- ChatGPT Work je technical lead: ověřuje GitHub, udržuje kontext, hodnotí závislosti, navrhuje jeden nejlepší další řez, aktualizuje Master a připravuje hotové zadání pro Codex.
-- Codex je dostupné implementační prostředí pro repository, kód, debugging, migrace, testy, build, integrační ověření, review a PR; novější úsporný výchozí postup je v 36.8. Work a Codex nemají duplicitně implementovat stejný úkol. Při nedostupnosti nástroje agent pravdivě popíše hranici a dodá předatelné zadání; nesmí předstírat spuštění Codexu.
+- Řídicí konverzace ChatGPT je technical lead: ověřuje GitHub, udržuje kontext, hodnotí závislosti, navrhuje nejlepší další řez, aktualizuje Master, přímo implementuje dostupnými nástroji a koordinuje review. Při odůvodněném předání připraví zadání pro Codex. Historické označení Work pojmenovává tuto roli, nikoli nově nutný režim.
+- Codex je dostupné implementační prostředí pro repository, kód, debugging, migrace, testy, build, integrační ověření, review a PR; novější úsporný výchozí postup je v 36.8. ChatGPT a Codex nemají duplicitně implementovat stejný úkol. Při nedostupnosti nástroje agent pravdivě popíše hranici a dodá předatelné zadání; nesmí předstírat spuštění Codexu.
 - GitHub a aktuální kód/testy jsou zdrojem pravdy o implementaci. Tento Master je produktový canon a přenosná handoff paměť; statusové značky zůstávají oddělené od implementace.
 - Pořadí autority: novější explicitní uživatelské rozhodnutí → canonical Master → podřízená constitution → relevantní specifikace; stará dokumentace/kód jsou pouze historie či evidence. Technický a dokumentační drift agent opravuje sám. Nové sportovní pravidlo ani OPEN matematiku nesmí odvodit z existujícího defaultu.
 
@@ -7301,12 +7301,12 @@ Přibližně po 5–10 významných PR nebo po velkém subsystému zvážit chec
 
 GitHub používat aktivně pro stav a historii. Context7 jen při závislosti správnosti na dokumentaci externí knihovny/API. Figma později pro cílený design; Linear zatím není paralelní source of truth. Nedostupný Codex Security neblokuje vývoj. Neslibovat dostupnost pluginu bez skutečného nástroje.
 
-Významné předání obsahuje: **Stav**, **Nejlepší další krok**, **Co mám udělat já** a při následné implementaci kompletní **Codex prompt**. Uživatel dostane jednu jasnou instrukci, ne pět technických variant. Pokud není nic potřeba, agent to řekne a pokračuje v autorizovaném úkolu. Merge provádí uživatel.
+Významné předání obsahuje: **Stav**, **Nejlepší další krok**, **Co mám udělat já** a při skutečném předání implementace do Codexu kompletní **Codex prompt**. Uživatel dostane jednu jasnou instrukci, ne pět technických variant. Pokud není nic potřeba, agent to řekne a pokračuje v autorizovaném úkolu. Merge provádí uživatel.
 
 
 ## 36.7 ChatGPT a volitelné předání Codexu (14. 10. 2026)
 
-**[ROZHODNUTO — NOVĚJŠÍ PRACOVNÍ POKYN]** Pokračovací ChatGPT chat smí programovat přímo dostupnými nástroji nebo využít Codex; Codex není povinnou podmínkou. Před každým uceleným PR uvede, co půjde nově dělat, a dodá konkrétní kopírovatelný prompt pro implementační úkol spolu s doporučeným modelem Codexu a reasoning režimem i krátkým odůvodněním. Je-li implementace předána, stejný řez se neprogramuje souběžně dvakrát. Po dokončení uvede další řez. Nedostupné nástroje nebo neprovedené spuštění nesmí předstírat; může předat prompt uživateli.
+**[ROZHODNUTO — NOVĚJŠÍ PRACOVNÍ POKYN]** Pokračovací ChatGPT chat smí programovat přímo dostupnými nástroji nebo využít Codex; Codex není povinnou podmínkou. Před každým uceleným PR uvede, co půjde nově dělat; při skutečném předání do Codexu dodá konkrétní kopírovatelný prompt spolu s doporučeným dostupným modelem a reasoning režimem i krátkým odůvodněním (§36.8–36.9). Je-li implementace předána, stejný řez se neprogramuje souběžně dvakrát. Po dokončení uvede další řez. Nedostupné nástroje nebo neprovedené spuštění nesmí předstírat; může předat prompt uživateli.
 
 Model je pracovní doporučení, nikoli sportovní canon ani trvale pevná verze: ověřit dostupnost v uživatelově klientu a aktuální oficiální dokumentaci, volit podle složitosti a nákladů. Běžná implementace nemá automaticky vyžadovat nejdražší režim. Review a relevantní finální HEAD kontroly zůstávají povinné bez ohledu na použitý model. Merge provádí pouze uživatel.
 
@@ -7316,3 +7316,9 @@ Model je pracovní doporučení, nikoli sportovní canon ani trvale pevná verze
 **[ROZHODNUTO — NOVĚJŠÍ PRACOVNÍ POKYN]** Primárně implementovat přímo nástroji pokračovacího ChatGPT chatu. Běžné opravy, frontend, dokumentace, čisté časové výpočty a obvyklé testy samy nevyžadují Codex. Kredity použít cíleně tam, kde pomohou s náročnou transakční kompatibilitou, historií, souběhem, recovery nebo těžkou regresí. Před delegací uvést konkrétní důvod, ohraničené zadání, dostupný model a reasoning; automaticky nevolit nejdražší režim. Modelová nabídka a spotřeba nejsou trvalý produktový canon.
 
 Při vyčerpání kreditů zachovat stejnou branch/PR a předat aktuální commit, změněné soubory, provedené/pending kontroly a nejbližší krok. ChatGPT pokračuje v téže práci dostupnými nástroji; nezačíná duplicitní implementaci ani druhý PR pro tutéž věc. Před každým PR vysvětlí funkční výsledek a po dokončení navazující řez. Relevantní finální HEAD kontroly, pravdivá evidence a uživatelův merge zůstávají beze změny. Neprohlašovat dostupnost nebo spuštění nástroje, který není k dispozici.
+
+## 36.9 Sjednocené ChatGPT a konsolidace práce (15. 12. 2026)
+
+**[ROZHODNUTO — AKTUALIZACE PRACOVNÍHO PROTOKOLU]** Vlastník potvrdil přechod na sjednocené prostředí ChatGPT: dřívější Chat a Work již nejsou samostatné režimy. Historické označení Work v dokumentech a PR znamená řídicí roli technical lead, nikoli podmínku samostatného prostředí. ChatGPT může v téže konverzaci plánovat, implementovat, testovat, dokumentovat a koordinovat review prostřednictvím skutečně dostupných nástrojů. Codex je volitelný pro odůvodněnou ohraničenou práci; ChatGPT a Codex sdílejí limit, proto volit nejlehčí dostačující dostupný model a reasoning, využívat existující důkazy a nepřipravovat zbytečná duplicitní zadání. Přesné modely a limity nejsou trvalý canon.
+
+V Phase 9 přednostně konsolidovat ověřené výsledky, evidovat závislosti a překryvy a uzavírat pouze prokazatelně nepotřebné PR se zachovanou historií. U nejasného odstranění nebo úpravy vyžádat předem souhlas vlastníka. Nezaměňovat dočasnou integrační sestavu za skutečný buuk; neztratit unikátní testované kontrakty, determinismus, integritu historie ani obnovitelnost. Merge a nerozhodnuté produktové změny zůstávají výhradně v kompetenci vlastníka. Historické záznamy se nepřepisují pouze kvůli názvu rozhraní.

@@ -1,17 +1,17 @@
 # Historical tennis data — rights and release gate
 
-**Owner request, 2026-11-29.** Work must plan for source permissions and intellectual-property clearance of the historical ATP/Grand Slam packages before any public release. This document records an operational precaution and open legal questions, not a legal opinion, granted licence or assertion that existing research is lawful/unlawful. Technical acceptance and rights clearance are independent. Do not change the Master's sporting rules or internal technical acceptance criteria on this basis.
+**Owner request, 2026-11-29.** The coordinating ChatGPT technical lead must plan for source permissions and intellectual-property clearance of the historical ATP/Grand Slam packages before any public release. This document records an operational precaution and open legal questions, not a legal opinion, granted licence or assertion that existing research is lawful/unlawful. Technical acceptance and rights clearance are independent. Do not change the Master's sporting rules or internal technical acceptance criteria on this basis.
 
 This is the tennis-specific workstream under the [product-wide legal, compliance and external-release gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md). Both gates apply; completion of this workstream alone cannot clear the entire product for external release.
 
 ## 1. Immediate research boundary
 
-- Treat PR #1919 and other historical references as uncleared research, not a redistributable dataset. Verify repository/artifact visibility and access; do not publish or mirror uncleared data, PDFs, logos or screenshots. Escalate any existing public exposure to Work and the owner; do not silently delete history or change visibility.
+- Treat PR #1919 and other historical references as uncleared research, not a redistributable dataset. Verify repository/artifact visibility and access; do not publish or mirror uncleared data, PDFs, logos or screenshots. Escalate any existing public exposure to the coordinating ChatGPT technical lead and the owner; do not silently delete history or change visibility.
 - Before further systematic extraction from each source, check applicable terms, licence, rights holder, collection method, territory and intended use. ATP's published terms prohibit systematic retrieval for a database without prior express written permission. Pause systematic collection from ATP and similarly restricted or unclear sources pending permission or a documented legal basis reviewed by qualified counsel. Manual/AI-assisted collection, alternative mirrors, combining sources and student/private use are not automatic exemptions. Do not bypass restrictions, authentication, paywalls or technical blocks.
 - Continue engine development, fictional FAX fixtures, rights inventory, source-permission assessment and research from independently verified permitted sources. Preserve provenance and uncertainty. Audit previously collected data, including inherited sources, without assuming that elapsed time or a public URL clears rights.
 - Record facts in original wording and separate source evidence from public payloads. Avoid reproducing protected expressive text, complete documents, graphics or proprietary database arrangements. Data accuracy and permission are distinct. No new commercial use, scraping or publication is authorized by this PR.
 
-## 2. Rights inventory (Work-owned planning deliverable)
+## 2. Rights inventory (technical-lead planning deliverable)
 
 For every source/dataset and material downstream field group, record:
 
@@ -36,7 +36,7 @@ Record permission at the actual scope granted; do not infer redistribution from 
 3. **Grand Slam organisers**: Tennis Australia (https://ausopen.com/), FFT (https://www.rolandgarros.com/), AELTC (https://www.wimbledon.com/), USTA (https://www.usopen.org/). Confirm the actual rights holder for each dataset, name and mark; ATP permission is not presumed to cover all four. Consult ITF and individual tournament organisers where their materials are involved.
 4. **Other providers**: verify original licence and upstream provenance of every secondary archive and data feed. Do not assume Wikipedia, public GitHub repositories or archived copies grant rights in underlying third-party data.
 
-Ask about independent/student development, historical coverage from 1990 onward, non-live simulation with fictional players, private testing, future free/paid distribution, optional packages/mods, derived data, export and commercial terms. Request written scope, fee/royalty, territory, term, attribution, update rights and any restrictions. Work prepares the outreach draft and tracks replies; owner authorizes external communications and contracts. No contact has been made, no offer or permission obtained, no price assumed.
+Ask about independent/student development, historical coverage from 1990 onward, non-live simulation with fictional players, private testing, future free/paid distribution, optional packages/mods, derived data, export and commercial terms. Request written scope, fee/royalty, territory, term, attribution, update rights and any restrictions. The coordinating ChatGPT technical lead prepares the outreach draft and tracks replies; owner authorizes external communications and contracts. No contact has been made, no offer or permission obtained, no price assumed.
 
 ## 4. Separate product and distribution boundaries
 
@@ -45,7 +45,7 @@ Ask about independent/student development, historical coverage from 1990 onward,
 - Consider a neutral working public label (e.g. Historical Men's Tennis Tour) subject to clearance. No official ATP/Grand Slam branding, marks, logos, player images or endorsement claims without applicable clearance. Factual reference use needs contextual review. Real-player identities, likenesses and personal data would require separate assessment if introduced; actual player names/results are not required by the current sporting scope.
 - Before external distribution even if free, verify data acquisition AND distribution rights, branding, assets, third-party notices, export/API and package contents. Private/internal pre-alpha sporting tests remain separate from public rights approval and must use lawfully accessible inputs.
 
-## 5. Work checkpoints and acceptance
+## 5. Technical-lead checkpoints and acceptance
 
 | Stage | Required action |
 | --- | --- |
@@ -55,7 +55,7 @@ Ask about independent/student development, historical coverage from 1990 onward,
 | Before public release / monetisation | Owner approves documented scope-specific legal clearance; verify packaging and marketing, applicable licences/attribution; unresolved items excluded |
 | After release | Recheck changed terms, licence expiry, new seasons/sources and new distribution channels; record revocation/remediation procedure |
 
-Work should maintain a named legal/licensing backlog and include unresolved blockers in pre-release reporting. Do not label a sporting profile legally cleared merely because nine evidence groups, owner W52 approval, import tests or simulation checks pass. A future implementation PR may add machine-readable rights metadata and fail-closed packaging checks; this documentation PR does not implement them. The final public-release decision requires owner approval and qualified IP/legal review appropriate to actual markets. Do not assume permission is available or needed for every fact; assess each source and proposed use.
+The coordinating ChatGPT technical lead should maintain a named legal/licensing backlog and include unresolved blockers in pre-release reporting. Do not label a sporting profile legally cleared merely because nine evidence groups, owner W52 approval, import tests or simulation checks pass. A future implementation PR may add machine-readable rights metadata and fail-closed packaging checks; this documentation PR does not implement them. The final public-release decision requires owner approval and qualified IP/legal review appropriate to actual markets. Do not assume permission is available or needed for every fact; assess each source and proposed use.
 
 ## 6. Legal starting points checked 2026-11-29
 

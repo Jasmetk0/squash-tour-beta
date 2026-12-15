@@ -12,6 +12,8 @@ W6 is the fast scenario. The W52/W61/W80 variants are long (``long_season`` mark
 CI runs each in its own job by exact node id, never through a ``-k`` substring.
 """
 
+import json
+
 import pytest
 
 from tests.api.test_calendar_global_slots import ready
@@ -31,11 +33,19 @@ TABLES = {0: {"champion": 100, "finalist": 60, "semifinal": 30},
           1: {"champion": 200, "finalist": 120, "semifinal": 60}}
 
 
+def _assert_same_json(actual, expected, message="Repeated projections differ"):
+    # Equality alone would admit True for 1 and False for 0 in nested projections.
+    assert actual == expected, message
+    assert json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(
+        expected, sort_keys=True, allow_nan=False
+    ), "A repeated read changed the JSON type of a field"
+
+
 def _read_again(server, saved):
     """Independent HTTP read, including the complete post-Save state and HEAD."""
     view = inspect(server)
     if saved is not None:
-        assert view == saved, "Tour changed between post-Save inspections"
+        _assert_same_json(view, saved, "Tour changed between post-Save inspections")
     return view
 
 
@@ -115,7 +125,6 @@ def _plan_second_season(server, width, visited, saved):
 
 def raw(server, path):
     """GET with the shared acceptance timeout; slow reads must remain visible."""
-    import json
     from urllib import error, request
 
     try:
@@ -155,7 +164,7 @@ def tour_fingerprint_free(value):
 
 
 def _check_rules_and_ranking(archive, width):
-    assert [s["season_index"] for s in archive["seasons"]] == [0, 1]
+    _assert_same_json([s["season_index"] for s in archive["seasons"]], [0, 1])
     first, second = archive["seasons"]
     assert first["rules"]["weeks_per_season"] == second["rules"]["weeks_per_season"] == width
     assert first["overview"]["completed_edition_count"] == second["overview"]["completed_edition_count"] == 2
@@ -188,6 +197,7 @@ def _check_values(actual, expected):
         return
     assert actual == expected
     assert all(type(value) is int for value in actual.values())
+    assert all(type(value) is int for value in expected.values())
 
 
 def _check_pair(row, selected, comparison):
@@ -205,6 +215,7 @@ def _check_pair(row, selected, comparison):
 
 
 def _check_direction(detail, selected, comparison):
+    assert type(selected["season_index"]) is type(comparison["season_index"]) is int
     assert type(detail["selected_season_index"]) is int
     assert type(detail["comparison_season_index"]) is int
     assert detail["selected_season_index"] == selected["season_index"]
@@ -233,13 +244,16 @@ def _check_closed_seasons(server, width):
     assert sum(p["awarded_points"] for p in s0["players"]) > 0
     assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
 
-    forward = get(server, "/seasons/1?compare_to=0")["detail"]
-    backward = get(server, "/seasons/0?compare_to=1")["detail"]
-    _check_direction(forward, s1, s0)
-    _check_direction(backward, s0, s1)
-    _check_country_mirror(forward, backward)
+    forward = get(server, "/seasons/1?compare_to=0")
+    backward = get(server, "/seasons/0?compare_to=1")
+    _check_direction(forward["detail"], s1, s0)
+    _check_direction(backward["detail"], s0, s1)
+    _check_country_mirror(forward["detail"], backward["detail"])
     before = closed_season_reads(server)
-    assert before["s0"] == s0 and before["s1"] == s1
+    _assert_same_json(before, {
+        "s0": s0, "s1": s1,
+        "s1_vs_0": without_head(forward), "s0_vs_1": without_head(backward),
+    })
     return archive, before
 
 
@@ -250,10 +264,19 @@ def _check_extension(server, before):
     status, receipt = extend(server, review, "extend-wide-archive")
     assert status == 200 and receipt["simulation_started"] is False, receipt
     extended = closed_season_reads(server)
-    assert tour_fingerprint_free(extended) == tour_fingerprint_free(before)
+    _assert_same_json(tour_fingerprint_free(extended), tour_fingerprint_free(before))
     extended_archive = get(server, "/seasons")
-    assert [s["season_index"] for s in extended_archive["seasons"]] == [0, 1]
+    _assert_same_json([s["season_index"] for s in extended_archive["seasons"]], [0, 1])
     return extended, extended_archive
+
+
+@pytest.mark.pr_critical
+def test_cold_projection_cannot_change_a_json_type():
+    expected = {"rows": [{"titles": 1, "awarded_points": 0}]}
+    _assert_same_json({"rows": [{"awarded_points": 0, "titles": 1}]}, expected)
+    for change in ({"titles": True}, {"awarded_points": False}, {"titles": 1.0}):
+        with pytest.raises(AssertionError, match="JSON type"):
+            _assert_same_json({"rows": [expected["rows"][0] | change]}, expected)
 
 
 @pytest.mark.pr_critical
@@ -288,7 +311,14 @@ def test_consistent_but_incomplete_comparisons_cannot_cover_for_each_other():
     _check_direction(detail, summary, other)
     with pytest.raises(AssertionError):
         _check_direction(detail, other, summary)
+    with pytest.raises(AssertionError):
+        _check_direction(detail, summary | {"season_index": False}, other)
+    with pytest.raises(AssertionError):
+        _check_direction(detail, summary, other | {"season_index": True})
     for group, key in fields:
+        a, b = summary[group]
+        with pytest.raises(AssertionError):
+            _check_direction(detail, summary | {group: [a | {"titles": True}, b]}, other)
         first, second = detail[group]
         wrong_delta = first | {"delta": delta | {"finals": False}}
         wrong_award = first | {"selected": value | {"awarded_points": 0}}
@@ -335,8 +365,8 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         again = get(restarted, "/seasons")
         for old, new in zip(archive["seasons"], again["seasons"], strict=True):
             for key in ("rules", "leading_player", "leading_country", "boundary_command_id"):
-                assert old[key] == new[key]
+                _assert_same_json(old[key], new[key])
         # A cold process reads exactly the same Saved history as before the restart.
-        assert again == extended_archive
-        assert closed_season_reads(restarted) == extended
+        _assert_same_json(again, extended_archive)
+        _assert_same_json(closed_season_reads(restarted), extended)
         assert raw(restarted, "/seasons/2")[0] == 409

@@ -18,6 +18,35 @@ def _require_standalone(path: Path) -> None:
         raise FileExistsError(f"Unexpected SQLite sidecar at {sidecar}")
 
 
+def finish_seed_server(server) -> None:
+    """Do not capture an interrupted or still-running HTTP fixture."""
+    if server.thread.is_alive():
+        server.server.should_exit = True
+        server.thread.join(timeout=10)
+    if server.thread.is_alive():
+        raise RuntimeError("Seed API server did not stop")
+    runtime = getattr(server.app.state, "runtime", None)
+    if runtime is not None:
+        runtime.repository._engine.dispose()
+
+
+def _validate_backup(dst, expected_head):
+    if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+        raise AssertionError("Invalid SQLite backup")
+    rows = dst.execute(
+        "SELECT s.revision_id FROM run_branches b JOIN branch_saved_revisions s "
+        "ON b.run_id=s.run_id AND b.branch_id=s.branch_id AND b.saved_head_revision_id=s.revision_id "
+        "WHERE b.run_id='run' AND b.branch_id='branch'"
+    ).fetchall()
+    if rows != [(expected_head,)]:
+        raise AssertionError("SQLite backup differs from the inspected Saved HEAD")
+
+
+def _digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").digest()
+
+
 @dataclass(frozen=True, slots=True)
 class SQLiteSeed:
     """Keep immutable bytes only. No path is shared between test writers."""
@@ -35,21 +64,20 @@ class SQLiteSeed:
             # Use SQLite's snapshot, including committed pages in the live WAL.
             with closing(sqlite3.connect(uri, uri=True)) as src, closing(sqlite3.connect(backup)) as dst:
                 src.backup(dst)
-                if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
-                    raise AssertionError("Invalid SQLite backup")
-                rows = dst.execute(
-                    "SELECT s.revision_id FROM run_branches b JOIN branch_saved_revisions s "
-                    "ON b.run_id=s.run_id AND b.branch_id=s.branch_id AND b.saved_head_revision_id=s.revision_id "
-                    "WHERE b.run_id='run' AND b.branch_id='branch'"
-                ).fetchall()
-                if rows != [(expected_head,)]:
-                    raise AssertionError("SQLite backup differs from the inspected Saved HEAD")
+                _validate_backup(dst, expected_head)
             _require_standalone(backup)
-            image = backup.read_bytes()
-        return cls(image, sha256(image).digest())
+            # Hash the closed file separately. A short read must never become
+            # its own expected digest merely because quick_check ran earlier.
+            digest = _digest(backup)
+            seed = cls(backup.read_bytes(), digest)
+            _require_standalone(backup)
+            seed.verify()
+        return seed
 
     def verify(self) -> None:
-        if type(self.image) is not bytes or sha256(self.image).digest() != self.digest:
+        if type(self.image) is not bytes or type(self.digest) is not bytes:
+            raise AssertionError("Shared SQLite seed changed to a mutable representation")
+        if sha256(self.image).digest() != self.digest:
             raise AssertionError("Shared SQLite seed changed")
 
     def clone(self, path: Path) -> None:
@@ -60,7 +88,6 @@ class SQLiteSeed:
         # The next attempt needs a fresh target in its own temporary directory.
         with path.open("xb") as target:
             target.write(self.image)
-        with path.open("rb") as copy:
-            if file_digest(copy, "sha256").digest() != self.digest:
-                raise AssertionError("SQLite clone differs from the seed")
+        if _digest(path) != self.digest:
+            raise AssertionError("SQLite clone differs from the seed")
         _require_standalone(path)

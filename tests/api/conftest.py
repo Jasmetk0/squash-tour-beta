@@ -1,6 +1,7 @@
 """Reusable, genuinely produced SQLite input for global-slot acceptance."""
 
 from hashlib import file_digest
+import json
 import os
 from pathlib import Path
 
@@ -13,18 +14,29 @@ def prepared_slots_w52(tmp_path_factory):
     from tests.api.test_calendar_global_slots import ready
     from tests.api.test_calendar_tour_flow import inspect
     from tests.api.test_saved_revision_history_api import ApiServer
-    from tests.support.sqlite_seed import SQLiteSeed
+    from tests.support.sqlite_seed import SQLiteSeed, finish_seed_server
 
     root = tmp_path_factory.mktemp("global-slot-w52")
     live = root / "live.db"
-    with ApiServer(database_url=f"sqlite:///{live}") as server:
-        ready(server, 52)
-        before = inspect(server)
+    server = ApiServer(database_url=f"sqlite:///{live}")
+    try:
+        with server:
+            ready(server, 52)
+            before = inspect(server)
+    finally:
+        # __exit__ is skipped when __enter__ raises during startup.
+        finish_seed_server(server)
     if not before["saved"]:
         raise AssertionError("W52 seed still has a Working Draft")
     seed = SQLiteSeed.capture(live, expected_head=before["saved_head_revision_id"])
     fingerprint = seed.digest
+    receipt = json.dumps(before, sort_keys=True, allow_nan=False)
+    if os.environ.get("GITHUB_EVENT_NAME") == "native_global_slots_acceptance":
+        # Retain the prior basetemp evidence. No consumer reads this copy.
+        seed.clone(root / "seed.db")
     yield seed, before
+    if json.dumps(before, sort_keys=True, allow_nan=False) != receipt:
+        raise AssertionError("A consumer modified the W52 HTTP receipt")
     seed.verify()
     if seed.digest != fingerprint:
         raise AssertionError("A consumer replaced the W52 global-slot seed")

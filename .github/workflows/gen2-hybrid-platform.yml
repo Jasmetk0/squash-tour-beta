@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'tests/api/conftest.py'
+      - 'tests/support/sqlite_seed.py'
+      - 'tests/api/test_calendar_global_slots.py'
+      - 'tests/api/test_gen2_internal.py'
       - '.github/workflows/gen2-hybrid-platform.yml'
       - '.github/requirements/gen2-linux-arm64.lock.txt'
       - 'tools/build_gen2_canonical.py'

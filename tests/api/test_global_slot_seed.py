@@ -6,12 +6,13 @@ from contextlib import closing
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_native_full_simulation_prepared_step import _copy
-from tests.support.sqlite_seed import SQLiteSeed
+from tests.support.sqlite_seed import SQLiteSeed, finish_seed_server
 
 pytestmark = pytest.mark.pr_critical
 
@@ -120,7 +121,7 @@ def test_corrupt_or_mutable_input_never_opens_target(live, tmp_path):
     seed = SQLiteSeed.capture(live, expected_head="r1")
     path = tmp_path / "working.db"
     for broken in (replace(seed, digest=b"other"), replace(seed, image=seed.image[:-1]),
-                   replace(seed, image=bytearray(seed.image))):
+                   replace(seed, image=bytearray(seed.image)), replace(seed, digest=bytearray(seed.digest))):
         with pytest.raises(AssertionError, match="seed changed"):
             broken.clone(path)
         assert not path.exists()
@@ -182,3 +183,50 @@ def test_parallel_consumers_and_failed_writer_cannot_change_each_other(live, tmp
         assert [futures[i].result() for i in (0, 2, 3)] == [4, 1, 3]
     assert independent(5) == 5
     seed.verify()
+
+
+@pytest.mark.parametrize("damage", ["truncated", "header", "version", "mutable"])
+def test_failed_backup_read_cannot_authenticate_itself(tmp_path, live, monkeypatch, damage):
+    original_read = Path.read_bytes
+
+    def corrupt(path):
+        image = original_read(path)
+        if path.name != "backup.db":
+            return image
+        if damage == "truncated":
+            return image[:-4096]
+        if damage == "header":
+            return b"!" + image[1:]
+        if damage == "version":
+            return image[:60] + (122).to_bytes(4, "big") + image[64:]
+        return bytearray(image)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", corrupt)
+        with pytest.raises(AssertionError, match="seed changed"):
+            SQLiteSeed.capture(live, expected_head="r1")
+    target = tmp_path / "correct.db"
+    SQLiteSeed.capture(live, expected_head="r1").clone(target)
+    assert version(target) == 0
+
+
+def test_interrupted_api_startup_must_finish_before_pool_disposal():
+    # Component test for cleanup ordering. The W52 source still uses ApiServer.
+    state = SimpleNamespace(should_exit=False)
+    calls = []
+
+    def joined(timeout):
+        assert timeout == 10 and state.should_exit
+        calls.append("joined")
+
+    thread = SimpleNamespace(is_alive=lambda: not calls, join=joined)
+    engine = SimpleNamespace(dispose=lambda: calls.append("disposed"))
+    runtime = SimpleNamespace(repository=SimpleNamespace(_engine=engine))
+    app = SimpleNamespace(state=SimpleNamespace(runtime=runtime))
+    server = SimpleNamespace(thread=thread, server=state, app=app)
+    finish_seed_server(server)
+    assert calls == ["joined", "disposed"]
+    thread.is_alive = lambda: True
+    with pytest.raises(RuntimeError, match="did not stop"):
+        finish_seed_server(server)
+    assert calls == ["joined", "disposed", "joined"]

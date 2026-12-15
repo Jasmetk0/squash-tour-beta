@@ -108,6 +108,7 @@ def require_ranked_draw_tour_entry(authority, state, lifecycle):
 
 def _announced_finals(state, cp, plan, notice, week):
     """Only take up a Saved Main-only field one full week after its signed public event."""
+    from beta_engine.application.fax_finals_receipt import receipt
     from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
     from beta_engine.domain.run_packages import canonical_hash
 
@@ -119,13 +120,18 @@ def _announced_finals(state, cp, plan, notice, week):
             or (week.season_index, week.week) != (0, 61) or notice.ordinal + 1 != week.ordinal):
         return False
     records = [t for t in state.transitions if t.target_week == notice]
-    entries = [r for r in state.receipts if r.command_id == "fax-finals-entry-w61"]
-    if len(records) != 1 or len(entries) != 1:
+    if len(records) != 1:
         return False
-    transition, row = records[0], entries[0]
+    try:
+        row = receipt(state)
+    except ValueError:
+        return False
+    if row is None:
+        return False
+    transition = records[0]
     public = transition.public_event
     event = source.source_event
-    entry = row.result.get("entry", {})
+    entry = row.result["entry"]
     return (
         public.get("kind") == "week_transition_completed"
         and public.get("announced_edition_ids", []).count(FINALS_ID) == 1
@@ -134,14 +140,27 @@ def _announced_finals(state, cp, plan, notice, week):
             week=notice.model_dump(mode="json"), play_week=week.model_dump(mode="json"),
             host_country=event.host_country,
         )
-        and row.request["command"]["action"] == row.result.get("action") == "resolve-live-entry"
-        and row.request["command"]["data"] == {"scope": "fax-finals-week.v1"}
-        and entry.get("schema_version") == "fax_finals_week.v1"
-        and entry.get("week") == week.model_dump(mode="json")
         and entry.get("publication") == canonical_hash(transition.model_dump(mode="json"))
         and entry.get("selection") == source.draw_input.finals_participant_selection_fingerprint
         and entry.get("race") == source.draw_input.finals_race_snapshot_fingerprint
     )
+
+
+def _require_source_schedule(clock, state, cp, source, data):
+    """Retain the historical Race cutoff and the reviewed opening pair schedule."""
+    if source.schema_version == "fax_reference_player_draw.v2":
+        from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
+
+        plan_data = FaxReferenceFinalsPlan.model_validate(source.source_event.event_level_overrides.get(FINALS_KEY))
+        cutoff = clock.ordinal(source.draw_input.finals_target_season_index, plan_data.cutoff_week)
+        if cp.week.ordinal < cutoff:
+            raise ValueError("Native Finals adoption cannot precede the Race cutoff publication")
+    if getattr(state, "opening_finals_race", None) is None or state.week.ordinal != 0:
+        return
+    from beta_engine.application.fax_opening_play import opening_schedule
+
+    if data.schedule != opening_schedule(source):
+        raise ValueError("Opening pair requires the reviewed common Q/Main slots")
 
 
 def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
@@ -188,18 +207,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         data.source_plan_fingerprint,
     ):
         raise ValueError("Saved Draw adoption differs from its authenticated source")
-    if source.schema_version == "fax_reference_player_draw.v2":
-        from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
-
-        plan_data = FaxReferenceFinalsPlan.model_validate(source.source_event.event_level_overrides.get(FINALS_KEY))
-        cutoff = clock.ordinal(source.draw_input.finals_target_season_index, plan_data.cutoff_week)
-        if cp.week.ordinal < cutoff:
-            raise ValueError("Native Finals adoption cannot precede the Race cutoff publication")
-    if getattr(state, "opening_finals_race", None) is not None and state.week.ordinal == 0:
-        from beta_engine.application.fax_opening_play import opening_schedule
-
-        if data.schedule != opening_schedule(source):
-            raise ValueError("Opening pair requires the reviewed common Q/Main slots")
+    _require_source_schedule(clock, state, cp, source, data)
     binding = NativeCanonicalDrawBinding.from_plan(
         plan,
         data.schedule,

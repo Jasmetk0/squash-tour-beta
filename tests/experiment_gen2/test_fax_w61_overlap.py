@@ -11,6 +11,7 @@ import pytest
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.fax_opening_history import CALENDAR
+from beta_engine.application.native_canonical_draw_adoption import _announced_finals
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID, FaxReferenceFinalsPlan
 from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration, WorldTourFinalsRaceConfiguration,
@@ -107,9 +108,14 @@ def nominations(pair, calendar, plan, transition, roster):
 def finals_record(rt, frozen, plan):
     config, race, _, selected = frozen
     component = finals.capture(frozen, rt.world.bootstrap_seed, plan)
-    command = {"command_id": finals.COMMAND, "action": "resolve-live-entry", "data": finals.SCOPE}
+    command = {
+        "command_id": finals.COMMAND, "action": "resolve-live-entry", "data": dict(finals.SCOPE),
+        "expected_saved_head": "controlled-w61", "expected_checkpoint_fingerprint": "a" * 64,
+        "operator_label": "Admin", "audit_reason": "Confirm the signed W61 field",
+    }
     row = CalendarTourReceipt(
-        command_id=finals.COMMAND, request={"command": command},
+        command_id=finals.COMMAND,
+        request={"command": command, "expected_preview_fingerprint": "f" * 64, "explicit_confirmation": True},
         result={"command_id": finals.COMMAND, "action": command["action"], "entry": {
             "schema_version": "fax_finals_week.v1", "week": W61.model_dump(mode="json"),
             "draws": [FINALS_ID], "publication": config.cutoff_transition_fingerprint,
@@ -239,3 +245,85 @@ def test_w61_rejects_incomplete_or_changed_evidence(pair, scenario, case):
         rt.signed.receipts += nominations[:1]
     with pytest.raises((ValueError, G2IntegrityError)):
         require_w61_complete(rt, pair.review)
+
+
+@pytest.fixture
+def signed_field(scenario):
+    """Use the original computed field and Draw in the native announcement check."""
+    rt, _, nominations, draws = scenario
+    final = CalendarTourReceipt.model_validate_json(nominations[1].model_dump_json())
+    rt.signed.receipts += (nominations[0], final)
+    source = draws[0].canonical_binding
+    source.schema_version = "fax_reference_player_draw.v2"
+    rt.cp.competition_root = rt.saved.competition_root
+    return rt.signed, rt.cp, Record(source=source), at(0, 60), W61
+
+
+def test_w61_signed_field_reconstructs_without_mutation(signed_field):
+    state = signed_field[0]
+    row = state.receipts[-1]
+    before = row.model_dump_json()
+    assert _announced_finals(*signed_field)
+    assert finals.receipt(state) is row
+    assert row.model_dump_json() == before
+
+
+def test_w61_requires_one_receipt_at_the_right_week(signed_field):
+    state = signed_field[0]
+    row = state.receipts[-1]
+    state.receipts += (row,)
+    assert not _announced_finals(*signed_field)
+    with pytest.raises(ValueError):
+        finals.receipt(state)
+    state.receipts = state.receipts[:-2]
+    assert finals.receipt(state) is None
+    assert not _announced_finals(*signed_field)
+    state.receipts += (row,)
+    state.week = at(0, 60)
+    assert finals.receipt(state) is None
+    assert not _announced_finals(*signed_field)
+
+
+_CORRUPTIONS = (
+    ("request", "explicit_confirmation", None),
+    ("request", "explicit_confirmation", False),
+    ("request", "explicit_confirmation", 1),
+    ("request", "explicit_confirmation", "true"),
+    ("request", "expected_preview_fingerprint", "incomplete"),
+    ("command", "edition_id", FINALS_ID),
+    ("command", "command_id", "foreign"),
+    ("command", "action", "draw"),
+    ("command", "data", {"scope": "fax-regular-week.v1"}),
+    ("result", "command_id", "foreign"),
+    ("result", "action", "draw"),
+    ("entry", "draws", [FINALS_ID, FINALS_ID]),
+    ("entry", "schema_version", "fax_regular_week.v1"),
+    ("entry", "week", at(0, 60).model_dump(mode="json")),
+)
+
+
+@pytest.mark.parametrize("area,key,bad", _CORRUPTIONS)
+@pytest.mark.parametrize("boundary", ["reader", "adoption"])
+def test_w61_refuses_damaged_selection(signed_field, area, key, bad, boundary):
+    state = signed_field[0]
+    row = state.receipts[-1]
+    target = {
+        "request": row.request, "command": row.request["command"],
+        "result": row.result, "entry": row.result["entry"],
+    }[area]
+    if bad is None:
+        del target[key]
+    else:
+        target[key] = bad
+    if boundary == "reader":
+        with pytest.raises(ValueError):
+            finals.receipt(state)
+    else:
+        assert not _announced_finals(*signed_field)
+
+
+@pytest.mark.parametrize("key", ["publication", "race", "selection"])
+def test_w61_confirmation_alone_cannot_authorize_another_draw(signed_field, key):
+    state = signed_field[0]
+    state.receipts[-1].result["entry"][key] = "0" * 64
+    assert not _announced_finals(*signed_field)

@@ -12,12 +12,20 @@ POLICY = {
 }
 
 
-def _encode(value):
+def _encode(value, *, ascii_only=True):
     # JSON numbers and booleans must remain distinct even if Python considers them equal.
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=ascii_only, allow_nan=False
+    ).encode()
+
+
+def _sporting_fingerprint(value):
+    # Played events and their authority use canonical UTF-8.
+    return hashlib.sha256(_encode(value, ascii_only=False)).hexdigest()
 
 
 def fingerprint(value):
+    # calendar_official._hash uses the JSON default of escaping non-ASCII characters.
     return hashlib.sha256(_encode(value)).hexdigest()
 
 
@@ -46,8 +54,8 @@ def _results(view, edition):
 def _check_sources(event, authority, rows):
     # Rebuild the input of the ranking source hash from the played event,
     # including matches and prepared awards. Do not copy it from the ranking.
-    source = {key: fingerprint(authority[key]) for key in ("edition", "field", "draw")}
-    source["played"] = fingerprint(event)
+    source = {key: _sporting_fingerprint(authority[key]) for key in ("edition", "field", "draw")}
+    source["played"] = _sporting_fingerprint(event)
     assert source["played"] == authority["tournament_fingerprint"]
     awards = {award["player_id"]: award for award in event["prepared_awards"]}
     assert len(awards) == len(event["prepared_awards"]) == len(rows) == 4
@@ -56,7 +64,7 @@ def _check_sources(event, authority, rows):
         award = awards[row["player_id"]]
         assert row["stage"] == award["reached_stage"]
         assert row["main_points"] == award["main_points"]
-        assert row["source_fingerprint"] == fingerprint(dict(source, award=award))
+        assert row["source_fingerprint"] == _sporting_fingerprint(dict(source, award=award))
 
 
 def check_award_sources(events, editions, evidence):

@@ -89,7 +89,8 @@ export function RunNavigationSafeguard({ runId }: { runId: string }): JSX.Elemen
         if (!control.isConnected || control.closest('[data-run-navigation-readonly]') ||
             controlValue(control) === baselines.get(control)) controls.delete(control)
       }
-      return controls.size > 0 || serverDirtyRef.current
+      return controls.size > 0 || serverDirtyRef.current ||
+        Boolean(shell?.querySelector('[data-gen2-draft="true"]'))
     }
     function sync(): void {
       // Prune detached/reverted controls before reporting local dirty evidence.
@@ -151,6 +152,7 @@ export function RunNavigationSafeguard({ runId }: { runId: string }): JSX.Elemen
       sync()
     }
 
+    window.addEventListener('gen2-draft-state', sync)
     sync()
     document.addEventListener('focusin', rememberBaseline, true)
     document.addEventListener('input', recordEdit, true)
@@ -161,6 +163,7 @@ export function RunNavigationSafeguard({ runId }: { runId: string }): JSX.Elemen
     window.addEventListener('beforeunload', beforeUnload)
     window.addEventListener(RUN_NAVIGATION_SAVED, afterSaved)
     return () => {
+      window.removeEventListener('gen2-draft-state', sync)
       shell?.removeAttribute('data-run-form-edited')
       document.removeEventListener('focusin', rememberBaseline, true)
       document.removeEventListener('input', recordEdit, true)

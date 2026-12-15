@@ -6,12 +6,16 @@ import importlib.util
 import json
 import socket
 import threading
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import pytest
+
+from tools.desktop import acceptance_http
 
 SPEC = importlib.util.spec_from_file_location(
     "desktop_launcher", Path(__file__).parents[1] / "desktop/launcher.py")
@@ -233,3 +237,107 @@ def test_shutdown_retains_data_lock_until_late_worker_has_stopped(bundle, tmp_pa
     assert not failures
     with launcher.DataLock(data):
         pass
+
+
+@pytest.fixture
+def no_acceptance_connection(monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("An invalid request reached the transport")
+
+    monkeypatch.setattr(acceptance_http, "HTTPConnection", forbidden)
+
+
+@pytest.mark.parametrize("value", [
+    "", ".", "..", "first/second", r"first\second", "id?key=value", "id#suffix",
+    "%2E", "%252F", "a" * 129, "id\n", None,
+])
+def test_bad_identity_stops_before_any_http_connection(value, no_acceptance_connection):
+    with pytest.raises(ValueError, match="segment"):
+        acceptance.get_json("run-containers", "run-1", "branches", value)
+    with pytest.raises(ValueError, match="segment"):
+        acceptance_http.write_json("POST", "run-containers", value, "branches", body={})
+
+
+def test_portable_created_run_url_is_local_and_names_one_run():
+    prefix = "http://127.0.0.1:5173/admin/runs/"
+    assert acceptance.created_run_id(prefix + "run_1-A?branch=t") == "run_1-A"
+    for url in (
+        prefix + "first/second",
+        prefix + "%2F",
+        prefix.replace("5173", "8000") + "id",
+        prefix.replace("/runs/", "/other/") + "id",
+    ):
+        with pytest.raises(ValueError):
+            acceptance.created_run_id(url)
+
+
+def test_acceptance_rejects_missing_route_and_unsupported_write(no_acceptance_connection):
+    with pytest.raises(ValueError, match="path"):
+        acceptance_http.read_json()
+    with pytest.raises(ValueError, match="write"):
+        acceptance_http.write_json("GET", "run-containers", body={})
+
+
+@pytest.fixture
+def acceptance_loopback(monkeypatch):
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            seen.append((self.command, self.path, json.loads(raw) if raw else None))
+            if self.path == "/redirect":
+                self.send_response(302)
+                self.send_header("Location", "/other")
+            else:
+                self.send_response(404 if self.path == "/missing" else 200)
+            self.end_headers()
+            self.wfile.write(b'{"received":true}')
+
+        do_POST = do_PUT = do_GET
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        calls = []
+
+        def local(host, port, *, timeout):
+            assert host == "127.0.0.1"
+            calls.append((port, timeout))
+            return HTTPConnection(host, server.server_port, timeout=timeout)
+
+        monkeypatch.setattr(acceptance_http, "HTTPConnection", local)
+        thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
+        thread.start()
+        try:
+            yield seen, calls
+        finally:
+            server.shutdown()
+            thread.join(5)
+            assert not thread.is_alive()
+
+
+def test_loopback_api_preserves_methods_query_and_timeouts(acceptance_loopback):
+    seen, calls = acceptance_loopback
+    data = {"received": True}
+    body = {"display_name": "A / B"}
+    for method in ("POST", "PUT"):
+        assert acceptance_http.write_json(method, "run-containers", "run-1", body=body) == (200, data)
+    assert acceptance.get_json("run-branches", query={"run_id": "id&branch=one"}, timeout=180) == data
+    assert acceptance.frontend_ready()
+    assert seen == [
+        ("POST", "/run-containers/run-1", body),
+        ("PUT", "/run-containers/run-1", body),
+        ("GET", "/run-branches?run_id=id%26branch%3Done", None),
+        ("GET", "/admin", None),
+    ]
+    assert calls == [(8000, 60), (8000, 60), (8000, 180), (5173, 2)]
+
+
+def test_loopback_json_errors_are_visible_and_redirects_never_followed(acceptance_loopback):
+    seen, calls = acceptance_loopback
+    assert acceptance_http.read_json("missing") == (404, {"received": True})
+    with pytest.raises(ConnectionError, match="404"):
+        acceptance.get_json("missing")
+    with pytest.raises(ValueError, match="redirect"):
+        acceptance.get_json("redirect")
+    assert [path for _, path, _ in seen] == ["/missing", "/missing", "/redirect"]
+    assert calls == [(8000, 60), (8000, 30), (8000, 30)]

@@ -39,6 +39,11 @@ from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
 )
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
+if __name__ == "__main__" and __package__ is None:
+    from report_output import write_report
+else:
+    from tools.report_output import write_report
+
 SCHEMA = "fax_native_playability_gap_audit.v1"
 # This is the documented initial native Tour bootstrap checkpoint, not an
 # implicit assertion about every Run; expose it as an explicit CLI parameter.
@@ -270,7 +275,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     rendered = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     if args.output:
         # Intentionally no storage/config/API edits: operator chooses output.
-        args.output.write_text(rendered, encoding="utf-8")
+        write_report(args.output, rendered, args.templates, args.category_points)
     else:
         print(rendered, end="")
     print(

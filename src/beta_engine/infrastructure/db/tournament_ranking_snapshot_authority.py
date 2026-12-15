@@ -147,6 +147,16 @@ class TournamentRankingSnapshotAuthorityStore:
         command_id: str,
     ) -> TournamentRankingSnapshotAuthority:
         self._scope(run_id, branch_id, writing=True)
+        from beta_engine.infrastructure.db.run_package_state import get_run_package_state
+        from beta_engine.domain.tournaments.prestart_entry import BINDING
+
+        state = get_run_package_state(self.session, run_id=run_id, branch_id=branch_id)
+        if state and any(
+            e.source_entity_id == event_id and e.entity_kind == "calendar.event.v1"
+            and BINDING in e.payload.get("event_level_overrides", {})
+            for e in state.entities
+        ):
+            raise ValueError("Historical Entry already froze a separate Official publication")
         publication = self.session.get(
             PublishedOfficialRankingModel,
             (run_id, branch_id, ranking_week.ordinal),

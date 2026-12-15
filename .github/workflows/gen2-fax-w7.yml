@@ -1,0 +1,161 @@
+name: Gen II FAX integrated checkpoint
+
+on:
+  push:
+    branches:
+      - 'work/fax-phase2-integrated-w7-20261213'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      G2_L5: '1'
+      G2_SHARE: '1'
+      G2_INCR: '1'
+      G2_K27: '1'
+      G2_SERIAL_RESULT_BYTES: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Check timing, active ownership, canonical Draw and simultaneous Entry
+        run: |
+          python -m pytest -o addopts= -q --maxfail=1 \
+            tests/domain/test_edition_entry_timing.py tests/domain/test_fax_opening_slot_plans.py \
+            tests/application/test_opening_main.py tests/application/test_native_entry_qualification.py \
+            tests/infrastructure/test_fax_saved_draw_origin.py tests/infrastructure/test_gen2_saved_draw.py
+      - name: Authenticate the archived FAX database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: '16667838283'
+          DIGEST: '1e1dae1093e7144c783e9911235788f649777352621259738b264f96fb2c234d'
+          MEMBER: gen2-l5-w7.db
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              member, = [name for name in archive.namelist() if Path(name).name == os.environ["MEMBER"]]
+              with archive.open(member) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          sha256sum "$RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+      - name: Verify the original W7 with native authorities and full Gen II replay
+        run: |
+          mkdir -m 700 fax-verification
+          cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
+          python -u tools/gen2_fax_w7.py
+      - name: Verify source and tracked files
+        if: always() && !cancelled()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD
+      - name: Keep only W7 verification reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-w7-evidence
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
+
+  opening:
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: v4
+            artifact: '16626903553'
+            digest: '828b2439eb15f08d3f3490c0d82880c030fac800d1bb6b65b0535352af96b4e4'
+          - version: v5
+            artifact: '16627639243'
+            digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+      HISTORY: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Authenticate the archived native W2 database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import zipfile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "source.zip") as archive:
+              names = [name for name in archive.namelist() if Path(name).name == "pair.db"]
+              print("Native copies", names)
+              if os.environ["HISTORY"] == "v4":
+                  names = [name for name in names if "test_008_live_qualification_sa0/" in name]
+              else:
+                  names = [name for name in names if name == "test_eleven_notice_slot_and_li0/pair.db"]
+              member, = names
+              with archive.open(member) as src, (root / "source.db").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+          sha256sum "$RUNNER_TEMP/source.db" > "$RUNNER_TEMP/results/input.sha256"
+      - name: Migrate, inspect, exercise the actual Admin and restart
+        run: |
+          mkdir -m 700 fax-verification
+          cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
+          python -u tools/gen2_fax_w2.py "$HISTORY"
+      - name: Verify source and tracked files
+        if: always()
+        run: |
+          sha256sum --check "$RUNNER_TEMP/results/input.sha256"
+          git diff --exit-code HEAD
+      - name: Keep only W2 verification reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-w2-${{ matrix.version }}
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30

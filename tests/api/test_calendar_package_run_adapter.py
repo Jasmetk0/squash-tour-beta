@@ -7,7 +7,7 @@ from beta_engine.domain.rankings.official import RankingWeek
 
 from tests.api.test_saved_revision_history_api import ApiServer, _create_run, _request
 
-from test_season_point_awards_service import make_points_service
+from tests.application.test_season_point_awards_service import make_points_service
 
 
 @pytest.mark.pr_critical

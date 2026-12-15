@@ -16,14 +16,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-def main():
+def _port(value):
+    port = int(value)
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError("port must be between 1 and 65535")
+    return port
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--api-port", type=int, default=8018)
+    parser.add_argument("--api-port", type=_port, default=8018)
     # This is the existing development CORS origin, not an acceptance-only bypass.
-    parser.add_argument("--web-port", type=int, default=5173)
+    parser.add_argument("--web-port", type=_port, default=5173)
     parser.add_argument("--serve", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     workspace = Path(__file__).resolve().parents[1] / "work"
     root = args.root.resolve()
     if root.parent != workspace.resolve() or not re.fullmatch(
@@ -119,8 +126,7 @@ def main():
             "--",
             "--host",
             "127.0.0.1",
-            "--port",
-            str(args.web_port),
+            f"--port={args.web_port}",
             "--strictPort",
         ],
         env={**os.environ, "VITE_API_BASE_URL": api},

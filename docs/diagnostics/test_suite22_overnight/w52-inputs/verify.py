@@ -14,19 +14,49 @@ def read(path):
     return json.loads((ROOT / (path + ".json")).read_bytes())
 
 
-def check_events():
-    result = read("real46")
-    events = gzip.decompress((ROOT / "events.jsonl.gz").read_bytes())
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_workflow(prefix, count):
+    proof = read(prefix + "triggers")
+    assert len(set(proof["paths"])) == len(proof["paths"]) == count
+    assert len(proof["events"]) == 10
+    assert sum(row["already_readers"] for row in proof["events"]) == 4
+    archived = (ROOT / (prefix + "workflow.txt")).read_bytes()
+    assert digest(archived) == proof["file_sha256"]
+    if prefix == "latest/":
+        assert Path(proof["workflow"]).read_bytes() == archived
+    return proof["file_sha256"]
+
+
+def check_events(stage, prefix, count):
+    result = read(prefix + "real46")
+    events = gzip.decompress((ROOT / (prefix + "events.jsonl.gz")).read_bytes())
     assert result["clean"] and result["exit_code"] == 0
-    assert result["pin"] == read("retention")["pins"]["gate"]
-    assert hashlib.sha256(events).hexdigest() == result["events_sha256"]
-    proof = read("triggers")
-    assert result["workflow_sha256"] == proof["file_sha256"]
-    assert hashlib.sha256(Path(proof["workflow"]).read_bytes()).hexdigest() == proof["file_sha256"]
+    assert result["pin"] == read("retention")["pins"][stage]
+    assert result["tree"] == read("retention")["stages"][stage]["tree"]
+    assert digest(events) == result["events_sha256"]
+    assert result["workflow_sha256"] == check_workflow(prefix, count)
     nodes = gate.read_roster()
     gate.verify_run(map(json.loads, events.splitlines()), nodes)
     assert len(nodes) == result["pytest"]["selected_cases"] == 46
     return [node for node, _, raw in nodes if raw]
+
+
+def check_falsifications(stage):
+    raw = gzip.decompress((ROOT / stage / "faults.json.gz").read_bytes())
+    faults = json.loads(raw)
+    assert faults["events_sha256"] == read("real46")["events_sha256"]
+    assert faults["before"] == read("retention")["pins"]["gate"]
+    assert faults["after"] == read("retention")["pins"][stage]
+    original, *changes = faults["rows"]
+    assert original == {"mutation": "untouched", "before": "accepted", "after": "accepted"}
+    assert len(changes) == len({row["mutation"] for row in changes}) == faults["changes"] == 583
+    assert sum(row["before"] != "accepted" for row in changes) == faults["rejected_before"] == 328
+    assert sum(row["after"] != "accepted" for row in changes) == faults["rejected_after"] == 583
+    if stage == "latest":
+        assert faults["new_reader"] == digest(Path(gate.__file__).read_bytes())
 
 
 def check_originals(raw_nodes):
@@ -60,7 +90,13 @@ def check_deltas():
 def main():
     if not __debug__:
         raise RuntimeError("Python assertions must be enabled")
-    check_originals(check_events())
+    first = check_events("gate", "", 13)
+    check_workflow("ordered/", 14)
+    current = check_events("latest", "latest/", 30)
+    assert first == current
+    check_falsifications("ordered")
+    check_falsifications("latest")
+    check_originals(current)
     check_deltas()
     print("Checked the retained local observations. New checkouts require fresh execution.")
 

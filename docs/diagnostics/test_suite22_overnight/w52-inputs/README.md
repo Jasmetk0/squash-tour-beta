@@ -54,6 +54,21 @@ je přidaná závislost 23 dekodérů na `_checkpoint_input`.
 | `0f8d4d32` | Spojení W52, W6 a textu checkpointu. 49/49 rychlých kontrol. [Nezávislé review](shared-0f8d4d32.json) odhalilo mimo jiné chybný kalendář se stejným HEAD a neúplnou kontrolu života producenta. |
 | `ddc502f8` | 69/69 kontrol po opravě. [Párový opakovaný audit](shared-ddc502f8.json) a [obě pořadí](both-orders.json) 23 skutečných odběratelů s nezměněným vstupem. Všechny fáze prošly a text souhlasil s původními daty porovnání A/B/B/A. |
 | `7d259b62` | 7 955 případů ve výchozí kolekci, 5 255 kritických. 72/72 cílených kontrol politiky a obsluhy spuštění. Samostatný příkaz workflow prošel 26/26, což je podmnožina těchto 72. [Reálná dvojice modulů](real46.json) prošla na čerstvém W52 se 46/46 setup, call a teardown. |
+| `8abc3d23` | 7 964 výchozích a 5 264 kritických, [změny kolekce](ordered/additions.json). 150/150 cílených kontrol. Skutečné pořadí výroby a spotřeby pro všechny výskyty včetně 38 resetů memoizace. [Nezávislé prověření](shared-gate-8abc3d23.json) zjistilo možné skrytí neočekávaného úspěchu strict xfail při zděděném `--runxfail`. |
+| `89688b12` | 7 982 výchozích a 5 282 kritických, [123 nových kritických případů](latest/additions.json). 168/168 cílených kontrol za 83,52 s včetně 53 kontrol spouštění. [Nové reálné spuštění](latest/real46.json) i [události](latest/events.jsonl.gz) dokládají všech 46 případů. |
+
+Při přehrání stejného původního záznamu rozlišil první ověřovač 328 z 583
+jednotlivých chyb. [Druhý](ordered/faults.json.gz) i [poslední](latest/faults.json.gz)
+odmítly všech 583. Každý přijal zdravou kontrolu. Nové detekce zahrnují
+přesunuté zahájení fixture za spotřebitele nebo ztrátu resetu. Zkoušky
+měnily pouze data v paměti. [Nezávislé review](shared-gate-89688b12.json)
+navíc ověřilo 46 zdravých syntetických případů a odmítnutí sedmi poruch
+prostředí i po importu, včetně změny až po všech úspěšných voláních.
+Kontroly platí při spuštění, na konci kolekce, při sledovaných přípravách
+a po pytestu. Neposkytují záruku zachycení každé krátké interní změny.
+Při vývoji se lišil otisk YAML od historického archivu. Každá verze má
+nyní vlastní kopii workflow. Ověřovač vyžaduje i shodu aktivního souboru
+a čtečky s nejnovějším měřeným stavem.
 
 První široké měření předcházelo změně dekodéru a dalším kontrolám hodin.
 Evidence se váže vždy na uvedenou etapu. Zkontrolovány jsou [malé
@@ -78,8 +93,11 @@ nespárované změny souborů byly mimo těla přípravy W52 (#2047 a #2166).
 Přidat tyto vstupy bez rozlišení do Native readers by mohlo spouštět i
 dlouhé sezony. **Návrh k rozhodnutí vlastníka** přidává samostatný
 Ready/manual job pouze pro kontrolu sdíleného vstupu.
-[Seznam 13 cest a historických shod](triggers.json) by vybral deset
-změn, z toho čtyři také vybraly Native readers. Nevynecháváme jejich
+[Prvních 13 pravidel](triggers.json) doplnil [čtrnáctý přímý vstup](ordered/triggers.json)
+pro samotný modul cold lineage a dále [16 souvisejících pravidel odvozených z grafu](ordered/edges.json)
+včetně testovacích importů, konfigurace a oficiálního světa FAX.
+[Výsledných 30 pravidel](latest/triggers.json) by vybralo stále stejných deset
+změn. Čtyři z nich současně vybraly Native readers. Nevynecháváme jejich
 nezávislý test ani žádnou dlouhou sezonu. Jde o doplněk pro přímé změny
 přípravy a její kontroly. Další produktové a nepřímé závislosti zůstávají
 v dosavadních akceptacích. Platí i obecné limity filtrů cest GitHubu.
@@ -88,22 +106,29 @@ Oba celé moduly tvoří osm kontrol cold lineage a 38 kontrol dekodéru.
 Celkem 31 vyžaduje připravené sloty a z toho 23 ještě syrový checkpoint.
 Při spuštění je povinná shoda ID, pořadí, vazeb, skutečných providerů,
 scope, vlastníka a úspěchu všech tří fází bez xfail. Jednou za session
-vznikne W52, jednou za modul text a 23krát funkční vstup. Dodaný
-`GLOBAL_SLOT_*` je pro tento job nepřípustný.
+vznikne W52, jednou za modul text a 23krát funkční vstup. Všech 38 testů
+dekodéru musí prokázat reset memoizace. Vyžadujeme označení smoke,
+zapnuté aserce a žádný marker pr_critical ani long_season.
+Dodaný `GLOBAL_SLOT_*`, `BETA_ENGINE_NEW_RUN_SAVED_STORAGE`, `PYTEST_ADDOPTS`
+ani `PYTEST_PLUGINS` nejsou pro tento konkrétní job přípustné.
 [Nezávislá kontrola](shared-gate-7d259b62.json) zachytila i neplatné
 příkazy a chybějící důkazy. Samotné vyvolání provideru nemůže zaručit,
 že jeho hodnotu tělo testu správně použilo. To vyžaduje kontrolu testu.
 
-Jedno lokální spuštění na Pythonu 3.11.16 a SQLite 3.53.1 trvalo
+První lokální spuštění na Pythonu 3.11.16 a SQLite 3.53.1 trvalo
 298,049 s včetně ovladače, 295,449 s proces pytest, 7,095 s kolekce,
 235,265 s CPU a špička 676 076 KiB. Pole odvozené z času pytest
-v lokální telemetrii nevyjadřuje fakturaci. Cena tohoto nového
+v lokální telemetrii nevyjadřuje fakturaci. Poslední běh `89688b12`
+na témže zámku závislostí trval 236,761 s, pytest 234,780 s, kolekce
+4,961 s, CPU 201,842 s a špička 694 400 KiB. Jde o nezávislé průchody
+na sdíleném hostiteli s rozdílným zatížením. Jejich rozdíl nelze připsat
+optimalizaci. Cena tohoto nového
 jobu na hostovaných runnerech je dosud neověřená.
 
 ## Reprodukce
 
 Použijte izolovaný checkout, Python 3.11 a zámek závislostí Fast CI.
-Vstupní proměnné GLOBAL_SLOT nechte nenastavené. Cíl měření musí být nový.
+Výše uvedené proměnné ponechte nenastavené. Cíl měření musí být nový.
 Ověření [archivovaných událostí](events.jsonl.gz) je pouze kontrola záznamu.
 
 ```sh
@@ -120,6 +145,8 @@ přepsat obsazený cíl nebo vytvořit prázdný zdroj. V měřených bězích
 k tomu nedošlo. Izolovaný návrh `ed3a848a` pro compact_copy je mimo tento
 návrh. Obecné cesty vyžadují samostatný test W61, W80, Saved v2 i běžících
 procesů. Nevydáváme závěr o bezpečnosti všech možných souběhů v souborovém
-systému. Odmítnutí nového jobu je možné samostatně vrácením tří commitů
-od `e678d797` po `7d259b62` v opačném pořadí. Pro návrat celé změny je
+systému. Při odmítnutí nového jobu lze samostatně vynechat jeho workflow,
+`tools/run_w52_inputs.py`, `tools/w52_inputs.json` i `tests/tools/test_w52_inputs.py`.
+Přitom je potřeba aktualizovat dokumentaci, vypustit či izolovat přehrávač
+a znovu ověřit kolekci i akceptace. Pro návrat celé změny je
 bezpečnější vrátit všechny vzájemně závislé změny testů a jejich cest společně.

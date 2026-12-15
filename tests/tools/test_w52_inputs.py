@@ -1,5 +1,7 @@
 """Fail closed on omissions from the supplemental W52 fixture checks."""
 
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,7 +26,8 @@ def workflow():
 
 def require_commands(job):
     assert job["if"] == "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
-    assert "continue-on-error" not in job and "defaults" not in job
+    assert set(job) == {"name", "runs-on", "if", "steps", "timeout-minutes"}
+    assert job["runs-on"] == "ubuntu-latest"
     steps = [step for step in job["steps"] if step.get("run") in (QA, RUN)]
     assert [step["run"] for step in steps] == [QA, RUN]
     for step in steps:
@@ -36,6 +39,22 @@ def require_commands(job):
     }
 
 
+def require_evidence(steps):
+    assert len(steps) == 7
+    assert steps[0]["with"] == {"persist-credentials": "false"}
+    assert [s.get("run") for s in steps[3:5]] == [QA, RUN]
+    clean, upload = steps[-2:]
+    assert set(clean) == {"name", "if", "run"}
+    assert clean["if"] == upload.get("if") == "always()"
+    assert clean["run"] == "git diff --exit-code HEAD -- ."
+    assert set(upload) == {"name", "if", "uses", "with"}
+    assert upload["uses"].startswith("actions/upload-artifact@")
+    args = upload["with"]
+    assert args["if-no-files-found"] == "error"
+    assert args["path"] == "${{ runner.temp }}/w52-evidence/"
+    assert args["name"] == "w52-input-${{ github.run_id }}-${{ github.run_attempt }}"
+
+
 def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
     events = workflow["on"]
     assert set(events) == {"pull_request", "workflow_dispatch"}
@@ -45,14 +64,55 @@ def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
     paths = set(events["pull_request"]["paths"])
     assert {
         WORKFLOW, "tests/api/conftest.py", "tests/api/test_calendar_global_slots.py",
+        "config/world_packages/official_fax_world/**",
+        "pyproject.toml",
+        "tests/__init__.py",
+        "tests/api/test_admin_player_health_api.py",
+        "tests/api/test_calendar_continuation_flow.py",
+        "tests/api/test_calendar_health_edit.py",
+        "tests/api/test_calendar_initial_health.py",
+        "tests/api/test_calendar_initial_world_adoption.py",
+        "tests/api/test_calendar_opening_knockout_flow.py",
+        "tests/api/test_calendar_population_sporting_checkpoint.py",
+        "tests/api/test_calendar_sporting_week_flow.py",
+        "tests/api/test_calendar_standalone_match_flow.py",
+        "tests/api/test_player_generation_calendar_gate.py",
+        "tests/application/test_run_package_review_acceptance.py",
+        "tests/support/__init__.py",
+        "tests/support/fax_reference.py",
         "tests/support/sqlite_seed.py", "tests/api/test_checkpoint_decode_cpu_reuse.py",
         "tests/api/test_calendar_tour_flow.py", "tests/api/test_saved_revision_history_api.py",
         "tests/api/test_native_long_run_cold_lineage.py",
         "tools/pytest_telemetry.py", "tools/run_w52_inputs.py", "tools/w52_inputs.json",
         "tests/conftest.py", "tests/tools/test_w52_inputs.py", ".github/requirements/fast-ci-linux.lock.txt",
     } == paths
-    assert "defaults" not in workflow
+    assert not {"defaults", "env"} & set(workflow)
+    assert set(workflow["jobs"]) == {"consumers"}
     require_commands(workflow["jobs"]["consumers"])
+    require_evidence(workflow["jobs"]["consumers"]["steps"])
+
+
+@pytest.mark.parametrize("key", ["permissions", "continue-on-error", "defaults", "env"])
+def test_no_job_override_can_replace_read_only_or_required_execution(workflow, key):
+    job = workflow["jobs"]["consumers"]
+    job[key] = {"contents": "write"} if key == "permissions" else "override"
+    with pytest.raises(AssertionError):
+        require_commands(job)
+
+
+@pytest.mark.parametrize("index", [-2, -1])
+def test_missing_tracked_diff_or_missing_upload_is_rejected(workflow, index):
+    steps = workflow["jobs"]["consumers"]["steps"]
+    steps.pop(index)
+    with pytest.raises(AssertionError):
+        require_evidence(steps)
+
+
+def test_missing_artifact_cannot_be_downgraded_to_warning(workflow):
+    steps = workflow["jobs"]["consumers"]["steps"]
+    steps[-1]["with"]["if-no-files-found"] = "warn"
+    with pytest.raises(AssertionError):
+        require_evidence(steps)
 
 
 @pytest.mark.parametrize("change", [
@@ -84,6 +144,51 @@ def test_supplied_data_or_clock_never_count_as_a_fresh_w52_run(tmp_path, monkeyp
     assert not target.exists()
 
 
+@pytest.mark.parametrize("name", ["PYTEST_ADDOPTS", "PYTEST_PLUGINS"])
+def test_inherited_overrides_cannot_mask_pytest_results(tmp_path, monkeypatch, name):
+    monkeypatch.setenv(name, "--runxfail")
+    with pytest.raises(ValueError, match="inherit pytest overrides"):
+        w52.run(tmp_path / "evidence")
+
+
+@pytest.mark.parametrize("name", list(w52.INPUTS))
+def test_an_override_during_import_cannot_reach_the_input(monkeypatch, name):
+    monkeypatch.setenv("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
+    with pytest.raises(ValueError, match="prepare its own input"):
+        w52.CheckInputs.pytest_collection_finish(None)
+    with pytest.raises(ValueError, match="prepare its own input"):
+        w52.CheckInputs.pytest_fixture_setup(SimpleNamespace(argname=name))
+
+
+def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        monkeypatch.delenv(key, raising=False)
+    config = SimpleNamespace(getoption=lambda key: key == "runxfail")
+    with pytest.raises(ValueError, match="suppress xfail"):
+        w52.CheckInputs.pytest_collection_finish(SimpleNamespace(config=config))
+
+
+def test_python_without_assertions_stops_before_preparation(tmp_path):
+    dst = tmp_path / "evidence"
+    result = subprocess.run(
+        [sys.executable, "-O", "-m", "tools.run_w52_inputs", str(dst)],
+        cwd=ROOT, capture_output=True, timeout=30, check=False,
+    )
+    assert result.returncode != 0 and b"W52 requires Python assertions" in result.stderr
+    assert not dst.exists()
+
+
+@pytest.mark.parametrize("extra", ["pr_critical", "long_season"])
+def test_smoke_changes_require_explicit_review(extra):
+    item = SimpleNamespace(nodeid="a", get_closest_marker=lambda key: key if key in ("smoke", extra) else None)
+    with pytest.raises(ValueError, match="changed scope"):
+        w52.check_role(item)
+
+
+def smoke_only(key):
+    return key if key == "smoke" else None
+
+
 def test_collection_rejects_hidden_cases_and_a_changed_fixture_with_the_same_id():
     expected = w52.read_roster()
     items = []
@@ -91,14 +196,14 @@ def test_collection_rejects_hidden_cases_and_a_changed_fixture_with_the_same_id(
         names = ["prepared_slots"] if slots else []
         if raw:
             names.extend(["raw_checkpoint", "_checkpoint_input"])
-        items.append(SimpleNamespace(nodeid=node, fixturenames=names, get_closest_marker=lambda _: "smoke"))
+        items.append(SimpleNamespace(nodeid=node, fixturenames=names, get_closest_marker=smoke_only))
     w52.validate_collection(items, expected)
     with pytest.raises(ValueError, match="case list"):
         w52.validate_collection(items[1:], expected)
     items[-1].get_closest_marker = lambda _: None
     with pytest.raises(ValueError, match="smoke marker"):
         w52.validate_collection(items, expected)
-    items[-1].get_closest_marker = lambda _: "smoke"
+    items[-1].get_closest_marker = smoke_only
     items[0].fixturenames.clear()
     with pytest.raises(ValueError, match="fixture bindings"):
         w52.validate_collection(items, expected)

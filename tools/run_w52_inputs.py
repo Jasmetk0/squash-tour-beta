@@ -38,12 +38,19 @@ def read_roster():
     return rows
 
 
+def check_role(item):
+    if item.get_closest_marker("smoke") is None:
+        raise ValueError(f"Missing smoke marker on {item.nodeid}")
+    for marker in ("long_season", "pr_critical"):
+        if item.get_closest_marker(marker) is not None:
+            raise ValueError(f"Review changed scope of {item.nodeid}")
+
+
 def validate_collection(items, expected):
     actual = []
     for item in items:
         fixtures = set(item.fixturenames)
-        if item.get_closest_marker("smoke") is None:
-            raise ValueError(f"Missing smoke marker on {item.nodeid}")
+        check_role(item)
         if ("raw_checkpoint" in fixtures) != ("_checkpoint_input" in fixtures):
             raise ValueError(f"Unexpected checkpoint input for {item.nodeid}")
         actual.append([item.nodeid, "prepared_slots" in fixtures, "raw_checkpoint" in fixtures])
@@ -51,9 +58,24 @@ def validate_collection(items, expected):
         raise ValueError("Review the W52 case list or fixture bindings before accepting changes")
 
 
+def check_environment():
+    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in os.environ or any(key.startswith("GLOBAL_SLOT_") for key in os.environ):
+        raise ValueError("A default W52 run must prepare its own input")
+    if any(key in os.environ for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")):
+        raise ValueError("W52 cannot inherit pytest overrides")
+
+
 class CheckInputs:
     @staticmethod
+    def pytest_fixture_setup(fixturedef):
+        if fixturedef.argname in INPUTS:
+            check_environment()
+
+    @staticmethod
     def pytest_collection_finish(session):
+        check_environment()
+        if session.config.getoption("runxfail"):
+            raise ValueError("W52 cannot suppress xfail results")
         validate_collection(session.items, read_roster())
 
 
@@ -105,8 +127,9 @@ def verify_run(events, roster):
 
 def run(output):
     # A previous run or an externally supplied database cannot cover this check.
-    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in os.environ or any(key.startswith("GLOBAL_SLOT_") for key in os.environ):
-        raise ValueError("A default W52 run must prepare its own input")
+    if not __debug__:
+        raise RuntimeError("W52 requires Python assertions")
+    check_environment()
     output.mkdir()
     telemetry = PytestTelemetry(output, partition=0, partitions=1, audit=False)
     result = telemetry.run(
@@ -115,6 +138,7 @@ def run(output):
     )
     if result:
         return int(result)
+    check_environment()
     with (output / "events.jsonl").open(encoding="utf-8") as stream:
         verify_run(map(json.loads, stream), read_roster())
     return 0

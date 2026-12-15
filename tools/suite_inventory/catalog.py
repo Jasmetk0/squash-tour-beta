@@ -276,8 +276,12 @@ def module_cases(facts: dict, py_nodes: list, web_nodes: list, path: str) -> dic
     return {"kind": kind, "title_hint": facts.get("description") or fallback, "cases": instances}
 
 
+def saved_v2_source(path: str) -> bool:
+    return path.startswith("src/beta_engine/infrastructure/db/saved_v2_")
+
+
 def storage_hint(path: str) -> str | None:
-    if path.startswith("src/beta_engine/infrastructure/db/saved_v2_"):
+    if saved_v2_source(path):
         return "Saved v2 persistence"
     if not path.startswith("src/beta_engine/experiment_gen2/"):
         return None

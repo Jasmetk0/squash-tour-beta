@@ -26,6 +26,7 @@ from .catalog import (
     index_pytest,
     index_vitest,
     overlap,
+    saved_v2_source,
 )
 from .evidence import attach_durations, git
 from .paths import LOCAL, Workspace, confined, parse_json, read_json, read_regular
@@ -198,16 +199,17 @@ def valid_review(row: dict) -> bool:
     return roles == "".join(sorted(set(roles))) and set(roles) <= (CLASSES.keys() - {"G"})
 
 
+def check_storage_role(name: str, roles: str, imports: list[str]) -> None:
+    if "C" not in roles and any(map(saved_v2_source, imports)):
+        raise ValueError(f"Saved v2 classification must retain legacy compatibility for {name}")
+
+
 def check_annotation(name: str, row: dict, graph: dict, workflows: dict) -> None:
     if name not in graph and name not in workflows:
         raise ValueError(f"Unknown reviewed path {name}")
     if not valid_review(row):
         raise ValueError(f"Missing retention reason or invalid classification for {name}")
-    imports = graph.get(name, {}).get("imports", [])
-    if "C" not in row["roles"] and any(
-        p.startswith("src/beta_engine/infrastructure/db/saved_v2_") for p in imports
-    ):
-        raise ValueError(f"Saved v2 classification must retain legacy compatibility for {name}")
+    check_storage_role(name, row["roles"], graph.get(name, {}).get("imports", []))
 
 
 def read_review(review: dict | None, revision: dict, graph: dict, workflows: dict) -> dict:
@@ -394,22 +396,24 @@ def pytest_details(data: dict, case: dict) -> dict:
     }
 
 
+def vitest_details(data: dict, path: str, case: dict) -> dict:
+    return {
+        "revision": data["revision"],
+        "path": path,
+        "case": case,
+        "mock_lines": data["graph"][path]["mock_lines"],
+    }
+
+
 def case_details(data: dict, identity: str) -> dict:
     path, _, suffix = identity.partition("::")
     row = data["modules"].get(path, {})
-    if row.get("kind") == "vitest":
-        for case in row["cases"]:
-            if str(case["ordinal"]) == suffix:
-                return {
-                    "revision": data["revision"],
-                    "path": path,
-                    "case": case,
-                    "mock_lines": data["graph"][path]["mock_lines"],
-                }
-    if row.get("kind") == "pytest":
-        for case in row["cases"]:
-            if case["id"] == identity:
-                return pytest_details(data, case)
+    kind = row.get("kind")
+    for case in row.get("cases", ()):
+        if kind == "vitest" and str(case["ordinal"]) == suffix:
+            return vitest_details(data, path, case)
+        if kind == "pytest" and case["id"] == identity:
+            return pytest_details(data, case)
     raise ValueError(f"No collected case for {identity}")
 
 

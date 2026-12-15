@@ -14,12 +14,16 @@ function projectRelative(path) {
   return !path.split('/').includes('..')
 }
 
-function sourceFile(path) {
+function readProjectSource(path) {
   if (!projectRelative(path)) throw Error('Expected a tracked project-relative path')
   if (realpathSync(path) !== resolve(path) || !lstatSync(path).isFile()) {
     throw Error('Expected a regular tracked source file')
   }
-  const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, false)
+  return readFileSync(path, 'utf8')
+}
+
+function sourceFile(path) {
+  const file = ts.createSourceFile(path, readProjectSource(path), ts.ScriptTarget.Latest, false)
   if (file.parseDiagnostics.length) throw Error(`Invalid TypeScript/JavaScript in ${path}`)
   return file
 }
@@ -32,6 +36,16 @@ function dependency(facts, kind, value, line) {
   const text = literalText(value)
   if (text === null) facts.dynamic.push([kind, line])
   else facts.edges.push([kind, text])
+}
+
+function testSite(facts, file, call, line) {
+  const {callee, value} = call
+  if (callee === 'expect' || /^assert(\.|$)/.test(callee)) {
+    facts.assertions.push(line)
+  } else if (/^(it|test)(\.(todo|skip|only))?$/.test(callee)) {
+    // A node:test call site inside a loop can register many test instances.
+    facts.tests.push({line, title: value?.getText(file)})
+  }
 }
 
 function callSite(facts, file, node, line) {
@@ -48,12 +62,7 @@ function callSite(facts, file, node, line) {
     facts.dynamic.push([callee, line, literalText(value) ?? ''])
     return
   }
-  if (callee === 'expect' || /^assert(\.|$)/.test(callee)) {
-    facts.assertions.push(line)
-  } else if (/^(it|test)(\.(todo|skip|only))?$/.test(callee)) {
-    // A node:test call site inside a loop can register many test instances.
-    facts.tests.push({line, title: value?.getText(file)})
-  }
+  testSite(facts, file, {callee, value}, line)
 }
 
 function moduleReference(node) {
@@ -61,12 +70,16 @@ function moduleReference(node) {
   return ts.isExportDeclaration(node) && Boolean(node.moduleSpecifier)
 }
 
+function sourceReference(node) {
+  return ts.isStringLiteralLike(node) && /^(src|\.\.\/docs)\//.test(node.text)
+}
+
 function inspect(path) {
   const file = sourceFile(path)
   const facts = {edges: [], assertions: [], tests: [], dynamic: [], mocks: [], files: []}
   const line = node => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1
   function visit(node) {
-    if (ts.isStringLiteralLike(node) && /^(src|\.\.\/docs)\//.test(node.text)) {
+    if (sourceReference(node)) {
       facts.files.push(node.text)
     }
     if (moduleReference(node)) {

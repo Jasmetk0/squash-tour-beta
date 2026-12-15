@@ -181,7 +181,7 @@ python3.11 -m venv work/suite22-venv
 P="$PWD/work/suite22-venv/bin/python"
 "$P" -m pip install --only-binary=:all: --require-hashes -r "$S/.github/requirements/fast-ci-linux.lock.txt"
 npm ci --prefix "$S/web" --ignore-scripts --no-audit --no-fund
-PYTHONPATH=src:. "$P" -m pytest tests/tools/test_suite_inventory.py
+PYTHONPATH=src:. "$P" -m pytest tests/tools/test_suite_inventory*.py
 PYTHONPATH=src:. "$P" -m tools.suite_inventory build --root "$S" --review "$D/review.json" --output work/suite22-fresh
 ```
 

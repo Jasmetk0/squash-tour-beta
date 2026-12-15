@@ -26,13 +26,17 @@ def valid_run_id(value) -> bool:
     return type(value) is int and value > 0
 
 
+def observed_tree(root: Path, checkout: str) -> str:
+    if git(root, "cat-file", "-t", checkout) != "commit":
+        raise ValueError("Observed checkout must identify a commit")
+    return git(root, "rev-parse", "--verify", checkout + "^{tree}")
+
+
 def observation_source(root: Path, raw: dict) -> dict:
     checkout = raw["checkout"]
     if not re.fullmatch(r"[a-f0-9]{40}", checkout) or not valid_run_id(raw["run_id"]):
         raise ValueError("Invalid run identity")
-    if git(root, "cat-file", "-t", checkout) != "commit":
-        raise ValueError("Observed checkout must identify a commit")
-    tree = git(root, "rev-parse", "--verify", checkout + "^{tree}")
+    tree = observed_tree(root, checkout)
     if tree != git(root, "rev-parse", "HEAD^{tree}") or tree != raw.get("tree", tree):
         raise ValueError("Observed checkout tree mismatch")
     return {"run_id": raw["run_id"], "checkout": checkout, "tree": tree}

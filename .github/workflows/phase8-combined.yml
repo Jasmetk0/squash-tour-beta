@@ -1,12 +1,12 @@
-name: Phase 8 · Verify FAX receipt provenance on isolated and shared inputs
+name: Phase 8 · Isolated optional page, tooling, Admin and FAX integration
 on:
   push:
-    branches: ['diagnostic/phase8-fax-lineage-20261215']
+    branches: ['diagnostic/phase8-complete-review-20261215']
 permissions: {}
 jobs:
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 36
     permissions:
       contents: read
     env:
@@ -24,30 +24,6 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Confirm the regression with a control and run the complete original input suite
-        run: |
-          set -euo pipefail
-          base=c55f9b23071dc9417a2f8160ca363ea79d30b29d
-          subject=87b6cf5370091f6290fb1f5240ed70cfd36c7d04
-          git fetch -q --depth=1 --no-tags https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$subject"
-          git diff --check "$base" "$subject"
-          git worktree add -q --detach original "$base"
-          git worktree add -q --detach review "$subject"
-          suite=tests/experiment_gen2/test_fax_entry_lineage.py
-          cp review/"$suite" original/"$suite"
-          (
-            cd original
-            python -m pytest -o addopts="" -q "$suite" -k closed_second_week
-            code=0
-            python -m pytest -o addopts="" --tb=short -q "$suite" -k 'test_second_week_refuses_detached_history or test_confirmation_is_required_before_publication' > "$RUNNER_TEMP/precedent.log" || code=$?
-            test "$code" = 1
-            grep 'DID NOT RAISE' "$RUNNER_TEMP/precedent.log" | wc -l
-            grep '^FAILED .*changed_link' "$RUNNER_TEMP/precedent.log"
-            tail -1 "$RUNNER_TEMP/precedent.log"
-          )
-          cd review
-          python -m pytest -o addopts="" --tb=short -q --durations=6 tests/experiment_gen2/test_fax_entry_lineage.py tests/experiment_gen2/test_fax_second_season.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/experiment_gen2/test_fax_finals_publication.py tests/application/test_fax_saved_authorities.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py
-          git diff --exit-code
       - name: Build both detached trees and verify exact inputs
         run: |
           set -euo pipefail
@@ -216,81 +192,48 @@ jobs:
           git checkout -q --detach "$line"
           echo "P8_LINKED $line $tree"
           echo "ENGINE=$line" >> "$GITHUB_ENV"
-          python -m pytest -o addopts="" --tb=short -q --durations=6 tests/experiment_gen2/test_fax_entry_lineage.py tests/experiment_gen2/test_fax_second_season.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/experiment_gen2/test_fax_finals_publication.py tests/application/test_fax_saved_authorities.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py tests/experiment_gen2/test_fax_w61_overlap.py tests/api/test_fax_opening_ledger.py tests/api/test_prestart_entry_retry.py tests/api/test_prestart_public_evidence.py
+          test "$tree" = 2afae0fc52e398caf10390124756d5fb79249435
+          add_review() {
+            local reference=$1 incoming=$2 label=$3
+            git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$incoming"
+            git merge-tree --write-tree --merge-base="$reference" HEAD "$incoming" | tee "$RUNNER_TEMP/review"
+            tree=$(head -n1 "$RUNNER_TEMP/review")
+            next=$(git commit-tree "$tree" -p HEAD -m "Review only $label $incoming")
+            diff -u <(git diff --name-only "$reference" "$incoming") <(git diff --name-only HEAD "$next")
+            git diff --check HEAD "$next"
+            git checkout -q --detach "$next"
+            echo "P8_REVIEW $label $incoming $next $tree"
+          }
+          add_review 642e209574408af660c8c44713e6e6133812aad9 174781d2baf9b674802393a8b3c27f4b661f887f pr2195
+          add_review 642e209574408af660c8c44713e6e6133812aad9 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f pr2197
+          add_review 642e209574408af660c8c44713e6e6133812aad9 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc pr2203
+          add_review 642e209574408af660c8c44713e6e6133812aad9 af929bcb4a899af0e2e4933b860847d81f7e70fd pr2209
+          add_review 60c378bf209b559c3809a7a6c0225aba5ee52089 a0c6df7ea378ea212d8561e53a326764fcb9b399 pr2215
+          git diff --exit-code 60c378bf209b559c3809a7a6c0225aba5ee52089 HEAD -- .github/
+          git diff --stat 642e209574408af660c8c44713e6e6133812aad9 HEAD | tail -1
+          git status --porcelain
+          echo "P8_REVIEW_TREE $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
+          echo "ENGINE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: One selection of all unique integration contracts
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          python -m pytest -o addopts="" --tb=short -q --durations=12 tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_closed_ranking.py tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_second_season.py tests/api/test_prestart_entry_retry.py tests/experiment_gen2/test_fax_w61_overlap.py tests/api/test_gen2_startup.py tests/api/test_gen2_branch_ownership.py tests/api/test_gen2_cooperative_history.py tests/api/test_gen2_history_restore.py tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_gen2_internal.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_integrity.py tests/api/test_phase6_host.py tests/api/test_prestart_public_evidence.py tests/api/test_fax_opening_ledger.py tests/domain/test_calendar_official_ranking.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py tests/infrastructure/test_gen2_history_directory.py tests/experiment_gen2/test_fax_entry_lineage.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py tests/api/test_gen2_inspection_transfer.py tests/api/test_phase8_contribution_batch.py tests/experiment_gen2/test_phase6_checkpoint.py tests/infrastructure/test_native_fork_source_projection.py tests/tools/test_diagnostic_arguments.py tests/tools/test_report_output.py tests/tools/test_native_signed_season_evidence.py tools/tests/test_desktop_preview.py
           git diff --exit-code
-      - name: Verify writer, private inputs and starting capacity
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test ! -e "$RUNNER_TEMP/fax-phase5"
-          df -h "$RUNNER_TEMP"
-          nproc
-          lscpu | head -26
-          free -m
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          python -c "import tools.phase5_fax_chain, tools.phase6_reference"
-      - name: Native prestart, eleven announcements, independent SQLite backup and restore
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          for stage in create restart history check; do
-            python -u tools/phase5_fax_inputs.py "$stage"
-          done
-          /usr/bin/time -f 'COST8 prestart %e %U %S %M %I %O' python -u tools/phase6_reference.py prestart
-      - name: Enter from the restored prestart database, play W1 and reopen
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          for stage in validate draw native joint play verify; do
-            python -u tools/phase5_fax_inputs.py "$stage"
-          done
-      - name: Verify source and migration, reopen an independent W2
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          python -u tools/phase5_fax_chain.py migrate
-          /usr/bin/time -f 'COST8 W2-open %e %U %S %M %I %O' python -u tools/phase6_reference.py W2-open
-      - name: Verify Python and C++ on W2 to W5
+      - if: "!cancelled()"
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build opt-in Admin and check client scope
+        if: "!cancelled()"
         env:
-          SQUASH_GEN2_CPP_CANONICAL: 'verify'
+          VITE_API_BASE_URL: ''
         run: |
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
           test "$GITHUB_SHA" = "$ENGINE"
-          python -u tools/phase5_fax_chain.py 2
-          python -u tools/phase5_fax_chain.py 5
-      - name: Check immutable prefix
-        run: |
-          cd engine
-          python -I - <<'PY'
-          import json,pathlib
-          seal=json.loads(pathlib.Path("fax-proof/seal.json").read_bytes())
-          gold=json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
-          rows=[[x["id"],x["root"],len(x["commands"])] for x in seal["history"]]
-          assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
-          print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
-          PY
-      - name: Confirm the early draws after restore and replay the recorded commands
-        run: |
-          set -euo pipefail
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 W8 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 8
-          python -I - <<'PY'
-          from pathlib import Path
-          import json
-          proof=json.loads(Path("fax-proof/seal.json").read_bytes())
-          gold=json.loads(Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
-          rows=[[x["id"],x["root"],len(x["commands"])] for x in proof["history"]]
-          assert proof["through"] == 8 and rows==gold["ledger"][:len(rows)]
-          print("P8_LINKED_PREFIX",len(rows),sum(x[2] for x in rows),rows[-1])
-          PY
-          /usr/bin/time -f 'COST8 audit %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py audit
-          git diff --exit-code
+          google-chrome --version
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web test -- src/pages/gen2
+          npm --prefix web run build

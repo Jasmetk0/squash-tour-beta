@@ -1,0 +1,121 @@
+{
+  "consumer_names": [
+    "test_2006_audit_preserves_measured_signal_vs_attribute_distinction",
+    "test_2023_audit_does_not_reintroduce_missing_professional_countries",
+    "test_access_evidence_preserves_measured_country_ordering",
+    "test_audit_is_diagnostic_and_has_no_authoring_instruction",
+    "test_audit_preserves_source_observation_provenance",
+    "test_big_count_identity_resolution_counts_and_manual_boundaries",
+    "test_big_count_signals_match_population_normalised_source_facts",
+    "test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+    "test_competition_outcome_audit_keeps_review_and_heldout_separate",
+    "test_development_history_or_recency_alone_do_not_explain_quality",
+    "test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical",
+    "test_dimension_score_audit_uses_expected_prototype_samples",
+    "test_fifa_identity_resolution_sets_cover_every_canonical_observation_once",
+    "test_gbr_big_count_is_complete_non_overlapping_aggregate",
+    "test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+    "test_heldout_validation_countries_never_enter_hypothesis_fit_rows",
+    "test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling",
+    "test_professional_identity_resolution_is_page_aware",
+    "test_professional_scores_require_both_components_and_never_fill_missing",
+    "test_professional_signals_keep_missing_and_partial_aggregates_missing",
+    "test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings",
+    "test_rejection_does_not_claim_structural_features_are_irrelevant",
+    "test_review_flags_are_exactly_large_absolute_deltas",
+    "test_review_inversions_are_diagnostic_pairs_not_failure_flags",
+    "test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score",
+    "test_simple_structural_hypotheses_are_rejected_on_review_set",
+    "test_tradition_age_alone_does_not_explain_prototype_tradition"
+  ],
+  "module_names": [
+    "test_fifa_2023_ranking_outcome_validation",
+    "test_fifa_country_calibration_signals",
+    "test_fifa_dimension_evidence_scores",
+    "test_fifa_dimension_score_prototype_audit",
+    "test_fifa_observation_identity_resolutions",
+    "test_fifa_prototype_signal_audit",
+    "test_fifa_structural_feature_hypotheses"
+  ],
+  "pathspecs": [
+    "*.py",
+    "*.yml",
+    "*.yaml",
+    "*.sh",
+    "*.ps1",
+    "*.js",
+    "*.toml"
+  ],
+  "results": {
+    "642e209574408af660c8c44713e6e6133812aad9": {
+      "declarations": 27,
+      "other_references": [
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 48,
+          "text": "\"tests/application/test_fifa_2023_ranking_outcome_validation.py\": 100,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 51,
+          "text": "\"tests/application/test_fifa_country_calibration_signals.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 53,
+          "text": "\"tests/application/test_fifa_dimension_evidence_scores.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 55,
+          "text": "\"tests/application/test_fifa_dimension_score_prototype_audit.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 56,
+          "text": "\"tests/application/test_fifa_prototype_signal_audit.py\": 75,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 58,
+          "text": "\"tests/application/test_fifa_structural_feature_hypotheses.py\": 95,"
+        }
+      ]
+    },
+    "4f3cdc29642c312c64b47eb37a04880184b11782": {
+      "declarations": 27,
+      "other_references": [
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 48,
+          "text": "\"tests/application/test_fifa_2023_ranking_outcome_validation.py\": 100,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 51,
+          "text": "\"tests/application/test_fifa_country_calibration_signals.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 53,
+          "text": "\"tests/application/test_fifa_dimension_evidence_scores.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 55,
+          "text": "\"tests/application/test_fifa_dimension_score_prototype_audit.py\": 95,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 56,
+          "text": "\"tests/application/test_fifa_prototype_signal_audit.py\": 75,"
+        },
+        {
+          "path": "tools/run_pr_critical_shard.py",
+          "line": 58,
+          "text": "\"tests/application/test_fifa_structural_feature_hypotheses.py\": 95,"
+        }
+      ]
+    }
+  }
+}

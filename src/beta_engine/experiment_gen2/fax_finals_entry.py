@@ -1,32 +1,13 @@
 """W61 has a Race-based field. It admits no client-supplied entrants or ranking."""
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.fax_finals_receipt import COMMAND, SCOPE, receipt
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.fax_finals_draw import capture, parse
 from beta_engine.experiment_gen2.fax_finals_notice import planned, publication
 from beta_engine.experiment_gen2.fax_finals_race import qualification
 from beta_engine.experiment_gen2.fax_regular_draw import _current_players
-
-COMMAND = "fax-finals-entry-w61"
-SCOPE = {"scope": "fax-finals-week.v1"}
-
-
-def receipt(state):
-    if (state.week.season_index, state.week.week) != (0, 61):
-        return None
-    rows = [r for r in state.receipts if r.command_id == COMMAND]
-    if not rows:
-        return None
-    row, = rows
-    cmd = row.request["command"]
-    entry = row.result.get("entry", {})
-    if (cmd["action"] != "resolve-live-entry" or cmd["data"] != SCOPE or cmd["command_id"] != COMMAND
-            or row.result["action"] != cmd["action"] or row.result["command_id"] != COMMAND
-            or entry.get("schema_version") != "fax_finals_week.v1"
-            or entry.get("draws") != [FINALS_ID] or entry.get("week") != state.week.model_dump(mode="json")):
-        raise ValueError("Invalid W61 Finals evidence")
-    return row
 
 
 def pending(rt):

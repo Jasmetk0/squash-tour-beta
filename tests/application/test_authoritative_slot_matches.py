@@ -2952,6 +2952,22 @@ def test_multi_event_same_slot_technical_order_is_authoritatively_irrelevant(tmp
     assert snapshots[0] == snapshots[1]
 
 
+def _legacy_multi_event_digest(week, items):
+    """Reconstruct the original package-only wire format before Draw binding."""
+    bodies = [
+        {
+            "package": package.model_dump(
+                mode="json", exclude={"metadata": {"persistence_path"}}
+            ),
+            "point_award_authority": points.model_dump(mode="json"),
+        }
+        for package, points, _ in items
+    ]
+    payload = {"scope": ["run", "branch", week.ordinal], "tournaments": bodies}
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def test_multi_event_authority_is_canonical_across_registry_insertion_order(tmp_path):
     evidence = []
     for label, reverse in (("normal", False), ("reversed", True)):
@@ -2976,11 +2992,21 @@ def test_multi_event_authority_is_canonical_across_registry_insertion_order(tmp_
             (package, driver.awards_service.freeze_point_award_authority(package), None)
             for package in packages
         )
+        # _packages already sorts the registry. Independently reverse the input
+        # to the authority itself, using the original event then its -SECOND copy
+        # as the fixed order for the historical digest.
+        assert tuple(package.event_id for package in packages) == event_ids
+        expected = _legacy_multi_event_digest(week, items)
+        assert driver._tournament_authority_fingerprint(
+            "run", "branch", week, tuple(reversed(items))
+        ) == expected
         inspected = driver.inspect_schedule(run_id="run", branch_id="branch")
+        observed = driver._tournament_authority_fingerprint("run", "branch", week, items)
+        assert observed == expected
         evidence.append(
             (
                 tuple(package.event_id for package in packages),
-                driver._tournament_authority_fingerprint("run", "branch", week, items),
+                observed,
                 tuple(inspected["event_ids"]),
                 tuple(inspected["group_ids"]),
             )

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { AppShellHeader } from '../components/AppShellHeader'
 import { LanguageProvider } from '../i18n/LanguageContext'
+import { VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY } from '../viewer/activeProductRun'
 import { LAST_RUN_ID_STORAGE_KEY, VIEWER_ACTIVE_RUN_STORAGE_KEY } from '../viewer/activeRun'
 import { AdminDiagnosticsPage } from './AdminDiagnosticsPage'
 
@@ -39,6 +40,16 @@ function mount() {
 const linked = ['Vyváženost světa', 'Validace kalendáře', 'Zdraví runu']
 const planned = ['Invalidovaná data', 'Narativní zámky', 'Audit / upozornění']
 
+function seedViewerSelection() {
+  localStorage.setItem(VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY, 'viewer-product')
+  localStorage.setItem(VIEWER_ACTIVE_RUN_STORAGE_KEY, 'viewer-legacy')
+}
+
+function expectViewerSelectionUnchanged() {
+  expect(localStorage.getItem(VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY)).toBe('viewer-product')
+  expect(localStorage.getItem(VIEWER_ACTIVE_RUN_STORAGE_KEY)).toBe('viewer-legacy')
+}
+
 function expectNoLastRunLinks() {
   expect(screen.queryByRole('link', { name: /run diagnostics|diagnostiku posledního runu|diagnostika posledního runu/i })).not.toBeInTheDocument()
   expect(document.querySelector('a[href^="/admin/runs/"][href$="/diagnostics"]')).toBeNull()
@@ -61,6 +72,7 @@ describe('AdminDiagnosticsPage launcher', () => {
     const restore = [
       isolateKey(localStorage, languageKey),
       isolateKey(localStorage, LAST_RUN_ID_STORAGE_KEY),
+      isolateKey(localStorage, VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY),
       isolateKey(localStorage, VIEWER_ACTIVE_RUN_STORAGE_KEY),
       isolateKey(sessionStorage, 'squash-engine-simulation-monitor-v1'),
       isolateKey(sessionStorage, 'squash-engine-simulation-monitor-notices-v1'),
@@ -144,27 +156,28 @@ describe('AdminDiagnosticsPage launcher', () => {
   })
 
   it('does not substitute a Viewer selection for an absent remembered Run', () => {
-    localStorage.setItem(VIEWER_ACTIVE_RUN_STORAGE_KEY, 'viewer-only')
+    seedViewerSelection()
     mount()
     expectNoLastRunLinks()
+    expectViewerSelectionUnchanged()
     expect(localStorage.getItem(LAST_RUN_ID_STORAGE_KEY)).toBeNull()
   })
 
   it('keeps the remembered Run distinct from Viewer selection when filtering linked tools', () => {
     localStorage.setItem(LAST_RUN_ID_STORAGE_KEY, 'Číslo %2F#1')
-    localStorage.setItem(VIEWER_ACTIVE_RUN_STORAGE_KEY, 'viewer-only')
+    seedViewerSelection()
     mount()
     const path = '/admin/runs/%C4%8C%C3%ADslo%20%252F%231/diagnostics'
     expect(screen.getByRole('link', { name: 'Diagnostika posledního runu' })).toHaveAttribute('href', path)
     fireEvent.change(screen.getByRole('combobox', { name: 'Zobrazit sekce diagnostiky' }), { target: { value: 'planned' } })
     expect(screen.queryByRole('link', { name: 'Diagnostika posledního runu' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Otevřít diagnostiku posledního runu (Číslo %2F#1)' })).toHaveAttribute('href', path)
-    expect(localStorage.getItem(VIEWER_ACTIVE_RUN_STORAGE_KEY)).toBe('viewer-only')
+    expectViewerSelectionUnchanged()
     expect(localStorage.getItem(LAST_RUN_ID_STORAGE_KEY)).toBe('Číslo %2F#1')
   })
 
   it('keeps Runs available without a fallback shortcut when the remembered Run cannot be read', () => {
-    localStorage.setItem(VIEWER_ACTIVE_RUN_STORAGE_KEY, 'viewer-only')
+    seedViewerSelection()
     const original = Storage.prototype.getItem
     const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
       if (this === localStorage && key === LAST_RUN_ID_STORAGE_KEY) {
@@ -177,6 +190,7 @@ describe('AdminDiagnosticsPage launcher', () => {
       expect(read).toHaveBeenCalledWith(LAST_RUN_ID_STORAGE_KEY)
       expect(screen.getByRole('link', { name: 'Otevřít runy' })).toHaveAttribute('href', '/admin/runs')
       expectNoLastRunLinks()
+      expectViewerSelectionUnchanged()
     } finally {
       read.mockRestore()
     }

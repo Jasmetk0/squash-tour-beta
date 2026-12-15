@@ -1,6 +1,18 @@
 # Viewer guard qualification
 
-The [subsequent CodeScene refactor and replay](quality.md) cover the later test pin in PR #2227. The evidence below describes the initial qualification.
+## Grouping repeated source edits
+
+On `4a510026db3d2f8dd72e1ae3fd6ed11b57bcb7fa`, [CodeScene](https://github.com/Jasmetk0/squash-tour-beta/pull/2227/checks?check_run_id=152275079376) passed and [SonarCloud](https://github.com/Jasmetk0/squash-tour-beta/pull/2227/checks?check_run_id=152275602068) reported 3.2% duplication on new code against a 3% limit. [Local comparison and replay](grouping.json) cover the next test pin `6478451d46bcb3ab05e6059edb8e37be254ee66b`.
+
+The ten edited TypeScript files contained one repeated pattern when string values were normalized. The original mutation list at lines 55–96 of `web/src/test/viewerSource.test.ts` stored a guard key alongside the title and both edit strings in every row, then resolved the guard by name. The largest nonoverlapping pair spanned 180 tokens on each side. Reusing the positive checks directly now keeps the source and inspector together. Consecutive edits for the same check share that reference. Three repeated anchors have one definition each. The same local comparison found no remaining pair of at least 100 tokens across ten or more lines. A new SonarCloud result is needed for the actual percentage and gate status.
+
+A second local scan compared the ten files with 875 other TypeScript and TSX files under `web/src`. This comparison includes overlapping windows and checks Git added lines. One group intersected new lines [before grouping](4a510026-normalized.json). None did [after grouping](6478451d-normalized.json). Four pre-existing groups were identical on both pins. Both scans are local estimates.
+
+Independent Python and TypeScript comparisons recovered exactly the same 37 ordered edit tuples, including their 12 distinct guard keys. All 101 clean cases and the focused compiler check passed again. In disposable copies the seven simultaneous TSX faults still caused eight assertion failures. The extra method check detected the Countries POST and the interrupted setup still restored fetch. All three fault commands exited 1 as expected. Use the commands under [Local reproduction](#local-reproduction) at the new pin with the updated interruption hashes in `grouping.json`. The earlier results remain attributed to their original test commits.
+
+## Initial qualification
+
+The [CodeScene refactor and replay](quality.md) document the intermediate test pin in PR #2227. The evidence below describes the initial qualification.
 
 The five affected Viewer suites keep all 30 original cases, in the same files and order. The candidate adds 67 focused checks. Only test files and evidence change. The scope is the frontend source contract and the client request boundary. No backend, browser, release or billing result is inferred.
 

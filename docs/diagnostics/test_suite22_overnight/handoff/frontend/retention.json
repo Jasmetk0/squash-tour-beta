@@ -1,0 +1,398 @@
+{
+  "method": "Vitest JSON results. Preserve every (path, full title) with multiplicity. Inventory hierarchy separator maps to a literal space. Map eight renamed tests at their original ordinal positions using the separately reviewed Viewer order. Counter arithmetic, no set-only credit.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "source_inventory_sha256": "d942b6bfe7a5734f44d41589dfd580e86b17bf8b04a6c927010f669c38dec6dd",
+  "viewer_path": "src/App.viewerPhase1A.test.tsx",
+  "renamed": [
+    [
+      26,
+      "Viewer Phase 1B/1C/1D routes and safety keeps H2H subroutes as conservative active-run metadata pages",
+      "Viewer Phase 1B/1C/1D routes and safety limits Rivalries to selected publications and keeps the remaining H2H subroutes on active-run metadata"
+    ],
+    [
+      28,
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor deferred inputs and sample player profile links without player params",
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor inputs and sample player profile links without player params"
+    ],
+    [
+      35,
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Search tournament results with planned, week, and detail links",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Search tournament results with scheduled season and week, planned and published links"
+    ],
+    [
+      51,
+      "Viewer Phase 1B/1C/1D routes and safety renders conservative deferred Stats/Records subpages without active run data",
+      "Viewer Phase 1B/1C/1D routes and safety renders Stats/Records subpages without active run data"
+    ],
+    [
+      76,
+      "Viewer Phase 1B/1C/1D routes and safety renders conservative deferred Rankings subpages without active run data",
+      "Viewer Phase 1B/1C/1D routes and safety renders Rankings subpages without active run data"
+    ],
+    [
+      78,
+      "Viewer Phase 1B/1C/1D routes and safety renders conservative deferred Players subpages without active run data",
+      "Viewer Phase 1B/1C/1D routes and safety renders Saved Players subpages without active run data"
+    ],
+    [
+      79,
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run metadata, safe links, samples, and route-specific deferred copy on Players subpages",
+      "Viewer Phase 1B/1C/1D routes and safety shows only verified Saved player rows, status cohorts and safe links on Players subpages"
+    ],
+    [
+      81,
+      "Viewer Phase 1B/1C/1D routes and safety renders conservative deferred Countries subpages without active run data",
+      "Viewer Phase 1B/1C/1D routes and safety renders Countries subpages without active run data"
+    ]
+  ],
+  "additional_four": [
+    "Viewer Phase 1B/1C/1D routes and safety reads Predictor inputs from the SimulationRun and opens the selected Product Run profile",
+    "Viewer Phase 1B/1C/1D routes and safety keeps the deferred Countries GETs on the SimulationRun and opens the selected Product Run profile",
+    "Viewer Phase 1B/1C/1D routes and safety restores a matching legacy profile URL on Product Run 404 with its query and fragment intact",
+    "Viewer Phase 1B/1C/1D routes and safety refuses the legacy redirect for an unrelated 404 or an incoherent Product Run"
+  ],
+  "additional_seventy": [
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher does not substitute a Viewer selection for an absent remembered Run"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher keeps Runs available without a fallback shortcut when the remembered Run cannot be read"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher keeps the remembered Run distinct from Viewer selection when filtering linked tools"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified archive source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified countries source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified dispatcher source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified homeImports source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified matches source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified no1Imports source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified playerControl source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified playerQuery source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified prediction source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified publishedNo1 source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified ranking source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified runControl source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified runQuery source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified titles source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source accepts the unmodified tournaments source"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source keeps comment-like Admin text in visible navigation copy"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source keeps the raw control ban for unreviewed pages"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects added control"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects an unnormalized deferred alias instead of silently losing the page"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects changed click"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects changed visible label"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects client delete"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects constructor alias"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects constructor import"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects cross-Run result"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects cross-branch prop"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects dead binding"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects dynamic page import"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects extra client write"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects extra form target"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects extra stale reader"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects hidden handler call"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects input submit"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects legacy Run"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects malformed source before reading partial controls"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects missing branch identity"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects native POST"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects query override"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects query type swap"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects receiver reassignment"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects roster GET alias"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects roster URL alias"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects roster jump posts"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects run page import"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects spread override"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects stale cache"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects stale history"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects transitive client"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects unreachable preventDefault"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects validator alias"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong Home Run"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong Tour branch"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong published branch"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong result scope"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong shared Run"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer guard regressions on real source rejects wrong validator"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport exercises every approved client binding"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerCountries sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerOfficialRankingHistoryDetail sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerPlayers sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerRunCalendar sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerTournamentHistory sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport getViewerTournamentResult sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport listRunContainers sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport listViewerOfficialRankingHistory sends one bodyless GET"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport restores fetch even when preparing the response fails"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      "Viewer local action transport restores fetch when the client rejects a response"
+    ]
+  ],
+  "duplicate_titles": [
+    [
+      "src/components/SeasonArchivePanel.test.tsx",
+      "SeasonArchivePanel (component, mocked API) rejects malformed seasons before resolving URL selections: null",
+      2
+    ],
+    [
+      "src/pages/RunsPage.test.tsx",
+      "canonical Runs inventory rejects malformed Branch inventory without crashing or claiming no Branches: null",
+      2
+    ]
+  ],
+  "cases_before": 4171,
+  "stable_also_full": 254,
+  "nodes_missing_after_mapping": [],
+  "case_hashes": {
+    "full1": "f03243e22aa61c990ab21116b1a57216ced8e02780f47373e5f23fba029092a0",
+    "full2": "c8c8f1c9a2e00a6b4995115fb4975aa6c05b982c7dec774b8b255d8658127c04",
+    "full3": "4e73f4f8a2e6a4c6d1d818f0359fd15f56592924feee8aabb9dc8e69f1cf3d5d"
+  },
+  "node": {
+    "pin": "105c553fcfd261673993ce8428ab160b8a87c0c1",
+    "argv": [
+      "node",
+      "--test",
+      "scripts/ciFrontendTests.test.mjs",
+      "scripts/ciHybridBrowserImpact.test.mjs"
+    ],
+    "start": "2026-12-15T08:00:06.036048+00:00",
+    "wall_s": 7.209479790999467,
+    "cpu_s": 6.125658,
+    "peak_kib": 145532,
+    "inblock": 1024,
+    "oublock": 64,
+    "exit_code": 0,
+    "log_sha256": "405207ba905d3613587ceec72c8589ec079e83d98c8ecfda44da51813d329892",
+    "clean": true,
+    "suite": [
+      "ciFrontendTests",
+      "ciHybridBrowserImpact"
+    ],
+    "passed": 131,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build": {
+    "pin": "105c553fcfd261673993ce8428ab160b8a87c0c1",
+    "argv": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "start": "2026-12-15T08:00:13.388661+00:00",
+    "wall_s": 117.57724412699827,
+    "cpu_s": 91.164921,
+    "peak_kib": 1235288,
+    "inblock": 45496,
+    "oublock": 7144,
+    "exit_code": 0,
+    "log_sha256": "4d252e47744c1af5b30ebd7dfa111603df5dc0c402cfd08d6ffc154de2e5f580",
+    "clean": true
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "review": "Independent local synthetic selection, checkout and current-attempt report checks. No Vitest execution, deployment or release credit.",
+  "pin": "4ab6b5faa86e40035eb9fccc4a2928a1b2441a0d",
+  "selector_sha256": "9415668c35af14e937920e01f08bd155f4fc52e9334fc4a66fe2597d59d21da1",
+  "replayed": {
+    "sha256": "9415668c35af14e937920e01f08bd155f4fc52e9334fc4a66fe2597d59d21da1",
+    "more": [
+      {
+        "name": "chained_clear",
+        "body": "import {vi} from 'vitest';export const q=await vi.clearAllMocks().importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "chained_stub",
+        "body": "import {vi} from 'vitest';export const q=await vi.stubGlobal('x',null)['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "chained_mock",
+        "body": "import {vi} from 'vitest';export const q=await vi.doMock('./b').importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "direct_global",
+        "body": "export const q=await globalThis.vi.importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "optional_global",
+        "body": "export const q=await globalThis?.vi?.importActual?.('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_dot",
+        "body": "const env=globalThis;export const q=await env['vi'].importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_brackets",
+        "body": "const env=globalThis;export const q=await env['vi']['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_key",
+        "body": "const env=globalThis,key='vi',method='importActual';export const q=await env[key][method]('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_get",
+        "body": "const tools=Reflect.get(globalThis,'vi');export const q=await tools['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_global_destructure",
+        "body": "const {['vi']: tools}=globalThis;export const q=await tools['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_window_destructure",
+        "body": "const {'vi': tools}=window;export const q=await tools['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "documented_global",
+        "body": "const {vitest}=globalThis;export const q=await vitest.importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "default_import",
+        "body": "import vt from 'vitest';export const q=await vt['vi']['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "getter_chain",
+        "body": "import {vi} from 'vitest';const {importActual:load}=vi.resetAllMocks();export const q=await load('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "direct_meta",
+        "body": "export const q=import.meta.glob('./*.ts')",
+        "mode": "affected",
+        "includesConsumer": true
+      },
+      {
+        "name": "alias_meta",
+        "body": "const m=import.meta;export const q=m.glob('./*.ts')",
+        "mode": "affected",
+        "includesConsumer": true
+      },
+      {
+        "name": "package_fs",
+        "body": "import {readFileSync} from 'node:fs';export const q=readFileSync('src/a.ts')",
+        "mode": "affected",
+        "includesConsumer": true
+      },
+      {
+        "name": "node_fs_computed",
+        "body": "const p=process;export const q=p['getBuiltinModule']('fs').readFileSync('src/a.ts')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "node_fs_direct",
+        "body": "export const q=process.getBuiltinModule('fs').readFileSync('src/a.ts')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "node_fs_global",
+        "body": "export const q=globalThis.process['getBuiltinModule']('node:fs').readFileSync('src/a.ts')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "package_external",
+        "body": "import loader from 'unreviewed'; export const q=loader('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "import_path_computed",
+        "body": "const stem='a'; export const q=import('./'+stem)",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "name": "import_local_barrel",
+        "body": "export * from './a'",
+        "mode": "affected",
+        "includesConsumer": true
+      },
+      {
+        "name": "env_computed_import",
+        "body": "export const q=import(import.meta.env.TEST_MODULE)",
+        "mode": "full",
+        "includesConsumer": true
+      }
+    ],
+    "config": [
+      {
+        "name": "vite.config.js",
+        "mode": "full"
+      },
+      {
+        "name": "vite.config.mts",
+        "mode": "full"
+      },
+      {
+        "name": "vitest.config.ts",
+        "mode": "full"
+      },
+      {
+        "name": "vitest.config.cjs",
+        "mode": "full"
+      },
+      {
+        "name": "vitest.config.mjs",
+        "mode": "full"
+      },
+      {
+        "name": "nested/vitest.config.ts",
+        "mode": "full"
+      },
+      {
+        "name": "src/other/tsconfig.json",
+        "mode": "full"
+      },
+      {
+        "name": "src/o.test.mts",
+        "mode": "full"
+      },
+      {
+        "name": "test/hide.spec.jsx",
+        "mode": "full"
+      },
+      {
+        "name": "scripts/hide.test.mjs",
+        "mode": "affected"
+      },
+      {
+        "name": "tests/hidden.test.ts",
+        "mode": "full"
+      },
+      {
+        "name": ".env.test",
+        "mode": "full"
+      },
+      {
+        "name": "tsconfig.app.json",
+        "mode": "full"
+      },
+      {
+        "name": "src/types.d.ts",
+        "mode": "full"
+      }
+    ]
+  },
+  "earlier": {
+    "script_sha256": "9415668c35af14e937920e01f08bd155f4fc52e9334fc4a66fe2597d59d21da1",
+    "observations": [
+      {
+        "label": "direct",
+        "body": "import { vi } from 'vitest'; export const v=await vi.importActual('./a')",
+        "mode": "affected",
+        "includesConsumer": true
+      },
+      {
+        "label": "namespace",
+        "body": "import * as h from 'vitest'; export const v=await h.vi.importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "computed_namespace",
+        "body": "import * as h from 'vitest'; export const v=await h['vi'].importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "computed_dynamic",
+        "body": "const h=await import('vitest'); export const v=await h['vi'].importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "indexed_destructure",
+        "body": "const {['vi']: tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "literal_destructure",
+        "body": "const {'vi': tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "computed_global",
+        "body": "export const v = await globalThis['vi'].importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "computed_global_indirect",
+        "body": "const met = 'importActual'; export const v=await globalThis['vi'][met]('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "computed_conditional",
+        "body": "const h=await import('vitest'); const key='vi'; const method='importActual'; export const v=await h[key][method]('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "chained",
+        "body": "import {vi} from 'vitest'; export const v=await vi.resetModules().importActual('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "direct_method_alias",
+        "body": "import {vi} from 'vitest'; const getter=vi.importActual; export const v=await getter('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      },
+      {
+        "label": "vi_element",
+        "body": "import {vi} from 'vitest'; export const v=await vi['importActual']('./a')",
+        "mode": "full",
+        "includesConsumer": true
+      }
+    ]
+  },
+  "observed": {
+    "script_sha256": "9415668c35af14e937920e01f08bd155f4fc52e9334fc4a66fe2597d59d21da1",
+    "compiler": "5.9.3",
+    "records": [
+      {
+        "name": "unrelated",
+        "body": "export const x=1",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "static_import",
+        "body": "export {x} from './a'",
+        "mode": "affected",
+        "consumer": true
+      },
+      {
+        "name": "dynamic_literal",
+        "body": "export const get=()=>import('./a')",
+        "mode": "affected",
+        "consumer": true
+      },
+      {
+        "name": "filesystem_read",
+        "body": "import {readFileSync} from 'node:fs'; export const x=readFileSync('src/a.ts','utf8')",
+        "mode": "affected",
+        "consumer": true
+      },
+      {
+        "name": "typescript_default",
+        "body": "import ts from 'typescript'; export const x=ts.sys.readFile('src/a.ts')",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typescript_namespace",
+        "body": "import * as compiler from 'typescript'; export const x=compiler.sys.readFile('src/a.ts')",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typescript_destructured",
+        "body": "import ts from 'typescript'; const {readFile}=ts.sys;export const x=readFile('src/a.ts')",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typescript_bracket",
+        "body": "import ts from 'typescript'; const s='sys';export const x=ts[s]['readFile']('src/a.ts')",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typescript_reexport",
+        "body": "export {sys} from 'typescript'",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typescript_compiler",
+        "body": "import ts from 'typescript'; export const x=ts.createCompilerHost({}).readFile('src/a.ts')",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "typed_utility",
+        "body": "import type ts from 'typescript'; export const x=1",
+        "mode": "affected",
+        "consumer": false
+      },
+      {
+        "name": "vitest_global_alias",
+        "body": "const env=globalThis;const loader=env['vi'];export const q=loader['importActual']('./a')",
+        "mode": "full",
+        "consumer": true
+      },
+      {
+        "name": "vitest_destructured",
+        "body": "import {vi} from 'vitest';const {importActual}=vi;export const q=importActual('./a')",
+        "mode": "full",
+        "consumer": true
+      },
+      {
+        "name": "vitest_mutating_chain",
+        "body": "import {vi} from 'vitest';export const q=vi.restoreAllMocks().importActual('./a')",
+        "mode": "full",
+        "consumer": true
+      },
+      {
+        "name": "real_glob",
+        "body": "export const readers=import.meta.glob('./*.ts')",
+        "mode": "affected",
+        "consumer": true
+      },
+      {
+        "name": "type_parser_only",
+        "body": "import ts from 'typescript'; export const file = ts.createSourceFile('sample.ts','',ts.ScriptTarget.Latest)",
+        "mode": "affected",
+        "consumer": false
+      }
+    ],
+    "concrete_source_dependency": {
+      "body": "import ts from 'typescript'; export const x=ts.sys.readFile('src/a.ts')",
+      "first": "export const x=1",
+      "second": "export const x=2"
+    }
+  },
+  "checkout_and_receipt": {
+    "original_checkout": true,
+    "one_diff": true,
+    "invalid_count": true,
+    "stale_parent": true,
+    "stale_checkout": true,
+    "skip-worktree_clean": true,
+    "skip-worktree_changed": true,
+    "assume-unchanged_clean": true,
+    "assume-unchanged_changed": true,
+    "hidden_untracked": true,
+    "clean_again": true,
+    "rename": true,
+    "verified_report": true,
+    "duplicate_names_credit": true,
+    "same_count_replacement": true,
+    "full_plan_without_credit": true,
+    "missing_file": true,
+    "duplicate_file": true,
+    "bad_totals": true,
+    "failed_snapshot": true,
+    "skipped_case": true,
+    "bad_message": true
+  },
+  "uncovered": [
+    "typescript_default",
+    "typescript_namespace",
+    "typescript_destructured",
+    "typescript_bracket",
+    "typescript_reexport",
+    "typescript_compiler"
+  ]
+}

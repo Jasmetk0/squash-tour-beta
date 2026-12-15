@@ -94,8 +94,16 @@ Fixture times are nested in phase reports and must never be added again.
 | `test_match_engine_performance_equivalence.py` | All 15 in shard 4, only the lazy generator sequence also in focused. |
 | `test_calendar_global_slots.py` | All 28 in each explicit W52/W61/W80 invocation, three in shard 4. The width is an environment input, not a node parameter. Some individual setups are fixed W52. Dependencies are unlocked in the width jobs and the full module exercises order, fork and recovery together. Inspect the resolved fixture and calendar before considering any consolidation. |
 
-69 node names recur. None of these 69 has sufficient evidence for automatic
-cross-job reuse. A future single-source result needs the same checked-out
+[Independent review](overlap-direct.json) found 69 recurring node IDs from
+successful commands and 41 visible in multiple log excerpts or phase streams.
+One focused generator case was recovered by normalizing terminal color codes.
+Of 33 critical IDs in these six modules, 19 have another successful command
+and 15 have a second visible occurrence. Their critical phases total 116.467
+and 116.447 seconds respectively, including first-consumer setup. For example,
+the serial result byte check paid 49.345 seconds of setup in a 50.973-second
+total. This time would shift to the next consumer if that test disappeared.
+
+None of these 69 IDs has sufficient evidence for automatic cross-job reuse. A future single-source result needs the same checked-out
 tree **and** SHA, test and dependency inputs, runtime flags, platform, job
 attempt, grouping, and complete untampered phase outcomes with negative
 controls. Each consuming gate must still fail closed if the producer fails,

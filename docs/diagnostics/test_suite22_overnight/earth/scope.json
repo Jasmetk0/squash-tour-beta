@@ -1,0 +1,115 @@
+{
+  "commit": "642e209574408af660c8c44713e6e6133812aad9",
+  "targets": {
+    "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently": {
+      "case": "fifa",
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "module_sha256": "69c85c92d00731091c4d74c0945e3caf9e7ed6364f0b1dfc3da7247f100536f9",
+      "timed_functions": {
+        "_request": "tests/api/test_saved_revision_history_api.py:54::_request",
+        "_server_state": "tests/application/test_authoritative_simulation_api.py:220::_server_state",
+        "copy_builtin_world_packages": "tests/support/world_packages.py:40::copy_builtin_world_packages",
+        "_remove_first_three_source_events": "tests/application/test_earth_world_package_run_integration.py:62::_remove_first_three_source_events",
+        "_apply_source_package": "tests/application/test_earth_world_package_run_integration.py:102::_apply_source_package",
+        "_advance_empty_week": "tests/application/test_earth_world_package_run_integration.py:188::_advance_empty_week",
+        "_post_headers": "tests/api/test_initial_world_ranking_integration.py:41::_post_headers",
+        "confirm": "tests/application/test_authoritative_simulation_api.py:179::confirm"
+      }
+    },
+    "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]": {
+      "case": "w52",
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      "module_sha256": "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
+      "timed_functions": {
+        "_request": "tests/api/test_saved_revision_history_api.py:54::_request",
+        "prepare": "tests/api/test_calendar_population_sporting_checkpoint.py:26::prepare",
+        "play": "tests/api/test_calendar_population_sporting_checkpoint.py:41::play",
+        "save": "tests/api/test_calendar_population_sporting_checkpoint.py:53::save",
+        "advance": "tests/api/test_calendar_sporting_week_flow.py:41::advance",
+        "save_continuation": "tests/api/test_calendar_continuation_flow.py:25::save_continuation",
+        "_dump": "tests/api/test_player_generation_calendar_gate.py:53::_dump",
+        "restore": "tests/api/test_calendar_population_sporting_checkpoint.py:64::restore",
+        "load_saved_calendar_match": "src/beta_engine/infrastructure/db/calendar_standalone_match_state.py:519::load_saved_calendar_match"
+      }
+    },
+    "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]": {
+      "case": "w80",
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      "module_sha256": "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
+      "timed_functions": {
+        "_request": "tests/api/test_saved_revision_history_api.py:54::_request",
+        "prepare": "tests/api/test_calendar_population_sporting_checkpoint.py:26::prepare",
+        "play": "tests/api/test_calendar_population_sporting_checkpoint.py:41::play",
+        "save": "tests/api/test_calendar_population_sporting_checkpoint.py:53::save",
+        "advance": "tests/api/test_calendar_sporting_week_flow.py:41::advance",
+        "save_continuation": "tests/api/test_calendar_continuation_flow.py:25::save_continuation",
+        "_dump": "tests/api/test_player_generation_calendar_gate.py:53::_dump",
+        "restore": "tests/api/test_calendar_population_sporting_checkpoint.py:64::restore",
+        "load_saved_calendar_match": "src/beta_engine/infrastructure/db/calendar_standalone_match_state.py:519::load_saved_calendar_match"
+      }
+    },
+    "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]": {
+      "case": "atp_preview",
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "world_id"
+      ],
+      "module_sha256": "3f1c2f44a0efdb606dda18fe0f40e0aae9b1cf6b57fea3b02f9641b2e79c156f",
+      "timed_functions": {
+        "_request": "tests/api/test_saved_revision_history_api.py:54::_request",
+        "_world": "tests/api/test_player_generation_calendar_gate.py:25::_world",
+        "_dump": "tests/api/test_player_generation_calendar_gate.py:53::_dump"
+      }
+    },
+    "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen": {
+      "case": "atp_adopt",
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "module_sha256": "9ce576a151069adfe5edb461ff5d33894d279c06b792821efd306a8586643d5a",
+      "timed_functions": {
+        "_request": "tests/api/test_saved_revision_history_api.py:54::_request",
+        "_world": "tests/api/test_player_generation_calendar_gate.py:25::_world",
+        "request": "tests/api/test_calendar_initial_world_adoption.py:21::request",
+        "review": "tests/api/test_calendar_initial_world_adoption.py:42::review",
+        "confirm": "tests/api/test_calendar_initial_world_adoption.py:48::confirm"
+      }
+    }
+  }
+}

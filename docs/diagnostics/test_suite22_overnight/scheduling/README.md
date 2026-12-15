@@ -15,17 +15,17 @@ Linux. The new root adds them to ordinary discovery. It does not turn a Linux
 execution into Windows evidence.
 
 The [scheduler-only audit](collection.json) of code
-`81f4fb8210fb5435fc6655144fe333dd4916b2f1` collected 5,213 distinct critical IDs. Filtering away
-the 17 previously undiscovered cases and 37 new scheduling controls recovered
+`08e5bd11e9a07468e3d1f65413012d7fd7d82015` collected 5,222 distinct critical IDs. Filtering away
+the 17 previously undiscovered cases and 46 new scheduling controls recovered
 the exact 5,159 ordered IDs from run 49381009552. The 13 partitions contained
-2, 179, 696, 385, 358, 371, 414, 297, 463, 389, 335, 668 and 656 IDs. The smallest
+2, 230, 416, 485, 357, 278, 544, 435, 323, 1,034, 372, 339 and 407 IDs. The smallest
 partition holds the inseparable W52/W80 result-closure module. The offline checks
 do not establish the outcomes of a future execution.
 
-The unfiltered locked collection grew from 7,859 to 7,936. Filtering the
+The unfiltered locked collection grew from 7,859 to 7,945. Filtering the
 additions recovered identical ordered triples of ID, resolved fixture names and
 marker names for every existing case. The hashes in `collection.json` use compact
-ASCII JSON. All 84 focused cases in the reproduction command below passed.
+ASCII JSON. All 93 focused cases in the reproduction command below passed.
 The pre-existing SQLAlchemy reset-listener deprecation warning remains visible.
 
 The old hints lacked `tests/api/test_gen2_internal.py`. The three critical
@@ -88,7 +88,7 @@ and the additional cases introduced by this PR.
 The proposed placement narrows the #2192 phase-load standard deviation from
 140.19 to 52.84 seconds. Fourteen and fifteen buy no smaller maximum in any
 sample. Twelve regresses the #2195 case by 42.51 seconds versus thirteen.
-Thirteen is retained pending a complete hosted comparison. A 20-minute Fast CI
+We retain thirteen pending a repeat on the final revision. A 20-minute Fast CI
 wall time cannot be inferred. Even #2192 spent 245 seconds in preflight before
 shard availability, plus 213 seconds waiting on its last-finishing shard.
 
@@ -137,6 +137,65 @@ recorder = PytestTelemetry(Path(sys.argv[1]), audit=False, partition=0, partitio
 raise SystemExit(recorder.run(["-v", "-m", "pr_critical", "-o", "addopts=", "--maxfail=1", *sys.argv[2:]], plugins=[]))
 ' "$OUT" "$@"
 ```
+
+## Hosted pilot and queue effects
+
+The pilot at `c827548a1d7ebf9b60070289402df972a00acf34` used the same placement
+method, with 37 new controls and the 17 restored Earth cases. All 5,159 original
+IDs and outcomes were present, in the same unpartitioned order. The remaining
+54 passed. The links include head, synthetic checkout, tree, image, interpreter,
+phase and job totals, individual queue intervals and artifact fingerprints.
+Each row combines the 13 shards of a single run. Queue is the interval from
+a job's creation to its start. Concurrent waits add up. Billing is unknown.
+
+| Attempt 1 | IDs | Shard jobs s | Shard waits s | Pytest phases s | Phase SD s | Longest job s | Workflow elapsed s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [#2192](hosted/49381009552.json) | 5,159 | 12,000 | 1,702 | 11,236.71 | 140.19 | 1,095 | 1,513 |
+| [#2216 pilot](hosted/49423440632.json) | 5,213 | 11,909 | 22,997 | 11,153.21 | 90.63 | 1,096 | 3,841 |
+| [#2217 original planner](hosted/49425682271.json) | 5,172 | 11,682 | 16,275 | 10,900.71 | 134.83 | 1,062 | 3,475 |
+
+The pilot paid 47.223 seconds for a single outer setup on shard 4. In #2192
+the two charges were 33.065 and 46.061 seconds. With different additions the
+unmodified planner in #2217 also grouped those modules and paid 35.122 seconds
+once. This counterexample rules out treating the observed 91 fewer shard-job
+seconds in the pilot as a repeatable saving. That run spent 510 seconds before
+the shards, then 2,249 waiting on shard 6, 1,055 executing it and 27 finishing.
+The queue explains why work can be more balanced while elapsed time increases.
+
+[Collection and install review](collection-advice.md) details the measured
+ceiling on those overheads, including verified pip cache hits. Retain the
+separate preflight, locked fresh environments and complete pytest discovery.
+No result is imported from a previous workflow.
+
+## Alternatives and integrity controls
+
+[Width experiment](split-width.json) treats the two actual parameter IDs of
+the result-closure module as independent modules **offline only**. For each
+source, the ordered digest and the sum of those two measured times must match
+the original module. Refit the same training pair and replay widths 12–14.
+At 13, the modeled maximum falls by 35.22–133.22 seconds and the sum stays
+unchanged. At 12, three runs regress. This omits the effect of separating
+module state, fixture lifetimes and imports. Keep the module intact pending a
+paired isolated execution and a separate review of its contracts.
+
+An [early independent CLI check](earth-cli-da969ceb.json) showed that a hook
+running late in collection could change the selected list after the planner
+printed its counts. The revised command binds original item identity and order
+at collection finish, verifies each protocol start and ordered teardown, then
+compares the recorded selection before publishing. The [hook replay](earth-schedule-75ef9cdd.json)
+covers every Earth ID with an omission, a replacement and a path substitution.
+The audit requires the 17 known cases before publishing the plan. A new
+valid case can be added. Order is preserved from the original collection.
+The [final independent replay](scheduler-qa-08e5bd11.json) ran 12 isolated CLI
+probes on the revised code. Its separate 5,213-case input checks allocation
+against the earlier pilot. A deliberate skip can still give pytest a valid
+teardown. Only the aggregate verifier can enforce the accepted skip policy.
+Review the companion matrix checks for exact skip reasons and identities.
+The final matrix verifier remains required for outcomes and disjoint coverage.
+Changing the executable body behind an item or forging pytest reports is outside
+this integrity check. Review plugin, conftest, workflow and dependency changes
+as executable code. A decision about removing any existing contract requires
+an independent review.
 
 ## Reproduction and rollback
 

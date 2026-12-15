@@ -1,0 +1,70 @@
+{
+  "candidate": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7",
+  "scope": "Isolated collect-only planner CLI with real Earth module, one additional critical sentinel, and deliberate changes to selected items at ordinary and later hook stages. No test bodies or Actions dispatch.",
+  "input_sha256": {
+    "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+    "tools/audit_earth_packages.py": "91a71dfc4ca45b5be2c8c49c4173058241d552d0b56c341d5947bf20f9ed4899",
+    "tools/tests/test_audit_earth_packages.py": "219f64b543d4e3564d51bdba66e6e5820876ca1652276ddf5f8c2c75388be31c",
+    "tools/run_pr_critical_shard.py": "d3e14b406d9bcef3acfaf98288333ee30760f98804e3f9bc615970b80cb214ec",
+    "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+    "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+    "tests/test_independent.py": "5ad614ee58c7dbf7503387fdc1c0f89c9cfc2d8c658383f9bb8fedb9978ca556"
+  },
+  "cases": {
+    "control": {
+      "exit": 0,
+      "plan_published": true,
+      "planner_message": "Critical selection: 18; partition counts: [18]",
+      "selected": 18,
+      "same_ordered_selection": true,
+      "missing": 0,
+      "unexpected": 0,
+      "earth": 17,
+      "missing_earth_message": false
+    },
+    "normal_hook": {
+      "exit": 3,
+      "plan_published": false,
+      "planner_message": "",
+      "selected": 0,
+      "same_ordered_selection": false,
+      "missing": 18,
+      "unexpected": 0,
+      "earth": 0,
+      "missing_earth_message": true
+    },
+    "late_hook": {
+      "exit": 0,
+      "plan_published": true,
+      "planner_message": "Critical selection: 18; partition counts: [18]",
+      "selected": 1,
+      "same_ordered_selection": false,
+      "missing": 17,
+      "unexpected": 0,
+      "earth": 0,
+      "missing_earth_message": false
+    },
+    "late_order": {
+      "exit": 0,
+      "plan_published": true,
+      "planner_message": "Critical selection: 18; partition counts: [18]",
+      "selected": 18,
+      "same_ordered_selection": false,
+      "missing": 0,
+      "unexpected": 0,
+      "earth": 17,
+      "missing_earth_message": false
+    },
+    "late_identity": {
+      "exit": 0,
+      "plan_published": true,
+      "planner_message": "Critical selection: 18; partition counts: [18]",
+      "selected": 18,
+      "same_ordered_selection": true,
+      "missing": 0,
+      "unexpected": 0,
+      "earth": 17,
+      "missing_earth_message": false
+    }
+  }
+}

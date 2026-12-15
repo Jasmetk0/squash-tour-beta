@@ -79,12 +79,30 @@ class AnnouncedOpeningMain(FrozenInput):
         }
 
 
+def _confirmed_entry(receipt, scope):
+    """Match the bulletin to the one accepted live operation, including its confirmation."""
+    command = receipt.request.get("command")
+    if not isinstance(command, dict) or receipt.request.get("explicit_confirmation") is not True:
+        raise ValueError("Missing confirmed live FAX Entry")
+    expected = ("resolve-live-entry", receipt.command_id)
+    if (command.get("action"), command.get("command_id")) != expected or command.get("data") != scope:
+        raise ValueError("Foreign FAX Entry command")
+    result = receipt.result
+    if (result.get("action"), result.get("command_id")) != expected or not receipt.command_id:
+        raise ValueError("Foreign FAX Entry result")
+    entry = result.get("entry")
+    if not isinstance(entry, dict):
+        raise ValueError("Missing FAX Entry bulletin")
+    return entry
+
+
 def _require_opening_publication(first, event, entry):
+    try:
+        _confirmed_entry(first, {"scope": "fax-opening-week.v1"})
+    except ValueError as exc:
+        raise ValueError("Invalid opening public event") from exc
     if (
-        first.request["command"]["action"] != "resolve-live-entry"
-        or first.request["command"].get("data") != {"scope": "fax-opening-week.v1"}
-        or first.result["action"] != "resolve-live-entry"
-        or event["kind"] != "opening_edition_announced"
+        event["kind"] != "opening_edition_announced"
         or event["week"] != entry["week"]
         or (event["week"]["season_index"], event["week"]["week"]) != (0, 1)
     ):
@@ -123,31 +141,27 @@ def second_week_receipt(state):
     if not completed:
         return None
     receipt, = completed
-    command = receipt.request["command"]
-    entry = receipt.result["entry"]
-    if (
-        command["action"] != "resolve-live-entry"
-        or command["data"] != {"scope": "fax-second-week.v1"}
-        or receipt.result["action"] != command["action"]
-        or entry["week"] != entry_position(state.week.calendar, 1).model_dump(mode="json")
-    ):
+    entry = _confirmed_entry(receipt, {"scope": "fax-second-week.v1"})
+    if entry["week"] != entry_position(state.week.calendar, 1).model_dump(mode="json"):
         raise ValueError("Invalid live opening bulletin")
     return receipt
 
 
-def public_opening_notices(state, target):
-    """Only notices known before the transition, including previous public hosts."""
+def _latest_bulletin(state, target):
     if target.season_index == 0 and target.ordinal >= 3 and getattr(state, "opening_finals_race", None):
         completed = entry_position(target.calendar, target.ordinal - 1)
         receipt = regular_receipt(state, completed)
         if receipt is not None:
-            entry = receipt.result["entry"]
-            return (*entry["prior_notices"], *entry["announcements"])
-    if target.ordinal >= 2:
-        receipt = second_week_receipt(state)
-        if receipt is not None:
-            entry = receipt.result["entry"]
-            return (*entry["prior_notices"], *entry["announcements"])
+            return receipt
+    return second_week_receipt(state) if target.ordinal >= 2 else None
+
+
+def public_opening_notices(state, target):
+    """Only notices known before the transition, including previous public hosts."""
+    receipt = _latest_bulletin(state, target)
+    if receipt is not None:
+        entry = receipt.result["entry"]
+        return (*entry["prior_notices"], *entry["announcements"])
     opening = opening_publication(state)
     if opening and target.ordinal > 0:
         return (*state.receipts[0].result["entry"]["preannounced_hosts"], opening)
@@ -167,21 +181,12 @@ def regular_receipt(state, week):
     """Select the receipt for this exact week in a verified Tour projection."""
     if getattr(state, "opening_finals_race", None) is None:
         return None
-    matches = [
-        r for r in state.receipts if r.command_id == regular_command(week)
-    ]
+    command_id = regular_command(week)
+    matches = [r for r in state.receipts if r.command_id == command_id]
     if not matches:
         return None
     receipt, = matches
-    command = receipt.request["command"]
-    result = receipt.result
-    entry = result.get("entry", {})
-    if (
-        command["action"] != "resolve-live-entry" or command["data"] != REGULAR_SCOPE
-        or command["command_id"] != receipt.command_id
-        or result["action"] != command["action"] or result["command_id"] != receipt.command_id
-        or entry.get("schema_version") != "fax_regular_week.v1"
-        or entry.get("week") != week.model_dump(mode="json")
-    ):
+    entry = _confirmed_entry(receipt, REGULAR_SCOPE)
+    if entry.get("schema_version") != "fax_regular_week.v1" or entry.get("week") != week.model_dump(mode="json"):
         raise ValueError("Invalid FAX regular receipt")
     return receipt

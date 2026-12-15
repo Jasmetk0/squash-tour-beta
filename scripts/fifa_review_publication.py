@@ -77,3 +77,23 @@ def publish_bundle(target: Path, expected: frozenset[str]):
     finally:
         if not backup.exists() and not backup.is_symlink():
             shutil.rmtree(workspace)
+
+
+def read_bundle(target: Path, expected: frozenset[str]) -> dict[str, bytes]:
+    """Take a complete snapshot under the same reservation as the exporter.
+
+    Cooperating callers retry FileExistsError after the owner has finished.
+    Never steal the workspace, including when a previous recovery is pending.
+    """
+    target = target.absolute()
+    if target.name in {"", ".", ".."}:
+        raise ValueError("A dedicated FIFA report directory is required")
+    workspace = target.with_name(f".{target.name}.fifa-export")
+    workspace.mkdir(mode=0o700)
+    try:
+        documents = _contents(target, expected)
+        if documents is None or documents.keys() != expected:
+            raise ValueError("Incomplete FIFA report bundle")
+        return documents
+    finally:
+        workspace.rmdir()

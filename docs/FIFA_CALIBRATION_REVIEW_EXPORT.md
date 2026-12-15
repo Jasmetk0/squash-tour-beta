@@ -54,3 +54,13 @@ the reservation. When the target is missing, restore the verified previous set
 to the target. An abandoned `next` may be incomplete. Never use it as evidence
 of success. Once recovery has been checked and no process owns the reservation,
 move the reservation aside and export into a fresh directory.
+
+## Concurrent local readers
+
+Use `scripts.export_fifa_calibration_review.read_review(output_dir)` to return
+all nine files as an independent byte snapshot. This short read takes the
+same exclusive reservation as the writer. Retry a busy destination only
+after the previous owner exits. A retained reservation after failure requires
+inspection of the backup before any cleanup. Direct filesystem readers,
+including external programs opening the files one at a time, need to be
+stopped during publication because directory renames can expose a gap.

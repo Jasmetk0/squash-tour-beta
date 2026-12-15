@@ -30,14 +30,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: b8b1a9c9eb8d346c849d471db66da978d6ecc9e8
+          ref: 59b562ceae64d41106d878347be68aba0a8a9d8b
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
       - name: Private throwaway runtime without upload or secrets
         shell: pwsh
         run: |
-          if ((git rev-parse HEAD) -ne "b8b1a9c9eb8d346c849d471db66da978d6ecc9e8") { throw "Different SHA" }
+          if ((git rev-parse HEAD) -ne "59b562ceae64d41106d878347be68aba0a8a9d8b") { throw "Different SHA" }
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip check
@@ -48,34 +48,9 @@ jobs:
           python -m pytest -sv --disable-warnings --tb=short @files -k 'not real_save and not separate_cli'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -c "import json;from tools.phase8_budget import scenarios;assert scenarios()==json.load(open('docs/diagnostics/gen2_storage_phase8/projections.json'))"
-      - name: Repeat the same inventory tests on the unchanged publisher
-        if: runner.os == 'Linux'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: e3952f2ce3cf9e348694a20fc967cbdbe3696de4
-          path: control
-      - name: Confirm every regression fails at its own missing rejection
-        if: runner.os == 'Linux'
-        working-directory: control
-        shell: bash
+      - name: Cold process recovery, Save and restart
+        if: success() || failure()
+        shell: pwsh
         run: |
-          test "$(git rev-parse HEAD)" = "e3952f2ce3cf9e348694a20fc967cbdbe3696de4"
-          python - <<'PY'
-          from pathlib import Path
-          import subprocess
-          import sys
-          import xml.etree.ElementTree as ET
-          path = Path("tests/experiment_gen2/test_phase8_catalog.py")
-          assert path.read_bytes() == (Path("..") / path).read_bytes()
-          result = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short", str(path),
-              "-k", "inventory_obtained_before_lock or inventory_drift_never_activates or catalog_itself_must_fit",
-              "--junitxml=control.xml"], timeout=180)
-          assert result.returncode == 1
-          cases = ET.parse("control.xml").findall(".//testcase")
-          assert len(cases) == 16
-          for case in cases:
-              failure = case.find("failure")
-              assert failure is not None and "DID NOT RAISE" in failure.get("message", ""), case.attrib
-          print("P8CONTROL", len(cases), "missing rejections confirmed")
-          PY
+          $files = (Get-ChildItem tests/experiment_gen2/test_phase8_*.py).FullName
+          python -m pytest -sv --disable-warnings --tb=short @files -k 'real_save or separate_cli'

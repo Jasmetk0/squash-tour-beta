@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from controls import verify_cases
+from controls import export, verify_cases
 from fixtures import BUILDERS, fixture_name
 from graph import config_access
 from proof import abba, verify_identity
@@ -89,6 +89,15 @@ def verify_flags():
         require(config_access(base, (outside, None, 0)) is None, "Unexpected input")
 
 
+def verify_export_selection():
+    for value in ("branch", "f" * 40, "../outside"):
+        try:
+            with export(value):
+                raise AssertionError("Unexpected export")
+        except ValueError as exc:
+            require("Unknown experiment commit" in str(exc), "Wrong rejection")
+
+
 def verify_xml(directory):
     junit = directory / "check.xml"
     template = '<testsuite><testcase name="first">{}</testcase></testsuite>'
@@ -106,6 +115,7 @@ if __name__ == "__main__":
     data = read_artifact(Path(__file__).resolve().parent, "measurements.json")
     verify_recorded(json.loads(data))
     verify_flags()
+    verify_export_selection()
     if os.name == "posix":
         verify_io()
         verify_xml(workspace())

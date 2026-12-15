@@ -5,6 +5,10 @@ checked-in FIFA datasets and the real report builders. The results carry no perm
 to author player ratings or to promote a model. These cases cover shared product data.
 They do not exercise Saved storage, a live Gen II L5 run or a migration.
 
+[Hosted comparison](HOSTED.md) covers the test change in Fast CI 49429857718.
+The later diagnostics revision adds one independent critical integrity test.
+It leaves the seven modules and the two fixture controls unchanged.
+
 ## What changes
 
 The control is `642e209574408af660c8c44713e6e6133812aad9`. The test change is
@@ -215,8 +219,8 @@ cd "$B"
 taskset -c 0 "$PYTHON" "$TOOLS/fixtures.py" be
 "$PYTHON" "$TOOLS/proof.py" "$base" "$candidate" --measurements
 taskset -c 0 "$PYTHON" "$TOOLS/graph.py" > "$OUT/graphs.jsonl"
-taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate"
-taskset -c 0 "$PYTHON" "$TOOLS/controls.py" "$base" "$candidate" --standalone
+taskset -c 0 "$PYTHON" "$TOOLS/controls.py"
+taskset -c 0 "$PYTHON" "$TOOLS/controls.py" --standalone
 "$PYTHON" -m pytest tests/application/test_fifa_report_fixtures.py
 ```
 
@@ -224,6 +228,9 @@ At the diagnostics head, `python -m pytest tests/tools/test_fifa_measurement_int
 checks all six recorded labels, their mean values and rejection of 48 substitutions.
 It runs in a separate process with its own inputs and creates no application data.
 It does not replace any of the real measurements.
+
+The fault harness binds both exports to the two reviewed commits. It takes no Git
+revision from the command line. A new experiment needs its own reviewed pair.
 
 The ABBA runs use existing pytest telemetry without wrapping the report builders.
 The separate evidence runs wrap only the test module’s imported builder, invoke it

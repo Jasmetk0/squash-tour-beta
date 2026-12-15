@@ -19,6 +19,9 @@ from series import workspace
 from scripts.profile_native_week_ab import exact_commit, file_sha, require, write
 from tools.check_fast_ci_python_lock import main as verify_lock
 
+# The control mutations and reports belong to this reviewed pair only.
+BASELINE = "642e209574408af660c8c44713e6e6133812aad9"
+CANDIDATE = "4f3cdc29642c312c64b47eb37a04880184b11782"
 RANKING = "tests/application/test_fifa_2023_ranking_outcome_validation.py"
 RULES = [
     "test_competition_outcome_audit_keeps_review_and_heldout_separate",
@@ -33,10 +36,12 @@ SIGNALS = [
 
 @contextmanager
 def export(commit):
+    require(commit in (BASELINE, CANDIDATE), "Unknown experiment commit")
+    exact_commit(commit)
     with tempfile.TemporaryDirectory() as temp:
         dest = Path(temp).resolve()
         with subprocess.Popen(
-            ["git", "archive", commit], stdout=subprocess.PIPE
+            ["git", "archive", "--format=tar", commit, "--"], stdout=subprocess.PIPE
         ) as archive:
             with tarfile.open(fileobj=archive.stdout, mode="r|") as files:
                 files.extractall(dest, filter="data")
@@ -244,8 +249,6 @@ def standalone(baseline, candidate, directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=exact_commit)
-    parser.add_argument("candidate", type=exact_commit)
     parser.add_argument(
         "--standalone",
         action="store_true",
@@ -257,11 +260,11 @@ if __name__ == "__main__":
     output = workspace() / ("singles" if args.standalone else "controls")
     output.mkdir(mode=0o700)
     if args.standalone:
-        standalone(args.baseline, args.candidate, output)
+        standalone(BASELINE, CANDIDATE, output)
         sys.exit(0)
-    for commit in (args.baseline, args.candidate):
+    for commit in (BASELINE, CANDIDATE):
         print(f"Testing {commit}", flush=True)
         write(
             output / f"{commit}.json",
-            review(commit, commit == args.candidate, args.baseline),
+            review(commit, commit == CANDIDATE, BASELINE),
         )

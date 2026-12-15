@@ -121,7 +121,11 @@ command times within one second for duration rounding and verifies that
 the component manifest accounts for every restart artifact. Each process
 must have its own port-specific log, sequential captures and separate
 source copies. Extra files, duplicate source paths and hard links invalidate
-the restart bundle. The recorded timers cover the restart command and its
+the restart bundle. The retained SQLite files must also have one link each.
+Full component validation compares both World copies to the tracked files
+from the exact commit via an in-memory Git archive. The Git object must be
+available locally. The standalone restart reader checks the copies against
+each other and the included manifests. The recorded timers cover the restart command and its
 probe, with each process and its sequential GETs nested inside. Byte snapshots
 cannot exclude a transient write restored between observations.
 These fixture-specific checks do not define a general points policy.

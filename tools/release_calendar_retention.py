@@ -2,24 +2,36 @@
 
 from __future__ import annotations
 
+import hashlib
+import subprocess
+import tarfile
 from contextlib import contextmanager
+from io import BytesIO
 from pathlib import Path
 
 from tools.release_calendar_checks import seconds, sqlite_evidence_copy, timestamp
-from tools.release_evidence import artifact
+from tools.release_evidence import ROOT, SHA_PATTERN, artifact
 from tools.release_standalone import _json_bytes, require
+
+WORLD = "config/world_packages/official_fax_world"
+
+
+def _private_database_file(root, path):
+    ref = artifact(root, path)
+    require(path.stat().st_nlink == 1, "Nonprivate retained SQLite file")
+    return ref
 
 
 def _companion(root, database, suffix):
     path = database.with_name(database.name + suffix)
     require(not path.is_symlink(), "Symlink SQLite companion")
-    return artifact(root, path) if path.exists() else None
+    return _private_database_file(root, path) if path.exists() else None
 
 
 def _files(root, database):
     require(_companion(root, database, "-journal") is None, "Unexpected SQLite rollback journal")
     return {
-        "main": artifact(root, database),
+        "main": _private_database_file(root, database),
         "wal": _companion(root, database, "-wal"),
         "shm": _companion(root, database, "-shm"),
     }
@@ -118,3 +130,35 @@ def check_inventory(root, processes, sources, roles):
             require(path.is_file() and path.stat().st_nlink == 1, "Nonprivate restart artifact")
             observed.add(path.relative_to(root).as_posix())
     require(observed == expected, "Unexpected restart file inventory")
+
+
+def _world_objects(checkout, sha):
+    # Read the small tracked package as bytes. Never extract files, use a
+    # mutable worktree copy as the oracle or accept a path from the report.
+    require(SHA_PATTERN.fullmatch(sha), "Expected full commit SHA for World source")
+    command = ["git", "--no-replace-objects", "archive", "--format=tar", sha, "--", WORLD]
+    try:
+        data = subprocess.check_output(command, cwd=checkout, stderr=subprocess.PIPE, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("Pinned World source is unavailable") from exc
+    objects = {}
+    with tarfile.open(fileobj=BytesIO(data), mode="r:") as archive:
+        for member in archive:
+            if member.isdir():
+                continue
+            require(member.isfile() and member.name not in objects, "Unexpected World object")
+            with archive.extractfile(member) as content:
+                objects[member.name] = hashlib.file_digest(content, "sha256").hexdigest()
+    require(bool(objects), "Pinned World input is empty")
+    return objects
+
+
+def check_pinned_world(files, sha, *, checkout=ROOT):
+    # CalendarEvidence.artifacts() verified the bytes of each entry. The
+    # standalone report only establishes that both copies agree with each other.
+    expected = _world_objects(checkout, sha)
+    for index in (1, 2):
+        prefix = f"restart/process-{index}/"
+        actual = {name.removeprefix(prefix): ref["sha256"] for name, ref in files.items()
+                  if name.startswith(prefix + WORLD + "/")}
+        require(expected == actual, "World source copies differ from the tested commit")

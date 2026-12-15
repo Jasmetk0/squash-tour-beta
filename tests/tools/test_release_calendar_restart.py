@@ -6,13 +6,14 @@ import json
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 
 import pytest
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_calendar_cup import check_cup_source, check_restart_cup
 from tools.release_calendar_evidence import CalendarEvidence
-from tools.release_calendar_retention import record_retention
+from tools.release_calendar_retention import check_pinned_world, record_retention
 from tools.release_calendar_restart import (
     discover_database, validate_restart_report,
 )
@@ -1288,3 +1289,59 @@ def test_renumbering_http_files_cannot_hide_a_different_order(tmp_path):
     captures["branches"] = put(root, first["path"], right)
     with pytest.raises(ValueError, match="HTTP evidence phase or order"):
         validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("suffix", ["", "-wal", "-shm"])
+def test_retained_database_cannot_share_a_file_outside_the_bundle(tmp_path, suffix):
+    root, _, database, _ = _with_wal(tmp_path)
+    (tmp_path / "external").hardlink_to(database.with_name(database.name + suffix))
+    with pytest.raises(ValueError, match="Nonprivate retained SQLite"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+def _world_commits(checkout, name):
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             *args], cwd=checkout, timeout=10,
+        ).decode().strip()
+
+    checkout.mkdir()
+    git("init", "--quiet")
+    source = checkout / name
+    source.parent.mkdir(parents=True)
+    commits = []
+    for value in (b"source", b"changed"):
+        source.write_bytes(value)
+        git("add", "--", name)
+        git("commit", "--quiet", "-m", "Record synthetic input")
+        commits.append(git("rev-parse", "HEAD"))
+    return commits
+
+
+@pytest.mark.pr_critical
+def test_same_rewritten_world_in_both_processes_does_not_prove_the_source_commit(tmp_path):
+    name = "config/world_packages/official_fax_world/guard.txt"
+    checkout = tmp_path / "source"
+    before, after = _world_commits(checkout, name)
+    inputs = [f"restart/process-{index}/{name}" for index in (1, 2)]
+    files = {path: artifact(tmp_path, path, b"source") for path in inputs}
+    check_pinned_world(files, before, checkout=checkout)
+    for path in inputs:
+        files[path] = artifact(tmp_path, path, b"changed")
+        with pytest.raises(ValueError, match="tested commit"):
+            check_pinned_world(files, before, checkout=checkout)
+    check_pinned_world(files, after, checkout=checkout)
+    extra = f"restart/process-2/{name}.extra"
+    files[extra] = artifact(tmp_path, extra, b"changed")
+    with pytest.raises(ValueError, match="tested commit"):
+        check_pinned_world(files, after, checkout=checkout)
+    del files[extra]
+    del files[inputs[0]]
+    with pytest.raises(ValueError, match="tested commit"):
+        check_pinned_world(files, after, checkout=checkout)
+    with pytest.raises(ValueError, match="unavailable"):
+        check_pinned_world(files, "0" * 40, checkout=checkout)
+    with pytest.raises(ValueError, match="full commit SHA"):
+        check_pinned_world(files, "HEAD", checkout=checkout)

@@ -17,7 +17,7 @@ from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
 )
-from tools.release_calendar_retention import check_execution, check_manifest
+from tools.release_calendar_retention import check_execution, check_manifest, check_pinned_world
 from tools.release_evidence import ROOT, artifact, json_digest, sha256_file, validate_sha
 
 SCHEMA = "prealpha_calendar_component.v1"
@@ -68,6 +68,8 @@ class CalendarEvidence:
         self.input()
         self.commands()
         self.execution()
+        if self.plan["restart_kind"]:
+            check_pinned_world(self.files, self.sha)
         return {**self.report, "verified_observations": self.observed}
 
     def envelope(self) -> None:

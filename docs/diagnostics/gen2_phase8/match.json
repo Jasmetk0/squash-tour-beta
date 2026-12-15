@@ -53,9 +53,14 @@
     },
     "fast": {
       "run": 49411491691,
-      "status": "pending",
+      "status": "success",
       "successful_shards": 13,
-      "aggregate": 152119467110
+      "aggregate": 152119467110,
+      "distinct_nodes": 5396,
+      "passed": 5391,
+      "skipped": 5,
+      "overlaps": 0,
+      "outcomes_sha256": "02c427697a30fb61a09442e98e43de6b5a938482c87ec4950c5d0e71ddd4758b"
     }
   },
   "change": "Join verified canonical fragments once per checkpoint or ledger pass. No changes to match simulation, validation, seeds, default runtime, native writer or persistent format.",
@@ -1452,7 +1457,14 @@
       },
       "fast": {
         "run": 49414781352,
-        "status": "pending"
+        "aggregate": 152144484503,
+        "status": "success",
+        "successful_shards": 13,
+        "distinct_nodes": 5395,
+        "passed": 5390,
+        "skipped": 5,
+        "overlaps": 0,
+        "outcomes_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
       },
       "internal": {
         "run": 49414781361,
@@ -1501,6 +1513,8 @@
       }
     }
   },
-  "provisional": true,
+  "provisional": false,
+  "review": "Candidates for internal review only. Both stacked on the exact #2189 base, unmerged Drafts as of 2026-12-15 00:24 UTC. No passed acceptance claim for a merged tree, release, owner or reference Windows hardware. External check-runs not visible through combined status. Check them before integration.",
+  "recommendation": "Prioritize #2208 consistency over #2199 modest savings. Preserve the Finals confirmation guard in #2202. Recheck all current heads and the resolved combined tree. No default worker pool. Equalize both source tree bytecode caches in future measurements.",
   "detailed_record": "6d43dd90845ea5984754f533e73d834e5298a7c7:docs/diagnostics/gen2_phase8/match.json (prior checkpoint including full per-run counters before final CI and import control)"
 }

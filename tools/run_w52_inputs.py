@@ -150,8 +150,10 @@ def run(output):
 
 def output_directory():
     # The runner supplies its own private temporary root, independent of PR inputs.
+    requested = os.environ["RUNNER_TEMP"]
+    require(os.environ.get("TMPDIR") == requested, "W52 requires an explicit runner TMPDIR")
+    expected = Path(requested)
     root = Path(gettempdir())
-    expected = Path(os.environ["RUNNER_TEMP"])
     require(expected.is_absolute() and root.samefile(expected), "W52 requires the runner temporary directory")
     return root / "w52-evidence"
 

@@ -194,7 +194,20 @@ def test_arbitrary_cli_destination_is_rejected(tmp_path):
 def test_temporary_directory_cannot_silently_fall_back(tmp_path, monkeypatch):
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path.parent))
+    monkeypatch.setenv("TMPDIR", str(tmp_path.parent))
     with pytest.raises(ValueError, match="runner temporary directory"):
+        w52.output_directory()
+
+
+@pytest.mark.parametrize("requested", [None, "", "unexpected"])
+def test_cached_or_fallback_temp_dir_cannot_mask_bad_configuration(tmp_path, monkeypatch, requested):
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    if requested is None:
+        monkeypatch.delenv("TMPDIR", raising=False)
+    else:
+        monkeypatch.setenv("TMPDIR", requested)
+    with pytest.raises(ValueError, match="explicit runner TMPDIR"):
         w52.output_directory()
 
 
@@ -203,6 +216,7 @@ def test_no_prior_evidence_is_consumed_or_overwritten(tmp_path, monkeypatch):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
     output = tmp_path / "w52-evidence"
     output.mkdir()
     original = output / "events.jsonl"

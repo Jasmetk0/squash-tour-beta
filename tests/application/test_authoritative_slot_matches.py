@@ -2953,16 +2953,25 @@ def test_multi_event_same_slot_technical_order_is_authoritatively_irrelevant(tmp
 def test_multi_event_authority_is_canonical_across_registry_insertion_order(tmp_path):
     evidence = []
     for label, reverse in (("normal", False), ("reversed", True)):
-        driver, _, week, first, second = _multi_driver_fixture(tmp_path / label)
+        driver, factory, week, first, second = _multi_driver_fixture(tmp_path / label)
         registry = driver.match_service._load_registry()
         if reverse:
             registry.matches_by_event_id = dict(
                 reversed(tuple(registry.matches_by_event_id.items()))
             )
             driver.match_service._save_registry(registry)
+        event_ids = (first.event_id, second.event_id)
+        stored = driver.match_service._load_registry()
+        assert tuple(stored.matches_by_event_id) == (event_ids[::-1] if reverse else event_ids)
         packages = driver._packages(week)
+        assert {package.event_id for package in packages} == set(event_ids)
+        # These legacy packages have no Run-owned Draw fingerprint.
+        with factory() as session:
+            draws = TournamentDrawAuthorityStore(session)
+            for event_id in event_ids:
+                assert draws.get(run_id="run", branch_id="branch", event_id=event_id) is None
         items = tuple(
-            (package, driver.awards_service.freeze_point_award_authority(package))
+            (package, driver.awards_service.freeze_point_award_authority(package), None)
             for package in packages
         )
         inspected = driver.inspect_schedule(run_id="run", branch_id="branch")

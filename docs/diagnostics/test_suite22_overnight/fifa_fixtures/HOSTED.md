@@ -102,3 +102,42 @@ paths. All references use attempt 1. Each case group can be reconstructed
 from the ordered nodes and `using_copy` lists in [measurements.json](measurements.json).
 For each module, the first such node owns the first-consumer cost. The rest
 form the later-consumer group. The other cases are unchanged bodies.
+
+## Replication on the second head
+
+[Run 49437489470](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49437489470)
+used head `ca31157c40089b640e1fb576ac2564d9650bfa23` and checkout
+`d29ea768fd6536c1c5862bc621864580bacea52c` on the same runner image,
+Python and pytest versions. The aggregate verified 5,157 passes, the same
+five planned skips, all 5,159 original outcomes and three passing controls.
+The reports include one real builder per module.
+
+| Sum of pytest phase seconds | Baseline | First | Second |
+|---|---:|---:|---:|
+| Seven first consumers | 128.202 | 125.049 | 128.938 |
+| Twenty later consumers | 336.789 | 0.191 | 0.245 |
+| Nine unaffected cases | 50.684 | 54.170 | 51.760 |
+| Original 36 cases | 515.674 | 179.411 | 180.942 |
+
+Adding all three controls to the second run costs 0.191 s. The observed
+difference from the original 36 is 334.541 s (5.576 aggregate pytest
+minutes). This is consistent with the separate local ABBA. Every case
+including the first consumer still gets its own working copy.
+
+Across the workflow the jobs took 11,663 s (194.38 runner-minutes) and
+waited 35 s in total. Elapsed time was 19:44, comprising 151 s before
+shards, 2 s waiting on the last-finishing one, 1,023 s running it and 8 s
+for the tail. Compare the first run's 43:59 and 11,228 job seconds.
+Crediting the elapsed difference to the shared input would be misleading.
+Billing remains unknown. Review new placement estimates on an integrated
+head with #2216 before applying estimates from either branch.
+
+The [recheck](recheck.json) retains all 36 identities, per-run phase sums,
+positions, fixture events, pins, archive fingerprints and the later
+diagnostic checks on `987154f17347cd508d2489490673ad67ed49544c`.
+Those checks reproduced the six original local recordings including 648
+phase reports and 102 fixture setups. The measurements file was byte
+identical. They rejected 48 identity changes, 36 phase changes, 18 coverage
+changes, three missing fixtures and 63 invalid fixture definitions or
+owners. Use a private, explicitly selected measurement directory. Its
+location must be outside the compared repositories.

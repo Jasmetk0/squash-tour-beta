@@ -150,6 +150,8 @@ def _read_at_head(server, path, head):
     response = get(server, path)
     assert isinstance(head, str) and head
     assert response["saved_head_revision_id"] == head
+    expected = "native_tour_season_archive.v1" if path == "/seasons" else "calendar_tour_season_comparison.v1"
+    assert response["schema_version"] == expected
     assert (response["run_id"], response["branch_id"]) == ("run", "branch")
     return response
 
@@ -312,8 +314,13 @@ def _check_closed_seasons(server, width, head):
 def _check_archive_owner(archive, snapshot, fingerprint):
     assert isinstance(fingerprint, str) and fingerprint
     assert archive["source_tour_fingerprint"] == fingerprint
-    for key, entry in zip(("s0", "s1"), archive["seasons"], strict=True):
-        assert entry["source_tour_fingerprint"] == snapshot[key]["source_tour_fingerprint"] == fingerprint
+    pairs = (("s0", "s0_vs_1"), ("s1", "s1_vs_0"))
+    for (key, projection), entry in zip(pairs, archive["seasons"], strict=True):
+        summary = snapshot[key]
+        assert entry["source_tour_fingerprint"] == summary["source_tour_fingerprint"] == fingerprint
+        for field in ("season_label", "season_index", "boundary_command_id"):
+            _assert_same_json(entry[field], summary[field])
+        _assert_same_json(entry["overview"], snapshot[projection]["overview"])
 
 
 def _only_branch(response):
@@ -405,14 +412,32 @@ def test_same_extension_id_does_not_prove_the_same_review_or_input():
 
 
 @pytest.mark.pr_critical
-@pytest.mark.parametrize("field", ["saved_head_revision_id", "run_id", "branch_id"])
+@pytest.mark.parametrize("field", ["saved_head_revision_id", "run_id", "branch_id", "schema_version"])
 def test_archive_checks_identity_before_ignoring_a_legitimate_head_change(monkeypatch, field):
-    body = {"run_id": "run", "branch_id": "branch", "saved_head_revision_id": "head"}
+    body = {"run_id": "run", "branch_id": "branch", "saved_head_revision_id": "head",
+            "schema_version": "native_tour_season_archive.v1"}
     monkeypatch.setattr(__name__ + ".get", lambda server, path: body.copy())
     assert _read_at_head(None, "/seasons", "head") == body
     body[field] = "other"
     with pytest.raises(AssertionError):
         _read_at_head(None, "/seasons", "head")
+
+
+def _check_open_season_rejection(status, error):
+    assert status == 409
+    assert error["detail"]["code"] == "calendar_tour_conflict"
+    assert error["detail"]["message"] == "Season has no signed terminal Season Transition"
+
+
+@pytest.mark.pr_critical
+def test_a_different_conflict_cannot_prove_the_open_season_is_excluded():
+    message = "Season has no signed terminal Season Transition"
+    detail = {"code": "calendar_tour_conflict", "message": message}
+    _check_open_season_rejection(409, {"detail": detail})
+    with pytest.raises(AssertionError):
+        _check_open_season_rejection(200, {"detail": detail})
+    with pytest.raises(AssertionError):
+        _check_open_season_rejection(409, {"detail": detail | {"message": "Season is outside this Run horizon"}})
 
 
 @pytest.mark.pr_critical
@@ -535,4 +560,5 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         snapshot = closed_season_reads(restarted, head)
         _assert_same_json(snapshot, extended)
         _check_archive_owner(again, snapshot, reopened["tour_fingerprint"])
-        assert raw(restarted, "/seasons/2")[0] == 409
+        status, error = raw(restarted, "/seasons/2")
+        _check_open_season_rejection(status, error)

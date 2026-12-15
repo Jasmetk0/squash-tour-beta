@@ -1,5 +1,7 @@
 # Legacy slot recovery
 
+[Final handoff through revision D](handoff.md) covers the additional ordering checks, the remaining failures and the offline verifier. The measurements below cover A through C.
+
 **Four of the seven originally failing node IDs now pass. Three failures remain open.** The candidate changes test setup in two modules. Production, sports rules, saved data, workflows, markers, selection and release checks are unchanged.
 
 ## Tested revisions

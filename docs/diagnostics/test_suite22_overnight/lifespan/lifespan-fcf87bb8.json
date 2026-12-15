@@ -1,0 +1,110 @@
+{
+  "review": "Independent static inspection of Git objects and local observations. No new pytest run.",
+  "decision": "Preserve the repaired startup checks. Address the path and attempted-call guards before broad adoption.",
+  "base": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "test_sha256": "59e4e4b2c983e137a99009fda877db68d1baae52e939c3984ec0aca9946ac087"
+  },
+  "candidate": {
+    "sha": "fcf87bb857468797a67ab5e340887cbab89b6488",
+    "tree": "e19a743e527ab9f0f7d123b33612bd43be8d236b",
+    "test_sha256": "ced849571073588ec32d468940e758cbd3d4322eecd772edebfabbb3c581e91c",
+    "parent_is_base": true,
+    "sole_change": "tests/application/test_app_bootstrap.py"
+  },
+  "inputs_sha256": {
+    "src/beta_engine/main.py": "a3929698908740ecc156ecaa1ae46d44d874565161e79f7e38e54ac7426bcca3",
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "startup-qa.py": "56cfefc6164494d4952fc59bb9fd6ad5f2eba73014915bc3dc4fe2735ee16bf4",
+    "startup-faults.py": "be37e15686ff2d581b0e5b18febc747f58e16808abac696c46b7474aecd9bc6f",
+    "faults/observed.json": "3497742bdc5451b01a15bb45f263197b9a0952270b2280962ab0b04c386036f1",
+    "pinned_evidence": "f517b6532bd209ce2bdd977adae936a2cfed247e1d0df0c71f87c021efb21368"
+  },
+  "pinned_evidence_digest": "SHA-256 of compact key-sorted JSON mapping 52 paths relative to pinned to SHA-256 of each file. Each of 13 process directories contributes result.json, log.txt, events/summary.json and events/events.jsonl.",
+  "contracts": {
+    "retained": [
+      "All four original node IDs and the relative URL smoke marker",
+      "Lazy construction and absent runtime before lifespan",
+      "Relative, module default and absolute builder arguments and runtime object identity"
+    ],
+    "added": [
+      "Real SQLite schema and file identity",
+      "Live dispatcher bound to the repository factory",
+      "Worker shutdown and exception identity for RuntimeError and directly raised CancelledError"
+    ],
+    "scope": "Ordinary Gen I FastAPI lifespan with an idle worker. Only the two added exception cases have the pr_critical marker. No Gen II, live request cancellation, active job interruption, startup failure before yield or release gate claim."
+  },
+  "evidence": {
+    "platform": "Linux x86_64, Python 3.11.16, pytest 9.2.0. Lock hash verified. Installed wheel provenance was outside this review.",
+    "baseline": "One construction pass and three failures at main.py line 51. The object sentinel lacks repository before the original identity assertions can run.",
+    "candidate": "12 successful processes. Normal, reverse, external URL sentinel, six singles, two overlapping processes in opposite orders and one combined dispatcher run.",
+    "bootstrap_invocations": 42,
+    "other_invocations": 6,
+    "other_module": "tests/application/test_full_simulation_server_tasks.py",
+    "passed_phases": {
+      "setup": 48,
+      "call": 48,
+      "teardown": 48
+    },
+    "skipped_or_xfailed": 0,
+    "checks": "Verified IDs and order from AST, exact setup/call/teardown per node, log and event hashes, recorded summaries and success markers. The marker checks working directory, original module, app, builders, factory and no thread named full-simulation-tasks at successful process end.",
+    "warnings": {
+      "before": 1,
+      "after": 36,
+      "with_dispatcher": 806,
+      "clean_export_each": 35
+    },
+    "warning_scope": "The single-module QA candidate adds 35 SQLAlchemy pool reset deprecations to the pre-import anyio rewrite warning. The combined total includes the dispatcher suite."
+  },
+  "fault_audit": {
+    "checked": "Reconstructed each main.py edit independently and matched its SHA-256, result and log. Every negative exited 1 with one failed expected node, the intended terminal test frame and matching exception text.",
+    "candidate_negative_runs": 14,
+    "distinct_mutant_files": 11,
+    "unexpected_signals": 0,
+    "controls": "Both clean exports passed all six cases. The original construction case passed clean and rejected the same eager builder mutation. Three original startup cases were already red, so paired detection for those is unavailable.",
+    "terminal_test_lines": {
+      "eager": 24,
+      "wrong-relative": 42,
+      "wrong-absolute": 42,
+      "wrong-default": 42,
+      "double-start": 62,
+      "discard-runtime": 63,
+      "wrong-factory": 70,
+      "premature-close": 71,
+      "missing-close-normal": 77,
+      "missing-close-exception": 77,
+      "missing-close-cancellation": 77,
+      "swallow-error": 137,
+      "swallow-cancel": 137,
+      "replace-error": 140
+    },
+    "limits": "The script checks message substrings. The recorded tracebacks support these particular detections. No baseline mutation coverage beyond eager construction."
+  },
+  "findings": [
+    {
+      "priority": "high",
+      "at": "test_app_bootstrap.py 41-44, 66, 121-125, 132-144",
+      "risk": "The new real builder accepts an interpolated absolute SQLite URL before checking the file. A literal question mark in a POSIX temp parent can split the URL, allowing schema writes at the prefix outside the intended directory. This is a static risk outside the measured paths.",
+      "action": "Validate the parsed database path and empty query before I/O, or refuse unrepresentable absolute paths. Also change into tmp_path since deps.py 97 reads relative config even with an explicit URL."
+    },
+    {
+      "priority": "medium",
+      "at": "test_app_bootstrap.py 41-44 and 97, 116, 126, 145",
+      "risk": "The old observer recorded every call. A caught wrong-URL assertion or failed build followed by one successful retry is invisible to the new call log.",
+      "action": "Record attempts before validation and delegation. Require exactly one attempted argument and one returned runtime, and probe a swallowed bad attempt followed by success."
+    },
+    {
+      "priority": "medium",
+      "at": "test_app_bootstrap.py 68-87, 136-141 and startup-qa.py 27-34",
+      "risk": "Only the final worker stored on app.state is asserted in pytest. An extra worker overwritten during startup could survive. A failed assertion may bypass _check_shutdown. The external runner checks the named thread only on success.",
+      "action": "Track newly created workers per test and assert shutdown before fallback cleanup in finally. Keep the existing identity and exception checks."
+    },
+    {
+      "priority": "scope",
+      "at": "test_app_bootstrap.py 15, 103-117 and startup-qa.py 21-33",
+      "risk": "The temporary module replacement is scoped. Initial main import still precedes isolation as on base. An inherited Gen II mode can reconfigure G2_* at import. The QA runner preimports main and only checks the external URL if still present.",
+      "action": "Snapshot and compare relevant environment values and the original sentinel path. Treat the observed restoration as private Gen I process evidence only."
+    }
+  ]
+}

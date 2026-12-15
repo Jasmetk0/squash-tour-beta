@@ -17,6 +17,8 @@ from pathlib import Path
 
 from sqlalchemy import event
 
+from tests.support.sqlite_reader import read_only_database
+
 UNLIMITED_PAGES = 4294967294
 
 
@@ -88,8 +90,7 @@ def compact_copy(source: Path, target: Path) -> None:
 
 def logical_dump(path: Path) -> dict[str, list[tuple]]:
     """Every row of every table, ordered; independent of physical layout."""
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
+    with read_only_database(path) as connection:
         tables = [
             name for (name,) in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
@@ -99,16 +100,11 @@ def logical_dump(path: Path) -> dict[str, list[tuple]]:
             name: sorted(map(repr, connection.execute(f'SELECT * FROM "{name}"').fetchall()))
             for name in tables
         }
-    finally:
-        connection.close()
 
 
 def integrity(path: Path) -> list[tuple]:
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
+    with read_only_database(path) as connection:
         return connection.execute("PRAGMA integrity_check").fetchall()
-    finally:
-        connection.close()
 
 
 def changed_tables(before: dict, after: dict) -> set[str]:

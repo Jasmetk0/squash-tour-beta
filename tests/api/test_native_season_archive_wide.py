@@ -318,10 +318,18 @@ def _check_archive_owner(archive, snapshot, fingerprint):
 
 def _only_branch(response):
     assert response["run_id"] == "run"
-    assert response["branch_count"] == 1
+    _assert_same_json(response["branch_count"], 1)
     branch, = response["branches"]
     assert branch["branch_id"] == "branch"
     return branch
+
+
+def _check_saved_inspection(view, head, calendar):
+    assert view["saved"] is True
+    assert (view["run_id"], view["branch_id"]) == ("run", "branch")
+    assert view["saved_head_revision_id"] == head
+    _assert_same_json(view["run_calendar"], calendar)
+    _assert_same_json(view["saved_completed_seasons"], [0, 1])
 
 
 def _check_review(review, previous):
@@ -390,6 +398,7 @@ def test_same_extension_id_does_not_prove_the_same_review_or_input():
         {"review_fingerprint": "other"}, {"current_calendar": proposed | {"weeks_per_year": 52}},
         {"branches": [branch | {"previous_saved_head_revision_id": "other"}]},
         {"run_id": "other"}, {"command_id": "other"}, {"saved": False}, {"simulation_started": True},
+        {"branch_count": True}, {"branch_count": 1.0},
     ):
         with pytest.raises(AssertionError):
             _extension_head(review, receipt | change)
@@ -404,6 +413,22 @@ def test_archive_checks_identity_before_ignoring_a_legitimate_head_change(monkey
     body[field] = "other"
     with pytest.raises(AssertionError):
         _read_at_head(None, "/seasons", "head")
+
+
+@pytest.mark.pr_critical
+def test_reopened_view_must_belong_to_the_same_saved_calendar():
+    clock = {"weeks_per_year": 61, "season_count": 4, "season_start_year_week": 37}
+    view = {
+        "run_id": "run", "branch_id": "branch", "saved": True, "saved_head_revision_id": "head",
+        "saved_completed_seasons": [0, 1], "run_calendar": clock,
+    }
+    _check_saved_inspection(view, "head", clock)
+    for damage in (
+        {"run_id": "other"}, {"branch_id": "other"}, {"saved": 1}, {"saved_head_revision_id": "other"},
+        {"saved_completed_seasons": [False, True]}, {"run_calendar": clock | {"season_start_year_week": 1}},
+    ):
+        with pytest.raises(AssertionError):
+            _check_saved_inspection(view | damage, "head", clock)
 
 
 @pytest.mark.pr_critical
@@ -488,20 +513,19 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         saved = run_to_season_end(server, width, visited, saved=saved)
         # Every week of both seasons in order, both W -> Week 1 Season Transitions.
         assert visited == [(s, w) for s in (0, 1) for w in range(1, width + 1)] + [(2, 1)]
-        assert _read_again(server, saved)["saved_completed_seasons"] == [0, 1]
+        head = saved["saved_head_revision_id"]
+        _check_saved_inspection(_read_again(server, saved), head, view["run_calendar"])
         run_clock = _read_again(server, saved)["run_calendar"]
         assert run_clock["weeks_per_year"] == width
 
-        head = saved["saved_head_revision_id"]
         archive, before = _check_closed_seasons(server, width, head)
         _check_archive_owner(archive, before, saved["tour_fingerprint"])
         extended, extended_archive = _check_extension(server, before, saved)
 
     with ApiServer(database_url=db) as restarted:
         reopened = inspect(restarted)
-        assert reopened["saved_completed_seasons"] == [0, 1]
         head = extended_archive["saved_head_revision_id"]
-        assert reopened["saved"] and reopened["saved_head_revision_id"] == head
+        _check_saved_inspection(reopened, head, run_clock | {"season_count": 4})
         again = _read_at_head(restarted, "/seasons", head)
         for old, new in zip(archive["seasons"], again["seasons"], strict=True):
             for key in ("rules", "leading_player", "leading_country", "boundary_command_id"):

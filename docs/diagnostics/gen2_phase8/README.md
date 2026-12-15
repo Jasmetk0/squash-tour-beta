@@ -6,9 +6,15 @@ Základ `642e209574408af660c8c44713e6e6133812aad9` obsahuje samostatně začlen�
 
 ## Aktuální výsledek
 
+[Celá zkouška 26 návrhů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49498740815/job/152383451892) prošla na stromu `c2e71cd8385af04333ff938f872b80f5f4f79861`. FAX s 1 000 hráči dokončil 80 edic, devět obnov a nezávislé přehrání 730 příkazů přes 336 revizí bez kotvy. Všechny tři kontroly proti Phase 6 jsou shodné. Po obnovení dokladu W61 se před převzetím losu odmítlo 17 ze 17 změněných kopií. V Chromu ověřeno do S2 W1, s pevnými ID do S2 W2. [Výsledky, nesplněné časové cíle a další postup](followup.md) · [Přesná evidence](joint-season.json).
+
+[W61 v Chromu, porovnání verzí a kontrola výsledků](w61.md) · [Jednotlivá měření](w61-admin.json)
+
+V oddělené párové zkoušce #2230 po souběžném čtení a Save se čekání na úplnou historii zkrátilo ze 108,83 na 47,17 s. Samotný druhý požadavek trval 8,28 s. Výchozí Python prošel celou zkouškou včetně restartu a S2 W1. Po opětovném spuštění zůstala úplná historie na 87,47 s.
+
 [Společná sestava 26 návrhů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49498049776/job/152381068118) prošla 684 testy backendu, 12 testy klienta a sestavením webu. [Přehled přesných vstupů a překryvů](integration-map.json) rozlišuje dřívější sestavu 25 návrhů a následné přidání #2234. Změny na sedmi ze 14 kritických cest potřebují nové posouzení. CodeScene na #2189 stále neprošel.
 
-[Nové kontroly, výkon a omezení](followup.md) pokrývají #2230, #2232 a [#2234](https://github.com/Jasmetk0/squash-tour-beta/pull/2234). Při překryvu se Save v kontrolovaném W52 klesl celkový čas o 47 až 49 %. V čerstvé instanci se přínos neopakoval. Na FAXu souhlasil do W8 po obnově i nezávislý replay s 85 příkazy přes 39 revizí. V řízené zkoušce Finals bylo odstraněno 15 selhání z 28 zkoušek poškozených vstupů.
+[Nové kontroly, výkon a omezení](followup.md) pokrývají #2230, #2232 a [#2234](https://github.com/Jasmetk0/squash-tour-beta/pull/2234). Při překryvu se Save v kontrolovaném W52 klesl celkový čas o 47 až 49 %. V čerstvé instanci se přínos neopakoval. Na FAXu souhlasil do W8 po obnově i nezávislý replay s 85 příkazy přes 39 revizí v časné kontrole #2232. V řízené zkoušce Finals bylo odstraněno 15 selhání z 28 zkoušek poškozených vstupů.
 
 ## Původní noční měření
 

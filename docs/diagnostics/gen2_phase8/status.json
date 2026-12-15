@@ -100,7 +100,7 @@
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
   ],
-  "as_of_utc": "2026-12-15T08:39:49.796Z",
+  "as_of_utc": "2026-12-15T11:30:01.979Z",
   "expanded": {
     "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
     "run": 49416803741,
@@ -252,7 +252,13 @@
       "season_trial": {
         "run": 49491685286,
         "driver": "7c3cd7ee950702a283f2ec5ee24ed1e294344159",
-        "status": "in_progress"
+        "status": "success",
+        "job": 152359642443,
+        "tree": "ea84c73ae81867f655c9121fc16dd20d32eb9ac3",
+        "comparison_to": "c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+        "details": "w61-admin.json",
+        "restores": 7,
+        "verified_to": "First selection Save, full data verification, Chrome restart, Finals, S2 W1 Saved and all 80 editions checked."
       },
       "fast": {
         "run": 49491509347,
@@ -764,6 +770,13 @@
         "source_editions": 80,
         "potential_matches": 3440,
         "simulated": 0
+      },
+      "fast": {
+        "run": 49498311302,
+        "job": 152394282972,
+        "passed": 5451,
+        "skipped": 5,
+        "overlap": 0
       }
     },
     "review26": {
@@ -802,7 +815,57 @@
       "job": 152383451892,
       "driver": "384a36a88cbd071a2089c78c4324641ff8079f31",
       "expected_tree": "c2e71cd8385af04333ff938f872b80f5f4f79861",
-      "status": "in_progress"
+      "status": "success",
+      "actual_tree": "c2e71cd8385af04333ff938f872b80f5f4f79861",
+      "details": "joint-season.json",
+      "restores": 9,
+      "observed_file_matches_to_each_overnight": 8,
+      "native_revision_count": 23,
+      "comparison": {
+        "native": true,
+        "ledger": true,
+        "commands": true
+      },
+      "audit": {
+        "revisions": 336,
+        "steps": 730,
+        "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+        "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+        "anchor": "not-used"
+      },
+      "rejected_at_adoption": 17,
+      "closed_editions": 80,
+      "headless": "S2 W2",
+      "browser": "S2 W1"
     }
+  },
+  "final_review": {
+    "verified_utc": "2026-12-15T11:30:01.973Z",
+    "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+    "pinned_heads_and_bases_unchanged": true,
+    "code_drafts": 26,
+    "workflow_snapshot": "checks.json",
+    "sonar_buuk": {
+      "check": 152032191759,
+      "result": "failure",
+      "new_security_rating": "C"
+    },
+    "codescene_2189": {
+      "check": 152036984323,
+      "result": "failure",
+      "critical": 14,
+      "below_threshold": 61,
+      "active_threads": 79
+    },
+    "remote_integration": false,
+    "merges": 0,
+    "requested_mode_default_unchanged": true,
+    "terminal_proof": "joint-season.json",
+    "remaining": [
+      "Owner decision on #2189 and outstanding quality checks",
+      "Cold history and post-Save waiting, startup and detail on the final combination",
+      "Target Windows desktop",
+      "Live overlapping two-calendar FAX startup, separate from the archived v5 fixture"
+    ]
   }
 }

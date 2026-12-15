@@ -1,0 +1,2432 @@
+{
+  "run": 49491685286,
+  "job": 152359642443,
+  "result": "success",
+  "started": "2026-12-15T07:50:55Z",
+  "ended": "2026-12-15T09:35:21Z",
+  "notes": "Fixture FAX v5, 1,000 players, 80 editions. W2 and W5 were verified against C++ and the reference prefix. The preselection seal matched the exact first 331 ledger rows including migration, ID, root and command counts. The independent restored W61 exercised the UI. No claim of unanchored replay for this specific tree.",
+  "trees": [
+    "P8_RECHECK e5b0dd01f004916331419fd6d9b94f44c3b43087 c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+    "P8_TRANSFER f02cc544d64f0f6733b0544af9dc0bb02e3d4085 ea84c73ae81867f655c9121fc16dd20d32eb9ac3"
+  ],
+  "failures": [],
+  "seconds_by_step": [
+    [
+      "Set up job",
+      1
+    ],
+    [
+      "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      4
+    ],
+    [
+      "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+      5
+    ],
+    [
+      "Install locked dependencies",
+      6
+    ],
+    [
+      "Build both detached trees and verify exact inputs",
+      8
+    ],
+    [
+      "Check the fixed test revision and prove only that file changed",
+      7
+    ],
+    [
+      "Exercise new contracts with the exact integration",
+      5
+    ],
+    [
+      "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      1
+    ],
+    [
+      "Build opt-in Admin and check client scope",
+      35
+    ],
+    [
+      "Verify writer, private inputs and starting capacity",
+      6
+    ],
+    [
+      "Native prestart, eleven announcements, independent SQLite backup and restore",
+      126
+    ],
+    [
+      "Enter from the restored prestart database, play W1 and reopen",
+      1065
+    ],
+    [
+      "Verify source and migration, reopen an independent W2",
+      240
+    ],
+    [
+      "Verify Python and C++ on W2 to W5",
+      205
+    ],
+    [
+      "Check immutable prefix",
+      0
+    ],
+    [
+      "Build baseline for paired same-host browser measurement",
+      32
+    ],
+    [
+      "Reach W13, verify every blob and resume on a separate restore",
+      490
+    ],
+    [
+      "Reach W26, verify every blob and resume on a separate restore",
+      739
+    ],
+    [
+      "Reach W39, verify every blob and resume on a separate restore",
+      896
+    ],
+    [
+      "Reach W52, verify every blob and resume on a separate restore",
+      960
+    ],
+    [
+      "Public Finals announcement in W60, then freeze a clean W61 before selection",
+      588
+    ],
+    [
+      "Check all 722 reference commands and original 330 parent links before trials",
+      0
+    ],
+    [
+      "Verify live W61 ranking and submission projections after older data changes",
+      41
+    ],
+    [
+      "Hybrid Chrome and full concurrent history in ABBA order",
+      577
+    ],
+    [
+      "Actual default profile browser and continuation from the independent restore",
+      224
+    ],
+    [
+      "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      1
+    ],
+    [
+      "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+      0
+    ],
+    [
+      "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      0
+    ],
+    [
+      "Complete job",
+      0
+    ]
+  ],
+  "restored": [
+    {
+      "point": "prestart",
+      "id": "saved-revision-82266873a5f054de92cd143398855100",
+      "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+      "database": {
+        "sha256": "e6d4cb12450fdac03c2e631b7f8091d4df29c01715f05d4d33d3362c3d4024d6",
+        "size": 145711104
+      },
+      "manifest": "c9361e662508d5fd8b1347fe017994a1bcfad0b2f88d5fccfe4f50dc585b10dd"
+    },
+    {
+      "point": "W2-open",
+      "id": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "database": {
+        "sha256": "a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9",
+        "size": 15933440
+      },
+      "manifest": "04c2d17cac27720ca4a37a040913178735f2983362580401a8944d8c83bd079c"
+    },
+    {
+      "point": "W13",
+      "id": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+      "database": {
+        "sha256": "dd3fb7c33657b78277d1e278e34bda45ec79fcf9234bd6c44d263616febf57e8",
+        "size": 126754816
+      },
+      "manifest": "f7fca98ee4c6b348aefa35a4dc6c8c3f3bf3e0c7dbee2c5ed2f08a078f858276"
+    },
+    {
+      "point": "W26",
+      "id": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3",
+      "database": {
+        "sha256": "457f9e8bf8fe7203cfba0edfdb9eaa3d062e46efb11801b581bf3d6e160c202f",
+        "size": 248299520
+      },
+      "manifest": "232121664ea55841383532f7c00777f44d7674114b6977c6f06856e972795692"
+    },
+    {
+      "point": "W39",
+      "id": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a",
+      "database": {
+        "sha256": "f87b9ac4927e6b76841769dc7f734f71c01d9e85d9882ad1da9510ec6fbba73d",
+        "size": 371290112
+      },
+      "manifest": "88d2ab2389c249322eefb8f247895ecb31a57558cee3496f9a2f2cc5ad5e796f"
+    },
+    {
+      "point": "W52",
+      "id": "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3",
+      "database": {
+        "sha256": "95f6813eaceaff8481c5b90eacbe383d6ec228dcc60adc58444c4f7884a616b5",
+        "size": 495222784
+      },
+      "manifest": "bc630df5333e634811ba655de0955691a01c201bf14e83b5a4c71c37ad267473"
+    },
+    {
+      "point": "before-finals",
+      "id": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+      "database": {
+        "sha256": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "size": 569511936
+      },
+      "manifest": "faae282ab56621efe6c94aba73015e4d6f9ede46bfc9bc20e1e67ce94b261082"
+    }
+  ],
+  "cost_columns": [
+    "stage",
+    "elapsed_s",
+    "user_s",
+    "system_s",
+    "max_rss_KiB",
+    "fs_inputs",
+    "fs_outputs"
+  ],
+  "costs": [
+    [
+      "prestart",
+      13.26,
+      10.9,
+      0.98,
+      354424,
+      8,
+      1143568
+    ],
+    [
+      "W2-open",
+      13.51,
+      12.37,
+      1,
+      433368,
+      0,
+      124848
+    ],
+    [
+      "W13",
+      22.28,
+      19.31,
+      1.75,
+      436684,
+      0,
+      990640
+    ],
+    [
+      "W26",
+      34.36,
+      29.41,
+      2.58,
+      442616,
+      0,
+      1940208
+    ],
+    [
+      "W39",
+      46.5,
+      39,
+      3.06,
+      452564,
+      0,
+      2901072
+    ],
+    [
+      "W52",
+      56.98,
+      48.37,
+      3.85,
+      448588,
+      0,
+      3869296
+    ],
+    [
+      "before-finals",
+      62.54,
+      53.02,
+      4.09,
+      462848,
+      0,
+      4449672
+    ],
+    [
+      "browser",
+      224.79,
+      709.96,
+      22.48,
+      1033632,
+      0,
+      445216
+    ]
+  ],
+  "writer": [
+    {
+      "through": 2,
+      "mode": "verify",
+      "verified": 42838,
+      "calls": 42838,
+      "bytes": 145880785,
+      "composed_slots": 12,
+      "reused_results": 68
+    },
+    {
+      "through": 5,
+      "mode": "verify",
+      "verified": 168076,
+      "calls": 168076,
+      "bytes": 588582647,
+      "composed_slots": 42,
+      "reused_results": 340
+    },
+    {
+      "through": 13,
+      "mode": "on",
+      "calls": 478814,
+      "bytes": 1682581022,
+      "composed_slots": 114,
+      "reused_results": 952
+    },
+    {
+      "through": 26,
+      "mode": "on",
+      "calls": 750188,
+      "bytes": 2634228896,
+      "composed_slots": 180,
+      "reused_results": 1428
+    },
+    {
+      "through": 39,
+      "mode": "on",
+      "calls": 753272,
+      "bytes": 2640633049,
+      "composed_slots": 182,
+      "reused_results": 1460
+    },
+    {
+      "through": 52,
+      "mode": "on",
+      "calls": 750456,
+      "bytes": 2640266232,
+      "composed_slots": 180,
+      "reused_results": 1428
+    },
+    {
+      "through": 59,
+      "mode": "on",
+      "calls": 396956,
+      "bytes": 1414096999,
+      "composed_slots": 98,
+      "reused_results": 780
+    },
+    {
+      "through": 60,
+      "mode": "on",
+      "calls": 42606,
+      "bytes": 147034582,
+      "composed_slots": 12,
+      "reused_results": 68
+    }
+  ],
+  "checkpoints": [
+    "MATCHED_PREFIX 23 48",
+    "P8_INPUT 331 722 ['gen2-saved-9eda92d624c35402b7da4d75dd796848', '2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1', 1]"
+  ],
+  "seal_columns": [
+    "through",
+    "revisions_after_migration",
+    "commands",
+    "terminal_saved_id",
+    "root"
+  ],
+  "seals": [
+    [
+      1,
+      0,
+      0,
+      "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014"
+    ],
+    [
+      2,
+      5,
+      11,
+      "gen2-saved-3f02e1d3b1df5e408ef982564fbc41a4",
+      "b2f1a5e05385ef24ae5929946879bb9cd85439e145e420b0e40a19d9ade49a2b"
+    ],
+    [
+      3,
+      11,
+      24,
+      "gen2-saved-266c8bbcd1aa5c358d6c6d4c3fdc5c42",
+      "5509d0124b47237218d461d1c796159011f1a6a25acf8caccd26930fedd61567"
+    ],
+    [
+      4,
+      17,
+      37,
+      "gen2-saved-f8a66a8b5b3655989eaead2ad2599400",
+      "e52c9f383cc6e9aba0cc240d0db793b0274ac44fe4bce0e6bf78d1439010a0f0"
+    ],
+    [
+      5,
+      22,
+      48,
+      "gen2-saved-ea89ac41582e5e2196e9d779273a6072",
+      "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182"
+    ],
+    [
+      6,
+      28,
+      61,
+      "gen2-saved-19ba83b1674259a398391839de09e647",
+      "d3140545d8591bdf44b43ae0b4ad070b54a6d5d988612fb6cc0ab127aa8e999f"
+    ],
+    [
+      7,
+      34,
+      74,
+      "gen2-saved-92f714519f975d9e804b38b51b97daeb",
+      "84392af2977536e1385c7da2a33c9394da5662b4c0bc3246b5c5658b91d3909d"
+    ],
+    [
+      8,
+      39,
+      85,
+      "gen2-saved-d962ebd921f455839becf016e3ba0912",
+      "46389e96c5ddf8e1f5420d741d3625ff254e7ae4decc2754b7e0026dd4e3b2fa"
+    ],
+    [
+      9,
+      45,
+      98,
+      "gen2-saved-c87ad64a6b445728a0d7863b70a3c551",
+      "4a462aa6a1a33c7d90602dff623f97188766a1055ec7adf62bcb6fbd5f401002"
+    ],
+    [
+      10,
+      51,
+      111,
+      "gen2-saved-d1a045aeb7fa5ba9bae5f8809a486f5e",
+      "f42bd9b283090c871102c9cb948f01479b1158734b98af60b5c888ac249e5227"
+    ],
+    [
+      11,
+      56,
+      122,
+      "gen2-saved-ed94926243bf533db64c1f6e283f2ecd",
+      "185e0e96fbe42cbb21ba2b55d5fc8494e75b0ac42a44f3ee35212b5c192f270e"
+    ],
+    [
+      12,
+      62,
+      135,
+      "gen2-saved-cc25b47533265b20bede13b9fae34139",
+      "f3bcca36c59d6fd155e61553f5f1618753c5cf24d14b911570736e4928ba7999"
+    ],
+    [
+      13,
+      68,
+      148,
+      "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf"
+    ],
+    [
+      14,
+      73,
+      159,
+      "gen2-saved-0a1e5ec3ec4255b3a36e761fa8bdbc2e",
+      "488518689b5079ce87de1c794764400da1b6ed80dcba9e1da364b2bf431a56a2"
+    ],
+    [
+      15,
+      78,
+      171,
+      "gen2-saved-661341bf00c85bc7a2fd471b132fee94",
+      "75ccd2df61148ba11157dd7c33e76f69d5cab92ad66774336259385ea1f1026b"
+    ],
+    [
+      16,
+      84,
+      183,
+      "gen2-saved-a6c7159f452a550882b39dd87eb4067e",
+      "b51001306b0833bf915af1a32dc5d478e7c724fb5313ebca9e2df38eb528c6da"
+    ],
+    [
+      17,
+      90,
+      196,
+      "gen2-saved-b2e6b2d368585eef9b5c2e029657aaa5",
+      "78fbf387d0f487206a7b1eeac3d8e1100a1eb9a8c1cca54d07cd532a9569cf5c"
+    ],
+    [
+      18,
+      95,
+      208,
+      "gen2-saved-f50d41aebbfd59108fb32026adcc9095",
+      "69f678c299302e09923dc6df4bb410a67f9debbf959ada77bd497a3fe4adf339"
+    ],
+    [
+      19,
+      101,
+      220,
+      "gen2-saved-45214addc1ce5ea3b947b43820ab8be1",
+      "ecb1e5a6dbc709466fc76d6d70ab699af0f25c7ff98a0214c26a756998558a19"
+    ],
+    [
+      20,
+      107,
+      233,
+      "gen2-saved-3ddaa09c141b51e6a4ad6860538cfcb9",
+      "4db11fc690c4cdf4bca33418f18e62c8b5e04349a817b7f64a1ccf4918ac3f7a"
+    ],
+    [
+      21,
+      112,
+      245,
+      "gen2-saved-4667beac76e05e8488b34e3a3f130fe3",
+      "d434648a27d1984ae9091a11cd4afc01638b6ca7631787f41583b233a843d012"
+    ],
+    [
+      22,
+      118,
+      257,
+      "gen2-saved-fb12794cd3f65ed9a978e7431a29a108",
+      "78118457914cc2b2eab7ccbfb2ee511f1c2bf5658c2eba1382bfa9f1f32267e7"
+    ],
+    [
+      23,
+      124,
+      270,
+      "gen2-saved-72395430ff045e648b804e21bdf4f13c",
+      "eb30d3d5d3b1442b91537084b893befb47712a360b04c83c77eab80ba2a222ff"
+    ],
+    [
+      24,
+      129,
+      282,
+      "gen2-saved-a5f98f782be95c77b5fc1fc577470b45",
+      "4e8f88092d243d13051bfc513f0b770c2493484cacf287dc4a421ba3ff7dca04"
+    ],
+    [
+      25,
+      135,
+      294,
+      "gen2-saved-25b233dd675f57beb8b5d4e56a822fc7",
+      "905bc7d46b2c1855008bcf87e7ee56a554774aa189e7e9e88812a9717f089665"
+    ],
+    [
+      26,
+      141,
+      307,
+      "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3"
+    ],
+    [
+      27,
+      146,
+      319,
+      "gen2-saved-31562c35a8fb5099b5c9f421bb673cae",
+      "97cd6117b4d96351737046c813493d8fed9c98a3c63b5762b23a695d6d8ec11d"
+    ],
+    [
+      28,
+      152,
+      331,
+      "gen2-saved-75acd74d04085f628091b22977b4a596",
+      "9f049ae0a59ed9b4f77dbdbbf87e934ab208bae5a1a9fd84a9e1af3d4fe4a7ca"
+    ],
+    [
+      29,
+      158,
+      344,
+      "gen2-saved-f6e30ab49a595cefb7a9c4339cf8d4bd",
+      "d136f0afaf26d698d3ea7d5a2976e9a5039593b83e79249e05c307d4a4584569"
+    ],
+    [
+      30,
+      163,
+      356,
+      "gen2-saved-dd2abda24d6b52e1a89eba6a7919050a",
+      "4da170b2a571b6c1ae224f538ede37d076973df442ea9ecddc2b348562efb7e3"
+    ],
+    [
+      31,
+      168,
+      367,
+      "gen2-saved-415f0809b7ab598396fd691727737ec9",
+      "bb53344eca785872caa9482e6c054523fb710f796d4d5630635fb98ad3d9d0ce"
+    ],
+    [
+      32,
+      174,
+      380,
+      "gen2-saved-6a180912baaa598ca9feefc6eecae5c8",
+      "e585c75dc93d3a7c9a0fcf1082978c9d68610e0bb3cab575650f2732719e24b7"
+    ],
+    [
+      33,
+      180,
+      393,
+      "gen2-saved-fd62f6e2e623587faa7a700351a9d026",
+      "3b208053457b16cc7ce39f5ffb082173f851b8b406ae3697531a578d8983db69"
+    ],
+    [
+      34,
+      185,
+      404,
+      "gen2-saved-44014ac6153a5472b1aea0ac5bf17395",
+      "6910cfc1c81e9045892c1a45a48320453b567786c0ad3cb9f8de2ebc563defdf"
+    ],
+    [
+      35,
+      191,
+      417,
+      "gen2-saved-109e01df35185321a64c45f6667ba135",
+      "9b5b7c5992252a1773350688344b963923310f95fceb3184de3c5194a80da5f2"
+    ],
+    [
+      36,
+      197,
+      430,
+      "gen2-saved-706724f240a55e50a81dadd61f23560f",
+      "43aa10d40cbb18cb1161e372478994de5bc58737da28163edc1db3ab87915be1"
+    ],
+    [
+      37,
+      202,
+      441,
+      "gen2-saved-9de19156c9365d998301134ea7e177b8",
+      "b8b049eee905c52a6310f56682374c96c8389d7c58fe4b61369682c07c737f25"
+    ],
+    [
+      38,
+      208,
+      454,
+      "gen2-saved-29d3c126e3245c10941bd6befc2531c7",
+      "49082f7ce10a4486b82835580cdf1b24e6b382e110b79edb6b6fb9f878c5517d"
+    ],
+    [
+      39,
+      214,
+      467,
+      "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a"
+    ],
+    [
+      40,
+      219,
+      478,
+      "gen2-saved-29d24b0fdec05d2c81fd00f4af9ee9c4",
+      "266958a41542435acfb5750d0174a548df84717dcb69289599ba10a8502359a7"
+    ],
+    [
+      41,
+      225,
+      491,
+      "gen2-saved-194a25bfacd253edb7b2fe0236d7f95a",
+      "c0b40131527d5622f46ec7c5c9bd918b3caabfe0efcfb73f712c6336fdd3e6a0"
+    ],
+    [
+      42,
+      231,
+      504,
+      "gen2-saved-40724886e8065f4e93a3932c8aca32ef",
+      "100644289b99318496afde30389f0eecbcbcae3555365ee66e73fbb9fa679929"
+    ],
+    [
+      43,
+      236,
+      515,
+      "gen2-saved-daa9d157938c59daa406b9deb808f385",
+      "4a499335f640dbb79a186da0d50d5e71270e3ffa15cf6e0550ab6cb04848022b"
+    ],
+    [
+      44,
+      242,
+      528,
+      "gen2-saved-a941163623325b4aa8f20c371b13ee04",
+      "0ff51d223da2e27e71ffa55869831cea88a1fd9294cd84c41b108b2de7d99d7d"
+    ],
+    [
+      45,
+      248,
+      541,
+      "gen2-saved-e8a6b63916bd52498352ce679f146f2a",
+      "1fba05852f45d9c16cfcf73b35acecb9dee6d7d71476653b74ac9af18fbd6ebe"
+    ],
+    [
+      46,
+      253,
+      552,
+      "gen2-saved-7f2dc71705a25ef68de4c72411ba2fb4",
+      "ab1f135cbbedc0517fc65b6d5dc76762bddbb3e39681064f8427490e9542afa3"
+    ],
+    [
+      47,
+      258,
+      564,
+      "gen2-saved-2ffc531d6dd95419b3ade59df11e2187",
+      "7e262372326c13d7f9b4723a1279c11080961f584f174f1c9a688c5ed8f38713"
+    ],
+    [
+      48,
+      264,
+      576,
+      "gen2-saved-a3827713eb155ed5abb4204d4f2c4a4e",
+      "23da3c8056220d644964a41cb579a99bd7fd72e883fa095a489290543fa73c1a"
+    ],
+    [
+      49,
+      270,
+      589,
+      "gen2-saved-c6443dc97a7553d6a7dbe55780fe301a",
+      "0b5f0b6fb381ebd83a70c5ce89b427bee61a37c7c0afb9a0d00571be79723951"
+    ],
+    [
+      50,
+      275,
+      601,
+      "gen2-saved-042fde37fdee5df48f8872b9f1b936a7",
+      "7af26980cd36349552ecdbb74198d246df7a242d92e1f3ef5c2233f23860d3ce"
+    ],
+    [
+      51,
+      281,
+      613,
+      "gen2-saved-d9b7379736f45bceb83380fd12d081c8",
+      "ba2c78f87e1af94491e15987f6a2477c7e1751be8e3cc0da31f388f593767b1e"
+    ],
+    [
+      52,
+      287,
+      626,
+      "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3"
+    ],
+    [
+      53,
+      292,
+      638,
+      "gen2-saved-fa9ec912f5d85f719eb24812e0c4aed4",
+      "f4c5e232c6b9fc9502c3248f611e22513286a4710ff4bec593b1360727803f56"
+    ],
+    [
+      54,
+      298,
+      650,
+      "gen2-saved-2db13151f9375b1d85c05db6079383ed",
+      "a5a3ff273a3e047e65718cb178bfa7a8bb63e54032e2491dfcbdf4ccdb270f30"
+    ],
+    [
+      55,
+      304,
+      663,
+      "gen2-saved-6414e398bfea5edaacf19d4840953d09",
+      "7326b014fb7d3c7332a0f8d6838ad1c69a8fab4d047c002ea82bd27177f81b9e"
+    ],
+    [
+      56,
+      309,
+      675,
+      "gen2-saved-db3935527a5c51628639f00790cde521",
+      "91a4faf569efa2fee5e2cc34abe80537b2a9d72516385811c531aa0dd498e2f7"
+    ],
+    [
+      57,
+      315,
+      687,
+      "gen2-saved-29d5351e25f45d10a5666fc372d30458",
+      "fe1fbd48133c356fce43cfbb05831bfa800924aa5638045f2f9d60d6ece69bf3"
+    ],
+    [
+      58,
+      321,
+      700,
+      "gen2-saved-6195f59e99df5a91a2f4923a895806a6",
+      "521d9463114c245c50319a01d9a6e8489abce45dc0a07715fcb91d28b9cc8a29"
+    ],
+    [
+      59,
+      326,
+      712,
+      "gen2-saved-979b56f5be265599a9260de0d4bc69e3",
+      "35c825402d06e439de1eaa4ede6987a9a06715588a8e3435bf5b9f0f08e97d16"
+    ],
+    [
+      60,
+      330,
+      722,
+      "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1"
+    ]
+  ],
+  "audit": null,
+  "comparison": null,
+  "driver": "7c3cd7ee950702a283f2ec5ee24ed1e294344159",
+  "pr": 2230,
+  "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+  "host": {
+    "os": "Ubuntu Linux",
+    "python": "3.11.16",
+    "cpu": "AMD EPYC 9V45",
+    "ram_mib": 15983,
+    "chrome": "158.0.8127.88"
+  },
+  "candidate_tree": "ea84c73ae81867f655c9121fc16dd20d32eb9ac3",
+  "projection": {
+    "control_tree": "395423ebd161cb7407b575d9cfd1efdf4a087dfb",
+    "control_note": "This older control lacks #2218 and #2220. It is not the browser control.",
+    "method": "Separate ABBA trials. New database for each scan, active FAX before W61 selection. Original result read, repeat and three rechecks after rollback. Remove one body on a second SQLite connection in the isolated copy and reinsert it. A reuses the result, B raises G2IntegrityError. Every copy recovers the original output after restoration. Generic submissions were empty on all 79 source authorities. No deletion test or positive submission assertion for that channel.",
+    "timings": {
+      "initial_ms": [
+        24.665,
+        60.959,
+        147.14778
+      ],
+      "repeat_ms": [
+        0.151,
+        8.3975,
+        5461.25828
+      ],
+      "recheck0_ms": [
+        0.168,
+        13.234,
+        7777.38095
+      ],
+      "recheck1_ms": [
+        0.0875,
+        11.406,
+        12935.42857
+      ],
+      "recheck2_ms": [
+        0.057,
+        16.1445,
+        28223.68421
+      ]
+    },
+    "rows": [
+      {
+        "tag": "A0",
+        "sha": "8a84b6753f781de4c53f82fc77d2d55dda095f98",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "initial": [
+          569511936,
+          0,
+          0
+        ],
+        "timings": {
+          "tour.results/initial": {
+            "wall": 0.024672,
+            "cpu": 0.02468,
+            "rss_kib": 404800,
+            "rchar": 125,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/repeat": {
+            "wall": 0.00015,
+            "cpu": 0.000151,
+            "rss_kib": 404800,
+            "rchar": 125,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck0": {
+            "wall": 0.000171,
+            "cpu": 0.000175,
+            "rss_kib": 404800,
+            "rchar": 125,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck1": {
+            "wall": 0.000083,
+            "cpu": 0.000084,
+            "rss_kib": 404800,
+            "rchar": 125,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck2": {
+            "wall": 0.000052,
+            "cpu": 0.000053,
+            "rss_kib": 404800,
+            "rchar": 125,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          }
+        },
+        "tour.results": {
+          "keys": 79,
+          "entries": 3468,
+          "evidence": "16fff9bd217c13660d0d68bdf3d4fd8171a25be28d5cd52ad145217046ca39b7",
+          "rejected": false
+        },
+        "tour.submissions": {
+          "keys": 0,
+          "entries": 0,
+          "evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "owners": 79,
+          "rejected": null
+        }
+      },
+      {
+        "tag": "B1",
+        "sha": "f02cc544d64f0f6733b0544af9dc0bb02e3d4085",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "initial": [
+          569511936,
+          0,
+          0
+        ],
+        "timings": {
+          "tour.results/initial": {
+            "wall": 0.061724,
+            "cpu": 0.061734,
+            "rss_kib": 402596,
+            "rchar": 77953,
+            "wchar": 0,
+            "syscr": 21,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/repeat": {
+            "wall": 0.008315,
+            "cpu": 0.008319,
+            "rss_kib": 402596,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck0": {
+            "wall": 0.011538,
+            "cpu": 0.011545,
+            "rss_kib": 402596,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/recheck1": {
+            "wall": 0.01143,
+            "cpu": 0.011436,
+            "rss_kib": 402596,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/recheck2": {
+            "wall": 0.02081,
+            "cpu": 0.020805,
+            "rss_kib": 402596,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          }
+        },
+        "tour.results": {
+          "keys": 79,
+          "entries": 3468,
+          "evidence": "16fff9bd217c13660d0d68bdf3d4fd8171a25be28d5cd52ad145217046ca39b7",
+          "rejected": true
+        },
+        "tour.submissions": {
+          "keys": 0,
+          "entries": 0,
+          "evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "owners": 79,
+          "rejected": null
+        }
+      },
+      {
+        "tag": "B2",
+        "sha": "f02cc544d64f0f6733b0544af9dc0bb02e3d4085",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "initial": [
+          569511936,
+          0,
+          0
+        ],
+        "timings": {
+          "tour.results/initial": {
+            "wall": 0.060194,
+            "cpu": 0.060189,
+            "rss_kib": 402892,
+            "rchar": 77953,
+            "wchar": 0,
+            "syscr": 21,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/repeat": {
+            "wall": 0.00848,
+            "cpu": 0.008482,
+            "rss_kib": 402892,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck0": {
+            "wall": 0.01493,
+            "cpu": 0.014935,
+            "rss_kib": 402892,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/recheck1": {
+            "wall": 0.011382,
+            "cpu": 0.011386,
+            "rss_kib": 402892,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          },
+          "tour.results/recheck2": {
+            "wall": 0.011479,
+            "cpu": 0.011482,
+            "rss_kib": 402892,
+            "rchar": 4225,
+            "wchar": 0,
+            "syscr": 3,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 139,
+            "bytes_read": 1270070,
+            "segments_loaded": 1
+          }
+        },
+        "tour.results": {
+          "keys": 79,
+          "entries": 3468,
+          "evidence": "16fff9bd217c13660d0d68bdf3d4fd8171a25be28d5cd52ad145217046ca39b7",
+          "rejected": true
+        },
+        "tour.submissions": {
+          "keys": 0,
+          "entries": 0,
+          "evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "owners": 79,
+          "rejected": null
+        }
+      },
+      {
+        "tag": "A3",
+        "sha": "8a84b6753f781de4c53f82fc77d2d55dda095f98",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "initial": [
+          569511936,
+          0,
+          0
+        ],
+        "timings": {
+          "tour.results/initial": {
+            "wall": 0.024658,
+            "cpu": 0.024652,
+            "rss_kib": 402796,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/repeat": {
+            "wall": 0.000152,
+            "cpu": 0.000153,
+            "rss_kib": 402796,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck0": {
+            "wall": 0.000165,
+            "cpu": 0.000169,
+            "rss_kib": 402796,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck1": {
+            "wall": 0.000092,
+            "cpu": 0.000093,
+            "rss_kib": 402796,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "tour.results/recheck2": {
+            "wall": 0.000062,
+            "cpu": 0.000065,
+            "rss_kib": 402796,
+            "rchar": 129,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          }
+        },
+        "tour.results": {
+          "keys": 79,
+          "entries": 3468,
+          "evidence": "16fff9bd217c13660d0d68bdf3d4fd8171a25be28d5cd52ad145217046ca39b7",
+          "rejected": false
+        },
+        "tour.submissions": {
+          "keys": 0,
+          "entries": 0,
+          "evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "owners": 79,
+          "rejected": null
+        }
+      }
+    ]
+  },
+  "browser": {
+    "control_tree": "c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+    "method": "Same-runner ABBA, separate new processes with their own Chrome profiles, C++ requested on. Tree difference only #2230 against #2204. Same SQLite input bytes. Full selection response, field and race hashes, eight selected, independent semantic reopen and identical checkpoint, saved and no draft. Recorded head and draft IDs of UI commands may differ. The final two sessions use B with the default writer, then a fresh server process. The restart crosses into S2 W1 with 80 closed editions. The first client launch is slower. Startup and small changes in action timings are observational.",
+    "aggregation": "Arithmetic means [A, B, 100*(B/A-1)]. Browser-reported elapsed_ms covers startup to closing Chrome. session_s is the outer Python timer for the entire browser invocation, prior to semantic reopen. The post-Save waiting interval is drain plus the new full request. The earlier stale response is never installed. CPU and /proc/self/io cover the Python driver and joined processes per operating system accounting. Shared pages may appear multiple times in summed RSS samples. Physical disk reads depend on the OS cache. Two pairs are not a confidence interval.",
+    "request_columns": [
+      "route",
+      "HTTP_status_if_observed",
+      "milliseconds",
+      "response_complete"
+    ],
+    "stats_columns": [
+      "wall_seconds",
+      "driver_cpu_s",
+      "joined_children_cpu_s",
+      "read_bytes",
+      "write_bytes",
+      "rchar",
+      "wchar",
+      "syscr",
+      "syscw"
+    ],
+    "means": {
+      "screen_ms": [
+        9901,
+        6263,
+        -36.74376
+      ],
+      "action_ms": [
+        10026.5,
+        6297,
+        -37.19643
+      ],
+      "repeat_ms": [
+        759.5,
+        813,
+        7.04411
+      ],
+      "detail_ms": [
+        3946.5,
+        4082.5,
+        3.44609
+      ],
+      "drain_ms": [
+        38137,
+        38892,
+        1.9797
+      ],
+      "history_ms": [
+        70693.5,
+        8278,
+        -88.2903
+      ],
+      "elapsed_ms": [
+        165241.5,
+        99180,
+        -39.97876
+      ],
+      "preview_ms": [
+        26284,
+        27367.5,
+        4.12228
+      ],
+      "execute_refresh_ms": [
+        14395.5,
+        12508,
+        -13.11174
+      ],
+      "save_refresh_ms": [
+        379,
+        401.5,
+        5.93668
+      ],
+      "first_active_get_ms": [
+        837.5,
+        885.5,
+        5.73134
+      ],
+      "drain_plus_history_ms": [
+        108830.5,
+        47170,
+        -56.65737
+      ],
+      "mean_reopen_seconds": [
+        3.935,
+        3.92052,
+        -0.36793
+      ],
+      "session_s": [
+        168.70286,
+        102.24276,
+        -39.39476
+      ],
+      "driver_cpu_s": [
+        13.89116,
+        8.98551,
+        -35.31487
+      ],
+      "child_cpu_s": [
+        576.26054,
+        317.69512,
+        -44.86953
+      ],
+      "rbytes": [
+        85217280,
+        81920,
+        -99.90387
+      ],
+      "wbytes": [
+        80850944,
+        73787392,
+        -8.73651
+      ],
+      "rchar": [
+        1519405550.5,
+        1425179086.5,
+        -6.20153
+      ],
+      "wchar": [
+        102203637,
+        91354495.5,
+        -10.61522
+      ],
+      "syscr": [
+        1030832.5,
+        735167.5,
+        -28.68216
+      ],
+      "syscw": [
+        61408.5,
+        34932.5,
+        -43.11455
+      ],
+      "total_cpu_s": [
+        590.1517,
+        326.68064,
+        -44.64463
+      ],
+      "peak_server_B": [
+        3650232320,
+        3635820544,
+        -0.39482
+      ],
+      "peak_parent_B": [
+        1047095296,
+        1049303040,
+        0.21084
+      ],
+      "peak_workers_B": [
+        2773864448,
+        2716825600,
+        -2.0563
+      ],
+      "peak_combined_B": [
+        5342568448,
+        5201344512,
+        -2.64337
+      ],
+      "peak_browser_and_driver_B": [
+        1813749760,
+        1822662656,
+        0.49141
+      ]
+    },
+    "paired": [
+      {
+        "tag": "A0",
+        "sha": "e5b0dd01f004916331419fd6d9b94f44c3b43087",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "receipt": "c5862d15a2c47b7354629a7897a15c25e3097aea6882c1e26375df8840ce9995",
+        "field": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+        "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+        "stats": [
+          180.67584,
+          15.42424,
+          603.78352,
+          170319872,
+          87941120,
+          1541380144,
+          108783251,
+          1076591,
+          65070
+        ],
+        "reopen": 3.8881152160001875,
+        "bytes": 569700352,
+        "active": [
+          833,
+          744,
+          250,
+          176
+        ],
+        "drain": 36711,
+        "screen": 13692,
+        "action": 13909,
+        "repeat": 785,
+        "detail": 4119,
+        "history": 73191,
+        "operations": {
+          "action": "resolve-live-entry",
+          "history_running": true,
+          "preview_ms": 28888,
+          "finals_participants": 8,
+          "preview_overlap": true,
+          "execute_refresh_ms": 17813,
+          "execute_overlap": true,
+          "save_refresh_ms": 461
+        }
+      },
+      {
+        "tag": "B1",
+        "sha": "f02cc544d64f0f6733b0544af9dc0bb02e3d4085",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "receipt": "c5862d15a2c47b7354629a7897a15c25e3097aea6882c1e26375df8840ce9995",
+        "field": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+        "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+        "stats": [
+          106.01361,
+          9.55727,
+          328.7539,
+          163840,
+          73830400,
+          1426261433,
+          91441817,
+          747346,
+          35743
+        ],
+        "reopen": 3.959022740000364,
+        "bytes": 569700352,
+        "active": [
+          914,
+          832,
+          203,
+          126
+        ],
+        "drain": 40180,
+        "screen": 6499,
+        "action": 6533,
+        "repeat": 860,
+        "detail": 4273,
+        "history": 8393,
+        "operations": {
+          "action": "resolve-live-entry",
+          "history_running": true,
+          "preview_ms": 27963,
+          "finals_participants": 8,
+          "preview_overlap": true,
+          "execute_refresh_ms": 13683,
+          "execute_overlap": true,
+          "save_refresh_ms": 321
+        }
+      },
+      {
+        "tag": "B2",
+        "sha": "f02cc544d64f0f6733b0544af9dc0bb02e3d4085",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "receipt": "c5862d15a2c47b7354629a7897a15c25e3097aea6882c1e26375df8840ce9995",
+        "field": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+        "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+        "stats": [
+          98.47192,
+          8.41376,
+          306.63635,
+          0,
+          73744384,
+          1424096740,
+          91267174,
+          722989,
+          34122
+        ],
+        "reopen": 3.8820136390004336,
+        "bytes": 569700352,
+        "active": [
+          857,
+          729,
+          195,
+          211
+        ],
+        "drain": 37604,
+        "screen": 6027,
+        "action": 6061,
+        "repeat": 766,
+        "detail": 3892,
+        "history": 8163,
+        "operations": {
+          "action": "resolve-live-entry",
+          "history_running": true,
+          "preview_ms": 26772,
+          "finals_participants": 8,
+          "preview_overlap": true,
+          "execute_refresh_ms": 11333,
+          "execute_overlap": true,
+          "save_refresh_ms": 482
+        }
+      },
+      {
+        "tag": "A3",
+        "sha": "e5b0dd01f004916331419fd6d9b94f44c3b43087",
+        "copy": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "receipt": "c5862d15a2c47b7354629a7897a15c25e3097aea6882c1e26375df8840ce9995",
+        "field": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+        "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+        "stats": [
+          156.72988,
+          12.35808,
+          548.73757,
+          114688,
+          73760768,
+          1497430957,
+          95624023,
+          985074,
+          57747
+        ],
+        "reopen": 3.9818775180001467,
+        "bytes": 569700352,
+        "active": [
+          842,
+          708,
+          94,
+          116
+        ],
+        "drain": 39563,
+        "screen": 6110,
+        "action": 6144,
+        "repeat": 734,
+        "detail": 3774,
+        "history": 68196,
+        "operations": {
+          "action": "resolve-live-entry",
+          "history_running": true,
+          "preview_ms": 23680,
+          "finals_participants": 8,
+          "preview_overlap": true,
+          "execute_refresh_ms": 10978,
+          "execute_overlap": true,
+          "save_refresh_ms": 297
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "tag": "A0",
+        "light": false,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 13692,
+        "initial": {
+          "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 13909,
+        "players": 1000,
+        "ranking": 20,
+        "repeat_active_ms": 785,
+        "detail_ms": 4119,
+        "detail_matches": 35,
+        "final": {
+          "head": "gen2-saved-97ef6cd2c16c4ab78a718355cc1d787f",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "previous_read_drain_ms": 36711,
+        "final_history_ms": 73191,
+        "elapsed_ms": 176611,
+        "actions": [
+          {
+            "action": "resolve-live-entry",
+            "history_running": true,
+            "preview_ms": 28888,
+            "finals_participants": 8,
+            "preview_overlap": true,
+            "execute_refresh_ms": 17813,
+            "execute_overlap": true,
+            "save_refresh_ms": 461,
+            "saved_head": "gen2-saved-97ef6cd2c16c4ab78a718355cc1d787f"
+          }
+        ],
+        "start_seconds": 4.444023459000164,
+        "requests": [
+          [
+            "active",
+            200,
+            833,
+            true
+          ],
+          [
+            "active",
+            200,
+            744,
+            true
+          ],
+          [
+            "history",
+            200,
+            299,
+            true
+          ],
+          [
+            "0",
+            200,
+            4084,
+            true
+          ],
+          [
+            "contributions",
+            200,
+            4,
+            true
+          ],
+          [
+            "verified",
+            null,
+            46795,
+            false
+          ],
+          [
+            "preview",
+            200,
+            28847,
+            true
+          ],
+          [
+            "execute",
+            201,
+            17448,
+            true
+          ],
+          [
+            "active",
+            200,
+            250,
+            true
+          ],
+          [
+            "save",
+            201,
+            211,
+            true
+          ],
+          [
+            "active",
+            200,
+            176,
+            true
+          ],
+          [
+            "verified",
+            200,
+            73044,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 1030,
+          "server": 3645943808,
+          "parent": 1047564288,
+          "workers": 2784571392,
+          "combined": 5287972864,
+          "browser_and_driver": 1838526464
+        }
+      },
+      {
+        "tag": "B1",
+        "light": false,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 6499,
+        "initial": {
+          "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 6533,
+        "players": 1000,
+        "ranking": 20,
+        "repeat_active_ms": 860,
+        "detail_ms": 4273,
+        "detail_matches": 35,
+        "final": {
+          "head": "gen2-saved-ac974c5e4b084efdb8cf31614ae41161",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "previous_read_drain_ms": 40180,
+        "final_history_ms": 8393,
+        "elapsed_ms": 102760,
+        "actions": [
+          {
+            "action": "resolve-live-entry",
+            "history_running": true,
+            "preview_ms": 27963,
+            "finals_participants": 8,
+            "preview_overlap": true,
+            "execute_refresh_ms": 13683,
+            "execute_overlap": true,
+            "save_refresh_ms": 321,
+            "saved_head": "gen2-saved-ac974c5e4b084efdb8cf31614ae41161"
+          }
+        ],
+        "start_seconds": 4.987886691999847,
+        "requests": [
+          [
+            "active",
+            200,
+            914,
+            true
+          ],
+          [
+            "active",
+            200,
+            832,
+            true
+          ],
+          [
+            "history",
+            200,
+            319,
+            true
+          ],
+          [
+            "0",
+            200,
+            4253,
+            true
+          ],
+          [
+            "contributions",
+            200,
+            4,
+            true
+          ],
+          [
+            "verified",
+            null,
+            41700,
+            false
+          ],
+          [
+            "preview",
+            200,
+            27918,
+            true
+          ],
+          [
+            "execute",
+            201,
+            13396,
+            true
+          ],
+          [
+            "active",
+            200,
+            203,
+            true
+          ],
+          [
+            "save",
+            201,
+            115,
+            true
+          ],
+          [
+            "active",
+            200,
+            126,
+            true
+          ],
+          [
+            "verified",
+            200,
+            8274,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 604,
+          "server": 3598802944,
+          "parent": 1047699456,
+          "workers": 2714931200,
+          "combined": 5186764800,
+          "browser_and_driver": 1835864064
+        }
+      },
+      {
+        "tag": "B2",
+        "light": false,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 6027,
+        "initial": {
+          "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 6061,
+        "players": 1000,
+        "ranking": 20,
+        "repeat_active_ms": 766,
+        "detail_ms": 3892,
+        "detail_matches": 35,
+        "final": {
+          "head": "gen2-saved-4f6a2f8b4093411184fd7e33b3166f77",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "previous_read_drain_ms": 37604,
+        "final_history_ms": 8163,
+        "elapsed_ms": 95600,
+        "actions": [
+          {
+            "action": "resolve-live-entry",
+            "history_running": true,
+            "preview_ms": 26772,
+            "finals_participants": 8,
+            "preview_overlap": true,
+            "execute_refresh_ms": 11333,
+            "execute_overlap": true,
+            "save_refresh_ms": 482,
+            "saved_head": "gen2-saved-4f6a2f8b4093411184fd7e33b3166f77"
+          }
+        ],
+        "start_seconds": 4.6515507969998,
+        "requests": [
+          [
+            "active",
+            200,
+            857,
+            true
+          ],
+          [
+            "active",
+            200,
+            729,
+            true
+          ],
+          [
+            "history",
+            200,
+            296,
+            true
+          ],
+          [
+            "0",
+            200,
+            3869,
+            true
+          ],
+          [
+            "contributions",
+            200,
+            4,
+            true
+          ],
+          [
+            "verified",
+            null,
+            38157,
+            false
+          ],
+          [
+            "preview",
+            200,
+            26734,
+            true
+          ],
+          [
+            "execute",
+            201,
+            11048,
+            true
+          ],
+          [
+            "active",
+            200,
+            195,
+            true
+          ],
+          [
+            "save",
+            201,
+            177,
+            true
+          ],
+          [
+            "active",
+            200,
+            211,
+            true
+          ],
+          [
+            "verified",
+            200,
+            8047,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 568,
+          "server": 3672838144,
+          "parent": 1050906624,
+          "workers": 2718720000,
+          "combined": 5215924224,
+          "browser_and_driver": 1809461248
+        }
+      },
+      {
+        "tag": "A3",
+        "light": false,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 6110,
+        "initial": {
+          "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 6144,
+        "players": 1000,
+        "ranking": 20,
+        "repeat_active_ms": 734,
+        "detail_ms": 3774,
+        "detail_matches": 35,
+        "final": {
+          "head": "gen2-saved-6ff7b811da87497faccd971eaa1b02b4",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "previous_read_drain_ms": 39563,
+        "final_history_ms": 68196,
+        "elapsed_ms": 153872,
+        "actions": [
+          {
+            "action": "resolve-live-entry",
+            "history_running": true,
+            "preview_ms": 23680,
+            "finals_participants": 8,
+            "preview_overlap": true,
+            "execute_refresh_ms": 10978,
+            "execute_overlap": true,
+            "save_refresh_ms": 297,
+            "saved_head": "gen2-saved-6ff7b811da87497faccd971eaa1b02b4"
+          }
+        ],
+        "start_seconds": 4.739780681999946,
+        "requests": [
+          [
+            "active",
+            200,
+            842,
+            true
+          ],
+          [
+            "active",
+            200,
+            708,
+            true
+          ],
+          [
+            "history",
+            200,
+            279,
+            true
+          ],
+          [
+            "0",
+            200,
+            3745,
+            true
+          ],
+          [
+            "contributions",
+            200,
+            4,
+            true
+          ],
+          [
+            "verified",
+            null,
+            34698,
+            false
+          ],
+          [
+            "preview",
+            200,
+            23640,
+            true
+          ],
+          [
+            "execute",
+            201,
+            10799,
+            true
+          ],
+          [
+            "active",
+            200,
+            94,
+            true
+          ],
+          [
+            "save",
+            201,
+            123,
+            true
+          ],
+          [
+            "active",
+            200,
+            116,
+            true
+          ],
+          [
+            "verified",
+            200,
+            68081,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 903,
+          "server": 3654520832,
+          "parent": 1046626304,
+          "workers": 2763157504,
+          "combined": 5397164032,
+          "browser_and_driver": 1788973056
+        }
+      },
+      {
+        "tag": "selection",
+        "light": false,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 5974,
+        "initial": {
+          "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 6007,
+        "players": 1000,
+        "ranking": 20,
+        "repeat_active_ms": 818,
+        "detail_ms": 4394,
+        "detail_matches": 35,
+        "final": {
+          "head": "gen2-saved-8e9544b0a92640e0a8bf4b8c5124b7ca",
+          "draft": 1,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "previous_read_drain_ms": 53456,
+        "final_history_ms": 8285,
+        "elapsed_ms": 111172,
+        "actions": [
+          {
+            "action": "resolve-live-entry",
+            "history_running": true,
+            "preview_ms": 25764,
+            "finals_participants": 8,
+            "preview_overlap": true,
+            "execute_refresh_ms": 11451,
+            "execute_overlap": true,
+            "save_refresh_ms": 393,
+            "saved_head": "gen2-saved-8e9544b0a92640e0a8bf4b8c5124b7ca"
+          }
+        ],
+        "start_seconds": 4.5677920019998055,
+        "requests": [
+          [
+            "active",
+            200,
+            888,
+            true
+          ],
+          [
+            "active",
+            200,
+            791,
+            true
+          ],
+          [
+            "history",
+            200,
+            345,
+            true
+          ],
+          [
+            "0",
+            200,
+            4375,
+            true
+          ],
+          [
+            "contributions",
+            200,
+            5,
+            true
+          ],
+          [
+            "verified",
+            null,
+            37260,
+            false
+          ],
+          [
+            "preview",
+            200,
+            25704,
+            true
+          ],
+          [
+            "execute",
+            201,
+            11182,
+            true
+          ],
+          [
+            "active",
+            200,
+            178,
+            true
+          ],
+          [
+            "save",
+            201,
+            191,
+            true
+          ],
+          [
+            "active",
+            200,
+            131,
+            true
+          ],
+          [
+            "verified",
+            200,
+            8168,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 656,
+          "server": 3570184192,
+          "parent": 1045610496,
+          "workers": 2761207808,
+          "combined": 5274140672,
+          "browser_and_driver": 1795653632
+        }
+      },
+      {
+        "tag": "after-restart",
+        "light": true,
+        "clock": "server start",
+        "success": true,
+        "first_screen_ms": 5353,
+        "initial": {
+          "head": "gen2-saved-8e9544b0a92640e0a8bf4b8c5124b7ca",
+          "draft": 0,
+          "saved": true,
+          "season": 1,
+          "week": 61,
+          "closed": 79
+        },
+        "mode": "parallel",
+        "first_action_ms": 5387,
+        "players": 1000,
+        "ranking": 20,
+        "final": {
+          "head": "gen2-saved-3b90fea9721c40368c726a3a5b5a013c",
+          "draft": 6,
+          "saved": true,
+          "season": 2,
+          "week": 1,
+          "closed": 80
+        },
+        "previous_read_drain_ms": 4,
+        "final_history_ms": 87468,
+        "elapsed_ms": 109437,
+        "actions": [
+          {
+            "action": "adopt-saved-draw",
+            "preview_ms": 4864,
+            "preview_overlap": false,
+            "execute_refresh_ms": 5057,
+            "execute_overlap": false,
+            "save_refresh_ms": 128,
+            "saved_head": "gen2-saved-4dee17fafd9243559f8f39e8509a5ae4"
+          },
+          {
+            "action": "next-slot",
+            "preview_ms": 101,
+            "preview_overlap": false,
+            "execute_refresh_ms": 681,
+            "execute_overlap": false,
+            "saved_head": null
+          },
+          {
+            "action": "next-slot",
+            "preview_ms": 106,
+            "preview_overlap": false,
+            "execute_refresh_ms": 454,
+            "execute_overlap": false,
+            "saved_head": null
+          },
+          {
+            "action": "next-slot",
+            "preview_ms": 125,
+            "preview_overlap": false,
+            "execute_refresh_ms": 1079,
+            "execute_overlap": false,
+            "save_refresh_ms": 401,
+            "saved_head": "gen2-saved-63928d70fa2f4efbacb95f4facfa3022"
+          },
+          {
+            "action": "confirm-result",
+            "preview_ms": 166,
+            "preview_overlap": false,
+            "execute_refresh_ms": 450,
+            "execute_overlap": false,
+            "save_refresh_ms": 235,
+            "saved_head": "gen2-saved-61458f9962894322a214dd098d3f70ee"
+          },
+          {
+            "action": "season-transition",
+            "preview_ms": 891,
+            "preview_overlap": false,
+            "execute_refresh_ms": 1360,
+            "execute_overlap": false,
+            "save_refresh_ms": 308,
+            "saved_head": "gen2-saved-3b90fea9721c40368c726a3a5b5a013c"
+          }
+        ],
+        "start_seconds": 4.699339022999993,
+        "requests": [
+          [
+            "active",
+            200,
+            118,
+            true
+          ],
+          [
+            "adoptions",
+            200,
+            2372,
+            true
+          ],
+          [
+            "preview",
+            200,
+            2458,
+            true
+          ],
+          [
+            "execute",
+            201,
+            4972,
+            true
+          ],
+          [
+            "active",
+            200,
+            50,
+            true
+          ],
+          [
+            "save",
+            201,
+            46,
+            true
+          ],
+          [
+            "active",
+            200,
+            51,
+            true
+          ],
+          [
+            "preview",
+            200,
+            85,
+            true
+          ],
+          [
+            "execute",
+            201,
+            591,
+            true
+          ],
+          [
+            "active",
+            200,
+            51,
+            true
+          ],
+          [
+            "preview",
+            200,
+            87,
+            true
+          ],
+          [
+            "execute",
+            201,
+            367,
+            true
+          ],
+          [
+            "active",
+            200,
+            50,
+            true
+          ],
+          [
+            "preview",
+            200,
+            86,
+            true
+          ],
+          [
+            "execute",
+            201,
+            769,
+            true
+          ],
+          [
+            "active",
+            200,
+            274,
+            true
+          ],
+          [
+            "save",
+            201,
+            171,
+            true
+          ],
+          [
+            "active",
+            200,
+            200,
+            true
+          ],
+          [
+            "preview",
+            200,
+            130,
+            true
+          ],
+          [
+            "execute",
+            201,
+            270,
+            true
+          ],
+          [
+            "active",
+            200,
+            148,
+            true
+          ],
+          [
+            "save",
+            201,
+            49,
+            true
+          ],
+          [
+            "active",
+            200,
+            155,
+            true
+          ],
+          [
+            "preview",
+            200,
+            864,
+            true
+          ],
+          [
+            "execute",
+            201,
+            1289,
+            true
+          ],
+          [
+            "active",
+            200,
+            36,
+            true
+          ],
+          [
+            "save",
+            201,
+            225,
+            true
+          ],
+          [
+            "active",
+            200,
+            45,
+            true
+          ],
+          [
+            "verified",
+            200,
+            87355,
+            true
+          ]
+        ],
+        "rss_bytes": {
+          "sample_count": 647,
+          "server": 3267014656,
+          "parent": 541638656,
+          "workers": 2759548928,
+          "combined": 4720455680,
+          "browser_and_driver": 1826910208
+        }
+      }
+    ]
+  }
+}

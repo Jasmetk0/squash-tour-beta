@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T08:39:49.797Z",
+  "at": "2026-12-15T11:30:01.980Z",
   "method": "Snapshot by PR head. Counts include workflow and app checks returned from this head. Stacked PRs can have different baselines, skipped jobs do not count as passes. A head may include evidence from earlier base refs. No implied merge approval.",
   "pulls": {
     "2169": {
@@ -1489,13 +1489,13 @@
       },
       "workflows": [
         [
-          "Internal Gen II migration and fallback",
-          49491509420,
+          "Fast CI",
+          49491509347,
           "success"
         ],
         [
-          "Fast CI",
-          49491509347,
+          "Internal Gen II migration and fallback",
+          49491509420,
           "success"
         ]
       ],
@@ -1559,9 +1559,8 @@
         ]
       ],
       "jobs": {
-        "skipped": 19,
-        "in_progress": 13,
-        "success": 6
+        "success": 20,
+        "skipped": 19
       },
       "workflows": [
         [
@@ -1590,13 +1589,13 @@
           "success"
         ],
         [
-          "Fast CI",
-          49498311302,
-          "in_progress"
-        ],
-        [
           "Internal Gen II migration and fallback",
           49498311333,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49498311302,
           "success"
         ]
       ],

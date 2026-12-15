@@ -154,9 +154,7 @@ def tour_fingerprint_free(value):
     return value
 
 
-def _check_closed_seasons(server, width):
-    """Check ranking, both point tables, country deltas and both archive directions."""
-    archive = get(server, "/seasons")
+def _check_rules_and_ranking(archive, width):
     assert [s["season_index"] for s in archive["seasons"]] == [0, 1]
     first, second = archive["seasons"]
     assert first["rules"]["weeks_per_season"] == second["rules"]["weeks_per_season"] == width
@@ -165,24 +163,139 @@ def _check_closed_seasons(server, width):
         rankings = season["overview"]["rankings"]
         assert rankings["next_season_week_1_fingerprint"] not in (
             None, rankings["week_w_published_fingerprint"])
-    # Season 2 awards are exactly double (same field, doubled point table).
-    s0, s1 = get(server, "/seasons/0")["selected"], get(server, "/seasons/1")["selected"]
-    assert sum(p["awarded_points"] for p in s0["players"]) > 0
-    assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
 
-    forward = get(server, "/seasons/1?compare_to=0")["detail"]
-    backward = get(server, "/seasons/0?compare_to=1")["detail"]
-    assert forward["comparability"]["comparable"] is False and backward["comparability"]["comparable"] is False
-    assert "edition_point_tables_fingerprint" in {d["field"] for d in forward["comparability"]["differences"]}
+
+def _check_country_mirror(forward, backward):
     fw = {r["country_code"]: r for r in forward["countries"]}
     for row in backward["countries"]:
         assert row["presence"] == fw[row["country_code"]]["presence"].replace("selected", "X").replace("comparison", "selected").replace("X", "comparison")
         if row["delta"] is not None:
             assert row["delta"] == {k: -v for k, v in fw[row["country_code"]]["delta"].items()}
     assert any(r["delta"] and r["delta"]["awarded_points"] > 0 for r in forward["countries"])
+
+
+def _standings(summary, group, field):
+    rows = summary[group]
+    result = {row[field]: {name: row[name] for name in ("titles", "finals", "awarded_points")} for row in rows}
+    assert len(result) == len(rows) > 0, f"Empty or duplicate {field} in {group}"
+    return result
+
+
+def _check_values(actual, expected):
+    # JSON booleans must not stand in for a single win, a zero or a delta.
+    if expected is None:
+        assert actual is None
+        return
+    assert actual == expected
+    assert all(type(value) is int for value in actual.values())
+
+
+def _check_pair(row, selected, comparison):
+    _check_values(row["selected"], selected)
+    _check_values(row["comparison"], comparison)
+    if selected is None:
+        assert row["presence"] == "only_comparison"
+        _check_values(row["delta"], None)
+    elif comparison is None:
+        assert row["presence"] == "only_selected"
+        _check_values(row["delta"], None)
+    else:
+        assert row["presence"] == "both"
+        _check_values(row["delta"], {k: value - comparison[k] for k, value in selected.items()})
+
+
+def _check_direction(detail, selected, comparison):
+    assert type(detail["selected_season_index"]) is int
+    assert type(detail["comparison_season_index"]) is int
+    assert detail["selected_season_index"] == selected["season_index"]
+    assert detail["comparison_season_index"] == comparison["season_index"]
+    assert detail["comparability"]["comparable"] is False
+    assert "edition_point_tables_fingerprint" in {d["field"] for d in detail["comparability"]["differences"]}
+    # Compare each direction with the independently read single-season summaries.
+    # Two projections that drop the same row or both change a value can agree.
+    for group, key in (("countries", "country_code"), ("players", "player_id")):
+        left = _standings(selected, group, key)
+        right = _standings(comparison, group, key)
+        rows = detail[group]
+        assert len(rows) == len(left.keys() | right.keys())
+        assert {row[key] for row in rows} == left.keys() | right.keys()
+        for row in rows:
+            _check_pair(row, left.get(row[key]), right.get(row[key]))
+
+
+def _check_closed_seasons(server, width):
+    """Check ranking, both point tables, country deltas and both archive directions."""
+    archive = get(server, "/seasons")
+    _check_rules_and_ranking(archive, width)
+    # Season 2 awards are exactly double (same field, doubled point table).
+    s0, s1 = get(server, "/seasons/0")["selected"], get(server, "/seasons/1")["selected"]
+    assert (s0["season_index"], s1["season_index"]) == (0, 1)
+    assert sum(p["awarded_points"] for p in s0["players"]) > 0
+    assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
+
+    forward = get(server, "/seasons/1?compare_to=0")["detail"]
+    backward = get(server, "/seasons/0?compare_to=1")["detail"]
+    _check_direction(forward, s1, s0)
+    _check_direction(backward, s0, s1)
+    _check_country_mirror(forward, backward)
     before = closed_season_reads(server)
     assert before["s0"] == s0 and before["s1"] == s1
     return archive, before
+
+
+def _check_extension(server, before):
+    # Continuing (explicit extension) leaves both closed seasons untouched.
+    status, review = extension(server, 4)
+    assert status == 200 and review["can_save"], review
+    status, receipt = extend(server, review, "extend-wide-archive")
+    assert status == 200 and receipt["simulation_started"] is False, receipt
+    extended = closed_season_reads(server)
+    assert tour_fingerprint_free(extended) == tour_fingerprint_free(before)
+    extended_archive = get(server, "/seasons")
+    assert [s["season_index"] for s in extended_archive["seasons"]] == [0, 1]
+    return extended, extended_archive
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("missing", ["selected", "comparison"])
+def test_absent_is_not_a_zero_in_the_comparison(missing):
+    remaining = {"titles": 0, "finals": 0, "awarded_points": 0}
+    row = {"selected": remaining, "comparison": remaining, missing: None, "delta": None,
+           "presence": "only_comparison" if missing == "selected" else "only_selected"}
+    selected, other = row["selected"], row["comparison"]
+    _check_pair(row, selected, other)
+    for bad in ({missing: remaining}, {"delta": remaining}, {"presence": "both"}):
+        with pytest.raises(AssertionError):
+            _check_pair(row | bad, selected, other)
+
+
+@pytest.mark.pr_critical
+def test_consistent_but_incomplete_comparisons_cannot_cover_for_each_other():
+    value = {"titles": 1, "finals": 1, "awarded_points": 80}
+    delta = {k: 0 for k in value}
+    entry = {"selected": value, "comparison": value, "delta": delta, "presence": "both"}
+    summary = {"season_index": 0}
+    detail = {
+        "selected_season_index": 0,
+        "comparison_season_index": 1,
+        "comparability": {"comparable": False, "differences": [{"field": "edition_point_tables_fingerprint"}]},
+    }
+    fields = (("countries", "country_code"), ("players", "player_id"))
+    for group, key in fields:
+        summary[group] = [value | {key: identity} for identity in ("A", "B")]
+        detail[group] = [entry | {key: identity} for identity in ("A", "B")]
+    other = summary | {"season_index": 1}
+    _check_direction(detail, summary, other)
+    with pytest.raises(AssertionError):
+        _check_direction(detail, other, summary)
+    for group, key in fields:
+        first, second = detail[group]
+        wrong_delta = first | {"delta": delta | {"finals": False}}
+        wrong_award = first | {"selected": value | {"awarded_points": 0}}
+        for bad in ([first], [first, first], [first, second | {key: "C"}],
+                    [wrong_delta, second], [wrong_award, second]):
+            with pytest.raises(AssertionError):
+                _check_direction(detail | {group: bad}, summary, other)
 
 
 @pytest.mark.parametrize("width", [
@@ -215,15 +328,7 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
 
         archive, before = _check_closed_seasons(server, width)
 
-        # Continuing (explicit extension) leaves both closed seasons untouched.
-        status, review = extension(server, 4)
-        assert status == 200 and review["can_save"], review
-        status, receipt = extend(server, review, "extend-wide-archive")
-        assert status == 200 and receipt["simulation_started"] is False, receipt
-        extended = closed_season_reads(server)
-        assert tour_fingerprint_free(extended) == tour_fingerprint_free(before)
-        extended_archive = get(server, "/seasons")
-        assert [s["season_index"] for s in extended_archive["seasons"]] == [0, 1]
+        extended, extended_archive = _check_extension(server, before)
 
     with ApiServer(database_url=db) as restarted:
         assert inspect(restarted)["saved_completed_seasons"] == [0, 1]

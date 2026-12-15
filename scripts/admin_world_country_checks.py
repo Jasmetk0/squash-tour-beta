@@ -6,9 +6,9 @@ Never modifies source Package, persisted Run, working draft or Saved Revision.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
-
-from playwright.sync_api import expect
+from urllib.parse import parse_qs, quote, urljoin
 
 
 def package_source_digest(root: Path) -> str:
@@ -23,12 +23,42 @@ def package_source_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
+def assert_country_profile_links(
+    rows: list[list[str]], player_ids: list[str], *, run_id: str, branch_id: str,
+    saved_head: str, country_code: str, page_number: int,
+) -> tuple[str, str]:
+    """Match each link to its API row and return the last profile and roster URLs."""
+    assert player_ids and len(rows) == len(player_ids) == len(set(player_ids))
+    assert type(page_number) is int and page_number > 0
+    safe = "!'()*"  # Additional characters left unescaped by encodeURIComponent.
+    root = "/admin/runs/" + quote(run_id, safe=safe)
+    scope = json.dumps([run_id, branch_id, saved_head, country_code], separators=(",", ":"), ensure_ascii=False)
+    expected = {"year": ["2020"], "q": [country_code], "tab": ["players"], "spScope": [scope]}
+    if page_number > 1:
+        expected["spPage"] = [str(page_number)]
+    for links, player_id in zip(rows, player_ids, strict=True):
+        assert len(links) == 1 and links[0], (player_id, links)
+        profile = links[0]
+        path, _, query = profile.partition("?")
+        assert path == root + "/people/" + quote(player_id, safe=safe), profile
+        # Preserve duplicate and empty values so a second scope or opt-in cannot hide.
+        params = parse_qs(query, keep_blank_values=True)
+        assert set(params) == {"fromCountry"} and len(params["fromCountry"]) == 1, profile
+        back = params["fromCountry"][0]
+        path, _, query = back.partition("?")
+        assert path == root + "/world/countries/" + quote(country_code, safe=safe), back
+        assert parse_qs(query, keep_blank_values=True) == expected, back
+    return profile, back
+
+
 def verify_positive_world_country(
     page, *, run_url: str, api_url: str, country_code: str,
     expected_fingerprint: str | None,
     expected_player_ids: list[str] | None,
 ) -> tuple[str, list[str], str]:
     """Prove a saved Run-owned World read and, if requested, canonical 25-row paging."""
+    from playwright.sync_api import expect
+
     run_id = run_url.split("/admin/runs/", 1)[1].split("/", 1)[0].split("?", 1)[0]
     assert run_id, run_url
     page.goto(run_url)
@@ -149,10 +179,17 @@ def verify_positive_world_country(
             assert len(page_ids) == min(25, total - offset)
             assert all(p["country_code"] == country_code for p in data["players"])
             assert all(p["identity_source"] != "run_prospect" for p in data["players"])
-            expect(page.get_by_role("table", name="Saved country roster").locator("tbody tr")).to_have_count(len(page_ids))
-            for player_id in page_ids:
-                expect(page.get_by_role("table", name="Saved country roster")
-                       .locator(f'a[href$="/people/{player_id}"]')).to_have_count(1)
+            rows = page.get_by_role("table", name="Saved country roster").locator("tbody tr")
+            expect(rows).to_have_count(len(page_ids))
+            expect(rows.locator("small")).to_have_text([f"· {pid}" for pid in page_ids])
+            links = rows.evaluate_all(
+                """rows => rows.map(row => Array.from(row.querySelectorAll('a'),
+                    link => link.getAttribute('href')))"""
+            )
+            profile, back = assert_country_profile_links(
+                links, page_ids, run_id=run_id, branch_id=branch_id,
+                saved_head=saved_head, country_code=country_code, page_number=offset // 25 + 1,
+            )
             roster_ids.extend(page_ids)
             if offset + 25 < total:
                 page.get_by_role("button", name="Next →").click()
@@ -161,10 +198,14 @@ def verify_positive_world_country(
                 )).to_be_visible()
         assert len(roster_ids) == len(set(roster_ids)) == total
         assert sorted(roster_ids) == expected_player_ids, "Saved API vs generated IDs mismatch"
-        profile_id = roster_ids[-1]
-        page.get_by_role("table", name="Saved country roster").locator(
-            f'a[href$="/people/{profile_id}"]').click()
-        assert page.url.split("?")[0].endswith("/people/" + profile_id)
+        rows.last.get_by_role("link").click()
+        expect(page).to_have_url(urljoin(run_url, profile))
+        overview = page.get_by_role("tabpanel", name="Overview", exact=True)
+        expect(overview).to_be_visible()
+        expect(overview.locator("code")).to_have_text([roster_ids[-1], saved_head])
+        return_link = page.get_by_role("link", name="← Back to filtered country roster", exact=True)
+        expect(return_link).to_be_visible()
+        expect(return_link).to_have_attribute("href", back)
         assert not page.get_by_text(
             "No verified player identity in this Saved Revision", exact=False
         ).count(), "Country roster linked to an unavailable profile"

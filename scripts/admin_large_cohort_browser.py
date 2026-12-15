@@ -12,14 +12,18 @@ from collections import Counter
 from pathlib import Path
 from urllib.request import urlopen
 
+from admin_world_country_checks import (
+    package_source_digest,
+    verify_positive_world_country,
+)
 from playwright.sync_api import expect, sync_playwright
+
 
 # The World/country route may leave background queries active. Assert each
 # action's own UI/API result instead of waiting for global network quietness,
 # which can hang even after a successful production response.
 def browser_click(page, name):
     page.get_by_role("button", name=name, exact=True).click()
-from admin_world_country_checks import package_source_digest, verify_positive_world_country
 
 
 def acceptance(root: Path, *, port: int, base_url: str, chromium: str):
@@ -194,11 +198,12 @@ def acceptance(root: Path, *, port: int, base_url: str, chromium: str):
                 )
                 # Actual canonical Saved HEAD country API (25 per page), real UI,
                 # profile deep-link and opt-in future-player visibility.
-                saved_world_fingerprint, country_player_ids, _ = verify_positive_world_country(
+                saved_world_fingerprint, country_player_ids, roster_head = verify_positive_world_country(
                     page, run_url=run_url, api_url=f"http://127.0.0.1:{port}",
                     country_code=roster_country, expected_fingerprint=world_fingerprint,
                     expected_player_ids=roster_expected,
                 )
+                assert roster_head == saved_revision_id, "Country roster lost the InitialWorld Save"
                 assert saved_world_fingerprint == world_fingerprint
                 assert country_player_ids == roster_expected
                 assert package_source_digest(world_source) == world_source_initial_digest

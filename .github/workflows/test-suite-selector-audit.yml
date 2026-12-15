@@ -9,6 +9,8 @@ on:
       - 'tests/api/conftest.py'
       - 'tests/tools/test_selector_collection.py'
       - 'tools/selector_collection.py'
+      - 'tools/fast_ci_critical_witness.json'
+      - 'tools/verify_critical_matrix.py'
       - 'tools/tests/**'
       - 'tools/conftest.py'
       - 'conftest.py'
@@ -50,13 +52,17 @@ jobs:
           import sys
           import tomllib
 
-          from tools.selector_collection import read_selection, require_same, require_tools, validate
+          from tools.selector_collection import (
+              read_selection, require_default, require_domain, require_earth,
+              require_same, require_storage, validate,
+          )
 
           output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
           base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           event = output / "event.json"
           event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}), encoding="utf-8")
 
+          # Keep the actual command inputs independent from the reviewed witnesses.
           tools_case = "tools/tests/test_audit_earth_packages.py"
           hashes = {}
           changed = "tests/domain/test_match_result_outcome_integrity.py"
@@ -71,7 +77,7 @@ jobs:
 
           def collect(label, event_name, *selectors):
               proc = subprocess.run(
-                  [sys.executable, "-m", "tools.selector_collection", *selectors],
+                  [sys.executable, "-m", "tools.selector_collection", "--require-complete-collection", *selectors],
                   env={**os.environ, "PYTHONPATH": "src:.", "GITHUB_EVENT_PATH": str(event),
                        "GITHUB_EVENT_NAME": event_name},
                   check=True, stdout=subprocess.PIPE,
@@ -96,6 +102,7 @@ jobs:
               )
 
           all_critical = collect("critical-reference", "selector_reference", "-m", "pr_critical")
+          require_default(all_critical)
           edit(production)
           commit(production)
           production_only = collect("critical-production-pr", "pull_request", "-m", "pr_critical")
@@ -107,6 +114,7 @@ jobs:
           require_same("Mixed PR", all_critical, mixed)
 
           explicit = collect("explicit-reference", "selector_reference", changed, unchanged)
+          require_domain(explicit, all_critical)
           explicit_pr = collect("explicit-mixed-pr", "pull_request", changed, unchanged)
           require_same("Explicit acceptance on mixed PR", explicit, explicit_pr)
 
@@ -115,7 +123,7 @@ jobs:
           require_same("Explicit tools on mixed PR", tools_ref, tools_pr)
           config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
           roots = config["tool"]["pytest"]["ini_options"]["testpaths"]
-          require_tools(tools_case, tools_ref, all_critical, roots)
+          require_earth(tools_ref, all_critical, roots)
 
           subprocess.run(["git", "restore", "--source", base, "--", changed, production], check=True)
           edit(provider)
@@ -133,6 +141,7 @@ jobs:
           explicit_critical = collect(
               "explicit-critical-reference", "selector_reference", "-m", "pr_critical", provider, *consumers
           )
+          require_storage(explicit_critical, all_critical)
           explicit_critical_pr = collect(
               "explicit-critical-test-only-pr", "pull_request", "-m", "pr_critical", provider, *consumers
           )

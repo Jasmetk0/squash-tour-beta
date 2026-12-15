@@ -6,13 +6,25 @@ from types import SimpleNamespace
 import pytest
 
 from tools.selector_collection import (
+    CONSUMERS,
+    CRITICAL_EARTH,
+    EARTH,
+    OUTCOME,
+    PROVIDER,
+    TOURNAMENT,
+    UNMARKED_TOURNAMENT,
     Case,
     Selection,
     read_selection,
+    require_default,
+    require_domain,
+    require_earth,
     require_same,
+    require_storage,
     require_tools,
     validate,
 )
+from tools.verify_critical_matrix import critical_witness
 
 pytestmark = pytest.mark.pr_critical
 
@@ -69,3 +81,119 @@ def test_tools_cannot_disappear_from_both_default_selections_after_root_expansio
         require_tools(path, [TOOL], [TEST], roots)
     with pytest.raises(ValueError):
         require_tools(path, [TOOL], [TEST, TOOL._replace(markers=("smoke",))], roots)
+
+
+@pytest.mark.parametrize("rows", [
+    None, {}, [], ["abc"], [{"abc": 1, "de": 2, "f": 3}], [[1, [], []]], [[True, [], []]],
+    [[" ", [], []]], [["id", []]], [["id", [], [], []]], [["id", "seed", []]], [["id", [], "smoke"]],
+    [["id", [False], []]], [["id", [], [""]]], [["id", [], {"smoke": True}]],
+    [["id", [], []], ["id", ["different"], ["smoke"]]],
+])
+def test_json_cannot_coerce_malformed_cases_into_matching_signatures(rows):
+    with pytest.raises(ValueError):
+        read_selection(json.dumps(rows).encode())
+
+
+def test_raw_log_must_be_one_utf8_selection():
+    raw = json.dumps([TEST]).encode()
+    assert read_selection(raw) == [TEST]
+    with pytest.raises(TypeError):
+        read_selection(None)
+    for payload in (b"", b"warning\n" + raw, raw + raw, raw.decode().encode("utf-16")):
+        with pytest.raises(ValueError):
+            read_selection(payload)
+
+
+def test_collection_skip_cannot_be_hidden_by_a_successful_pytest_exit():
+    selection = Selection(reject_skips=True)
+    selection.pytest_collectreport(SimpleNamespace(failed=False, skipped=True, nodeid="skipped.py"))
+    selection.pytest_collectreport(SimpleNamespace(failed=False, skipped=False, nodeid="passed.py"))
+    selection.pytest_sessionfinish(SimpleNamespace(items=[object()]), 0)
+    with pytest.raises(ValueError):
+        validate(selection.cases)
+
+
+def test_standalone_collection_permits_platform_skips_but_never_failed_collectors():
+    selection = Selection()
+    selection.pytest_collectreport(SimpleNamespace(failed=False, skipped=True, nodeid="optional.py"))
+    item = SimpleNamespace(nodeid=TEST.node_id, fixturenames=[], iter_markers=list)
+    session = SimpleNamespace(items=[item])
+    selection.pytest_sessionfinish(session, 0)
+    assert validate(selection.cases) == [TEST.node_id]
+    selection.pytest_collectreport(SimpleNamespace(failed=True, skipped=False, nodeid="broken.py"))
+    selection.pytest_sessionfinish(session, 0)
+    assert not selection.cases
+
+
+def _reviewed_cases(*paths):
+    return [Case(node, (), ("pr_critical",)) for node in sorted(critical_witness())
+            if not paths or node.partition("::")[0] in paths]
+
+
+def test_linux_default_rejects_same_count_replacement_and_marker_demotion_in_both_runs():
+    reviewed = _reviewed_cases()
+    require_default([*reviewed, TEST])
+    target = next(case for case in reviewed if case.node_id.startswith(CONSUMERS[-1] + "::"))
+    others = [case for case in reviewed if case != target]
+    for replacement in (TEST, target._replace(markers=("smoke",))):
+        damaged = [*others, replacement]
+        require_same("coordinated loss", damaged, damaged)
+        with pytest.raises(ValueError):
+            require_default(damaged)
+
+
+def test_unmarked_config_cases_survive_an_implicit_marker_filter_on_both_runs():
+    marked = _reviewed_cases(OUTCOME)
+    config = [Case(TOURNAMENT + "::" + name, (), ()) for name in sorted(UNMARKED_TOURNAMENT)]
+    assert len(marked) >= 3 and len(config) == 24
+    require_domain([*marked, *config], marked)
+    extra = Case(TOURNAMENT + "::test_added", (), ("pr_critical",))
+    require_domain([*config, extra, *marked], [*marked, extra])
+    swapped = extra._replace(markers=())
+    for incomplete in (marked, [*marked, *config[1:], swapped], [*marked[1:], *config]):
+        require_same("same implicit marker filter", incomplete, incomplete)
+        with pytest.raises(ValueError):
+            require_domain(incomplete, marked)
+
+
+def test_each_explicit_storage_module_matches_its_default_sequence_and_fixtures():
+    paths = (PROVIDER, *CONSUMERS)
+    cases = _reviewed_cases(*paths)
+    assert len(cases) >= 33
+    by_module = [[case for case in cases if case.node_id.startswith(path + "::")] for path in paths]
+    require_storage([case for group in reversed(by_module) for case in group], cases)
+    for group in by_module:
+        other = [case for case in cases if case not in group]
+        first, second, *rest = group
+        drift = first._replace(fixtures=("other_seed",))
+        for altered in ([], [second, first, *rest], [drift, second, *rest], [second, *rest]):
+            with pytest.raises(ValueError):
+                require_storage([*other, *altered], cases)
+    with pytest.raises(ValueError):
+        require_storage([*cases, TEST], [*cases, TEST])
+
+
+def test_earth_probe_preserves_all_17_marked_cases_even_before_root_expansion():
+    cases = [Case(EARTH + "::" + name, (), ("pr_critical",)) for name in sorted(CRITICAL_EARTH)]
+    assert len(cases) == 17
+    require_earth(cases, [TEST], ["tests"])
+    extra = Case(EARTH + "::test_added", (), ("pr_critical",))
+    expanded = [extra, *reversed(cases)]
+    require_earth(expanded, [TEST, *expanded], ["tests", "./tools/tests"])
+    for replacement in (extra, cases[0]._replace(markers=("smoke",))):
+        damaged = [replacement, *cases[1:]]
+        observed = [TEST, *(case for case in damaged if "pr_critical" in case.markers)]
+        with pytest.raises(ValueError):
+            require_earth(damaged, observed, ["tests", "tools/tests"])
+        with pytest.raises(ValueError):
+            require_earth(damaged, [TEST], ["tests"])
+
+
+def test_only_the_original_tests_root_can_omit_earth_from_the_default():
+    for roots in (["tests", "./tools/tests"], ["tools/*"], ["tools"], ["."], [], ["tests", ""], "tests", None):
+        with pytest.raises(ValueError):
+            require_tools(EARTH, [TOOL], [TEST], roots)
+    with pytest.raises(ValueError):
+        require_tools(EARTH, [TOOL], [TEST, TOOL._replace(fixtures=())], ["tests"])
+    with pytest.raises(ValueError):
+        require_tools(EARTH, [TOOL._replace(node_id=EARTH)], [TEST], ["tests"])

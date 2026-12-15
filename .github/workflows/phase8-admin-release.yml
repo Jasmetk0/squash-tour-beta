@@ -1,0 +1,112 @@
+name: Phase 8 serial model release at confirmed Admin command
+on:
+  push:
+    branches: ['diagnostic/phase8-serial-release-20261215']
+permissions: {}
+jobs:
+  overlap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: "0"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_MAX_READERS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          path: A
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 48b6eb40b800c77bec5c5addbbde6f08c4e8507e
+          path: B
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Confirm exact engine pins and locked dependencies
+        run: |
+          test "$(git -C A rev-parse HEAD)" = "7e726802ab09f596d27d478dd8e96bfdfecf45ad"
+          test "$(git -C B rev-parse HEAD)" = "48b6eb40b800c77bec5c5addbbde6f08c4e8507e"
+          cmp A/.github/requirements/fast-ci-linux.lock.txt B/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r A/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          nproc
+          free -m
+          lscpu | grep -E '^Model name|^CPU\(s\)'
+          python -m py_compile tools/phase8_admin_overlap.py
+          cd A
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Verify serial release, unchanged failure and blocked readers
+        run: |
+          cd B
+          python -m pytest -q -o addopts="" --tb=short tests/api/test_gen2_serial_release.py tests/api/test_gen2_cooperative_history.py tests/api/test_phase5_overlap.py tests/api/test_gen2_inspection_integrity.py tests/api/test_gen2_inspection_workers.py tests/api/test_phase5_active.py
+          SQUASH_GEN2_READ_V2=1 python -u tools/phase6_interleave.py
+      - name: Restore real prestart and migrate W2
+        run: |
+          cd A
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          for stage in create restart history check; do python -u tools/phase5_fax_inputs.py "$stage"; done
+          python -u tools/phase6_reference.py prestart
+          for stage in validate draw native joint play verify; do python -u tools/phase5_fax_inputs.py "$stage"; done
+          python -u tools/phase5_fax_chain.py migrate
+          python -u tools/phase6_reference.py W2-open
+      - name: Validate the deterministic W5 prefix
+        run: |
+          cd A
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          SQUASH_GEN2_CPP_CANONICAL=verify python -u tools/phase5_fax_chain.py 2
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 5
+          python -I - <<'PY'
+          import json,pathlib
+          seal=json.loads(pathlib.Path("fax-proof/seal.json").read_bytes())
+          gold=json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in seal["history"]]
+          assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
+          print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
+          PY
+      - name: Plain, rejected and overlapping confirmation with identical W5 clones
+        env:
+          SQUASH_GEN2_READ_V2: '1'
+        run: |
+          for sample in A1 B1 B2 A2; do
+            for mode in plain overlap mid rejected; do
+              (cd "${sample:0:1}" && export GITHUB_SHA="$(git rev-parse HEAD)" && python -u ../tools/phase8_admin_overlap.py "$sample$mode" measure)
+            done
+          done
+      - name: Compare lineage, sport and GC cost
+        run: |
+          python -I - <<'PY'
+          import json,os,pathlib
+          stats=[json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'fax-phase5'/('overlap-'+tag+mode+'.json')).read_bytes()) for tag in ('A1','B1','B2','A2') for mode in ('plain','overlap','mid','rejected')]
+          for sample in stats: print('SUMMARY',json.dumps(sample,separators=(',',':')))
+          assert all(s['proof']==stats[0]['proof'] for s in stats)
+          assert len({s['verified_before_confirm'] for s in stats if s['label'].endswith('rejected')})==1
+          print('OVERLAP_COMPLETE',len(stats))
+          PY
+          git -C A diff --exit-code
+          git -C B diff --exit-code
+      - name: Reopen, verify, replay and restore every paired mid-week sample
+        env:
+          SQUASH_GEN2_READ_V2: '1'
+        run: |
+          for sample in A1 B1 B2 A2; do
+            for action in reopen restore; do
+              (cd "${sample:0:1}" && export GITHUB_SHA="$(git rev-parse HEAD)" && python -u ../tools/phase8_admin_overlap.py "$sample"mid "$action")
+            done
+          done
+          python -I - <<'PY'
+          import json,os,pathlib
+          stats=[json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'fax-phase5'/('overlap-'+tag+'mid.json')).read_bytes()) for tag in ('A1','B1','B2','A2')]
+          for sample in stats: print('FINAL',json.dumps(sample,separators=(',',':')))
+          assert all(s['proof']==stats[0]['proof'] for s in stats)
+          print('RESTORE_COMPLETE',len(stats))
+          PY

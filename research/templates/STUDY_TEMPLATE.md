@@ -55,5 +55,5 @@ Only genuinely open product choices. Label technical calibration tasks separatel
 - Comparison against latest Master:
 - Cross-check against code and actual simulation outputs:
 - Rejected claims and reasons:
-- Follow-up to ChatGPT Work:
+- Follow-up to the coordinating ChatGPT conversation:
 - Product-owner approval and canonical decision link (if any):

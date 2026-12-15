@@ -1,6 +1,6 @@
 # Product-wide legal, compliance and external-release gate
 
-**Owner decision, 2026-11-29 — applies to the entire Squash Engine project.** Before external release of anything the project produces, Work must establish whether the actual intended use, content, implementation and distribution introduce legal, contractual, privacy, security, commercial or other material release risks. Unknown is not approved. This is a development and release policy, not a legal opinion or a guarantee of zero risk. The [historical tennis rights gate](TENNIS_DATA_RIGHTS_RELEASE_GATE.md) is a specific application of this policy, not its limit.
+**Owner decision, 2026-11-29 — applies to the entire Squash Engine project.** Before external release of anything the project produces, the coordinating ChatGPT technical lead must establish whether the actual intended use, content, implementation and distribution introduce legal, contractual, privacy, security, commercial or other material release risks. Unknown is not approved. This is a development and release policy, not a legal opinion or a guarantee of zero risk. The [historical tennis rights gate](TENNIS_DATA_RIGHTS_RELEASE_GATE.md) is a specific application of this policy, not its limit.
 
 ## 1. Scope and timing
 
@@ -13,7 +13,7 @@ Applies to all source code (including AI-assisted code), dependencies, datasets,
 
 ## 2. Mandatory review domains
 
-| Domain | Work must verify or explicitly establish non-applicability |
+| Domain | Technical lead must verify or explicitly establish non-applicability |
 | --- | --- |
 | Code and dependencies | Origin and ownership, contributor permissions, direct/transitive packages, vendored snippets, generated code, licence compatibility, notices, source-offer and redistribution obligations, build tools and bundled binaries; review actual dependency versions and release contents. |
 | Data and research | Collection/access terms, database and copyright rights, permissions for transformation, commercial use and onward distribution, attribution, source lineage, retention and licence expiry. Applies to all sports, countries, geography, maps, statistics and other sources, not just ATP. |
@@ -30,11 +30,11 @@ Applies to all source code (including AI-assisted code), dependencies, datasets,
 
 The checklist is intentionally broad and must be tailored to the actual candidate. Applicable requirements and third-party terms can change: use current authoritative sources, record dates and obtain qualified legal, privacy, security or tax review when needed. No specific jurisdiction, commercial model or licence is pre-approved by this document.
 
-## 3. Work-owned risk and clearance register
+## 3. Technical-lead risk and clearance register
 
 Maintain one discoverable, versioned release register; reuse specialised inventories rather than duplicating evidence. For each material item record stable ID, category, affected feature/component/source/version, owner, intended usage/channel/territory, risk and impact, applicable obligations and primary evidence, review date, mitigation/permission, residual risk, dependency on other items and status. Use **UNKNOWN**, **OPEN**, **BLOCKED**, **CLEARED_FOR_DEFINED_SCOPE**, **EXCLUDED**, or **NOT_APPLICABLE** (with rationale). Internal research approval is not external release approval. Store sensitive agreements, personal data and security details in access-controlled locations with non-sensitive references in the repository.
 
-Work maintains the register, routes remediation to relevant agents, raises new blockers promptly and includes this track in release planning. Agents identify risks and implement bounded approved remediation. The owner approves material business/product choices, external outreach/contracts, merges and release. Qualified experts assess legal or regulatory uncertainty; no AI or owner sign-off alone can waive an applicable obligation.
+The coordinating ChatGPT technical lead maintains the register, routes remediation to relevant agents, raises new blockers promptly and includes this track in release planning. Agents identify risks and implement bounded approved remediation. The owner approves material business/product choices, external outreach/contracts, merges and release. Qualified experts assess legal or regulatory uncertainty; no AI or owner sign-off alone can waive an applicable obligation.
 
 ## 4. Release decision — fail closed
 
@@ -44,9 +44,9 @@ For every external release candidate (including external tests, updates, DLC and
 2. Map every relevant review domain to evidence, cleared scope or justified N/A. Check effective permissions, notices, obligations, security/privacy and actual release payload, not just the development tree.
 3. Resolve blockers, replace/remove/exclude uncleared content or disable affected features through reviewed packaging without weakening runtime correctness. Verify the resulting artifact and its alternate delivery/export paths.
 4. Require final-head technical acceptance separately. Obtain qualified review of outstanding material legal/compliance questions and document the decision and limitations.
-5. Work presents a release report: candidate identity, completed checks, evidence, unresolved items, excluded content, scope restrictions, residual risks and recommendation **GO / NO-GO**. Any relevant unknown permission, unresolved material legal or compliance risk, unmitigated release-blocking security/privacy issue or failed mandatory engineering gate means NO-GO for the affected release scope. No owner approval can override an unmet legal requirement.
+5. The coordinating ChatGPT technical lead presents a release report: candidate identity, completed checks, evidence, unresolved items, excluded content, scope restrictions, residual risks and recommendation **GO / NO-GO**. Any relevant unknown permission, unresolved material legal or compliance risk, unmitigated release-blocking security/privacy issue or failed mandatory engineering gate means NO-GO for the affected release scope. No owner approval can override an unmet legal requirement.
 6. The owner expressly approves the exact cleared release scope; no automatic publishing. Reopen review for changed terms, markets, features, dependencies, assets, new data or licence expiry. Maintain incident, takedown and remediation procedures where appropriate.
 
 ## 5. Implementation boundary
 
-This document establishes policy only. It does not certify any existing code/data/assets, run an actual product-wide audit, install an SBOM/scanner or enforce packaging in CI. Work should plan the baseline inventory and proportionate automated checks as separate scoped tasks (dependency licences/security, secret scan, release allowlist and artifact verification) before external release. Report missing evidence and do not claim green release readiness from documentation alone. Continue independent lawful engineering and fictional FAX work; do not silently defer known risks or expand the scope of the internal pre-alpha Master.
+This document establishes policy only. It does not certify any existing code/data/assets, run an actual product-wide audit, install an SBOM/scanner or enforce packaging in CI. The coordinating ChatGPT technical lead should plan the baseline inventory and proportionate automated checks as separate scoped tasks (dependency licences/security, secret scan, release allowlist and artifact verification) before external release. Report missing evidence and do not claim green release readiness from documentation alone. Continue independent lawful engineering and fictional FAX work; do not silently defer known risks or expand the scope of the internal pre-alpha Master.

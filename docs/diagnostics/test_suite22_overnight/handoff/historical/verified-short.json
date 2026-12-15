@@ -1,0 +1,532 @@
+[
+  {
+    "actions": {
+      "id": 49136355595,
+      "job": {
+        "id": 49136355595,
+        "name": "Gen II controlled runtime matrix",
+        "path": ".github/workflows/gen2-controlled-bench.yml",
+        "attempt": 1,
+        "created": "2026-12-13T16:48:10Z",
+        "run_started": "2026-12-13T16:48:10Z",
+        "updated": "2026-12-13T16:51:30Z",
+        "head": "4251b06823b32a1e3359936ea31b8b03f31d3f83",
+        "status": "success",
+        "count": 1,
+        "jobs": [
+          {
+            "id": 151150910311,
+            "name": "compare",
+            "created": "2026-12-13T16:48:11Z",
+            "started": "2026-12-13T16:48:12Z",
+            "completed": "2026-12-13T16:51:30Z",
+            "status": "success",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": [
+              [
+                "Set up job",
+                "2026-12-13T16:48:13Z",
+                "2026-12-13T16:48:14Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:48:14Z",
+                "2026-12-13T16:48:18Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:48:18Z",
+                "2026-12-13T16:48:22Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:48:22Z",
+                "2026-12-13T16:48:26Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:48:26Z",
+                "2026-12-13T16:48:28Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:48:28Z",
+                "2026-12-13T16:48:33Z",
+                "success"
+              ],
+              [
+                "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                "2026-12-13T16:48:33Z",
+                "2026-12-13T16:48:41Z",
+                "success"
+              ],
+              [
+                "Install locked dependencies",
+                "2026-12-13T16:48:41Z",
+                "2026-12-13T16:48:47Z",
+                "success"
+              ],
+              [
+                "Measure and compare exact commands and stored history",
+                "2026-12-13T16:48:47Z",
+                "2026-12-13T16:51:25Z",
+                "success"
+              ],
+              [
+                "Reject edited or incomplete benchmark evidence",
+                "2026-12-13T16:51:25Z",
+                "2026-12-13T16:51:25Z",
+                "success"
+              ],
+              [
+                "Retain timings, identities and proofs",
+                "2026-12-13T16:51:25Z",
+                "2026-12-13T16:51:26Z",
+                "success"
+              ],
+              [
+                "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                "2026-12-13T16:51:26Z",
+                "2026-12-13T16:51:26Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:51:26Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:51:27Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:51:27Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:51:27Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:51:27Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ],
+              [
+                "Complete job",
+                "2026-12-13T16:51:27Z",
+                "2026-12-13T16:51:27Z",
+                "success"
+              ]
+            ]
+          }
+        ]
+      },
+      "artifact": {
+        "id": 16685329045,
+        "name": "gen2-controlled-verified-short-1",
+        "sha256": "af4dda8195bc6c6e1674b8cd3da635aee1d24752f85df596ea0d51943734e8f0",
+        "size": 55915,
+        "head": "4251b06823b32a1e3359936ea31b8b03f31d3f83",
+        "created": "2026-12-13T16:51:26Z"
+      }
+    },
+    "entries": {
+      "1B-0.jsonl": "6606f6cfd056fe67fed6704e34745f602053df231e4b8721ede1399689ba9911",
+      "1B-4.jsonl": "667fb326aa5cb8f5a62da44923f0adbbfa2f9664a216257d3a5bc6012ac1912a",
+      "1B-8.jsonl": "2ff5ea8784382c1ecb29e2443879ad1253c6080e07e7065336b416418e241c5d",
+      "1B.json": "0df621c168376cb2bdaafbcc105ebde058e969a212c5df4c6bae5509c02354b6",
+      "2C-0.jsonl": "857bcfbd6a692bbae3039cb940d61d3d757a66663a32ae08410281334563dd88",
+      "2C-4.jsonl": "64c3881609d0aa6360b3f5c44a38d40f244ae3b9739ede12b801fffa7eecfdb9",
+      "2C-8.jsonl": "cde98a07324a62fc183aec94e05cf6a64e844291d6c6833ba9c48cac4fbfd09f",
+      "2C.json": "34d01f54ca98ef17a5b1fa0edcf622fd52e426965f722596e291724683baaa80",
+      "prepare.jsonl": "bb551dc2aa16e4ddce1de35050f2d5c6726a465cae840000b4cf173a875f4d14",
+      "profile-B.jsonl": "1a8ee4af432dfd887623920b23973a5cc92d1065597123d650b72371d3653e1b",
+      "profile-C.jsonl": "84ad0811a0d18f1824dcc50a9b09be3194f2b914a36dfd187c64c962aee41164",
+      "settings.json": "4ffef124498c1cb88bd170620414d3f3e4c722986a69d2c5af52b616b1fbc57e"
+    },
+    "settings": {
+      "args": {
+        "candidate": "ec7732f5d7f527d85648fe8fa580d45c57d0dc08",
+        "profile_next": true,
+        "order": "BC",
+        "population": 32,
+        "width": 8,
+        "editions": 2,
+        "size": 8,
+        "weeks": 8,
+        "block": 4,
+        "input_hash": "7d3cdda371dcc720b8e666c00f98bb73bc9854defa3b5ba92f009deb8afc1b59"
+      },
+      "pins": {
+        "original": "02d8173b95afd7415e0ea51ad31add79e69d1a00",
+        "integrated": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+        "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+        "candidate": "ec7732f5d7f527d85648fe8fa580d45c57d0dc08"
+      },
+      "modes": {
+        "A": [
+          "original",
+          0,
+          "full",
+          0
+        ],
+        "B": [
+          "integrated",
+          0,
+          "full",
+          0
+        ],
+        "S": [
+          "candidate",
+          0,
+          "full",
+          0
+        ],
+        "P": [
+          "candidate",
+          4,
+          "full",
+          0
+        ],
+        "K": [
+          "candidate",
+          4,
+          "compact",
+          0
+        ],
+        "C": [
+          "candidate",
+          4,
+          "compact",
+          1
+        ]
+      },
+      "sha256": "7d3cdda371dcc720b8e666c00f98bb73bc9854defa3b5ba92f009deb8afc1b59",
+      "bytes": 454656,
+      "harness": "53b25acc4dedf11ab20f73dad3c0bc896c615ad24fd5021d46675f95a4e08dc1",
+      "segment": "d836001268a1fa3edf3c83ce29aedd485070ff4c87744b2211b0943a9ee71ecc",
+      "python": "3.11.16",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "sqlite": "3.46.1",
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu_model": "model name\t: INTEL(R) XEON(R) PLATINUM 8573C",
+      "deps": {
+        "sqlalchemy": "2.1.6",
+        "pydantic": "2.14.2",
+        "pydantic-core": "2.50.2",
+        "fastapi": "0.162.0",
+        "pytest": "9.2.0"
+      }
+    },
+    "local_interpreter": "3.11.16",
+    "tested_checkout": "642e209574408af660c8c44713e6e6133812aad9",
+    "unittest_sha256": "620a343a3c898058d027edfea0aa2c91cf80824fcb7e9163caca7248f999435b",
+    "matrix_sha256": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+    "outcome": {
+      "begin": "2026-12-15T08:26:16.947789+00:00",
+      "end": "2026-12-15T08:26:18.274914+00:00",
+      "exit_code": 0,
+      "wall_s": 1.327110800997616,
+      "cpu_s": 0.15379299999999999,
+      "rss_kib": 19968,
+      "inblock": 0,
+      "oublock": 0,
+      "log_sha256": "bb84c24f11fcaaf1502873262ed9242842c15d6640537ef39e980e6ddd39e310",
+      "passed": [
+        "test_change_in_ordered_evidence",
+        "test_history_accumulator",
+        "test_restart_requires_same_root_and_replay",
+        "test_worker_recovery_and_transfer"
+      ]
+    }
+  },
+  {
+    "actions": {
+      "id": 49137547989,
+      "job": {
+        "id": 49137547989,
+        "name": "Gen II controlled runtime matrix",
+        "path": ".github/workflows/gen2-controlled-bench.yml",
+        "attempt": 1,
+        "created": "2026-12-13T16:59:46Z",
+        "run_started": "2026-12-13T16:59:46Z",
+        "updated": "2026-12-13T17:03:09Z",
+        "head": "14845177d1678ec1bd6ffcce5e6f99f0a9396a33",
+        "status": "success",
+        "count": 1,
+        "jobs": [
+          {
+            "id": 151154743361,
+            "name": "compare",
+            "created": "2026-12-13T16:59:46Z",
+            "started": "2026-12-13T16:59:48Z",
+            "completed": "2026-12-13T17:03:09Z",
+            "status": "success",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": [
+              [
+                "Set up job",
+                "2026-12-13T16:59:48Z",
+                "2026-12-13T16:59:49Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:59:49Z",
+                "2026-12-13T16:59:53Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:59:53Z",
+                "2026-12-13T16:59:57Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T16:59:57Z",
+                "2026-12-13T17:00:02Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:00:02Z",
+                "2026-12-13T17:00:03Z",
+                "success"
+              ],
+              [
+                "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:00:03Z",
+                "2026-12-13T17:00:07Z",
+                "success"
+              ],
+              [
+                "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                "2026-12-13T17:00:07Z",
+                "2026-12-13T17:00:16Z",
+                "success"
+              ],
+              [
+                "Install locked dependencies",
+                "2026-12-13T17:00:16Z",
+                "2026-12-13T17:00:21Z",
+                "success"
+              ],
+              [
+                "Measure and compare exact commands and stored history",
+                "2026-12-13T17:00:21Z",
+                "2026-12-13T17:03:04Z",
+                "success"
+              ],
+              [
+                "Reject edited or incomplete benchmark evidence",
+                "2026-12-13T17:03:04Z",
+                "2026-12-13T17:03:04Z",
+                "success"
+              ],
+              [
+                "Retain timings, identities and proofs",
+                "2026-12-13T17:03:04Z",
+                "2026-12-13T17:03:05Z",
+                "success"
+              ],
+              [
+                "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                "2026-12-13T17:03:05Z",
+                "2026-12-13T17:03:05Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:03:05Z",
+                "2026-12-13T17:03:06Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:03:06Z",
+                "2026-12-13T17:03:06Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:03:06Z",
+                "2026-12-13T17:03:06Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:03:06Z",
+                "2026-12-13T17:03:06Z",
+                "success"
+              ],
+              [
+                "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "2026-12-13T17:03:06Z",
+                "2026-12-13T17:03:07Z",
+                "success"
+              ],
+              [
+                "Complete job",
+                "2026-12-13T17:03:07Z",
+                "2026-12-13T17:03:07Z",
+                "success"
+              ]
+            ]
+          }
+        ]
+      },
+      "artifact": {
+        "id": 16685588832,
+        "name": "gen2-controlled-verified-short-1",
+        "sha256": "83e3763ab6c742b717b456786416a5f7bca21be09b55b9e86a3471c7ffad6422",
+        "size": 56469,
+        "head": "14845177d1678ec1bd6ffcce5e6f99f0a9396a33",
+        "created": "2026-12-13T17:03:05Z"
+      }
+    },
+    "entries": {
+      "1B-0.jsonl": "841e5cee36ec9339e7e23f2fa6984509b4f15565c13c66fc8a5666f3c1eb5e8c",
+      "1B-4.jsonl": "5592f48128016a297d7c85f20d6d508a0deb00d2d91ebd44f70900b2256f1614",
+      "1B-8.jsonl": "adb7b2b9401e94c59027baa2c7710722e24443a623d5141c4f9f3fa5c2793a5e",
+      "1B.json": "56aa9246534e539ef5cc84d1f4e460013db764eacfb3dbb40c2f5fa1f6e39072",
+      "2C-0.jsonl": "d393da2844c449a4f3cc188bf5bb6c9d733e4007fcfa77f7ea43f102b252d473",
+      "2C-4.jsonl": "0f98ce9377b2701fadcc0e945b778be5b892664f382e6befd4bd8deff7336ae1",
+      "2C-8.jsonl": "8724694e9e569ae265e5eb169a1af201bd0708ffcb411f128af2a4b9a9e9a14a",
+      "2C.json": "02ead53e27121f273c3161fdbd0c2c23cf40c3a5687d55d7ab50d8074f7fcc0e",
+      "prepare.jsonl": "2888c24177f9e8279b37b148723d66aa66eec27be4935548bcc5d9966aee3f0d",
+      "profile-B.jsonl": "44d6b91a7d10935d6cc11a907d8f0e5e4507981b4e92bcbe1c8e45617fd40ce4",
+      "profile-C.jsonl": "464abd81825fb458805d5be5b16c3934a1b249c78180b81d2657e31044dcc2d6",
+      "settings.json": "e090b8697c87b4d861d1bb3e4f4acfaee7ee8dd8c68729d1b04bbd26f17b62fd"
+    },
+    "settings": {
+      "args": {
+        "candidate": "ec7732f5d7f527d85648fe8fa580d45c57d0dc08",
+        "profile_next": true,
+        "order": "BC",
+        "population": 32,
+        "width": 8,
+        "editions": 2,
+        "size": 8,
+        "weeks": 8,
+        "block": 4,
+        "input_hash": "7a9db4635a3d03ff263a921a0c30491e97e7b53b013e1aeb4a9cd19ce0fe66e0"
+      },
+      "pins": {
+        "original": "02d8173b95afd7415e0ea51ad31add79e69d1a00",
+        "integrated": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+        "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+        "candidate": "ec7732f5d7f527d85648fe8fa580d45c57d0dc08"
+      },
+      "modes": {
+        "A": [
+          "original",
+          0,
+          "full",
+          0
+        ],
+        "B": [
+          "integrated",
+          0,
+          "full",
+          0
+        ],
+        "S": [
+          "candidate",
+          0,
+          "full",
+          0
+        ],
+        "R": [
+          "candidate",
+          0,
+          "full",
+          1
+        ],
+        "P": [
+          "candidate",
+          4,
+          "full",
+          0
+        ],
+        "K": [
+          "candidate",
+          4,
+          "compact",
+          0
+        ],
+        "C": [
+          "candidate",
+          4,
+          "compact",
+          1
+        ]
+      },
+      "sha256": "7a9db4635a3d03ff263a921a0c30491e97e7b53b013e1aeb4a9cd19ce0fe66e0",
+      "bytes": 454656,
+      "harness": "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08",
+      "segment": "ebbbee5da41f84d44f7726e0cd3c2f9a209f48504564f8fc51d826a23ad56640",
+      "python": "3.11.16",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "sqlite": "3.46.1",
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu_model": "model name\t: INTEL(R) XEON(R) PLATINUM 8573C",
+      "deps": {
+        "sqlalchemy": "2.1.6",
+        "pydantic": "2.14.2",
+        "pydantic-core": "2.50.2",
+        "fastapi": "0.162.0",
+        "pytest": "9.2.0"
+      }
+    },
+    "local_interpreter": "3.11.16",
+    "tested_checkout": "642e209574408af660c8c44713e6e6133812aad9",
+    "unittest_sha256": "620a343a3c898058d027edfea0aa2c91cf80824fcb7e9163caca7248f999435b",
+    "matrix_sha256": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+    "outcome": {
+      "begin": "2026-12-15T08:26:19.067198+00:00",
+      "end": "2026-12-15T08:26:20.146883+00:00",
+      "exit_code": 0,
+      "wall_s": 1.0796926570001233,
+      "cpu_s": 0.122624,
+      "rss_kib": 19968,
+      "inblock": 0,
+      "oublock": 0,
+      "log_sha256": "a222d998541ab34f5152348979173b95d4d74f5417161a4fb9c3726e5b7313c7",
+      "passed": [
+        "test_change_in_ordered_evidence",
+        "test_history_accumulator",
+        "test_restart_requires_same_root_and_replay",
+        "test_worker_recovery_and_transfer"
+      ]
+    }
+  }
+]

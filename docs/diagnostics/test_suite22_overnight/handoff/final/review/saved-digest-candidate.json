@@ -1,0 +1,2182 @@
+{
+  "offline_predicates": {
+    "actual_row_sequence": 7,
+    "eligible": {
+      "absent_read": false,
+      "earlier_only": false,
+      "measured": true,
+      "new_revision_only": false,
+      "no_authentication": false,
+      "old_then_fresh": true,
+      "raw_text": false,
+      "wrong_envelope": false,
+      "wrong_issued_digest": false,
+      "wrong_issued_run": false,
+      "wrong_physical_digest": false,
+      "wrong_requested_run": false,
+      "wrong_returned_branch": false,
+      "wrong_returned_revision": false,
+      "wrong_returned_run": false,
+      "wrong_size": false
+    },
+    "guards": {
+      "matching_failure": [
+        true,
+        false,
+        false
+      ],
+      "materialized_all": [
+        true,
+        true,
+        false
+      ],
+      "none": [
+        false,
+        true,
+        true
+      ],
+      "one_remaining": [
+        true,
+        true,
+        true
+      ],
+      "receipt": [
+        true,
+        true,
+        true
+      ],
+      "unrelated_failure": [
+        true,
+        true,
+        true
+      ],
+      "wrong_receipt": [
+        false,
+        true,
+        true
+      ],
+      "zero_reads": [
+        true,
+        false,
+        false
+      ]
+    }
+  },
+  "schema": "suite22_saved_v2_digest_candidate.v1",
+  "module": "tests/api/test_saved_v2_digest_reuse_http.py",
+  "pins": {
+    "a": "642e209574408af660c8c44713e6e6133812aad9",
+    "r": "52d95ef6754a26a6f1b739bcb91b05d8e0d63f7a",
+    "c": "635a6ac93d1ec649283785419445651660c09e76"
+  },
+  "roles": {
+    "a": "clean buuk",
+    "r": "intermediate code reviewed and superseded before PR",
+    "c": "candidate with client-owned observers and per-call ContextVar"
+  },
+  "static": {
+    "environment": {
+      "annotated-doc": "0.0.5",
+      "annotated-types": "0.8.0",
+      "anyio": "4.15.1",
+      "click": "8.5.0",
+      "fastapi": "0.162.0",
+      "h11": "0.16.0",
+      "httptools": "0.9.0",
+      "idna": "3.20",
+      "iniconfig": "2.3.1",
+      "opentelemetry-api": "1.45.2",
+      "packaging": "26.3",
+      "pluggy": "1.7.0",
+      "pydantic": "2.14.2",
+      "pydantic-core": "2.50.2",
+      "pygments": "2.21.0",
+      "pytest": "9.2.0",
+      "python-dotenv": "1.2.4",
+      "pyyaml": "6.0.3",
+      "sqlalchemy": "2.1.6",
+      "starlette": "1.10.0",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.4",
+      "uvicorn": "0.54.0",
+      "uvloop": "0.23.0",
+      "watchfiles": "1.3.0",
+      "websockets": "17.4"
+    },
+    "export": [
+      "src",
+      "tests",
+      "pyproject.toml",
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "config/world_packages/official_fax_world",
+      "config/player_generation",
+      "config/balance",
+      "config/points",
+      "config/tournament_templates"
+    ],
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "preservation": {
+      "candidate_assertions": 15,
+      "lost_assertion_nodes": 0,
+      "original_assertions": 12,
+      "original_marker": "pr_critical",
+      "original_test_ids": [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload"
+      ],
+      "same_seed_and_copy": true,
+      "same_selected_call_asts": 23,
+      "same_tamper_tail": true,
+      "same_warm_test": true
+    },
+    "python": "3.11.16",
+    "ruff": {
+      "ruff 0.16.10": {
+        "a": [
+          {
+            "code": "I001",
+            "line": 9
+          }
+        ],
+        "c": []
+      },
+      "ruff 0.17.7": {
+        "a": [
+          {
+            "code": "I001",
+            "line": 9
+          }
+        ],
+        "c": []
+      }
+    },
+    "seed_bytes": 7622656,
+    "seed_sha256": "3cfaf639775668719fad8837baf2ab0cdaca3ca05e18062abc6a454dc4f7d24b",
+    "sources": {
+      "a": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "files": 1567,
+        "manifest_sha256": "559914e2c900ff13cdbd2d0ff69261da5078b59e2dfb7652f2cb9c5af591e9ba",
+        "test_blob": "2803d16b922e994b007b4f2eef7ae3ef52e68b11",
+        "test_sha256": "20b28fa76436f9ebee6f089344d0c71009b73ac93160964f8a4f78e70a2540c8",
+        "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+      },
+      "c": {
+        "commit": "635a6ac93d1ec649283785419445651660c09e76",
+        "files": 1567,
+        "manifest_sha256": "b1cfb82e1c7aec4c9bb39de65f4a7e5b23bffbbff583b371282a9705629e681f",
+        "test_blob": "a7005bcb0f8dc726891899302e14a8db65344bca",
+        "test_sha256": "375f24dac121682c24c01d905e4f35f11379fd3ba878f08c6a82f06c21adc00c",
+        "tree": "3350f2d30b79ef10e03c8f241f24e300423da2c7"
+      },
+      "r": {
+        "commit": "52d95ef6754a26a6f1b739bcb91b05d8e0d63f7a",
+        "files": 1567,
+        "manifest_sha256": "d2a06c83b1dce0b1e0efee30649980a2d0d3e4e125a4dd96f881ffbea18c4ffa",
+        "test_blob": "b745ecb9f67e2e1411e300d1323dfce5eb271864",
+        "test_sha256": "a0c5adcb0b991e34e1f0267abf7d88acff96d06eb3da05d80e254296e526f573",
+        "tree": "d8e51a7e5a5431445a56c5609e16dd69a2f29486"
+      }
+    },
+    "space": {
+      "available": 11294056448,
+      "scratch": 171028480
+    },
+    "timestamp": "2026-12-15T13:15:47.164865+00:00"
+  },
+  "lines": {
+    "a": {
+      "aggregate-empty": 90
+    },
+    "r": {
+      "aggregate-empty": 150,
+      "missing-save": 151,
+      "missing-digest-row": 152,
+      "every-root-expanded": 153
+    },
+    "c": {
+      "aggregate-empty": 168,
+      "missing-save": 169,
+      "missing-digest-row": 170,
+      "every-root-expanded": 172
+    }
+  },
+  "case_order": [
+    "a-stock",
+    "c-stock",
+    "a-no-save",
+    "c-no-save",
+    "c-discard-save",
+    "a-discard-save",
+    "a-expand-all",
+    "c-expand-all",
+    "c-hide-save",
+    "a-hide-save",
+    "a-all-miss",
+    "c-all-miss",
+    "a-normal",
+    "c-normal",
+    "c-reverse",
+    "a-reverse",
+    "a-hide-auth",
+    "c-hide-auth",
+    "a-client-stop",
+    "r-client-stop",
+    "c-client-stop",
+    "a-overlap-read",
+    "r-overlap-read",
+    "c-overlap-read",
+    "c-overlap-expand",
+    "r-overlap-expand",
+    "a-overlap-expand"
+  ],
+  "metrics_columns": [
+    "start_utc",
+    "process_wall_s",
+    "process_cpu_s",
+    "pytest_s_rounded",
+    "maxrss_kib",
+    "inblock",
+    "oublock",
+    "junit_s_by_execution_order"
+  ],
+  "digest_columns": [
+    "log_sha256",
+    "junit_sha256",
+    "probe_events_sha256"
+  ],
+  "script_sha256": [
+    "80e8f6913ba6258b9d8815f25d42d12331ab5754c7ffdb41a3e8eb3b6cf2d0a9",
+    "b7cbd8a0468bc67e27132ed22e29f92e207383e4e918cdb6ee1442db1ab49732"
+  ],
+  "method": [
+    "Linux, one subprocess per case, CPU 0, nice 10, CPython -B, PYTHONHASHSEED=0, PYTHONPATH=src:.:private_probe, -p no:cacheprovider -o addopts= -vv --tb=short --durations=12. Private HOME, TMPDIR and SQLite files. Only localhost ApiServer. No runtime, workflow or source package edits.",
+    "Fresh Git archives restricted to listed source and synthetic configuration paths. Each file checked against its Git blob. The normal and reverse module runs use the original seed fixture and both original nodes, without the observation plugin or mutations.",
+    "Private probes run the original first node alone with [same-real-backup], a private fixture parameter pointing to the same genuine backup produced by digest_seed at the clean pin. The test verifies its exclusive copy. Verify backup identity and absence of seed sidecars before and after each run. Generated command and revision IDs stay native.",
+    "Window begins once the existing test observer is installed, after the initial edition Save. The first seven requests correspond to the old assertion. The probe forwards real responses, separately counts verified digest returns, matching physical rows and st.materialize calls and checks the new revision against its actual repository receipt. Counters describe this input and do not set thresholds.",
+    "Successful probes also observe the second transition, one deliberately damaged oldest root and the existing 409 rejection, unchanged revision count and HEAD and failing reader. Additional diagnostic equality checks compare all rows of three tables plus the logical SQLite dump after each damaged request with the state immediately after synthetic tamper.",
+    "Wall, wait4 CPU, peak RSS and block operations include process startup. pytest and JUnit durations use pytest reporting. These are local observations with variable host contention. No CI, billed runner or speed-up estimate.",
+    "Probe hit counts belong to the underlying lookup even when the fault withholds a test callback. Separate peer counts never count as a target hit. A receipt match also verifies one fresh revision and preservation of every historical envelope and its sequence.",
+    "For a new local reproduction, run both original IDs in normal and reverse order using the pinned lock. Generate a fresh private seed with digest_seed and require the same verified backup for each paired probe. Fresh runs assign their own identities. The recorded seed hash identifies this sample."
+  ],
+  "window_actions": [
+    "inspect",
+    "preview",
+    "execute",
+    "execute-replay",
+    "inspect-dirty",
+    "save",
+    "inspect-saved",
+    "inspect-2",
+    "preview-2",
+    "execute-2",
+    "execute-replay-2",
+    "inspect-dirty-2",
+    "damaged-save",
+    "damaged-read"
+  ],
+  "window_statuses": [
+    200,
+    200,
+    201,
+    201,
+    200,
+    201,
+    200,
+    200,
+    200,
+    201,
+    201,
+    200,
+    409,
+    409
+  ],
+  "controls": {
+    "stock": "Original operations with counters only.",
+    "no-save": "Return a cache miss only at TextDigestIndex.get called directly by stored_text_sha256 during the target POST. Keep proof hints and all other requests intact.",
+    "discard-save": "Run the original authenticated lookup, then discard the resulting shortcut inside _stored_v2_digest on this POST. The real text fallback executes.",
+    "expand-all": "After each qualifying physical row, invoke the actual materializer from this SQLite snapshot. Check exact length and SHA-256 against the unchanged returned row.",
+    "hide-save": "Temporarily detach only the test repository observer on the target POST. Verify same successful real Save. The nonempty receipt guard must fail.",
+    "hide-auth": "Withhold only the test digest callback in the target POST. Keep genuine production authentication and returned rows. Earlier evidence cannot qualify.",
+    "all-miss": "Force digest cache misses on all seven original requests. The pre-existing aggregate guard must reject both pins.",
+    "client-stop": "Pause the real worker at a deterministic barrier, force a local client exception, check globals, install forwarding sentinels, release and join. The true server request must finish with 201. This simulates client unwinding without waiting for or changing a transport timeout. Every such pytest failure is intentional.",
+    "overlap-read": "Use a consistent SQLite backup of the committed consumer including WAL. A second thread with a fresh context makes a real digest-bearing read of identical revision IDs during the target call. Only this unrelated activity reaches the test digest callback. The target still genuinely authenticates and returns rows.",
+    "overlap-expand": "A second independent context expands the same old roots in its own snapshot during a healthy Save. The caller must ignore those unrelated expansions.",
+    "offline_predicates": "Outside HTTP execution, replay the exact candidate row, receipt and guard predicates extracted from its pinned AST against copies of one measured physical row. The three guard booleans are independent, including vacuous all() truth for an empty receipt list. No altered sample reaches production."
+  },
+  "negative_scope": "A rejected guard stops before the later damage by design. Only passes with tamper_verified=true are counted for the additional table and dump checks. Six-window client stops include the completed underlying POST response. Per-case restoration also checks the broad original digest observer after fixture teardown.",
+  "cases": [
+    {
+      "id": "a-stock",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:15:50.031899+00:00",
+        33.231288,
+        29.204824,
+        28.29,
+        371844,
+        5104,
+        16512,
+        [
+          21.026
+        ]
+      ],
+      "digests": [
+        "fc374e01b49e1ac37dc76e9fd432aef05e89fc2500c08442e63a63885d35b68e",
+        "ecbce7f99fc6c6b049c739dcf36a6b6b2da0d7356c40f1416b7a466c47748417",
+        "75d489805fb9fc506204daa93ffebbb9ac4ac63a35c52212e02b3d45222ca7b7"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-stock",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:16:23.344635+00:00",
+        39.662862,
+        30.586857,
+        33.57,
+        366912,
+        0,
+        16504,
+        [
+          24.025
+        ]
+      ],
+      "digests": [
+        "abe438ba311996a2f9a818939b6d742f55ecddc8a5b80ac3d7e05c029798571c",
+        "906e6568a13d7f1c2b5ba4b4c4e36fde48a0417d700b59d3bb432c24e3f92f6a",
+        "2bd7aeea3c2edc806934a6b567a21779b65bedb790ce2e48d1e8ccb677c0d1cc"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-no-save",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 0,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 16,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:17:07.504547+00:00",
+        39.871173,
+        30.769201,
+        34.21,
+        372432,
+        0,
+        16576,
+        [
+          24.501
+        ]
+      ],
+      "digests": [
+        "4fea2437107c2c2c0f83b3b46702e6ad611681bf17ec9478fb8f91889d98af0b",
+        "ee0fdb1f30a1add25193158e957693c7c38ffecbccc328bd9b584b66d024335a",
+        "cb8a97a672807c5e640c71bf70ff50f97588220d087a5ae0726cbaa89341fa8e"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-no-save",
+      "outcome": {
+        "terminal": "missing-digest-row",
+        "line": 170,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 0,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 16,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:17:47.479360+00:00",
+        34.198584,
+        26.843573,
+        28.87,
+        367888,
+        0,
+        16064,
+        [
+          17.891
+        ]
+      ],
+      "digests": [
+        "8378623b3cbd69312ab04ec33937f68c317bfc9d989e3768de58978d9d2216ae",
+        "82d35dd5e04404effb956f8cd65ad0ee657bd96712fd0adb7175f00b08332229",
+        "974bb37e3ea0419c1c60a955b21ba64a65a8d39bf5a8b3534b6f89fb43789942"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-discard-save",
+      "outcome": {
+        "terminal": "missing-digest-row",
+        "line": 170,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 0,
+          "discarded": 15,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:18:21.777711+00:00",
+        38.224603,
+        29.519253,
+        32.24,
+        367664,
+        0,
+        16080,
+        [
+          20.787
+        ]
+      ],
+      "digests": [
+        "407651fc3e72e2111173e7733ad9b6414725203b656cec878caba3c396bbabfb",
+        "665b761458f7cf7cf3354fd9e74fcc2855c67e44e5e9d19cccb890594747354e",
+        "25ebfd6809d248e8e2c21fcaffeb2593c0047ad5a2325d018add9e1c791b8a22"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-discard-save",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 0,
+          "discarded": 15,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:19:00.142583+00:00",
+        40.888848,
+        29.761627,
+        35.17,
+        372944,
+        0,
+        16544,
+        [
+          22.406
+        ]
+      ],
+      "digests": [
+        "1cb80943f0188cfd9a6c039ecb7c9f8858db073c1738cc0b96148012fa5ad460",
+        "1e38dee959c46ed48302f87b93d01ab503fac4a90711648a667a35dd907b65bc",
+        "52333baefdc979a49695ef552b30be62be18839055c9c8bca6e30f3bd380b871"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-expand-all",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 19,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 15
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:19:41.096252+00:00",
+        39.035174,
+        29.883569,
+        33.06,
+        369656,
+        0,
+        16576,
+        [
+          23.942
+        ]
+      ],
+      "digests": [
+        "b8a5eec57d0201ef04618eb051e0a46a4d733dffe91ed8801e8c3a317a88e10d",
+        "33df7303cbb47142334e7452bc416a8b3101fd7284cd43c65f154594ee92c2f4",
+        "025e018d584b5d271034462d9d20d7830c1cbbed61ace21b08fc54c5861ee678"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-expand-all",
+      "outcome": {
+        "terminal": "every-root-expanded",
+        "line": 172,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 19,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 15
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:20:20.282651+00:00",
+        32.400328,
+        25.368747,
+        27.45,
+        358040,
+        16,
+        16088,
+        [
+          18.027
+        ]
+      ],
+      "digests": [
+        "b1e9d2d3ccaf36f18960c6aebb3348daafe52f1318d1dde88b3a8c51f28306c0",
+        "6bbbd5c7ed3fd0eb5821a39a3fa2b403c23cde471c9fa41b402d932c6ab4b67e",
+        "1a978cef7a716dcb76670c7f9e23c819ee60acf2c409d3e1ead958c0b4499ab0"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-hide-save",
+      "outcome": {
+        "terminal": "missing-save",
+        "line": 169,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:20:52.753502+00:00",
+        39.378045,
+        30.566422,
+        31.67,
+        357812,
+        136,
+        16064,
+        [
+          20.966
+        ]
+      ],
+      "digests": [
+        "04f88584c19e478108b17d2b744912953366da4f329ee554cc77588baf0e006f",
+        "04f8773bcbdfe01267b8f53b42555b10df099a094a359461904d0cd2337129ca",
+        "006df05ea4944bbaf678d96e16ed5475175ab69e6c07db7e2f97b30d165ea5af"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-hide-save",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:21:32.260790+00:00",
+        41.973681,
+        32.048645,
+        35.36,
+        368816,
+        0,
+        16616,
+        [
+          24.806
+        ]
+      ],
+      "digests": [
+        "5cfb41a93f1ebc3b6f7302af45356e9400f6c2df1260851e226ce3b3887cf665",
+        "7601c61edd4ceb4cf0ac55fc1d767cec56033bf18b4658bb2360075f68f65ebc",
+        "9e6f520e5f61a0e28f173ec0b82303f475ddbd7b50bd349d257dc3ece1aaf2e2"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-all-miss",
+      "outcome": {
+        "terminal": "aggregate-empty",
+        "line": 90,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 0,
+        "save": {
+          "calls": 16,
+          "hits": 0,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 16,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:22:14.465918+00:00",
+        42.565555,
+        29.655549,
+        34.94,
+        362336,
+        0,
+        16080,
+        [
+          21.663
+        ]
+      ],
+      "digests": [
+        "ee5f93853e69a0d51abf3ec36100a870e47e6c53bcc5e94472d0981a18b645f5",
+        "db74c13cd42994c992fa294930865dbbd62e20e7a1c2bd9a2b4097c5d2519d0b",
+        "82ed3a1f1e9e4a9d895c0a72044af4e69ed837dd60a6cc6942089de08e97b8d6"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-all-miss",
+      "outcome": {
+        "terminal": "aggregate-empty",
+        "line": 168,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 0,
+        "save": {
+          "calls": 16,
+          "hits": 0,
+          "physical_hits": 0,
+          "materialize_calls": 17,
+          "prior_used": [],
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "unexpanded_prior": [],
+          "forced_misses": 16,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:22:57.105731+00:00",
+        33.672897,
+        26.230417,
+        28.55,
+        361916,
+        104,
+        16064,
+        [
+          18.473
+        ]
+      ],
+      "digests": [
+        "ad8039020a535b512f5ac21fdf08b3a689431be65feae14c054293c23f6c0cb5",
+        "0b48fee2da78cb3eeae8f9e4a8493081e5bc6d1259f5830a777ea8e0497bdd4e",
+        "d8a2dee0ae911ee684ec5cf10a910dfd29ccbd34b3d4ee8ea8a9aa27e181ca3e"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-normal",
+      "outcome": {
+        "terminal": "pass",
+        "order": [
+          "save",
+          "warm"
+        ]
+      },
+      "metrics": [
+        "2026-12-15T13:23:34.601021+00:00",
+        109.03077,
+        84.331325,
+        103.34,
+        532696,
+        8,
+        84064,
+        [
+          68.764,
+          24.118
+        ]
+      ],
+      "digests": [
+        "0c06b2c2d0b13db1ab47e12bcd17b41943479853886398ca1c04fcbe20c51ba7",
+        "8797be69f88950ad04ce295328f3a52bb9beefd4ff7003f003a7ea2aa1839546",
+        null
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": ""
+    },
+    {
+      "id": "c-normal",
+      "outcome": {
+        "terminal": "pass",
+        "order": [
+          "save",
+          "warm"
+        ]
+      },
+      "metrics": [
+        "2026-12-15T13:25:23.766417+00:00",
+        119.933134,
+        91.25604,
+        112.74,
+        535072,
+        32,
+        84096,
+        [
+          74.668,
+          27.17
+        ]
+      ],
+      "digests": [
+        "a2aba952befc60a97eaea3f797ce45f548987a954b24baa222d04a48f1b7acdc",
+        "ebd94d1663ee33fe0a28e07c576fef2233e03cfc2f2a395dffebf3e8b0c1e377",
+        null
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": ""
+    },
+    {
+      "id": "c-reverse",
+      "outcome": {
+        "terminal": "pass",
+        "order": [
+          "warm",
+          "save"
+        ]
+      },
+      "metrics": [
+        "2026-12-15T13:27:23.837735+00:00",
+        113.05129,
+        87.147975,
+        106.85,
+        502584,
+        256,
+        84144,
+        [
+          67.504,
+          27.452
+        ]
+      ],
+      "digests": [
+        "234b2dcd61056d88bba3d75fcb1fd35b47cae63c6ba82749c4f42cd3bf6b1aa4",
+        "170c6cfe1592ba147243f5b8079c7854d19e1d139b28bf78b07170f692891afd",
+        null
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": ""
+    },
+    {
+      "id": "a-reverse",
+      "outcome": {
+        "terminal": "pass",
+        "order": [
+          "warm",
+          "save"
+        ]
+      },
+      "metrics": [
+        "2026-12-15T13:29:17.034214+00:00",
+        114.897155,
+        87.868873,
+        106.91,
+        515044,
+        440,
+        84088,
+        [
+          69.481,
+          27.647
+        ]
+      ],
+      "digests": [
+        "7e07cea10247e24ae2e7c5a25caa414812e4731e7090782c6374d6d6baf220c3",
+        "749ee4297b71442dffb53172164ca9d045b4762d2f3aea937bf62f11cb650952",
+        null
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": ""
+    },
+    {
+      "id": "a-hide-auth",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true
+      },
+      "metrics": [
+        "2026-12-15T13:31:17.762222+00:00",
+        43.816044,
+        34.086105,
+        37.6,
+        364108,
+        80,
+        16528,
+        [
+          25.963
+        ]
+      ],
+      "digests": [
+        "8a6e85d33d00c586ba28b8cdde276e3e2dc32fe167a71cd804c415694afd6428",
+        "ec1f399ffafb37428d3c247fb48b0ea1875e2ded67e3bf1142525306176989f1",
+        "212548fc82346894137be3e49ccbd0fd2c80d5279f23e6fdc8cf05816b06aeeb"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-hide-auth",
+      "outcome": {
+        "terminal": "missing-digest-row",
+        "line": 170,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false
+      },
+      "metrics": [
+        "2026-12-15T13:32:01.744282+00:00",
+        35.388327,
+        27.814845,
+        29.82,
+        361136,
+        296,
+        16080,
+        [
+          18.383
+        ]
+      ],
+      "digests": [
+        "745f55e0e502e79209a69092eb81c8ac8a746a740e7157bbbda5a41d0f1fb642",
+        "01ea3ed3a47bbe5277691f02aeb6547f2679a8cab048c409724780bde1751ee7",
+        "2a44f9873e05baa98d1cf33d90d167449bcd80d101c59508798cb23d66dcfa54"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-client-stop",
+      "outcome": {
+        "terminal": "client-stop",
+        "line": 424,
+        "failure_file": "digest_probe.py",
+        "requests_observed": 6,
+        "hits_in_other_requests": 42,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real server response after client stop",
+        "tamper_verified": false,
+        "binding_check": {
+          "later_calls": {
+            "materialize": 4,
+            "row": 16
+          },
+          "later_observers_survived": {
+            "materialize": true,
+            "repository": true,
+            "row": true
+          },
+          "restored_before_release": {
+            "materialize": true,
+            "repository": true,
+            "row": true
+          }
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:32:37.269628+00:00",
+        31.560721,
+        25.008996,
+        25.7,
+        361124,
+        0,
+        16104,
+        [
+          17.728
+        ]
+      ],
+      "digests": [
+        "9181db8d744969def2a3373ea1c4b4a6e8aa8b46dfc38262f04971e2aed6e4ce",
+        "1dad24025392bea4b0996ce7bb55ffd3c39c98f1bc4ebaf23ef5a6a41c5bd6e8",
+        "21b1ec80d6011afd407abb0f679261de1b5c27aa635eeb4fbbadd485f2a941f0"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "r-client-stop",
+      "outcome": {
+        "terminal": "client-stop",
+        "line": 424,
+        "failure_file": "digest_probe.py",
+        "requests_observed": 6,
+        "hits_in_other_requests": 42,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real server response after client stop",
+        "tamper_verified": false,
+        "binding_check": {
+          "later_calls": {
+            "materialize": 4,
+            "row": 16
+          },
+          "later_observers_survived": {
+            "materialize": false,
+            "repository": true,
+            "row": false
+          },
+          "restored_before_release": {
+            "materialize": false,
+            "repository": true,
+            "row": false
+          }
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:33:08.946887+00:00",
+        41.684613,
+        31.92252,
+        35.07,
+        357452,
+        1432,
+        16080,
+        [
+          24.232
+        ]
+      ],
+      "digests": [
+        "8f6422b4a247d606a0f3ab4f284a4d8def15a6330f5cdd380f104637cf170ea1",
+        "602156b05ff433a54e13f13e4026422e493a392781eb039f3125e8aec5a72d9a",
+        "2e168673bc3b43310fb0aa69e1e8cf9fb28fd8656a140da804a2cb04bfbe0861"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-client-stop",
+      "outcome": {
+        "terminal": "client-stop",
+        "line": 424,
+        "failure_file": "digest_probe.py",
+        "requests_observed": 6,
+        "hits_in_other_requests": 42,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real server response after client stop",
+        "tamper_verified": false,
+        "binding_check": {
+          "later_calls": {
+            "materialize": 4,
+            "row": 16
+          },
+          "later_observers_survived": {
+            "materialize": true,
+            "repository": true,
+            "row": true
+          },
+          "restored_before_release": {
+            "materialize": true,
+            "repository": true,
+            "row": true
+          }
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:33:50.768186+00:00",
+        35.807608,
+        28.509671,
+        29.81,
+        360528,
+        72,
+        16168,
+        [
+          19.67
+        ]
+      ],
+      "digests": [
+        "a5e891f49dfda7c2efe70f1e020b52d0cd767d657818a2bad938ed3bfdaf95d3",
+        "a5a1fb8c5e69cbfd8d6d8fb8981c9ec775f979c73270aea3ee629f625906ff71",
+        "10492385d26976ff8b0061f51febd4bce8e66d6c1206a61dfb22686843a9bebd"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-overlap-read",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true,
+        "peer": {
+          "physical_hits": 1,
+          "prior_expanded": [],
+          "prior_used": [
+            1
+          ]
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:34:30.747924+00:00",
+        42.383578,
+        34.540926,
+        36.67,
+        359700,
+        264,
+        31856,
+        [
+          26.144
+        ]
+      ],
+      "digests": [
+        "9d0b31595f088f3f80362ca1dfe88b431b8b565db9e7dee6971d907e8c805d54",
+        "b460258e23b4ad76f64d2a5cf2722968c9cd850436e23ab043543a6887602465",
+        "cca2e7cbdf4aef075224752216ad00a9fd5a1f0b30c3c25d0ae4b027ecfb4f6e"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "r-overlap-read",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true,
+        "peer": {
+          "physical_hits": 1,
+          "prior_expanded": [],
+          "prior_used": [
+            1
+          ]
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:35:13.210004+00:00",
+        39.582118,
+        31.287999,
+        33.1,
+        367992,
+        8,
+        31856,
+        [
+          23.936
+        ]
+      ],
+      "digests": [
+        "06eadb16eebaf9b2847a2cc067d2501e8bbd64a7d9e8ca3aa76790eccf1b196b",
+        "13d4149e36251ecabadd4f9b5d3c56121601f2d8a7e6d366f78c652c1ee4966f",
+        "7d3b58a797bf58d741fb648897dbbca9c01cd670418cdb06c2eec1ebd2958bfe"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-overlap-read",
+      "outcome": {
+        "terminal": "missing-digest-row",
+        "line": 170,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false,
+        "peer": {
+          "physical_hits": 1,
+          "prior_expanded": [],
+          "prior_used": [
+            1
+          ]
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:35:52.943408+00:00",
+        42.734759,
+        32.810907,
+        35.37,
+        357740,
+        0,
+        31480,
+        [
+          24.895
+        ]
+      ],
+      "digests": [
+        "e8a7bb3056b0833f9211ae86baffb6fded8919b2c503a7e7f68db65169e18c8a",
+        "d4a6166dcc85f421cd217c3b7d07abc93624eef90424875af3c6cd6adaf63007",
+        "ae2df126f6509f8e8ab4c1a405f8b563943b0774591f6de6db785dbc8b7f186a"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "c-overlap-expand",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true,
+        "peer": {
+          "physical_hits": 0,
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_used": []
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:36:35.779253+00:00",
+        46.058195,
+        34.751177,
+        38.59,
+        372816,
+        0,
+        31840,
+        [
+          26.277
+        ]
+      ],
+      "digests": [
+        "811816e7624b04fba259921c51d31df635040d6df78dab48940d58e65de2abb6",
+        "703715d23a7c61a363b80f96f22c0a0c24b4131926ad0f2ddf663d6d296a3ede",
+        "6efbdf58d6a0377e3113399b6974992009c2b174babd2b7a58f0fda0fe26edf1"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "r-overlap-expand",
+      "outcome": {
+        "terminal": "every-root-expanded",
+        "line": 153,
+        "failure_file": "test_saved_v2_digest_reuse_http.py",
+        "requests_observed": 7,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": false,
+        "peer": {
+          "physical_hits": 0,
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_used": []
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:37:21.940938+00:00",
+        34.790372,
+        27.479321,
+        28.31,
+        360344,
+        8,
+        31384,
+        [
+          18.653
+        ]
+      ],
+      "digests": [
+        "93d9123d2c2aaf807ad72c848a3c43c3972fb47a30c1003e2da54a289fa76fec",
+        "052c7e63c4ff1308760c47713196df5f0c677dfed2cd74728d485b93286f958c",
+        "6cfdd94892bf11f3a9c1626ca6bb1ffd82af3d3ff7797d4db2210b1deb600276"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    },
+    {
+      "id": "a-overlap-expand",
+      "outcome": {
+        "terminal": "pass",
+        "line": null,
+        "failure_file": null,
+        "requests_observed": 14,
+        "hits_in_other_requests": 50,
+        "save": {
+          "calls": 16,
+          "hits": 15,
+          "physical_hits": 15,
+          "materialize_calls": 4,
+          "prior_used": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_expanded": [
+            7,
+            8
+          ],
+          "unexpanded_prior": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forced_misses": 0,
+          "discarded": 0,
+          "extra_expansions": 0
+        },
+        "assertion_scope": "real receipt",
+        "tamper_verified": true,
+        "peer": {
+          "physical_hits": 0,
+          "prior_expanded": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "prior_used": []
+        }
+      },
+      "metrics": [
+        "2026-12-15T13:37:56.851281+00:00",
+        46.348338,
+        34.0199,
+        39.46,
+        370096,
+        0,
+        31960,
+        [
+          26.965
+        ]
+      ],
+      "digests": [
+        "a98bda9cdedbd8e4ae384383e48ca86ab43b1e0bd930b08670493d751a800f13",
+        "db5f7da20c3156d543152a516bec9c6e530eba5d6fc6cd136a869c4f8525e07c",
+        "8c1a1691e0a4e2dacb804fd2a3144fe95e2e1867b779c7517e3286917907e1fd"
+      ],
+      "driver": "80e8f6913ba6",
+      "probe": "b7cbd8a0468b"
+    }
+  ],
+  "decision": "Keep the original aggregate and negative HTTP checks. Require a matching repository Save, an authenticated digest in its returned physical row and at least one such historical root with no st.materialize call throughout that Save. The old aggregate survived both a complete miss localized to Save and deliberate discard of successful digest returns.",
+  "bounds": [
+    "Only direct historical payload digests in this serial, real Gen I Saved v2 scenario are measured. Subtree encoder reuse, complete node authentication and Gen II behavior have separate contracts.",
+    "The observer follows native.read_physical_row and st.materialize on this pin. A future alternative representation, a different materializer or offloaded work needs a fresh review.",
+    "The second-context probes use separate private snapshots with identical Run and revision identities. They do not prove safety for simultaneous installations of global observers by independent clients.",
+    "No additional HTTP operation or simulated step. The test adds one query for old envelope metadata. Test IDs, pr_critical marker, dependencies and workflow selection are unchanged. The existing Saved v2 test path can trigger long-season acceptance when the PR becomes eligible.",
+    "No alternate release gate or result reuse. These local runs cannot certify remote checks.",
+    "The hashes identify original private logs and probe scripts. Isolated diagnostic instrumentation and raw records are excluded from the repository. The unchanged official test commands reproduce the clean checks only."
+  ],
+  "clean_module_order": [
+    "a-normal",
+    "c-normal",
+    "c-reverse",
+    "a-reverse"
+  ],
+  "clean_module_metrics": {
+    "a-normal": {
+      "process_wall_s": 109.03077,
+      "process_cpu_s": 84.331325,
+      "pytest_s": 103.34,
+      "peak_rss_kib": 532696,
+      "ordered_test_s": [
+        68.764,
+        24.118
+      ],
+      "phase_wall_s_rounded": {
+        "save": {
+          "setup": 41.08,
+          "call": 27.68,
+          "teardown": 0.0
+        },
+        "warm": {
+          "call": 24.11,
+          "teardown": 0.01,
+          "setup": 0.0
+        }
+      }
+    },
+    "c-normal": {
+      "process_wall_s": 119.933134,
+      "process_cpu_s": 91.25604,
+      "pytest_s": 112.74,
+      "peak_rss_kib": 535072,
+      "ordered_test_s": [
+        74.668,
+        27.17
+      ],
+      "phase_wall_s_rounded": {
+        "save": {
+          "setup": 41.09,
+          "call": 33.57,
+          "teardown": 0.0
+        },
+        "warm": {
+          "call": 27.16,
+          "teardown": 0.01,
+          "setup": 0.0
+        }
+      }
+    },
+    "c-reverse": {
+      "process_wall_s": 113.05129,
+      "process_cpu_s": 87.147975,
+      "pytest_s": 106.85,
+      "peak_rss_kib": 502584,
+      "ordered_test_s": [
+        67.504,
+        27.452
+      ],
+      "phase_wall_s_rounded": {
+        "warm": {
+          "setup": 42.34,
+          "call": 25.16,
+          "teardown": 0.0
+        },
+        "save": {
+          "call": 27.44,
+          "teardown": 0.01,
+          "setup": 0.0
+        }
+      }
+    },
+    "a-reverse": {
+      "process_wall_s": 114.897155,
+      "process_cpu_s": 87.868873,
+      "pytest_s": 106.91,
+      "peak_rss_kib": 515044,
+      "ordered_test_s": [
+        69.481,
+        27.647
+      ],
+      "phase_wall_s_rounded": {
+        "warm": {
+          "setup": 46.48,
+          "call": 23.0,
+          "teardown": 0.0
+        },
+        "save": {
+          "call": 27.64,
+          "teardown": 0.01,
+          "setup": 0.0
+        }
+      }
+    }
+  },
+  "module_delta_note": "Compare C minus A within each order. Four local runs can describe this host. They cannot isolate observer cost from scheduling, startup and regenerated identities.",
+  "module_deltas": [
+    {
+      "order": "normal",
+      "candidate_minus_base": {
+        "process_wall_s": 10.902364,
+        "process_cpu_s": 6.924715,
+        "peak_rss_kib": 2376,
+        "save_call_s": 5.89,
+        "warm_call_s": 3.05
+      }
+    },
+    {
+      "order": "reverse",
+      "candidate_minus_base": {
+        "process_wall_s": -1.845865,
+        "process_cpu_s": -0.720898,
+        "peak_rss_kib": -12460,
+        "save_call_s": -0.2,
+        "warm_call_s": 2.16
+      }
+    }
+  ],
+  "verification": {
+    "cases": 27,
+    "full_module_nodes": 8,
+    "passing_instrumented_tamper_checks": 11,
+    "tamper_state_comparisons": [
+      "branch_saved_revisions",
+      "run_branches",
+      "saved_revision_nodes",
+      "sqlite_logical_dump"
+    ],
+    "probe_bindings_checked_after_teardown": 10,
+    "offline_eligibility_samples": 16,
+    "offline_guard_samples": 8,
+    "minimum_available_before_bytes": 8512233472,
+    "minimum_available_after_bytes": 8439738368,
+    "largest_measured_scratch_after_case_bytes": 536346624,
+    "script_names": [
+      "drive.py",
+      "digest_probe.py",
+      "verify_digest.py"
+    ],
+    "validator_sha256": "4991af0bd0b6a1c1be22b0abb28d502d632471a1231ead44c23e0358d35dde7a",
+    "successful_processes": 15,
+    "expected_failed_processes": 12,
+    "passed_node_invocations": 19,
+    "expected_failed_node_invocations": 12,
+    "process_wall_sum_s": 1352.17006,
+    "cpu_sum_s": 1043.275264,
+    "from_utc": "2026-12-15T13:15:50.031899+00:00",
+    "through_utc": "2026-12-15T13:38:43.200376+00:00"
+  },
+  "stock_window_columns": [
+    "action",
+    "calls",
+    "hits",
+    "physical_hits",
+    "materialize_calls"
+  ],
+  "stock_window_by_case": {
+    "a-stock": [
+      [
+        "inspect",
+        7,
+        7,
+        7,
+        1
+      ],
+      [
+        "preview",
+        7,
+        7,
+        7,
+        1
+      ],
+      [
+        "execute",
+        14,
+        14,
+        14,
+        2
+      ],
+      [
+        "execute-replay",
+        7,
+        7,
+        7,
+        2
+      ],
+      [
+        "inspect-dirty",
+        7,
+        7,
+        7,
+        2
+      ],
+      [
+        "save",
+        16,
+        15,
+        15,
+        4
+      ],
+      [
+        "inspect-saved",
+        8,
+        8,
+        8,
+        1
+      ]
+    ],
+    "c-stock": [
+      [
+        "inspect",
+        7,
+        7,
+        7,
+        1
+      ],
+      [
+        "preview",
+        7,
+        7,
+        7,
+        1
+      ],
+      [
+        "execute",
+        14,
+        14,
+        14,
+        2
+      ],
+      [
+        "execute-replay",
+        7,
+        7,
+        7,
+        2
+      ],
+      [
+        "inspect-dirty",
+        7,
+        7,
+        7,
+        2
+      ],
+      [
+        "save",
+        16,
+        15,
+        15,
+        4
+      ],
+      [
+        "inspect-saved",
+        8,
+        8,
+        8,
+        1
+      ]
+    ]
+  },
+  "scope_findings": [
+    "Of 65 digest hits in each seven-request control window, 50 occurred outside the successful Save. During Save both pins returned 15 authenticated physical digest rows. Six distinct older roots had no materialize call. Some payloads still required text.",
+    "The no-save, discard-save and expand-all variants all passed on A. C rejected the first two at line 170 and expansion of all used roots at line 172. A missing repository observer failed on C at line 169. Suppressing all seven requests' digest hits still fails the original aggregate on both pins.",
+    "R left both worker-side global observers installed after forced client unwind, then clobbered both replacements upon exit. A and C preserved all three bindings before and after releasing the worker. All three interrupted target POSTs completed with 201 on the real server.",
+    "R accepted a peer read when the targeted digest callback was hidden and wrongly rejected a valid Save when another context expanded the same roots. C rejected the first case and passed the second."
+  ],
+  "metrics_note": "The inblock and oublock values are Linux wait4 counters. The JUnit array follows test execution order. Local processes and repeated node invocations include expected failures. Runner time, queue time and billing were not measured."
+}

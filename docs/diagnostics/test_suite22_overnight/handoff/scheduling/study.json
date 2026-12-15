@@ -1,0 +1,458 @@
+{
+  "reference": 49381009552,
+  "training": [
+    49381009552,
+    49399212682
+  ],
+  "consumers": {
+    "prepared_slots": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_native_working_checkpoint_fingerprint.py"
+    ],
+    "storage_fault_seed": [
+      "tests/api/test_crash_phase_recovery_http.py",
+      "tests/api/test_resilience_v2_commit_boundary_http.py",
+      "tests/api/test_resilience_v2_crash_operations_http.py",
+      "tests/api/test_storage_fault_resilience_http.py"
+    ]
+  },
+  "captures": [
+    {
+      "run": 49381009552,
+      "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "base": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "d881aab75793fe0d9b903ebb5670b9a5c94afab1566c5e7f598d20b6b6147eb6",
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "attempt": 1,
+      "pr": 2192
+    },
+    {
+      "run": 49327686198,
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "d364f5377e8fb74c0c828545288f819a3d763d1e10cfe89d58ccd85a0feff743",
+      "results_sha256": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+      "attempt": 1,
+      "pr": 2190
+    },
+    {
+      "run": 49352475009,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "f3626b51215c2e0c49c19db31f2d90e123448f8d469a765735bc13cb3ed0b52b",
+      "results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "attempt": 1,
+      "pr": 2189
+    },
+    {
+      "run": 49399212682,
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "9888024ac891a4bb493ca63c8040e156ad96ac4aa93450808a2e0fc25b9488a7",
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "attempt": 1,
+      "pr": 2193
+    },
+    {
+      "run": 49400903818,
+      "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "2218409ca6f31eeb328c2bf1e6b3a707e54f9860ee8a34f6f52150d3ca4d34fb",
+      "results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "attempt": 1,
+      "pr": 2194
+    },
+    {
+      "run": 49401722908,
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "06eb15c626405b1490fa4f53828ebe607585d846d6748c8f7a029c0ca2ce5f17",
+      "results_sha256": "803e2ba456a4ab282af7ec8b9e9259e779c68aa9ac35791296a71f084facf596",
+      "attempt": 1,
+      "pr": 2195
+    },
+    {
+      "run": 49423440632,
+      "head": "c827548a1d7ebf9b60070289402df972a00acf34",
+      "checkout": "0d30a095ddb5122bebffb06c506c4d95dfdef6da",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "051cf8be161c504e8f503a2185749413cc340e88e2a3b4b911a08b70bc990766",
+      "results_sha256": "736a4f046fc75734b8664fac3364b013016bf8d748a0134023b05932a1559055",
+      "attempt": 1,
+      "pr": 2216
+    },
+    {
+      "run": 49425682271,
+      "head": "e276d4d82d52b9d33035219471c52c5db9589f9f",
+      "checkout": "af71238e1b65a85b03bfeb0448fc2f88492e6f48",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "7e8f2219a9b95383d0eca4bcd145ea5157a40f4d3a1ae8e1fa9892946f43ee8f",
+      "results_sha256": "fde20362a5e2cf9d29d4a2e56704887d6aaf193e8b249fe76f3c332c05f8d45c",
+      "attempt": 1,
+      "pr": 2217
+    },
+    {
+      "run": 49429857718,
+      "head": "30ed133d70cfcc8ab58703c21caf72fc8f3cbc50",
+      "checkout": "b9ac5a3d9c48fa1e5704df8fbd6dc4ca73ab38c0",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "ccba7bcd5dbd4c696203c1f84b7816ad1f7442b205c12104b269d46a09a3865b",
+      "results_sha256": "16a39d13319c6c7cf018297ff169045b8e1afcb1e9fc331ed1c0ad299994c3ec",
+      "attempt": 1,
+      "pr": 2219
+    },
+    {
+      "run": 49432802783,
+      "head": "944c7439a5705a848cdde7b443e202aa556470a7",
+      "checkout": "d3773cca99131a1033a2678a25e56a579e541e1d",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "4da05ee37b2ac441e313662b55e7eb6da7a8454a1bb1169295316e1592f0d9bb",
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "attempt": 1,
+      "pr": 2221
+    },
+    {
+      "run": 49437489470,
+      "head": "ca31157c40089b640e1fb576ac2564d9650bfa23",
+      "checkout": "d29ea768fd6536c1c5862bc621864580bacea52c",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "8afee13eb211f29d3f8bcd20e280f0192a239111fb48cd3c2b5271b6c698c02d",
+      "results_sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+      "attempt": 1,
+      "pr": 2219
+    },
+    {
+      "run": 49437913670,
+      "head": "df5a956bafc74fe29140478be41625345d303da3",
+      "checkout": "a7d5af465a2255df7822e1ca5ff5cdbefb13310d",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "5572f1615b3eb3eec8fe97de27f2518c6b23a1aee3c8ca20192889aed440d637",
+      "results_sha256": "9e8591e1db6cebbe36652ff8dbc03bd81491bbe1261db201b48ed5579d4612bb",
+      "attempt": 1,
+      "pr": 2216
+    },
+    {
+      "run": 49442603371,
+      "head": "34df273b734e388b6dc448965169290df0871e0d",
+      "checkout": "42d918634085e35d8280c6df41aea835b0ec3af7",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "10c3f556c9205ff6a5e6be31c1fa1cefe74a62fdb4ae7e2bd619d1883fd83e89",
+      "results_sha256": "9e8591e1db6cebbe36652ff8dbc03bd81491bbe1261db201b48ed5579d4612bb",
+      "attempt": 1,
+      "pr": 2216
+    },
+    {
+      "run": 49442781674,
+      "head": "5bc8b8d77e5b43a30eba12d361520235072a6c69",
+      "checkout": "007a98efe026f7edac9976ba7141e2d529abdbfd",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "4b50ed32f67698ea252996d424bee721a74ccac5b805cc177b1e6f3ef59eaa23",
+      "results_sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+      "attempt": 1,
+      "pr": 2219
+    },
+    {
+      "run": 49446037790,
+      "head": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+      "checkout": "616e3dda2bc8e9e548133b449225d03f0e241f90",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "a179812197ee7830d02d2ffb0dc8e7ff56b2e4e3e5a7389d2790ceb78e8618c9",
+      "results_sha256": "1bb5b520b122a25ccf910afaa770f0efaddd47091e8391367ba0a383a334a61d",
+      "attempt": 1,
+      "pr": 2221
+    },
+    {
+      "run": 49446443566,
+      "head": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+      "checkout": "602353af3b542b719aa9004117a1a9a61d5771a1",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "de2a63e542271e186057f2709a1ce4d000eca700abebcb4a69c01c471ab195c3",
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "attempt": 1,
+      "pr": 2221
+    },
+    {
+      "run": 49446679201,
+      "head": "36aa51646bf5535e6edd20989f4116c82826eb0f",
+      "checkout": "1233412e9830ab7d659896c8b8a167acd3a374a6",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "e7a4d813e79104bb156614e73eb9c81ecb5600a9b5ef315bf40991e9a9471948",
+      "results_sha256": "27a7c82555be4c3ecc5a4c58baca9e93ce4a528b8b91f6cf2ebdb0e397d81612",
+      "attempt": 1,
+      "pr": 2216
+    },
+    {
+      "run": 49450205468,
+      "head": "88183153d8500db939694cfd4dc533dd6a28a6fd",
+      "checkout": "6442fbb71925034b0a765045b2a2fd535b393426",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "beeac601934ccafc04eae87771417bda5b977588c825aeb9eb1af750e0e81b9a",
+      "results_sha256": "59220dbf36158408e760fbe07324c287dda9d4425c6683b8ce0656ea5aab02be",
+      "attempt": 1,
+      "pr": 2217
+    },
+    {
+      "run": 49450566871,
+      "head": "f686d5bdd7d376c8250d3ca20371ed25baf463e7",
+      "checkout": "188da7889d8b43462360c03dc0ab7d06a0c9863b",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "99fed3a69dabed1ac1f6774cd5ceb3ca1802ab0cd249742628d4530f810ff44f",
+      "results_sha256": "27a7c82555be4c3ecc5a4c58baca9e93ce4a528b8b91f6cf2ebdb0e397d81612",
+      "attempt": 1,
+      "pr": 2216
+    },
+    {
+      "run": 49452636569,
+      "head": "726f278e2602c3cc4150fc7da548f079c7f2ab6d",
+      "checkout": "6a1934f4ab44b9bb422de95f9f2c317ed90f4dc9",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "f4c5f8c252c550907eb9b0b5e75d56fc5ef5e3dbae443b6f8e11335df5635b85",
+      "results_sha256": "89a7152c8ec7c3fe961c3569628c99150998368d2cebcece8186c99f6b4993be",
+      "attempt": 1,
+      "pr": 2223
+    },
+    {
+      "run": 49453045359,
+      "head": "b6881bac54fe7aebef3d4c752df9b51cb6d42403",
+      "checkout": "715a796b11580fe7ebafabbbcb4d355f57f35b7c",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "8a714115db6eb839ac500a05880b9016c9f4f19e513c3f970130f90d684c596a",
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "attempt": 1,
+      "pr": 2224
+    },
+    {
+      "run": 49455899079,
+      "head": "a36cabb07875ab55062b1194034d6f7ee9608a7a",
+      "checkout": "f87e6bf6ca021b209af1f3428373b82dc6b0c7fe",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "7881a7a32b2c5819a154d47c80a6b50f922efea4b64ba6cfb9ea59fbf833fdd6",
+      "results_sha256": "89a7152c8ec7c3fe961c3569628c99150998368d2cebcece8186c99f6b4993be",
+      "attempt": 1,
+      "pr": 2223
+    },
+    {
+      "run": 49457937884,
+      "head": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "checkout": "6aad8c603c13f794585e7640d1c5fc0b1b649e2e",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "3e0670404d0af22a68cc640c07ecbd317a43091e37cdcc2d2c1718b031079512",
+      "results_sha256": "ca4ddb9805c6193147441650098b3d602095c2cd126abb13b86d2fe5025b3cbf",
+      "attempt": 1,
+      "pr": 2225
+    },
+    {
+      "run": 49458941360,
+      "head": "3fa3cd8ceaad4481e823e77b67b60a0be920bec3",
+      "checkout": "883aceac0d083938daa679c16b28fef6f0f93e80",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "shards": 13,
+      "input_sha256": "ebe535809d19c80946250c7b5cd8ab11e518f866426d465e0e3aca385b711946",
+      "results_sha256": "60c6e3b0d70b5aa1c28817719604444b789e98d0234fc8da319604860ae23f95",
+      "attempt": 1,
+      "pr": 2226
+    }
+  ],
+  "retained_sha256": {
+    "replay.json": "3a7049090b04f3f32d95c4e57c53b52b8c576781bb257dee40f758045865a414",
+    "module-samples.jsonl": "26386e909bb572a4506989dcc1391bdbabba1d8e518789a34acaf87521db89fb"
+  }
+}

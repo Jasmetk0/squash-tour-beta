@@ -1,0 +1,41 @@
+{
+  "continued": {
+    "checkpoint": "88e9a62fe063a7949b92c4d1b60303e6bf9c966eadd50e73a52e152427175f58",
+    "closed_seasons": [],
+    "events": 6,
+    "life_health_weeks": 6,
+    "matches": 6,
+    "rankings": 5,
+    "receipts": 17
+  },
+  "draft_versions": {
+    "restarted": [
+      21,
+      0
+    ],
+    "rollover": [
+      21,
+      7
+    ]
+  },
+  "replay": {
+    "anchor": "not-used",
+    "head": "gen2-saved-cfd2965cec144930af5a46383fabbfbe",
+    "revisions": 9,
+    "started_at": "saved-revision-e98a895e9c4a449d98f97c90d44986a6",
+    "steps": 8
+  },
+  "rollover": {
+    "checkpoint": "4dc9c3a370facdf666fb8f0f7e8e68f0c5956829c0328d522c8b50f45aa0a1ec",
+    "closed_seasons": [
+      0
+    ],
+    "events": 7,
+    "life_health_weeks": 7,
+    "matches": 6,
+    "rankings": 6,
+    "receipts": 18
+  },
+  "saved_v2_revisions": 22,
+  "seed_sha256": "aa51e3da495e856b4f265beffd826ee222c4d9e5d0d3f60e361252506d818cf7"
+}

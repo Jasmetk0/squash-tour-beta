@@ -1,0 +1,3579 @@
+{
+  "same_atp_input": true,
+  "reports": {
+    "fifa-sample": {
+      "metadata": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+        "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+        "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "machine": "x86_64",
+        "cpu_count": 5,
+        "hardware": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "system": "Linux",
+          "machine": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 5,
+          "total_memory_mib": 18008,
+          "python": "3.11.16",
+          "memory_metric": "resident set size"
+        },
+        "cpu_affinity_count": 1,
+        "dependencies": {
+          "fastapi": "0.162.0",
+          "pydantic": "2.14.2",
+          "sqlalchemy": "2.1.6",
+          "uvicorn": "0.54.0",
+          "pytest": "9.2.0"
+        },
+        "pythonhashseed": "0",
+        "new_run_storage": "v1",
+        "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+        "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+        "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+        "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+        "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+        "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+        "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+        "sqlite": "3.53.1",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+        "affinity": [
+          0
+        ]
+      },
+      "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "test_blob": "f6a4367334304f196417deddfff8eeb07a778a65",
+      "fixed_ids": true,
+      "sampling": true,
+      "stages": [
+        {
+          "name": "_server_state",
+          "start_index": 0,
+          "wall_s": 0.022477,
+          "cpu_s": 0.022431,
+          "VmHWM": 200536,
+          "VmRSS": 200536,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 225280,
+            "rchar": 240737,
+            "wchar": 174733
+          },
+          "stop_index": 0
+        },
+        {
+          "name": "copy_builtin_world_packages",
+          "start_index": 0,
+          "wall_s": 0.712065,
+          "cpu_s": 0.668172,
+          "VmHWM": 200596,
+          "VmRSS": 200596,
+          "io": {
+            "read_bytes": 1015808,
+            "write_bytes": 17514496,
+            "rchar": 755257,
+            "wchar": 753961
+          },
+          "stop_index": 0
+        },
+        {
+          "name": "_remove_first_three_source_events",
+          "start_index": 0,
+          "wall_s": 0.001848,
+          "cpu_s": 0.001792,
+          "VmHWM": 200932,
+          "VmRSS": 200932,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 8192,
+            "rchar": 32770,
+            "wchar": 1440
+          },
+          "stop_index": 0
+        },
+        {
+          "name": "_apply_source_package",
+          "start_index": 9,
+          "wall_s": 129.484268,
+          "cpu_s": 128.428343,
+          "VmHWM": 2134936,
+          "VmRSS": 1541660,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 401317888,
+            "rchar": 896688561,
+            "wchar": 532116424
+          },
+          "stop_index": 12
+        },
+        {
+          "name": "_apply_source_package",
+          "start_index": 12,
+          "wall_s": 86.045358,
+          "cpu_s": 85.333599,
+          "VmHWM": 2814680,
+          "VmRSS": 1786812,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 398921728,
+            "rchar": 1656443405,
+            "wchar": 465177532
+          },
+          "stop_index": 15
+        },
+        {
+          "name": "_advance_empty_week",
+          "start_index": 27,
+          "week": 1,
+          "wall_s": 259.86,
+          "cpu_s": 256.115619,
+          "VmHWM": 2814680,
+          "VmRSS": 1882072,
+          "io": {
+            "read_bytes": 5120000,
+            "write_bytes": 399880192,
+            "rchar": 10273616067,
+            "wchar": 598024660
+          },
+          "stop_index": 40
+        },
+        {
+          "name": "_advance_empty_week",
+          "start_index": 48,
+          "week": 2,
+          "wall_s": 284.403737,
+          "cpu_s": 283.012953,
+          "VmHWM": 3524016,
+          "VmRSS": 2315376,
+          "io": {
+            "read_bytes": 4460544,
+            "write_bytes": 400138240,
+            "rchar": 19157523778,
+            "wchar": 598386704
+          },
+          "stop_index": 61
+        }
+      ],
+      "passed": true,
+      "wall_s": 1245.741741,
+      "cpu_s": 1230.283269,
+      "VmHWM": 3524016,
+      "VmRSS": 2171200,
+      "io": {
+        "read_bytes": 39878656,
+        "write_bytes": 2269097984,
+        "rchar": 42910820929,
+        "wchar": 3092160997
+      },
+      "process_through_pytest": {
+        "wall_s": 1246.1943,
+        "start_tick_s": 0.01,
+        "cpu_s": 1230.465209,
+        "exited_child_cpu_s": 0.212703
+      },
+      "pytest_exit": 0,
+      "phases": {
+        "setup": 0.003828193999652285,
+        "call": 1234.2791685970005,
+        "teardown": 0.0002940129998023622
+      },
+      "telemetry": {
+        "events_sha256": "6b5a71c2c4b6d89b6447e65411a2ddfe5d0fa2ba7301777c05fc710657b5d4a7",
+        "events": [
+          {
+            "kind": "selection",
+            "node_ids": [
+              "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently"
+            ]
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "scope": "session",
+            "owner_node_id": "",
+            "seconds": 5.736599996453151e-05
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:328::tmp_path",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+            "seconds": 0.0029437999983201735
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+            "phase": "setup",
+            "seconds": 0.003828193999652285,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+            "phase": "call",
+            "seconds": 1234.2791685970005,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+            "phase": "teardown",
+            "seconds": 0.0002940129998023622,
+            "outcome": "passed",
+            "xfail": false
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.0029437999983201735,
+            "setups": 1
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 5.736599996453151e-05,
+            "setups": 1
+          }
+        ],
+        "summary_sha256": "8520265aaa9d7ce92e2977de5f17c89c7b663118e1f39dd9494b4ee82b1f2a51",
+        "started_at": "2026-12-15T05:55:48.757936+00:00",
+        "pytest": "9.2.0",
+        "collection_seconds": 9.29615365599966,
+        "test_process_wall_seconds": 1245.7429519379984,
+        "phase_seconds": {
+          "setup": 0.003828193999652285,
+          "call": 1234.2791685970005,
+          "teardown": 0.0002940129998023622
+        },
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "selected_cases": 1,
+        "torn_down_cases": 1,
+        "nodes": [
+          "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently"
+        ]
+      },
+      "sqlite": {
+        "db_bytes": 995520512,
+        "wal_bytes": 136545072,
+        "revisions": 12,
+        "stored_payload_column_bytes": 728378950
+      },
+      "tables": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "829ba29389df63e8317248158c29aedd20923503789949ddd60d730dbe3ed7b7"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "d15d1a408a007370f51a6760a5a46429123694faaa15758ccdd8b916987c6422"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "5e1989c39195535071196462abac391b945867911e8c01a30ee6e9722e8c30d5"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "b69a98bf74235a68140e25db43689ea5b0f25bb7943a7c156c4ca862e37cb6b0"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "ceae85f4be35cf79a6d96a11702129ffc7a05388f765a83bda828b79b7592d48"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "63e0c7c1ca30c2f284bcdb8d6016c45468dcb12b3a52bf7cd4aa17d7d3d42066"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "64eb43b64cfdc27413b0f3c60b2ac5dd0715f3e96a81511b93dba160fe86d0ce"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "a5c77dbb04eb2a840b2e3b9c2ce8e0808b69ea6a65df928922109ecb7622d559"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "19f20970e17d613ef32a9edbb8c910438822296061cf47dc4fc4a0552ee61f4f"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "80ed18f67dc076bfcae8056f9a997b6c6c99d8aae410ed64370faf288d0c6815"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "e746fecf24e285d3b66479dee273f322c11bfedad0a90c8007cba9ccaabce0bf"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "1b15abb76e20638d5726e05a2aac6d29a079a3d970f31b74df246757e1cb94ec"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "f0ee20f282c029dbef41eaca4454bf7bc84ad0fe64e5a8d5e008a6bcfe47e703"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "4b212b7b0860b57d1afbf2067bfa3548c33cb2d09ea0fd8ae02f2ff07ff40422"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "saved_kinds": [
+        {
+          "schema": "empty_run_saved_revision_v1",
+          "kind": "initial_run_creation",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "authoritative_simulation",
+          "rows": 2
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "branch_fork_materialized",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "initial_world",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "ranking_preparation",
+          "rows": 5
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "run_package_state",
+          "rows": 2
+        }
+      ],
+      "calendar_input": {
+        "source_file_sha256": "aa6d91a5d9580b1c04858564e80471be8bb570fbecf832e7e9c41c9d95877d94",
+        "path_sha256": "63ecf12bbc1edbfc361f11e7b09643f917443ecdfa6bc180da7cb1242cdba48d",
+        "build_fingerprint": "885a9543434286e16412cf7f6b2a55b478e7295aa6cfe458fc3d8befe20bd0b7",
+        "entire_calendar_sha256": "5bc1bc0ff5e3f1970d7371fb8dddd7465224d3b8b62d00759a0503004a0cdabe"
+      },
+      "large_materializations": {
+        "distinct_payloads": 11,
+        "calls": 47,
+        "characters": 3111793138,
+        "histogram": [
+          6,
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          4,
+          4,
+          2,
+          2
+        ]
+      },
+      "http_outcomes": {
+        "startup_retry": 7,
+        "200": 36,
+        "201": 21
+      },
+      "requests_sha256": "3bc9e41e7c6b053ece6d91cad60c4df08cf17355c45f7a30bed0b0f4e37ff94e",
+      "routes_by_elapsed": {
+        "GET /admin/runs/run-id/branches/branch-id/authoritative-simulation/position": {
+          "responses": 7,
+          "cpu_s": 225.775517,
+          "wall_s": 228.900741
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/save": {
+          "responses": 5,
+          "cpu_s": 175.259273,
+          "wall_s": 176.759875
+        },
+        "POST /admin/runs/run-id/branches/branch-id/authoritative-simulation/empty-week/complete": {
+          "responses": 2,
+          "cpu_s": 142.486257,
+          "wall_s": 144.486764
+        },
+        "POST /run-containers/run-id/branches/branch-id/working-draft/save": {
+          "responses": 2,
+          "cpu_s": 85.98673,
+          "wall_s": 87.42058
+        },
+        "POST /run-containers/run-id/branches": {
+          "responses": 1,
+          "cpu_s": 75.847377,
+          "wall_s": 77.024582
+        },
+        "POST /admin/runs/run-id/branches/branch-id/authoritative-simulation/save": {
+          "responses": 2,
+          "cpu_s": 70.129308,
+          "wall_s": 70.781599
+        },
+        "POST /admin/runs/run-id/branches/branch-id/week-transitions/derived/preview": {
+          "responses": 4,
+          "cpu_s": 66.261026,
+          "wall_s": 66.533108
+        },
+        "GET /admin/runs/run-id/branches/branch-id/packages/world/fifa_earth/countries": {
+          "responses": 2,
+          "cpu_s": 50.748751,
+          "wall_s": 51.675906
+        },
+        "POST /admin/players/runs/run-id/branches/branch-id/initial-pool/world-package/preview": {
+          "responses": 2,
+          "cpu_s": 45.094282,
+          "wall_s": 46.034202
+        },
+        "POST /admin/runs/run-id/branches/branch-id/packages/source-world/fifa_earth/confirm": {
+          "responses": 1,
+          "cpu_s": 45.679637,
+          "wall_s": 45.903492
+        },
+        "POST /admin/runs/run-id/branches/branch-id/packages/source-world/fifa_earth/preview": {
+          "responses": 1,
+          "cpu_s": 40.660671,
+          "wall_s": 40.701408
+        },
+        "POST /admin/runs/run-id/branches/branch-id/packages/source-calendar/2000-2001/confirm": {
+          "responses": 1,
+          "cpu_s": 33.885021,
+          "wall_s": 33.950709
+        },
+        "POST /admin/players/runs/run-id/branches/branch-id/initial-world/save": {
+          "responses": 1,
+          "cpu_s": 32.707877,
+          "wall_s": 33.164495
+        },
+        "POST /admin/runs/run-id/branches/branch-id/week-transitions": {
+          "responses": 2,
+          "cpu_s": 25.222842,
+          "wall_s": 25.396415
+        },
+        "POST /admin/players/runs/run-id/branches/branch-id/initial-world/world-package": {
+          "responses": 1,
+          "cpu_s": 23.571349,
+          "wall_s": 24.036273
+        },
+        "POST /admin/players/runs/run-id/branches/branch-id/initial-world/world-package/preview": {
+          "responses": 1,
+          "cpu_s": 21.254304,
+          "wall_s": 21.659683
+        },
+        "GET /admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview": {
+          "responses": 5,
+          "cpu_s": 19.616055,
+          "wall_s": 19.825094
+        },
+        "GET /admin/runs/run-id/branches/branch-id/authoritative-simulation/save/preview": {
+          "responses": 2,
+          "cpu_s": 14.054008,
+          "wall_s": 14.289171
+        },
+        "POST /admin/runs/run-id/branches/branch-id/packages/source-calendar/2000-2001/preview": {
+          "responses": 1,
+          "cpu_s": 7.489289,
+          "wall_s": 7.490706
+        },
+        "GET /run-containers/run-id/branches/branch-id/saved-revisions": {
+          "responses": 1,
+          "cpu_s": 4.15503,
+          "wall_s": 4.233239
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/prepare/initial/derived": {
+          "responses": 1,
+          "cpu_s": 2.382827,
+          "wall_s": 2.442399
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/prepare/initial/derived/preview": {
+          "responses": 1,
+          "cpu_s": 2.346002,
+          "wall_s": 2.398234
+        },
+        "GET /admin/players/runs/run-id/branches/branch-id/initial-world/save/preview": {
+          "responses": 1,
+          "cpu_s": 1.67863,
+          "wall_s": 1.712881
+        },
+        "POST /run-containers": {
+          "responses": 1,
+          "cpu_s": 0.430614,
+          "wall_s": 0.432375
+        },
+        "GET /health": {
+          "responses": 2,
+          "cpu_s": 0.368804,
+          "wall_s": 0.368809
+        },
+        "GET /run-branches": {
+          "responses": 1,
+          "cpu_s": 0.042035,
+          "wall_s": 0.042029
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived/preview": {
+          "responses": 2,
+          "cpu_s": 0.026395,
+          "wall_s": 0.02639
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived": {
+          "responses": 2,
+          "cpu_s": 0.022861,
+          "wall_s": 0.0246
+        },
+        "POST /admin/runs/run-id/branches/branch-id/ranking-candidates/publish-initial": {
+          "responses": 1,
+          "cpu_s": 0.012935,
+          "wall_s": 0.013511
+        },
+        "GET /admin/players/runs/run-id/branches/branch-id/initial-world": {
+          "responses": 1,
+          "cpu_s": 0.01077,
+          "wall_s": 0.010768
+        }
+      },
+      "sql": {
+        "cursor_executions": 3143,
+        "saved_selects": 652
+      },
+      "checks": {
+        "_from_json": {
+          "calls": 149,
+          "inclusive_cpu_ns": 33127594318,
+          "large_calls": 30,
+          "large_characters": 1986272623,
+          "large_inclusive_cpu_ns": 33125252593
+        },
+        "load_saved_run_package_state": {
+          "calls": 20,
+          "inclusive_cpu_ns": 56498498307
+        },
+        "load_saved_calendar_match": {
+          "calls": 20,
+          "inclusive_cpu_ns": 11326088
+        },
+        "_to_branch_saved_revision": {
+          "calls": 51,
+          "inclusive_cpu_ns": 89669817666,
+          "large_inclusive_cpu_ns": 89668933166,
+          "component_checks_requested": 18,
+          "decoded_payload_supplied": 17,
+          "large_calls": 47,
+          "large_characters": 3111793138,
+          "digest_cpu_ns": 2308021342
+        },
+        "_validate_saved_revision_once": {
+          "calls": 224,
+          "inclusive_cpu_ns": 109079589289,
+          "materialize_requested": 44
+        },
+        "_validated_saved_revision_core_in_session": {
+          "calls": 304,
+          "inclusive_cpu_ns": 167931599725,
+          "materialize_requested": 44
+        },
+        "_validated_branch_revision_lineage_core_in_session": {
+          "calls": 43,
+          "inclusive_cpu_ns": 134319631266
+        },
+        "_packages": {
+          "calls": 13,
+          "inclusive_cpu_ns": 62295112378
+        },
+        "_position": {
+          "calls": 11,
+          "inclusive_cpu_ns": 338073744041
+        }
+      }
+    },
+    "w52": {
+      "metadata": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+        "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+        "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "machine": "x86_64",
+        "cpu_count": 5,
+        "hardware": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "system": "Linux",
+          "machine": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 5,
+          "total_memory_mib": 18008,
+          "python": "3.11.16",
+          "memory_metric": "resident set size"
+        },
+        "cpu_affinity_count": 1,
+        "dependencies": {
+          "fastapi": "0.162.0",
+          "pydantic": "2.14.2",
+          "sqlalchemy": "2.1.6",
+          "uvicorn": "0.54.0",
+          "pytest": "9.2.0"
+        },
+        "pythonhashseed": "0",
+        "new_run_storage": "v1",
+        "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+        "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+        "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+        "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+        "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+        "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+        "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+        "sqlite": "3.53.1",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+        "affinity": [
+          0
+        ]
+      },
+      "node": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+      "test_blob": "e0a5f453af36d3281fdb7e38deab22184dbbb3ca",
+      "fixed_ids": false,
+      "sampling": true,
+      "stages": [
+        {
+          "name": "prepare",
+          "start_index": 9,
+          "wall_s": 0.894219,
+          "cpu_s": 0.865756,
+          "VmHWM": 228120,
+          "VmRSS": 228120,
+          "io": {
+            "read_bytes": 425984,
+            "write_bytes": 376832,
+            "rchar": 1212906,
+            "wchar": 417900
+          },
+          "stop_index": 14
+        },
+        {
+          "name": "play",
+          "start_index": 14,
+          "wall_s": 5.950895,
+          "cpu_s": 5.473504,
+          "VmHWM": 291624,
+          "VmRSS": 279720,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 7143424,
+            "rchar": 4445485,
+            "wchar": 9945429
+          },
+          "stop_index": 16
+        },
+        {
+          "name": "save",
+          "start_index": 16,
+          "wall_s": 13.347566,
+          "cpu_s": 12.736365,
+          "VmHWM": 372480,
+          "VmRSS": 332604,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 2949120,
+            "rchar": 18298626,
+            "wchar": 5793763
+          },
+          "stop_index": 18
+        },
+        {
+          "name": "advance",
+          "start_index": 19,
+          "wall_s": 2.768177,
+          "cpu_s": 2.691321,
+          "VmHWM": 372480,
+          "VmRSS": 338096,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 32768,
+            "rchar": 17580735,
+            "wchar": 37463
+          },
+          "stop_index": 21
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 21,
+          "wall_s": 5.717831,
+          "cpu_s": 5.54017,
+          "VmHWM": 386488,
+          "VmRSS": 367468,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 8740864,
+            "rchar": 41126375,
+            "wchar": 11592719
+          },
+          "stop_index": 23
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 27,
+          "wall_s": 32.861776,
+          "cpu_s": 32.087254,
+          "VmHWM": 661892,
+          "VmRSS": 535008,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 16543744,
+            "rchar": 97984924,
+            "wchar": 24716424
+          },
+          "stop_index": 29
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 37,
+          "wall_s": 39.138183,
+          "cpu_s": 38.180718,
+          "VmHWM": 782580,
+          "VmRSS": 701048,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 16650240,
+            "rchar": 157818396,
+            "wchar": 24785840
+          },
+          "stop_index": 39
+        },
+        {
+          "name": "_dump",
+          "start_index": 41,
+          "wall_s": 0.154663,
+          "cpu_s": 0.154376,
+          "VmHWM": 788628,
+          "VmRSS": 765064,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 0,
+            "rchar": 30867622,
+            "wchar": 0
+          },
+          "stop_index": 41
+        },
+        {
+          "name": "_dump",
+          "start_index": 42,
+          "wall_s": 0.22025,
+          "cpu_s": 0.219911,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 30863198,
+            "wchar": 0
+          },
+          "stop_index": 42
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 42,
+          "wall_s": 6.5052,
+          "cpu_s": 6.371674,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1310,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 42
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 42,
+          "wall_s": 1.873225,
+          "cpu_s": 1.732477,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1310,
+            "wchar": 0
+          },
+          "exception": "ValidationError",
+          "stop_index": 42
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 42,
+          "wall_s": 6.948734,
+          "cpu_s": 6.448429,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1310,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 42
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 42,
+          "wall_s": 2.92978,
+          "cpu_s": 2.929648,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1310,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 42
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 42,
+          "wall_s": 1.585967,
+          "cpu_s": 1.585889,
+          "VmHWM": 828572,
+          "VmRSS": 765072,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1310,
+            "wchar": 0
+          },
+          "exception": "ValidationError",
+          "stop_index": 42
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 45,
+          "wall_s": 39.137631,
+          "cpu_s": 38.250186,
+          "VmHWM": 963704,
+          "VmRSS": 821308,
+          "io": {
+            "read_bytes": 36864,
+            "write_bytes": 18079744,
+            "rchar": 212711304,
+            "wchar": 26950949
+          },
+          "stop_index": 47
+        },
+        {
+          "name": "advance",
+          "start_index": 49,
+          "wall_s": 23.388968,
+          "cpu_s": 23.105647,
+          "VmHWM": 963704,
+          "VmRSS": 830508,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 12234752,
+            "rchar": 166380080,
+            "wchar": 12201217
+          },
+          "stop_index": 51
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 51,
+          "wall_s": 50.329859,
+          "cpu_s": 49.361465,
+          "VmHWM": 1072288,
+          "VmRSS": 909692,
+          "io": {
+            "read_bytes": 20480,
+            "write_bytes": 18120704,
+            "rchar": 267585323,
+            "wchar": 26961680
+          },
+          "stop_index": 53
+        },
+        {
+          "name": "restore",
+          "start_index": 61,
+          "wall_s": 26.952005,
+          "cpu_s": 26.508895,
+          "VmHWM": 1197344,
+          "VmRSS": 1102680,
+          "io": {
+            "read_bytes": 241664,
+            "write_bytes": 35667968,
+            "rchar": 325674080,
+            "wchar": 35705671
+          },
+          "stop_index": 63
+        },
+        {
+          "name": "restore",
+          "start_index": 64,
+          "wall_s": 34.255763,
+          "cpu_s": 33.26016,
+          "VmHWM": 1197344,
+          "VmRSS": 1101452,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 34877440,
+            "rchar": 363223907,
+            "wchar": 34925269
+          },
+          "stop_index": 66
+        },
+        {
+          "name": "restore",
+          "start_index": 67,
+          "wall_s": 44.143392,
+          "cpu_s": 43.183622,
+          "VmHWM": 1197344,
+          "VmRSS": 1085396,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 37810176,
+            "rchar": 418089007,
+            "wchar": 37833741
+          },
+          "stop_index": 69
+        },
+        {
+          "name": "restore",
+          "start_index": 70,
+          "wall_s": 43.810554,
+          "cpu_s": 42.937295,
+          "VmHWM": 1197344,
+          "VmRSS": 1090504,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 37871616,
+            "rchar": 472958205,
+            "wchar": 37759917
+          },
+          "stop_index": 72
+        }
+      ],
+      "passed": true,
+      "wall_s": 691.19821,
+      "cpu_s": 673.485868,
+      "VmHWM": 1197344,
+      "VmRSS": 1037056,
+      "io": {
+        "read_bytes": 4534272,
+        "write_bytes": 284934144,
+        "rchar": 4536145118,
+        "wchar": 336282440
+      },
+      "process_through_pytest": {
+        "wall_s": 691.791716,
+        "start_tick_s": 0.01,
+        "cpu_s": 673.740144,
+        "exited_child_cpu_s": 0.268627
+      },
+      "pytest_exit": 0,
+      "phases": {
+        "setup": 0.004500933999224799,
+        "call": 675.7661761290001,
+        "teardown": 0.00025298100081272423
+      },
+      "telemetry": {
+        "events_sha256": "f6f77ecd5e23eb2f15eda0b9d995a0894a3bd51af28f9946afea4ba0ffedf542",
+        "events": [
+          {
+            "kind": "selection",
+            "node_ids": [
+              "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]"
+            ]
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "scope": "session",
+            "owner_node_id": "",
+            "seconds": 8.602000161772594e-05
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:328::tmp_path",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "seconds": 0.0031278009992092848
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "python.py:1230::width",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "seconds": 6.630999996559694e-05
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "phase": "setup",
+            "seconds": 0.004500933999224799,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "phase": "call",
+            "seconds": 675.7661761290001,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+            "phase": "teardown",
+            "seconds": 0.00025298100081272423,
+            "outcome": "passed",
+            "xfail": false
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.0031278009992092848,
+            "setups": 1
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 8.602000161772594e-05,
+            "setups": 1
+          },
+          {
+            "fixture": "python.py:1230::width",
+            "seconds": 6.630999996559694e-05,
+            "setups": 1
+          }
+        ],
+        "summary_sha256": "e24e298e1d173257ec2336279963e0b8e4ff9daf917fd67e3047ec7124cb3716",
+        "started_at": "2026-12-15T06:17:26.384343+00:00",
+        "pytest": "9.2.0",
+        "collection_seconds": 10.196149703002447,
+        "test_process_wall_seconds": 691.1989751529982,
+        "phase_seconds": {
+          "setup": 0.004500933999224799,
+          "call": 675.7661761290001,
+          "teardown": 0.00025298100081272423
+        },
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "selected_cases": 1,
+        "torn_down_cases": 1,
+        "nodes": [
+          "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]"
+        ]
+      },
+      "sqlite": {
+        "db_bytes": 84377600,
+        "wal_bytes": 18037392,
+        "revisions": 13,
+        "stored_payload_column_bytes": 73987763
+      },
+      "tables": {
+        "branch_revision_audit_events": {
+          "count": 12,
+          "sha256": "b25d16549ab4228df554ca94982b006180b3da386a04b3ad5ef637e6bccc24bc"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 4,
+          "sha256": "976fca90e79774982ae382bc12c027b46354da2c33da4a800f2a06fd1172c728"
+        },
+        "branch_saved_revisions": {
+          "count": 13,
+          "sha256": "e0463f9c3ba6fe317ae829dd0affdc58ddf25a707aff6b1dc21fa7d9d9b67a96"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "25c46a29dbd2e241b4b85053e40f32d674954dc366aab87c532c524e3a105e5a"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "8887a85cbac8317e2840bbdf1d293af75d4aa9542e7ca0b229b9f5308cda9427"
+        },
+        "calendar_player_sporting_checkpoints": {
+          "count": 1,
+          "sha256": "3d2e5ca4c55672c74d89f77bafa125df9f24623728b9f505bf64b400c4b10943"
+        },
+        "calendar_standalone_matches": {
+          "count": 1,
+          "sha256": "1d8dc6db8a94ef19e1ae611fdcf56b51b68a09b31e7b7fa2545eb61b1352ae56"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "5e22b0e2567d419477920b1864a106ebbdabef66876f2b02322c0c2e30531e5d"
+        },
+        "player_lifecycle_week_states": {
+          "count": 1,
+          "sha256": "86691b1d15cf03986745e3cd63ff86553ef44d0d63dad372dabf521f4f3bbcc7"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "b250334ffc6ba8d89bc74c1b9ff0387c34860caf25c0e7aabed350febe275ea7"
+        },
+        "run_package_application_receipts": {
+          "count": 1,
+          "sha256": "1ff5642f094ff971e2a006acacc7fde4363fb9b3549ce23b5dd5f2387182f03b"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "81af5b2ac321f6e9cacd310bc3eac3ea2cc088472c5d2f4306e0f6ee47f5e5ed"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "a0a94055fc3143d0daac6513d026cea810f184c594575aa41bc22b89e4039085"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "aab03333c74814b54357f4f66eb19012aa9d5b60efadb230531ae45c4148ea1b"
+        }
+      },
+      "saved_kinds": [
+        {
+          "schema": "empty_run_saved_revision_v1",
+          "kind": "initial_run_creation",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "branch_restore",
+          "rows": 4
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "calendar_sporting_checkpoint",
+          "rows": 5
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "calendar_standalone_match",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "initial_world",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "run_package_state",
+          "rows": 1
+        }
+      ],
+      "large_materializations": {
+        "distinct_payloads": 10,
+        "calls": 80,
+        "characters": 583407514,
+        "histogram": [
+          14,
+          13,
+          11,
+          11,
+          9,
+          8,
+          4,
+          4,
+          4,
+          2
+        ]
+      },
+      "http_outcomes": {
+        "startup_retry": 9,
+        "200": 31,
+        "201": 27,
+        "409": 5,
+        "422": 1
+      },
+      "requests_sha256": "95465e87688b887282bc33c6e3b79e99c5300e0ffee02d1e13450213902ad91a",
+      "routes_by_elapsed": {
+        "POST /run-containers/run/branches/branch/saved-revisions/saved-revision-id/restore": {
+          "responses": 4,
+          "cpu_s": 142.530495,
+          "wall_s": 145.8002
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation": {
+          "responses": 17,
+          "cpu_s": 127.509036,
+          "wall_s": 131.112152
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/save": {
+          "responses": 5,
+          "cpu_s": 125.270481,
+          "wall_s": 127.194387
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/close-result": {
+          "responses": 10,
+          "cpu_s": 82.869069,
+          "wall_s": 85.256848
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/simulate": {
+          "responses": 6,
+          "cpu_s": 73.236516,
+          "wall_s": 75.168736
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/after-closure/replay": {
+          "responses": 1,
+          "cpu_s": 16.485951,
+          "wall_s": 16.801726
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-sporting-week/commit": {
+          "responses": 2,
+          "cpu_s": 14.53672,
+          "wall_s": 14.880993
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/simulate-eight-scored": {
+          "responses": 1,
+          "cpu_s": 13.062763,
+          "wall_s": 13.313333
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-sporting-week/preview": {
+          "responses": 2,
+          "cpu_s": 11.25598,
+          "wall_s": 11.271266
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/save": {
+          "responses": 1,
+          "cpu_s": 7.909926,
+          "wall_s": 8.318233
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/simulate": {
+          "responses": 1,
+          "cpu_s": 6.930949,
+          "wall_s": 7.183342
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/simulate": {
+          "responses": 1,
+          "cpu_s": 5.39464,
+          "wall_s": 5.848781
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/save/preview": {
+          "responses": 1,
+          "cpu_s": 4.813969,
+          "wall_s": 5.015771
+        },
+        "GET /run-containers/run/branches/branch/saved-revisions/saved-revision-id/restore-preflight": {
+          "responses": 4,
+          "cpu_s": 1.827401,
+          "wall_s": 1.827835
+        },
+        "GET /health": {
+          "responses": 2,
+          "cpu_s": 0.458931,
+          "wall_s": 0.45893
+        },
+        "GET /run-containers/run/branches/branch/working-draft": {
+          "responses": 1,
+          "cpu_s": 0.418099,
+          "wall_s": 0.425582
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/save": {
+          "responses": 1,
+          "cpu_s": 0.112387,
+          "wall_s": 0.116021
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption": {
+          "responses": 1,
+          "cpu_s": 0.083361,
+          "wall_s": 0.086184
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption/preview": {
+          "responses": 1,
+          "cpu_s": 0.044942,
+          "wall_s": 0.045785
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout": {
+          "responses": 1,
+          "cpu_s": 0.036076,
+          "wall_s": 0.037635
+        },
+        "GET /admin/players/runs/run/branches/branch/initial-world/save/preview": {
+          "responses": 1,
+          "cpu_s": 0.030524,
+          "wall_s": 0.03124
+        }
+      },
+      "sql": {
+        "cursor_executions": 2938,
+        "saved_selects": 1053
+      },
+      "checks": {
+        "_from_json": {
+          "calls": 272,
+          "inclusive_cpu_ns": 6319847619,
+          "large_calls": 65,
+          "large_characters": 478521672,
+          "large_inclusive_cpu_ns": 6313227067
+        },
+        "_to_branch_saved_revision": {
+          "calls": 97,
+          "inclusive_cpu_ns": 121074562524,
+          "large_inclusive_cpu_ns": 121068663028,
+          "component_checks_requested": 16,
+          "decoded_payload_supplied": 15,
+          "large_calls": 80,
+          "large_characters": 583407514,
+          "digest_cpu_ns": 467368734
+        },
+        "_validate_saved_revision_once": {
+          "calls": 508,
+          "inclusive_cpu_ns": 122740030461,
+          "materialize_requested": 89
+        },
+        "_validated_saved_revision_core_in_session": {
+          "calls": 508,
+          "inclusive_cpu_ns": 127625886078,
+          "materialize_requested": 89
+        },
+        "_validated_branch_revision_lineage_core_in_session": {
+          "calls": 74,
+          "inclusive_cpu_ns": 83384192181
+        },
+        "load_saved_run_package_state": {
+          "calls": 20,
+          "inclusive_cpu_ns": 7790409
+        },
+        "load_saved_calendar_match": {
+          "calls": 20,
+          "inclusive_cpu_ns": 114616262846
+        }
+      }
+    },
+    "w80": {
+      "metadata": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+        "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+        "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "machine": "x86_64",
+        "cpu_count": 5,
+        "hardware": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "system": "Linux",
+          "machine": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 5,
+          "total_memory_mib": 18008,
+          "python": "3.11.16",
+          "memory_metric": "resident set size"
+        },
+        "cpu_affinity_count": 1,
+        "dependencies": {
+          "fastapi": "0.162.0",
+          "pydantic": "2.14.2",
+          "sqlalchemy": "2.1.6",
+          "uvicorn": "0.54.0",
+          "pytest": "9.2.0"
+        },
+        "pythonhashseed": "0",
+        "new_run_storage": "v1",
+        "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+        "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+        "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+        "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+        "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+        "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+        "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+        "sqlite": "3.53.1",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+        "affinity": [
+          0
+        ]
+      },
+      "node": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+      "test_blob": "e0a5f453af36d3281fdb7e38deab22184dbbb3ca",
+      "fixed_ids": false,
+      "sampling": true,
+      "stages": [
+        {
+          "name": "prepare",
+          "start_index": 7,
+          "wall_s": 0.448018,
+          "cpu_s": 0.442709,
+          "VmHWM": 228248,
+          "VmRSS": 228248,
+          "io": {
+            "read_bytes": 65536,
+            "write_bytes": 376832,
+            "rchar": 1212917,
+            "wchar": 417906
+          },
+          "stop_index": 12
+        },
+        {
+          "name": "play",
+          "start_index": 12,
+          "wall_s": 2.595147,
+          "cpu_s": 2.485675,
+          "VmHWM": 292392,
+          "VmRSS": 282928,
+          "io": {
+            "read_bytes": 16384,
+            "write_bytes": 7172096,
+            "rchar": 4461874,
+            "wchar": 9996202
+          },
+          "stop_index": 14
+        },
+        {
+          "name": "save",
+          "start_index": 14,
+          "wall_s": 9.459395,
+          "cpu_s": 9.018919,
+          "VmHWM": 373816,
+          "VmRSS": 334004,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 2965504,
+            "rchar": 18396935,
+            "wchar": 5828149
+          },
+          "stop_index": 16
+        },
+        {
+          "name": "advance",
+          "start_index": 17,
+          "wall_s": 2.79216,
+          "cpu_s": 2.791243,
+          "VmHWM": 373816,
+          "VmRSS": 338468,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 32768,
+            "rchar": 17679044,
+            "wchar": 37463
+          },
+          "stop_index": 19
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 19,
+          "wall_s": 5.814891,
+          "cpu_s": 5.808988,
+          "VmHWM": 387676,
+          "VmRSS": 356492,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 8798208,
+            "rchar": 41368044,
+            "wchar": 11668089
+          },
+          "stop_index": 21
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 25,
+          "wall_s": 38.148791,
+          "cpu_s": 37.446196,
+          "VmHWM": 685856,
+          "VmRSS": 602480,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 17965056,
+            "rchar": 103715233,
+            "wchar": 26796235
+          },
+          "stop_index": 27
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 35,
+          "wall_s": 39.24362,
+          "cpu_s": 39.226336,
+          "VmHWM": 811576,
+          "VmRSS": 774632,
+          "io": {
+            "read_bytes": 110592,
+            "write_bytes": 18026496,
+            "rchar": 169041069,
+            "wchar": 26865651
+          },
+          "stop_index": 37
+        },
+        {
+          "name": "_dump",
+          "start_index": 39,
+          "wall_s": 0.33634,
+          "cpu_s": 0.335233,
+          "VmHWM": 811576,
+          "VmRSS": 785412,
+          "io": {
+            "read_bytes": 77824,
+            "write_bytes": 0,
+            "rchar": 32976877,
+            "wchar": 0
+          },
+          "stop_index": 39
+        },
+        {
+          "name": "_dump",
+          "start_index": 40,
+          "wall_s": 0.254532,
+          "cpu_s": 0.254538,
+          "VmHWM": 871596,
+          "VmRSS": 808292,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 32972453,
+            "wchar": 0
+          },
+          "stop_index": 40
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 40,
+          "wall_s": 6.172758,
+          "cpu_s": 6.062412,
+          "VmHWM": 871596,
+          "VmRSS": 808292,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1312,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 40
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 40,
+          "wall_s": 1.704345,
+          "cpu_s": 1.703855,
+          "VmHWM": 871596,
+          "VmRSS": 808296,
+          "io": {
+            "read_bytes": 32768,
+            "write_bytes": 0,
+            "rchar": 1312,
+            "wchar": 0
+          },
+          "exception": "ValidationError",
+          "stop_index": 40
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 40,
+          "wall_s": 8.206124,
+          "cpu_s": 7.92253,
+          "VmHWM": 871596,
+          "VmRSS": 808296,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1312,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 40
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 40,
+          "wall_s": 3.309833,
+          "cpu_s": 3.309581,
+          "VmHWM": 871596,
+          "VmRSS": 808296,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1312,
+            "wchar": 0
+          },
+          "exception": "ValueError",
+          "stop_index": 40
+        },
+        {
+          "name": "load_saved_calendar_match",
+          "start_index": 40,
+          "wall_s": 1.82609,
+          "cpu_s": 1.822588,
+          "VmHWM": 871596,
+          "VmRSS": 808296,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1312,
+            "wchar": 0
+          },
+          "exception": "ValidationError",
+          "stop_index": 40
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 43,
+          "wall_s": 54.060542,
+          "cpu_s": 53.841906,
+          "VmHWM": 1058604,
+          "VmRSS": 980048,
+          "io": {
+            "read_bytes": 69632,
+            "write_bytes": 19492864,
+            "rchar": 228177494,
+            "wchar": 29066995
+          },
+          "stop_index": 45
+        },
+        {
+          "name": "advance",
+          "start_index": 47,
+          "wall_s": 22.659523,
+          "cpu_s": 22.501259,
+          "VmHWM": 1058604,
+          "VmRSS": 962648,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 13594624,
+            "rchar": 179016517,
+            "wchar": 13581507
+          },
+          "stop_index": 49
+        },
+        {
+          "name": "save_continuation",
+          "start_index": 49,
+          "wall_s": 57.483288,
+          "cpu_s": 55.907652,
+          "VmHWM": 1210648,
+          "VmRSS": 1137184,
+          "io": {
+            "read_bytes": 294912,
+            "write_bytes": 19521536,
+            "rchar": 287309576,
+            "wchar": 29069509
+          },
+          "stop_index": 51
+        },
+        {
+          "name": "restore",
+          "start_index": 59,
+          "wall_s": 27.955651,
+          "cpu_s": 27.369472,
+          "VmHWM": 1316876,
+          "VmRSS": 1211820,
+          "io": {
+            "read_bytes": 57344,
+            "write_bytes": 38473728,
+            "rchar": 359310632,
+            "wchar": 38544707
+          },
+          "stop_index": 61
+        },
+        {
+          "name": "restore",
+          "start_index": 62,
+          "wall_s": 31.682537,
+          "cpu_s": 30.833173,
+          "VmHWM": 1316876,
+          "VmRSS": 1229128,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 37634048,
+            "rchar": 391227517,
+            "wchar": 37694061
+          },
+          "stop_index": 64
+        },
+        {
+          "name": "restore",
+          "start_index": 65,
+          "wall_s": 38.786173,
+          "cpu_s": 38.138791,
+          "VmHWM": 1316876,
+          "VmRSS": 1239340,
+          "io": {
+            "read_bytes": 86016,
+            "write_bytes": 40624128,
+            "rchar": 450328254,
+            "wchar": 40651821
+          },
+          "stop_index": 67
+        },
+        {
+          "name": "restore",
+          "start_index": 68,
+          "wall_s": 51.078682,
+          "cpu_s": 50.474098,
+          "VmHWM": 1316876,
+          "VmRSS": 1238316,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 40620032,
+            "rchar": 530779462,
+            "wchar": 40695165
+          },
+          "stop_index": 70
+        }
+      ],
+      "passed": true,
+      "wall_s": 743.179096,
+      "cpu_s": 729.925493,
+      "VmHWM": 1316876,
+      "VmRSS": 1165384,
+      "io": {
+        "read_bytes": 9048064,
+        "write_bytes": 307208192,
+        "rchar": 4887976767,
+        "wchar": 362385976
+      },
+      "process_through_pytest": {
+        "wall_s": 743.539893,
+        "start_tick_s": 0.01,
+        "cpu_s": 730.118831,
+        "exited_child_cpu_s": 0.087425
+      },
+      "pytest_exit": 0,
+      "phases": {
+        "setup": 0.003498876998492051,
+        "call": 732.8092666409975,
+        "teardown": 0.00047428700054297224
+      },
+      "telemetry": {
+        "events_sha256": "4a91b28b36e836e6806cbaf6e7adf9bc0adee8d8808df3b1930889cbc4dae039",
+        "events": [
+          {
+            "kind": "selection",
+            "node_ids": [
+              "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]"
+            ]
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "scope": "session",
+            "owner_node_id": "",
+            "seconds": 6.087200017645955e-05
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:328::tmp_path",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "seconds": 0.002424596998025663
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "python.py:1230::width",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "seconds": 6.643000233452767e-05
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "phase": "setup",
+            "seconds": 0.003498876998492051,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "phase": "call",
+            "seconds": 732.8092666409975,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+            "phase": "teardown",
+            "seconds": 0.00047428700054297224,
+            "outcome": "passed",
+            "xfail": false
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.002424596998025663,
+            "setups": 1
+          },
+          {
+            "fixture": "python.py:1230::width",
+            "seconds": 6.643000233452767e-05,
+            "setups": 1
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 6.087200017645955e-05,
+            "setups": 1
+          }
+        ],
+        "summary_sha256": "918f1be07db515b8208f30a3b659fd2d550770d9fe44c115f152ab79d3f91ad0",
+        "started_at": "2026-12-15T06:29:00.942661+00:00",
+        "pytest": "9.2.0",
+        "collection_seconds": 7.486741544998949,
+        "test_process_wall_seconds": 743.1789725910021,
+        "phase_seconds": {
+          "setup": 0.003498876998492051,
+          "call": 732.8092666409975,
+          "teardown": 0.00047428700054297224
+        },
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "selected_cases": 1,
+        "torn_down_cases": 1,
+        "nodes": [
+          "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]"
+        ]
+      },
+      "sqlite": {
+        "db_bytes": 90697728,
+        "wal_bytes": 19450552,
+        "revisions": 13,
+        "stored_payload_column_bytes": 79600380
+      },
+      "tables": {
+        "branch_revision_audit_events": {
+          "count": 12,
+          "sha256": "fe7cafae65d418b84d28d781bb114fe53731c78c7b26106ba8b36c65f47937b5"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 4,
+          "sha256": "aafb92faab8691bc6d262c58abfbda3c2f063f5be1ffe6127acdf590e439d367"
+        },
+        "branch_saved_revisions": {
+          "count": 13,
+          "sha256": "5484e73cb66043a9f19745f43ea8502343a232a8d109beb843398badc946d0f4"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "25c46a29dbd2e241b4b85053e40f32d674954dc366aab87c532c524e3a105e5a"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "056a1cc055ec59db27c290f6dcdeab49fa92131ef9a0dae08eaa2aea26a9dd28"
+        },
+        "calendar_player_sporting_checkpoints": {
+          "count": 1,
+          "sha256": "9fbc5f9ef09d8a4036e8d2ce9ac24b5fe5e557d705c7cd54b6146aeacbecc27f"
+        },
+        "calendar_standalone_matches": {
+          "count": 1,
+          "sha256": "1a48fe445bf3e31070c12a28f6dffefbbd78aa134601c24a3cee95aee9e5f080"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "b2df152e41fb56508182520b26e5416daa49010f2ecd85fc8e8903fb657a7a39"
+        },
+        "player_lifecycle_week_states": {
+          "count": 1,
+          "sha256": "7e8f87b8ddd64af76377a7ccbde4e0718133cec665cec3c50bb30e710da7f1c0"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "5a9d8b7e5a57889eef61f770df393b602114a14712cab53bc70d63333b62d8c9"
+        },
+        "run_package_application_receipts": {
+          "count": 1,
+          "sha256": "1ff5642f094ff971e2a006acacc7fde4363fb9b3549ce23b5dd5f2387182f03b"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "81af5b2ac321f6e9cacd310bc3eac3ea2cc088472c5d2f4306e0f6ee47f5e5ed"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "a0a94055fc3143d0daac6513d026cea810f184c594575aa41bc22b89e4039085"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "774f104ac6425f95d76f2a9cd5fa75584d6d4cb4c40ff6e9fc2859a50718b7bf"
+        }
+      },
+      "saved_kinds": [
+        {
+          "schema": "empty_run_saved_revision_v1",
+          "kind": "initial_run_creation",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "branch_restore",
+          "rows": 4
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "calendar_sporting_checkpoint",
+          "rows": 5
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "calendar_standalone_match",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "initial_world",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "run_package_state",
+          "rows": 1
+        }
+      ],
+      "large_materializations": {
+        "distinct_payloads": 10,
+        "calls": 80,
+        "characters": 627588680,
+        "histogram": [
+          14,
+          13,
+          11,
+          11,
+          9,
+          8,
+          4,
+          4,
+          4,
+          2
+        ]
+      },
+      "http_outcomes": {
+        "startup_retry": 7,
+        "200": 31,
+        "201": 27,
+        "409": 5,
+        "422": 1
+      },
+      "requests_sha256": "facb5b0623139eeacf1139dcc5b9a6718ba5a34f0477104eae828496b3530f9e",
+      "routes_by_elapsed": {
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation": {
+          "responses": 17,
+          "cpu_s": 146.043906,
+          "wall_s": 148.80088
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/save": {
+          "responses": 5,
+          "cpu_s": 146.831298,
+          "wall_s": 148.620358
+        },
+        "POST /run-containers/run/branches/branch/saved-revisions/saved-revision-id/restore": {
+          "responses": 4,
+          "cpu_s": 141.542374,
+          "wall_s": 144.146639
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/close-result": {
+          "responses": 10,
+          "cpu_s": 101.114759,
+          "wall_s": 102.88854
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/simulate": {
+          "responses": 6,
+          "cpu_s": 84.138759,
+          "wall_s": 85.26193
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-sporting-week/commit": {
+          "responses": 2,
+          "cpu_s": 14.247404,
+          "wall_s": 14.403694
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/simulate-eight-scored": {
+          "responses": 1,
+          "cpu_s": 13.905945,
+          "wall_s": 14.180307
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/after-closure/replay": {
+          "responses": 1,
+          "cpu_s": 12.658798,
+          "wall_s": 12.83033
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-sporting-week/preview": {
+          "responses": 2,
+          "cpu_s": 11.042187,
+          "wall_s": 11.044589
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/save": {
+          "responses": 1,
+          "cpu_s": 5.788739,
+          "wall_s": 6.133457
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-continuation/knockouts/simulate": {
+          "responses": 1,
+          "cpu_s": 4.992077,
+          "wall_s": 5.113003
+        },
+        "GET /run-containers/run/branches/branch/saved-revisions/saved-revision-id/restore-preflight": {
+          "responses": 4,
+          "cpu_s": 3.868,
+          "wall_s": 3.95
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/save/preview": {
+          "responses": 1,
+          "cpu_s": 3.228966,
+          "wall_s": 3.324589
+        },
+        "POST /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout/simulate": {
+          "responses": 1,
+          "cpu_s": 2.471896,
+          "wall_s": 2.581055
+        },
+        "GET /health": {
+          "responses": 2,
+          "cpu_s": 0.612225,
+          "wall_s": 0.773889
+        },
+        "GET /run-containers/run/branches/branch/working-draft": {
+          "responses": 1,
+          "cpu_s": 0.20051,
+          "wall_s": 0.200514
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/save": {
+          "responses": 1,
+          "cpu_s": 0.036898,
+          "wall_s": 0.037433
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption": {
+          "responses": 1,
+          "cpu_s": 0.03578,
+          "wall_s": 0.036345
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption/preview": {
+          "responses": 1,
+          "cpu_s": 0.022553,
+          "wall_s": 0.022705
+        },
+        "GET /admin/runs/run/branches/branch/authoritative-simulation/calendar-opening-knockout": {
+          "responses": 1,
+          "cpu_s": 0.012493,
+          "wall_s": 0.012652
+        },
+        "GET /admin/players/runs/run/branches/branch/initial-world/save/preview": {
+          "responses": 1,
+          "cpu_s": 0.00778,
+          "wall_s": 0.007776
+        }
+      },
+      "sql": {
+        "cursor_executions": 2938,
+        "saved_selects": 1053
+      },
+      "checks": {
+        "_from_json": {
+          "calls": 272,
+          "inclusive_cpu_ns": 8804120766,
+          "large_calls": 65,
+          "large_characters": 514968904,
+          "large_inclusive_cpu_ns": 8798729373
+        },
+        "_to_branch_saved_revision": {
+          "calls": 97,
+          "inclusive_cpu_ns": 141976672499,
+          "large_inclusive_cpu_ns": 141973131695,
+          "component_checks_requested": 16,
+          "decoded_payload_supplied": 15,
+          "large_calls": 80,
+          "large_characters": 627588680,
+          "digest_cpu_ns": 480475373
+        },
+        "_validate_saved_revision_once": {
+          "calls": 508,
+          "inclusive_cpu_ns": 144638559477,
+          "materialize_requested": 89
+        },
+        "_validated_saved_revision_core_in_session": {
+          "calls": 508,
+          "inclusive_cpu_ns": 149543281593,
+          "materialize_requested": 89
+        },
+        "_validated_branch_revision_lineage_core_in_session": {
+          "calls": 74,
+          "inclusive_cpu_ns": 91235364190
+        },
+        "load_saved_run_package_state": {
+          "calls": 20,
+          "inclusive_cpu_ns": 13964501
+        },
+        "load_saved_calendar_match": {
+          "calls": 20,
+          "inclusive_cpu_ns": 132940598187
+        }
+      }
+    },
+    "atp_preview": {
+      "metadata": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+        "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+        "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "machine": "x86_64",
+        "cpu_count": 5,
+        "hardware": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "system": "Linux",
+          "machine": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 5,
+          "total_memory_mib": 18008,
+          "python": "3.11.16",
+          "memory_metric": "resident set size"
+        },
+        "cpu_affinity_count": 1,
+        "dependencies": {
+          "fastapi": "0.162.0",
+          "pydantic": "2.14.2",
+          "sqlalchemy": "2.1.6",
+          "uvicorn": "0.54.0",
+          "pytest": "9.2.0"
+        },
+        "pythonhashseed": "0",
+        "new_run_storage": "v1",
+        "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+        "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+        "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+        "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+        "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+        "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+        "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+        "sqlite": "3.53.1",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+        "affinity": [
+          0
+        ]
+      },
+      "node": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+      "test_blob": "a6fed9c4586cf7e4e01f23586f91f50c50658a06",
+      "fixed_ids": true,
+      "sampling": false,
+      "stages": [
+        {
+          "name": "_world",
+          "start_index": 6,
+          "wall_s": 83.571097,
+          "cpu_s": 81.186417,
+          "VmHWM": 1794552,
+          "VmRSS": 1190672,
+          "io": {
+            "read_bytes": 99172352,
+            "write_bytes": 379437056,
+            "rchar": 674068681,
+            "wchar": 378515752
+          },
+          "stop_index": 6,
+          "world": "atp_earth",
+          "state_fingerprint": "55727744d63f3b792945b46763cf02add20b4aebd573bac5116afbaf6883e76f",
+          "saved_tables_sha256": "6bd698a611a38e331413238454b7b4368f256bf8a16334ca1461c96fe348e6a5"
+        },
+        {
+          "name": "_dump",
+          "start_index": 6,
+          "wall_s": 1.324808,
+          "cpu_s": 1.257779,
+          "VmHWM": 1794552,
+          "VmRSS": 1435056,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 188437743,
+            "wchar": 0
+          },
+          "stop_index": 6
+        },
+        {
+          "name": "_dump",
+          "start_index": 7,
+          "wall_s": 1.639069,
+          "cpu_s": 1.586807,
+          "VmHWM": 1968496,
+          "VmRSS": 1785176,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 188433320,
+            "wchar": 0
+          },
+          "stop_index": 7
+        }
+      ],
+      "passed": true,
+      "wall_s": 115.965497,
+      "cpu_s": 112.552904,
+      "VmHWM": 1968496,
+      "VmRSS": 1279968,
+      "io": {
+        "read_bytes": 106340352,
+        "write_bytes": 383492096,
+        "rchar": 1391119948,
+        "wchar": 383144193
+      },
+      "process_through_pytest": {
+        "wall_s": 116.255109,
+        "start_tick_s": 0.01,
+        "cpu_s": 112.714752,
+        "exited_child_cpu_s": 0.066628
+      },
+      "pytest_exit": 0,
+      "phases": {
+        "setup": 0.004583207999530714,
+        "call": 107.69937353500063,
+        "teardown": 0.0003544550017977599
+      },
+      "telemetry": {
+        "events_sha256": "1fa3ca247833c43720358d122f36c30a6e1065b1b71c8cfda62308234feab45e",
+        "events": [
+          {
+            "kind": "selection",
+            "node_ids": [
+              "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]"
+            ]
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "scope": "session",
+            "owner_node_id": "",
+            "seconds": 9.374799992656335e-05
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:328::tmp_path",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "seconds": 0.0032463860006828327
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "python.py:1230::world_id",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "seconds": 7.105199983925559e-05
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "phase": "setup",
+            "seconds": 0.004583207999530714,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "phase": "call",
+            "seconds": 107.69937353500063,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]",
+            "phase": "teardown",
+            "seconds": 0.0003544550017977599,
+            "outcome": "passed",
+            "xfail": false
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.0032463860006828327,
+            "setups": 1
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 9.374799992656335e-05,
+            "setups": 1
+          },
+          {
+            "fixture": "python.py:1230::world_id",
+            "seconds": 7.105199983925559e-05,
+            "setups": 1
+          }
+        ],
+        "summary_sha256": "be5eb2cbfd5527649c7e17fab9e532158131ec04796d9dab837a8dd9ff573e2c",
+        "started_at": "2026-12-15T06:41:27.631474+00:00",
+        "pytest": "9.2.0",
+        "collection_seconds": 7.183057433001522,
+        "test_process_wall_seconds": 115.9641642610004,
+        "phase_seconds": {
+          "setup": 0.004583207999530714,
+          "call": 107.69937353500063,
+          "teardown": 0.0003544550017977599
+        },
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "selected_cases": 1,
+        "torn_down_cases": 1,
+        "nodes": [
+          "tests/api/test_calendar_initial_pool_preview.py::test_real_earth_package_generates_1000_players_under_its_52_week_clock[atp_earth]"
+        ]
+      },
+      "sqlite": {
+        "db_bytes": 189267968,
+        "wal_bytes": 129347432,
+        "revisions": 2,
+        "stored_payload_column_bytes": 62570145
+      },
+      "tables": {
+        "branch_revision_audit_events": {
+          "count": 1,
+          "sha256": "d5f85b5e65206a4a21d361f9c466aa7b5cd38ad3b4015dfeb78c9b95f6bceb4d"
+        },
+        "branch_saved_revisions": {
+          "count": 2,
+          "sha256": "f0753eae866c15e9bf46102e5127f8edbb81a5d454861a496e51c919bac793a4"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "25c46a29dbd2e241b4b85053e40f32d674954dc366aab87c532c524e3a105e5a"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "25c54cfbe1284f6c67540c3d2e308e50d16147a4342476e3dc8ef58e51984e5b"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "d568da5ecea4b256bebebb2aaea345e777edd05bc71044a832acab90a97c4d6c"
+        },
+        "run_package_application_receipts": {
+          "count": 1,
+          "sha256": "4f2914e4416bc671e156689c5e523039041ca29acf9e07382ce4d49725c8b8c1"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "7dff46d3627b013965e4ec7cca6b79315c5be33221bfafbc372de5b6856fcc7d"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "69b2f36d3378fb9297a7f359de7a2ea45446f7d8482883dede416980b6c6e891"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "5129a3301fe56749b273722ccc9389e1a1e0ead7ceb4eec812748478081a352d"
+        }
+      },
+      "saved_kinds": [
+        {
+          "schema": "empty_run_saved_revision_v1",
+          "kind": "initial_run_creation",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "run_package_state",
+          "rows": 1
+        }
+      ],
+      "http_outcomes": {
+        "startup_retry": 5,
+        "200": 2
+      },
+      "requests_sha256": "7a8106e2cf93c7ca72658591ac3ca5f6c937dc19ed28d024df3a4ff46692ccaf",
+      "routes_by_elapsed": {
+        "POST /admin/players/runs/run/branches/branch/initial-pool/world-package/calendar-preview": {
+          "responses": 1,
+          "cpu_s": 19.722461,
+          "wall_s": 19.973315
+        },
+        "GET /health": {
+          "responses": 1,
+          "cpu_s": 0.477338,
+          "wall_s": 0.477396
+        }
+      },
+      "sql": {},
+      "checks": {}
+    },
+    "atp_adopt": {
+      "metadata": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+        "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+        "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "machine": "x86_64",
+        "cpu_count": 5,
+        "hardware": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "system": "Linux",
+          "machine": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 5,
+          "total_memory_mib": 18008,
+          "python": "3.11.16",
+          "memory_metric": "resident set size"
+        },
+        "cpu_affinity_count": 1,
+        "dependencies": {
+          "fastapi": "0.162.0",
+          "pydantic": "2.14.2",
+          "sqlalchemy": "2.1.6",
+          "uvicorn": "0.54.0",
+          "pytest": "9.2.0"
+        },
+        "pythonhashseed": "0",
+        "new_run_storage": "v1",
+        "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+        "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+        "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+        "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+        "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+        "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+        "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+        "sqlite": "3.53.1",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+        "affinity": [
+          0
+        ]
+      },
+      "node": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+      "test_blob": "c24ee293ecdc29e92481881ea287fa7c0e3929cc",
+      "fixed_ids": true,
+      "sampling": false,
+      "stages": [
+        {
+          "name": "_world",
+          "start_index": 11,
+          "wall_s": 90.249911,
+          "cpu_s": 88.453384,
+          "VmHWM": 1794744,
+          "VmRSS": 1198492,
+          "io": {
+            "read_bytes": 16384,
+            "write_bytes": 378777600,
+            "rchar": 674068679,
+            "wchar": 378515752
+          },
+          "stop_index": 11,
+          "world": "atp_earth",
+          "state_fingerprint": "55727744d63f3b792945b46763cf02add20b4aebd573bac5116afbaf6883e76f",
+          "saved_tables_sha256": "6bd698a611a38e331413238454b7b4368f256bf8a16334ca1461c96fe348e6a5"
+        },
+        {
+          "name": "request",
+          "start_index": 11,
+          "wall_s": 10.448246,
+          "cpu_s": 10.27782,
+          "VmHWM": 1794744,
+          "VmRSS": 1198276,
+          "io": {
+            "read_bytes": 20480,
+            "write_bytes": 0,
+            "rchar": 125388191,
+            "wchar": 445
+          },
+          "stop_index": 12
+        },
+        {
+          "name": "review",
+          "start_index": 12,
+          "wall_s": 41.144308,
+          "cpu_s": 40.410849,
+          "VmHWM": 1794744,
+          "VmRSS": 1326732,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 313158402,
+            "wchar": 1775900
+          },
+          "stop_index": 13
+        },
+        {
+          "name": "confirm",
+          "start_index": 13,
+          "wall_s": 61.548873,
+          "cpu_s": 60.563669,
+          "VmHWM": 1794744,
+          "VmRSS": 1312284,
+          "io": {
+            "read_bytes": 40960,
+            "write_bytes": 1695744,
+            "rchar": 563616326,
+            "wchar": 3079763
+          },
+          "stop_index": 14
+        }
+      ],
+      "passed": true,
+      "wall_s": 265.786529,
+      "cpu_s": 260.537157,
+      "VmHWM": 1918896,
+      "VmRSS": 1429476,
+      "io": {
+        "read_bytes": 1069056,
+        "write_bytes": 515342336,
+        "rchar": 2907376951,
+        "wchar": 582900003
+      },
+      "process_through_pytest": {
+        "wall_s": 266.076172,
+        "start_tick_s": 0.01,
+        "cpu_s": 260.686693,
+        "exited_child_cpu_s": 0.08446
+      },
+      "pytest_exit": 0,
+      "phases": {
+        "setup": 0.002694741000595968,
+        "call": 259.8614054050013,
+        "teardown": 0.00020538899843813851
+      },
+      "telemetry": {
+        "events_sha256": "bcfd9a4be01d5e17946eaf5c28698486bb6e8b154ef90f970820963d1c886465",
+        "events": [
+          {
+            "kind": "selection",
+            "node_ids": [
+              "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen"
+            ]
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "scope": "session",
+            "owner_node_id": "",
+            "seconds": 5.2930001402273774e-05
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tmpdir.py:328::tmp_path",
+            "scope": "function",
+            "owner_node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+            "seconds": 0.0019733139997697435
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+            "phase": "setup",
+            "seconds": 0.002694741000595968,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+            "phase": "call",
+            "seconds": 259.8614054050013,
+            "outcome": "passed",
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen",
+            "phase": "teardown",
+            "seconds": 0.00020538899843813851,
+            "outcome": "passed",
+            "xfail": false
+          }
+        ],
+        "fixtures": [
+          {
+            "fixture": "tmpdir.py:328::tmp_path",
+            "seconds": 0.0019733139997697435,
+            "setups": 1
+          },
+          {
+            "fixture": "tmpdir.py:313::tmp_path_factory",
+            "seconds": 5.2930001402273774e-05,
+            "setups": 1
+          }
+        ],
+        "summary_sha256": "4d3a553029061154b4823ec26bb828c56087c66613ee1feb5665ecd44c009046",
+        "started_at": "2026-12-15T06:43:26.238359+00:00",
+        "pytest": "9.2.0",
+        "collection_seconds": 4.442907484000898,
+        "test_process_wall_seconds": 265.788861609999,
+        "phase_seconds": {
+          "setup": 0.002694741000595968,
+          "call": 259.8614054050013,
+          "teardown": 0.00020538899843813851
+        },
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "selected_cases": 1,
+        "torn_down_cases": 1,
+        "nodes": [
+          "tests/api/test_calendar_initial_world_adoption.py::test_actual_atp_earth_1000_players_adopt_save_and_reopen"
+        ]
+      },
+      "sqlite": {
+        "db_bytes": 255152128,
+        "wal_bytes": 129347432,
+        "revisions": 3,
+        "stored_payload_column_bytes": 126764764
+      },
+      "tables": {
+        "branch_revision_audit_events": {
+          "count": 2,
+          "sha256": "423ef6b7abd38212f40d408fffeb9c9033343143219f765afb8cffa0faa65f34"
+        },
+        "branch_saved_revisions": {
+          "count": 3,
+          "sha256": "5ceed71fcaa687ce3936d9c8df2a70b00f0ba4b71b56f0f416738f412aba0775"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "25c46a29dbd2e241b4b85053e40f32d674954dc366aab87c532c524e3a105e5a"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "66bc326452019b9b1f26775a3960bbbcc1256ed90b280ed1a372ae883c135f6f"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "b58dee76a78c98ad27f366347aba94cfe1b70550c4070430acf58b95ec13e123"
+        },
+        "player_lifecycle_week_states": {
+          "count": 1,
+          "sha256": "4d58218d370a2d4e2978e21ea48c6ced3318d99019f5e4125ce603911bb574ad"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "ec1b047fc3363c039b60220517d78d3ff9b7939cef39ab9cba3ad8a39f1b0870"
+        },
+        "run_package_application_receipts": {
+          "count": 1,
+          "sha256": "4f2914e4416bc671e156689c5e523039041ca29acf9e07382ce4d49725c8b8c1"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "7dff46d3627b013965e4ec7cca6b79315c5be33221bfafbc372de5b6856fcc7d"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "69b2f36d3378fb9297a7f359de7a2ea45446f7d8482883dede416980b6c6e891"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "5129a3301fe56749b273722ccc9389e1a1e0ead7ceb4eec812748478081a352d"
+        }
+      },
+      "saved_kinds": [
+        {
+          "schema": "empty_run_saved_revision_v1",
+          "kind": "initial_run_creation",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "initial_world",
+          "rows": 1
+        },
+        {
+          "schema": "run_saved_revision_v1",
+          "kind": "run_package_state",
+          "rows": 1
+        }
+      ],
+      "http_outcomes": {
+        "startup_retry": 11,
+        "200": 6,
+        "201": 2
+      },
+      "requests_sha256": "acab644557168d56eb34a416a046f908f7a67783cc37f19fc23b04b035378525",
+      "routes_by_elapsed": {
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption": {
+          "responses": 1,
+          "cpu_s": 60.562922,
+          "wall_s": 61.548119
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/calendar-adoption/preview": {
+          "responses": 1,
+          "cpu_s": 40.409945,
+          "wall_s": 41.143393
+        },
+        "POST /admin/players/runs/run/branches/branch/initial-world/save": {
+          "responses": 1,
+          "cpu_s": 31.164776,
+          "wall_s": 31.70472
+        },
+        "GET /admin/runs/run/branches/branch/saved-players": {
+          "responses": 1,
+          "cpu_s": 16.596313,
+          "wall_s": 16.90305
+        },
+        "GET /admin/players/runs/run/branches/branch/initial-world/calendar-adoption": {
+          "responses": 1,
+          "cpu_s": 2.577015,
+          "wall_s": 2.609681
+        },
+        "GET /run-containers/run/branches/branch/working-draft": {
+          "responses": 1,
+          "cpu_s": 1.521685,
+          "wall_s": 1.522153
+        },
+        "GET /health": {
+          "responses": 2,
+          "cpu_s": 0.745638,
+          "wall_s": 0.745706
+        }
+      },
+      "sql": {},
+      "checks": {}
+    }
+  },
+  "sample_save_replay": {
+    "accepted_for_paired_comparison": false,
+    "owner": "a2",
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "driver_sha256": "d79f493481f2055340de2d5cdb5c9ddc8c84948cac58d01ca454fd7a9f776935",
+    "seed_sha256": "deab5a7345170999e926d3fcab6284267bfc560e2741c4b98709c7e81c8bc004",
+    "history_clocks": [
+      {
+        "revision_id_sha256": "3ece2abc6ec22b1212fcbfac4ec057e4b7301526439613239e5ab6c134614e10",
+        "created_at": "2026-12-15 05:06:21"
+      },
+      {
+        "revision_id_sha256": "1d57e6b44655872db479d71ae465606b10d528a9800e80ed80e533664a1c0386",
+        "created_at": "2026-12-15 05:08:37"
+      },
+      {
+        "revision_id_sha256": "ad55a9216e018c810762c3da99f6654c92b376dde1138c60e1dae2b44d8c309a",
+        "created_at": "2026-12-15 05:10:44"
+      },
+      {
+        "revision_id_sha256": "33fca4431d7f436a4a5f300b7958ec406c8e827217e2adda57b4e50a81208ad6",
+        "created_at": "2026-12-15 05:13:53"
+      },
+      {
+        "revision_id_sha256": "ddffa0a28a39841a36a9c6ab241e8da4a694aca8bf16193632b2d7bcf59d5a45",
+        "created_at": "2026-12-15 05:14:44"
+      },
+      {
+        "revision_id_sha256": "82ee6006e877a27a4e89a5a7d2752bf6a54a945a50c8fc63897bec75e3ac1907",
+        "created_at": "2026-12-15 05:17:29"
+      },
+      {
+        "revision_id_sha256": "27cd2211071162fa188f4f4c173e21a1cc0e2231b03a95963419fd69c6041afe",
+        "created_at": "2026-12-15 05:18:12"
+      },
+      {
+        "revision_id_sha256": "5789b431af0c9428ecd075e296a6cd733eb6e24d139f3f3142aef4b260624e49",
+        "created_at": "2026-12-15 05:19:58"
+      },
+      {
+        "revision_id_sha256": "d642a4abe25554b1114d4d5d375ba223bc6ce180a5a4bd3fbb3e09d87f634fc7",
+        "created_at": "2026-12-15 05:24:00"
+      },
+      {
+        "revision_id_sha256": "5d865e30ad0db613ba6d02498a1ab0a5ca0d3363a17bacf53b447bc93209cf92",
+        "created_at": "2026-12-15 05:27:39"
+      },
+      {
+        "revision_id_sha256": "15214baf9f3243f441ffec6a277a26493550f144072dc66e2bea078afe7fc5fe",
+        "created_at": "2026-12-15 05:28:31"
+      },
+      {
+        "revision_id_sha256": "d4012a94a1c2edacece407946725dacdab1bab0cd46758d4c814938f9d044487",
+        "created_at": "2026-12-15 05:30:22"
+      }
+    ],
+    "saves": [
+      {
+        "index": 15,
+        "path": "/admin/players/runs/run-id/branches/branch-id/initial-world/save",
+        "kind": "initial_world",
+        "content_hash": "a77e7d388d174b7bfaed057374e14f47f5cfffbda014486e4315d76c83647b60",
+        "segments": [
+          {
+            "bytes": 66135547,
+            "sha256": "31bf7cfc2b70e5b7871e7c25d9ffc9db58ff903fb3ae0e90de9d79064a6d81b1"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "00834d310ee4ba14653409820da5bfddf4c157e9f9534ed27bef5ac4c6e5c743"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:25:04",
+              "2026-12-15 03:26:04"
+            ],
+            "checked_pairs": 3721,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:25:36",
+              "/audit_event/created_at": "2026-12-15 03:25:36"
+            },
+            "wire_sha256": "28f93f214bec1b4332ec7d88344d5ef1917721d78941ef113ec8c2aa8c88da8f",
+            "bytes": 66136718
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:52:13",
+              "2026-12-15 03:53:18"
+            ],
+            "checked_pairs": 4356,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:52:48",
+              "/audit_event/created_at": "2026-12-15 03:52:48"
+            },
+            "wire_sha256": "ca496b0e22a1e4f5d35c5708765c99d9613b0814e4637a5263911331b543e336",
+            "bytes": 66136718
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:21:20",
+              "2026-12-15 04:22:24"
+            ],
+            "checked_pairs": 4225,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:21:58",
+              "/audit_event/created_at": "2026-12-15 04:21:58"
+            },
+            "wire_sha256": "45dc77ca158c772d5f883b93d46b6089e5f0f7c68262bb489db68101780b0d9f",
+            "bytes": 66136718
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:13:20",
+              "2026-12-15 05:14:18"
+            ],
+            "checked_pairs": 3481,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:13:53",
+              "/audit_event/created_at": "2026-12-15 05:13:53"
+            },
+            "wire_sha256": "5c7537c6ba25b4baa107e79b089bc8b6a173eb7b3f68435fcb2172b69af49603",
+            "bytes": 66136718
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:01:27",
+              "2026-12-15 06:02:18"
+            ],
+            "checked_pairs": 2704,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:01:56",
+              "/audit_event/created_at": "2026-12-15 06:01:56"
+            },
+            "wire_sha256": "c89e36ee67652c5a5e9447bda72a76d52699d3a371d2d8cbcf3d9f0808531c8b",
+            "bytes": 66136718
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:13:53",
+          "/audit_event/created_at": "2026-12-15 05:13:53"
+        }
+      },
+      {
+        "index": 19,
+        "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+        "kind": "ranking_preparation",
+        "content_hash": "cc97115ae08638fbe42d80d26a9663bea666d1585c54d6e3f8ef09e6c5d67a29",
+        "segments": [
+          {
+            "bytes": 66140239,
+            "sha256": "2b4ad712884c4ecbd8bea4cece24ed50db51780fce97cbab6f2e3fb9881e6451"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "aba4e0364dc9a5b82c0a8fef3e2f42941462e8f9929d0a7605057f5996b94d10"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:25:55",
+              "2026-12-15 03:26:59"
+            ],
+            "checked_pairs": 4225,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:26:30",
+              "/audit_event/created_at": "2026-12-15 03:26:30"
+            },
+            "wire_sha256": "bea47bc31e6559e10b85d5a3a213e782cdebccf62eba7c46d7241c4e2e7e507c",
+            "bytes": 66141410
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:53:08",
+              "2026-12-15 03:54:17"
+            ],
+            "checked_pairs": 4900,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:53:48",
+              "/audit_event/created_at": "2026-12-15 03:53:48"
+            },
+            "wire_sha256": "963fa4c2c7bfbcc920bb2ef6a7a4f727c41a20b76d17721aeb2e8deffca63b1d",
+            "bytes": 66141410
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:22:15",
+              "2026-12-15 04:23:17"
+            ],
+            "checked_pairs": 3969,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:22:48",
+              "/audit_event/created_at": "2026-12-15 04:22:48"
+            },
+            "wire_sha256": "51ba3fb4c5dde6690adc4cbd9415ef5ff20e1463a82ab639f348ef6bad409d6e",
+            "bytes": 66141410
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:14:09",
+              "2026-12-15 05:15:10"
+            ],
+            "checked_pairs": 3844,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:14:44",
+              "/audit_event/created_at": "2026-12-15 05:14:44"
+            },
+            "wire_sha256": "ce9d174619d30bc79058435e12257892bdd5a1a846f2e14889aedc7e11a60a5e",
+            "bytes": 66141410
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:02:07",
+              "2026-12-15 06:02:58"
+            ],
+            "checked_pairs": 2704,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:02:37",
+              "/audit_event/created_at": "2026-12-15 06:02:37"
+            },
+            "wire_sha256": "b2d287cf983424b20c77ae165655df967e35bde3719ec5b54bca90729b00b776",
+            "bytes": 66141410
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:14:44",
+          "/audit_event/created_at": "2026-12-15 05:14:44"
+        }
+      },
+      {
+        "index": 24,
+        "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save",
+        "kind": "authoritative_simulation",
+        "content_hash": "19309d6840018fc5257e7a1111ca54ab5cddd2a5714df15a48057e4904e54769",
+        "segments": [
+          {
+            "bytes": 66143782,
+            "sha256": "4f9c24fa2a32f8d8d608833060c211d568132d7cb5e59cf08f9b18eef4d8689f"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "1e8eda0cd2c725145171eff5d38cec3de5d053b38abc52346acbc98581141658"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:28:54",
+              "2026-12-15 03:29:58"
+            ],
+            "checked_pairs": 4225,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:29:26",
+              "/audit_event/created_at": "2026-12-15 03:29:26"
+            },
+            "wire_sha256": "b0a0a9c8d953773d582285006500f3ae6832531202d479b81fe63593caa48d00",
+            "bytes": 66144953
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:56:43",
+              "2026-12-15 03:57:52"
+            ],
+            "checked_pairs": 4900,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:57:20",
+              "/audit_event/created_at": "2026-12-15 03:57:19"
+            },
+            "wire_sha256": "60db76827874edb5f423000d02f1c2318146b89fbd111601d94d4bda6f744b6b",
+            "bytes": 66144953
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:25:06",
+              "2026-12-15 04:25:59"
+            ],
+            "checked_pairs": 2916,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:25:37",
+              "/audit_event/created_at": "2026-12-15 04:25:37"
+            },
+            "wire_sha256": "ff6e28a1767f300c4f26970a1946c32595abb39e1aeee24e8e5ea50f3678e91a",
+            "bytes": 66144953
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:16:58",
+              "2026-12-15 05:17:53"
+            ],
+            "checked_pairs": 3136,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:17:29",
+              "/audit_event/created_at": "2026-12-15 05:17:29"
+            },
+            "wire_sha256": "a8ef0ff2a941394d4da960bcac7a80c90176c6e81e21f10483227f9a0cc5aba7",
+            "bytes": 66144953
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:04:21",
+              "2026-12-15 06:05:14"
+            ],
+            "checked_pairs": 2916,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:04:52",
+              "/audit_event/created_at": "2026-12-15 06:04:51"
+            },
+            "wire_sha256": "7178a0da42cee5330a5b2f03083b7fc992be2df2f06efddc88eba21bad97fd54",
+            "bytes": 66144953
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:17:29",
+          "/audit_event/created_at": "2026-12-15 05:17:29"
+        }
+      },
+      {
+        "index": 28,
+        "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+        "kind": "ranking_preparation",
+        "content_hash": "dcb781af3fe32847ff88d3ab20305a7479d4c32945eb380a7008c4aaaa5da697",
+        "segments": [
+          {
+            "bytes": 66145941,
+            "sha256": "8b26d3e3d1716343801403d99b806c4363990baf6ba91ee83ce31a833ee89a48"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "bfb656551915385ab11d0efcb0731050e7bddd28dae77fec2142cc674da2e516"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:29:44",
+              "2026-12-15 03:30:48"
+            ],
+            "checked_pairs": 4225,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:30:20",
+              "/audit_event/created_at": "2026-12-15 03:30:19"
+            },
+            "wire_sha256": "3623a7259e0f8e99d20751cd2bef313e4e4826ddc75850d2305464023970307b",
+            "bytes": 66147112
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:57:36",
+              "2026-12-15 03:58:44"
+            ],
+            "checked_pairs": 4761,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:58:14",
+              "/audit_event/created_at": "2026-12-15 03:58:13"
+            },
+            "wire_sha256": "d370b6145275a3a173b55431bc81118861aa68fd14ec8dfe1e16726b3f26b101",
+            "bytes": 66147112
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:25:42",
+              "2026-12-15 04:26:40"
+            ],
+            "checked_pairs": 3481,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:26:15",
+              "/audit_event/created_at": "2026-12-15 04:26:14"
+            },
+            "wire_sha256": "a770fe7ab2d9d6912818e0abbc2ecd29f5f4695c53c4b64072b28f0bbf9120cd",
+            "bytes": 66147112
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:17:38",
+              "2026-12-15 05:18:39"
+            ],
+            "checked_pairs": 3844,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:18:12",
+              "/audit_event/created_at": "2026-12-15 05:18:12"
+            },
+            "wire_sha256": "bc004c69f88ffa79d33d5693faca98b551ee25292fd948553ad149cd54e115ba",
+            "bytes": 66147112
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:04:59",
+              "2026-12-15 06:05:52"
+            ],
+            "checked_pairs": 2916,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:05:29",
+              "/audit_event/created_at": "2026-12-15 06:05:29"
+            },
+            "wire_sha256": "cbaceb89e6f01507a80ba9d3992b33f5bf7179315736c0578a3f0b4e38546288",
+            "bytes": 66147112
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:18:12",
+          "/audit_event/created_at": "2026-12-15 05:18:12"
+        }
+      },
+      {
+        "index": 33,
+        "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+        "kind": "ranking_preparation",
+        "content_hash": "473d6ec1f70ba58098ca74db53369e2b9d141acd6b490947bec50ac3c4862713",
+        "segments": [
+          {
+            "bytes": 66176288,
+            "sha256": "964e9e817e37475d10a8b939251fd1c6cf3c7129b01362565c47be3428f36cee"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "6aba1ba3a6a44700234854ab6fdfbe85fac809cc928e282d03ad39c4007d0f23"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:31:26",
+              "2026-12-15 03:32:29"
+            ],
+            "checked_pairs": 4096,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:32:02",
+              "/audit_event/created_at": "2026-12-15 03:32:01"
+            },
+            "wire_sha256": "2e9915d2ba5cf0ba2bfa1cca15cdb5f10e9df65300863a35a567dae3aa2a17d6",
+            "bytes": 66177459
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:59:28",
+              "2026-12-15 04:00:37"
+            ],
+            "checked_pairs": 4900,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:00:07",
+              "/audit_event/created_at": "2026-12-15 04:00:06"
+            },
+            "wire_sha256": "cbc8df13486db6e140526f3737da2d183f73b7d1d51e8b7eca9451c21f1507cb",
+            "bytes": 66177459
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:27:08",
+              "2026-12-15 04:28:31"
+            ],
+            "checked_pairs": 7056,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:28:00",
+              "/audit_event/created_at": "2026-12-15 04:27:59"
+            },
+            "wire_sha256": "078076e948e73393a6e62620955ab74616eeb550e6674accc26937236e2a326f",
+            "bytes": 66177459
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:19:23",
+              "2026-12-15 05:20:26"
+            ],
+            "checked_pairs": 4096,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:19:58",
+              "/audit_event/created_at": "2026-12-15 05:19:57"
+            },
+            "wire_sha256": "92b43e77dc346f531594ce86a3962185a5f3ad0cf2b5eb31a4080e3fa2e2790b",
+            "bytes": 66177459
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:06:25",
+              "2026-12-15 06:07:17"
+            ],
+            "checked_pairs": 2809,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:06:55",
+              "/audit_event/created_at": "2026-12-15 06:06:55"
+            },
+            "wire_sha256": "26606f906ee14874fa1abbb941b589b93fe89de225f6781e8d6562c7aec5b1ba",
+            "bytes": 66177459
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:19:58",
+          "/audit_event/created_at": "2026-12-15 05:19:57"
+        }
+      },
+      {
+        "index": 44,
+        "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save",
+        "kind": "authoritative_simulation",
+        "content_hash": "e90828c724401e01c413187a1a7751c2da270d0d62efc40eaf25be2ed5246c4f",
+        "segments": [
+          {
+            "bytes": 66179547,
+            "sha256": "5ec0fe250fd7957fef06efaaefe6b0cd7049195d69506f2acf0742db0acfdecd"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "e5fa2e2f2e7b737b7444badfcea3451109984672bc1578ca34e6e70208714287"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:38:54",
+              "2026-12-15 03:40:04"
+            ],
+            "checked_pairs": 5041,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:39:30",
+              "/audit_event/created_at": "2026-12-15 03:39:30"
+            },
+            "wire_sha256": "a6451d32097310d55513a0d1d04122e404dd8301404ec3dd6f51c87a7fea6398",
+            "bytes": 66180718
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:07:42",
+              "2026-12-15 04:08:55"
+            ],
+            "checked_pairs": 5476,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:08:22",
+              "/audit_event/created_at": "2026-12-15 04:08:21"
+            },
+            "wire_sha256": "72b9246a4f09161c9336d6b440f7f33153d8666ee9c6d11b3c5fcd5fcae18a13",
+            "bytes": 66180718
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:35:57",
+              "2026-12-15 04:37:14"
+            ],
+            "checked_pairs": 6084,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:36:39",
+              "/audit_event/created_at": "2026-12-15 04:36:39"
+            },
+            "wire_sha256": "89b5c02cf74dc1e4d5bf2b9b98b5027fac892d925480207f297896ac5b2abaa8",
+            "bytes": 66180718
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:27:01",
+              "2026-12-15 05:28:05"
+            ],
+            "checked_pairs": 4225,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:27:39",
+              "/audit_event/created_at": "2026-12-15 05:27:39"
+            },
+            "wire_sha256": "bbbbfb3ecf0dfdc32c856dc2dd700c4a8fdffb639cdc2bdd3740e70a3533c427",
+            "bytes": 66180718
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:12:19",
+              "2026-12-15 06:13:13"
+            ],
+            "checked_pairs": 3025,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:12:50",
+              "/audit_event/created_at": "2026-12-15 06:12:50"
+            },
+            "wire_sha256": "595b74bca17a35a00fe4c37c9b188721954b60e17156694f3203d2e5b3c5946c",
+            "bytes": 66180718
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:27:39",
+          "/audit_event/created_at": "2026-12-15 05:27:39"
+        }
+      },
+      {
+        "index": 48,
+        "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+        "kind": "ranking_preparation",
+        "content_hash": "5d332eb97e4feaddb0a770270ddbd841971b9cfdee8a5b60d25b3fc199ababd4",
+        "segments": [
+          {
+            "bytes": 66181679,
+            "sha256": "0e7370c858f7a201c0249fd58a31cd22be555f7f7912c152412ac02e0b431b7b"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "c700ad97959cf3ae65b7c59ee5ccdb66dac9e4910c9bebf6466eefc4ee9e79dd"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:39:55",
+              "2026-12-15 03:41:01"
+            ],
+            "checked_pairs": 4489,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:40:30",
+              "/audit_event/created_at": "2026-12-15 03:40:29"
+            },
+            "wire_sha256": "c6886ed82dbf3d395dea5f3de406283169154fa6b79e925cb1d2575281152bf4",
+            "bytes": 66182850
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:08:41",
+              "2026-12-15 04:09:52"
+            ],
+            "checked_pairs": 5184,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:09:20",
+              "/audit_event/created_at": "2026-12-15 04:09:20"
+            },
+            "wire_sha256": "70192a682f41adc58cd0178692e78bcd8523495a43afb44e8e8a6828dae0837d",
+            "bytes": 66182850
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:37:02",
+              "2026-12-15 04:38:17"
+            ],
+            "checked_pairs": 5776,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:37:43",
+              "/audit_event/created_at": "2026-12-15 04:37:42"
+            },
+            "wire_sha256": "a76b3b87e6cedfb3aa7b96c3d6b5de6de40fcb55fcc5f6b34b19d43910142eb4",
+            "bytes": 66182850
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:27:53",
+              "2026-12-15 05:28:58"
+            ],
+            "checked_pairs": 4356,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:28:31",
+              "/audit_event/created_at": "2026-12-15 05:28:30"
+            },
+            "wire_sha256": "bf5648be32b2b0ac3c6e21d035dbff3c372e163c97b65cc73a26f686648f82b3",
+            "bytes": 66182850
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:12:59",
+              "2026-12-15 06:13:51"
+            ],
+            "checked_pairs": 2809,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:13:30",
+              "/audit_event/created_at": "2026-12-15 06:13:29"
+            },
+            "wire_sha256": "518241dfd9bf335a50928733d70a3305c22022214e5ab9ad4e029acd1c4dc2b6",
+            "bytes": 66182850
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:28:31",
+          "/audit_event/created_at": "2026-12-15 05:28:30"
+        }
+      },
+      {
+        "index": 53,
+        "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+        "kind": "ranking_preparation",
+        "content_hash": "096fc832212212930f70eb3266859c89c63881695f46f34815e449592531bd26",
+        "segments": [
+          {
+            "bytes": 66212028,
+            "sha256": "03b2d61e254c37f4b82b53cb9374d67dd62847f26c577d41b747881777dd0270"
+          },
+          {
+            "bytes": 1130,
+            "sha256": "aba35c3d91a7a46cb71c2020473156267dd40c3dfce63665935a5c7231239c16"
+          },
+          {
+            "bytes": 3,
+            "sha256": "001fdc96bd5b6029bff95c70ab2f34d546d7b734fbee5d98c2d68c463ac52442"
+          }
+        ],
+        "observations": {
+          "a1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 03:41:47",
+              "2026-12-15 03:43:01"
+            ],
+            "checked_pairs": 5625,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 03:42:27",
+              "/audit_event/created_at": "2026-12-15 03:42:27"
+            },
+            "wire_sha256": "bc7fd50d29ff95469cde1e1fde4655ee13ad5fe36f2205e5f81f1c08dd41d1f4",
+            "bytes": 66213199
+          },
+          "b1": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:10:38",
+              "2026-12-15 04:11:54"
+            ],
+            "checked_pairs": 5929,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:11:19",
+              "/audit_event/created_at": "2026-12-15 04:11:18"
+            },
+            "wire_sha256": "65eb94456f668abf5a7db2cb5fc14ba742517bf55a7a2851c3c7555d05f7bb45",
+            "bytes": 66213199
+          },
+          "b2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 04:39:16",
+              "2026-12-15 04:40:38"
+            ],
+            "checked_pairs": 6889,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 04:40:00",
+              "/audit_event/created_at": "2026-12-15 04:40:00"
+            },
+            "wire_sha256": "685e457c33fac11eaec391d83d1c25729409c4f36d62c0a159f87fca372eb244",
+            "bytes": 66213199
+          },
+          "a2": {
+            "utc_bounds_seconds": [
+              "2026-12-15 05:29:43",
+              "2026-12-15 05:30:52"
+            ],
+            "checked_pairs": 4900,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 05:30:22",
+              "/audit_event/created_at": "2026-12-15 05:30:21"
+            },
+            "wire_sha256": "7a9810b2c74d2b2da76cc55eda831ad4f953c352a44c2037ce9db91ee1929f82",
+            "bytes": 66213199
+          },
+          "sample": {
+            "utc_bounds_seconds": [
+              "2026-12-15 06:14:25",
+              "2026-12-15 06:15:24"
+            ],
+            "checked_pairs": 3600,
+            "unique_match": {
+              "/saved_revision/created_at": "2026-12-15 06:14:57",
+              "/audit_event/created_at": "2026-12-15 06:14:56"
+            },
+            "wire_sha256": "9804227ef8383da39b36083cb815e56fa5846f5bf5c1903a01df4a811e05d6b9",
+            "bytes": 66213199
+          }
+        },
+        "observed_in_sqlite": {
+          "/saved_revision/created_at": "2026-12-15 05:30:22",
+          "/audit_event/created_at": "2026-12-15 05:30:21"
+        }
+      }
+    ]
+  }
+}

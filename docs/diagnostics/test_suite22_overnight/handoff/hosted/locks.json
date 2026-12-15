@@ -1,0 +1,592 @@
+{
+  "pin": "642e209574408af660c8c44713e6e6133812aad9",
+  "workflows_scanned": 60,
+  "explicit_references": 26,
+  "counts": {
+    "no_lock_only_trigger": 24,
+    "pr_without_path_filter": 1,
+    "no_pr": 1,
+    "literal_trigger": 7
+  },
+  "with_omissions": 18,
+  "scope": "Static inventory of explicit .lock.txt references after jobs, including matrix.lock indirection. A PR path is distinct from a job condition and from the commit used by a harness. Gaps do not imply that every manual benchmark should run automatically. No policy changes inferred.",
+  "files": [
+    {
+      "path": ".github/requirements/fast-ci-linux.lock.txt",
+      "blob": "b5494179da63434da3cbd1c35382d852daee3055"
+    },
+    {
+      "path": ".github/requirements/gen2-linux-arm64.lock.txt",
+      "blob": "d0d301b32cfdbcd2ee0a059c5ce19ac773072a2d"
+    },
+    {
+      "path": ".github/requirements/saved-branch-browser.lock.txt",
+      "blob": "809c1d4cc6651f3f264f3a1d4d5f7e29dcbc966d"
+    },
+    {
+      "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+      "blob": "b8156afc65fa7c1e87829dfe04b582715499ef59"
+    }
+  ],
+  "workflows": [
+    {
+      "workflow": ".github/workflows/calendar-internal-acceptance.yml",
+      "blob": "44a97dc2bbfaefede285f4ec7e36c135ea6c57c2",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened",
+      "paths_count": 11,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            49,
+            54,
+            197,
+            202,
+            339,
+            344,
+            447,
+            452
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            270,
+            280
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            390,
+            404
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "blob": "5ffb473faceec1b6e8033a8c1567b001932a9aaf",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 0,
+      "dispatch": false,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            47,
+            84,
+            93,
+            145,
+            151,
+            182,
+            188,
+            345,
+            351
+          ],
+          "selection": "pr_without_path_filter"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/claude-native-readers-acceptance.yml",
+      "blob": "a03050f887a04dd1749838a4fc5f8e8ebfaebcd7",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 43,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            92,
+            167
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            203
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/diagnostic-native-saved-writer-ab.yml",
+      "blob": "5cd156f6274b06393c83ddf8f3f16382ec040550",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 4,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            54
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/gen2-benchmark-fixture.yml",
+      "blob": "82e38dd505176ead118f29671533b7b1b90d02b2",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 4,
+      "dispatch": true,
+      "matrix_references": [
+        39
+      ],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            22
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            26
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/gen2-controlled-bench.yml",
+      "blob": "4ee04c932ffc9c0f14b99ca71bcb59e4cf210499",
+      "pull_request": false,
+      "types": null,
+      "paths_count": 0,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            95
+          ],
+          "selection": "no_pr"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/gen2-hybrid-platform.yml",
+      "blob": "cc35e27b189075fc15c3ff2f35eea83682e03935",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 15,
+      "dispatch": true,
+      "matrix_references": [
+        76
+      ],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            42
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/gen2-linux-arm64.lock.txt",
+          "lines": [
+            34
+          ],
+          "selection": "literal_trigger"
+        },
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            38
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/gen2-internal.yml",
+      "blob": "b8074764174475cd035d8fd3f7cb021d35f319f4",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 12,
+      "dispatch": false,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            41
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/internal-acceptance-bootstrap.yml",
+      "blob": "e46786f8de3b2a77609d0ab60f936bcfe5cf3ce9",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened",
+      "paths_count": 6,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            41,
+            55
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/manual-pair-browser-diagnostic.yml",
+      "blob": "ba2f0fae49263059b322b99e399526715ecaf780",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened",
+      "paths_count": 11,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            46,
+            60
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/native-week-aa-portability.yml",
+      "blob": "e3f1b0f00d4826c7786dc075921e77034650e56d",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 5,
+      "dispatch": true,
+      "matrix_references": [
+        49,
+        53
+      ],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            28
+          ],
+          "selection": "no_lock_only_trigger"
+        },
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            30
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/prealpha-fax-native-playability-audit.yml",
+      "blob": "00cb3c660c6cef76740f636fb9629008f6954b36",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 9,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            40,
+            45
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/prealpha-fax-qualification-geometry.yml",
+      "blob": "3d763e3c4a041d07acc001ca73469ddfec761d77",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 27,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            58,
+            63
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/prealpha-fax-reference-preparation.yml",
+      "blob": "3e07d31b5772e27844f928a0643fef7d2f080a96",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 11,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            43,
+            48
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/prealpha-match-paired-evidence.yml",
+      "blob": "0b30269cb81c96af5bba56a6a632638c0af3d781",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 4,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            32,
+            37
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/saved-branch-export-browser.yml",
+      "blob": "4e1f2a96ed62c987708c81340de3cb1e20ce61fd",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 8,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            37,
+            45
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/saved-branch-import-preview-browser.yml",
+      "blob": "58865c8b4291746a98cf95d6bd9eb4c60b800b97",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 8,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            38,
+            46
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/saved-v2-acceptance.yml",
+      "blob": "62a24131c35e3fd7d7fc8cc60db2deff71631420",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 7,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            42
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/test-suite-gen2-slots-pilot.yml",
+      "blob": "0ade89b43622ff62f9884aeddaa2b3f87c06f60c",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 2,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            29,
+            33
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/test-suite-preflight.yml",
+      "blob": "8dd8ba9574faf9fbaf2dfbd4d561de281b65368a",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 2,
+      "dispatch": false,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            29,
+            33,
+            65,
+            69
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/test-suite-selector-audit.yml",
+      "blob": "5eb48eb5373fb76a25321b0c727b88856516c680",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 3,
+      "dispatch": false,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            28
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/test-suite-storage-fixture.yml",
+      "blob": "0bb2572641a45de289123913bc4c7c88ffbffb7b",
+      "pull_request": true,
+      "types": null,
+      "paths_count": 1,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/fast-ci-linux.lock.txt",
+          "lines": [
+            44,
+            46
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/viewer-exact-player-comparison-browser.yml",
+      "blob": "d7e23675ef9c135727c69fffe3ef6f3d4045ea3f",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 5,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            34,
+            42
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/viewer-saved-public-roster-browser.yml",
+      "blob": "f295ac3ea8b616edf89483ca3cb82a943ecbefdb",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 5,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/saved-branch-browser.lock.txt",
+          "lines": [
+            34,
+            42
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/w30-internal-acceptance.yml",
+      "blob": "1770e572379bc3c3b61f2ee86a6782ee5342d5df",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened",
+      "paths_count": 12,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            47,
+            61
+          ],
+          "selection": "no_lock_only_trigger"
+        }
+      ]
+    },
+    {
+      "workflow": ".github/workflows/windows-preview.yml",
+      "blob": "55843cfb98e8d5e74e07be929fdac56c1fa0c5c2",
+      "pull_request": true,
+      "types": "opened, synchronize, reopened, ready_for_review",
+      "paths_count": 18,
+      "dispatch": true,
+      "matrix_references": [],
+      "locks": [
+        {
+          "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+          "lines": [
+            72,
+            86
+          ],
+          "selection": "literal_trigger"
+        }
+      ]
+    }
+  ]
+}

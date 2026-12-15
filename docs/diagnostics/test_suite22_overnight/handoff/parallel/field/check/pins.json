@@ -1,0 +1,104 @@
+{
+  "snapshot": "2026-12-15 07:51:24 UTC",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "upstream": {
+    "2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "2194": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+    "2195": "174781d2baf9b674802393a8b3c27f4b661f887f",
+    "2198": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+    "2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+    "2206": "035ac929f3ef9250922310291663be6db131c1bf",
+    "2207": "4c2951eb3248352bc934bb88bf9a3ccd2db96825"
+  },
+  "previous_local": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+  "parent_tree": "7d2ab3b9df86efceb6cdd9f346486d4ef2959a8e",
+  "patches": {
+    "2198": {
+      "parent": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "tip": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "paths": [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/api/test_gen2_history_restore.py",
+        "tests/experiment_gen2/test_fax_finals_publication.py",
+        "tests/experiment_gen2/test_history_lookup.py"
+      ],
+      "diff_sha256": "f3a9ead1e8ed0d61429c8e7ce68fbcba48ba445e36082d0f7aa9a499674562ab"
+    },
+    "2204": {
+      "parent": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "tip": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "paths": [
+        "docs/GEN2_ACTIVE_WEB.md",
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/experiment_gen2/active_read.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "src/beta_engine/experiment_gen2/snapshot_scan.py",
+        "tests/api/test_gen2_cooperative_history.py",
+        "web/src/pages/gen2/ActiveTour.tsx",
+        "web/src/pages/gen2/TourHistory.tsx",
+        "web/src/pages/gen2/active.test.tsx",
+        "web/src/pages/gen2/api.ts"
+      ],
+      "diff_sha256": "e7c6a56d88d99f4fdfdf8261179c4950e691b9a6f4e6131d8c593e745045e0f0"
+    },
+    "2206": {
+      "parent": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "tip": "035ac929f3ef9250922310291663be6db131c1bf",
+      "paths": [
+        "src/beta_engine/experiment_gen2/l5store.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/api/test_gen2_branch_ownership.py"
+      ],
+      "diff_sha256": "3b20562c1e7761e11830affd4bad0c2e77eb9a352d9a7f6439bfc531d4512346"
+    },
+    "2195": {
+      "parent": "642e209574408af660c8c44713e6e6133812aad9",
+      "tip": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "paths": [
+        "src/beta_engine/infrastructure/db/native_fork_source_projection.py",
+        "tests/infrastructure/test_native_fork_source_projection.py"
+      ],
+      "diff_sha256": "00bbc13e4f54eb270f93ea802bc0c84ef2b5651712e8279976d57468fca238d9"
+    },
+    "2225": {
+      "parent": "642e209574408af660c8c44713e6e6133812aad9",
+      "tip": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "paths": [
+        "docs/diagnostics/test_suite22_overnight/postsave/README.md",
+        "docs/diagnostics/test_suite22_overnight/postsave/archive-faults.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/closure-replay.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/collection.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/cycle-451e.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/independent-archive-67c45c0f.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/independent-archive-c370.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/independent-postsave-2c31d740.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/live-local.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/postsave-summary.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/scope.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/stale-head.json",
+        "docs/diagnostics/test_suite22_overnight/postsave/stream-451e.json",
+        "tests/api/test_calendar_tour_flow.py",
+        "tests/api/test_native_season_archive_wide.py",
+        "tests/api/test_saved_v2_long_seasons.py"
+      ],
+      "diff_sha256": "cdc5fb6c31b0303caa17132b163bc61c577b04b9fc04dae0f48c7ee2b4e0e778"
+    },
+    "W52": {
+      "parent": "7d259b62a2919c5094102ea32b325128e12c59f8",
+      "tip": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "paths": [
+        ".github/workflows/prealpha-w52-shared-input.yml",
+        "tests/tools/test_w52_inputs.py",
+        "tools/run_w52_inputs.py"
+      ],
+      "diff_sha256": "9f5895bbcc04ab7ed13f8f331fb2e3343de4d2413688f6ebf759cb2d1b4dceaa"
+    }
+  },
+  "one_shared_file": "src/beta_engine/experiment_gen2/runtime_l5.py",
+  "shared_blob": "b26f91ee1f384732cdbde8b2f8a7ff3e8515a32d",
+  "tree": "da588b56402f64f5b61bc1444e323e63432faa40",
+  "local_checkout": "e5d0b2a8724b7ca3a04d6f78e65b4a44b5dd79a5",
+  "method": "Apply unedited source diffs to a disposable Git index. Each initial blob must match the preceding validation tree. Require identical trees in forward and reverse order and exact return to the original tree after reverse application. All paths except runtime_l5.py match the designated tip verbatim. Exclude only the W52 documentation delta. No conflict resolution, production edits, remote writes or release credit."
+}

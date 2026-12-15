@@ -1,0 +1,47 @@
+{
+  "source": "tests/application/test_earth_world_package_run_integration.py",
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+  "old_sha256": "69c85c92d00731091c4d74c0945e3caf9e7ed6364f0b1dfc3da7247f100536f9",
+  "new_sha256": "7c3739ecb5062f70409fc908a626238170083e64e19b469a6cff744033daee7c",
+  "identical_assert_ast": 69,
+  "identical_request_and_driver_call_site_ast": 30,
+  "unchanged_test_functions": [
+    "test_earth_package_survives_real_run_generation_weeks_reopen_and_forks",
+    "test_fifa_earth_small_run_can_fork_and_continue_independently"
+  ],
+  "changed_helpers": [
+    "_apply_source_package",
+    "_verify_earth_post_transition_fork"
+  ],
+  "last_loads": {
+    "applied": {
+      "last_load": 129,
+      "release": 130
+    },
+    "preview": {
+      "last_load": 122,
+      "release": 130
+    },
+    "countries": {
+      "last_load": 317,
+      "release": 318
+    },
+    "replay_pool": {
+      "last_load": 341,
+      "release": 342
+    },
+    "pool_preview": {
+      "last_load": 341,
+      "release": 342
+    },
+    "world_preview": {
+      "last_load": 365,
+      "release": 372
+    },
+    "reopened_countries": {
+      "last_load": 445,
+      "release": 446
+    }
+  }
+}

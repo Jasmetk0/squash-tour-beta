@@ -1,0 +1,34 @@
+{
+  "a": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "node": "tests/api/test_saved_revision_history_api.py::test_saved_revision_history_api_supports_historical_branching",
+    "driver_sha256": "b15704e1b8a9fc05f3dc7e475934bcfab8c8fa24482d2bfb7447ba0663d8d0c6",
+    "measure_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+    "pytest_exit": 0,
+    "checks": {
+      "seed_sha256": "2e965aba42bcf1d53b4dfccdb55899eb5a6a26253df1ddc293d00adbd9369807",
+      "interrupted_backup_distinct": true,
+      "fresh_retry_matches": true,
+      "same_length_history_change_detected": true,
+      "same_row_counts": true,
+      "changed_created_at_detected_within_branch_only": true,
+      "unchanged_seed": true
+    }
+  },
+  "b": {
+    "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+    "node": "tests/api/test_saved_revision_history_api.py::test_saved_revision_history_api_supports_historical_branching",
+    "driver_sha256": "b15704e1b8a9fc05f3dc7e475934bcfab8c8fa24482d2bfb7447ba0663d8d0c6",
+    "measure_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+    "pytest_exit": 0,
+    "checks": {
+      "seed_sha256": "68724873a8ce69652407c3965e48b428d71ab5bfe98d35883660652b970e2388",
+      "interrupted_backup_distinct": true,
+      "fresh_retry_matches": true,
+      "same_length_history_change_detected": true,
+      "same_row_counts": true,
+      "changed_created_at_detected_within_branch_only": true,
+      "unchanged_seed": true
+    }
+  }
+}

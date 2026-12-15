@@ -1,0 +1,1971 @@
+{
+  "snapshot": [
+    "2026-12-15 05:08:20 UTC",
+    "2026-12-15 05:08:57 UTC"
+  ],
+  "method": "Latest PR head and first parent of the diagnostic merge checkout. ZIP digest, size and membership verified. Exactly the names of tests in changed pytest modules found in each Fast CI collection and results pair. Declaration edits compare Python ASTs, not transitive changes. Unmatched functions require review. Names or counts alone never certify execution. No separate preflight, ad hoc runs or release credit inferred. No shard re-verification in this supplement.",
+  "records": [
+    {
+      "pr": 2218,
+      "pr_head": "6926b38db4e91406b55a102b03d08158c1b95186",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "draft_at_read": true,
+      "fast_run": 49431315060,
+      "backend": "success",
+      "workflow_job": 152176556255,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_closed_ranking.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_closed_result_must_belong_to_its_edition",
+            "test_connection_changed_during_projection",
+            "test_new_suffix_does_not_authorize_an_old_missing_body",
+            "test_old_body_corrupted_during_transaction_then_rollback",
+            "test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple",
+            "test_replace_prefix_at_same_length_and_then_extend",
+            "test_staged_inputs_are_checked_even_after_a_good_read",
+            "test_submission_cannot_be_reused_for_another_owner",
+            "test_target_reorders_stably_and_uses_immutable_calendar",
+            "test_unrelated_staged_changes_do_not_bypass_dependency_check",
+            "test_warm_projection_revalidates_each_part"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_closed_ranking.py::test_closed_result_must_belong_to_its_edition": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_connection_changed_during_projection": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_new_suffix_does_not_authorize_an_old_missing_body": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_old_body_corrupted_during_transaction_then_rollback[tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_old_body_corrupted_during_transaction_then_rollback[tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple[body]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple[digest]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple[duplicate]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_ranking_summary_checks_source_before_using_a_warm_decoded_tuple[results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_replace_prefix_at_same_length_and_then_extend": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_staged_inputs_are_checked_even_after_a_good_read[0-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_staged_inputs_are_checked_even_after_a_good_read[0-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_staged_inputs_are_checked_even_after_a_good_read[1-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_staged_inputs_are_checked_even_after_a_good_read[1-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_submission_cannot_be_reused_for_another_owner[branch_id]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_submission_cannot_be_reused_for_another_owner[run_id]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_target_reorders_stably_and_uses_immutable_calendar": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_unrelated_staged_changes_do_not_bypass_dependency_check": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-body-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-body-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-page-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-page-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-segment-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[False-segment-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-body-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-body-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-page-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-page-tour.submissions]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-segment-tour.results]": "passed",
+            "tests/experiment_gen2/test_closed_ranking.py::test_warm_projection_revalidates_each_part[True-segment-tour.submissions]": "passed"
+          },
+          "blob": "6a1961ed7899cca225eeca8caa729dcc76e4c24d"
+        }
+      ],
+      "checkout": "c4dd9978a8707f731c68dfcf4c18c3c4d8d107f4",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16829761287,
+          "digest": "sha256:69fa7f3254900cbcbef884d9484055fb4c8e627403f3a9d1edd871d2ce32f64d",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 94124
+        },
+        {
+          "id": 16831728145,
+          "digest": "sha256:caf5cbfafb271926e74512e940b1b9e74c50425bc7aad22e24c782b453262335",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 94183
+        }
+      ],
+      "selected": 5437,
+      "ordered_ids_sha256": "1e823cfa76cf1139846076901317cfa764d37a50f639a4a229a1e3f8d6f0b356",
+      "outcomes": {
+        "passed": 5432,
+        "skipped": 5
+      },
+      "checkout_tree": "0a71a0bbb2130d0de3fd9fb14fe838b5adf06611"
+    },
+    {
+      "pr": 2220,
+      "pr_head": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "base": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "draft_at_read": true,
+      "fast_run": 49430511665,
+      "backend": "success",
+      "workflow_job": 152170552227,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_match_membership.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_absences_belong_to_one_query_and_never_supply_the_result",
+            "test_change_during_warm_read_drops_proof",
+            "test_damage_to_earlier_event_or_target_after_success",
+            "test_long_segment_checks_rows_beyond_the_bounded_proof",
+            "test_owner_is_checked_again_after_switch",
+            "test_position_and_transaction_invalidation",
+            "test_prior_good_read_cannot_authorize_foreign_locator",
+            "test_transaction_does_not_consume_or_publish_membership"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_match_membership.py::test_absences_belong_to_one_query_and_never_supply_the_result": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_change_during_warm_read_drops_proof[False]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_change_during_warm_read_drops_proof[True]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[external-0]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[external-1]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[external-2]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[external-3]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[local-0]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[local-1]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[local-2]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[local-3]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[staged-0]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[staged-1]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[staged-2]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_damage_to_earlier_event_or_target_after_success[staged-3]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_long_segment_checks_rows_beyond_the_bounded_proof": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_owner_is_checked_again_after_switch[branch_id]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_owner_is_checked_again_after_switch[run_id]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[committed]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[draft]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[pointer]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[replay]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[revision]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_position_and_transaction_invalidation[rollback]": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_prior_good_read_cannot_authorize_foreign_locator": "passed",
+            "tests/experiment_gen2/test_match_membership.py::test_transaction_does_not_consume_or_publish_membership": "passed"
+          },
+          "blob": "b83b90bc3fa73496cf70f6d40b3d25c930ae6fc2"
+        }
+      ],
+      "checkout": "ccaecdc8a35420371eff8e5e794d520a00a063f3",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16829047749,
+          "digest": "sha256:6fa8e9992b150316019f5a5cfc984ac789c01927bc4cc8093042980221c79591",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 94314
+        },
+        {
+          "id": 16831485359,
+          "digest": "sha256:ee0c7f3298e2ca1627c106281937ae320c358fe7eb40cb94deb50c993851c7bc",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 94404
+        }
+      ],
+      "selected": 5458,
+      "ordered_ids_sha256": "08d344f6b311851e6bbe7b7ccb428126c129af66bcc2b6958fe231dd556aa032",
+      "outcomes": {
+        "passed": 5453,
+        "skipped": 5
+      },
+      "checkout_tree": "0d8c5c0c29960f50dc673a4b1e64438ae577b781"
+    },
+    {
+      "pr": 2208,
+      "pr_head": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49414781352,
+      "backend": "success",
+      "workflow_job": 152144484503,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_internal.py",
+          "status": "modified",
+          "marks_in_source": [
+            "pr_critical",
+            "smoke"
+          ],
+          "direct_changes": [],
+          "unchanged_declarations": [
+            "test_internal_gen2_migration_play_replay_and_gen1_fallback",
+            "test_internal_serial_profile_has_an_explicit_rollback",
+            "test_serial_evidence_is_cleared_after_rejected_execution",
+            "test_serial_result_bytes_are_exact_and_scoped"
+          ],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_internal_gen2_migration_play_replay_and_gen1_fallback"
+          ],
+          "critical_results": {
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback": "passed",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution": "passed",
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped": "passed"
+          },
+          "blob": "4e2b5c7a354f643b96f1fef5564de5cacdf3364a"
+        }
+      ],
+      "checkout": "10ea05af3ebc780336f211b7ea34d0ad7893accb",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16820012035,
+          "digest": "sha256:657067d87da40a06a05b239af1d98c5f87967abdb7b0d150d8af622da13f8e30",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93601
+        },
+        {
+          "id": 16826949562,
+          "digest": "sha256:9910946770b59374cf4cb67ee19eb156e10d449c2c9aac84fe4dc6fca80e7f0e",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93653
+        }
+      ],
+      "selected": 5395,
+      "ordered_ids_sha256": "00e49434686ad7418502b7d11398de659ed4427a231142d8eca5114dd5dfb4c8",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "checkout_tree": "3fcd7b0583f838fd16f048103f8d93e0a460752e"
+    },
+    {
+      "pr": 2206,
+      "pr_head": "035ac929f3ef9250922310291663be6db131c1bf",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49413423896,
+      "backend": "success",
+      "workflow_job": 152143931699,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_branch_ownership.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_clean_migration_and_branch_writes_preserve_competing_draft",
+            "test_pointer_requires_its_own_saved_head"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_clean_migration_and_branch_writes_preserve_competing_draft"
+          ],
+          "critical_results": {
+            "tests/api/test_gen2_branch_ownership.py::test_pointer_requires_its_own_saved_head[foreign-branch]": "passed",
+            "tests/api/test_gen2_branch_ownership.py::test_pointer_requires_its_own_saved_head[foreign-run]": "passed",
+            "tests/api/test_gen2_branch_ownership.py::test_pointer_requires_its_own_saved_head[missing]": "passed",
+            "tests/api/test_gen2_branch_ownership.py::test_pointer_requires_its_own_saved_head[wrong-root]": "passed"
+          },
+          "blob": "909ce4385d24a576357625aacc9db15490ed637c"
+        }
+      ],
+      "checkout": "d6802b3fbdad7e3e9e91ba0339a16b6d942a7354",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16820900258,
+          "digest": "sha256:6baae80df0522a5076588068d22e9f79ca50b65b754471dec3818343dfda29af",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93641
+        },
+        {
+          "id": 16825903697,
+          "digest": "sha256:9f3c9c4d3934182dce7b5ea6d3151a9308491242bdf2f3248e33c89004ca2706",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93707
+        }
+      ],
+      "selected": 5399,
+      "ordered_ids_sha256": "731e1acfd70a9f4c31103c888bd39ab453282c2d46f208d7159a5818e3a097f0",
+      "outcomes": {
+        "passed": 5394,
+        "skipped": 5
+      },
+      "checkout_tree": "d1035785a095aeda5ab81775952876fb68d1813e"
+    },
+    {
+      "pr": 2204,
+      "pr_head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49412351771,
+      "backend": "success",
+      "workflow_job": 152137271107,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_cooperative_history.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize"
+          ],
+          "direct_changes": [
+            "test_interrupt_before_next_event",
+            "test_local_sqlite_mutation_invalidates_detail_and_complete_history",
+            "test_repeated_cancellation_keeps_reader_admission_until_drain"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_interrupt_before_next_event",
+            "test_local_sqlite_mutation_invalidates_detail_and_complete_history",
+            "test_repeated_cancellation_keeps_reader_admission_until_drain"
+          ],
+          "critical_results": {},
+          "blob": "eac593e420a97ecb882529359a546c2dec9cecbd"
+        }
+      ],
+      "checkout": "665d24c578108f610f389241b9ead709129ba5c6",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818339937,
+          "digest": "sha256:56e7f4048d2e480a64d5ea4446d67f5e0307eead92f891befaddae081da575f7",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93602
+        },
+        {
+          "id": 16825886905,
+          "digest": "sha256:ef512728facb6b59d3dcaa3cc954d9ae1f37d949a5e1e0a0d639a2b78ab2ca47",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93653
+        }
+      ],
+      "selected": 5395,
+      "ordered_ids_sha256": "00e49434686ad7418502b7d11398de659ed4427a231142d8eca5114dd5dfb4c8",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "checkout_tree": "2db0e7f30f494eff066fcf2e05a9e9bda43c74d6"
+    },
+    {
+      "pr": 2203,
+      "pr_head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft_at_read": true,
+      "fast_run": 49412159384,
+      "backend": "success",
+      "workflow_job": 152142067824,
+      "test_modules": [
+        {
+          "path": "tests/tools/test_diagnostic_arguments.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_all_dispatches_known_scenarios_only",
+            "test_counts_must_be_positive_integers",
+            "test_pair_all_compares_each_scenario_in_abba_order",
+            "test_pair_rejects_non_scenarios_before_even_the_first_sample",
+            "test_pair_uses_worktree_as_cwd_and_keeps_interpreter_arguments_fixed",
+            "test_port_errors_precede_fixture_creation",
+            "test_ports_include_both_endpoints"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/tools/test_diagnostic_arguments.py::test_all_dispatches_known_scenarios_only": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_counts_must_be_positive_integers[-1]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_counts_must_be_positive_integers[0]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_counts_must_be_positive_integers[1.5]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_counts_must_be_positive_integers[one]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_pair_all_compares_each_scenario_in_abba_order": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_pair_rejects_non_scenarios_before_even_the_first_sample[--help]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_pair_rejects_non_scenarios_before_even_the_first_sample[single set]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_pair_rejects_non_scenarios_before_even_the_first_sample[unknown]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_pair_uses_worktree_as_cwd_and_keeps_interpreter_arguments_fixed": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[-1---api-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[-1---web-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[0---api-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[0---web-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[65536---api-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[65536---web-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[bad---api-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_port_errors_precede_fixture_creation[bad---web-port]": "passed",
+            "tests/tools/test_diagnostic_arguments.py::test_ports_include_both_endpoints": "passed"
+          },
+          "blob": "91055b280e200c049133555d744f8011153bf449"
+        }
+      ],
+      "checkout": "45ef8d4550193ddc32fe6297c2fa79049eb7d9f6",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818884032,
+          "digest": "sha256:47ded87fdbfec8a4dfab82341ab4544829895b103e7663ca5ae2f8bf717fc2b1",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90388
+        },
+        {
+          "id": 16826297835,
+          "digest": "sha256:668305556edc332fdd929b4bbf1ef3facf6b5dc1977bc001a513a4e9f1a13882",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 90442
+        }
+      ],
+      "selected": 5178,
+      "ordered_ids_sha256": "9c07f6414b0446540a2b8cfd9cb1c8a8831f9972b4d848b214fea108076882f4",
+      "outcomes": {
+        "passed": 5173,
+        "skipped": 5
+      },
+      "checkout_tree": "ef3b163202c3cabb3290ab0b8b89c993faa00f84"
+    },
+    {
+      "pr": 2209,
+      "pr_head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft_at_read": true,
+      "fast_run": 49414839702,
+      "backend": "success",
+      "workflow_job": 152135141010,
+      "test_modules": [
+        {
+          "path": "tests/tools/test_native_signed_season_evidence.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_cli_checks_edition_plan_before_writing_evidence"
+          ],
+          "unchanged_declarations": [
+            "test_80_planned_is_not_80_confirmed_and_minimum_is_a_real_gate",
+            "test_actual_pure_groups_v2_can_be_completed_without_fake_finalists",
+            "test_cli_rejects_an_explicit_null_edition_plan",
+            "test_cli_stops_on_unavailable_signed_source_without_creating_evidence",
+            "test_expected_editions_must_be_confirmed_in_their_planned_weeks",
+            "test_forged_or_inconsistent_signed_aggregate_must_fail",
+            "test_http_reader_is_read_only_with_real_ephemeral_http_server",
+            "test_in_progress_season_cannot_be_fabricated_from_two_closed_seasons",
+            "test_invalid_or_incompatible_edition_plan_cannot_pass",
+            "test_source_head_changes_mid_scan_fail_closed_even_when_all_rows_look_valid",
+            "test_two_completed_real_edition_summaries_reconcile_with_all_six_records"
+          ],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/tools/test_native_signed_season_evidence.py::test_80_planned_is_not_80_confirmed_and_minimum_is_a_real_gate": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_actual_pure_groups_v2_can_be_completed_without_fake_finalists": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_cli_checks_edition_plan_before_writing_evidence": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_cli_rejects_an_explicit_null_edition_plan": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_cli_stops_on_unavailable_signed_source_without_creating_evidence": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_expected_editions_must_be_confirmed_in_their_planned_weeks": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-Missing actual final-week]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-another Saved Run/Branch/HEAD0]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-another Saved Run/Branch/HEAD1]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-awarded Edition points disagree]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-boundary, ranking or completed count]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-co-holders differ]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-count differs0]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-count differs1]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-differs]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-disagrees]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-historical record differs]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-incomplete champion/finalist]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-missing, repeated or noncontiguous]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_forged_or_inconsistent_signed_aggregate_must_fail[<lambda>-titles do not reconcile]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_http_reader_is_read_only_with_real_ephemeral_http_server": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_in_progress_season_cannot_be_fabricated_from_two_closed_seasons": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-Signed season label differs]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-Signed season width differs]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-cover every required season]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-invalid week]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-repeats expected Edition]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_invalid_or_incompatible_edition_plan_cannot_pass[<lambda>-too few expected Editions]": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_source_head_changes_mid_scan_fail_closed_even_when_all_rows_look_valid": "passed",
+            "tests/tools/test_native_signed_season_evidence.py::test_two_completed_real_edition_summaries_reconcile_with_all_six_records": "passed"
+          },
+          "blob": "5e1b12a55b6dae71eaa3922f6d0af7dabe7864c2"
+        },
+        {
+          "path": "tests/tools/test_report_output.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_existing_input_is_not_truncated_via_hard_link",
+            "test_existing_report_can_be_replaced_from_relative_or_absolute_paths",
+            "test_output_alias_changed_at_open_cannot_truncate_input",
+            "test_real_fax_report_cannot_replace_template_or_create_absent_registry",
+            "test_resolved_relative_alias_of_missing_input_is_not_created"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/tools/test_report_output.py::test_existing_input_is_not_truncated_via_hard_link": "passed",
+            "tests/tools/test_report_output.py::test_existing_report_can_be_replaced_from_relative_or_absolute_paths": "passed",
+            "tests/tools/test_report_output.py::test_output_alias_changed_at_open_cannot_truncate_input": "passed",
+            "tests/tools/test_report_output.py::test_real_fax_report_cannot_replace_template_or_create_absent_registry[main0]": "passed",
+            "tests/tools/test_report_output.py::test_real_fax_report_cannot_replace_template_or_create_absent_registry[main1]": "passed",
+            "tests/tools/test_report_output.py::test_resolved_relative_alias_of_missing_input_is_not_created": "passed"
+          },
+          "blob": "53feb1f189dd3baeb8e64b37791034cb538bc5e0"
+        }
+      ],
+      "checkout": "be63a6a9bd45bc3527a419161457a845c73536e5",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16820430771,
+          "digest": "sha256:eae092188484ce739d83e742de001354a4499af35e7a68c20036101c03c48c71",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90279
+        },
+        {
+          "id": 16826071654,
+          "digest": "sha256:157ae3ee9cb72d31fa52b839810f29ec264d8bed174fe99e9bc1d0c44e8c0655",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 90332
+        }
+      ],
+      "selected": 5165,
+      "ordered_ids_sha256": "ab96280f1a47cad2525b5cd9ba6f6d1378d1d957bf78b0fb06cdc3cf0a6d826f",
+      "outcomes": {
+        "passed": 5160,
+        "skipped": 5
+      },
+      "checkout_tree": "fcae5ffd58e5488bed6d86ad35c18d777201287e"
+    },
+    {
+      "pr": 2199,
+      "pr_head": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49411491691,
+      "backend": "success",
+      "workflow_job": 152119467110,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_internal.py",
+          "status": "modified",
+          "marks_in_source": [
+            "pr_critical",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_slot_assembly_uses_original_result_chunks_in_canonical_order"
+          ],
+          "unchanged_declarations": [
+            "test_internal_gen2_migration_play_replay_and_gen1_fallback",
+            "test_internal_serial_profile_has_an_explicit_rollback",
+            "test_serial_evidence_is_cleared_after_rejected_execution",
+            "test_serial_result_bytes_are_exact_and_scoped"
+          ],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_internal_gen2_migration_play_replay_and_gen1_fallback"
+          ],
+          "critical_results": {
+            "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback": "passed",
+            "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution": "passed",
+            "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped": "passed",
+            "tests/api/test_gen2_internal.py::test_slot_assembly_uses_original_result_chunks_in_canonical_order": "passed"
+          },
+          "blob": "f1339a0ec48f54e261e21685ea867d65f77535ee"
+        }
+      ],
+      "checkout": "b92b9a473397510187f1a4dca768d89f0011bee9",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16819070540,
+          "digest": "sha256:1205dbd2b8757156e382ad801c2def0654d25363ab40bebbf1383a01a824824d",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93626
+        },
+        {
+          "id": 16822403411,
+          "digest": "sha256:bfab8efba37ac4d388d689b420d63d0d1e361dc1e01bc70955737c6cca4eee92",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93683
+        }
+      ],
+      "selected": 5396,
+      "ordered_ids_sha256": "40c73c759159cffc4b570d68150bcd53776bec00112233c66cda422d40016ee7",
+      "outcomes": {
+        "passed": 5391,
+        "skipped": 5
+      },
+      "checkout_tree": "3f44fb1cc477eca5ae517851d5e56b72b9493e7d"
+    },
+    {
+      "pr": 2215,
+      "pr_head": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49420541422,
+      "backend": "success",
+      "workflow_job": 152164850240,
+      "test_modules": [
+        {
+          "path": "tests/api/test_phase8_contribution_batch.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_duplicate_edition_is_rejected_before_dispatch",
+            "test_grouped_page_is_atomic_for_shared_segments"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/api/test_phase8_contribution_batch.py::test_duplicate_edition_is_rejected_before_dispatch": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[cancel]": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[corrupt]": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[foreign]": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[missing]": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[none]": "passed",
+            "tests/api/test_phase8_contribution_batch.py::test_grouped_page_is_atomic_for_shared_segments[stale]": "passed"
+          },
+          "blob": "02ef09aab15660d7d635f14efd7afe35e3696761"
+        }
+      ],
+      "checkout": "8dc4dd7e925fa91bc650dc328029983ad1cf3432",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16824828526,
+          "digest": "sha256:1431e2ed392ac7d06b9cb7e104b21e2cbaad1da1de74882685d7814f1cf7d423",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93687
+        },
+        {
+          "id": 16829003770,
+          "digest": "sha256:781e5bae40bf99aed2ac80d7c2c9e6e0195dc51e444cc8d76d637e471f241eab",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93758
+        }
+      ],
+      "selected": 5402,
+      "ordered_ids_sha256": "b24e28921f55387ab59f99efffe4e8d4e340c68f7d56ec14329b294ce08f89e3",
+      "outcomes": {
+        "passed": 5397,
+        "skipped": 5
+      },
+      "checkout_tree": "7b6bd057fcd8429237795c26089c4014faa85401"
+    },
+    {
+      "pr": 2207,
+      "pr_head": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+      "base": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "draft_at_read": true,
+      "fast_run": 49418111865,
+      "backend": "success",
+      "workflow_job": 152156380889,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_phase8_bench.py",
+          "status": "added",
+          "marks_in_source": [
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_all_available_codecs_and_measurements",
+            "test_page_cdc_limits_and_sidecar_rejection",
+            "test_segment_payload_is_not_equivalent_to_reencoded_content",
+            "test_shared_frames_survive_absent_older_index_and_detect_corruption"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_all_available_codecs_and_measurements",
+            "test_page_cdc_limits_and_sidecar_rejection",
+            "test_segment_payload_is_not_equivalent_to_reencoded_content",
+            "test_shared_frames_survive_absent_older_index_and_detect_corruption"
+          ],
+          "critical_results": {},
+          "blob": "e64cc92f128dd671d6b9e9a5315d4ca8065cdf20"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_budget.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_account_space_is_an_independent_limit",
+            "test_cli_rejects_duplicate_fields_and_exposes_only_aggregates",
+            "test_dry_run_counts_physical_files_versions_and_transient_peak",
+            "test_each_missing_scope_blocks_even_with_zero_new_bytes",
+            "test_growth_scenarios_share_only_first_season_per_career",
+            "test_refuse_contradictions_unverified_reuse_and_bad_amounts",
+            "test_shared_project_limit_includes_transient_amplification"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_account_space_is_an_independent_limit",
+            "test_cli_rejects_duplicate_fields_and_exposes_only_aggregates",
+            "test_dry_run_counts_physical_files_versions_and_transient_peak",
+            "test_each_missing_scope_blocks_even_with_zero_new_bytes",
+            "test_growth_scenarios_share_only_first_season_per_career",
+            "test_refuse_contradictions_unverified_reuse_and_bad_amounts",
+            "test_shared_project_limit_includes_transient_amplification"
+          ],
+          "critical_results": {},
+          "blob": "aebfddff4356973d57ef02fdd3237ae0938e48c3"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_catalog.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_catalog_estimate_is_nonpublishing_and_bounds_first_upload",
+            "test_cold_cache_space_checked_before_first_write",
+            "test_damage_has_no_playing_copy",
+            "test_exclusive_publication_and_duplicate_names",
+            "test_forged_even_if_repinned",
+            "test_inventory_checks_membership_and_origin",
+            "test_publication_requires_inventory_of_all_older_objects",
+            "test_real_save_restart_from_independent_local_transport",
+            "test_recover_ambiguous_transfer_without_replacing_prior",
+            "test_resumable_cache_and_missing_pack",
+            "test_swapped_slices_and_oversized_block",
+            "test_unknown_inventory_or_over_budget_sends_nothing",
+            "test_unreferenced_slice_not_sent_to_new_destination"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_catalog_estimate_is_nonpublishing_and_bounds_first_upload",
+            "test_cold_cache_space_checked_before_first_write",
+            "test_damage_has_no_playing_copy",
+            "test_exclusive_publication_and_duplicate_names",
+            "test_forged_even_if_repinned",
+            "test_inventory_checks_membership_and_origin",
+            "test_publication_requires_inventory_of_all_older_objects",
+            "test_real_save_restart_from_independent_local_transport",
+            "test_recover_ambiguous_transfer_without_replacing_prior",
+            "test_resumable_cache_and_missing_pack",
+            "test_swapped_slices_and_oversized_block",
+            "test_unknown_inventory_or_over_budget_sends_nothing",
+            "test_unreferenced_slice_not_sent_to_new_destination"
+          ],
+          "critical_results": {},
+          "blob": "0345eacc11561ec8fdef6b7caddddd70c8f3c90a"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_drive.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_changed_object_is_not_returned",
+            "test_conflict_requires_byte_for_byte_readback",
+            "test_exhausted_transient_failures_are_bounded",
+            "test_invalid_progress_never_sends_another_chunk",
+            "test_lost_ack_does_not_duplicate_upload",
+            "test_permanent_errors_do_not_echo_response_or_retry",
+            "test_publication_needs_a_pinned_project",
+            "test_read_only_default_and_no_implicit_identifiers",
+            "test_recheck_private_folder_after_session_creation",
+            "test_recover_partial_upload_only_after_querying_status",
+            "test_resume_cannot_redirect_and_no_progress_is_bounded",
+            "test_retry_download_then_fail_closed_for_oversized_data",
+            "test_unbounded_or_untrusted_size_denied_before_media",
+            "test_unknown_or_shared_scope_denied_before_media",
+            "test_untrusted_location_or_redirect_rejected_before_body"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_changed_object_is_not_returned",
+            "test_conflict_requires_byte_for_byte_readback",
+            "test_exhausted_transient_failures_are_bounded",
+            "test_invalid_progress_never_sends_another_chunk",
+            "test_lost_ack_does_not_duplicate_upload",
+            "test_permanent_errors_do_not_echo_response_or_retry",
+            "test_publication_needs_a_pinned_project",
+            "test_read_only_default_and_no_implicit_identifiers",
+            "test_recheck_private_folder_after_session_creation",
+            "test_recover_partial_upload_only_after_querying_status",
+            "test_resume_cannot_redirect_and_no_progress_is_bounded",
+            "test_retry_download_then_fail_closed_for_oversized_data",
+            "test_unbounded_or_untrusted_size_denied_before_media",
+            "test_unknown_or_shared_scope_denied_before_media",
+            "test_untrusted_location_or_redirect_rejected_before_body"
+          ],
+          "critical_results": {},
+          "blob": "78b15dbba8456aac96c9cfe3ee7c46cfd5f822df"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_inventory.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_broken_pagination_and_concurrent_changes_block_scan",
+            "test_ceiling_requires_authoritative_extra_bound_and_never_reports_exact_usage",
+            "test_out_of_band_document_history_is_bound_to_size_and_version",
+            "test_recursive_paginated_private_inventory_counts_versions_trash_and_copies",
+            "test_refuse_unknown_space_unscoped_roots_and_unaccounted_destinations",
+            "test_unverifiable_file_blocks_scan"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_broken_pagination_and_concurrent_changes_block_scan",
+            "test_ceiling_requires_authoritative_extra_bound_and_never_reports_exact_usage",
+            "test_out_of_band_document_history_is_bound_to_size_and_version",
+            "test_recursive_paginated_private_inventory_counts_versions_trash_and_copies",
+            "test_refuse_unknown_space_unscoped_roots_and_unaccounted_destinations",
+            "test_unverifiable_file_blocks_scan"
+          ],
+          "critical_results": {},
+          "blob": "4b87dafd9a85501104794d7cee129ba306563963"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_payload.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages",
+            "test_refuse_damaged_inverse_map",
+            "test_refuse_interior_pointer_cycle"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages",
+            "test_refuse_damaged_inverse_map",
+            "test_refuse_interior_pointer_cycle"
+          ],
+          "critical_results": {},
+          "blob": "0dbad919cb8b11ef6dee98d72a429fa74224280d"
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_reference.py",
+          "status": "added",
+          "marks_in_source": [
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_no_shared_authority_and_no_id_path_traversal",
+            "test_separate_cli_processes_and_save_after_local_restore"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_no_shared_authority_and_no_id_path_traversal",
+            "test_separate_cli_processes_and_save_after_local_restore"
+          ],
+          "critical_results": {},
+          "blob": "e9d7cf0b5d38431b18376c96a5de7dadd758cf5d"
+        }
+      ],
+      "checkout": "6465f45011fcba4b85f0bc945c0646cc5e032c4b",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16824176530,
+          "digest": "sha256:b1e7aa520eb7fc310fc66bc72e26ab894c7fbad0341df0a7d05cf44523b754c1",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93605
+        },
+        {
+          "id": 16829317688,
+          "digest": "sha256:fe340c07e28b929ec21cd5c95b7c8cbb8c443e1b56ee48e8dd447920a181a196",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93653
+        }
+      ],
+      "selected": 5395,
+      "ordered_ids_sha256": "00e49434686ad7418502b7d11398de659ed4427a231142d8eca5114dd5dfb4c8",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "checkout_tree": "be16b9500ef16b88a81a1480443624cddae6768c"
+    },
+    {
+      "pr": 2196,
+      "pr_head": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49410750942,
+      "backend": "success",
+      "workflow_job": 152097726084,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_inspection_workers.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_fast_slot_hint_never_proves_schema_or_owner",
+            "test_streamed_event_rejects_mutation_and_does_not_publish_partial_match_hashes"
+          ],
+          "unchanged_declarations": [
+            "test_changed_plan_inputs_and_week_failure_do_not_share_success",
+            "test_no_worker_rows_survive_duplicate_or_split_week",
+            "test_spawned_readers_authenticate_payloads_and_never_see_drafts",
+            "test_tournament_and_award_hash_exact_original_bytes_and_owner"
+          ],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_spawned_readers_authenticate_payloads_and_never_see_drafts"
+          ],
+          "critical_results": {
+            "tests/api/test_gen2_inspection_workers.py::test_changed_plan_inputs_and_week_failure_do_not_share_success": "passed",
+            "tests/api/test_gen2_inspection_workers.py::test_fast_slot_hint_never_proves_schema_or_owner[branch_id]": "passed",
+            "tests/api/test_gen2_inspection_workers.py::test_fast_slot_hint_never_proves_schema_or_owner[run_id]": "passed",
+            "tests/api/test_gen2_inspection_workers.py::test_no_worker_rows_survive_duplicate_or_split_week": "passed",
+            "tests/api/test_gen2_inspection_workers.py::test_streamed_event_rejects_mutation_and_does_not_publish_partial_match_hashes": "passed",
+            "tests/api/test_gen2_inspection_workers.py::test_tournament_and_award_hash_exact_original_bytes_and_owner": "passed"
+          },
+          "blob": "bceaa09f2ab604f179d410859d9989d84c05fcf7"
+        }
+      ],
+      "checkout": "e733ad00baf79b5e22133bd6458bdba9024131e6",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818615744,
+          "digest": "sha256:67a5fa44e3ccba516cd24df3702f3b0847b2d5b1fcb3b44fff5ce429bf39cd3f",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93664
+        },
+        {
+          "id": 16819384075,
+          "digest": "sha256:ad473ad022067d862b97c2461a0b969349387f3f2bf4c44f758ab13b0f77351b",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93721
+        }
+      ],
+      "selected": 5398,
+      "ordered_ids_sha256": "eee887339adbdd98cc687f26fefd2e76bb8c320e9fa6c161d2481a993fd00159",
+      "outcomes": {
+        "passed": 5393,
+        "skipped": 5
+      },
+      "checkout_tree": "4777d3fa6de2a5839d2b2963c8703b90226c1233"
+    },
+    {
+      "pr": 2212,
+      "pr_head": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49415775309,
+      "backend": "success",
+      "workflow_job": 152161335195,
+      "test_modules": [
+        {
+          "path": "tests/api/test_prestart_entry_retry.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_confirmed_retry_before_and_after_save_checks_the_head",
+            "test_missing_or_unexpected_authority_is_never_repaired_by_retry",
+            "test_rejected_application_has_no_missing_submission"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/api/test_prestart_entry_retry.py::test_confirmed_retry_before_and_after_save_checks_the_head": "passed",
+            "tests/api/test_prestart_entry_retry.py::test_missing_or_unexpected_authority_is_never_repaired_by_retry[audit]": "passed",
+            "tests/api/test_prestart_entry_retry.py::test_missing_or_unexpected_authority_is_never_repaired_by_retry[extra]": "passed",
+            "tests/api/test_prestart_entry_retry.py::test_missing_or_unexpected_authority_is_never_repaired_by_retry[slot]": "passed",
+            "tests/api/test_prestart_entry_retry.py::test_missing_or_unexpected_authority_is_never_repaired_by_retry[submission]": "passed",
+            "tests/api/test_prestart_entry_retry.py::test_rejected_application_has_no_missing_submission": "passed"
+          },
+          "blob": "d6970fe8ecd239077e24fc115d05643572d4010f"
+        }
+      ],
+      "checkout": "ebd8a0b0f068bb3ac66a6b5f12cf3e374607c5b6",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16821113025,
+          "digest": "sha256:bc13ddb5c79d2887f1e2517e882c25a9e3f4be0bfec53ef7910fb73450f06b67",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93690
+        },
+        {
+          "id": 16828898319,
+          "digest": "sha256:a01abed7d50664748b31d1446a06f0bf551a8ab6111e32f25aa8c51e159a572a",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93745
+        }
+      ],
+      "selected": 5401,
+      "ordered_ids_sha256": "bb5629e9b11d319a42006b02886a24c9e2a05ee1389a777042f77fd73e8644fc",
+      "outcomes": {
+        "passed": 5396,
+        "skipped": 5
+      },
+      "checkout_tree": "a828e2187281f2bd542f19ab4df592a06c42b417"
+    },
+    {
+      "pr": 2201,
+      "pr_head": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49411783933,
+      "backend": "success",
+      "workflow_job": 152114861761,
+      "test_modules": [
+        {
+          "path": "tests/api/test_prestart_public_evidence.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_changed_publication_is_read_again_after_success",
+            "test_foreign_notice_and_action_cannot_borrow_valid_professional",
+            "test_publication_cutoff_is_independent_of_draw_iteration_order",
+            "test_same_ordinal_requires_exact_clock_and_original_turn_pro",
+            "test_two_applicants_share_publication_only_inside_one_request"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/api/test_prestart_public_evidence.py::test_changed_publication_is_read_again_after_success": "passed",
+            "tests/api/test_prestart_public_evidence.py::test_foreign_notice_and_action_cannot_borrow_valid_professional[branch_id]": "passed",
+            "tests/api/test_prestart_public_evidence.py::test_foreign_notice_and_action_cannot_borrow_valid_professional[run_id]": "passed",
+            "tests/api/test_prestart_public_evidence.py::test_publication_cutoff_is_independent_of_draw_iteration_order": "passed",
+            "tests/api/test_prestart_public_evidence.py::test_same_ordinal_requires_exact_clock_and_original_turn_pro": "passed",
+            "tests/api/test_prestart_public_evidence.py::test_two_applicants_share_publication_only_inside_one_request": "passed"
+          },
+          "blob": "1153285be72004be975c7c8fa77aaa4bad1096e0"
+        }
+      ],
+      "checkout": "99a43294fc9a31e01543df9d5193e41833d634bb",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818302279,
+          "digest": "sha256:ddf82a40014db129767142f8312bd3408338c28debf4d0e7a26e165f8204ec2f",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93712
+        },
+        {
+          "id": 16823941231,
+          "digest": "sha256:a7a20fba0df203e6d8e7543aaa56d7c417dd1070b9cfdc758ff0f7be09bee597",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93786
+        }
+      ],
+      "selected": 5401,
+      "ordered_ids_sha256": "c1081ba4d1fb362c62fd053a370b40da0f31ac18cf9301f7b719e537d5c65c04",
+      "outcomes": {
+        "passed": 5396,
+        "skipped": 5
+      },
+      "checkout_tree": "de58f4bcf478472daeb19aedb8a61afbdada37f4"
+    },
+    {
+      "pr": 2200,
+      "pr_head": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49411781130,
+      "backend": "success",
+      "workflow_job": 152125656936,
+      "test_modules": [
+        {
+          "path": "tests/api/test_fax_opening_ledger.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_changed_calendar_audit_after_a_successful_read",
+            "test_foreign_package_cannot_bind_by_same_player_and_source",
+            "test_rehashed_submission_must_match_exact_verdict",
+            "test_same_original_submission_after_reopen",
+            "test_saved_decision_slot_must_match_its_resolved_copy"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/api/test_fax_opening_ledger.py::test_changed_calendar_audit_after_a_successful_read": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_foreign_package_cannot_bind_by_same_player_and_source[branch_id]": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_foreign_package_cannot_bind_by_same_player_and_source[run_id]": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_rehashed_submission_must_match_exact_verdict[provenance]": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_rehashed_submission_must_match_exact_verdict[validation_authority_id]": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_same_original_submission_after_reopen": "passed",
+            "tests/api/test_fax_opening_ledger.py::test_saved_decision_slot_must_match_its_resolved_copy": "passed"
+          },
+          "blob": "088e8f13e9a363cb5f018b63aad5bce4b39dc58e"
+        }
+      ],
+      "checkout": "f67bb5a5160dd4ce247bfb7bab9ce6dec60fe6f8",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818396726,
+          "digest": "sha256:a704476e18a814360afa144cdc2498aba1e7f81154beb43050e1fe34c3fdbcc1",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93724
+        },
+        {
+          "id": 16825520310,
+          "digest": "sha256:603725ae5959fc86c6b08d97bc2ce4f7b9d00dd083ed88c17b6ad2808753d097",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93787
+        }
+      ],
+      "selected": 5402,
+      "ordered_ids_sha256": "0afa7d7eec08e7eca009477722494ecb9fd4c28c3787702204f702c5453e52be",
+      "outcomes": {
+        "passed": 5397,
+        "skipped": 5
+      },
+      "checkout_tree": "9b61cc259e67c900562f8541d969696b3f7930a2"
+    },
+    {
+      "pr": 2214,
+      "pr_head": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft_at_read": true,
+      "fast_run": 49416186396,
+      "backend": "success",
+      "workflow_job": 152160776639,
+      "test_modules": [
+        {
+          "path": "tests/domain/test_calendar_official_ranking.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_ordinal_and_calendar_projection_reject_identical_invalid_positions",
+            "test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons"
+          ],
+          "unchanged_declarations": [
+            "test_W80_saves_week80_and_unambiguous_correction_and_bestN",
+            "test_W_expiry_across_season_and_exact_boundary",
+            "test_disciplinary_zero_reduces_bestN_and_expires_in_real_weeks",
+            "test_final_week_completed_edition_first_publishes_next_season",
+            "test_fingerprint_and_rows_deterministic_under_input_order",
+            "test_invalid_weeks_invalid_publishing_and_future_sources_fail_closed",
+            "test_legacy_W61_official_results_and_policies_remain_semantically_identical",
+            "test_multi_player_W61_ranking_bestN_and_disciplinary_zero_match_legacy",
+            "test_old_calendar_immutability_and_new_extension_remains_explicit",
+            "test_policy_inherits_actual_bestN_and_zero_points_rank_profile",
+            "test_previous_week_lineage_across_calendar_season_boundary",
+            "test_serialized_corruption_cannot_inject_ineligible_result_or_foreign_zero",
+            "test_tour_entry_is_next_week_only_and_retired_are_hidden",
+            "test_unknown_id_duplicate_facts_and_foreign_zero_fail_closed"
+          ],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/domain/test_calendar_official_ranking.py::test_W80_saves_week80_and_unambiguous_correction_and_bestN": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[52]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[61]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[80]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_disciplinary_zero_reduces_bestN_and_expires_in_real_weeks": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_final_week_completed_edition_first_publishes_next_season[52]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_final_week_completed_edition_first_publishes_next_season[61]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_final_week_completed_edition_first_publishes_next_season[80]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_fingerprint_and_rows_deterministic_under_input_order": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_invalid_weeks_invalid_publishing_and_future_sources_fail_closed[52]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_invalid_weeks_invalid_publishing_and_future_sources_fail_closed[80]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_legacy_W61_official_results_and_policies_remain_semantically_identical": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_multi_player_W61_ranking_bestN_and_disciplinary_zero_match_legacy": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[52-1]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[61-37]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[80-37]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_ordinal_and_calendar_projection_reject_identical_invalid_positions[52-1]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_ordinal_and_calendar_projection_reject_identical_invalid_positions[61-37]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_ordinal_and_calendar_projection_reject_identical_invalid_positions[80-80]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_policy_inherits_actual_bestN_and_zero_points_rank_profile": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_previous_week_lineage_across_calendar_season_boundary[52]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_previous_week_lineage_across_calendar_season_boundary[61]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_previous_week_lineage_across_calendar_season_boundary[80]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_serialized_corruption_cannot_inject_ineligible_result_or_foreign_zero": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_tour_entry_is_next_week_only_and_retired_are_hidden": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_unknown_id_duplicate_facts_and_foreign_zero_fail_closed": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons[52]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons[61]": "passed",
+            "tests/domain/test_calendar_official_ranking.py::test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons[80]": "passed"
+          },
+          "blob": "a8f472c2f073bf2703fa8873c62ebd7c36435fc7"
+        }
+      ],
+      "checkout": "0e16a11f8dc4b30fa8cc74f4191ef754c36579fe",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16820777101,
+          "digest": "sha256:c4b703c05c4372c835b9b0f06c23758c6638a1bd457a8ac7fde0ee0cea2b33a7",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90210
+        },
+        {
+          "id": 16829013934,
+          "digest": "sha256:ff9ac628a3231705f440c34926d56e3e318d5d99775a47c8bc893393bf9468aa",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 90265
+        }
+      ],
+      "selected": 5165,
+      "ordered_ids_sha256": "885b782a8cf64eda408853d7ce95c74d275719781183a9585e45c811bfad49b4",
+      "outcomes": {
+        "passed": 5160,
+        "skipped": 5
+      },
+      "checkout_tree": "4ff988b475c93341c14a4494435a2246218afaf6"
+    },
+    {
+      "pr": 2213,
+      "pr_head": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49416084185,
+      "backend": "success",
+      "workflow_job": 152156984096,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_startup.py",
+          "status": "added",
+          "marks_in_source": [
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_gen2_does_not_install_the_stock_router_graph",
+            "test_stock_and_dedicated_tour_save_contract_are_identical"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/api/test_gen2_startup.py::test_gen2_does_not_install_the_stock_router_graph": "passed",
+            "tests/api/test_gen2_startup.py::test_stock_and_dedicated_tour_save_contract_are_identical": "passed"
+          },
+          "blob": "9c9b7219970ade3ca1e0ef91e59ffa5ed31080cd"
+        }
+      ],
+      "checkout": "2e0284e10b436b5f16dd1586f93bc2b02fa818a5",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16822325734,
+          "digest": "sha256:e64df7812d573e195bd5235337bebae9d9f9190425f04f96bf8eb9b3374da659",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93646
+        },
+        {
+          "id": 16828537794,
+          "digest": "sha256:1960d4197f5be24b2ad0f523c819fb7ddbfbcd6c2b2b3f88a334365726bb4d41",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93705
+        }
+      ],
+      "selected": 5397,
+      "ordered_ids_sha256": "f081b222025a59f65b8c5e6835da38cdb7d6f3a3ee051afd68727ca1056199b1",
+      "outcomes": {
+        "passed": 5392,
+        "skipped": 5
+      },
+      "checkout_tree": "b0109457217fc8c6c279ea311756ce1e3f033827"
+    },
+    {
+      "pr": 2211,
+      "pr_head": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "base": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "draft_at_read": true,
+      "fast_run": 49415601615,
+      "backend": "success",
+      "workflow_job": 152153092424,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_fax_w61_overlap.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_both_nominations_then_all_three_draws_in_either_order",
+            "test_v5_finals_remain_separate_from_v6_review",
+            "test_w61_rejects_incomplete_or_changed_evidence"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_both_nominations_then_all_three_draws_in_either_order[False]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_both_nominations_then_all_three_draws_in_either_order[True]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_v5_finals_remain_separate_from_v6_review": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[archived_notice]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[changed_draw]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[changed_edition]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[competing]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[duplicate]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[duplicate_entry]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[early]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[final]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[foreign]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[regular]": "passed",
+            "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[unsaved]": "passed"
+          },
+          "blob": "1ccbfd021349e45f47b788ca17502066f27326fb"
+        }
+      ],
+      "checkout": "2d7afe8919abbb9b25fee7154c2620eac865639c",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16819842668,
+          "digest": "sha256:350aca90de6c4b95ddb58c674f8c87e67861010fccaa24316b1f258b792aac81",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 94039
+        },
+        {
+          "id": 16828967404,
+          "digest": "sha256:18e1ee29a6f2e8fa1823486d28f37e8653e79279e413c987b11694d45c65e156",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 94088
+        }
+      ],
+      "selected": 5423,
+      "ordered_ids_sha256": "d92c1d638317d4318eeb4befcf0948267d16aea1040d9ef447d45868e8ff1438",
+      "outcomes": {
+        "passed": 5418,
+        "skipped": 5
+      },
+      "checkout_tree": "50e812f759d43cd29d8958f0e92fe5f36ea9f499"
+    },
+    {
+      "pr": 2202,
+      "pr_head": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "draft_at_read": true,
+      "fast_run": 49413516587,
+      "backend": "success",
+      "workflow_job": 152151920359,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_finals_execution.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_concurrent_writer_at_unchanged_head",
+            "test_confirmation_rejects_replaced_source_and_mutation",
+            "test_local_rollback_cannot_revalidate_old_preparation",
+            "test_one_planning_pass_per_execute",
+            "test_rollback_drops_prepared_evidence"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_finals_execution.py::test_concurrent_writer_at_unchanged_head[False]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_concurrent_writer_at_unchanged_head[True]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[command]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[copy]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[draft]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[nested]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[pointer]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[revision]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_confirmation_rejects_replaced_source_and_mutation[state]": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_local_rollback_cannot_revalidate_old_preparation": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_one_planning_pass_per_execute": "passed",
+            "tests/experiment_gen2/test_finals_execution.py::test_rollback_drops_prepared_evidence": "passed"
+          },
+          "blob": "3493b4a07e0680b4e85eb25cd448d8316511e514"
+        }
+      ],
+      "checkout": "bec49b6ea49d3dee9f5fdc2c8d2a5e578944505c",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16821266918,
+          "digest": "sha256:90963198db7d3c52aa7d1dc853f4ce393d7aceabf7136f8b64d675c7a5c09522",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93900
+        },
+        {
+          "id": 16828981165,
+          "digest": "sha256:0ecb711b5086b81ba758580283f209355e2afbfce63b8abf730d8f8c60354755",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93959
+        }
+      ],
+      "selected": 5419,
+      "ordered_ids_sha256": "1de2cbc8219143e861d162bbd761b28fc35458e412925aa30f83c9e8e1f52288",
+      "outcomes": {
+        "passed": 5414,
+        "skipped": 5
+      },
+      "checkout_tree": "88429ae8689756a1e8e1f2e3a95ac7e7cc0b5575"
+    },
+    {
+      "pr": 2210,
+      "pr_head": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "base": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "draft_at_read": true,
+      "fast_run": 49415171408,
+      "backend": "success",
+      "workflow_job": 152149564936,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_fax_finals_publication.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_full_published_contribution_is_required",
+            "test_qualification_exit_counts_all_points_in_qualification",
+            "test_w60_requires_matching_confirmed_command"
+          ],
+          "unchanged_declarations": [
+            "test_calendar_plan_cannot_replace_the_actual_publication",
+            "test_direct_winner_must_win_the_unique_topology_final",
+            "test_recover_closed_announcement_from_its_own_receipt",
+            "test_reject_foreign_professional_roster",
+            "test_winning_player_alone_does_not_bind_the_match"
+          ],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[absent]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[duplicate]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[forged]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[late]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[missing]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[other]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[ranking]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_direct_winner_must_win_the_unique_topology_final": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change0]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change1]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change2]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change3]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change4]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_full_published_contribution_is_required[change5]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_qualification_exit_counts_all_points_in_qualification": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_recover_closed_announcement_from_its_own_receipt": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_reject_foreign_professional_roster[branch_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_reject_foreign_professional_roster[run_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[action]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[confirmation]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[preview]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[public-kind]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[request]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_w60_requires_matching_confirmed_command[result]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[branch_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[match_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[run_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[seed]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[source_saved_head]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[week]": "passed"
+          },
+          "blob": "e524247eedb39961cff36dd1846990fb937ce775"
+        }
+      ],
+      "checkout": "4e19261a69370584ef249978ddc5515435349092",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16820251327,
+          "digest": "sha256:6a078f092c2242bb05c7137efcb7b871bc2a3d786df459fd1979953f9835bb41",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 94012
+        },
+        {
+          "id": 16828925420,
+          "digest": "sha256:f078e792d41dcd10860dc07a6380bb6be6c1a9235732e8f1bf3b2c1a03f8488e",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 94104
+        }
+      ],
+      "selected": 5432,
+      "ordered_ids_sha256": "99c47c2419f3467f580f9719caaf36762cec818866626d920d89cb4a5e87f45c",
+      "outcomes": {
+        "passed": 5427,
+        "skipped": 5
+      },
+      "checkout_tree": "5be7ed37e4855069c9c601c017353893fd6c1de4"
+    },
+    {
+      "pr": 2205,
+      "pr_head": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49412649508,
+      "backend": "success",
+      "workflow_job": 152128898996,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_fax_second_season.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_cannot_reconstruct_a_missing_or_foreign_opening",
+            "test_controlled_main_q_draw_and_replay_across_finals",
+            "test_entry_dates_across_the_year_are_not_permission_to_post",
+            "test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities",
+            "test_reject_changed_plan_clock_and_missing_authorities",
+            "test_rolling_official_retains_s1_result_until_its_actual_expiry",
+            "test_s2_seasonal_points_rebind_a_promotion_without_changing_s1",
+            "test_season_scoped_race_excludes_late_removed_or_reused_editions",
+            "test_series_links_geometry_hosts_and_final_cutoff",
+            "test_tampering_after_success_cannot_reuse_a_review"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[cut]": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[notice]": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[owner]": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[pro]": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[ranking]": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_controlled_main_q_draw_and_replay_across_finals": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_entry_dates_across_the_year_are_not_permission_to_post": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_reject_changed_plan_clock_and_missing_authorities": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_rolling_official_retains_s1_result_until_its_actual_expiry": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_s2_seasonal_points_rebind_a_promotion_without_changing_s1": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_season_scoped_race_excludes_late_removed_or_reused_editions": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_series_links_geometry_hosts_and_final_cutoff": "passed",
+            "tests/experiment_gen2/test_fax_second_season.py::test_tampering_after_success_cannot_reuse_a_review": "passed"
+          },
+          "blob": "7c5802646342d8f92716e8c942d06e05aa2ac1ad"
+        }
+      ],
+      "checkout": "87f40af582be56d410d58915f47f239d9dcbb9b8",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16819956540,
+          "digest": "sha256:d9d80ee837352c24520fea593a21138adb2e6fafa69648ea691fdfce3d0837cc",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93882
+        },
+        {
+          "id": 16827280371,
+          "digest": "sha256:a522b3b0c883e0ee6f997023a38487d6bbd2fcf23e324c48b856d9e5c1aed31a",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93930
+        }
+      ],
+      "selected": 5409,
+      "ordered_ids_sha256": "71a5e4c7cd6ea11f7ab6938fd5e437613af83ac07c4cec2fa6a32118981d852a",
+      "outcomes": {
+        "passed": 5404,
+        "skipped": 5
+      },
+      "checkout_tree": "eb8e0e6b2af44dbfb9dc224d35cced93d2a9d9cb"
+    },
+    {
+      "pr": 2197,
+      "pr_head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft_at_read": true,
+      "fast_run": 49411221691,
+      "backend": "skipped",
+      "workflow_job": 152086856378,
+      "test_modules": [
+        {
+          "path": "tools/tests/test_desktop_preview.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize"
+          ],
+          "direct_changes": [
+            "test_acceptance_rejects_missing_route_and_unsupported_write",
+            "test_bad_identity_stops_before_any_http_connection",
+            "test_loopback_api_preserves_methods_query_and_timeouts",
+            "test_loopback_json_errors_are_visible_and_redirects_never_followed",
+            "test_portable_created_run_url_is_local_and_names_one_run"
+          ],
+          "unchanged_declarations": [
+            "test_acceptance_environment_uses_canonical_windows_keys_and_removes_host_tools",
+            "test_build_identity_requires_complete_package",
+            "test_foreign_build_and_unknown_data_fail_closed",
+            "test_frontend_deep_links_assets_and_private_file_boundaries",
+            "test_interrupted_seed_copy_never_publishes_identity",
+            "test_occupied_ports_reject_before_creating_data",
+            "test_os_lock_prevents_second_writer_and_can_be_reacquired",
+            "test_same_build_restart_preserves_world_and_edited_packages",
+            "test_shutdown_retains_data_lock_until_late_worker_has_stopped"
+          ],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_acceptance_environment_uses_canonical_windows_keys_and_removes_host_tools",
+            "test_acceptance_rejects_missing_route_and_unsupported_write",
+            "test_bad_identity_stops_before_any_http_connection",
+            "test_build_identity_requires_complete_package",
+            "test_foreign_build_and_unknown_data_fail_closed",
+            "test_frontend_deep_links_assets_and_private_file_boundaries",
+            "test_interrupted_seed_copy_never_publishes_identity",
+            "test_loopback_api_preserves_methods_query_and_timeouts",
+            "test_loopback_json_errors_are_visible_and_redirects_never_followed",
+            "test_occupied_ports_reject_before_creating_data",
+            "test_os_lock_prevents_second_writer_and_can_be_reacquired",
+            "test_portable_created_run_url_is_local_and_names_one_run",
+            "test_same_build_restart_preserves_world_and_edited_packages",
+            "test_shutdown_retains_data_lock_until_late_worker_has_stopped"
+          ],
+          "critical_results": {}
+        }
+      ]
+    },
+    {
+      "pr": 2198,
+      "pr_head": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49411351188,
+      "backend": "success",
+      "workflow_job": 152104763581,
+      "test_modules": [
+        {
+          "path": "tests/api/test_gen2_history_restore.py",
+          "status": "added",
+          "marks_in_source": [
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_restored_runtime_does_not_expose_future_receipts"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_restored_runtime_does_not_expose_future_receipts"
+          ],
+          "critical_results": {},
+          "blob": "b18b619a52ec1c35c84a06aae7c3db3813c5b3c0"
+        },
+        {
+          "path": "tests/experiment_gen2/test_fax_finals_publication.py",
+          "status": "modified",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_direct_winner_must_win_the_unique_topology_final",
+            "test_winning_player_alone_does_not_bind_the_match"
+          ],
+          "unchanged_declarations": [
+            "test_calendar_plan_cannot_replace_the_actual_publication",
+            "test_recover_closed_announcement_from_its_own_receipt",
+            "test_reject_foreign_professional_roster"
+          ],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[absent]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[duplicate]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[forged]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[late]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[missing]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[other]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_calendar_plan_cannot_replace_the_actual_publication[ranking]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_direct_winner_must_win_the_unique_topology_final": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_recover_closed_announcement_from_its_own_receipt": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_reject_foreign_professional_roster[branch_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_reject_foreign_professional_roster[run_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[branch_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[match_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[run_id]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[seed]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[source_saved_head]": "passed",
+            "tests/experiment_gen2/test_fax_finals_publication.py::test_winning_player_alone_does_not_bind_the_match[week]": "passed"
+          },
+          "blob": "54267ebe4e38df177dd883eaa119ced2976e9f32"
+        },
+        {
+          "path": "tests/experiment_gen2/test_history_lookup.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "direct_changes": [
+            "test_current_window_requires_owned_match",
+            "test_no_retained_mutable_response_or_foreign_segment",
+            "test_read_again_after_foreign_write_at_unchanged_head",
+            "test_warm_lookup_authenticates_the_segment"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [],
+          "critical_results": {
+            "tests/experiment_gen2/test_history_lookup.py::test_current_window_requires_owned_match": "passed",
+            "tests/experiment_gen2/test_history_lookup.py::test_no_retained_mutable_response_or_foreign_segment": "passed",
+            "tests/experiment_gen2/test_history_lookup.py::test_read_again_after_foreign_write_at_unchanged_head": "passed",
+            "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[corrupt]": "passed",
+            "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[missing]": "passed",
+            "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[pending]": "passed"
+          },
+          "blob": "b68a746bfe0fb9a187dbdbe2e63569e102ce4abc"
+        }
+      ],
+      "checkout": "243a083b57ae2bb3525a8618284a9d44f588a92b",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16818850948,
+          "digest": "sha256:2ccca1ec1948d9c3304fa3dcd1e2e969bfc487165417eb979ba1ea1610e21886",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93764
+        },
+        {
+          "id": 16822455697,
+          "digest": "sha256:a30ebdc1e50dd6e3a6336be2d9d5fe21f8c8f548b11f07de534bf40a00fbaedb",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93808
+        }
+      ],
+      "selected": 5407,
+      "ordered_ids_sha256": "3617f8d55970286c4b724aebf87ecdaa4d915570f9c71561eef2faa4a9f663aa",
+      "outcomes": {
+        "passed": 5402,
+        "skipped": 5
+      },
+      "checkout_tree": "a69e9507ac8c747cd1443207177691c3cdc2a130"
+    },
+    {
+      "pr": 2194,
+      "pr_head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft_at_read": true,
+      "fast_run": 49400903818,
+      "backend": "success",
+      "workflow_job": 152063959931,
+      "test_modules": [
+        {
+          "path": "tests/experiment_gen2/test_phase7_reference.py",
+          "status": "added",
+          "marks_in_source": [
+            "parametrize",
+            "smoke"
+          ],
+          "direct_changes": [
+            "test_bounded_stream_and_block_integrity",
+            "test_pinned_catalogue_refuses_ambiguity_and_incomplete_references",
+            "test_two_private_objects_and_real_play_after_pinned_restore",
+            "test_untrusted_drive_scope_never_requests_media"
+          ],
+          "unchanged_declarations": [],
+          "removed": [],
+          "not_found_in_critical": [
+            "test_bounded_stream_and_block_integrity",
+            "test_pinned_catalogue_refuses_ambiguity_and_incomplete_references",
+            "test_two_private_objects_and_real_play_after_pinned_restore",
+            "test_untrusted_drive_scope_never_requests_media"
+          ],
+          "critical_results": {},
+          "blob": "1e76752c32b4113e496c2cd7e68bdda04017daf8"
+        }
+      ],
+      "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "artifacts": [
+        {
+          "id": 16812054821,
+          "digest": "sha256:32d3906b58251b7e36a6e1f031b2cc01af5ffd02626294899b8c6d55d8c5268a",
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 93599
+        },
+        {
+          "id": 16815821295,
+          "digest": "sha256:65c0b5f5a5fc4b3be110f940e0956c2fd25db9edcac0642e8f44e2ff4a54a56f",
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 93653
+        }
+      ],
+      "selected": 5395,
+      "ordered_ids_sha256": "00e49434686ad7418502b7d11398de659ed4427a231142d8eca5114dd5dfb4c8",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "checkout_tree": "41ccb9bc477b3080d2e93ddcf48b84dfdf3338ba"
+    }
+  ]
+}

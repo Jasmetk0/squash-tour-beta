@@ -1,0 +1,384 @@
+{
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "trial": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+  "path": "tests/application/test_earth_world_package_run_integration.py",
+  "module_ast_after_undo_sha256": "acbc0e5928448704c8a6e34231682d5d0d451bc292eb73430bdb48e888aca31b",
+  "assertion_scope_counts": {
+    "shared": 57,
+    "smoke_only": 1,
+    "critical_only": 11
+  },
+  "interpretation": "Static assertion sites with identical owning function and guard. A site may run repeatedly. Imported helpers and the separate cold process have additional checks. This is not a dynamic coverage count.",
+  "inputs": {
+    "generation": "Gen I, Saved v1 inline",
+    "critical_only": {
+      "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "players": 8,
+      "source_weeks": 1,
+      "fork_weeks": 1
+    },
+    "smoke_only": {
+      "nodes": [
+        "tests/application/test_earth_world_package_run_integration.py::test_earth_package_survives_real_run_generation_weeks_reopen_and_forks[fifa_earth]",
+        "tests/application/test_earth_world_package_run_integration.py::test_earth_package_survives_real_run_generation_weeks_reopen_and_forks[atp_earth]"
+      ],
+      "players": 1000,
+      "source_weeks": 3,
+      "fork_weeks": 0,
+      "workflow": ".github/workflows/earth-full-stack-acceptance.yml",
+      "workflow_blob": "6de35cdc32209966f6c507464b158deffcb42972",
+      "triggers": [
+        "workflow_dispatch",
+        "non-draft pull request matching this workflow path"
+      ]
+    },
+    "seed": 2000071,
+    "shared_setup": "Real HTTP and SQLite, private world packages, source events removed from weeks 1 through 3 before application"
+  },
+  "method": "Order each module's ast.Assert by line number and require equality of ast.dump, function name and nearest ast.If test. Each digest signs the ordered JSON array of ast.dump strings for this group.",
+  "groups": [
+    {
+      "contract": "Real package preview, confirmation and durable draft Save",
+      "scope": "shared",
+      "functions": [
+        "_apply_source_package",
+        "_save_package_draft"
+      ],
+      "baseline_lines": [
+        98,
+        113,
+        126
+      ],
+      "trial_lines": [
+        98,
+        113,
+        126
+      ],
+      "ordered_assertions_sha256": "d96b5023e0504441636ba12cea107420fc4c968adb289fd9af5e53360e6a7b75"
+    },
+    {
+      "contract": "Qatar cohort weighting, historical years, and rejection of flattened 2026 values",
+      "scope": "shared",
+      "functions": [
+        "_assert_historical_rating_weighting"
+      ],
+      "baseline_lines": [
+        137,
+        138,
+        144,
+        177,
+        180
+      ],
+      "trial_lines": [
+        138,
+        139,
+        145,
+        178,
+        181
+      ],
+      "ordered_assertions_sha256": "8586ef97af1d722c5364249c6b7bd428267cd4adc24ba3b381f0b493ba9e8ca4"
+    },
+    {
+      "contract": "Authoritative week position and empty-week completion with zero competitive matches",
+      "scope": "shared",
+      "functions": [
+        "_advance_empty_week"
+      ],
+      "baseline_lines": [
+        210,
+        211,
+        225,
+        226
+      ],
+      "trial_lines": [
+        211,
+        212,
+        226,
+        227
+      ],
+      "ordered_assertions_sha256": "ebd28368341ef2e54ba65b3421bb4f17dfcf30c0c4a691fa901620453593d8b0"
+    },
+    {
+      "contract": "Transition dates, rolled-back preview equality and explicit confirmation",
+      "scope": "shared",
+      "functions": [
+        "_advance_empty_week"
+      ],
+      "baseline_lines": [
+        239,
+        240,
+        244,
+        253,
+        254,
+        258
+      ],
+      "trial_lines": [
+        240,
+        241,
+        245,
+        254,
+        255,
+        259
+      ],
+      "ordered_assertions_sha256": "8989b8cf7a19c8627c2416c6287aadba8ec1654ae2491f012cea8637377b3e4c"
+    },
+    {
+      "contract": "250-country Run-owned projection",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        309,
+        310
+      ],
+      "trial_lines": [
+        310,
+        311
+      ],
+      "ordered_assertions_sha256": "a4b7d49544a1195a368ecef03ee05077c77167b17bce077e073c2103d1ec99b4"
+    },
+    {
+      "contract": "Pool size, population years, representation and complete preview replay",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        326,
+        327,
+        328,
+        329,
+        330,
+        335,
+        336
+      ],
+      "trial_lines": [
+        331,
+        332,
+        333,
+        334,
+        335,
+        340,
+        341
+      ],
+      "ordered_assertions_sha256": "05ac311bbd49bc15a2d9a5ae56c8c3fbee52d3f14f941873bae10ed49456a550"
+    },
+    {
+      "contract": "Run-owned world preview and adoption for the selected package",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        352,
+        353,
+        354,
+        364,
+        365
+      ],
+      "trial_lines": [
+        358,
+        359,
+        360,
+        370,
+        371
+      ],
+      "ordered_assertions_sha256": "abd4fe89e41f96f770ed1a717b986f866e012c4e05e29fa3183337b37bf864d2"
+    },
+    {
+      "contract": "Publish the initial ranking against its expected fingerprint",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        379
+      ],
+      "trial_lines": [
+        386
+      ],
+      "ordered_assertions_sha256": "e283e547ed811dbf6aa45890ab1a77a7fcafc5645b7c0e642cfebc4fa02153df"
+    },
+    {
+      "contract": "Source progression with authoring package absent and complete initial/final sporting cohorts",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        399,
+        400,
+        415,
+        416,
+        417
+      ],
+      "trial_lines": [
+        406,
+        407,
+        422,
+        423,
+        424
+      ],
+      "ordered_assertions_sha256": "2d359c5d287222efa813c0a39cf41ba13dbda64b609eca73feea0ee61f72ea35"
+    },
+    {
+      "contract": "At least one changed player attribute after three weeks",
+      "scope": "smoke_only",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        424
+      ],
+      "trial_lines": [
+        431
+      ],
+      "ordered_assertions_sha256": "29464c8591efdb2b844c2ddfddd38bc1a01df1dd104bd77f37fe9b9b5d04a0e0"
+    },
+    {
+      "contract": "Reopen against original SQLite data and compare country identity, adopted world and current week",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        439,
+        440,
+        447,
+        448,
+        449,
+        456,
+        457
+      ],
+      "trial_lines": [
+        444,
+        445,
+        453,
+        454,
+        455,
+        462,
+        463
+      ],
+      "ordered_assertions_sha256": "9b698d3468f5a6d4e32e584c4bb07a99531282fca1449397d930b2b4566bb40a"
+    },
+    {
+      "contract": "New fork and HEAD at the same sporting position",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        474,
+        476,
+        477,
+        484,
+        485
+      ],
+      "trial_lines": [
+        480,
+        482,
+        483,
+        490,
+        491
+      ],
+      "ordered_assertions_sha256": "75e8607ade8c4891f529556d2c80e7a76457985663f43c33c47de6541e9a32d2"
+    },
+    {
+      "contract": "Independent owner fingerprints, matching player states, receipts and events",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        514,
+        523,
+        524,
+        525,
+        526
+      ],
+      "trial_lines": [
+        520,
+        529,
+        530,
+        531,
+        532
+      ],
+      "ordered_assertions_sha256": "b09330fd805e0bba021c3d3847b735a6f0acfae586751fdb40a6674ec18a1684"
+    },
+    {
+      "contract": "Durable continuation revision and real progression in the target",
+      "scope": "critical_only",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        540,
+        543,
+        544,
+        547
+      ],
+      "trial_lines": [
+        546,
+        549,
+        550,
+        553
+      ],
+      "ordered_assertions_sha256": "9feb7870efc811438f47f177080dbbc954275bf0aaf2c38dfedac903489dac6b"
+    },
+    {
+      "contract": "Target-only sporting records and one extra target event",
+      "scope": "critical_only",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        558,
+        559,
+        560,
+        573,
+        574
+      ],
+      "trial_lines": [
+        564,
+        565,
+        566,
+        579,
+        580
+      ],
+      "ordered_assertions_sha256": "c1f3dfe84938195615e555771640744948d118998a53fa8c37d3d4db1b6244c3"
+    },
+    {
+      "contract": "Current target history points at the continuation Save",
+      "scope": "critical_only",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        582,
+        583
+      ],
+      "trial_lines": [
+        588,
+        589
+      ],
+      "ordered_assertions_sha256": "3418e2bf5b3bf908394bc853f14a0fae9eeb88c85e508695deedc0b6dcab4a0e"
+    },
+    {
+      "contract": "Source position remains identical after target work",
+      "scope": "shared",
+      "functions": [
+        "_verify_earth_post_transition_fork"
+      ],
+      "baseline_lines": [
+        586,
+        587
+      ],
+      "trial_lines": [
+        592,
+        593
+      ],
+      "ordered_assertions_sha256": "16ef5b3e0371720c84d96539c1f8492a7eeb02ec3e57aded81db9f79c0009bfb"
+    }
+  ]
+}

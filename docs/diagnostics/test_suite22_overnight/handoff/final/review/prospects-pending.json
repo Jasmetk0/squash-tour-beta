@@ -1,0 +1,36 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "mode": "Synthetic SQLite with the lifecycle table and production engine, session factory and lifecycle store. No HTTP, production DB, Save or restore.",
+  "cases": [
+    {
+      "delete_pending": false,
+      "same_fingerprint": true,
+      "result": "returned",
+      "returned_requested": true,
+      "pending_after_call": false,
+      "durable_state": "original"
+    },
+    {
+      "delete_pending": false,
+      "same_fingerprint": false,
+      "result": "ValueError",
+      "message": "Player lifecycle target week already has different authoritative state",
+      "durable_state": "original"
+    },
+    {
+      "delete_pending": true,
+      "same_fingerprint": true,
+      "result": "returned",
+      "returned_requested": true,
+      "pending_after_call": true,
+      "durable_state": "absent"
+    },
+    {
+      "delete_pending": true,
+      "same_fingerprint": false,
+      "result": "ValueError",
+      "message": "Player lifecycle target week already has different authoritative state",
+      "durable_state": "original"
+    }
+  ]
+}

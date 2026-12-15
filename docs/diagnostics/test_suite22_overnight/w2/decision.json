@@ -1,0 +1,143 @@
+{
+  "decision": "Hold #2190 and the local guarded alternative. Preserve both independent Gen I W2 builds and their same-server first follow-up commands.",
+  "applied_to_integration": false,
+  "coverage_changes_approved": false,
+  "original": "3bb106e5b532c523732a19bfd5595958f058288e",
+  "experiments": {
+    "control": "642e209574408af660c8c44713e6e6133812aad9",
+    "replay": "9de931740fd814fa214ecda4016be149153db558",
+    "guarded": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+    "final": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906"
+  },
+  "scope": {
+    "families": [
+      "B. Shared Engine",
+      "C. Legacy Compatibility",
+      "D. Migration & Recovery"
+    ],
+    "runtime": "Gen I inline v1, new-run Saved v2 only in the format guard. No L5 transfer.",
+    "cases": [
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]"
+    ],
+    "removals": [],
+    "retirements": [],
+    "recommended_gate_change": null
+  },
+  "evidence": [
+    {
+      "test": "Original paired measurement",
+      "reference": "prior_trial.json",
+      "source_run": 49314765833,
+      "source_job": 151741646810,
+      "unit": "seconds around pytest.main",
+      "historical_delta": 16.636421566999616
+    },
+    {
+      "test": "Unmodified Fast CI artifacts",
+      "reference": "previous_ci.json",
+      "source_runs": [
+        49327686198,
+        49381009552
+      ],
+      "cross_run_reuse": false
+    },
+    {
+      "test": "Original response compared against a later Save after one successful opening reply was changed",
+      "reference": "faults.json",
+      "detected": {
+        "control": true,
+        "replay": false,
+        "intermediate": true,
+        "final": true
+      }
+    },
+    {
+      "test": "Private clones, WAL-only writes, interrupt recovery and effective storage choice",
+      "reference": "faults.json",
+      "observed": "Replay allowed a WAL-only change into the next consumer. The guarded versions isolated the writes."
+    },
+    {
+      "test": "Interrupted, mutable, damaged or replaced readback",
+      "reference": "capture.json",
+      "observed": "Intermediate guard failed to bind the file and returned bytes independently. The final guard rejected all five invalid captures."
+    },
+    {
+      "test": "Identity held fixed except the initial-world revision UUID",
+      "reference": "identity.json",
+      "observed": "W52 Flair 89, 88, 89 in three independent real W2 histories. This happens before either knockout command."
+    },
+    {
+      "test": "Ordinary UUIDs",
+      "reference": "sport.json",
+      "observed": "Tournament projections matched in this sample. W2 and W3 development input hashes varied in the controls. Sharing collapses the distinct W2 histories for each width."
+    },
+    {
+      "test": "Control, guarded, guarded, control timings",
+      "reference": "benchmark.json",
+      "executions": 16,
+      "paired_differences_s": [
+        -25.612621,
+        104.824084
+      ],
+      "causal_saving_s": null,
+      "hosted_saving_min": null,
+      "billing_saving_min": null
+    },
+    {
+      "test": "13-way plan",
+      "reference": "collection.json",
+      "scope": "Collection and offline partition audit only. No transfer of execution evidence."
+    },
+    {
+      "test": "Storage fault and Saved v2 fixture consumers",
+      "reference": "neighbors.json",
+      "scope": "Actual independent API collection and locally generated throwaway sources. Both fixtures allowed WAL-only metadata into a subsequent clone."
+    },
+    {
+      "test": "Historical Native Sporting Context Profile",
+      "reference": "profile.json",
+      "source_run": 40769080306,
+      "scope": "Different checkout roles, independent instrumentation. No additional deletion candidate."
+    },
+    {
+      "test": "Controlled UUIDs in reverse order",
+      "reference": "history.json",
+      "matched_saved_rows": 36,
+      "matched_http_requests": 126,
+      "same_server_first_post": {
+        "control": true,
+        "final": false
+      }
+    },
+    {
+      "test": "Standalone scope",
+      "reference": "standalone_scope.json",
+      "outcomes": {
+        "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": "passed",
+        "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": "deferred"
+      },
+      "other_standalone_nodes_not_run": [
+        "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+        "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]"
+      ]
+    }
+  ],
+  "follow_up": [
+    {
+      "owner": "Runtime Work",
+      "question": "Assess whether the initial-world persistence ID should influence future player development. Preserve historical hashes, saved state and replay compatibility."
+    },
+    {
+      "owner": "Test infrastructure",
+      "question": "Preserve each real receipt check and warm path. Investigate verified immutable publication for remaining session fixtures with independent private copies and format-aware validation."
+    },
+    {
+      "owner": "CI",
+      "question": "Retain diagnostics. Require actual checkout provenance for paired interpretations. A manual profile lacks explicit baseline and candidate pins."
+    }
+  ],
+  "release": "Synthetic internal tests. No external release clearance. No production, history or sporting policy edits."
+}

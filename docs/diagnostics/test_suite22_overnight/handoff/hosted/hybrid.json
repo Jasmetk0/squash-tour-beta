@@ -1,0 +1,343 @@
+{
+  "rollup": {
+    "runs": 8,
+    "waiting_s": 16,
+    "jobs_s": 2459,
+    "browser_s": 2129,
+    "span_s": 497,
+    "scope": "Exact manual dispatch, Actions jobs/steps, actual checkout, command flags, full-browser decision where applicable and artifact upload log digest against API metadata. Archive content is not inferred from metadata. No skipped event is counted."
+  },
+  "rows": [
+    {
+      "workflow": ".github/workflows/prealpha-hybrid-format-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538319750,
+      "attempt": 1,
+      "job_id": 152520483515,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:01Z",
+      "jobCreated": "2026-12-15T12:19:03Z",
+      "started": "2026-12-15T12:19:05Z",
+      "completed": "2026-12-15T12:22:45Z",
+      "updated": "2026-12-15T12:22:45Z",
+      "workflow_s": 224,
+      "queue_s": 2,
+      "job_s": 220,
+      "browser_step": "Real MatchEngine champion, explicit hybrid ranking closure and published Saved Edition",
+      "browser_s": 177,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-progression",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16878932591,
+        "name": "hybrid-format-browser-49538319750",
+        "api_digest": "sha256:96d47c7573b4081de475c928e49f57b7ee4792a386ee76fe5ffa8fa9348144e8",
+        "upload_log_sha256": "96d47c7573b4081de475c928e49f57b7ee4792a386ee76fe5ffa8fa9348144e8",
+        "bytes": 42562442,
+        "expires": "2026-12-29T12:22:37Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538330676,
+      "attempt": 1,
+      "job_id": 152520520862,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:05Z",
+      "jobCreated": "2026-12-15T12:19:07Z",
+      "started": "2026-12-15T12:19:09Z",
+      "completed": "2026-12-15T12:27:17Z",
+      "updated": "2026-12-15T12:27:18Z",
+      "workflow_s": 493,
+      "queue_s": 2,
+      "job_s": 488,
+      "browser_step": "Genuine hybrid, worker Week-2, process restart, then worker following week",
+      "browser_s": 448,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-second-week",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16879457051,
+        "name": "full-sim-hybrid-second-week-browser-49538330676",
+        "api_digest": "sha256:b5e704647d9e1afa6eae5e48bb49ae037477578b2dcb8e8386df23652d72ef60",
+        "upload_log_sha256": "b5e704647d9e1afa6eae5e48bb49ae037477578b2dcb8e8386df23652d72ef60",
+        "bytes": 44842624,
+        "expires": "2026-12-29T12:27:10Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538341733,
+      "attempt": 1,
+      "job_id": 152520559116,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:09Z",
+      "jobCreated": "2026-12-15T12:19:10Z",
+      "started": "2026-12-15T12:19:12Z",
+      "completed": "2026-12-15T12:22:52Z",
+      "updated": "2026-12-15T12:22:52Z",
+      "workflow_s": 223,
+      "queue_s": 2,
+      "job_s": 220,
+      "browser_step": "Real MatchEngine hybrid then original server worker executes Week 2 (no manual transition)",
+      "browser_s": 180,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-worker-transition",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16879856105,
+        "name": "full-sim-hybrid-worker-browser-49538341733",
+        "api_digest": "sha256:4842f42ab536829d59d91ee485d31002b806302d119d782e7af620c081b60876",
+        "upload_log_sha256": "4842f42ab536829d59d91ee485d31002b806302d119d782e7af620c081b60876",
+        "bytes": 42627019,
+        "expires": "2026-12-29T12:22:45Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538353431,
+      "attempt": 1,
+      "job_id": 152520596964,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:12Z",
+      "jobCreated": "2026-12-15T12:19:14Z",
+      "started": "2026-12-15T12:19:16Z",
+      "completed": "2026-12-15T12:26:40Z",
+      "updated": "2026-12-15T12:26:41Z",
+      "workflow_s": 449,
+      "queue_s": 2,
+      "job_s": 444,
+      "browser_step": "Same durable Full Simulation task survives second restart, explicitly resumed in Task Center",
+      "browser_s": 409,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-same-parent-restart",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16878553743,
+        "name": "full-sim-same-parent-restart-browser-49538353431",
+        "api_digest": "sha256:f09e50b1e698da24f3c1bacf38c11d6f0425085734946b6e82a0d0c8cd118b0f",
+        "upload_log_sha256": "f09e50b1e698da24f3c1bacf38c11d6f0425085734946b6e82a0d0c8cd118b0f",
+        "bytes": 45547933,
+        "expires": "2026-12-29T12:26:35Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538362964,
+      "attempt": 1,
+      "job_id": 152520631680,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:16Z",
+      "jobCreated": "2026-12-15T12:19:17Z",
+      "started": "2026-12-15T12:19:20Z",
+      "completed": "2026-12-15T12:26:54Z",
+      "updated": "2026-12-15T12:26:54Z",
+      "workflow_s": 458,
+      "queue_s": 3,
+      "job_s": 454,
+      "browser_step": "Same Full Simulation reaches Week 61, Admin Saves then advances reviewed boundary",
+      "browser_s": 412,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-season-boundary-save",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16879601911,
+        "name": "full-sim-week61-save-boundary-browser-49538362964",
+        "api_digest": "sha256:a0c0fe9ee89720231470937777e1a62e5df18007a327722f9637931ec7a34d95",
+        "upload_log_sha256": "a0c0fe9ee89720231470937777e1a62e5df18007a327722f9637931ec7a34d95",
+        "bytes": 48921845,
+        "expires": "2026-12-29T12:26:46Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538373265,
+      "attempt": 1,
+      "job_id": 152520665378,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:19Z",
+      "jobCreated": "2026-12-15T12:19:21Z",
+      "started": "2026-12-15T12:19:22Z",
+      "completed": "2026-12-15T12:23:44Z",
+      "updated": "2026-12-15T12:23:45Z",
+      "workflow_s": 266,
+      "queue_s": 1,
+      "job_s": 262,
+      "browser_step": "Real two-semifinal MatchEngine tournament, winner-fed final, Official Week-2 and restart",
+      "browser_s": 229,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--hybrid-multiround",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": {
+        "runBrowser": true,
+        "reason": "Manual/non-PR execution always runs the full browser"
+      },
+      "artifact": {
+        "id": 16878267463,
+        "name": "hybrid-multiround-browser-49538373265",
+        "api_digest": "sha256:c46fc5cd3cc1b886b28a791356592006010441011c3a3476805a70aaa4ec7353",
+        "upload_log_sha256": "c46fc5cd3cc1b886b28a791356592006010441011c3a3476805a70aaa4ec7353",
+        "bytes": 43091423,
+        "expires": "2026-12-29T12:23:40Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-real-cyclic-tie-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538385594,
+      "attempt": 1,
+      "job_id": 152520709633,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:23Z",
+      "jobCreated": "2026-12-15T12:19:25Z",
+      "started": "2026-12-15T12:19:27Z",
+      "completed": "2026-12-15T12:22:38Z",
+      "updated": "2026-12-15T12:22:38Z",
+      "workflow_s": 195,
+      "queue_s": 2,
+      "job_s": 191,
+      "browser_step": "Real Run-owned Admin tie decision on authentic MatchEngine source evidence",
+      "browser_s": 140,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--cyclic-tie-browser",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": null,
+      "artifact": {
+        "id": 16878102264,
+        "name": "real-cyclic-tie-browser-49538385594",
+        "api_digest": "sha256:9a35dd263badc9b234f49b9ac780c556a5f96ed2881d309db707eaa3c3f465de",
+        "upload_log_sha256": "9a35dd263badc9b234f49b9ac780c556a5f96ed2881d309db707eaa3c3f465de",
+        "bytes": 24867841,
+        "expires": "2026-12-29T12:22:31Z"
+      },
+      "skipped": 0
+    },
+    {
+      "workflow": ".github/workflows/prealpha-saved-group-edition-browser.yml",
+      "event": "workflow_dispatch",
+      "run_id": 49538402168,
+      "attempt": 1,
+      "job_id": 152520767542,
+      "head_sha": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "checkout": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+      "status": "success",
+      "created": "2026-12-15T12:19:29Z",
+      "jobCreated": "2026-12-15T12:19:31Z",
+      "started": "2026-12-15T12:19:33Z",
+      "completed": "2026-12-15T12:22:33Z",
+      "updated": "2026-12-15T12:22:34Z",
+      "workflow_s": 185,
+      "queue_s": 2,
+      "job_s": 180,
+      "browser_step": "Real group field, format, topology, schedule, Save and historical Edition",
+      "browser_s": 134,
+      "browser_result": "success",
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "options": [
+        "--acceptance",
+        "--port",
+        "--complete-groups",
+        "--reconstruct-one-group-match",
+        "--base-url",
+        "--chromium"
+      ],
+      "selector": null,
+      "artifact": {
+        "id": 16878622685,
+        "name": "saved-group-browser-49538402168",
+        "api_digest": "sha256:5ee5ede4e949fd5622bcf4540aed42901909bb05a14e6c6c99b4fb462c2ce486",
+        "upload_log_sha256": "5ee5ede4e949fd5622bcf4540aed42901909bb05a14e6c6c99b4fb462c2ce486",
+        "bytes": 37111599,
+        "expires": "2026-12-29T12:22:24Z"
+      },
+      "skipped": 0
+    }
+  ]
+}

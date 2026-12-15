@@ -1,0 +1,43 @@
+{
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+  "module": "tests/application/test_earth_world_package_run_integration.py",
+  "restored_module_ast_sha256": "acbc0e5928448704c8a6e34231682d5d0d451bc292eb73430bdb48e888aca31b",
+  "in_memory_only": [
+    {
+      "variation": "marker",
+      "pattern": "@pytest.mark.smoke",
+      "replace": "@pytest.mark.pr_critical",
+      "changed": 1,
+      "rejection": "Unexpected change to test module"
+    },
+    {
+      "variation": "lost_assertion",
+      "pattern": "assert replay_pool == pool_preview",
+      "replace": "pass",
+      "changed": 1,
+      "rejection": "Unexpected change to test module"
+    },
+    {
+      "variation": "lost_save",
+      "pattern": "return _save_package_draft(server, run_id, branch_id, draft_version)",
+      "replace": "return draft_version",
+      "changed": 1,
+      "rejection": "Unexpected package Save"
+    },
+    {
+      "variation": "retained_response",
+      "pattern": "del countries",
+      "replace": "pass",
+      "changed": 1,
+      "rejection": "Unexpected release"
+    },
+    {
+      "variation": "wrong_week",
+      "pattern": "week=week,",
+      "replace": "week=week+1,",
+      "changed": 1,
+      "rejection": "Unexpected change to test module"
+    }
+  ]
+}

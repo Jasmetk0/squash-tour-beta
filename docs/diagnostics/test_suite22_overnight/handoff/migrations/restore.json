@@ -1,0 +1,793 @@
+{
+  "original": {
+    "2193-w52-1-postcheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "label": "2193-w52-1",
+      "source_files_sha256_before_after": [
+        "077aed58c0bdf85ea64346b5660a82bde951a289d5a38836b68403553f13932e",
+        "d45ebb6e4b7a09e83efdef9b67a7ced8b8d460a459330b0edbfa05f3a6719614"
+      ],
+      "unchanged": true,
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4720,
+      "result_nodes": 4748,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 20.146677453999928,
+      "cpu_seconds": 2.1881796520000005,
+      "maxrss": 200920
+    },
+    "2193-w61-2-postcheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "label": "2193-w61-2",
+      "source_files_sha256_before_after": [
+        "5b45de325b18da49ef8dba72487325739a05567198070bbbebd6471b58406e7b",
+        "689e2f0f9d3852a4a1d94061b0f9e529738818429cf4c13929cd20bff80a8220"
+      ],
+      "unchanged": true,
+      "source_revisions": 145,
+      "result_revisions": 147,
+      "source_nodes": 5345,
+      "result_nodes": 5373,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 52.369487721999576,
+      "cpu_seconds": 2.8963193390000006,
+      "maxrss": 201812
+    },
+    "2193-w80-2-retry-postcheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "label": "2193-w80-2",
+      "source_files_sha256_before_after": [
+        "214cfa20f3fafb6d6981768584f0fc0adf6239382280c1c0b892ffe771e7b10b",
+        "5c5a607ab1d3c92fb7f8da9fadcf0b3ef0b4b8ee6be914fe5775babeb7fff1a5"
+      ],
+      "unchanged": true,
+      "source_revisions": 183,
+      "result_revisions": 185,
+      "source_nodes": 6241,
+      "result_nodes": 6269,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 67.35491318300046,
+      "cpu_seconds": 3.934949413,
+      "maxrss": 203000,
+      "raw_source_pins": {
+        "": "7ce3e0dbc93035700ea797369ad8052269e3177802a4e38aaec6b71c68df26be",
+        "-wal": "511414a8664ebf3bcbb5a1502457497910d659fd942ae11abac97b640c926907"
+      },
+      "scope": "Independent Restore, Save and restart only after the original W80 timed out. All reads use a new backup including committed WAL pages.",
+      "original_exit_code": 1,
+      "source_is_full_pass": false
+    },
+    "2193-w80-3-postcheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "label": "2193-w80-3",
+      "source_files_sha256_before_after": [
+        "88aa87d15650f56df6dec90db2f9d060a89c19ab342055296c47aee039c07fda",
+        "11580234946878e2c290f687f75d88e1883b15e731d1f43812802cf42b933355"
+      ],
+      "unchanged": true,
+      "source_revisions": 183,
+      "result_revisions": 185,
+      "source_nodes": 6247,
+      "result_nodes": 6275,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 4.079024267000932,
+      "cpu_seconds": 2.969228814,
+      "maxrss": 202452
+    },
+    "2195-w52-2-postcheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "label": "2195-w52-2",
+      "source_files_sha256_before_after": [
+        "586e8321a135ed98c5b2747ce0b1d02e1728cf0669b7ea8aa0ebb9079e3b9350",
+        "d5596bdd0de27887d87357c9dbf8549d51d8c8730cdd729574b7bdc575266421"
+      ],
+      "unchanged": true,
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4700,
+      "result_nodes": 4728,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 35.27364254499935,
+      "cpu_seconds": 2.1530387510000004,
+      "maxrss": 200988
+    },
+    "2195-w61-3-postcheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "label": "2195-w61-3",
+      "source_files_sha256_before_after": [
+        "8a0281c0d861dc5f87110c4968d390e73d902231341dfb08e26869268fff4245",
+        "17c2a229b417cf727801878bb6f7dc98b1ac5178238c1bbf3958bfec8e1a62c4"
+      ],
+      "unchanged": true,
+      "source_revisions": 145,
+      "result_revisions": 147,
+      "source_nodes": 5336,
+      "result_nodes": 5364,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 63.20819652799946,
+      "cpu_seconds": 2.8918871409999998,
+      "maxrss": 201932
+    },
+    "2195-w80-3-postcheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "label": "2195-w80-3",
+      "source_files_sha256_before_after": [
+        "bf29b71e5e9574807f7e00a7d5a8cb73d1090785662e927f956a6b95616aed07",
+        "adf1a44e40903b175e2a72597982cc0f8951f374fb5305075dadda84aa297545"
+      ],
+      "unchanged": true,
+      "source_revisions": 183,
+      "result_revisions": 185,
+      "source_nodes": 6259,
+      "result_nodes": 6287,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 3.525489596002444,
+      "cpu_seconds": 2.4302848499999996,
+      "maxrss": 202472
+    },
+    "postfinal-w6-1-postcheck.json": {
+      "source": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "label": "postfinal-w6-1",
+      "source_files_sha256_before_after": [
+        "abce2ebe36cd26f44e325304d23d779391a87a501fc184e9e1a475b7cf39121f",
+        "1ca77b865d70e9414754dbe0d36274994faa61927f1d65936b061624785cee56"
+      ],
+      "unchanged": true,
+      "source_revisions": 35,
+      "result_revisions": 37,
+      "source_nodes": 2472,
+      "result_nodes": 2495,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 2.4124829349966603,
+      "cpu_seconds": 1.6912348130000003,
+      "maxrss": 199576
+    },
+    "postsave-w6-1-postcheck.json": {
+      "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "label": "postsave-w6-1",
+      "source_files_sha256_before_after": [
+        "c6b9987e6a03119aa0ad697dd24ebd2d665ce882aee0b6319076bf08eeeb972d",
+        "1eb4f2d689e4780deb974978e4f07cb8be640ff73ac021797f4b649917033a6c"
+      ],
+      "unchanged": true,
+      "source_revisions": 35,
+      "result_revisions": 37,
+      "source_nodes": 2473,
+      "result_nodes": 2496,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 17.923540337000304,
+      "cpu_seconds": 1.4626603860000005,
+      "maxrss": 199628
+    }
+  },
+  "repeated": {
+    "2193-w52-1-82fc-recheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "label": "2193-w52-1",
+      "source_files_sha256_before_after": [
+        "077aed58c0bdf85ea64346b5660a82bde951a289d5a38836b68403553f13932e",
+        "d45ebb6e4b7a09e83efdef9b67a7ced8b8d460a459330b0edbfa05f3a6719614"
+      ],
+      "unchanged": true,
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4720,
+      "result_nodes": 4748,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 13.845624768000562,
+      "cpu_seconds": 2.9889109769999997,
+      "maxrss": 200972
+    },
+    "2193-w61-2-82fc-recheck.json": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "label": "2193-w61-2",
+      "source_files_sha256_before_after": [
+        "5b45de325b18da49ef8dba72487325739a05567198070bbbebd6471b58406e7b",
+        "689e2f0f9d3852a4a1d94061b0f9e529738818429cf4c13929cd20bff80a8220"
+      ],
+      "unchanged": true,
+      "source_revisions": 145,
+      "result_revisions": 147,
+      "source_nodes": 5345,
+      "result_nodes": 5373,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 12.073432441000477,
+      "cpu_seconds": 2.7412523550000003,
+      "maxrss": 202116
+    },
+    "2195-w52-2-82fc-recheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "label": "2195-w52-2",
+      "source_files_sha256_before_after": [
+        "586e8321a135ed98c5b2747ce0b1d02e1728cf0669b7ea8aa0ebb9079e3b9350",
+        "d5596bdd0de27887d87357c9dbf8549d51d8c8730cdd729574b7bdc575266421"
+      ],
+      "unchanged": true,
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4700,
+      "result_nodes": 4728,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 11.9939732549974,
+      "cpu_seconds": 2.7871197269999994,
+      "maxrss": 200836
+    },
+    "2195-w61-3-82fc-recheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "label": "2195-w61-3",
+      "source_files_sha256_before_after": [
+        "8a0281c0d861dc5f87110c4968d390e73d902231341dfb08e26869268fff4245",
+        "17c2a229b417cf727801878bb6f7dc98b1ac5178238c1bbf3958bfec8e1a62c4"
+      ],
+      "unchanged": true,
+      "source_revisions": 145,
+      "result_revisions": 147,
+      "source_nodes": 5336,
+      "result_nodes": 5364,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 16.70982697999716,
+      "cpu_seconds": 3.433495155,
+      "maxrss": 202292
+    },
+    "2195-w80-3-82fc-recheck.json": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "label": "2195-w80-3",
+      "source_files_sha256_before_after": [
+        "bf29b71e5e9574807f7e00a7d5a8cb73d1090785662e927f956a6b95616aed07",
+        "adf1a44e40903b175e2a72597982cc0f8951f374fb5305075dadda84aa297545"
+      ],
+      "unchanged": true,
+      "source_revisions": 183,
+      "result_revisions": 185,
+      "source_nodes": 6259,
+      "result_nodes": 6287,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 14.362135973002296,
+      "cpu_seconds": 2.7347297779999993,
+      "maxrss": 202672
+    },
+    "postsave-w6-1-82fc-recheck.json": {
+      "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "candidate": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "label": "postsave-w6-1",
+      "source_files_sha256_before_after": [
+        "c6b9987e6a03119aa0ad697dd24ebd2d665ce882aee0b6319076bf08eeeb972d",
+        "1eb4f2d689e4780deb974978e4f07cb8be640ff73ac021797f4b649917033a6c"
+      ],
+      "unchanged": true,
+      "source_revisions": 35,
+      "result_revisions": 37,
+      "source_nodes": 2473,
+      "result_nodes": 2496,
+      "old_nodes_lost": 0,
+      "prefix_columns": [
+        "branch_id",
+        "change_summary_json",
+        "content_hash",
+        "content_hash_algorithm",
+        "created_at",
+        "kind",
+        "parent_revision_id",
+        "payload_json",
+        "payload_schema_version",
+        "revision_id",
+        "run_id",
+        "sequence"
+      ],
+      "added_kinds": [
+        "branch_restore",
+        "calendar_tour_authority"
+      ],
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      },
+      "insert_only_rejections": {
+        "node_delete": "saved_revision_nodes is insert-only",
+        "node_body": "saved_revision_nodes is insert-only"
+      },
+      "method": "Original SQLite backup per envelope mutation. For node cases first verify insert-only rejection on backup then supply a separate malformed three-table test projection to the Python checks.",
+      "wall_seconds": 11.888046224004938,
+      "cpu_seconds": 1.9615791109999998,
+      "maxrss": 199556
+    }
+  }
+}

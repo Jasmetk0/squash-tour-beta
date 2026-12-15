@@ -1,0 +1,1480 @@
+{
+  "schema": "suite22.acceptance_matrix_independent_review.v3",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "base_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "initial": "d1f400c25f4423fc63f4257f18af44e954125d0a",
+  "initial_tree": "0ccbb8a32e44be7bedf0e65625052886414cc3f9",
+  "parent": "71cc82e5007bcf8366327a64777cd4c11b54014f",
+  "parent_tree": "f3a488093bc22ff7874de017b0a7edb4f26aa58b",
+  "candidate": "1b227713b757ef7fc64bdfc274ae3cddb5f7e83d",
+  "candidate_tree": "33a0b175a1083a3ac38d8f265ddef1001cdfef11",
+  "previous_review_sha256": "35b37871ba293e3ee025ff611cbce727fb919484d9ca85c12d5df06dbf229864",
+  "verdict": "No new omission found in the Hybrid verify or Native api jobs. All 24 previously accepted execution-override probes now reject, with zero newly accepted prior rejections. The two workflows are byte-identical to the parent. No tighter metadata pinning or activation change recommended for this review scope.",
+  "reviewed_files": [
+    {
+      "file": ".github/workflows/gen2-hybrid-platform.yml",
+      "parent_blob": "968bd1b65149e7ed5e62a7ceddddebe2e155f306",
+      "candidate_blob": "968bd1b65149e7ed5e62a7ceddddebe2e155f306"
+    },
+    {
+      "file": ".github/workflows/claude-native-readers-acceptance.yml",
+      "parent_blob": "ab385856b3c7fa13ff0f138fd58fa223eb6ab6d2",
+      "candidate_blob": "ab385856b3c7fa13ff0f138fd58fa223eb6ab6d2"
+    },
+    {
+      "file": "tests/application/test_ci_matrix_dispatch.py",
+      "parent_blob": "c670e7db13c7899f23ebbd97208245ab510c906c",
+      "candidate_blob": "d29065ce6d6232a1b1948ccab975a1541e24f9fd"
+    }
+  ],
+  "method": {
+    "provenance": "Read the exact Git commits and compared the single changed test file. Exported the same limited set of tracked source files to a fresh isolated directory and verified the Git blobs. Reused the earlier private replay drivers with only the expected guard blob ID changed. The 67 and 64 ordered labels agree with the parent record.",
+    "environment": {
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "PyYAML": "6.0.3",
+      "cpu": 0,
+      "nice": 10,
+      "bytecode": false,
+      "assertions": true
+    },
+    "execution": "Imported only the candidate guard file via runpy and called each of its three functions directly on fresh text variants. Parsed workflow YAML with BaseLoader. Wrote changes only to isolated copies and restored the source after each observation. Repeated the candidate after restoration. Neither workflow body, action, shell fragment, target module, acceptance workload, dependency installer nor runner script was executed. No remote actions.",
+    "comparability": "Direct guard outcomes are recorded as pass or a Python exception class. An exception is a rejection even where unpacking or arity checks provide a less specific diagnostic than an explicit assertion. The rows include clean controls, harmless edits, acceptance boundaries and faults. The rejection count is not a detection percentage.",
+    "crosscheck": "Independently split the existing Native case text into logical commands and tokenized it as data with shlex. Resolved selectors to top-level test definitions and explicit literal pytest parameter values through Python AST. Checked direct target paths against the simple component-wise PR path globs present at this pin. Parsed lock entries for distinct exact pins and SHA-256 clause syntax. Compared versions across platforms.",
+    "typed_parsing": "For the second replay batch and all 15 sequence duplicate checks, used yaml.compose with unique keys at every nested mapping plus BaseLoader. No duplicate mapping keys were passed off as valid workflow evidence. The occurrence model checks each Hybrid command line, including those sharing a step in older versions, and expands Native case arms in first-match order.",
+    "bounds": "Counts are static expansions of test definitions and literal parameters. Real collection, implicit fixture expansion, skips, runner provisioning, hosted platform behavior, action expressions, PowerShell exits, wheel availability, file hash authenticity and the actual GitHub diff were not verified. The private checks did not import the product or the target tests. No runtime, coverage, cost or success claim outside the three new guard functions. Structural probes do not amount to actionlint or a GitHub scheduler validation of each mutant. A guard invoked directly can reject a disabled self-check even though that exact check would never activate after a disabling change. This distinction matters for workflow-only changes.",
+    "id_digest": "SHA-256 of sorted static node identities with an LF after each one. Independent static inventory only.",
+    "private_probe_sha256": {
+      "outcomes.json": "0e8961f225432b492f7832220da92b85bd394cb1b84b8b4ff047d10e5c3511ae",
+      "extra.json": "39dfda3e738375744c0deb4bc2b8d97288e13c37f473db20b3eb27ff2be7fa41",
+      "shape.json": "034ca90e5084454f7f383f54fd7de6f9da38a2ca634aaa21b3731a53e5828de0",
+      "static.json": "5528c85b0b01540892ffa096f6b19fffa2ee23b6baf5b7806134b378a59c1bbb",
+      "guards.py": "295c64ea6c0bba6f53eba6cd0f44b592e0e7da88aa4dea3e1de183a45c91645c",
+      "additional.py": "706f6abe21baf00b38e2eb1cab235ce2378115c983b29b3438c7765c933b18fa",
+      "shape.py": "4310d8bbcf2d6bbd9bad52121f5a03d9a7574fa00423472a264f9328667a6d16",
+      "static.py": "466870631b565b898f0ed6a05562fa492cb438e1b2b2450d0882cad6ad28f91f",
+      "follow.py": "52adba4ca753492b33f8ae15f604be8de7be96e36ee66b4e55e4dda5eac1ea09",
+      "follow.json": "eecfae9f5d0bc2f7a55c8a1161017e4db0a4ea0bfdf0d7736e9af22653ddf5eb"
+    }
+  },
+  "summary": {
+    "parent": {
+      "variants": 131,
+      "direct_guard_calls": 393,
+      "variants_with_rejection": 90,
+      "all_three_accept": 41,
+      "individual_guard_rejections": [
+        17,
+        31,
+        47
+      ]
+    },
+    "candidate": {
+      "variants": 131,
+      "direct_guard_calls": 393,
+      "variants_with_rejection": 114,
+      "all_three_accept": 17,
+      "individual_guard_rejections": [
+        17,
+        48,
+        54
+      ]
+    },
+    "newly_rejected": [
+      "H-setup-wrong-arch",
+      "H-step-other-checkout",
+      "H-install-shell-echo",
+      "N-step-other-checkout",
+      "H-checkout-wrong-repository",
+      "H-checkout-persist-credentials",
+      "H-setup-arch-x86",
+      "H-skip-by-needs",
+      "N-checkout-wrong-repository",
+      "N-checkout-persist-credentials",
+      "N-setup-arch-x86",
+      "N-skip-by-needs",
+      "H-alt-shell-install",
+      "H-alt-shell-pip-check",
+      "H-alt-shell-loader",
+      "H-alt-shell-encoding",
+      "H-alt-shell-handoff",
+      "H-alt-shell-internal",
+      "N-alt-shell-install",
+      "N-alt-shell-tracked",
+      "H-loader-optimize",
+      "H-encoding-working-directory",
+      "H-build-no-second-digest",
+      "H-early-exit-before-check"
+    ],
+    "newly_accepted": [],
+    "unchanged_static_checks": "The exact parser output and the 15 duplicate set-difference records are byte-identical to the parent outputs. The three Hybrid selectors still expand to 18 static identities per platform. Native has 14 API labels, 18 arguments, 14 distinct modules and 41 static identities. All 25 package versions common to the three platform locks still agree.",
+    "follow_up": {
+      "variants": 30,
+      "variants_with_rejection": 22,
+      "all_three_accept": 8,
+      "build_sha256": {
+        "base": "814e249ef19784b5027695430dd5ecc5770f096e9effad7534a4260e83eedd04",
+        "d1f4": "814e249ef19784b5027695430dd5ecc5770f096e9effad7534a4260e83eedd04",
+        "candidate": "814e249ef19784b5027695430dd5ecc5770f096e9effad7534a4260e83eedd04"
+      },
+      "interpretation": "The separate follow-up includes seven intentionally duplicated YAML mapping keys. All seven reject and are distinct from sequence tests. Accepted rows are two clean controls, two changed display strings, two synthetic full-length action SHAs and two edits inserting a comment or empty line inside a continued Native argument list. SHA shape is checked without validating an upstream object. The latter two edits are absent at this pin and can break a continued command despite the source guard stripping blank and comment lines. The following file has mode 100644 and a broken invocation should fail loudly. No green omission was demonstrated or workflow executed."
+    }
+  },
+  "activation": {
+    "hybrid": "The added two checks share one Bash step in the sole ubuntu-24.04 x64 row. They do not run in the Windows or ARM rows. Hybrid continues to use PR paths and manual dispatch, without a draft condition.",
+    "native": "The reader step is conditioned on strategy.job-index == 0 under the existing Ready PR or manual job. Its presence does not serialize the parallel API rows, long seasons or browser jobs. A draft can skip this job.",
+    "workflow_only": "Both paths are in the protected workflows themselves. A change removing its own activation cannot be covered solely by an inline check. Fast CI at the candidate still has its original filters. The separate #2223 pin reviewed below supplies independent workflow-only coverage when present. There is no claim of integration here.",
+    "related_pins": [
+      {
+        "change": "#2223",
+        "commit": "4503a7cb9cea28cd186153e4a2a6188f7fb6c140",
+        "blob": "c94a784c7a8e0d17f1e82d12266fa5c7947fec6f",
+        "file": ".github/workflows/ci.yml",
+        "lines": "59-68,115",
+        "evidence": "Parsed the filter mapping and backend_core alias. backend and backend_core include .github/workflows/**, .github/requirements/** and tests/**. Neither excludes these workflows. Checks describe the declared trigger, without asserting a hosted outcome."
+      },
+      {
+        "change": "#2231",
+        "commit": "447400d9ed633f95d6d63e6a16b2dc6ad723763c",
+        "blob": "249193ec4984df7a6753c63332e409cf3acdcf88",
+        "file": ".github/workflows/gen2-hybrid-platform.yml",
+        "lines": "5-9",
+        "paths": [
+          "tests/api/conftest.py",
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_gen2_internal.py",
+          "tests/support/sqlite_seed.py"
+        ],
+        "evidence": "Compared its four literal additions against the base. Injected only those four path entries into an isolated copy of the candidate. All three direct guard calls accepted that combination. No branch or runtime was combined."
+      }
+    ]
+  },
+  "closure": [
+    {
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:103-126,175-195,239-257"
+      ],
+      "result": "Strict job shape rejects a skipped prerequisite. Action input comparison rejects alternate repository, ref, persistence, interpreter and architecture settings. The command steps reject unexpected shells, environments, working directories and conditions. This includes all previously accepted command replacement probes."
+    },
+    {
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:148-154",
+        ".github/workflows/gen2-hybrid-platform.yml:59-75"
+      ],
+      "result": "Checked Bash body identity against the integration base independently of the expected constant. Early exit before the check, missing digest comparison, removal of pipefail or the isolated interpreter flag now reject. A future intentional body change requires a fresh review of its digest."
+    },
+    {
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:62-70,73-95"
+      ],
+      "result": "The custom loader rejects duplicate mapping keys. These are syntax hygiene checks, separate from valid sequence duplicates with or without actual selector loss."
+    }
+  ],
+  "accepted_previous_rows_by_scope": [
+    {
+      "group": "Clean controls and compatible additions",
+      "labels": [
+        "candidate",
+        "candidate-after-restoration",
+        "compat-2231-4path-text-only"
+      ],
+      "rows": 5,
+      "meaning": "The candidate passes before and after each series. The isolated four-path overlay from the separately pinned change still passes."
+    },
+    {
+      "group": "No source selector lost",
+      "labels": [
+        "N-extra-comment",
+        "N-reorder-matrix",
+        "N-duplicate-ready-type",
+        "N-duplicate-trigger"
+      ],
+      "rows": 4,
+      "meaning": "The display comment is outside the continued argument list. Reordering the matrix changes the first slot but keeps one guard. Repeating an event or path creates no missing target in this static model."
+    },
+    {
+      "group": "Broader trigger ownership",
+      "labels": [
+        "H-drop-runtime-path",
+        "H-drop-test-path",
+        "N-drop-direct-trigger"
+      ],
+      "rows": 3,
+      "meaning": "Removing a non-lock input path can bypass an affected workflow for future edits, even when its command still exists. The guard checks Hybrid lock paths and workflow self-activation, not a full dependency closure. No such input was removed at this pin."
+    },
+    {
+      "group": "Lock contents",
+      "labels": [
+        "H-empty-lock",
+        "H-lock-content-substitution"
+      ],
+      "rows": 2,
+      "meaning": "The guard checks existence, name, platform and install flags. The files are currently non-empty and were independently parsed. An arbitrary future lock substitution does not prove a successful install or test run."
+    },
+    {
+      "group": "Test internals",
+      "labels": [
+        "N-W6-relabel-static-only",
+        "N-ranked-relabel-static-only"
+      ],
+      "rows": 2,
+      "meaning": "Changing a parameter value behind an unchanged label is outside YAML dispatch. Literal values are verified independently at this pin."
+    },
+    {
+      "group": "Sibling job",
+      "labels": [
+        "N-drop-long-only-w80"
+      ],
+      "rows": 1,
+      "meaning": "Retained solely for replay parity. The separate long-season matrix remains covered by the existing phase policy. No changes proposed to sibling jobs."
+    }
+  ],
+  "duplicate_analysis": {
+    "interpretation": "Missing selectors are set differences of command targets, qualified by platform for Hybrid. Lost identities expand those targets with literal parameters. Counts assume the guard is ignored and the altered dispatch is selected. Every modeled nonzero loss was rejected by at least one candidate function. Duplicate occurrences describe textual expansion only. No assumption is made about runner scheduling, GitHub validation, pytest deduplication or an actual run.",
+    "examples": "Adding the same step or parameter preserves the original selectors. Replacing the handoff step by a second encoding step loses one identity on each of three platforms. Replacing Windows by ARM loses the Windows set. Replacing opening with birth loses two. Replacing unranked by ranked loses one. Replacing dispatch with a second guard loses all 41 Native API identities. The second identical Bash case arm is unreachable after its identical predecessor.",
+    "records": {
+      "H-duplicate-step-add": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 3,
+        "guards_reject": true
+      },
+      "H-duplicate-step-replace": {
+        "missing_source_selectors": 3,
+        "lost_static_identities": 3,
+        "duplicate_selector_occurrences_in_textual_expansion": 3,
+        "guards_reject": true
+      },
+      "H-duplicate-platform-add": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 3,
+        "guards_reject": true
+      },
+      "H-duplicate-platform-replace": {
+        "missing_source_selectors": 3,
+        "lost_static_identities": 18,
+        "duplicate_selector_occurrences_in_textual_expansion": 3,
+        "guards_reject": true
+      },
+      "H-wrong-runner": {
+        "missing_source_selectors": 3,
+        "lost_static_identities": 18,
+        "duplicate_selector_occurrences_in_textual_expansion": 3,
+        "guards_reject": true
+      },
+      "N-duplicate-case": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 1,
+        "guards_reject": true
+      },
+      "N-duplicate-case-replace": {
+        "missing_source_selectors": 1,
+        "lost_static_identities": 2,
+        "duplicate_selector_occurrences_in_textual_expansion": 1,
+        "guards_reject": true
+      },
+      "N-duplicate-identical-case-arm": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 0,
+        "guards_reject": true
+      },
+      "N-duplicate-already-selected-flag": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 0,
+        "guards_reject": true
+      },
+      "N-duplicate-same-direct-node": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 1,
+        "guards_reject": true
+      },
+      "N-duplicate-step-add": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 18,
+        "guards_reject": true
+      },
+      "N-duplicate-step-replace": {
+        "missing_source_selectors": 18,
+        "lost_static_identities": 41,
+        "duplicate_selector_occurrences_in_textual_expansion": 0,
+        "guards_reject": true
+      },
+      "N-switch-reader-parameter": {
+        "missing_source_selectors": 1,
+        "lost_static_identities": 1,
+        "duplicate_selector_occurrences_in_textual_expansion": 1,
+        "guards_reject": true
+      },
+      "N-duplicate-ready-type": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 0,
+        "guards_reject": false
+      },
+      "N-duplicate-trigger": {
+        "missing_source_selectors": 0,
+        "lost_static_identities": 0,
+        "duplicate_selector_occurrences_in_textual_expansion": 0,
+        "guards_reject": false
+      }
+    }
+  },
+  "observed_static_mapping": {
+    "reader_cases": {
+      "opening": {
+        "targets": [
+          "tests/api/test_calendar_turn_pro_opening_adoption.py"
+        ],
+        "static_cases": 2
+      },
+      "pre_tour": {
+        "targets": [
+          "tests/api/test_calendar_tour_turn_pro_v87_pre_tour.py"
+        ],
+        "static_cases": 3
+      },
+      "default_model": {
+        "targets": [
+          "tests/api/test_calendar_tour_turn_pro_v87_default_model.py"
+        ],
+        "static_cases": 1
+      },
+      "birth": {
+        "targets": [
+          "tests/api/test_calendar_native_turn_pro_v87_birth.py"
+        ],
+        "static_cases": 1
+      },
+      "fork_turn_pro": {
+        "targets": [
+          "tests/api/test_native_fork_turn_pro_v87.py"
+        ],
+        "static_cases": 1
+      },
+      "canonical_admission": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals"
+        ],
+        "static_cases": 4
+      },
+      "canonical_played_ranked": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[ranked]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          true
+        ]
+      },
+      "canonical_played_unranked": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[unranked]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          false
+        ]
+      },
+      "canonical_ai": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_accepts_players_who_turned_pro_through_the_ai"
+        ],
+        "static_cases": 2
+      },
+      "careers_alerts": {
+        "targets": [
+          "tests/api/test_calendar_tour_player_career_v87.py",
+          "tests/api/test_follow_notifications_v87.py",
+          "tests/api/test_native_fork_career_alerts_v87.py"
+        ],
+        "static_cases": 3
+      },
+      "seasons_same_ranking": {
+        "targets": [
+          "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[same-ranking-policy]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          false
+        ]
+      },
+      "seasons_changed_policy": {
+        "targets": [
+          "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[changed-ranking-policy]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          true
+        ]
+      },
+      "long_run_reads": {
+        "targets": [
+          "tests/api/test_native_long_run_cold_lineage.py",
+          "tests/infrastructure/test_native_long_run_read_proofs.py",
+          "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success"
+        ],
+        "static_cases": 19
+      },
+      "seasons_w6": {
+        "targets": [
+          "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          6
+        ]
+      }
+    },
+    "reader_label_count": 14,
+    "selector_arguments": 18,
+    "distinct_reader_modules": 14,
+    "reader_static_cases": 41,
+    "reader_overlap": 0,
+    "reader_static_id_sha256": "9486ace458e393fded9653d4aa7f345f8de19541d51e1884b14155ff18d11cc9",
+    "hybrid": {
+      "tests/experiment_gen2/test_gen2_native_encoding.py": {
+        "static_cases": 13,
+        "self_path_triggers": true
+      },
+      "tests/experiment_gen2/test_gen2_hybrid_handoff.py": {
+        "static_cases": 1,
+        "self_path_triggers": true
+      },
+      "tests/api/test_gen2_internal.py": {
+        "static_cases": 4,
+        "self_path_triggers": false
+      }
+    },
+    "hybrid_cases_per_platform": 18,
+    "hybrid_static_id_sha256": "cf155876d322576f0fd812e7f965be98ca6e1be9b4bc225b677e5c1d0dec5024",
+    "locks": {
+      "ubuntu-24.04-arm": {
+        "python": "3.11.16",
+        "path": ".github/requirements/gen2-linux-arm64.lock.txt",
+        "pythonpath": "src:.",
+        "packages": 26,
+        "sha256_clauses": 26,
+        "git_blob": "d0d301b32cfdbcd2ee0a059c5ce19ac773072a2d"
+      },
+      "windows-2022": {
+        "python": "3.12.10",
+        "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+        "pythonpath": "src;.",
+        "packages": 35,
+        "sha256_clauses": 35,
+        "git_blob": "b8156afc65fa7c1e87829dfe04b582715499ef59"
+      },
+      "ubuntu-24.04": {
+        "python": "3.11.16",
+        "path": ".github/requirements/fast-ci-linux.lock.txt",
+        "pythonpath": "src:.",
+        "packages": 26,
+        "sha256_clauses": 32,
+        "git_blob": "b5494179da63434da3cbd1c35382d852daee3055"
+      }
+    },
+    "cross_platform_common_package_count": 25,
+    "common_version_differences": [],
+    "linux_only": [
+      "uvloop"
+    ],
+    "windows_only": [
+      "altgraph",
+      "colorama",
+      "greenlet",
+      "pefile",
+      "playwright",
+      "pyee",
+      "pyinstaller",
+      "pyinstaller-hooks-contrib",
+      "pywin32-ctypes",
+      "setuptools"
+    ]
+  },
+  "direct_guard_results": {
+    "columns": [
+      "edit",
+      "test_hybrid_pr_tracks_every_installed_lock",
+      "test_hybrid_uses_each_selected_platform_and_hashed_lock",
+      "test_native_reader_dispatch_executes_each_explicit_selection_or_fails"
+    ],
+    "replay_first_67": [
+      [
+        "candidate",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "base-both",
+        "AssertionError",
+        "AssertionError",
+        "ValueError"
+      ],
+      [
+        "base-hybrid",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "base-readers",
+        "pass",
+        "pass",
+        "ValueError"
+      ],
+      [
+        "H-remove-trigger-gen2-linux-arm64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-gen2-linux-arm64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-trigger-windows-preview-win-amd64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-windows-preview-win-amd64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-trigger-fast-ci-linux.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-fast-ci-linux.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-negate-lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-manual",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-narrow-branches",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-drop-runtime-path",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-drop-test-path",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-runner",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-python",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-separator",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-hardcode-runner",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-skip-job",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-skip-step",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-ignore-install-failure",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-no-hashes",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-wrong-setup-python",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-setup-wrong-arch",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-step-other-checkout",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-install-shell-echo",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-step-addopts-collect-only",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-job-addopts-collect-only",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-writer-off",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-echo-handoff",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-misdirect-internal",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-delete-all-test-steps",
+        "pass",
+        "TypeError",
+        "pass"
+      ],
+      [
+        "H-install-after-comparison",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-empty-lock",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-lock-content-substitution",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-drop-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-invent-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-switch-reader-parameter",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-remove-quote",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-omit-long-read-target",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-no-continuation",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-ignore-error",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-missing-unset",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-cmd-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-conditional-step",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-step-masked-failure",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-job-masked-failure",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-misdirect-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-skip-job",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-workflow-no-manual",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-pr-no-ready",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-pr-no-own-path",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-env-addopts-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-job-addopts-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-workflow-addopts-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-skip-install",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-no-hashes",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-wrong-lock",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-step-other-checkout",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-step-alt-interpreter",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-extra-comment",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-W6-relabel-static-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-ranked-relabel-static-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "candidate-after-restoration",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    ],
+    "replay_next_64": [
+      [
+        "candidate",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "d1f4-hybrid-only",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "d1f4-native-only",
+        "pass",
+        "pass",
+        "ValueError"
+      ],
+      [
+        "d1f4-both",
+        "pass",
+        "AssertionError",
+        "ValueError"
+      ],
+      [
+        "compat-2231-4path-text-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-guard-disabled",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-different-once",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-collect-only",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-no-env-defense",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-no-unset",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-soft",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-lowercase-addopts",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-guard-other-shell",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-fail-fast",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-checkout-wrong-repository",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-checkout-persist-credentials",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-setup-arch-x86",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-skip-by-needs",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "N-guard-disabled",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-different-once",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-no-env-defense",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-no-unset",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-soft",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-lowercase-addopts",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-guard-other-shell",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-fail-fast",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-checkout-wrong-repository",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-checkout-persist-credentials",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-setup-arch-x86",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-skip-by-needs",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-alt-shell-install",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-alt-shell-pip-check",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-alt-shell-loader",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-alt-shell-encoding",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-alt-shell-handoff",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-alt-shell-internal",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "N-alt-shell-install",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-alt-shell-tracked",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-loader-optimize",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-encoding-working-directory",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-build-no-second-digest",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-early-exit-before-check",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-remove-check-line",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-remove-pip-check",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "N-track-only-on-success",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-track-other-path",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-drop-direct-trigger",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-reorder-matrix",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-duplicate-case-replace",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-already-selected-flag",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-same-direct-node",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-identical-case-arm",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-drop-first-arm",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-duplicate-step-add",
+        "pass",
+        "TypeError",
+        "pass"
+      ],
+      [
+        "H-duplicate-step-replace",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "N-duplicate-step-add",
+        "pass",
+        "pass",
+        "ValueError"
+      ],
+      [
+        "N-duplicate-step-replace",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-duplicate-platform-add",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-duplicate-platform-replace",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-duplicate-ready-type",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-duplicate-trigger",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-drop-long-only-w80",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "candidate-after-restoration",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    ],
+    "follow_up_30": [
+      [
+        "candidate",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-checkout-tag",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-setup-tag",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-different-full-sha-shape",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-persist-false",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-deny-default-shell",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-duplicate-persist-key",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-duplicate-fail-fast-key",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "N-checkout-tag",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-setup-tag",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-different-full-sha-shape",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-remove-persist-false",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-deny-default-shell",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-persist-key",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-fail-fast-key",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-duplicate-lock-key",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-duplicate-run-key",
+        "AssertionError",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-remove-pipefail",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-remove-isolation",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-change-loader-call",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-new-shell-build",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-independent-of-display-wording",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-event-override",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-event-key",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-independent-of-display-wording",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-continued-argument-comment",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-continued-argument-blank",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-marker-target-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-suppress-failure-suffix",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "candidate-after-restoration",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    ]
+  }
+}

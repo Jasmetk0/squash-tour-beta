@@ -1,0 +1,90 @@
+{
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "sha256": {
+    "selection.json": "da26ac06089919220c9c8247fb4dd8d20b452c7e03425a1e0d44759007954908",
+    "result.json": "dcedadda39e4f552bc984fe768603a2760636e3d9b4820b63795d16fd7a12a8b",
+    "log.txt": "1789cae37b486aec54ef561e0029cb35a2d136a74f784b592dd955741cd0a839",
+    "events/summary.json": "08609cfc3e53d5eaf71b6eeff8cab68177c4224435f280a3e6add3db3ebfc011",
+    "events/events.jsonl": "7bf4429246996be12f7f5a42f1a67cf5be63c3a94d2e111c9e1cdb2a56197826"
+  },
+  "driver_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+  "driver_file_sha256_at_review": "d3024b648c77dd85aefb4dd69885552f8e491850de7c12b168eea08ea62f2257",
+  "selection_count": 674,
+  "phase_outcomes": {
+    "setup:passed": 674,
+    "call:passed": 668,
+    "teardown:passed": 674,
+    "call:failed": 6
+  },
+  "exit_code": 1,
+  "clean": false,
+  "complete": true,
+  "source_status": {
+    "untracked": "config/simulation/season_category_points.json",
+    "metadata": {
+      "size": 889,
+      "mtime_ns": 1797334634883841663,
+      "ctime_ns": 1797334634883841663,
+      "sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d"
+    },
+    "mtime_utc": "2026-12-15T11:37:14.883842+00:00"
+  },
+  "chronology": {
+    "method": "Sum ordered, non-overlapping pytest setup, call and teardown durations from reported start plus collection time. Bound total non-phase overhead before the first failure by the measured time to first failure minus collection and the phases through that call. Compare these bounds to the untracked file mtime. Assume stable real versus monotonic clocks, with no background writer. The original telemetry does not include per-test wall-clock timestamps or process identity for filesystem writes.",
+    "started_at": "2026-12-15T11:22:58.386854+00:00",
+    "collection_s": 71.03790799700073,
+    "time_to_first_failure_s": 4569.206686076002,
+    "first_failure_index": 561,
+    "through_first_failure_phases_s": 4495.660898085,
+    "overhead_upper_bound_s": 2.5078799940019962,
+    "call_windows_overlapping_mtime": {
+      "289": {
+        "earliest_start_minus_mtime_s": -2.560632,
+        "latest_end_minus_mtime_s": 1.181936,
+        "reported_seconds": 1.2346879339966108
+      },
+      "290": {
+        "earliest_start_minus_mtime_s": -1.321124,
+        "latest_end_minus_mtime_s": 4.492292,
+        "reported_seconds": 3.3055361680017086
+      }
+    },
+    "evidence": "Only case 289 explicitly calls initialize within the overlapping windows. Case 290 requests the read-only preview. Static attribution is corroborated by the separate replay and exact-byte fingerprint, without claiming direct tracing of the original worker."
+  },
+  "indices": {
+    "65": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_replace_all_is_blocked_deferred",
+    "66": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_duplicate_selected_source_event_ids_rejected",
+    "67": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_unknown_selected_source_event_id_rejected",
+    "70": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_existing_target_calendar_produces_deterministic_target_fingerprint",
+    "71": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_target_fingerprint_mismatch_reported",
+    "75": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_template_and_calendar_files_unchanged_and_no_audit_created",
+    "281": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_existing_target_calendar_comparison",
+    "285": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_identity_readiness_blocked_for_existing_target_without_policy",
+    "287": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_existing_target_with_merge_preview_has_no_policy_conflict",
+    "289": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_result_identity_changes_with_overwrite_policy",
+    "290": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_result_identity_excludes_audit_metadata",
+    "296": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_requires_policy",
+    "297": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_merge_preview_policy",
+    "298": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_overwrite_preview_policy",
+    "310": "tests/api/test_admin_season_calendar_api.py::test_persisted_build_requires_explicit_points_initialization_without_mutation",
+    "561": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+    "575": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+    "582": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+    "592": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+    "615": "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration",
+    "616": "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata"
+  },
+  "history": [
+    {
+      "sha": "e4d7df9824fe8a4d5f46ffb119dacfa600ac73eb",
+      "subject": "Require explicit category points initialization",
+      "date": "2026-08-13"
+    },
+    {
+      "sha": "4626266c43267ee9d354f53955ee62aec31b9e25",
+      "subject": "Stabilize integration baseline contracts",
+      "date": "2026-09-17"
+    }
+  ]
+}

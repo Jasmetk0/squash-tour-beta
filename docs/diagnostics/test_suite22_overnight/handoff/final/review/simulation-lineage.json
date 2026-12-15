@@ -1,0 +1,898 @@
+{
+  "anchors": [
+    {
+      "anchor": "assert missing[\"detail\"][\"code\"] == \"saved_revision_branch_source_not_found\"",
+      "blob": "2900b9468cf0b528573da3cbdb2556a61e66a04c",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        299
+      ],
+      "sha": "f279124c0674f583ac8fbbfb33ad370998129c07"
+    },
+    {
+      "anchor": "return self.repository.create_branch_from_saved_revision_atomically(",
+      "blob": "9696848f1e92786eddf7dea7118bb96d376f7ac4",
+      "path": "src/beta_engine/application/run_branch_creation_service.py",
+      "physical_lf_lines": [
+        56
+      ],
+      "sha": "972d163c2fb2a4146c998717124840f9a9722a4c"
+    },
+    {
+      "anchor": "if source_model is None:",
+      "blob": "081471a14a84f8b85aac41880063403747b481aa",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        1543
+      ],
+      "sha": "972d163c2fb2a4146c998717124840f9a9722a4c"
+    },
+    {
+      "anchor": "if self.repository.saved_revision_requires_materialized_fork_root(",
+      "blob": "8cec8efd2cbdfbaaf243b5ac852641bf36715e00",
+      "path": "src/beta_engine/application/run_branch_creation_service.py",
+      "physical_lf_lines": [
+        57
+      ],
+      "sha": "7fb71617c958a33c81edb1729f853de4bc735b54"
+    },
+    {
+      "anchor": "def saved_revision_requires_materialized_fork_root(",
+      "blob": "8f4d3bb1a6a4b5a9ac06fd3177ca791e76e3ef3a",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        2442
+      ],
+      "sha": "57ab0b95d93afc8b9a3a5f12afa2fcd85735ff7d"
+    },
+    {
+      "anchor": "the source Saved Revision is not part of the selected Branch history",
+      "blob": "0fec85be1d4dc6466b0ff21cda6c70b18dd793aa",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        2483,
+        2559
+      ],
+      "sha": "9111018d6da0b32441ed37dd082704066a1918d3"
+    },
+    {
+      "anchor": "if source_model is not None and source_model.run_id != run_id:",
+      "blob": "4847174e774225d1be3ce34d31d8133c33485774",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        2497
+      ],
+      "sha": "ea0d65fa28b8e8db171e5b453d26e9da1e085f50"
+    },
+    {
+      "anchor": "assert history[\"actions\"] == []",
+      "blob": "78003336fb3de810041f967accec7c74f8144540",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        1152
+      ],
+      "sha": "e33dfb4f502f37f8f2c536d99812bcc602b088c9"
+    },
+    {
+      "anchor": "server.app.state.runtime.repository.append_admin_action(",
+      "blob": "3bbc7bb8f27bb4fc0a8f4d7bd245a46d1135d262",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        1145
+      ],
+      "sha": "9c983d7c5e93f250c6dda0cf99cea97a2144d922"
+    },
+    {
+      "anchor": "repository.append_admin_action(",
+      "blob": "cc72d0ed8781cc76ed4112d4c6d4d318d691eaed",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        1076,
+        1153
+      ],
+      "sha": "550d4151972058d9bb39bd570bd527826a577b58"
+    },
+    {
+      "anchor": "def _insert_api_test_prospect(",
+      "blob": "3b2467b30307b4c250ec873dfa0c5a0c4d364f36",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        53
+      ],
+      "sha": "84ee234e6889cdfaeac9f48bfc487a1ee2142894"
+    },
+    {
+      "anchor": "COHORT_POLICY_VERSION = \"weekly_15yo_cohort_v1\"",
+      "blob": "688f8fbce202264cba9a50796cabc2e11e00c467",
+      "path": "src/beta_engine/application/run_prospect_materialization_service.py",
+      "physical_lf_lines": [
+        11
+      ],
+      "sha": "d14c1cc76253b0939267df384cf9584724a8cdb3"
+    },
+    {
+      "anchor": "Talent quality provenance is missing",
+      "blob": "f045cf8b34632f8be8cfb50e6747e4c3d2905f37",
+      "path": "src/beta_engine/domain/players/talent_quality_policy.py",
+      "physical_lf_lines": [
+        166
+      ],
+      "sha": "a99bb1674118d50ce2d7c9e9e0ebfd2c19b011ec"
+    },
+    {
+      "anchor": "\"talent_quality\": talent_quality_result_evidence(",
+      "blob": "9f2f2b0f2b3b920ee32b6798dc76922a904ae9c8",
+      "path": "src/beta_engine/application/run_prospect_materialization_service.py",
+      "physical_lf_lines": [
+        319
+      ],
+      "sha": "70ee9b746c69a561b15b1ea861c48f42db302928"
+    },
+    {
+      "anchor": "quality_band=resolve_persisted_talent_quality(",
+      "blob": "34ce523e7115232e8af16a37487c858945483cd1",
+      "path": "src/beta_engine/application/api_services.py",
+      "physical_lf_lines": [
+        935
+      ],
+      "sha": "2d3c9f0cae5d80c86a280d865a166006c2d9c21a"
+    },
+    {
+      "anchor": "assert \"admin_wildcard_assignment\" in kinds",
+      "blob": "c040d0b564ae7f9c4ab1c5d9f217eee3c5c8a150",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        690
+      ],
+      "sha": "541f624c2528584049f0281b91ace900ef82a994"
+    },
+    {
+      "anchor": "assert \"admin_pre_draw_withdrawal_replacement\" in kinds",
+      "blob": "f7c95e09cda879bdcebee9a5a4b1f07ec5888478",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        782
+      ],
+      "sha": "9e2371d013a18be76791487ec058b20cd855eb4f"
+    },
+    {
+      "anchor": "assert \"admin_late_replacement_lucky_loser\" in kinds",
+      "blob": "bceb282828b8bfe41f26b4a8fe0b7adcf70d2830",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        938
+      ],
+      "sha": "2646712baccc660cb0c8e7644724f4962a94d1e7"
+    },
+    {
+      "anchor": "if not pre_draw_state[\"eligible\"] or not pre_draw_state[\"withdrawable_main_draw_players\"]:",
+      "blob": "4cb946d7fa0674368c4e876b7b39ea9df2672664",
+      "path": "tests/api/test_simulation_api.py",
+      "physical_lf_lines": [
+        1376
+      ],
+      "sha": "abcc6698216324ef46a3a536fc1232a83ccc7256"
+    },
+    {
+      "anchor": "## 35.4 IMP-003",
+      "blob": "a339fda9e2c66952f3bd60b0e49b83bc1773e394",
+      "path": "SQUASH_ENGINE_MASTER_VISION.md",
+      "physical_lf_lines": [
+        6669
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "jinou revizi skryje scopeovan\u00fdm",
+      "blob": "a339fda9e2c66952f3bd60b0e49b83bc1773e394",
+      "path": "SQUASH_ENGINE_MASTER_VISION.md",
+      "physical_lf_lines": [
+        6716
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "Freeze the quality policy used by each materialized cohort/prospect",
+      "blob": "7759a91409456328b09fd15d9a8e745453b849e7",
+      "path": "docs/CODEX_NEXT_TALENT_INTAKE_HISTORY_V1.md",
+      "physical_lf_lines": [
+        25
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "Provide a safe, explicit compatibility path for old records",
+      "blob": "7759a91409456328b09fd15d9a8e745453b849e7",
+      "path": "docs/CODEX_NEXT_TALENT_INTAKE_HISTORY_V1.md",
+      "physical_lf_lines": [
+        33
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "Legacy simulation-run WC state/candidate/mutation HTTP routes are retired",
+      "blob": "115a38871b4d9766d7a2301770cac09b91e60a71",
+      "path": "docs/DEFINITIVE_WILD_CARD_ASSIGNMENT_V1.md",
+      "physical_lf_lines": [
+        51
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "The legacy simulation-run pre-draw authoring surface is retired",
+      "blob": "ae947e45c2c1b491c6186dc353c1f29d3285802d",
+      "path": "docs/CANONICAL_PRE_DRAW_WITHDRAWAL_V1.md",
+      "physical_lf_lines": [
+        66
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "a PR must not be presented as merge-ready",
+      "blob": "5c308d44e4a81e77341fa900322bcb278c4b83de",
+      "path": "docs/PRE_ALPHA_TEST_POLICY.md",
+      "physical_lf_lines": [
+        190
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "Never recompute old history from current defaults",
+      "blob": "d652bcb33203bde72b1e5a8945af522381994ee3",
+      "path": "AGENTS.md",
+      "physical_lf_lines": [
+        100
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "if self.repository.saved_revision_requires_materialized_fork_root(",
+      "blob": "61e9a5676586a3b45794753aa360e17834f26b6f",
+      "path": "src/beta_engine/application/run_branch_creation_service.py",
+      "physical_lf_lines": [
+        94
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "if source_model is not None and source_model.run_id != run_id:",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        3397
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "the source Saved Revision is not part of the selected Branch history",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        3419,
+        3579
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "if source_model is None:",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        3553
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def create_run_branch(",
+      "blob": "77897deda4fbeab13129c56792073d563c69def3",
+      "path": "src/beta_engine/api/routers/run_containers.py",
+      "physical_lf_lines": [
+        625
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def append_admin_action(",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        13085
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def list_admin_actions(",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        13116
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def _legacy_wildcard_authoring_retired(",
+      "blob": "21cad6031a2440ee70fc175022064198138874f8",
+      "path": "src/beta_engine/api/routers/history.py",
+      "physical_lf_lines": [
+        352
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def _legacy_pre_draw_withdrawal_retired(",
+      "blob": "21cad6031a2440ee70fc175022064198138874f8",
+      "path": "src/beta_engine/api/routers/history.py",
+      "physical_lf_lines": [
+        396
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def _legacy_late_replacement_retired(",
+      "blob": "21cad6031a2440ee70fc175022064198138874f8",
+      "path": "src/beta_engine/api/routers/history.py",
+      "physical_lf_lines": [
+        435
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def list_event_late_replacement_actions(",
+      "blob": "21cad6031a2440ee70fc175022064198138874f8",
+      "path": "src/beta_engine/api/routers/history.py",
+      "physical_lf_lines": [
+        465
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def get_late_replacement_action_history(",
+      "blob": "f009c2ae0d1f74bb0f8b19d1ef77f150ff9e61cf",
+      "path": "src/beta_engine/application/api_services.py",
+      "physical_lf_lines": [
+        1716
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def get_run_activity_feed(",
+      "blob": "f009c2ae0d1f74bb0f8b19d1ef77f150ff9e61cf",
+      "path": "src/beta_engine/application/api_services.py",
+      "physical_lf_lines": [
+        2355
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def list_run_prospects(",
+      "blob": "21cad6031a2440ee70fc175022064198138874f8",
+      "path": "src/beta_engine/api/routers/history.py",
+      "physical_lf_lines": [
+        107
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "quality_band=resolve_persisted_talent_quality(",
+      "blob": "f009c2ae0d1f74bb0f8b19d1ef77f150ff9e61cf",
+      "path": "src/beta_engine/application/api_services.py",
+      "physical_lf_lines": [
+        935
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "\"talent_quality\": talent_quality_result_evidence(",
+      "blob": "034c769eaf83f9a6a7b060b16d0f7c59f6dc2d33",
+      "path": "src/beta_engine/application/run_prospect_materialization_service.py",
+      "physical_lf_lines": [
+        346
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def deterministic_prospect_id(",
+      "blob": "c6bcd66788f9a774d64d5f0061a7632136c42b57",
+      "path": "src/beta_engine/infrastructure/db/repositories.py",
+      "physical_lf_lines": [
+        1570
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def resolve_persisted_talent_quality(",
+      "blob": "f045cf8b34632f8be8cfb50e6747e4c3d2905f37",
+      "path": "src/beta_engine/domain/players/talent_quality_policy.py",
+      "physical_lf_lines": [
+        154
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def talent_quality_result_evidence(",
+      "blob": "f045cf8b34632f8be8cfb50e6747e4c3d2905f37",
+      "path": "src/beta_engine/domain/players/talent_quality_policy.py",
+      "physical_lf_lines": [
+        136
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    },
+    {
+      "anchor": "def test_materialized_quality_history_does_not_drift_when_current_defaults_change(",
+      "blob": "a36ce25a3ae943af77f9dddc14c4d67d149267ed",
+      "path": "tests/application/test_prospect_persistence.py",
+      "physical_lf_lines": [
+        425
+      ],
+      "sha": "642e209574408af660c8c44713e6e6133812aad9"
+    }
+  ],
+  "grouped": {
+    "archive": "measurements/extended/api-1",
+    "cases": {
+      "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": {
+        "lines": {
+          "2368": "FAILED tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api - assert 409 == 404",
+          "569": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api FAILED [ 83%]"
+        },
+        "phases": [
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+            "outcome": "passed",
+            "phase": "setup",
+            "seconds": 0.0010628649979480542,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+            "outcome": "failed",
+            "phase": "call",
+            "seconds": 0.949598959996365,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+            "outcome": "passed",
+            "phase": "teardown",
+            "seconds": 0.00023095899814506993,
+            "xfail": false
+          }
+        ],
+        "selection_index_1based": 561
+      },
+      "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": {
+        "lines": {
+          "2369": "FAILED tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired - AttributeError: 'ApiServer' object has no attribute 'app'",
+          "583": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired FAILED [ 85%]"
+        },
+        "phases": [
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+            "outcome": "passed",
+            "phase": "setup",
+            "seconds": 0.0027733530005207285,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+            "outcome": "failed",
+            "phase": "call",
+            "seconds": 1.7026345799968112,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+            "outcome": "passed",
+            "phase": "teardown",
+            "seconds": 0.0002599720028229058,
+            "xfail": false
+          }
+        ],
+        "selection_index_1based": 575
+      },
+      "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": {
+        "lines": {
+          "2370": "FAILED tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed - assert 410 == 200",
+          "590": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed FAILED [ 86%]"
+        },
+        "phases": [
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+            "outcome": "passed",
+            "phase": "setup",
+            "seconds": 0.0009427830009371974,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+            "outcome": "failed",
+            "phase": "call",
+            "seconds": 3.116949402996397,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+            "outcome": "passed",
+            "phase": "teardown",
+            "seconds": 0.00034107499959645793,
+            "xfail": false
+          }
+        ],
+        "selection_index_1based": 582
+      },
+      "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": {
+        "lines": {
+          "2371": "FAILED tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable - assert 409 == 200",
+          "600": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable FAILED [ 87%]"
+        },
+        "phases": [
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+            "outcome": "passed",
+            "phase": "setup",
+            "seconds": 0.0010020699992310256,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+            "outcome": "failed",
+            "phase": "call",
+            "seconds": 4.134174558996165,
+            "xfail": false
+          },
+          {
+            "kind": "phase",
+            "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+            "outcome": "passed",
+            "phase": "teardown",
+            "seconds": 0.00024280600337078795,
+            "xfail": false
+          }
+        ],
+        "selection_index_1based": 592
+      }
+    },
+    "file_hashes": {
+      "events/events.jsonl": "7bf4429246996be12f7f5a42f1a67cf5be63c3a94d2e111c9e1cdb2a56197826",
+      "log.txt": "1789cae37b486aec54ef561e0029cb35a2d136a74f784b592dd955741cd0a839",
+      "result.json": "dcedadda39e4f552bc984fe768603a2760636e3d9b4820b63795d16fd7a12a8b"
+    },
+    "metadata": {
+      "argv": [
+        "-o",
+        "addopts=",
+        "-o",
+        "tmp_path_retention_policy=failed",
+        "-p",
+        "no:cacheprovider",
+        "-m",
+        "not pr_critical and not long_season",
+        "-vv",
+        "--tb=short",
+        "--durations=20"
+      ],
+      "complete": true,
+      "driver_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+      "exit_code": 1,
+      "finish": "2026-12-15T13:14:18.476718+00:00",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "n": 674,
+      "start": "2026-12-15T11:22:57.465529+00:00"
+    },
+    "other_failures_out_of_scope": [
+      "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration",
+      "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata"
+    ],
+    "phase_outcomes": {
+      "call:failed": 6,
+      "call:passed": 668,
+      "setup:passed": 674,
+      "teardown:passed": 674
+    },
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "history": {
+    "1095": {
+      "commits": {
+        "2d3c9f0cae5d80c86a280d865a166006c2d9c21a": {
+          "subject": "Read prospect quality from persisted provenance",
+          "tree": "026da36b759160e02f338a40ad7b51fc7676815a"
+        },
+        "70ee9b746c69a561b15b1ea861c48f42db302928": {
+          "subject": "Bind materialization to reviewed scope and frozen quality history",
+          "tree": "363765168f1a19ced271497334a773427144a5d6"
+        },
+        "a99bb1674118d50ce2d7c9e9e0ebfd2c19b011ec": {
+          "subject": "Freeze Talent Intake quality policy provenance",
+          "tree": "31c87280c4f76c488b5e8ab3ea8b6ef732f4e793"
+        }
+      },
+      "merge": "e308c09de93cc28d722237afd24e7abed64f9a24",
+      "tree": "ef9c3c457f2bfca861f83c06be4901e7abe2f8c9"
+    },
+    "1576": {
+      "commits": {
+        "27bd2228ad388fd27b44ca906ff2f63f1e8feec1": {
+          "subject": "feat(history): review and retry Saved Revision Branch creation safely",
+          "tree": "6a56caf58daca0628d37fc2a23c8238ac171fb68"
+        }
+      },
+      "merge": "aecec53c560f8a850f82358158e9606da12483a4",
+      "tree": "fa5d3b394af449c979b43f40ab0b4f4018750b2f"
+    },
+    "53": {
+      "commits": {
+        "5de89fe8628a0880abe5ced94eea3c5b3d334c55": {
+          "subject": "Add deterministic run activity feed endpoint and Activity page",
+          "tree": "72da49758aa550983a1bb5ee6824cfc941661c78"
+        }
+      },
+      "merge": "acbbbb3951549b99c40e0fe55d4f1902ed5af21a",
+      "tree": "72da49758aa550983a1bb5ee6824cfc941661c78"
+    },
+    "602": {
+      "commits": {
+        "84ee234e6889cdfaeac9f48bfc487a1ee2142894": {
+          "subject": "Add prospect persistence foundation",
+          "tree": "e785ec3f39a56a7f31e4800feaa2752cc14b3c8a"
+        }
+      },
+      "merge": "02ad4a8aac1e66e8377db2b5ad989a7e65ddac0b",
+      "tree": "e785ec3f39a56a7f31e4800feaa2752cc14b3c8a"
+    },
+    "603": {
+      "commits": {
+        "d14c1cc76253b0939267df384cf9584724a8cdb3": {
+          "subject": "Materialize run prospect cohorts",
+          "tree": "2a1b8c9f2a6e94a27ff07fb642f0d51d13f2bfaf"
+        }
+      },
+      "merge": "aa4348cc653b9c9ca83b07c9cc92255f90551f7e",
+      "tree": "8bf8a6f5b1879afd4396fda1ad65bc8e917b06eb"
+    },
+    "656": {
+      "commits": {
+        "abcc6698216324ef46a3a536fc1232a83ccc7256": {
+          "subject": "Migrate tests to canonical World Packages",
+          "tree": "d08105a2904e61318827f18b480ab4cc31a2ee12"
+        }
+      },
+      "merge": "f22edc5b0d035d8192b32805e1a06c05020cd5a7",
+      "tree": "d08105a2904e61318827f18b480ab4cc31a2ee12"
+    },
+    "672": {
+      "commits": {
+        "f279124c0674f583ac8fbbfb33ad370998129c07": {
+          "subject": "feat: branch runs from saved revisions",
+          "tree": "c94826b2ae9ca81b9f7ce45729f71a926f4c0081"
+        }
+      },
+      "merge": "972d163c2fb2a4146c998717124840f9a9722a4c",
+      "tree": "c94826b2ae9ca81b9f7ce45729f71a926f4c0081"
+    },
+    "78": {
+      "commits": {
+        "541f624c2528584049f0281b91ace900ef82a994": {
+          "subject": "Harden wildcard activity coverage and add CI gates",
+          "tree": "abcc3ac5f47ffcfd12f6f3c3f8162c5168517367"
+        }
+      },
+      "merge": "c7093c4a3d5e9ec25223f1682606db344358c8bc",
+      "tree": "abcc3ac5f47ffcfd12f6f3c3f8162c5168517367"
+    },
+    "79": {
+      "commits": {
+        "9e2371d013a18be76791487ec058b20cd855eb4f": {
+          "subject": "Add deterministic pre-draw withdrawal replacement flow",
+          "tree": "e6ee91297d61046c93fe07103fc0bd94bdccbce2"
+        }
+      },
+      "merge": "340c887555d5c03f8b27c942da63e531e1aca255",
+      "tree": "e6ee91297d61046c93fe07103fc0bd94bdccbce2"
+    },
+    "80": {
+      "commits": {
+        "2646712baccc660cb0c8e7644724f4962a94d1e7": {
+          "subject": "Refresh all commissioner queries after planned-event actions",
+          "tree": "531544a68786f80bdba08bb929c5a34718337990"
+        }
+      },
+      "merge": "4cfa2d1c93f5744cd8195d1bd6e4fe5d39c52071",
+      "tree": "531544a68786f80bdba08bb929c5a34718337990"
+    },
+    "872": {
+      "commits": {
+        "9c983d7c5e93f250c6dda0cf99cea97a2144d922": {
+          "subject": "Prove retired late replacement history remains readable",
+          "tree": "9e9a7a2ab44fba9fbc29e89f0c032cdc0ec4e26a"
+        },
+        "e33dfb4f502f37f8f2c536d99812bcc602b088c9": {
+          "subject": "Test legacy late replacement API retirement",
+          "tree": "7104ed12aa563be5908f4aaf7737560e77605b36"
+        },
+        "f835027441c526a92fa52d87f0600fb1a051b39f": {
+          "subject": "Retire legacy late replacement HTTP mutation surfaces",
+          "tree": "9101b87c07236d34790a756189e863206e88c430"
+        }
+      },
+      "merge": "90963f19c8d723bcf1029fd7a9699a2838e3d375",
+      "tree": "9e9a7a2ab44fba9fbc29e89f0c032cdc0ec4e26a"
+    },
+    "874": {
+      "commits": {
+        "550d4151972058d9bb39bd570bd527826a577b58": {
+          "subject": "Fix legacy pre-draw history test repository fixture",
+          "tree": "d7bcc7629b85086697d68ba591dd8432d0fb6590"
+        },
+        "7958af6ad9742b6a2af2eb76e82900747ccadbe8": {
+          "subject": "Retire legacy pre-draw withdrawal HTTP authoring",
+          "tree": "80a72299f17873b4bf891fe94774baea0a132c0c"
+        }
+      },
+      "merge": "242aecbbce6d020a890fb0878da2dffa27a37fef",
+      "tree": "2757591427a248305f50ed42d9c0092ac9d69c33"
+    },
+    "876": {
+      "commits": {
+        "72d3f5c504f961ab92f677de66ea70f2db0520d1": {
+          "subject": "Retire legacy wildcard authoring endpoints",
+          "tree": "314a7761b5a86566081623abc280dad823362fbb"
+        }
+      },
+      "merge": "4500e48e5e7749e926aba4688bad4240ad297d55",
+      "tree": "511794d43e51f7a125fa88aec21defac7b6b4980"
+    },
+    "891": {
+      "commits": {
+        "57ab0b95d93afc8b9a3a5f12afa2fcd85735ff7d": {
+          "subject": "Prepare repository for materialized ranking fork roots",
+          "tree": "300d72c0a84c8183e80b9dc3cf722876823090f2"
+        },
+        "7fb71617c958a33c81edb1729f853de4bc735b54": {
+          "subject": "Allocate fork-root revision only for remapped forks",
+          "tree": "1cdb1037e2d7d0aa2410e2ce5ec5997f8ddf13d6"
+        }
+      },
+      "merge": "9111018d6da0b32441ed37dd082704066a1918d3",
+      "tree": "cc3a5711ae2f2d419b4c07a83dc814969fb38e65"
+    },
+    "969": {
+      "commits": {
+        "ea0d65fa28b8e8db171e5b453d26e9da1e085f50": {
+          "subject": "Support InitialWorld materialized Branch forks",
+          "tree": "78a13860002d5ca085d1681bc7f8543dc3ff6285"
+        }
+      },
+      "merge": "7e53986de52402524ea08cac412d585a3e55aeb3",
+      "tree": "009b5c3a44e2d14cfd79a4b4a07357453e1d8a18"
+    }
+  },
+  "static": {
+    "action_arguments_preserved": true,
+    "added_helpers": [
+      "_api_test_repository"
+    ],
+    "changed_existing_functions": [
+      "_insert_api_test_prospect",
+      "test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "test_run_prospects_endpoint_is_read_only_and_filterable"
+    ],
+    "changed_path": "tests/api/test_simulation_api.py",
+    "module_test_functions": 39,
+    "node_checks": {
+      "activity": {
+        "base_ast_sha256": "1c80b435e8679c8cc2b8e5105c440a0eb75064c801f518caf6525b4af8e725fe",
+        "base_lines": [
+          1330,
+          1485
+        ],
+        "decorators": [],
+        "final_assertions": 47,
+        "final_request_sites": 16,
+        "head_ast_sha256": "1c80b435e8679c8cc2b8e5105c440a0eb75064c801f518caf6525b4af8e725fe",
+        "head_lines": [
+          1379,
+          1534
+        ],
+        "node_id": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+        "original_assertions_in_order": 47,
+        "original_request_sites_in_order": 16,
+        "same_ast_as_archived_commit": "abcc6698216324ef46a3a536fc1232a83ccc7256"
+      },
+      "branch": {
+        "base_ast_sha256": "00f8790ccc5540d13c2b1415e4bbb74d76f67e4fa4fdcead48b052c60aaab5f6",
+        "base_lines": [
+          232,
+          318
+        ],
+        "decorators": [],
+        "final_assertions": 22,
+        "final_request_sites": 8,
+        "head_ast_sha256": "00f8790ccc5540d13c2b1415e4bbb74d76f67e4fa4fdcead48b052c60aaab5f6",
+        "head_lines": [
+          272,
+          358
+        ],
+        "node_id": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+        "original_assertions_in_order": 22,
+        "original_request_sites_in_order": 8,
+        "same_ast_as_archived_commit": "f279124c0674f583ac8fbbfb33ad370998129c07"
+      },
+      "prospect": {
+        "base_ast_sha256": "2f8da8515e66cb0498f8475e424a28e04cf29eaa540644f2117acb3ad4b8eefd",
+        "base_lines": [
+          1702,
+          1724
+        ],
+        "decorators": [],
+        "final_assertions": 19,
+        "final_request_sites": 5,
+        "head_ast_sha256": "97e9b06a1d3e73ed4ddf59977e4d6f233d0053c9e3a08b7aa8ba86f1b72b56d4",
+        "head_lines": [
+          1751,
+          1785
+        ],
+        "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+        "original_assertions_in_order": 12,
+        "original_request_sites_in_order": 5,
+        "same_ast_as_archived_commit": "84ee234e6889cdfaeac9f48bfc487a1ee2142894"
+      },
+      "replacement": {
+        "base_ast_sha256": "7d6efe0796ffbba7411ee83656e508f9a1c56eaf3bd60a51c2614453219a9409",
+        "base_lines": [
+          1001,
+          1076
+        ],
+        "decorators": [],
+        "final_assertions": 13,
+        "final_request_sites": 6,
+        "head_ast_sha256": "d04b3a9fcddda33b2ee738fa9cbc44be1eaa7e6855bf92c166bfdb3fc53b0d92",
+        "head_lines": [
+          1041,
+          1125
+        ],
+        "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+        "original_assertions_in_order": 10,
+        "original_request_sites_in_order": 5,
+        "same_ast_as_archived_commit": "9c983d7c5e93f250c6dda0cf99cea97a2144d922"
+      }
+    },
+    "prospect_identity_arguments_preserved": true,
+    "revisions": {
+      "1e3a34023a8dffb662a24dca24833a441cbb94ae": {
+        "bytes": 92648,
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "test_blob": "25a439c901d6afb85c4050472b1fd79e6c019989",
+        "test_sha256": "31f39ba67ebd76a5ac34092a1bbb15a3246d8a94f052c2b7ff9acaa1270d3ebe",
+        "tree": "f71a8730b9b88333fb98fa2f374293b0a75a998a"
+      },
+      "642e209574408af660c8c44713e6e6133812aad9": {
+        "bytes": 91680,
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "test_blob": "92fb60278496cf83b6b9d5a803bfc22575a1d2a7",
+        "test_sha256": "873eb9df4d6d6ea3910582bf7ee84d45bd3d8e5cffe41ea57d1fc622366c19a1",
+        "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+      },
+      "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc": {
+        "bytes": 93697,
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "test_blob": "798d05bca63a156d1bcc9d3224eb2552c008146b",
+        "test_sha256": "161fea1109cc5c085b252d4cc43b11e3b21c9fc007821dab30fdc02cb2357e44",
+        "tree": "c4e6f031afeca8ae7a51a969849c742952dc6894"
+      }
+    },
+    "unchanged_record_argument_expressions": 28
+  }
+}

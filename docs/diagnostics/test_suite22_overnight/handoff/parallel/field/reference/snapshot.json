@@ -1,0 +1,2183 @@
+{
+  "repo": "Jasmetk0/squash-tour-beta",
+  "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+  "begin": "2026-12-15 08:54:14 UTC",
+  "source": "GitHub branch and PR metadata, Checks API (latest on the exact commit), classic commit statuses and Actions run list by source SHA. Activity on a branch or separate manual dispatch does not satisfy an automatic PR check. A skipped job is not a pass.",
+  "pulls": {
+    "2189": {
+      "number": 2189,
+      "pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "branch": "work/phase6-unified-20261214",
+      "title": "Phase 6 | Unified Gen II Admin, FAX Finals and private career restore (internal, do not merge)",
+      "state": "open",
+      "draft": true,
+      "base": "buuk",
+      "reported_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "merge_ref": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "merged": false,
+      "checks": [
+        {
+          "id": 152036984323,
+          "name": "CodeScene Code Health Review (buuk)",
+          "app": "codescene-access",
+          "run": null,
+          "result": "failure",
+          "started": "2026-12-14T21:28:11Z",
+          "completed": "2026-12-14T21:32:33Z"
+        },
+        {
+          "id": 151892914876,
+          "name": "Backend PR critical",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T18:10:29Z",
+          "completed": "2026-12-14T18:10:36Z"
+        },
+        {
+          "id": 151879271127,
+          "name": "SonarCloud Code Analysis",
+          "app": "sonarqubecloud",
+          "run": null,
+          "result": "success",
+          "started": "2026-12-14T17:49:27Z",
+          "completed": "2026-12-14T17:52:05Z"
+        },
+        {
+          "id": 151879227901,
+          "name": "Backend critical shard 9",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:09:07Z"
+        },
+        {
+          "id": 151879226337,
+          "name": "Backend critical shard 2",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:04Z",
+          "completed": "2026-12-14T18:07:39Z"
+        },
+        {
+          "id": 151879225801,
+          "name": "Backend critical shard 12",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:02:05Z"
+        },
+        {
+          "id": 151879225687,
+          "name": "Backend critical shard 4",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:06:27Z"
+        },
+        {
+          "id": 151879225675,
+          "name": "Backend critical shard 10",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:08:15Z"
+        },
+        {
+          "id": 151879225668,
+          "name": "Backend critical shard 6",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:09:44Z"
+        },
+        {
+          "id": 151879225656,
+          "name": "Backend critical shard 5",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:05:09Z"
+        },
+        {
+          "id": 151879225652,
+          "name": "Backend critical shard 3",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:05:55Z"
+        },
+        {
+          "id": 151879225596,
+          "name": "Backend critical shard 7",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:08:24Z"
+        },
+        {
+          "id": 151879225592,
+          "name": "Backend critical shard 0",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:10:27Z"
+        },
+        {
+          "id": 151879225576,
+          "name": "Backend critical shard 11",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:05:06Z"
+        },
+        {
+          "id": 151879225544,
+          "name": "Backend critical shard 8",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:04Z",
+          "completed": "2026-12-14T18:07:39Z"
+        },
+        {
+          "id": 151879225539,
+          "name": "Backend critical shard 1",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:52:05Z",
+          "completed": "2026-12-14T18:08:15Z"
+        },
+        {
+          "id": 151879225150,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "skipped",
+          "started": "2026-12-14T17:52:02Z",
+          "completed": "2026-12-14T17:52:02Z"
+        },
+        {
+          "id": 151877399408,
+          "name": "Docs-only quick check",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:35Z",
+          "completed": "2026-12-14T17:49:35Z"
+        },
+        {
+          "id": 151877399134,
+          "name": "World Package security / Python 3.12",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:35Z",
+          "completed": "2026-12-14T17:49:35Z"
+        },
+        {
+          "id": 151877396374,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:49:37Z",
+          "completed": "2026-12-14T17:52:02Z"
+        },
+        {
+          "id": 151877396125,
+          "name": "Backend preflight",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:49:37Z",
+          "completed": "2026-12-14T17:51:11Z"
+        },
+        {
+          "id": 151877396064,
+          "name": "Frontend build + critical tests",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:49:37Z",
+          "completed": "2026-12-14T17:50:56Z"
+        },
+        {
+          "id": 151877350973,
+          "name": "FAX 1000 players / 80 Editions / actual Entry / SQLite reopen",
+          "app": "github-actions",
+          "run": "49352474833",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:31Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877338704,
+          "name": "Global slots W${{ matrix.width }} / every actual week / real Season Transition",
+          "app": "github-actions",
+          "run": "49352474826",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:30Z",
+          "completed": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 151877337102,
+          "name": "Saved Branch review / actual HTTP SQLite",
+          "app": "github-actions",
+          "run": "49352474860",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:30Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877334002,
+          "name": "Native birth Week/Season / ${{ matrix.case }} / real SQLite",
+          "app": "github-actions",
+          "run": "49352474827",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:30Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877320603,
+          "name": "Native fork / public Tour Save restore and restart",
+          "app": "github-actions",
+          "run": "49352474860",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:29Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877320226,
+          "name": "Saved Branch review / real Chromium CS EN",
+          "app": "github-actions",
+          "run": "49352474860",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:29Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877313918,
+          "name": "Native birth readiness / real Chromium",
+          "app": "github-actions",
+          "run": "49352475579",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:28Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877308802,
+          "name": "Native task Save / final closure / recovery / real SQLite",
+          "app": "github-actions",
+          "run": "49352475352",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:28Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877306844,
+          "name": "Native Full Simulation / actual Admin Chromium",
+          "app": "github-actions",
+          "run": "49352475352",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:28Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877306384,
+          "name": "Global final-week closing / separate approvals / restart / extension once",
+          "app": "github-actions",
+          "run": "49352474826",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:28Z",
+          "completed": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 151877306169,
+          "name": "Native future source epochs / actual Tour and MatchEngine / SQLite",
+          "app": "github-actions",
+          "run": "49352474827",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:28Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877305196,
+          "name": "Native worker ${{ matrix.calendar }} / match / points / real Season Transition",
+          "app": "github-actions",
+          "run": "49352475352",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:27Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877304059,
+          "name": "Real hybrid Week 1-2 / SQLite restart / second Full Simulation worker",
+          "app": "github-actions",
+          "run": "49352474832",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:27Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877295770,
+          "name": "browser",
+          "app": "github-actions",
+          "run": "49352474828",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:27Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877294387,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart${{ (((matrix.mode == 'withdrawal') && ' / W-O') || '') }}",
+          "app": "github-actions",
+          "run": "49352474834",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:27Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877241545,
+          "name": "Global slots W${{ matrix.width }} / real CS EN Chromium / SQLite restart",
+          "app": "github-actions",
+          "run": "49352474826",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:22Z",
+          "completed": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 151877241031,
+          "name": "Global slots W${{ matrix.width }} / order / Save / retry / native fork / worker",
+          "app": "github-actions",
+          "run": "49352474826",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:22Z",
+          "completed": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 151877235698,
+          "name": "Week-61 human Save / same Full Simulation parent / real SQLite restart",
+          "app": "github-actions",
+          "run": "49352474848",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:22Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877234057,
+          "name": "Canonical BEFORE final / AFTER closure / closed page / CS-EN / frozen evidence",
+          "app": "github-actions",
+          "run": "49352475507",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:22Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877233135,
+          "name": "Native future prospect epoch Admin / real Chromium",
+          "app": "github-actions",
+          "run": "49352475579",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877232775,
+          "name": "Native Tour W${{ matrix.width }} / ${{ matrix.players }} players",
+          "app": "github-actions",
+          "run": "49352475579",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877231895,
+          "name": "Season rollover and next-season Edition / real SQLite",
+          "app": "github-actions",
+          "run": "49352475550",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877231295,
+          "name": "Native post-intake competition / real Chromium",
+          "app": "github-actions",
+          "run": "49352475579",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877231049,
+          "name": "Real server task / closed page / SIGKILL / explicit recovery / deterministic replay",
+          "app": "github-actions",
+          "run": "49352474846",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877230680,
+          "name": "Native post-intake Tour / ${{ matrix.case }} / real HTTP SQLite",
+          "app": "github-actions",
+          "run": "49352474827",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229587,
+          "name": "Real pause / idempotent retry / Task Center / same-parent resume",
+          "app": "github-actions",
+          "run": "49352475312",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229493,
+          "name": "Canonical Q/Main ${{ matrix.size }} / partial Save restart / real HTTP SQLite",
+          "app": "github-actions",
+          "run": "49352474827",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229367,
+          "name": "Native groups W${{ matrix.width }} / actual HTTP SQLite MatchEngine",
+          "app": "github-actions",
+          "run": "49352474834",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229275,
+          "name": "Actual group Run/Save/Edition after SQLite restart",
+          "app": "github-actions",
+          "run": "49352474872",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229125,
+          "name": "Final-week Edition / Closing / restart / extension ${{ matrix.calendar }}",
+          "app": "github-actions",
+          "run": "49352475352",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229094,
+          "name": "Two SQLite restarts / same second Full Simulation task",
+          "app": "github-actions",
+          "run": "49352474841",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877229074,
+          "name": "Original Full Simulation worker / real hybrid sporting / Week 2 / SQLite restart",
+          "app": "github-actions",
+          "run": "49352475375",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877228657,
+          "name": "changes",
+          "app": "github-actions",
+          "run": "49352475009",
+          "result": "success",
+          "started": "2026-12-14T17:49:24Z",
+          "completed": "2026-12-14T17:49:34Z"
+        },
+        {
+          "id": 151877228298,
+          "name": "Native fork baseline / atomic SQLite staging",
+          "app": "github-actions",
+          "run": "49352474860",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877228057,
+          "name": "Native readers / real Chromium / ${{ matrix.script }}",
+          "app": "github-actions",
+          "run": "49352474835",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877227596,
+          "name": "Native Tour signed restore / real HTTP / SQLite",
+          "app": "github-actions",
+          "run": "49352474827",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877227457,
+          "name": "Native readers / two full seasons / ${{ matrix.clock }}",
+          "app": "github-actions",
+          "run": "49352474835",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877227432,
+          "name": "Native FAX ${{ matrix.scenario }} / ${{ ((matrix.probe && 'checkpoint diagnosis') || 'Week Transition') }} / ${{ matrix.resume }} cold resume",
+          "app": "github-actions",
+          "run": "49352474833",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877227288,
+          "name": "Native fork / born-player draft and historical sources",
+          "app": "github-actions",
+          "run": "49352474860",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877226585,
+          "name": "Native readers / real HTTP SQLite / ${{ matrix.case }}",
+          "app": "github-actions",
+          "run": "49352474835",
+          "result": "skipped",
+          "started": "2026-12-14T17:49:21Z",
+          "completed": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 151877226490,
+          "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "app": "github-actions",
+          "run": "49352474868",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:54:52Z"
+        },
+        {
+          "id": 151877226421,
+          "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "app": "github-actions",
+          "run": "49352474868",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:52:44Z"
+        },
+        {
+          "id": 151877226128,
+          "name": "Two real knockout Editions across two Signed Seasons and SQLite restarts",
+          "app": "github-actions",
+          "run": "49352475391",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:53:40Z"
+        },
+        {
+          "id": 151877225831,
+          "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "app": "github-actions",
+          "run": "49352474868",
+          "result": "success",
+          "started": "2026-12-14T17:49:26Z",
+          "completed": "2026-12-14T17:53:23Z"
+        },
+        {
+          "id": 151877225697,
+          "name": "Entry timing / real Chromium CS EN Save restart",
+          "app": "github-actions",
+          "run": "49352475438",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:50:54Z"
+        },
+        {
+          "id": 151877225059,
+          "name": "All 80 original FAX source Editions against production native executor",
+          "app": "github-actions",
+          "run": "49352474874",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:49:41Z"
+        },
+        {
+          "id": 151877224501,
+          "name": "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          "app": "github-actions",
+          "run": "49352474886",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:54:53Z"
+        },
+        {
+          "id": 151877224255,
+          "name": "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          "app": "github-actions",
+          "run": "49352474849",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:53:19Z"
+        },
+        {
+          "id": 151877224211,
+          "name": "integration",
+          "app": "github-actions",
+          "run": "49352474844",
+          "result": "success",
+          "started": "2026-12-14T17:49:22Z",
+          "completed": "2026-12-14T17:51:43Z"
+        },
+        {
+          "id": 151877223590,
+          "name": "All 80 source Main and Q section graphs, no player fabrication",
+          "app": "github-actions",
+          "run": "49352474861",
+          "result": "success",
+          "started": "2026-12-14T17:49:23Z",
+          "completed": "2026-12-14T17:50:43Z"
+        },
+        {
+          "id": 151877176137,
+          "name": "backup",
+          "app": "github-actions",
+          "run": "49352462480",
+          "result": "success",
+          "started": "2026-12-14T17:49:19Z",
+          "completed": "2026-12-14T17:52:11Z"
+        },
+        {
+          "id": 151877176074,
+          "name": "browser",
+          "app": "github-actions",
+          "run": "49352462480",
+          "result": "success",
+          "started": "2026-12-14T17:49:19Z",
+          "completed": "2026-12-14T17:51:56Z"
+        },
+        {
+          "id": 151877175512,
+          "name": "focused",
+          "app": "github-actions",
+          "run": "49352462480",
+          "result": "success",
+          "started": "2026-12-14T17:49:18Z",
+          "completed": "2026-12-14T17:52:42Z"
+        },
+        {
+          "id": 151877152554,
+          "name": "reference",
+          "app": "github-actions",
+          "run": "49352456193",
+          "result": "success",
+          "started": "2026-12-14T17:49:17Z",
+          "completed": "2026-12-14T19:54:09Z"
+        }
+      ],
+      "statuses": [],
+      "workflows": [
+        {
+          "id": 49352475009,
+          "name": "Fast CI",
+          "path": ".github/workflows/ci.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T18:10:37Z"
+        },
+        {
+          "id": 49352474844,
+          "name": "Internal Gen II migration and fallback",
+          "path": ".github/workflows/gen2-internal.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:51:43Z"
+        },
+        {
+          "id": 49352475391,
+          "name": "Pre-alpha Native Two Signed Seasons",
+          "path": ".github/workflows/prealpha-native-two-signed-seasons.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:53:40Z"
+        },
+        {
+          "id": 49352474849,
+          "name": "Pre-alpha Native Four Editions Consecutive Weeks",
+          "path": ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:53:20Z"
+        },
+        {
+          "id": 49352474868,
+          "name": "Gen II hybrid platform acceptance",
+          "path": ".github/workflows/gen2-hybrid-platform.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:54:53Z"
+        },
+        {
+          "id": 49352474886,
+          "name": "Pre-alpha Native Overlapping Cross-season Signed",
+          "path": ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:54:53Z"
+        },
+        {
+          "id": 49352474874,
+          "name": "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          "path": ".github/workflows/prealpha-fax-native-playability-audit.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:41Z"
+        },
+        {
+          "id": 49352474833,
+          "name": "Pre-alpha FAX Reference Preparation",
+          "path": ".github/workflows/prealpha-fax-reference-preparation.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352474848,
+          "name": "Pre-alpha Full Simulation Week 61 Save Boundary Browser",
+          "path": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:23Z"
+        },
+        {
+          "id": 49352474826,
+          "name": "Pre-alpha Native Global Slots",
+          "path": ".github/workflows/prealpha-native-global-slots.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:24Z"
+        },
+        {
+          "id": 49352474832,
+          "name": "Pre-alpha Full Simulation Real Hybrid Second Week Browser",
+          "path": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:24Z"
+        },
+        {
+          "id": 49352474834,
+          "name": "Pre-alpha Native Groups Global Slots",
+          "path": ".github/workflows/prealpha-native-groups-global-slots.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:21Z"
+        },
+        {
+          "id": 49352474841,
+          "name": "Pre-alpha Full Simulation Same Parent Restart Browser",
+          "path": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352474828,
+          "name": "Pre-alpha Shell Browser",
+          "path": ".github/workflows/prealpha-shell-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352474827,
+          "name": "Pre-alpha Native Tour API Acceptance",
+          "path": ".github/workflows/prealpha-native-tour-api.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352474860,
+          "name": "Saved Revision Branch Review",
+          "path": ".github/workflows/saved-revision-branch-review.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:29Z"
+        },
+        {
+          "id": 49352474872,
+          "name": "Pre-alpha Saved Group Edition Browser",
+          "path": ".github/workflows/prealpha-saved-group-edition-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352475312,
+          "name": "Pre-alpha Full Simulation Controls Browser",
+          "path": ".github/workflows/prealpha-full-simulation-controls-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352474846,
+          "name": "Pre-alpha Full Simulation Server Tasks Browser",
+          "path": ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352475550,
+          "name": "Native Calendar Season Boundary API",
+          "path": ".github/workflows/prealpha-native-season-api.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352475579,
+          "name": "Pre-alpha Native Tour Browser",
+          "path": ".github/workflows/prealpha-native-tour-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352475352,
+          "name": "Pre-alpha Native Full Simulation",
+          "path": ".github/workflows/prealpha-native-full-simulation.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:22Z"
+        },
+        {
+          "id": 49352475507,
+          "name": "Pre-alpha Full Simulation Boundary Targets Browser",
+          "path": ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:24Z"
+        },
+        {
+          "id": 49352474835,
+          "name": "Native career season and follow acceptance",
+          "path": ".github/workflows/claude-native-readers-acceptance.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:28Z"
+        },
+        {
+          "id": 49352474861,
+          "name": "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          "path": ".github/workflows/prealpha-fax-qualification-geometry.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:50:44Z"
+        },
+        {
+          "id": 49352475438,
+          "name": "Edition Entry Timing",
+          "path": ".github/workflows/edition-entry-timing.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:50:54Z"
+        },
+        {
+          "id": 49352475375,
+          "name": "Pre-alpha Full Simulation Real Hybrid Week Transition Browser",
+          "path": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-14T17:49:20Z",
+          "updated": "2026-12-14T17:49:24Z"
+        },
+        {
+          "id": 49352462480,
+          "name": "Phase 6 focused integration",
+          "path": ".github/workflows/phase6-check.yml",
+          "attempt": 1,
+          "event": "push",
+          "status": "success",
+          "created": "2026-12-14T17:49:16Z",
+          "updated": "2026-12-14T17:52:43Z"
+        },
+        {
+          "id": 49352456193,
+          "name": "Phase 6 private FAX, browser and independent replay",
+          "path": ".github/workflows/phase6-fax.yml",
+          "attempt": 1,
+          "event": "push",
+          "status": "success",
+          "created": "2026-12-14T17:49:14Z",
+          "updated": "2026-12-14T19:54:09Z"
+        }
+      ],
+      "when": "2026-12-15 08:54:19 UTC"
+    },
+    "2207": {
+      "number": 2207,
+      "pin": "a8342ebdf0dac2f6995e88d8529a8f95de7e8a61",
+      "branch": "work/phase8-storage-packs-20261214",
+      "title": "Gen II storage | Immutable checkpoint packs, verified recovery and project budget",
+      "state": "open",
+      "draft": true,
+      "base": "work/phase7-private-recovery-20261214",
+      "reported_base_sha": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "merge_ref": "d0832550abba5fdf4154f9c35cbadf9a943175f2",
+      "merged": false,
+      "checks": [
+        {
+          "id": 152371379928,
+          "name": "Backend PR critical",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T08:13:30Z",
+          "completed": "2026-12-15T08:13:36Z"
+        },
+        {
+          "id": 152361507154,
+          "name": "Backend critical shard 3",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:13:15Z"
+        },
+        {
+          "id": 152361507131,
+          "name": "Backend critical shard 11",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:33Z",
+          "completed": "2026-12-15T08:12:07Z"
+        },
+        {
+          "id": 152361507059,
+          "name": "Backend critical shard 9",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:33Z",
+          "completed": "2026-12-15T08:10:40Z"
+        },
+        {
+          "id": 152361507057,
+          "name": "Backend critical shard 5",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:08:36Z"
+        },
+        {
+          "id": 152361507055,
+          "name": "Backend critical shard 8",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:11:09Z"
+        },
+        {
+          "id": 152361507037,
+          "name": "Backend critical shard 10",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:06:25Z"
+        },
+        {
+          "id": 152361507027,
+          "name": "Backend critical shard 0",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:37Z",
+          "completed": "2026-12-15T08:12:50Z"
+        },
+        {
+          "id": 152361507018,
+          "name": "Backend critical shard 4",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:10:38Z"
+        },
+        {
+          "id": 152361507003,
+          "name": "Backend critical shard 12",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:33Z",
+          "completed": "2026-12-15T08:03:45Z"
+        },
+        {
+          "id": 152361507001,
+          "name": "Backend critical shard 2",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:09:20Z"
+        },
+        {
+          "id": 152361506995,
+          "name": "Backend critical shard 1",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:10:56Z"
+        },
+        {
+          "id": 152361506985,
+          "name": "Backend critical shard 7",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:08:16Z"
+        },
+        {
+          "id": 152361506984,
+          "name": "Backend critical shard 6",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:54:34Z",
+          "completed": "2026-12-15T08:10:22Z"
+        },
+        {
+          "id": 152361505329,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "skipped",
+          "started": "2026-12-15T07:54:32Z",
+          "completed": "2026-12-15T07:54:31Z"
+        },
+        {
+          "id": 152361265145,
+          "name": "SonarCloud Code Analysis",
+          "app": "sonarqubecloud",
+          "run": null,
+          "result": "success",
+          "started": "2026-12-15T07:52:11Z",
+          "completed": "2026-12-15T07:54:02Z"
+        },
+        {
+          "id": 152360345337,
+          "name": "Docs-only quick check",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "skipped",
+          "started": "2026-12-15T07:52:16Z",
+          "completed": "2026-12-15T07:52:15Z"
+        },
+        {
+          "id": 152360344862,
+          "name": "Frontend build + critical tests",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "skipped",
+          "started": "2026-12-15T07:52:16Z",
+          "completed": "2026-12-15T07:52:15Z"
+        },
+        {
+          "id": 152360344622,
+          "name": "World Package security / Python 3.12",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "skipped",
+          "started": "2026-12-15T07:52:16Z",
+          "completed": "2026-12-15T07:52:15Z"
+        },
+        {
+          "id": 152360342672,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:52:18Z",
+          "completed": "2026-12-15T07:54:31Z"
+        },
+        {
+          "id": 152360342478,
+          "name": "Backend preflight",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:52:18Z",
+          "completed": "2026-12-15T07:53:15Z"
+        },
+        {
+          "id": 152360236322,
+          "name": "changes",
+          "app": "github-actions",
+          "run": "49491863696",
+          "result": "success",
+          "started": "2026-12-15T07:52:05Z",
+          "completed": "2026-12-15T07:52:15Z"
+        }
+      ],
+      "statuses": [],
+      "workflows": [
+        {
+          "id": 49491863696,
+          "name": "Fast CI",
+          "path": ".github/workflows/ci.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T07:52:02Z",
+          "updated": "2026-12-15T08:13:37Z"
+        }
+      ],
+      "when": "2026-12-15 08:54:35 UTC"
+    },
+    "2230": {
+      "number": 2230,
+      "pin": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "branch": "work/phase8-admin-saved-history-20261215",
+      "title": "Phase 8 · Ověřit uzavřené edice po Save bez opakovaného výpočtu celé historie",
+      "state": "open",
+      "draft": true,
+      "base": "work/phase8-admin-overlap-20261214",
+      "reported_base_sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "merge_ref": "c8ff17730d3d5c2bff40ddb44b67657943c8f9ad",
+      "merged": false,
+      "checks": [
+        {
+          "id": 152369964829,
+          "name": "Backend PR critical",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T08:14:11Z",
+          "completed": "2026-12-15T08:14:20Z"
+        },
+        {
+          "id": 152360448979,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "skipped",
+          "started": "2026-12-15T07:52:28Z",
+          "completed": "2026-12-15T07:52:27Z"
+        },
+        {
+          "id": 152360444966,
+          "name": "Backend critical shard 8",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:08:59Z"
+        },
+        {
+          "id": 152360444805,
+          "name": "Backend critical shard 10",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:06:44Z"
+        },
+        {
+          "id": 152360444729,
+          "name": "Backend critical shard 6",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:05:49Z"
+        },
+        {
+          "id": 152360444707,
+          "name": "Backend critical shard 1",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:08:07Z"
+        },
+        {
+          "id": 152360444703,
+          "name": "Backend critical shard 9",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:09:45Z"
+        },
+        {
+          "id": 152360444679,
+          "name": "Backend critical shard 7",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:10:39Z"
+        },
+        {
+          "id": 152360444669,
+          "name": "Backend critical shard 0",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:06:32Z"
+        },
+        {
+          "id": 152360444668,
+          "name": "Backend critical shard 2",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:30Z",
+          "completed": "2026-12-15T08:07:25Z"
+        },
+        {
+          "id": 152360444666,
+          "name": "Backend critical shard 11",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:06:26Z"
+        },
+        {
+          "id": 152360444658,
+          "name": "Backend critical shard 12",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:01:30Z"
+        },
+        {
+          "id": 152360444621,
+          "name": "Backend critical shard 4",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:30Z",
+          "completed": "2026-12-15T08:07:49Z"
+        },
+        {
+          "id": 152360444612,
+          "name": "Backend critical shard 5",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:07:40Z"
+        },
+        {
+          "id": 152360444595,
+          "name": "Backend critical shard 3",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:52:29Z",
+          "completed": "2026-12-15T08:06:44Z"
+        },
+        {
+          "id": 152360041165,
+          "name": "SonarCloud Code Analysis",
+          "app": "sonarqubecloud",
+          "run": null,
+          "result": "success",
+          "started": "2026-12-15T07:49:54Z",
+          "completed": "2026-12-15T07:51:39Z"
+        },
+        {
+          "id": 152359162016,
+          "name": "Frontend build + critical tests",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "skipped",
+          "started": "2026-12-15T07:49:57Z",
+          "completed": "2026-12-15T07:49:56Z"
+        },
+        {
+          "id": 152359161769,
+          "name": "Docs-only quick check",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "skipped",
+          "started": "2026-12-15T07:49:57Z",
+          "completed": "2026-12-15T07:49:56Z"
+        },
+        {
+          "id": 152359161383,
+          "name": "World Package security / Python 3.12",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "skipped",
+          "started": "2026-12-15T07:49:56Z",
+          "completed": "2026-12-15T07:49:56Z"
+        },
+        {
+          "id": 152359159408,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:49:58Z",
+          "completed": "2026-12-15T07:52:27Z"
+        },
+        {
+          "id": 152359159264,
+          "name": "Backend preflight",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:49:59Z",
+          "completed": "2026-12-15T07:51:04Z"
+        },
+        {
+          "id": 152359073139,
+          "name": "changes",
+          "app": "github-actions",
+          "run": "49491509347",
+          "result": "success",
+          "started": "2026-12-15T07:49:48Z",
+          "completed": "2026-12-15T07:49:56Z"
+        },
+        {
+          "id": 152359072899,
+          "name": "integration",
+          "app": "github-actions",
+          "run": "49491509420",
+          "result": "success",
+          "started": "2026-12-15T07:49:48Z",
+          "completed": "2026-12-15T07:52:43Z"
+        }
+      ],
+      "statuses": [],
+      "workflows": [
+        {
+          "id": 49491509347,
+          "name": "Fast CI",
+          "path": ".github/workflows/ci.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T07:49:45Z",
+          "updated": "2026-12-15T08:14:21Z"
+        },
+        {
+          "id": 49491509420,
+          "name": "Internal Gen II migration and fallback",
+          "path": ".github/workflows/gen2-internal.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T07:49:45Z",
+          "updated": "2026-12-15T07:52:43Z"
+        }
+      ],
+      "when": "2026-12-15 08:54:37 UTC"
+    },
+    "2232": {
+      "number": 2232,
+      "pin": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+      "branch": "work/phase8-fax-entry-lineage-20261215",
+      "title": "Phase 8 · Svázat přihlášky W2 s původním potvrzením W1 a oběma uzávěrkami Main",
+      "state": "open",
+      "draft": true,
+      "base": "work/phase8-fax-s2-20261214",
+      "reported_base_sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "merge_ref": "4ffbc64e7ab33527a72e4981e7166b06c23941c8",
+      "merged": false,
+      "checks": [
+        {
+          "id": 152379376706,
+          "name": "Backend PR critical",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:27:45Z",
+          "completed": "2026-12-15T08:27:53Z"
+        },
+        {
+          "id": 152365479621,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "skipped",
+          "started": "2026-12-15T08:02:17Z",
+          "completed": "2026-12-15T08:02:17Z"
+        },
+        {
+          "id": 152365477574,
+          "name": "Backend critical shard 8",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:10:23Z",
+          "completed": "2026-12-15T08:27:43Z"
+        },
+        {
+          "id": 152365477566,
+          "name": "Backend critical shard 2",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:08:37Z",
+          "completed": "2026-12-15T08:21:40Z"
+        },
+        {
+          "id": 152365477547,
+          "name": "Backend critical shard 12",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:08:47Z",
+          "completed": "2026-12-15T08:20:59Z"
+        },
+        {
+          "id": 152365477538,
+          "name": "Backend critical shard 11",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:08:09Z",
+          "completed": "2026-12-15T08:23:46Z"
+        },
+        {
+          "id": 152365477509,
+          "name": "Backend critical shard 0",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:07:27Z",
+          "completed": "2026-12-15T08:24:14Z"
+        },
+        {
+          "id": 152365477508,
+          "name": "Backend critical shard 3",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:07:51Z",
+          "completed": "2026-12-15T08:22:13Z"
+        },
+        {
+          "id": 152365477486,
+          "name": "Backend critical shard 10",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:06:45Z",
+          "completed": "2026-12-15T08:22:03Z"
+        },
+        {
+          "id": 152365477421,
+          "name": "Backend critical shard 6",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:06:35Z",
+          "completed": "2026-12-15T08:21:47Z"
+        },
+        {
+          "id": 152365477415,
+          "name": "Backend critical shard 7",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:06:57Z",
+          "completed": "2026-12-15T08:25:00Z"
+        },
+        {
+          "id": 152365477409,
+          "name": "Backend critical shard 4",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:08:17Z",
+          "completed": "2026-12-15T08:23:30Z"
+        },
+        {
+          "id": 152365477397,
+          "name": "Backend critical shard 1",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:06:34Z",
+          "completed": "2026-12-15T08:20:28Z"
+        },
+        {
+          "id": 152365477396,
+          "name": "Backend critical shard 9",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:10:31Z",
+          "completed": "2026-12-15T08:27:05Z"
+        },
+        {
+          "id": 152365477373,
+          "name": "Backend critical shard 5",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:06:46Z",
+          "completed": "2026-12-15T08:24:59Z"
+        },
+        {
+          "id": 152365400400,
+          "name": "SonarCloud Code Analysis",
+          "app": "sonarqubecloud",
+          "run": null,
+          "result": "success",
+          "started": "2026-12-15T08:00:12Z",
+          "completed": "2026-12-15T08:02:07Z"
+        },
+        {
+          "id": 152364451452,
+          "name": "World Package security / Python 3.12",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "skipped",
+          "started": "2026-12-15T08:00:21Z",
+          "completed": "2026-12-15T08:00:21Z"
+        },
+        {
+          "id": 152364450809,
+          "name": "Frontend build + critical tests",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "skipped",
+          "started": "2026-12-15T08:00:21Z",
+          "completed": "2026-12-15T08:00:21Z"
+        },
+        {
+          "id": 152364450298,
+          "name": "Docs-only quick check",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "skipped",
+          "started": "2026-12-15T08:00:21Z",
+          "completed": "2026-12-15T08:00:21Z"
+        },
+        {
+          "id": 152364448289,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:00:23Z",
+          "completed": "2026-12-15T08:02:17Z"
+        },
+        {
+          "id": 152364448047,
+          "name": "Backend preflight",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:00:23Z",
+          "completed": "2026-12-15T08:01:47Z"
+        },
+        {
+          "id": 152364359795,
+          "name": "FAX 1000 players / 80 Editions / actual Entry / SQLite reopen",
+          "app": "github-actions",
+          "run": "49493077524",
+          "result": "skipped",
+          "started": "2026-12-15T08:00:11Z",
+          "completed": "2026-12-15T08:00:03Z"
+        },
+        {
+          "id": 152364288133,
+          "name": "Native FAX ${{ matrix.scenario }} / ${{ ((matrix.probe && 'checkpoint diagnosis') || 'Week Transition') }} / ${{ matrix.resume }} cold resume",
+          "app": "github-actions",
+          "run": "49493077524",
+          "result": "skipped",
+          "started": "2026-12-15T08:00:03Z",
+          "completed": "2026-12-15T08:00:03Z"
+        },
+        {
+          "id": 152364285018,
+          "name": "changes",
+          "app": "github-actions",
+          "run": "49493077546",
+          "result": "success",
+          "started": "2026-12-15T08:00:05Z",
+          "completed": "2026-12-15T08:00:21Z"
+        },
+        {
+          "id": 152364284408,
+          "name": "integration",
+          "app": "github-actions",
+          "run": "49493077488",
+          "result": "success",
+          "started": "2026-12-15T08:00:05Z",
+          "completed": "2026-12-15T08:03:04Z"
+        }
+      ],
+      "statuses": [],
+      "workflows": [
+        {
+          "id": 49493077524,
+          "name": "Pre-alpha FAX Reference Preparation",
+          "path": ".github/workflows/prealpha-fax-reference-preparation.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-15T08:00:02Z",
+          "updated": "2026-12-15T08:00:03Z"
+        },
+        {
+          "id": 49493077488,
+          "name": "Internal Gen II migration and fallback",
+          "path": ".github/workflows/gen2-internal.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T08:00:02Z",
+          "updated": "2026-12-15T08:03:04Z"
+        },
+        {
+          "id": 49493077546,
+          "name": "Fast CI",
+          "path": ".github/workflows/ci.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T08:00:02Z",
+          "updated": "2026-12-15T08:27:54Z"
+        }
+      ],
+      "when": "2026-12-15 08:54:39 UTC"
+    },
+    "2234": {
+      "number": 2234,
+      "pin": "3226224eff237186dce135729e43902e2689b5b6",
+      "branch": "work/phase8-confirm-saved-finals-20261215",
+      "title": "Gen II Phase 8 | Authenticate the W61 Finals selection again before Saved Draw adoption",
+      "state": "open",
+      "draft": true,
+      "base": "work/phase8-fax-v6-window-20261214",
+      "reported_base_sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "merge_ref": "b61a2f00d911b081f3308116a3afd79a7066d5ed",
+      "merged": false,
+      "checks": [
+        {
+          "id": 152394282972,
+          "name": "Backend PR critical",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:53:48Z",
+          "completed": "2026-12-15T08:53:56Z"
+        },
+        {
+          "id": 152383575304,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "skipped",
+          "started": "2026-12-15T08:35:00Z",
+          "completed": "2026-12-15T08:34:59Z"
+        },
+        {
+          "id": 152383572711,
+          "name": "Backend critical shard 4",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:52:10Z"
+        },
+        {
+          "id": 152383572637,
+          "name": "Backend critical shard 3",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:53:06Z"
+        },
+        {
+          "id": 152383572610,
+          "name": "Backend critical shard 1",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:02Z",
+          "completed": "2026-12-15T08:49:05Z"
+        },
+        {
+          "id": 152383572599,
+          "name": "Backend critical shard 11",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:52:11Z"
+        },
+        {
+          "id": 152383572594,
+          "name": "Backend critical shard 5",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:51:40Z"
+        },
+        {
+          "id": 152383572553,
+          "name": "Backend critical shard 7",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:53:45Z"
+        },
+        {
+          "id": 152383572550,
+          "name": "Backend critical shard 2",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:50:50Z"
+        },
+        {
+          "id": 152383572544,
+          "name": "Backend critical shard 8",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:02Z",
+          "completed": "2026-12-15T08:51:05Z"
+        },
+        {
+          "id": 152383572535,
+          "name": "Backend critical shard 6",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:51:38Z"
+        },
+        {
+          "id": 152383572525,
+          "name": "Backend critical shard 10",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:02Z",
+          "completed": "2026-12-15T08:50:51Z"
+        },
+        {
+          "id": 152383572519,
+          "name": "Backend critical shard 9",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:53:08Z"
+        },
+        {
+          "id": 152383572518,
+          "name": "Backend critical shard 12",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:44:50Z"
+        },
+        {
+          "id": 152383572439,
+          "name": "Backend critical shard 0",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:35:01Z",
+          "completed": "2026-12-15T08:51:42Z"
+        },
+        {
+          "id": 152383150372,
+          "name": "SonarCloud Code Analysis",
+          "app": "sonarqubecloud",
+          "run": null,
+          "result": "success",
+          "started": "2026-12-15T08:32:22Z",
+          "completed": "2026-12-15T08:34:15Z"
+        },
+        {
+          "id": 152382098920,
+          "name": "Frontend build + critical tests",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:26Z",
+          "completed": "2026-12-15T08:32:25Z"
+        },
+        {
+          "id": 152382098687,
+          "name": "World Package security / Python 3.12",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:26Z",
+          "completed": "2026-12-15T08:32:25Z"
+        },
+        {
+          "id": 152382098602,
+          "name": "Docs-only quick check",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:26Z",
+          "completed": "2026-12-15T08:32:25Z"
+        },
+        {
+          "id": 152382096279,
+          "name": "Backend preflight",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:32:27Z",
+          "completed": "2026-12-15T08:33:27Z"
+        },
+        {
+          "id": 152382096139,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:32:27Z",
+          "completed": "2026-12-15T08:34:59Z"
+        },
+        {
+          "id": 152382076133,
+          "name": "Global slots W${{ matrix.width }} / order / Save / retry / native fork / worker",
+          "app": "github-actions",
+          "run": "49498311329",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:23Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382061033,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart${{ (((matrix.mode == 'withdrawal') && ' / W-O') || '') }}",
+          "app": "github-actions",
+          "run": "49498311142",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:22Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382060522,
+          "name": "Canonical Q/Main ${{ matrix.size }} / partial Save restart / real HTTP SQLite",
+          "app": "github-actions",
+          "run": "49498311268",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:22Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382056002,
+          "name": "Native Full Simulation / actual Admin Chromium",
+          "app": "github-actions",
+          "run": "49498311470",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:21Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382053301,
+          "name": "Native post-intake Tour / ${{ matrix.case }} / real HTTP SQLite",
+          "app": "github-actions",
+          "run": "49498311268",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:21Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382044658,
+          "name": "Native worker ${{ matrix.calendar }} / match / points / real Season Transition",
+          "app": "github-actions",
+          "run": "49498311470",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:20Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382041676,
+          "name": "Native birth Week/Season / ${{ matrix.case }} / real SQLite",
+          "app": "github-actions",
+          "run": "49498311268",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:20Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382040713,
+          "name": "Native Tour signed restore / real HTTP / SQLite",
+          "app": "github-actions",
+          "run": "49498311268",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:20Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152382038777,
+          "name": "Global slots W${{ matrix.width }} / every actual week / real Season Transition",
+          "app": "github-actions",
+          "run": "49498311329",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:19Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381985081,
+          "name": "Global final-week closing / separate approvals / restart / extension once",
+          "app": "github-actions",
+          "run": "49498311329",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381984082,
+          "name": "Global slots W${{ matrix.width }} / real CS EN Chromium / SQLite restart",
+          "app": "github-actions",
+          "run": "49498311329",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381983725,
+          "name": "Native task Save / final closure / recovery / real SQLite",
+          "app": "github-actions",
+          "run": "49498311470",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381983481,
+          "name": "Native future source epochs / actual Tour and MatchEngine / SQLite",
+          "app": "github-actions",
+          "run": "49498311268",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381983238,
+          "name": "Native groups W${{ matrix.width }} / actual HTTP SQLite MatchEngine",
+          "app": "github-actions",
+          "run": "49498311142",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381983074,
+          "name": "Final-week Edition / Closing / restart / extension ${{ matrix.calendar }}",
+          "app": "github-actions",
+          "run": "49498311470",
+          "result": "skipped",
+          "started": "2026-12-15T08:32:14Z",
+          "completed": "2026-12-15T08:32:13Z"
+        },
+        {
+          "id": 152381980326,
+          "name": "changes",
+          "app": "github-actions",
+          "run": "49498311302",
+          "result": "success",
+          "started": "2026-12-15T08:32:16Z",
+          "completed": "2026-12-15T08:32:25Z"
+        },
+        {
+          "id": 152381980229,
+          "name": "All 80 source Main and Q section graphs, no player fabrication",
+          "app": "github-actions",
+          "run": "49498311226",
+          "result": "success",
+          "started": "2026-12-15T08:32:16Z",
+          "completed": "2026-12-15T08:33:52Z"
+        },
+        {
+          "id": 152381979617,
+          "name": "integration",
+          "app": "github-actions",
+          "run": "49498311333",
+          "result": "success",
+          "started": "2026-12-15T08:32:15Z",
+          "completed": "2026-12-15T08:35:16Z"
+        }
+      ],
+      "statuses": [],
+      "workflows": [
+        {
+          "id": 49498311142,
+          "name": "Pre-alpha Native Groups Global Slots",
+          "path": ".github/workflows/prealpha-native-groups-global-slots.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:32:21Z"
+        },
+        {
+          "id": 49498311470,
+          "name": "Pre-alpha Native Full Simulation",
+          "path": ".github/workflows/prealpha-native-full-simulation.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:32:14Z"
+        },
+        {
+          "id": 49498311268,
+          "name": "Pre-alpha Native Tour API Acceptance",
+          "path": ".github/workflows/prealpha-native-tour-api.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:32:14Z"
+        },
+        {
+          "id": 49498311329,
+          "name": "Pre-alpha Native Global Slots",
+          "path": ".github/workflows/prealpha-native-global-slots.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "skipped",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:32:14Z"
+        },
+        {
+          "id": 49498311226,
+          "name": "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          "path": ".github/workflows/prealpha-fax-qualification-geometry.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:33:53Z"
+        },
+        {
+          "id": 49498311333,
+          "name": "Internal Gen II migration and fallback",
+          "path": ".github/workflows/gen2-internal.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:35:16Z"
+        },
+        {
+          "id": 49498311302,
+          "name": "Fast CI",
+          "path": ".github/workflows/ci.yml",
+          "attempt": 1,
+          "event": "pull_request",
+          "status": "success",
+          "created": "2026-12-15T08:32:13Z",
+          "updated": "2026-12-15T08:53:56Z"
+        }
+      ],
+      "when": "2026-12-15 08:54:44 UTC"
+    }
+  }
+}

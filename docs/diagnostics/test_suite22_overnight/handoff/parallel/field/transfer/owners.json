@@ -1,0 +1,183 @@
+{
+  "sha": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    4
+  ],
+  "label": "owners",
+  "start": "2026-12-15T07:57:38.145925+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/api/test_gen2_history_restore.py",
+    "tests/api/test_gen2_cooperative_history.py",
+    "tests/api/test_gen2_branch_ownership.py",
+    "tests/api/test_gen2_inspection_transfer.py"
+  ],
+  "wall_s": 160.05252464300065,
+  "finish": "2026-12-15T08:00:18.198640+00:00",
+  "returncode": 0,
+  "user_s": 130.631747,
+  "sys_s": 5.248877,
+  "peak_kib": 452584,
+  "inblock": 24,
+  "oublock": 459088,
+  "log_sha256": "5feabb63ed0662cb2c79d0f60259779c883b8a86292f5f2d5a7eeed00f805e32",
+  "events_sha256": "c1b46ccba59dde284ad188800d8f429af2e7e0fdce47a665ae1dd62cddbc5f39",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "c1b46ccba59dde284ad188800d8f429af2e7e0fdce47a665ae1dd62cddbc5f39",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 67.901007,
+        "ru_stime": 2.45835,
+        "ru_maxrss": 452584,
+        "ru_inblock": 16,
+        "ru_oublock": 310888
+      },
+      "waited_children": {
+        "ru_utime": 60.189002,
+        "ru_stime": 2.74601,
+        "ru_maxrss": 452584,
+        "ru_inblock": 8,
+        "ru_oublock": 148168
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T07:57:38.280302+00:00",
+    "exit_code": 0,
+    "selected_cases": 32,
+    "cases_with_teardown_report": 32,
+    "collection_seconds": 8.784339060999628,
+    "test_process_wall_seconds": 156.567363741,
+    "test_process_runner_minutes": 2.60945606235,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 71.3415684279862,
+      "call": 74.13814640599594,
+      "teardown": 0.06696947401724174
+    },
+    "phase_outcomes": {
+      "setup:passed": 32,
+      "call:passed": 32,
+      "teardown:passed": 32
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/api/test_gen2_history_restore.py::test_restored_runtime_does_not_expose_future_receipts",
+        "seconds": 112.78875839600005
+      },
+      {
+        "node_id": "tests/api/test_gen2_branch_ownership.py::test_clean_migration_and_branch_writes_preserve_competing_draft",
+        "seconds": 29.90832141300052
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[changed]",
+        "seconds": 0.8071251790024689
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[interrupt]",
+        "seconds": 0.5414470740033721
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[pending]",
+        "seconds": 0.536376198000653
+      },
+      {
+        "node_id": "tests/api/test_gen2_cooperative_history.py::test_local_sqlite_mutation_invalidates_detail_and_complete_history[True]",
+        "seconds": 0.09671453600094537
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[sport]",
+        "seconds": 0.08386225999856833
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[valid]",
+        "seconds": 0.06362372999865329
+      },
+      {
+        "node_id": "tests/api/test_gen2_cooperative_history.py::test_local_sqlite_mutation_invalidates_detail_and_complete_history[False]",
+        "seconds": 0.06261752300270018
+      },
+      {
+        "node_id": "tests/api/test_gen2_inspection_transfer.py::test_closed_scan_transfer_requires_current_authenticated_inputs[external]",
+        "seconds": 0.05469432299651089
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/api/conftest.py:44::prepared_slots",
+        "seconds": 71.29528847099937,
+        "setups": 1
+      },
+      {
+        "fixture": "tests/api/conftest.py:10::prepared_slots_w52",
+        "seconds": 71.29499770199982,
+        "setups": 1
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.024032214987528278,
+        "setups": 32
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.0009610359993530437,
+        "setups": 26
+      },
+      {
+        "fixture": "python.py:1230::mode",
+        "seconds": 0.0007617589944857173,
+        "setups": 23
+      },
+      {
+        "fixture": "python.py:1230::damage",
+        "seconds": 0.00013674499496119097,
+        "setups": 4
+      },
+      {
+        "fixture": "python.py:1230::rollback",
+        "seconds": 0.00012059200162184425,
+        "setups": 2
+      },
+      {
+        "fixture": "tmpdir.py:313::tmp_path_factory",
+        "seconds": 5.372099985834211e-05,
+        "setups": 1
+      }
+    ]
+  }
+}

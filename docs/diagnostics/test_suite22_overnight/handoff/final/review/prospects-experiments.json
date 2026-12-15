@@ -1,0 +1,105 @@
+{
+  "pin": "642e209574408af660c8c44713e6e6133812aad9",
+  "cases": {
+    "only_live_over_empty_revision": {
+      "status": 200,
+      "week": 2,
+      "total": 1,
+      "players": [
+        "prospect-visible"
+      ],
+      "raw_private": false
+    },
+    "positive_saved": {
+      "weeks": [
+        1,
+        2
+      ],
+      "week_head": 2,
+      "source_rows": 2
+    },
+    "viewer_week_2": {
+      "status": 200,
+      "week": 2,
+      "total": 1,
+      "players": [
+        "prospect-visible"
+      ],
+      "raw_private": false
+    },
+    "admin_week_1": {
+      "status": 200,
+      "week": 1,
+      "total": 0,
+      "players": [],
+      "raw_private": false
+    },
+    "admin_week_2": {
+      "status": 200,
+      "week": 2,
+      "total": 1,
+      "players": [
+        "prospect-visible"
+      ],
+      "raw_private": false
+    },
+    "post_filter_page": {
+      "status": 200,
+      "week": 2,
+      "total": 1,
+      "players": [],
+      "raw_private": false
+    },
+    "read_only": true,
+    "live_week_3_while_saved_week_2": {
+      "unchanged_saved_revision": true,
+      "observed": {
+        "status": 200,
+        "week": 3,
+        "total": 2,
+        "players": [
+          "prospect-future",
+          "prospect-visible"
+        ],
+        "raw_private": false
+      }
+    },
+    "negative_saved_without_world": {
+      "weeks": [
+        1
+      ],
+      "week_head": null,
+      "source_rows": 1
+    },
+    "missing_world": {
+      "status": 409,
+      "code": "prospect_read_model_unavailable",
+      "reason": "Effective lifecycle requires an authoritative world head"
+    },
+    "negative_saved_with_world": {
+      "weeks": [
+        1
+      ],
+      "week_head": 1,
+      "source_rows": 1
+    },
+    "missing_metadata": {
+      "status": 409,
+      "code": "prospect_read_model_unavailable",
+      "reason": "Visible lifecycle prospect is missing its Run prospect metadata"
+    },
+    "pending_deletion_then_replacement": {
+      "error": "ValueError",
+      "reason": "Player lifecycle target week already has different authoritative state"
+    },
+    "unsaved_metadata_repair": {
+      "status": 200,
+      "week": 1,
+      "total": 1,
+      "players": [
+        "missing-prospect-row"
+      ],
+      "raw_private": false
+    }
+  }
+}

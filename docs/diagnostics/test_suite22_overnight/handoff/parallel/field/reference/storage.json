@@ -1,0 +1,198 @@
+{
+  "sha": "75bff666838c6036bc59af01462188196b29250c",
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    0
+  ],
+  "label": "storage",
+  "start": "2026-12-15T09:24:11.785055+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/experiment_gen2/test_phase7_reference.py",
+    "tests/experiment_gen2/test_phase8_bench.py",
+    "tests/experiment_gen2/test_phase8_budget.py",
+    "tests/experiment_gen2/test_phase8_catalog.py",
+    "tests/experiment_gen2/test_phase8_drive.py",
+    "tests/experiment_gen2/test_phase8_drive_recovery.py",
+    "tests/experiment_gen2/test_phase8_inventory.py",
+    "tests/experiment_gen2/test_phase8_payload.py",
+    "tests/experiment_gen2/test_phase8_reference.py"
+  ],
+  "wall_s": 825.1466206080004,
+  "finish": "2026-12-15T09:37:56.931878+00:00",
+  "returncode": 0,
+  "user_s": 623.932805,
+  "sys_s": 36.962468,
+  "peak_kib": 526968,
+  "inblock": 17376,
+  "oublock": 1933912,
+  "log_sha256": "f77a3c73a06a32aeabceb4e1bd7b5b5ad5a98cac4e1353c99858a6f376385cae",
+  "events_sha256": "6860d269403597932c4151f69a16e2fb7ae2f59d2fa9009ea5f29d51c1a789dc",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "6860d269403597932c4151f69a16e2fb7ae2f59d2fa9009ea5f29d51c1a789dc",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 301.326959,
+        "ru_stime": 9.017493,
+        "ru_maxrss": 526968,
+        "ru_inblock": 512,
+        "ru_oublock": 652400
+      },
+      "waited_children": {
+        "ru_utime": 320.944939,
+        "ru_stime": 27.881399,
+        "ru_maxrss": 526968,
+        "ru_inblock": 16832,
+        "ru_oublock": 1281336
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T09:24:11.910793+00:00",
+    "exit_code": 0,
+    "selected_cases": 143,
+    "cases_with_teardown_report": 143,
+    "collection_seconds": 0.22354645000086748,
+    "test_process_wall_seconds": 822.8622334169995,
+    "test_process_runner_minutes": 13.714370556949993,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 1.193829359006486,
+      "call": 818.5996487000048,
+      "teardown": 0.19997734800563194
+    },
+    "phase_outcomes": {
+      "setup:passed": 143,
+      "call:passed": 143,
+      "teardown:passed": 143
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_separate_cli_processes_and_save_after_local_restore",
+        "seconds": 244.1200615250018
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_drive_recovery.py::test_real_save_after_drive_protocol_retry_and_independent_read",
+        "seconds": 213.07910835599614
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_real_save_restart_from_independent_local_transport",
+        "seconds": 209.01347524799712
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase7_reference.py::test_two_private_objects_and_real_play_after_pinned_restore",
+        "seconds": 148.77163717099756
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_inventory_drift_never_activates_and_retry_is_idempotent[replaced-3]",
+        "seconds": 0.6557874840000295
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[denied]",
+        "seconds": 0.4940734300034819
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_bench.py::test_all_available_codecs_and_measurements",
+        "seconds": 0.25493500800439506
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_inventory_drift_never_activates_and_retry_is_idempotent[moved-2]",
+        "seconds": 0.16879817200242542
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[512]",
+        "seconds": 0.15381824799987953
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_inventory_drift_never_activates_and_retry_is_idempotent[extra-2]",
+        "seconds": 0.1490412279999873
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/experiment_gen2/test_phase8_catalog.py:66::sample",
+        "seconds": 1.0798488380023628,
+        "setups": 54
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.02298976999009028,
+        "setups": 68
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.0023531100123364013,
+        "setups": 102
+      },
+      {
+        "fixture": "python.py:1230::kind",
+        "seconds": 0.0017448229918954894,
+        "setups": 25
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_phase8_drive.py:87::wire",
+        "seconds": 0.0010877430067921523,
+        "setups": 37
+      },
+      {
+        "fixture": "python.py:1230::stage",
+        "seconds": 0.0009319560012954753,
+        "setups": 14
+      },
+      {
+        "fixture": "python.py:1230::fault",
+        "seconds": 0.0008219210067181848,
+        "setups": 23
+      },
+      {
+        "fixture": "python.py:1230::bad",
+        "seconds": 0.0005599129981419537,
+        "setups": 15
+      },
+      {
+        "fixture": "python.py:1230::peak",
+        "seconds": 0.000255243998253718,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::change",
+        "seconds": 0.00022510700728162192,
+        "setups": 11
+      }
+    ]
+  }
+}

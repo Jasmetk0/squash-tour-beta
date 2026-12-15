@@ -1,0 +1,895 @@
+{
+  "method": "Controlled UUIDv4 streams per calendar through W2 and per node afterwards. Reverse order, fresh pytest interpreter per arm, private real HTTP and SQLite. The guard reuses only its own W2 setup.",
+  "scope": "Timings include tracing in the pytest process. Request groups measure successful transport and decoding before diagnostic hashing, including server-thread CPU. No transport exception time, direct repository setup or non-HTTP work is counted in groups. Setup ends immediately before the first follow-up POST. No ordinary CI saving follows.",
+  "hashes": "Each trace covers method, path, query, request inputs, status and response from the first follow-up POST onward. Only non-null created_at values are replaced after parsing. Hash all nine raw payload_json fields separately without omissions.",
+  "control": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "exit_code": 0,
+    "starting_uuid_offsets": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": 0,
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": 0,
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": 0,
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": 0
+    },
+    "probe_sha256": "aa3d0ff02ac7500a811de16127e8cfce9829d6a055f617b20f29d62e88503020",
+    "server_boundaries": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 1,
+        "warm_post": true,
+        "W2_inspections": 1
+      },
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 1,
+        "warm_post": true,
+        "W2_inspections": 1
+      },
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 1,
+        "warm_post": true,
+        "W2_inspections": 1
+      },
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 1,
+        "warm_post": true,
+        "W2_inspections": 1
+      }
+    },
+    "phases": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": [
+        [
+          "setup",
+          "passed",
+          0.0030658020004921127
+        ],
+        [
+          "call",
+          "passed",
+          235.94106999699943
+        ],
+        [
+          "teardown",
+          "passed",
+          0.3558099450001464
+        ]
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": [
+        [
+          "setup",
+          "passed",
+          0.0008085589997790521
+        ],
+        [
+          "call",
+          "passed",
+          262.1350743840003
+        ],
+        [
+          "teardown",
+          "passed",
+          0.9594696120002482
+        ]
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": [
+        [
+          "setup",
+          "passed",
+          0.0013937899993834435
+        ],
+        [
+          "call",
+          "passed",
+          477.1113188250001
+        ],
+        [
+          "teardown",
+          "passed",
+          0.609199129999979
+        ]
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": [
+        [
+          "setup",
+          "passed",
+          0.0010368940002081217
+        ],
+        [
+          "call",
+          "passed",
+          533.715299679001
+        ],
+        [
+          "teardown",
+          "passed",
+          0.7100145390013495
+        ]
+      ]
+    },
+    "wall_after_import_s": 1513.8458721299994,
+    "total_user_s": 1148.629108,
+    "total_sys_s": 13.766767,
+    "maxrss_kib": 1364332,
+    "inblock": 15792,
+    "oublock": 1132480,
+    "costs": {
+      "followup GET health 200": {
+        "requests": 4,
+        "wall_s": 1.772169,
+        "process_cpu_s": 1.441956,
+        "longest_s": 1.005148
+      },
+      "followup GET inspection 200": {
+        "requests": 28,
+        "wall_s": 254.231673,
+        "process_cpu_s": 194.349632,
+        "longest_s": 33.253529
+      },
+      "followup GET replay 200": {
+        "requests": 34,
+        "wall_s": 263.813506,
+        "process_cpu_s": 199.828461,
+        "longest_s": 14.510089
+      },
+      "followup GET restore 200": {
+        "requests": 8,
+        "wall_s": 8.665688,
+        "process_cpu_s": 6.198267,
+        "longest_s": 1.678079
+      },
+      "followup POST advance 200": {
+        "requests": 4,
+        "wall_s": 41.434723,
+        "process_cpu_s": 31.475207,
+        "longest_s": 13.523364
+      },
+      "followup POST advance 201": {
+        "requests": 4,
+        "wall_s": 52.124191,
+        "process_cpu_s": 39.442315,
+        "longest_s": 19.159003
+      },
+      "followup POST follow-up command 201": {
+        "requests": 18,
+        "wall_s": 212.071247,
+        "process_cpu_s": 160.19381,
+        "longest_s": 20.553775
+      },
+      "followup POST follow-up command 409": {
+        "requests": 6,
+        "wall_s": 28.720829,
+        "process_cpu_s": 22.815292,
+        "longest_s": 10.982786
+      },
+      "followup POST follow-up command 422": {
+        "requests": 4,
+        "wall_s": 0.03622,
+        "process_cpu_s": 0.01656,
+        "longest_s": 0.024778
+      },
+      "followup POST restore 201": {
+        "requests": 8,
+        "wall_s": 219.971339,
+        "process_cpu_s": 164.986285,
+        "longest_s": 41.397484
+      },
+      "followup POST save 201": {
+        "requests": 8,
+        "wall_s": 213.526808,
+        "process_cpu_s": 164.645514,
+        "longest_s": 41.083024
+      },
+      "setup GET health 200": {
+        "requests": 4,
+        "wall_s": 2.037645,
+        "process_cpu_s": 1.676844,
+        "longest_s": 0.758343
+      },
+      "setup GET inspection 200": {
+        "requests": 12,
+        "wall_s": 27.646759,
+        "process_cpu_s": 22.546714,
+        "longest_s": 4.248419
+      },
+      "setup GET opening 200": {
+        "requests": 8,
+        "wall_s": 20.594944,
+        "process_cpu_s": 16.122408,
+        "longest_s": 6.454726
+      },
+      "setup GET population 200": {
+        "requests": 8,
+        "wall_s": 1.304954,
+        "process_cpu_s": 1.05392,
+        "longest_s": 0.500068
+      },
+      "setup POST advance 200": {
+        "requests": 4,
+        "wall_s": 7.374795,
+        "process_cpu_s": 6.135623,
+        "longest_s": 2.15624
+      },
+      "setup POST advance 201": {
+        "requests": 4,
+        "wall_s": 7.654923,
+        "process_cpu_s": 6.470438,
+        "longest_s": 2.085721
+      },
+      "setup POST opening 201": {
+        "requests": 8,
+        "wall_s": 52.974528,
+        "process_cpu_s": 41.923772,
+        "longest_s": 9.842854
+      },
+      "setup POST population 200": {
+        "requests": 4,
+        "wall_s": 0.123794,
+        "process_cpu_s": 0.099718,
+        "longest_s": 0.045296
+      },
+      "setup POST population 201": {
+        "requests": 8,
+        "wall_s": 0.372076,
+        "process_cpu_s": 0.296465,
+        "longest_s": 0.067949
+      },
+      "setup POST save 201": {
+        "requests": 4,
+        "wall_s": 24.319226,
+        "process_cpu_s": 20.051167,
+        "longest_s": 7.097836
+      }
+    },
+    "successful_tournament_posts": {
+      "after reopen": {
+        "requests": 4,
+        "wall_s": 44.495097,
+        "process_cpu_s": 30.284534,
+        "longest_s": 20.253179
+      },
+      "first": {
+        "requests": 4,
+        "wall_s": 51.05006,
+        "process_cpu_s": 40.222976,
+        "longest_s": 18.995911
+      },
+      "pending": {
+        "requests": 4,
+        "wall_s": 49.986183,
+        "process_cpu_s": 39.143752,
+        "longest_s": 20.553775
+      },
+      "saved W2": {
+        "requests": 4,
+        "wall_s": 38.573486,
+        "process_cpu_s": 29.548091,
+        "longest_s": 12.953791
+      },
+      "saved W3": {
+        "requests": 2,
+        "wall_s": 27.966421,
+        "process_cpu_s": 20.994457,
+        "longest_s": 15.981171
+      }
+    },
+    "trace_sha256": "7d89385778e4c776851bfed4bd82cf7df4e7f55555436628e0680ff6b4f5f21f"
+  },
+  "final": {
+    "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+    "exit_code": 0,
+    "starting_uuid_offsets": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": 0,
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": 0,
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": 6,
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": 6
+    },
+    "probe_sha256": "aa3d0ff02ac7500a811de16127e8cfce9829d6a055f617b20f29d62e88503020",
+    "server_boundaries": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 2,
+        "warm_post": false,
+        "W2_inspections": 2
+      },
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": {
+        "W2_save_server_in_this_case": 1,
+        "server_at_first_post": 2,
+        "warm_post": false,
+        "W2_inspections": 2
+      },
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": {
+        "W2_save_server_in_this_case": null,
+        "server_at_first_post": 1,
+        "warm_post": false,
+        "W2_inspections": 1
+      },
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": {
+        "W2_save_server_in_this_case": null,
+        "server_at_first_post": 1,
+        "warm_post": false,
+        "W2_inspections": 1
+      }
+    },
+    "phases": {
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": [
+        [
+          "setup",
+          "passed",
+          0.11194632499973522
+        ],
+        [
+          "call",
+          "passed",
+          280.6538149860007
+        ],
+        [
+          "teardown",
+          "passed",
+          0.24589906899927882
+        ]
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": [
+        [
+          "setup",
+          "passed",
+          0.000684943001033389
+        ],
+        [
+          "call",
+          "passed",
+          281.1038987289994
+        ],
+        [
+          "teardown",
+          "passed",
+          0.5440009459998691
+        ]
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": [
+        [
+          "setup",
+          "passed",
+          0.0006647230002272408
+        ],
+        [
+          "call",
+          "passed",
+          427.98346811899864
+        ],
+        [
+          "teardown",
+          "passed",
+          0.5355610639999213
+        ]
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": [
+        [
+          "setup",
+          "passed",
+          0.0008959890001278836
+        ],
+        [
+          "call",
+          "passed",
+          576.3775888199998
+        ],
+        [
+          "teardown",
+          "passed",
+          0.9199415319999389
+        ]
+      ]
+    },
+    "wall_after_import_s": 1571.2369912310005,
+    "total_user_s": 1070.557314,
+    "total_sys_s": 12.191242,
+    "maxrss_kib": 1184272,
+    "inblock": 18248,
+    "oublock": 1251704,
+    "costs": {
+      "followup GET health 200": {
+        "requests": 4,
+        "wall_s": 2.708838,
+        "process_cpu_s": 1.718613,
+        "longest_s": 1.959939
+      },
+      "followup GET inspection 200": {
+        "requests": 28,
+        "wall_s": 267.823512,
+        "process_cpu_s": 183.987906,
+        "longest_s": 36.838418
+      },
+      "followup GET replay 200": {
+        "requests": 34,
+        "wall_s": 301.196948,
+        "process_cpu_s": 197.321965,
+        "longest_s": 15.44948
+      },
+      "followup GET restore 200": {
+        "requests": 8,
+        "wall_s": 5.700934,
+        "process_cpu_s": 4.030381,
+        "longest_s": 1.598584
+      },
+      "followup POST advance 200": {
+        "requests": 4,
+        "wall_s": 43.004114,
+        "process_cpu_s": 28.970688,
+        "longest_s": 18.057727
+      },
+      "followup POST advance 201": {
+        "requests": 4,
+        "wall_s": 54.040355,
+        "process_cpu_s": 37.286839,
+        "longest_s": 20.462746
+      },
+      "followup POST follow-up command 201": {
+        "requests": 18,
+        "wall_s": 218.240964,
+        "process_cpu_s": 150.175922,
+        "longest_s": 18.000396
+      },
+      "followup POST follow-up command 409": {
+        "requests": 6,
+        "wall_s": 29.213338,
+        "process_cpu_s": 20.123611,
+        "longest_s": 10.101578
+      },
+      "followup POST follow-up command 422": {
+        "requests": 4,
+        "wall_s": 0.017367,
+        "process_cpu_s": 0.01586,
+        "longest_s": 0.00641
+      },
+      "followup POST restore 201": {
+        "requests": 8,
+        "wall_s": 229.839997,
+        "process_cpu_s": 160.113118,
+        "longest_s": 48.437118
+      },
+      "followup POST save 201": {
+        "requests": 8,
+        "wall_s": 235.501119,
+        "process_cpu_s": 164.673081,
+        "longest_s": 46.832682
+      },
+      "setup GET health 200": {
+        "requests": 6,
+        "wall_s": 2.178344,
+        "process_cpu_s": 1.55905,
+        "longest_s": 0.590325
+      },
+      "setup GET inspection 200": {
+        "requests": 10,
+        "wall_s": 35.089254,
+        "process_cpu_s": 24.875619,
+        "longest_s": 7.232259
+      },
+      "setup GET opening 200": {
+        "requests": 4,
+        "wall_s": 8.738611,
+        "process_cpu_s": 6.588876,
+        "longest_s": 4.561304
+      },
+      "setup GET population 200": {
+        "requests": 4,
+        "wall_s": 0.612838,
+        "process_cpu_s": 0.460473,
+        "longest_s": 0.302975
+      },
+      "setup POST advance 200": {
+        "requests": 2,
+        "wall_s": 2.850959,
+        "process_cpu_s": 2.16731,
+        "longest_s": 1.448296
+      },
+      "setup POST advance 201": {
+        "requests": 2,
+        "wall_s": 3.891963,
+        "process_cpu_s": 2.882726,
+        "longest_s": 2.285225
+      },
+      "setup POST opening 201": {
+        "requests": 4,
+        "wall_s": 25.600898,
+        "process_cpu_s": 19.086776,
+        "longest_s": 8.787966
+      },
+      "setup POST population 200": {
+        "requests": 2,
+        "wall_s": 0.085269,
+        "process_cpu_s": 0.059932,
+        "longest_s": 0.050858
+      },
+      "setup POST population 201": {
+        "requests": 4,
+        "wall_s": 0.386649,
+        "process_cpu_s": 0.290407,
+        "longest_s": 0.186269
+      },
+      "setup POST save 201": {
+        "requests": 2,
+        "wall_s": 12.451553,
+        "process_cpu_s": 9.163466,
+        "longest_s": 6.635708
+      }
+    },
+    "successful_tournament_posts": {
+      "after reopen": {
+        "requests": 4,
+        "wall_s": 46.281354,
+        "process_cpu_s": 30.733119,
+        "longest_s": 16.272733
+      },
+      "first": {
+        "requests": 4,
+        "wall_s": 49.986946,
+        "process_cpu_s": 35.755398,
+        "longest_s": 18.000396
+      },
+      "pending": {
+        "requests": 4,
+        "wall_s": 48.701915,
+        "process_cpu_s": 33.984508,
+        "longest_s": 15.485432
+      },
+      "saved W2": {
+        "requests": 4,
+        "wall_s": 43.53546,
+        "process_cpu_s": 30.198653,
+        "longest_s": 15.236454
+      },
+      "saved W3": {
+        "requests": 2,
+        "wall_s": 29.735289,
+        "process_cpu_s": 19.504244,
+        "longest_s": 15.800177
+      }
+    },
+    "trace_sha256": "7d89385778e4c776851bfed4bd82cf7df4e7f55555436628e0680ff6b4f5f21f"
+  },
+  "matched_cases": {
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": {
+      "prefix_uuids": 6,
+      "final_uuid": 16,
+      "W2_inspection_sha256": "b4812f40a682e88a957e6711109498a0740fcfad38947ac8822c4cdeb44d5207",
+      "http_operations": 25,
+      "http_sha256": "d80f5a33a571478e09f4bfe2941b99fedb95e8af8a1192590223ad55aa2e2505",
+      "http_statuses": [
+        422,
+        409,
+        201,
+        201,
+        200,
+        200,
+        201,
+        201,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        201,
+        200
+      ],
+      "revisions": 9,
+      "saved_rows_sha256": "376efb689af1e3dd0d4b661553ccdaa354a938365eef0008e45d449d16886dcd",
+      "payload_sha256": [
+        "c357831711b32386852dc45a7b11ce763ef1b18809171df1ee57707bdce43b91",
+        "facd8f4c57c4d6c5ebbf66772956fdd2f18b5c43df74470180ab77f6759e33b6",
+        "c58fe638272671b04a16cde4e37b5084b08ca7db3ab93aea1048acd8228b47bf",
+        "0c4cec1035624c508dc528c0cfb0011fa8ba20cb06a8d614c703341b63fcd596",
+        "dd12a1d489eb07f8c55a0a80d4da269147a134b8cf1f5c3d1ea7845647305d86",
+        "d39d9c4bf18a2419bbe86bf78337c7e24b73a7b93cd5f499ff90257899569e82",
+        "efb61831767bd05109cc0bf4539c71f238e824c6a60c1c8c9a44feb88e2bdc3e",
+        "0caf5234ab893e878b39c2a9da8bc6cbb169b0d9c5c4f690041d0bae994fc0d2",
+        "2dcd7d4e3df26e72bee172ad3fae377b2e60963c9e37dbd060c1caea1c6d2ad0"
+      ],
+      "revision_ids_sha256": [
+        "67426504894c50d86e353b7e4a4a8f9d4abb4e9ac825a9510b8de5c5e9d0d9ec",
+        "aee3d30407ccfb32dbb15266aaf45f0c534ab53070ff6124d195cca995fe4894",
+        "3f71a262933a7fd79278b99cab9911d0d637fdd3afe9816275978366331d4be7",
+        "5177575d0cdbb8277be877f5f93154d9387f0981ab989fce08550078edb6011a",
+        "ceb05987b3ce9a5563a3ec3f5c2b831e492cfe5ffad4039d678abb4e17018fa2",
+        "7bed6c32715b70f113a6b320c1e99cafda7b2e4eef02bb0075fd3b7cef0a3730",
+        "27d209d3c560facacec3f36f46d9029cef4c4aaa961921bf651b5e6ad57b4fce",
+        "75d4822be7c1f22658b84be2d094f60374ff6abe44e7fc6b8a0ee15e07e14401",
+        "6ca63b0541f20b85e4aba9d1b0ce71d7cfd22ec36c978f49d18f273bad05d71d"
+      ]
+    },
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": {
+      "prefix_uuids": 6,
+      "final_uuid": 16,
+      "W2_inspection_sha256": "f1b546a2181d9b0c59220cdd0eeb1ae444a132694bf38fd857530d91ebcd23b4",
+      "http_operations": 25,
+      "http_sha256": "bfe6006c31cdb418782e58fe637fbfaa4241782ea325b141a5faf9c47a7c3354",
+      "http_statuses": [
+        422,
+        409,
+        201,
+        201,
+        200,
+        200,
+        201,
+        201,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        201,
+        200
+      ],
+      "revisions": 9,
+      "saved_rows_sha256": "3d7cabc066d7ed141f834f2f361876122a74e59a0a92880c94a8c05cad0b8322",
+      "payload_sha256": [
+        "86fa36bfbdc41bc08f1de5a024e18ab4998dd102028a82bc9293da45a499c9cf",
+        "194af15373c285a10b834132f64fe85e51580aa14e7cdce1e9bfea7f76f93b9a",
+        "1f53d175b661b03e7cd781114b1570c511c910a088c0f82003800ddf0c6c3c03",
+        "b19ff395b0ea03455def3dd57872651efdb8268689f1d2e6f171520748c49278",
+        "2cca83e5122d7d6ac8f68f4bfe4e0ff5ffd82fec3ffa0c08a77a404ed149e098",
+        "6cbf7cc8e92647f0241256fc4508a6734a13946ad4b5f975c7f7ca2c55847d7c",
+        "07bfcba6482dfdb07f430533b5292988d44742aabd612ba71e6b10db2df32a69",
+        "558fdfade643b9f495fffb8aff58516eb9562a8b831ab427c864fe6d09c06bbb",
+        "60274b49063cc0e872b4a8e75ddd0d0006e5ccdb15b9ce9910cd300ec5032695"
+      ],
+      "revision_ids_sha256": [
+        "67426504894c50d86e353b7e4a4a8f9d4abb4e9ac825a9510b8de5c5e9d0d9ec",
+        "aee3d30407ccfb32dbb15266aaf45f0c534ab53070ff6124d195cca995fe4894",
+        "56f8e31e0eeccb7eebf46f4efc7bd51e2ac280e585cc785b70894ad21c21a164",
+        "ba288d583b84b32eb7e8137e74879eae1ae303ec5c5e27ba250275e139cb9ec5",
+        "28cf44fb71402f6ee7208c255ea13f16598a7fd1b2276a3116a064fdaab9a281",
+        "106441fb79754e5dfc73bbc221fec21d52e482f529a38b9a7b260c052ed410fa",
+        "fd1d318034ce24c86843d16030b92001e004db0db10f1d0c3a77c4ef04b17e6c",
+        "d581ebe644114f415c817aa112e057144d1a18bf6d2fd497481447e98d461eb7",
+        "72ef71ad144185d8b16bc809965670f5d7d4118a3262e7cf6fbe48eae757a1ce"
+      ]
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": {
+      "prefix_uuids": 6,
+      "final_uuid": 16,
+      "W2_inspection_sha256": "b4812f40a682e88a957e6711109498a0740fcfad38947ac8822c4cdeb44d5207",
+      "http_operations": 38,
+      "http_sha256": "53c3710422a91436e0a1731e9a05dff9615b32e319acb73d35492c2f15ba6b39",
+      "http_statuses": [
+        422,
+        409,
+        201,
+        201,
+        200,
+        409,
+        200,
+        201,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        201,
+        200
+      ],
+      "revisions": 9,
+      "saved_rows_sha256": "bfa3e284c263ea2b08e0cd411a5d0af833f84add40a01b43a1a3accd3426bce0",
+      "payload_sha256": [
+        "c357831711b32386852dc45a7b11ce763ef1b18809171df1ee57707bdce43b91",
+        "facd8f4c57c4d6c5ebbf66772956fdd2f18b5c43df74470180ab77f6759e33b6",
+        "c58fe638272671b04a16cde4e37b5084b08ca7db3ab93aea1048acd8228b47bf",
+        "0c4cec1035624c508dc528c0cfb0011fa8ba20cb06a8d614c703341b63fcd596",
+        "dd12a1d489eb07f8c55a0a80d4da269147a134b8cf1f5c3d1ea7845647305d86",
+        "8461702f5a57057b5bd87ed16ad71bdd41e6301cfaebbe034ffca99bf1fb6285",
+        "d5c25c3dd629cfc50b4dc1938952a15266e80f5c3cfe7d93936919c9976db581",
+        "b0918211aa326170a5fea65998f560f3552bcc3476c9f06b7e35789ed4cd18fb",
+        "f0c36ef61c3e84edbdd1de7c4fc39fbb47d070aecda8c33295002adf89b721b6"
+      ],
+      "revision_ids_sha256": [
+        "67426504894c50d86e353b7e4a4a8f9d4abb4e9ac825a9510b8de5c5e9d0d9ec",
+        "aee3d30407ccfb32dbb15266aaf45f0c534ab53070ff6124d195cca995fe4894",
+        "3f71a262933a7fd79278b99cab9911d0d637fdd3afe9816275978366331d4be7",
+        "5177575d0cdbb8277be877f5f93154d9387f0981ab989fce08550078edb6011a",
+        "ceb05987b3ce9a5563a3ec3f5c2b831e492cfe5ffad4039d678abb4e17018fa2",
+        "7c2525cff4376aa5030b9d2c3a675e6770efe33dae44e771c3220e374d13d4ff",
+        "0fce87f4f3f293d5a5ef610cc29b8c6f0346030dce5cc16ce7e5175e78e9602d",
+        "a4388d101d0e949c028a9e98445281f87f4c5ae2fe894e3bd1a91fd51a0ded2f",
+        "3e45839c8dcf6bce18734b94ec5a6b6d0c4bcae2739fed13f136c80c65b4f1da"
+      ]
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": {
+      "prefix_uuids": 6,
+      "final_uuid": 16,
+      "W2_inspection_sha256": "f1b546a2181d9b0c59220cdd0eeb1ae444a132694bf38fd857530d91ebcd23b4",
+      "http_operations": 38,
+      "http_sha256": "95b412d97aeda38497a0a8543077db758812f54dc6b4e4f0ff707c26300c5d27",
+      "http_statuses": [
+        422,
+        409,
+        201,
+        201,
+        200,
+        409,
+        200,
+        201,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201,
+        200,
+        201,
+        200,
+        200,
+        201,
+        200
+      ],
+      "revisions": 9,
+      "saved_rows_sha256": "4d4f497f7621a8fb5896a214d515bb36ce3cbfbc93ffa307d29f2420960cf09f",
+      "payload_sha256": [
+        "86fa36bfbdc41bc08f1de5a024e18ab4998dd102028a82bc9293da45a499c9cf",
+        "194af15373c285a10b834132f64fe85e51580aa14e7cdce1e9bfea7f76f93b9a",
+        "1f53d175b661b03e7cd781114b1570c511c910a088c0f82003800ddf0c6c3c03",
+        "b19ff395b0ea03455def3dd57872651efdb8268689f1d2e6f171520748c49278",
+        "2cca83e5122d7d6ac8f68f4bfe4e0ff5ffd82fec3ffa0c08a77a404ed149e098",
+        "70e11e6d8327e844c6e021430869eac6b1775f95b72fbf895ee3c36aa3c099ae",
+        "6061cf0e5228e2c0ff18ae105c1e25386d97258d790510be1d0b6706e0ef54c2",
+        "418e7a1c9081839ceaf00a98276888251df52b4430b5beb9050e3c3d4ec0fdf0",
+        "7b30d2cdff180124a27c0138ea46bbc73f3585280b6bc05cff16eab3ffc12243"
+      ],
+      "revision_ids_sha256": [
+        "67426504894c50d86e353b7e4a4a8f9d4abb4e9ac825a9510b8de5c5e9d0d9ec",
+        "aee3d30407ccfb32dbb15266aaf45f0c534ab53070ff6124d195cca995fe4894",
+        "56f8e31e0eeccb7eebf46f4efc7bd51e2ac280e585cc785b70894ad21c21a164",
+        "ba288d583b84b32eb7e8137e74879eae1ae303ec5c5e27ba250275e139cb9ec5",
+        "28cf44fb71402f6ee7208c255ea13f16598a7fd1b2276a3116a064fdaab9a281",
+        "566b40334d2294eafa17101368f3dbf3bf512e30ae9772ce9933edf4f8e4f07f",
+        "18fe39744747c4bd6bd3d4244cd58a41f48f5545381242e7a7da0a70569d3fd0",
+        "32a6f4ff94b9409c8c5ffbfbf4d04042d68db771332b80b2b190af71a0e6c1b2",
+        "c2a484bb7d57db39da249f2739b3143a4e1734ee977c454af112301d9ac7bb9c"
+      ]
+    }
+  },
+  "checked_protocols": {
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": {
+      "operations": 25,
+      "successful_submissions_of_same_request": 4,
+      "distinct_success_response_hashes": 1,
+      "distinct_replay_paths": 3,
+      "replay_reads": 3,
+      "distinct_replay_response_hashes": 3,
+      "restore_target_sequences": [
+        6,
+        7
+      ],
+      "rejected_same_count_trace_mutations": [
+        "accepted invalid command",
+        "stale submit input",
+        "changed idempotent response",
+        "duplicate replay path",
+        "both Restores target W3"
+      ]
+    },
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": {
+      "operations": 25,
+      "successful_submissions_of_same_request": 4,
+      "distinct_success_response_hashes": 1,
+      "distinct_replay_paths": 3,
+      "replay_reads": 3,
+      "distinct_replay_response_hashes": 3,
+      "restore_target_sequences": [
+        6,
+        7
+      ],
+      "rejected_same_count_trace_mutations": [
+        "accepted invalid command",
+        "stale submit input",
+        "changed idempotent response",
+        "duplicate replay path",
+        "both Restores target W3"
+      ]
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": {
+      "operations": 38,
+      "successful_submissions_of_same_request": 5,
+      "distinct_success_response_hashes": 1,
+      "distinct_replay_paths": 7,
+      "replay_reads": 14,
+      "distinct_replay_response_hashes": 7,
+      "restore_target_sequences": [
+        5,
+        7
+      ],
+      "rejected_same_count_trace_mutations": [
+        "accepted invalid command",
+        "stale submit input",
+        "changed idempotent response",
+        "duplicate replay path",
+        "both Restores target W3",
+        "reordered replay bodies after restart"
+      ]
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": {
+      "operations": 38,
+      "successful_submissions_of_same_request": 5,
+      "distinct_success_response_hashes": 1,
+      "distinct_replay_paths": 7,
+      "replay_reads": 14,
+      "distinct_replay_response_hashes": 7,
+      "restore_target_sequences": [
+        5,
+        7
+      ],
+      "rejected_same_count_trace_mutations": [
+        "accepted invalid command",
+        "stale submit input",
+        "changed idempotent response",
+        "duplicate replay path",
+        "both Restores target W3",
+        "reordered replay bodies after restart"
+      ]
+    }
+  },
+  "total_compared_requests": 126,
+  "total_compared_rows": 36
+}

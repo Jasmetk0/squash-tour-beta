@@ -1,0 +1,37 @@
+{
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "reason": "Cloud runtime disconnected before pytest call or teardown report. No pair accepted from this attempt.",
+  "events": [
+    {
+      "kind": "selection",
+      "node_ids": [
+        "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently"
+      ]
+    },
+    {
+      "kind": "fixture_setup",
+      "fixture": "tmpdir.py:313::tmp_path_factory",
+      "scope": "session",
+      "owner_node_id": "",
+      "seconds": 0.00016109300031530438
+    },
+    {
+      "kind": "fixture_setup",
+      "fixture": "tmpdir.py:328::tmp_path",
+      "scope": "function",
+      "owner_node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "seconds": 0.0008724859999347245
+    },
+    {
+      "kind": "phase",
+      "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "phase": "setup",
+      "seconds": 0.002606740999908652,
+      "outcome": "passed",
+      "xfail": false
+    }
+  ],
+  "partial_request_headers": 13,
+  "discarded_disposable_db_bytes": 332492800,
+  "log_sha256": "5f9c57bc52442255a7ca3f6e1666db340888b13d8286b76414e9c947ea2bd717"
+}

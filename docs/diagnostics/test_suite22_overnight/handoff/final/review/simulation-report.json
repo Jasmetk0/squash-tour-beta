@@ -1,0 +1,512 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "boundary": [
+    "No production or shared configuration edits. No changes to #2189, selection, release policy or remote state.",
+    "The archived 674-case API run supplied the initial failures. The new runs use explicit node IDs, fresh processes, local HTTP, disposable SQLite and isolated source copies verified against the pinned Git blobs.",
+    "The first four baseline and four head processes each ran exactly one original ID. The middle pair, reversed pair and neighbours are separate controls.",
+    "The trace probes wrap the test request helper to observe real responses, run additional explicit requests and read local SQLite rows. Additional requests are listed separately.",
+    "Each fault run changes one disposable SQLite input or one decoded response. The defaults control changes only in-memory weights after fixture creation. None of these probes substitutes for an unmodified test result.",
+    "Python 3.11.16 and pytest 9.2.0 ran on CPU 2 at nice 15. Times reflect shared load and are unsuitable for speed comparisons.",
+    "No full module, release suite or hosted CI was run as part of this repair. Two original failures remain open. No merge or release recommendation."
+  ],
+  "branch": "suite22/overnight-simulation-fixtures",
+  "cases": {
+    "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": {
+      "base_call_failure": "Line 301 expected 404 and received 409 for a valid branch with a nonexistent revision. The unchanged assertion fails at head line 341.",
+      "base_components": [
+        "api/routers/run_containers.py 620\u2013663",
+        "application/run_branch_creation_service.py 65\u2013112",
+        "infrastructure/db/repositories.py 3378\u20133425 and 3547\u20133580"
+      ],
+      "classification": "open product contract",
+      "decision_for_Work": "Should creation preserve the historical 404 for a nonexistent revision and reserve 409 for an existing revision outside valid lineage? Align review, preflight and atomic behavior in a separately authorized product change.",
+      "evidence": "The duplicate-name 409 remained distinct. Extra reads after the original rejection confirmed the initial Viewer and the three expected branch names. The original test itself ends at the earlier assertion.",
+      "history": "PR #672 called the atomic path directly. PR #891 added a materialized-root check before that path. PR #969 checks a found revision from a foreign Run yet still passes an absent revision to the lineage check. The original test is structurally identical to f279124c0.",
+      "policy": "Master section 35.4 requires rejection without mutation. Section 35.6 discusses scoped GET responses and does not settle the POST status.",
+      "source": "The preliminary lineage lookup raises saved_revision_branch_conflict for a missing revision. The later atomic lookup explicitly distinguishes an absent revision and raises the 404 source error. A separate missing-branch request with a valid revision produced 404. Substituting it would exercise a different failure."
+    },
+    "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": {
+      "base_call_failure": "Line 1043 accessed an absent ApiServer.app after three valid 410 responses.",
+      "base_components": [
+        "api/routers/history.py 435\u2013476",
+        "application/api_services.py 1716\u20131756",
+        "infrastructure/db/repositories.py 13085\u201313145"
+      ],
+      "change": "First repair opens the per-test SQLite file with an independent engine and disposes it. All three 410 checks remain. The empty history GET and repository read exclude an action for this event before the identical historical payload is appended. The final GET returns one exact sequence 1 action.",
+      "classification": "restored test setup",
+      "head_lines": [
+        73,
+        82,
+        1041,
+        1125
+      ],
+      "history": "PR #872 retired authoring. e33dfb4f5 covered empty history and 9c983d7c5 introduced the invalid repository access with stronger populated checks. PR #874 fixed the equivalent pre-draw setup in 550d41519.",
+      "limits": "A direct repository insert simulates historical data in a newly created file. It does not import an old database or enable retired authoring.",
+      "source": "ApiServer keeps the FastAPI instance local at base lines 37\u201348. The module already opens the file through a second repository at lines 896\u2013907 and 961\u2013978."
+    },
+    "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": {
+      "base_call_failure": "Line 1348 expected 200 for wildcard state and received the required 410. The unchanged assertion fails at head line 1397.",
+      "base_components": [
+        "api/routers/history.py 352\u2013476",
+        "application/api_services.py 2355\u20132495"
+      ],
+      "classification": "open historical scope",
+      "decision_for_Work": "May the compound legacy scenario be separated into retired-authoring checks and an independently seeded historical activity flow? Preserve the original season, finals, rollover, child, action order and exact label coverage, including the conditional late path. Do not equate canonical commands with old sidecar records.",
+      "history": "PR #53 covered the activity feed. PRs #78, #79 and #80 added wildcard, pre-draw and conditional late authoring. PR #656 added the pre-draw eligibility guard. PRs #872, #874 and #876 retired these authoring surfaces and retained historical reads.",
+      "policy": "docs/DEFINITIVE_WILD_CARD_ASSIGNMENT_V1.md lines 51\u201352 and docs/CANONICAL_PRE_DRAW_WITHDRAWAL_V1.md lines 66\u201369",
+      "source": "The initial empty activity GET succeeds. The first wildcard GET returns legacy_wildcard_authoring_retired for the first 2027 event. Extra candidate, withdrawal and late GETs also returned 410. The full-season, finals, rollover, child, historical labels, sequence and order assertions were never reached."
+    },
+    "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": {
+      "base_call_failure": "Line 1716 received 409 while reading one synthetic intake_volume_v1 record without quality evidence.",
+      "base_components": [
+        "api/routers/history.py 106\u2013125",
+        "application/api_services.py 916\u2013943",
+        "domain/players/talent_quality_policy.py 136\u2013188",
+        "application/run_prospect_materialization_service.py 299\u2013347",
+        "infrastructure/db/repositories.py 1570\u20131594 and 12643\u201312683"
+      ],
+      "change": "Second repair records a production policy snapshot and result at creation of the new synthetic row. The original seed, deterministic identity inputs, sparse profile, reserved flag and cohort version remain unchanged. The test checks the returned evidence, band, count, filter and complete repository record after both GETs.",
+      "classification": "restored test setup",
+      "evidence": "The separate SQLite traces differ in potential_json only. They retain the same 31 columns including the database row ID. Independent SHA-256 reconstruction confirmed the prospect ID, frozen policy, seed digest, result fingerprint and band.",
+      "head_lines": [
+        85,
+        116,
+        1751,
+        1785
+      ],
+      "history": "PR #602 introduced the direct sparse insert and filtered read. PR #603 materialized weekly_15yo_cohort_v1. PR #1095 stored quality evidence at creation and made listing resolve it. The no-evidence fallback is limited to weekly_15yo_cohort_v1 with prospect_profile_v1.",
+      "limits": "The synthetic sparse input exercises legacy simulation-run listing. It establishes no general migration rule, materialization equivalence or Product Run ownership. Existing unsupported records still fail closed. Snapshots show equal values at the observed boundaries and cannot exclude transient writes.",
+      "policy": "docs/CODEX_NEXT_TALENT_INTAKE_HISTORY_V1.md lines 23\u201337 and 72\u201383"
+    }
+  },
+  "diagnostics": {
+    "corrupt": {
+      "assertion_line": 1769,
+      "boundary": "private SQLite before GET",
+      "change": "One hexadecimal digit of the stored result fingerprint differs.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    },
+    "drift": {
+      "assertion_line": null,
+      "boundary": "temporary defaults after creation",
+      "change": "Current defaults select a different band after insertion. Historical evidence must remain stable.",
+      "expected": "passed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "passed"
+    },
+    "fake-empty": {
+      "assertion_line": 1085,
+      "boundary": "decoded response after HTTP",
+      "change": "Decoded initial history falsely claims one action at status 200.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "observed": "failed"
+    },
+    "missing": {
+      "assertion_line": 1769,
+      "boundary": "private SQLite before GET",
+      "change": "Stored evidence absent from the synthetic intake_volume_v1 record.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    },
+    "post-read-write": {
+      "assertion_line": 1785,
+      "boundary": "private SQLite after GET",
+      "change": "A private database write to development_json follows the filtered GET.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    },
+    "side-write": {
+      "assertion_line": 1088,
+      "boundary": "private SQLite after rejected POST",
+      "change": "Malformed audit row persisted after a retired POST and omitted by the history projection.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "observed": "failed"
+    },
+    "wrong-band": {
+      "assertion_line": 1779,
+      "boundary": "decoded response after HTTP",
+      "change": "Decoded quality differs from the stored result.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    },
+    "wrong-code": {
+      "assertion_line": 1076,
+      "boundary": "decoded response after HTTP",
+      "change": "Decoded candidate response carries the wrong retirement code at status 410.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "observed": "failed"
+    },
+    "wrong-profile": {
+      "assertion_line": 1774,
+      "boundary": "decoded response after HTTP",
+      "change": "Decoded sparse profile differs from the original expectation.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    },
+    "wrong-slot": {
+      "assertion_line": 1114,
+      "boundary": "private SQLite before GET",
+      "change": "Stored candidate slot changed to 2 before the populated GET.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "observed": "failed"
+    },
+    "wrong-total": {
+      "assertion_line": 1784,
+      "boundary": "decoded response after HTTP",
+      "change": "Decoded ENG count is 1 despite the empty result.",
+      "expected": "failed",
+      "node_id": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "observed": "failed"
+    }
+  },
+  "first_repair": "1e3a34023a8dffb662a24dca24833a441cbb94ae",
+  "head": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+  "head_tree": "c4e6f031afeca8ae7a51a969849c742952dc6894",
+  "patch_sha256": "16a59acadfedb6b1274024a7155bce5553ea6f596aeaf1d924a829e659da262c",
+  "path": "tests/api/test_simulation_api.py",
+  "provenance": {
+    "branch_error": {
+      "detail": {
+        "code": "saved_revision_branch_conflict",
+        "message": "the source Saved Revision is not part of the selected Branch history"
+      }
+    },
+    "changed_sqlite_fields": [
+      "potential_json"
+    ],
+    "populated_action": {
+      "action_kind": "late_replacement_lucky_loser",
+      "action_sequence": 1,
+      "candidate_slot_index": 1,
+      "event_id": "ev_2027_w01_malaysia_major",
+      "notes": "pre-retirement historical action",
+      "replacement_entry_id": "legacy-ll-entry",
+      "replacement_player_id": "legacy-replacement",
+      "replacement_source": "qualification_waitlist",
+      "withdrawn_entry_id": "legacy-main-entry",
+      "withdrawn_player_id": "legacy-withdrawn"
+    },
+    "quality": {
+      "normalized_weights": {
+        "elite_prospect": 0.08,
+        "generational_talent": 0.001,
+        "solid_prospect": 0.633,
+        "special_prospect": 0.016,
+        "strong_prospect": 0.27
+      },
+      "policy_fingerprint": "fe2367361f7da6a2846bf71946ff3e8b40f9ad856050717eecb976c33d96854f",
+      "policy_id": "talent-quality-rarity.provisional.v1",
+      "quality_band": "solid_prospect",
+      "result_fingerprint": "0f3a0c608331a70c91be8ff66bbd221f28ab7e5263d5a02335f6a2091816918f",
+      "schema_version": "talent_quality_policy_snapshot.v1",
+      "selection_version": "sha256-policy-seed-u64.v1",
+      "source_seed_digest": "81b6b2c874b787640efa1419ec2584c3612675594e6de28e904a59416997905a"
+    },
+    "same_row_across_both_gets": true,
+    "stored_prospect_id": "PR-2027-W03-EGY-0001-AB884708447FA005C2F0"
+  },
+  "runs": {
+    "base-alone-activity": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": "failed"
+      },
+      "probe": null,
+      "result_sha256": "09c10334b470dd0961de3b61bf7480d4bafa91bfeb4a050597ff2d25c8d1e809",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "wall_s": 16.207517
+    },
+    "base-alone-branch": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": "failed"
+      },
+      "probe": null,
+      "result_sha256": "040078a03e144a6b3eab1d45901384fa44fe40d31e9ad1f7e78634487629cd77",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "wall_s": 106.220244
+    },
+    "base-alone-prospect": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": null,
+      "result_sha256": "11d55f63f5fd002575aee0cd0bfa371a6e785be7d7880fa267cded31ad3f9da3",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "wall_s": 17.238858
+    },
+    "base-alone-replacement": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed"
+      },
+      "probe": null,
+      "result_sha256": "73a44353301f551bd4a44ab3b29eb3653f977e81ce478fb03c49f81d5fe0fda4",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "wall_s": 18.334766
+    },
+    "head-alone-activity": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": "failed"
+      },
+      "probe": null,
+      "result_sha256": "bb85afd17fc45b9a730781368041cd39fc80b54cdf91823f870a0380798dad98",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 29.074797
+    },
+    "head-alone-branch": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": "failed"
+      },
+      "probe": null,
+      "result_sha256": "afa6252f19b6d0cbc0f3ef73d9a31c613d259a78be98f79b0825bf89a5bdb733",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 28.845029
+    },
+    "head-alone-prospect": {
+      "exit_code": 0,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "passed"
+      },
+      "probe": null,
+      "result_sha256": "22c9ff034bbede4109a82ecaf01b9a243b8a76d5f5427df451f204b32ece5ac5",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 29.591829
+    },
+    "head-alone-replacement": {
+      "exit_code": 0,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "passed"
+      },
+      "probe": null,
+      "result_sha256": "7e104ec8d6da4c44e944eabb6ee02e4516898e6dcd920171e0bc92ba5b580088",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 18.140199
+    },
+    "head-neighbours": {
+      "exit_code": 0,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "passed",
+        "tests/api/test_simulation_api.py::test_legacy_pre_draw_withdrawal_authoring_endpoints_are_retired": "passed",
+        "tests/api/test_simulation_api.py::test_legacy_wildcard_authoring_endpoints_are_retired_but_history_remains": "passed",
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "passed",
+        "tests/api/test_simulation_api.py::test_run_prospects_materialize_15yo_cohort_basic_idempotent_filter_and_zero": "passed"
+      },
+      "probe": null,
+      "result_sha256": "a443f8fe6e3cebec9771072825fbee108762ceefa21582b395478e7b378bf65d",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 42.564239
+    },
+    "head-reverse": {
+      "exit_code": 0,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "passed",
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "passed"
+      },
+      "probe": null,
+      "result_sha256": "93a97bff15107db1f988236d725dd2cc70c6035a6473396e16128c2e762403a9",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 53.57765
+    },
+    "middle-pair": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "passed",
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": null,
+      "result_sha256": "c8f8f1edc49eb114150dd6ce13773ca5e5509e42ade2bec0bf6b0bd75dc4f992",
+      "sha": "1e3a34023a8dffb662a24dca24833a441cbb94ae",
+      "wall_s": 59.96438
+    },
+    "probe-corrupt": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "corrupt",
+      "result_sha256": "6ed96fea4e78e3189a7ce65a98c7e77add45b8cdc3b2c5d42b31256946ede45f",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 17.543589
+    },
+    "probe-drift": {
+      "exit_code": 0,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "passed"
+      },
+      "probe": "drift",
+      "result_sha256": "47b20328e4b7fc74f669420ea1d89eb89be50e382cee6da4a4a2259d1def2d3c",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 18.583868
+    },
+    "probe-fake-empty": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed"
+      },
+      "probe": "fake-empty",
+      "result_sha256": "65c7bdf17361032138199eebb81a7577dec14e0de06b82aa6f6f37c17d617a89",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 33.404316
+    },
+    "probe-missing": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "missing",
+      "result_sha256": "f333dc2d0ff5c51833ccb667d432336de3f3cc75a461bad985d708f5a89ebbaf",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 19.072866
+    },
+    "probe-post-read-write": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "post-read-write",
+      "result_sha256": "de22698d9b12d2accb8daf802a5a0417ec3ef54283c676b92c39e64618801e3d",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 20.15122
+    },
+    "probe-side-write": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed"
+      },
+      "probe": "side-write",
+      "result_sha256": "ef5b472a61de7f1d23092ca3455f4f4398302afeb9a54800550e5ff7b2a52f2e",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 22.184917
+    },
+    "probe-trace-base": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": "failed",
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed",
+        "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": "failed",
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "trace-base",
+      "result_sha256": "5c645710bf82846b2c4b5e9ac13f7b533d1e99bf0dd59a486ddbcb8b45b296eb",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "wall_s": 26.299274
+    },
+    "probe-trace-head": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api": "failed",
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "passed",
+        "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed": "failed",
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "passed"
+      },
+      "probe": "trace-head",
+      "result_sha256": "5fc5a6f8afcf5cc4b6bda6e4dc05d924fbd057523f5b0629b581edc1fda8cae2",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 24.439652
+    },
+    "probe-wrong-band": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "wrong-band",
+      "result_sha256": "03db4d4c98ada7924349ffad01720b104156dbbe41e6cc73ad8444ad05c2e0c3",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 13.620711
+    },
+    "probe-wrong-code": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed"
+      },
+      "probe": "wrong-code",
+      "result_sha256": "8c951ee829eb0f5e17b18911c3920b165c966d64336164cdba7c221f727d7d1b",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 34.776112
+    },
+    "probe-wrong-profile": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "wrong-profile",
+      "result_sha256": "e2835c258056748fb583a4d9c7ac04e5029c34f9386ee8eec3499c0efd1fbae0",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 12.883955
+    },
+    "probe-wrong-slot": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired": "failed"
+      },
+      "probe": "wrong-slot",
+      "result_sha256": "cd4042273e369c8585799c4b5fabb58eb4347cb7ffed49bbe53074e35fd7f26c",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 17.299736
+    },
+    "probe-wrong-total": {
+      "exit_code": 1,
+      "outcomes": {
+        "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable": "failed"
+      },
+      "probe": "wrong-total",
+      "result_sha256": "84dc54fa0cef253a782df8103e3be573a8988e60d2e1ddad5941c49fe1c34c19",
+      "sha": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+      "wall_s": 12.877537
+    }
+  },
+  "schema_version": 1,
+  "scope": "Isolated fixture recovery for four simulation API cases. Local evidence only.",
+  "summary": {
+    "archived_group": {
+      "cases": 674,
+      "failed": 6,
+      "failures_in_this_module": 4,
+      "other_failures_out_of_scope": 2,
+      "passed": 668
+    },
+    "first_repair_pair": {
+      "failed": 1,
+      "passed": 1
+    },
+    "isolated_base": {
+      "failed": 4,
+      "passed": 0
+    },
+    "isolated_head": {
+      "failed": 2,
+      "passed": 2
+    },
+    "pair_and_three_neighbours": {
+      "failed": 0,
+      "passed": 5
+    },
+    "reverse_pair": {
+      "failed": 0,
+      "passed": 2
+    },
+    "separate_default_drift_controls_passed": 1,
+    "separate_faults_detected": 10,
+    "source_history": {
+      "module_functions_named_test": 39,
+      "physical_lf_anchors": 47,
+      "verified_first_parent_merges": 15
+    },
+    "unchanged": "Every original assertion and HTTP request site in the four functions remains in source order. Names, markers, statuses, production files and selectors are unchanged."
+  },
+  "verification": "Extract the archive and run python3 -B -O verify.py for offline verification. The optional audit.py additionally needs the sibling pinned Git worktree and original grouped evidence. Logs replace local path prefixes. Each exported trial records the original file hashes."
+}

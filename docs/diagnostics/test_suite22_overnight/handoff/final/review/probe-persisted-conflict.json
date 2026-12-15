@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict",
+      "line": 444,
+      "markers": [
+        "smoke"
+      ],
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict",
+      "phase": "setup",
+      "outcome": "passed",
+      "seconds": 0.007329157000640407,
+      "xfail": false
+    },
+    {
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict",
+      "phase": "call",
+      "outcome": "failed",
+      "seconds": 13.025949146001949,
+      "xfail": false,
+      "trace": "tests/application/test_authoritative_simulation_stabilization.py:631: in test_probe_real_walkover_conflict\n    executor.execute_match_group(\nsrc/beta_engine/application/authoritative_slot_matches.py:909: in execute_match_group\n    stored_match_health = stored.authoritative_input.engine_input.effective_match_health\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n../../../../locked/lib/python3.11/site-packages/pydantic/main.py:1110: in __getattr__\n    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')\nE   AttributeError: 'TournamentWalkoverAuthority' object has no attribute 'engine_input'",
+      "exception": {
+        "type": "AttributeError",
+        "value": "'TournamentWalkoverAuthority' object has no attribute 'engine_input'",
+        "source": "<env>/lib/python3.11/site-packages/pydantic/main.py",
+        "line": 1110
+      }
+    },
+    {
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict",
+      "phase": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0003542649938026443,
+      "xfail": false
+    }
+  ],
+  "costs": {
+    "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict": {
+      "wall_s": 13.197606205998454,
+      "cpu_s": 6.962685574999999
+    }
+  },
+  "warnings": {
+    "SADeprecationWarning": 20
+  },
+  "result": 1,
+  "measure": {
+    "pytest_main_wall_s": 23.550797924996004,
+    "pytest_main_cpu_s": 12.186800491,
+    "phase_seconds": 13.033632567996392,
+    "process_user_s": 11.726111,
+    "process_system_s": 0.6713939999999999,
+    "process_peak_rss_kib": 162796,
+    "process_inblock": 176,
+    "process_oublock": 18408,
+    "affinity": [
+      0
+    ],
+    "nice": 8
+  },
+  "label": "probe-persisted-conflict",
+  "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+  "tree": "9a5a0e0905d51caac8f80133f6ebc70bbe51cb67",
+  "exported_file_count": 1505,
+  "manifest_sha256": "a81e2ab051945d8200134e94b465a50a8b4557dd6bae8ae91845753cb7a1d8a2",
+  "tested_manifest_sha256": "af350622960f732abc428ac49536ed39d451eb4b79300013b8b3336be237e57e",
+  "loaded_modules": 305,
+  "loaded_sha256": "2463ee7c60c4cc88f036136365513fd340d98175d5dcdce3525bbeff700aa67b",
+  "sources": {
+    "tests/application/test_authoritative_simulation_stabilization.py": "114c243dbfc10919a1a5f93dc37a86ad59b9df541052fdd70d5f52a0274ff410",
+    "tests/application/test_authoritative_slot_matches.py": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6",
+    "src/beta_engine/application/authoritative_run_simulation_driver.py": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+    "src/beta_engine/application/authoritative_slot_matches.py": "fad6959612a9a3f61e4ac8ed7902601df84ba76827ff727a86957db2e1d6b652",
+    "src/beta_engine/infrastructure/db/player_health_state.py": "091694cb1152825214ed85eaaf8e1bc1cf269ac5bbdb348aee352ad73b605bb7",
+    "src/beta_engine/infrastructure/db/authoritative_group_state.py": "8fe6ecbc3c8c0ab84197f747b5f837b717e84629e1e04e249743b9374ba6c513",
+    "src/beta_engine/infrastructure/db/tournament_walkover_authority.py": "212b8b203aa08cc9c44fdb8c3ce4278727b8bff9317ec87e1ec6d8e130d5b62a",
+    "src/beta_engine/application/season_match_service.py": "b669b3d9664da5adaa69f7a61d59a1b6578619a23a38943f85473d2333078528"
+  },
+  "edits": [
+    {
+      "id": "append_real_walkover_conflict",
+      "path": "tests/application/test_authoritative_simulation_stabilization.py",
+      "line": 435,
+      "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+      "changed_sha256": "114c243dbfc10919a1a5f93dc37a86ad59b9df541052fdd70d5f52a0274ff410"
+    }
+  ],
+  "argv": [
+    "-o",
+    "addopts=",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short",
+    "--color=no",
+    "-q",
+    "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict"
+  ],
+  "started_utc": "2026-12-15T11:51:11.263472+00:00",
+  "finished_utc": "2026-12-15T11:51:36.175268+00:00",
+  "process_wall_s": 24.91167298399523,
+  "stdout_sha256": "d66087cd3fba718c85d4f649800296ef9e56e6c9d156202eaf0edd25833b88c2",
+  "runner_sha256": "04973371f305127a35afa004efefd7f6c929bce77851729d584c8a5e1d0fee9a",
+  "observer_sha256": "a329c6824a62d2f88daf844770770509130cc250e0b08e3ad73dcd7e58868eee",
+  "files_at_end_bytes": 22917617
+}

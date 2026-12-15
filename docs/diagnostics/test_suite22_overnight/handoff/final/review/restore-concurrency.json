@@ -1,0 +1,205 @@
+{
+  "decision": "Retain the original assertion and report a genuine pre-lock routing read to the runtime owner. The pinned PR reproduces the failure already present on buuk. Neither isolated committed race demonstrated stale publication or ranking loss.",
+  "test": "tests/application/test_saved_revision_ranking_guard.py::test_restore_reserves_writer_before_first_state_read",
+  "local_reproductions": [
+    {
+      "ref": "buuk",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "exit_code": 1,
+      "selected": 1,
+      "failed": 1,
+      "warnings": 18,
+      "log_sha256": "29603789b5c4ddfefe5c7c7a87e05cf68b3b741baca51fb5efd7413fa8c453ba"
+    },
+    {
+      "ref": "PR2189",
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "exit_code": 1,
+      "selected": 1,
+      "failed": 1,
+      "warnings": 18,
+      "log_sha256": "fabfc40ddad2291d32421325178ed6b42588b18945b1670bee913d871450230b"
+    }
+  ],
+  "method": {
+    "environment": {
+      "python": "3.11.16",
+      "sqlite": "3.53.1",
+      "sqlalchemy": "2.1.6",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "journal": "wal",
+      "new_run_saved_storage": "unset, default v1",
+      "cpu": 0,
+      "nice": 6
+    },
+    "pytest": "Fresh private exports of each exact pin with src, shared test support, conftest, the two test modules and pyproject.toml. One unmodified pytest node per export with cache disabled and the original first-SELECT assertion intact. All additional diagnostics ran on buuk only. No user database or branch was changed.",
+    "instrumentation": "A separate direct invocation of the unchanged test captured SQLAlchemy events and SQLite trace callbacks. The original competing execute was observed using a temporary profiler. Further controls used new temporary databases, the same setup and the original service helper, outside that failing test. No production function was replaced."
+  },
+  "provenance": {
+    "merge_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+    "shared_history": {
+      "original_assertion": "5924a1ffde0277bf8a5582fdf3da21feb9325ae9",
+      "native_fork_dispatch": "bbffb9714a55df5e4ff3917f596b3b1edcdc90a2",
+      "schema_only_routing": "443fb9401eb59bfa437355f90e44f158c6e6914d"
+    },
+    "byte_identical_across_pins": [
+      "tests/application/test_saved_revision_ranking_guard.py",
+      "tests/application/test_saved_revision_restore.py",
+      "src/beta_engine/application/run_saved_revision_restore_service.py",
+      "src/beta_engine/application/native_fork_runtime_service.py",
+      "src/beta_engine/infrastructure/db/repositories.py",
+      "src/beta_engine/infrastructure/db/engine.py",
+      "src/beta_engine/infrastructure/db/ranking_week_command.py",
+      "src/beta_engine/infrastructure/db/commit_tracking.py",
+      "src/beta_engine/infrastructure/db/saved_revision_restore_coverage.py",
+      "src/beta_engine/infrastructure/db/models.py",
+      "pyproject.toml"
+    ],
+    "test_sha256": "feabe10fb4cc5639a04abb12bbf264f216708d58148422f6779903a6d1477ade"
+  },
+  "unchanged_failure": {
+    "first_statement_pending": "SELECT branch_saved_revisions.payload_schema_version FROM branch_saved_revisions JOIN run_branches ON run_branches.saved_head_revision_id = branch_saved_revisions.revision_id WHERE run_branches.run_id = ? AND run_branches.branch_id = ?",
+    "order": [
+      "SQLAlchemy opens a logical transaction for the separate is_native_fork lookup. SQLite in_transaction is false.",
+      "The original before_cursor_execute listener intervenes before SQLite executes that SELECT. A second connection at timeout zero begins, updates one runs row and returns successfully.",
+      "pytest.raises fails because OperationalError was absent. Context exit rolls back the competing UPDATE. Neither the routing query nor the restore BEGIN IMMEDIATE ran at SQLite level.",
+      "SQLAlchemy handles Failed as a disconnect and invalidates the connection. During session cleanup commit_tracking._rollback reads conn.info. Revalidation raises PendingRollbackError over the original Failed."
+    ],
+    "exception_chain_outer_first": [
+      "PendingRollbackError",
+      "Failed: DID NOT RAISE OperationalError"
+    ],
+    "display_name_preserved": true,
+    "new_revision_rows": 0
+  },
+  "physical_control": {
+    "method": "Same restore helper in a new disposable database. At each point a separate SQLite connection attempts the same timeout-zero UPDATE and always rolls it back if successful. Every successful update affected one row.",
+    "observed_restore_sqlite_events": [
+      [
+        6,
+        "SELECT routing schema JOIN run_branches",
+        false
+      ],
+      [
+        17,
+        "BEGIN IMMEDIATE",
+        false
+      ],
+      [
+        26,
+        "SELECT runs",
+        true
+      ],
+      [
+        29,
+        "SELECT run_branches",
+        true
+      ],
+      [
+        59,
+        "SELECT official_ranking_candidates",
+        true
+      ],
+      [
+        233,
+        "DELETE run_entry_decision_slot_authorities",
+        true
+      ],
+      [
+        433,
+        "COMMIT",
+        true
+      ]
+    ],
+    "event_fields": [
+      "combined_trace_ordinal",
+      "statement_shape",
+      "sqlite_in_transaction_before_execution"
+    ],
+    "restore_trace_callback_counts": {
+      "SELECT": 127,
+      "BEGIN": 1,
+      "DELETE": 5,
+      "UPDATE": 3,
+      "INSERT": 3,
+      "COMMIT": 1
+    },
+    "competitor_results": [
+      [
+        "before routing query",
+        "succeeded"
+      ],
+      [
+        "after routing query",
+        "succeeded"
+      ],
+      [
+        "before BEGIN IMMEDIATE",
+        "succeeded"
+      ],
+      [
+        "after BEGIN IMMEDIATE",
+        "SQLITE_BUSY"
+      ],
+      [
+        "before locked runs read",
+        "SQLITE_BUSY"
+      ],
+      [
+        "before ranking presence read",
+        "SQLITE_BUSY"
+      ],
+      [
+        "before first recovery write",
+        "SQLITE_BUSY"
+      ],
+      [
+        "after restore returned",
+        "succeeded"
+      ]
+    ],
+    "restore_result": "expected-new-revision"
+  },
+  "committed_controls": {
+    "method": "After the schema query and immediately before the suspended restore executes BEGIN IMMEDIATE, a second engine commits a real ranking bootstrap or a separate valid restore. On return the first restore re-reads state under the lock. Compared SHA-256 of the entire logical SQLite iterdump after the external commit and after the rejection. Both first attempts rolled back without a traced DML statement.",
+    "cases": [
+      {
+        "name": "ranking-before-lock",
+        "result": "SavedRevisionRestoreUnsupportedError",
+        "ranking_command_rows": 1,
+        "external_restore_rows": 0,
+        "restored_revision_rows": 0,
+        "same_logical_dump_after_external_commit": true
+      },
+      {
+        "name": "restore-before-lock",
+        "result": "SavedRevisionRestoreVersionConflictError",
+        "ranking_command_rows": 0,
+        "external_restore_rows": 1,
+        "restored_revision_rows": 0,
+        "same_logical_dump_after_external_commit": true
+      }
+    ]
+  },
+  "code_refs": {
+    "tests/application/test_saved_revision_ranking_guard.py": "19-26, 82-102",
+    "tests/application/test_saved_revision_restore.py": "56-101",
+    "src/beta_engine/application/run_saved_revision_restore_service.py": "54-89",
+    "src/beta_engine/infrastructure/db/repositories.py": "5492-5497 dispatch, 5512-5523 lock and state read, 5553-5561 stale head or draft rejection, 5598-5614 coverage rejection",
+    "src/beta_engine/application/native_fork_runtime_service.py": "48-59 routing, 679-692 native handler takes its own lock",
+    "src/beta_engine/infrastructure/db/saved_revision_restore_coverage.py": "145-158, 298-326",
+    "src/beta_engine/infrastructure/db/ranking_week_command.py": "60-78",
+    "src/beta_engine/infrastructure/db/commit_tracking.py": "96-99"
+  },
+  "follow_up": [
+    "Consider reserving one writer before the first routing read and sharing that transaction with the selected handler. Guard both native and ordinary restores. Do not nest independent writer sessions, filter the routing SELECT out of this test or change the assertion solely to turn it green.",
+    "Independently preserve the original error when rollback observers see an invalidated connection. Retest commit accounting and fault reporting before a production change."
+  ],
+  "limits": "The observed route was the ordinary Gen I restore. Two deterministic same-process, separate-engine interleavings cannot prove all concurrent outcomes. No native fork race, alternate driver, combined merge tree, Gen II or remote workflow was tested.",
+  "local_artifacts_sha256": {
+    "trace.py": "db7c4b51e98bb56f3994a49b0671b991b44dc5d69e4018d7926cb9ae9f2fb3bf",
+    "events.json": "35b2631edba9fdc76f46761548d62c87556ff85b8b70c1d45a0689754a68aff0",
+    "trace.log": "68b939fb91ef2aa1bfec54c22f0492c01bbf6f93d2e266449e12035b2e94cd88"
+  }
+}

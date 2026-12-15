@@ -1,0 +1,577 @@
+{
+  "first": {
+    "local_checkout": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "utc_start": "2026-12-15T05:14:37.059916+00:00",
+    "cpu": [
+      2
+    ],
+    "nice": 4,
+    "files": [
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "policy": "Local smoke diagnostics on synthetic careers and offline test peers only. No secrets, Drive access or real assets. Timer includes pytest and child processes, temporary files kept on failure.",
+    "argv": [
+      "-o",
+      "addopts=",
+      "--tb=short",
+      "-vv",
+      "-s",
+      "--durations=12",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "utc_finish": "2026-12-15T05:14:38.010477+00:00",
+    "wall_s": 0.9503047210000659,
+    "user_s": 0.18878599999999998,
+    "sys_s": 0.06900099999999999,
+    "largest_rss_kib": 25936,
+    "inblock": 0,
+    "oublock": 120,
+    "log_sha256": "d0559f21c55ae17acbfa5ad5ac2be8b56ca1f4e9f7fff366913663cb1b3bd9ee",
+    "status": 1,
+    "clean": true,
+    "failure": "Harness stopped before collection. PytestTelemetry.run() missing required keyword-only argument plugins. Passed an explicit empty extra-plugin list on subsequent runs."
+  },
+  "full": {
+    "local_checkout": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "utc_start": "2026-12-15T05:14:59.902553+00:00",
+    "cpu": [
+      2
+    ],
+    "nice": 4,
+    "files": [
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "policy": "Local smoke diagnostics on synthetic careers and offline test peers only. No secrets, Drive access or real assets. Timer includes pytest and child processes, temporary files kept on failure.",
+    "argv": [
+      "-o",
+      "addopts=",
+      "--tb=short",
+      "-vv",
+      "-s",
+      "--durations=12",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "utc_finish": "2026-12-15T05:53:25.439991+00:00",
+    "wall_s": 2305.537133181999,
+    "user_s": 543.452666,
+    "sys_s": 30.613702,
+    "largest_rss_kib": 503324,
+    "inblock": 17096,
+    "oublock": 1446536,
+    "log_sha256": "64eaef66e8e1b35081835ab0a6c7d75da164e353c1651e41c51fef27c4077a96",
+    "status": 1,
+    "clean": true,
+    "summary": {
+      "schema_version": 1,
+      "identity": null,
+      "events_sha256": "1b3d55ae8efbf5535e9d2237586418c63f7458f0d0bf82a98ddf86b61a89135d",
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 252.320802,
+          "ru_stime": 8.035229,
+          "ru_maxrss": 503324,
+          "ru_inblock": 384,
+          "ru_oublock": 482520
+        },
+        "waited_children": {
+          "ru_utime": 288.706372,
+          "ru_stime": 22.455905,
+          "ru_maxrss": 503324,
+          "ru_inblock": 16712,
+          "ru_oublock": 963832
+        }
+      },
+      "ci": {
+        "run_id": null,
+        "run_attempt": null,
+        "workflow": null,
+        "job": null,
+        "event_name": null,
+        "sha": null
+      },
+      "pr_head_sha": null,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": null,
+      "partition": 0,
+      "partitions": 1,
+      "partition_counts": null,
+      "mode": "execution",
+      "started_at": "2026-12-15T05:15:00.596813+00:00",
+      "exit_code": 1,
+      "selected_cases": 126,
+      "cases_with_teardown_report": 126,
+      "collection_seconds": 0.9944232989982993,
+      "test_process_wall_seconds": 2296.2067855819987,
+      "test_process_runner_minutes": 38.27011309303331,
+      "time_to_first_failure_seconds": 1477.4465821880003,
+      "phase_seconds": {
+        "setup": 3.1172923849826475,
+        "call": 2281.4339004500107,
+        "teardown": 0.2984415480041207
+      },
+      "phase_outcomes": {
+        "setup:passed": 126,
+        "call:passed": 125,
+        "teardown:passed": 126,
+        "call:failed": 1
+      },
+      "top_tests": [
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_separate_cli_processes_and_save_after_local_restore",
+          "seconds": 809.8866474970018
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_real_save_restart_from_independent_local_transport",
+          "seconds": 791.3791582749982
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase7_reference.py::test_two_private_objects_and_real_play_after_pinned_restore",
+          "seconds": 675.0977074520015
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[512]",
+          "seconds": 1.0709679939973284
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_bench.py::test_all_available_codecs_and_measurements",
+          "seconds": 0.7964243099995656
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[65536]",
+          "seconds": 0.45638376400165725
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[promote]",
+          "seconds": 0.37180924900167156
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_publication_requires_inventory_of_all_older_objects",
+          "seconds": 0.36993571399943903
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[4096]",
+          "seconds": 0.3559198599978117
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[upload]",
+          "seconds": 0.35371242400105984
+        }
+      ],
+      "top_fixtures": [
+        {
+          "fixture": "tests/experiment_gen2/test_phase8_catalog.py:66::sample",
+          "seconds": 2.722843815003216,
+          "setups": 38
+        },
+        {
+          "fixture": "tmpdir.py:328::tmp_path",
+          "seconds": 0.1295454359969881,
+          "setups": 51
+        },
+        {
+          "fixture": "tests/experiment_gen2/test_phase8_drive.py:87::wire",
+          "seconds": 0.006904378995386651,
+          "setups": 37
+        },
+        {
+          "fixture": "monkeypatch.py:35::monkeypatch",
+          "seconds": 0.002796447017317405,
+          "setups": 85
+        },
+        {
+          "fixture": "python.py:1230::kind",
+          "seconds": 0.0017146059981314465,
+          "setups": 25
+        },
+        {
+          "fixture": "python.py:1230::bad",
+          "seconds": 0.0007215910009108484,
+          "setups": 15
+        },
+        {
+          "fixture": "python.py:1230::item",
+          "seconds": 0.0006653160016867332,
+          "setups": 11
+        },
+        {
+          "fixture": "python.py:1230::fault",
+          "seconds": 0.000602418997004861,
+          "setups": 9
+        },
+        {
+          "fixture": "python.py:1230::change",
+          "seconds": 0.0002920990045822691,
+          "setups": 11
+        },
+        {
+          "fixture": "python.py:1230::peak",
+          "seconds": 0.00023534400133939926,
+          "setups": 6
+        }
+      ]
+    },
+    "failure": "tests/experiment_gen2/test_phase8_catalog.py:329 > tests/experiment_gen2/test_phase6_checkpoint.py:89 > tests/api/test_gen2_internal.py:39 RuntimeError: Internal engine failed to start (exit None)",
+    "events_sha256": "1b3d55ae8efbf5535e9d2237586418c63f7458f0d0bf82a98ddf86b61a89135d"
+  },
+  "repeat": {
+    "local_checkout": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "utc_start": "2026-12-15T07:38:14.749004+00:00",
+    "cpu": [
+      2
+    ],
+    "nice": 0,
+    "files": [
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "policy": "Local smoke diagnostics on synthetic careers and offline test peers only. No secrets, Drive access or real assets. Timer includes pytest and child processes, temporary files kept on failure.",
+    "argv": [
+      "-o",
+      "addopts=",
+      "--tb=short",
+      "-vv",
+      "-s",
+      "--durations=12",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "utc_finish": "2026-12-15T07:46:04.262912+00:00",
+    "wall_s": 469.513673038,
+    "user_s": 399.313897,
+    "sys_s": 24.626268,
+    "largest_rss_kib": 487124,
+    "inblock": 75632,
+    "oublock": 1414944,
+    "log_sha256": "32845ea1f81a65b79761969cc9b4a67574dad0e8abbcc268c6dd8c69a3990ba0",
+    "status": 0,
+    "clean": true,
+    "summary": {
+      "schema_version": 1,
+      "identity": null,
+      "events_sha256": "20c97795711b3fa9e7af66cf097b645ea07a1b4dedb823bfe50d4d2c9ea84529",
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 182.88749,
+          "ru_stime": 6.050118,
+          "ru_maxrss": 487124,
+          "ru_inblock": 32096,
+          "ru_oublock": 450712
+        },
+        "waited_children": {
+          "ru_utime": 215.102715,
+          "ru_stime": 18.395539,
+          "ru_maxrss": 487124,
+          "ru_inblock": 24080,
+          "ru_oublock": 964128
+        }
+      },
+      "ci": {
+        "run_id": null,
+        "run_attempt": null,
+        "workflow": null,
+        "job": null,
+        "event_name": null,
+        "sha": null
+      },
+      "pr_head_sha": null,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": null,
+      "partition": 0,
+      "partitions": 1,
+      "partition_counts": null,
+      "mode": "execution",
+      "started_at": "2026-12-15T07:38:14.997054+00:00",
+      "exit_code": 0,
+      "selected_cases": 126,
+      "cases_with_teardown_report": 126,
+      "collection_seconds": 0.09769753199725528,
+      "test_process_wall_seconds": 467.92453763999947,
+      "test_process_runner_minutes": 7.798742293999991,
+      "time_to_first_failure_seconds": null,
+      "phase_seconds": {
+        "setup": 0.848288370994851,
+        "call": 465.2265682739926,
+        "teardown": 0.10809031300595962
+      },
+      "phase_outcomes": {
+        "setup:passed": 126,
+        "call:passed": 126,
+        "teardown:passed": 126
+      },
+      "top_tests": [
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_separate_cli_processes_and_save_after_local_restore",
+          "seconds": 163.95359711399942
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase7_reference.py::test_two_private_objects_and_real_play_after_pinned_restore",
+          "seconds": 157.162286908002
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_real_save_restart_from_independent_local_transport",
+          "seconds": 142.64922464399933
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[65536]",
+          "seconds": 0.3771108889995958
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_bench.py::test_all_available_codecs_and_measurements",
+          "seconds": 0.2451252159953583
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[promote]",
+          "seconds": 0.10639131200150587
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[readback]",
+          "seconds": 0.1019601080006396
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_unknown_inventory_or_over_budget_sends_nothing",
+          "seconds": 0.10001274200112675
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[denied]",
+          "seconds": 0.09323390500139794
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[512]",
+          "seconds": 0.09259048899548361
+        }
+      ],
+      "top_fixtures": [
+        {
+          "fixture": "tests/experiment_gen2/test_phase8_catalog.py:66::sample",
+          "seconds": 0.7712301879946608,
+          "setups": 38
+        },
+        {
+          "fixture": "tmpdir.py:328::tmp_path",
+          "seconds": 0.024868000011338154,
+          "setups": 51
+        },
+        {
+          "fixture": "monkeypatch.py:35::monkeypatch",
+          "seconds": 0.0018582909979159012,
+          "setups": 85
+        },
+        {
+          "fixture": "python.py:1230::kind",
+          "seconds": 0.0014215429946489166,
+          "setups": 25
+        },
+        {
+          "fixture": "tests/experiment_gen2/test_phase8_drive.py:87::wire",
+          "seconds": 0.001089291021344252,
+          "setups": 37
+        },
+        {
+          "fixture": "python.py:1230::bad",
+          "seconds": 0.0004789499980688561,
+          "setups": 15
+        },
+        {
+          "fixture": "python.py:1230::fault",
+          "seconds": 0.0003957369990530424,
+          "setups": 9
+        },
+        {
+          "fixture": "python.py:1230::change",
+          "seconds": 0.00039532600203529,
+          "setups": 11
+        },
+        {
+          "fixture": "python.py:1230::item",
+          "seconds": 0.00027080899599241093,
+          "setups": 11
+        },
+        {
+          "fixture": "python.py:1230::peak",
+          "seconds": 0.00024556999778724276,
+          "setups": 6
+        }
+      ]
+    },
+    "failure": null,
+    "events_sha256": "20c97795711b3fa9e7af66cf097b645ea07a1b4dedb823bfe50d4d2c9ea84529"
+  },
+  "guard": {
+    "local_checkout": "f275fa9c8a4e95e3c344815d8626fd81b76799a1",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "utc_start": "2026-12-15T07:46:29.985612+00:00",
+    "cpu": [
+      2
+    ],
+    "nice": 0,
+    "files": [
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "policy": "Local smoke diagnostics on synthetic careers and offline test peers only. No secrets, Drive access or real assets. Timer includes pytest and child processes, temporary files kept on failure.",
+    "argv": [
+      "-o",
+      "addopts=",
+      "--tb=short",
+      "-vv",
+      "-s",
+      "--durations=12",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "tests/experiment_gen2/test_phase8_reference.py"
+    ],
+    "utc_finish": "2026-12-15T07:49:26.556653+00:00",
+    "wall_s": 176.57076106800014,
+    "user_s": 154.837153,
+    "sys_s": 10.302244,
+    "largest_rss_kib": 395580,
+    "inblock": 48872,
+    "oublock": 474680,
+    "log_sha256": "5e3dafa51ae1a3ce277b02a1bc6de69f253ea5d925ca9c68ba43fdc5f91bfd06",
+    "status": 0,
+    "clean": true,
+    "summary": {
+      "schema_version": 1,
+      "identity": null,
+      "events_sha256": "49aa5f690f9161550bf0543cd69c0db14289851fff829a1dc5de1b15ff4af326",
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 66.108347,
+          "ru_stime": 2.788919,
+          "ru_maxrss": 395580,
+          "ru_inblock": 24344,
+          "ru_oublock": 135224
+        },
+        "waited_children": {
+          "ru_utime": 86.770633,
+          "ru_stime": 7.223875,
+          "ru_maxrss": 395580,
+          "ru_inblock": 5136,
+          "ru_oublock": 339392
+        }
+      },
+      "ci": {
+        "run_id": null,
+        "run_attempt": null,
+        "workflow": null,
+        "job": null,
+        "event_name": null,
+        "sha": null
+      },
+      "pr_head_sha": null,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": null,
+      "partition": 0,
+      "partitions": 1,
+      "partition_counts": null,
+      "mode": "execution",
+      "started_at": "2026-12-15T07:46:30.126621+00:00",
+      "exit_code": 0,
+      "selected_cases": 2,
+      "cases_with_teardown_report": 2,
+      "collection_seconds": 0.07222304199967766,
+      "test_process_wall_seconds": 174.48690559899842,
+      "test_process_runner_minutes": 2.90811509331664,
+      "time_to_first_failure_seconds": null,
+      "phase_seconds": {
+        "setup": 0.009388481001224136,
+        "call": 172.04292420300044,
+        "teardown": 0.011718494002707303
+      },
+      "phase_outcomes": {
+        "setup:passed": 2,
+        "call:passed": 2,
+        "teardown:passed": 2
+      },
+      "top_tests": [
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_separate_cli_processes_and_save_after_local_restore",
+          "seconds": 172.0445696040042
+        },
+        {
+          "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_no_shared_authority_and_no_id_path_traversal",
+          "seconds": 0.01946157400016091
+        }
+      ],
+      "top_fixtures": [
+        {
+          "fixture": "tmpdir.py:328::tmp_path",
+          "seconds": 0.007403066996630514,
+          "setups": 2
+        },
+        {
+          "fixture": "tmpdir.py:313::tmp_path_factory",
+          "seconds": 6.739200034644455e-05,
+          "setups": 1
+        }
+      ]
+    },
+    "failure": null,
+    "events_sha256": "49aa5f690f9161550bf0543cd69c0db14289851fff829a1dc5de1b15ff4af326"
+  }
+}

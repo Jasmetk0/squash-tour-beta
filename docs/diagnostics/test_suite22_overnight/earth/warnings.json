@@ -1,0 +1,208 @@
+{
+  "repo_sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "hook_blob": "7c0e1ca0eb3a34f975347838238f9a4fe3ed5927",
+  "probe_sha256": "c15ea7140e08143bbbd13b9034e7de6363bc12ca8378323638263183b050a718",
+  "note": "The pytest total counts warnings. Printed groups can contain repeated warnings. Distinct messages below come from printed groups only.",
+  "probe": {
+    "sqlalchemy": "2.1.6",
+    "sqlite": "3.53.1",
+    "listener_registered": true,
+    "before": [],
+    "after": [
+      [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ],
+      [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    ]
+  },
+  "runs": {
+    "fifa-a1": {
+      "log_sha256": "a13f38739b3487e29307d1e64f98ff13d50f8102cab081765569bbb5205d41c7",
+      "passed": 1,
+      "pytest_reported_warnings": 134,
+      "printed_warning_groups": 25,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fifa-b1": {
+      "log_sha256": "057f523976ef5d34850588843b629f8352e90a83306c63f3a142e0d02d75dae6",
+      "passed": 1,
+      "pytest_reported_warnings": 134,
+      "printed_warning_groups": 25,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fifa-b2": {
+      "log_sha256": "3634e4cbda478a5c509a7b67c3ce2ece3aa44f2cfc917a53b152a31560ceeadd",
+      "passed": 1,
+      "pytest_reported_warnings": 134,
+      "printed_warning_groups": 25,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fifa-a2": {
+      "log_sha256": "090ea1dd3c990ef78faaaf2db72ca4b66813b357b1af08664bbf3db3428a19b9",
+      "passed": 1,
+      "pytest_reported_warnings": 134,
+      "printed_warning_groups": 25,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fifa-sample": {
+      "log_sha256": "d70c46aa19b1d588465e18cc62e4d5ab99ead2a2f6e4f65a9cbc7e0f624a1e8f",
+      "passed": 1,
+      "pytest_reported_warnings": 134,
+      "printed_warning_groups": 25,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "w52": {
+      "log_sha256": "62ac011fc1d2f1272b61cbeab85342f6eb41594a9eb1de1bf688dbd914d66a04",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "w80": {
+      "log_sha256": "6ead3c7160e9043c221ada979fef69fb7da8c8afb3d14f8bd94d13124caf1c53",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "atp_preview": {
+      "log_sha256": "72537255702761ee37ae7d1c55ed6f4a2aedf3f7993858ca8a3c0ff03b932161",
+      "passed": 1,
+      "pytest_reported_warnings": 18,
+      "printed_warning_groups": 11,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "atp_adopt": {
+      "log_sha256": "27165086529178bc024934476387248b3586fd102a9a47c6cc048f85d45f6647",
+      "passed": 1,
+      "pytest_reported_warnings": 41,
+      "printed_warning_groups": 18,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "stock-pair": {
+      "log_sha256": "0e82c73ebed45643040722d6ea24f424083e967e6a92091ab818fa3be93c37bc",
+      "passed": 2,
+      "pytest_reported_warnings": 280,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "stock-52": {
+      "log_sha256": "3e7c5a627dded189a915237b724a5f4b67718d36f9bc3d5faa0eb95fbe7052f8",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "stock-80": {
+      "log_sha256": "851697d1afa90ef18b85395e182f60e213e7c55f100d49d9fd00158eaed602d3",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fixed-80": {
+      "log_sha256": "9c3b06aba381d6dededeb481d965fe70b8d549b16f47bfd0f499dd9139d85ba0",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fixed-52": {
+      "log_sha256": "edaf936824c7fa072d49aca538cb8d82268cd11bacbf97a145239925ed9e1b25",
+      "passed": 1,
+      "pytest_reported_warnings": 140,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    },
+    "fixed-pair": {
+      "log_sha256": "5780b2d974d76987b92b4c6049c15ce0f84efbd04fa2d70ea2a6f7af71ba1ab8",
+      "passed": 2,
+      "pytest_reported_warnings": 280,
+      "printed_warning_groups": 22,
+      "distinct_printed_messages": [
+        [
+          "SADeprecationWarning",
+          "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\""
+        ]
+      ]
+    }
+  }
+}

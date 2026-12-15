@@ -1,0 +1,446 @@
+{
+  "schema": "suite22_qualification_supplement.v2",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "supplement": {
+    "group": "application-1",
+    "start_utc": "2026-12-15T09:26:47.859395+00:00",
+    "driver_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+    "affinity": [
+      1
+    ],
+    "pytest_args": [
+      "-o",
+      "addopts=",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "-p",
+      "no:cacheprovider",
+      "-m",
+      "not pr_critical and not long_season",
+      "-vv",
+      "--tb=short",
+      "--durations=20"
+    ],
+    "result": "All three smoke tests passed setup and teardown and failed in call. SHA256 covers each node’s three original phase lines in setup, call, teardown order including LF. Full-suite status is separate.",
+    "total_call_s": 574.581405,
+    "subjects": {
+      "bye": {
+        "node_id": "tests/application/test_multi_q_bye_end_to_end.py::test_multi_q_byes_promote_into_main_with_per_draw_point_unlocks",
+        "call_s": 2.508893,
+        "phases_s": 2.50963,
+        "ordered_phase_jsonl_sha256": "2cd75f7b2f63ceee130e3a06fe7bb86cdfc4941f5862da390fdafddf4e952432",
+        "isolated": {
+          "start": "2026-12-15T11:04:43.245080+00:00",
+          "returncode": 1,
+          "wall_s": 15.897574,
+          "user_s": 5.796169,
+          "sys_s": 0.629047,
+          "maxrss_kib": 167060,
+          "inblock": 16568,
+          "oublock": 13552,
+          "raw_sha256": "7f1269e8d8dfa4db9d778394f0f2b66adfdd00c6a8ba61df07532ad5ae73af60",
+          "pytest_call_s_rounded": 4.32,
+          "profile_command_key": "bye",
+          "error": "ValueError: Run-owned Calendar Event lacks authored ranking point stage(s): qualification_semifinal",
+          "test_line": 307
+        }
+      },
+      "four": {
+        "node_id": "tests/application/test_multi_q_end_to_end.py::test_four_q_sections_execute_into_main_and_close_with_additive_points",
+        "call_s": 3.780265,
+        "phases_s": 3.782882,
+        "ordered_phase_jsonl_sha256": "a2d3018884dd5d6164efa11896ebc272ef97f43664374cdc992884e800067f7b",
+        "isolated": {
+          "start": "2026-12-15T11:04:59.143395+00:00",
+          "returncode": 1,
+          "wall_s": 21.491442,
+          "user_s": 5.535877,
+          "sys_s": 0.351114,
+          "maxrss_kib": 167020,
+          "inblock": 128,
+          "oublock": 13504,
+          "raw_sha256": "127fe5b5001548416f63e8b1c1dc71cfe5c0165922a4b9d7baf92cb777752620",
+          "pytest_call_s_rounded": 6.75,
+          "profile_command_key": "four",
+          "error": "ValueError: Run-owned Calendar Event lacks authored ranking point stage(s): qualification_semifinal",
+          "test_line": 289
+        }
+      },
+      "ll": {
+        "node_id": "tests/application/test_lucky_loser_authoritative_close.py::test_real_qualification_lucky_loser_continues_to_canonical_tournament_close",
+        "call_s": 568.292247,
+        "phases_s": 568.293587,
+        "ordered_phase_jsonl_sha256": "d49178a2c0a34bd8d8619f124b4b7565b0ebfda7ec4e2fc020b913d150744be9",
+        "isolated": null
+      }
+    },
+    "final": {
+      "finished_utc": "2026-12-15T11:12:29.207949+00:00",
+      "selected": 866,
+      "passed": 849,
+      "failed": 17,
+      "log_sha256": "a1b01a6f849780180329498e233dd4b86180190eaf064d5ec91a4ca7ca445980",
+      "result_sha256": "ad4cb03c1786de8a8f16c61f2cf681bfd8f6b3193a9680df40b6382c965132f8",
+      "trace_lines": {
+        "ll": [
+          1165,
+          1182
+        ],
+        "bye": [
+          1184,
+          1197
+        ],
+        "four": [
+          1199,
+          1212
+        ]
+      },
+      "validation": "Checked every logged source statement and enclosing function at the base commit, all three failed call records, and the final failed node IDs. This is the supplementary application partition only."
+    }
+  },
+  "reproduction": {
+    "command": "HOME=$SCRATCH/home TMPDIR=$SCRATCH/tmp PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 taskset -c 0 nice -n 6 ../locked/bin/python -B -m pytest -p no:cacheprovider -o addopts= -vv --tb=short --durations=3 --basetemp=$SCRATCH/tmp/$KEY \"$NODE_ID\"",
+    "conditions": "Clean control checkout, CPython 3.11.16, pytest 9.2.0. Use a distinct private directory per node. Repeated only bye and four in separate processes. The combined 150 second allowance precluded a full replay. No production, test or policy changes.",
+    "metrics": "Local wait4 CPU, RSS in KiB and block counts include pytest startup. Call time is rounded by pytest. No runner billing or speed comparison."
+  },
+  "multi_q": {
+    "status": "Reproduced twice across distinct tests. Both save a Ranked event derived from a Q4 with two spots and alter it to Q8 with four spots without changing the table. Both local calendars report qualification_semifinal as the sole missing stage.",
+    "actual_table": {
+      "champion": 100,
+      "finalist": 60,
+      "semifinal": 30,
+      "quarterfinal": 10,
+      "qualification_winner": 3,
+      "qualification_final": 1
+    },
+    "failure": "The driver validates the frozen event at first slot adoption before group execution. CalendarEvent computes three rounds from total Q capacity eight and requires a semifinal. The four physical two-place sections each have one Q final. Six entrants add two BYEs, eight entrants none. Neither runs the asserted close.",
+    "preserve": "Keep the nine versus eleven executed groups, all eleven result matches, four promotions, BYE unlock distinction, additive Q plus Main points and negative missing-stage tests. Do not silently add an unreachable stage to the shared fixture or restore a fallback.",
+    "source": [
+      "tests/application/test_season_entry_list_service.py:28-30",
+      "tests/application/test_season_entry_list_service.py:51-67",
+      "tests/application/test_multi_q_bye_end_to_end.py:68-81",
+      "tests/application/test_multi_q_end_to_end.py:68-81",
+      "tests/application/test_multi_q_bye_end_to_end.py:200-209",
+      "tests/application/test_multi_q_end_to_end.py:200-209",
+      "src/beta_engine/domain/tournaments/draw_input_authority.py:50-71",
+      "src/beta_engine/domain/tournaments/models.py:254-265",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:8912-8919",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:10106-10113",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:1155-1164"
+    ]
+  },
+  "lucky_loser": {
+    "status": "Observed during canonical award construction at close after Main simulation. The result builder returned. Assertions about LL flags after close were never reached. No separate rerun of this 568 second case.",
+    "point_gap": "The exception is in the single-draw lookup, not the additive LL lookup. The Q4 bracket with one spot has two Q-only semifinal losers before the final. The aggregate Calendar rule asks for only winner and final. The inherited table covers all Main4 stages, Q winner and final. Only qualification_semifinal is absent from the reachable stages. This key is inferred from the source and draw, since the traceback prints neither the missing key nor the player ID.",
+    "identity_gap": "The test requests false for both LL qualifier flags. The result builder sets this flag from Q participation and the award copies it. The separate Q winner list records success. A repaired Main slot records lucky_loser. Existing result and ranking history tests expect true on the LL alongside that provenance.",
+    "preserve": "Keep actual Q receipts, frozen repair into a vacated direct slot, position stability, the distinct winner and loser, and continued Main play. Require the exact final-loser Q component plus the earned Main component in both ranking and race after review. The current lower bound alone cannot prove addition.",
+    "source": [
+      "tests/application/test_lucky_loser_authoritative_close.py:90-110",
+      "tests/application/test_lucky_loser_authoritative_close.py:296-322",
+      "tests/application/test_lucky_loser_authoritative_close.py:331-364",
+      "tests/application/test_lucky_loser_authoritative_close.py:421-427",
+      "tests/application/test_lucky_loser_authoritative_close.py:442-452",
+      "src/beta_engine/domain/tournaments/draw_revision_authority.py:1839-1846",
+      "src/beta_engine/domain/tournaments/result_authority.py:515-529",
+      "src/beta_engine/domain/tournaments/result_authority.py:545-549",
+      "src/beta_engine/domain/tournaments/result_authority.py:617-625",
+      "src/beta_engine/domain/tournaments/result_authority.py:650-660",
+      "src/beta_engine/domain/rankings/points.py:38-46",
+      "src/beta_engine/application/canonical_tournament_points.py:257-263",
+      "src/beta_engine/application/canonical_tournament_points.py:308",
+      "tests/application/test_run_owned_tournament_result.py:336-340",
+      "tests/application/test_run_owned_tournament_points.py:599-601"
+    ],
+    "error": "ValueError: Canonical tournament point stage has no frozen point mapping",
+    "observed_trace": [
+      "tests/application/test_lucky_loser_authoritative_close.py:397 test_real_qualification_lucky_loser_continues_to_canonical_tournament_close",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:4381 simulate_next_slot",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:8959 _mutate",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:13440 _advance_or_close",
+      "src/beta_engine/application/authoritative_slot_matches.py:463 build_run_owned_tournament_authorities",
+      "src/beta_engine/application/canonical_tournament_points.py:328 build_tournament_point_award_authority",
+      "src/beta_engine/application/canonical_tournament_points.py:260 build_knockout_player_point_awards"
+    ]
+  },
+  "comparison": {
+    "passing_supplementary_controls": [
+      {
+        "node_id": "tests/application/test_run_owned_tournament_result.py::test_canonical_result_keeps_withdrawn_q_winner_separate_from_lucky_loser",
+        "scope": "Repaired Draw and synthetic completion preserve Q participation plus distinct winner and LL identities."
+      },
+      {
+        "node_id": "tests/application/test_run_owned_tournament_result.py::test_canonical_result_collects_four_independent_qualification_winners",
+        "scope": "Result assembly with four winners stops short of the driver and its point adoption."
+      },
+      {
+        "node_id": "tests/application/test_run_owned_tournament_points.py::test_canonical_point_authority_fails_closed_on_fallback_distribution",
+        "scope": "Canonical awards reject an untrusted fallback."
+      },
+      {
+        "node_id": "tests/application/test_authoritative_qualification_flow.py::test_production_qualification_bye_promotes_into_main_draw_and_closes_once",
+        "scope": "A separate legacy draw package closes with one Q section. It does not cover the same canonical adoption."
+      }
+    ],
+    "static_controls": "The critical LL ranking history case starts with synthetic results. It cannot replace real vacancy, fill and close. Calendar completeness without explicit Q spots does not settle multi-section readiness. The native FAX path separately validates actual physical rounds. Do not assume these legacy Calendar fixtures exercise Gen II or a Saved FAX source.",
+    "source": [
+      "tests/application/test_run_owned_tournament_points.py:383-385",
+      "tests/application/test_run_owned_tournament_points.py:422-427",
+      "tests/application/test_run_owned_tournament_points.py:501-504",
+      "tests/domain/test_tournament_edition_ranking.py:28-36",
+      "tests/tools/test_fax_native_playability.py:102-116",
+      "src/beta_engine/domain/tournaments/fax_reference_bracket_topology.py:150-173",
+      "src/beta_engine/domain/tournaments/native_canonical_knockout.py:130-145",
+      "tests/application/test_additive_qualification_points.py:135-146",
+      "tests/application/test_additive_qualification_points.py:235-236"
+    ]
+  },
+  "history": {
+    "change": "51c38dcc9b3e357052d1c2121ebeda3487759aa6",
+    "note": "The 26 September change moved canonical draw adoption from the legacy normalizer to frozen event inputs. The former populated missing keys from defaults. This is source history, not a measured first failing commit.",
+    "old_normalization_at_base": [
+      "src/beta_engine/application/season_point_awards_service.py:463-470",
+      "src/beta_engine/application/season_point_awards_service.py:507-513"
+    ],
+    "pr2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "scope": "Static comparison only. The three tests, their two shared helpers, Calendar model, result and point builders are unchanged. The listed driver methods are byte identical excluding surrounding decorators. No claim about runtime behavior of the complete PR.",
+    "driver": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+    "identical_methods": [
+      {
+        "method": "_run_owned_point_award_authority",
+        "base_lines": [
+          1122,
+          1169
+        ],
+        "pr2189_lines": [
+          1127,
+          1174
+        ]
+      },
+      {
+        "method": "_freeze_calendar_event_snapshot",
+        "base_lines": [
+          10001,
+          10034
+        ],
+        "pr2189_lines": [
+          10069,
+          10102
+        ]
+      },
+      {
+        "method": "_authority_package",
+        "base_lines": [
+          10036,
+          10171
+        ],
+        "pr2189_lines": [
+          10104,
+          10239
+        ]
+      }
+    ]
+  },
+  "authority": {
+    "references": [
+      "SQUASH_ENGINE_MASTER_VISION.md:2863-2869",
+      "SQUASH_ENGINE_MASTER_VISION.md:2921-2924",
+      "SQUASH_ENGINE_MASTER_VISION.md:2935",
+      "SQUASH_ENGINE_MASTER_VISION.md:3670-3678",
+      "docs/PRE_ALPHA_TEST_POLICY.md:193-199",
+      "docs/PRE_ALPHA_TEST_POLICY.md:201-213"
+    ],
+    "summary": "One winner per Q bracket. Preserve LL provenance, independent Q and Main awards, BYE limits and complete authored values before Ranked publication. Exact point schedules remain deferred. Retain all three tests and report the red baseline before release.",
+    "handoff": "Have the runtime owner compare required physical Q stages at review and close for Q8 with four spots and Q4 with one spot, including BYE, explicit zero, missing key and historical replay. Check synthetic LL fixture completeness locally without changing real values or shared defaults. Preserve stored hashes and distinguish legacy events without Q spot metadata.",
+    "owner_question_if_needed": "For public contracts and historical compatibility should qualifier continue to mean participation in Qualification, with qualification_winner_ids and main_entry_status distinguishing the successful qualifier from an LL? Changing the persisted meaning could affect history and needs an explicit decision."
+  },
+  "multi_q_probe": {
+    "verdict": "Diagnostic only. Both unchanged controls failed before committed match groups. A single explicit zero in the copied event allowed both full tests to pass. No stored award used that extra key. This input masks a difference between the aggregate Calendar check and actual brackets. Do not propose this edit as a fix or as evidence that the baseline passes.",
+    "export": {
+      "files": 945,
+      "sha256_of_sorted_path_NUL_digest_LF": "737b14c7a6a0bfaefc2d6200f6507c5f61d59f239f306f29851b95b476966a04",
+      "paths": [
+        "src",
+        "tests/__init__.py",
+        "tests/conftest.py",
+        "tests/support",
+        "tests/application",
+        "config/points",
+        "pyproject.toml"
+      ]
+    },
+    "method": "Fresh git archive of the listed paths. A different private database per subprocess. Use the reproduction command from the exported root with the same absolute interpreter, nice 5, and trial label as KEY. The node ID uses the label prefix. Insert only the line below after line 75 in the specific test for each explicit trial. Verify the syntax tree minus that key and restore original bytes after each trial. Every exported file matched its original Git blob at the end.",
+    "insertion": "\"ranking_points_table\": {**calendar.events[0].ranking_points_table, \"qualification_semifinal\": 0},",
+    "reason": "Zero is the sole nonnegative integer below the fixture final value 1 and winner value 3. It tests key presence only. It is not a proposed points policy.",
+    "trials": [
+      {
+        "label": "bye-unchanged",
+        "fixture_sha256": "c3134274aa80db8fb6dea58074cfdb29f437dbf8ef925d290d91216050acd526",
+        "start_utc": "2026-12-15T11:14:01.260261+00:00",
+        "wall_s": 36.721468,
+        "cpu_s": 8.982205,
+        "user_s": 8.465346,
+        "sys_s": 0.516859,
+        "maxrss_kib": 167300,
+        "inblock": 2376,
+        "oublock": 13440,
+        "returncode": 1,
+        "raw_sha256": "f7f7d7c32ddda8d513225e0e6a040e75aa1996b9cea237c194a7ae47a142e3b6",
+        "call_s": 7.6,
+        "warnings": 9,
+        "groups": 0,
+        "sources": 0
+      },
+      {
+        "label": "bye-explicit",
+        "fixture_sha256": "5bec5680f2331be1cc7fe3561682c8ecf6eda00ddfc2fdcfc0214aa70cbe8646",
+        "start_utc": "2026-12-15T11:14:38.004368+00:00",
+        "wall_s": 77.085597,
+        "cpu_s": 31.341462,
+        "user_s": 30.61154,
+        "sys_s": 0.729922,
+        "maxrss_kib": 196872,
+        "inblock": 0,
+        "oublock": 36056,
+        "returncode": 0,
+        "raw_sha256": "f16a2299968548c63472ab1005a69d875060314e5050499ad3b757b44170429d",
+        "call_s": 62.38,
+        "warnings": 44,
+        "groups": 9,
+        "sources": 1
+      },
+      {
+        "label": "four-explicit",
+        "fixture_sha256": "68b6a6ff1ad209867b352f0143ea11d3dfb7b59f8c937bb73251e78a72038ebb",
+        "start_utc": "2026-12-15T11:15:55.103215+00:00",
+        "wall_s": 126.240294,
+        "cpu_s": 39.77548,
+        "user_s": 38.39852,
+        "sys_s": 1.37696,
+        "maxrss_kib": 205760,
+        "inblock": 360,
+        "oublock": 42512,
+        "returncode": 0,
+        "raw_sha256": "beaad4327c1536197b36ca4ceb44140315d6e1439152ba20ed35845deead90ef",
+        "call_s": 114.27,
+        "warnings": 52,
+        "groups": 11,
+        "sources": 1
+      },
+      {
+        "label": "four-unchanged",
+        "fixture_sha256": "21abf616e6a98e977dd92a4adf6a1b3fe38cc493a0ed6f3b90484662d674b221",
+        "start_utc": "2026-12-15T11:18:01.407506+00:00",
+        "wall_s": 66.860484,
+        "cpu_s": 11.609675,
+        "user_s": 10.971732,
+        "sys_s": 0.6379429999999999,
+        "maxrss_kib": 167328,
+        "inblock": 0,
+        "oublock": 13456,
+        "returncode": 1,
+        "raw_sha256": "bfe294036ab546adef0ac5cac0d9b965f8d914a07f50085b52164bc198bc636e",
+        "call_s": 18.33,
+        "warnings": 9,
+        "groups": 0,
+        "sources": 0
+      }
+    ],
+    "equality": "Within each pair, the stored event differs only in the ranking table and the derived missing and complete fields. Raw payload_json SHA256 values match exactly across the input, draw and schedule tables below.",
+    "identical_payloads_sha256": {
+      "bye": {
+        "tournament_draw_input_authorities": "b2983865a326f5f4da3e17135ada2475dc2ddc5a851e64b28fe58822e8d7cabc",
+        "tournament_draw_authorities": "5e62fe1659b5747fc4e4e7f2acb2ece540f96f6e0c58a647b97de3ff78a37703",
+        "week_simulation_schedules": "1d0953d9f656481323539d7443c717167a181cf3db3d5e1bc7ec9eb2c09ff467"
+      },
+      "four": {
+        "tournament_draw_input_authorities": "dc71238e15ef98b475fdf3046509949fe055ed010f4a29a7398b0d2cc756c759",
+        "tournament_draw_authorities": "51bc016c707b3c38b004b4599a449a0ca16d86f388f7a177ef97573711e427c0",
+        "week_simulation_schedules": "e538236b904abe09d1401a9c43d5e043a9a051a9fc10f79255bcf89c5ecedf95"
+      }
+    },
+    "independent_db_check": "After process exit, opened only these private SQLite files in immutable read-only mode. Verified integrity, committed groups against schedule IDs and all 20 real result fingerprints and winner and loser identities. Checked 22 players for additive or single-component ranking and race values. Two BYEs have no played group. Individual source fingerprints are evidence for the diagnostic input only.",
+    "explicit_results": {
+      "bye": {
+        "owned_source_fingerprint": "b0232978b50c41897947026cbcb92f40eef8995077da54599e36d7f123b0718b",
+        "matches": 11,
+        "byes": 2,
+        "players": 10,
+        "q_components_of_promoted_players": {
+          "qualification_final": 2,
+          "qualification_winner": 2
+        },
+        "q_only_final_losers": 2,
+        "semifinal_key_uses": 0,
+        "race_and_ranking_total_each": 270
+      },
+      "four": {
+        "owned_source_fingerprint": "119cf77a1da33601cd23d082c9d243eac957d2ba3a1066f6a7a457392ad6b0cb",
+        "matches": 11,
+        "byes": 0,
+        "players": 12,
+        "q_components_of_promoted_players": {
+          "qualification_winner": 4
+        },
+        "q_only_final_losers": 4,
+        "semifinal_key_uses": 0,
+        "race_and_ranking_total_each": 276
+      }
+    },
+    "limits": "One pair per test on a shared CPU. Earlier rejection omits the match workload. No timing improvement, release, migration or Gen II result is implied."
+  },
+  "score_observation": {
+    "scope": "The private diagnostic receipts exhibit a display convention difference. The canonical projection prints each game winner first. Aligning each game to the match winner as in the season helper changes the order in 13 games across 9 of 20 played matches, ignoring separator differences. The score text alone loses game ownership. Raw winner IDs and set tallies agree. Neither browser display nor the alternate helper was executed.",
+    "source": [
+      "src/beta_engine/application/authoritative_slot_matches.py:350-356",
+      "src/beta_engine/application/season_match_service.py:1246-1253",
+      "src/beta_engine/application/viewer_tournament_result_read_model.py:106-116"
+    ],
+    "next": "Check the intended Viewer contract with a split match and a stable player perspective before any change. Avoid rewriting historical results or fingerprints.",
+    "examples": {
+      "bye": {
+        "mixed_outcome_matches": 4,
+        "games_won_by_match_loser": 7,
+        "score_example": {
+          "id": "event:qualification:Q3:R1-N1",
+          "winner": "G",
+          "sets_won": {
+            "G": 3,
+            "J": 1
+          },
+          "game_winners": [
+            "J",
+            "G",
+            "G",
+            "G"
+          ],
+          "canonical": "11-7 11-7 11-2 11-2",
+          "match_winner_first": "7-11, 11-7, 11-2, 11-2",
+          "result_fingerprint": "eee99106817619d9410e03aebe1aca1e48227ed67717d8d60fcc7cd0a76dae33"
+        }
+      },
+      "four": {
+        "mixed_outcome_matches": 5,
+        "games_won_by_match_loser": 6,
+        "score_example": {
+          "id": "event:qualification:Q3:R1-N1",
+          "winner": "G",
+          "sets_won": {
+            "G": 3,
+            "K": 1
+          },
+          "game_winners": [
+            "K",
+            "G",
+            "G",
+            "G"
+          ],
+          "canonical": "11-2 11-6 11-7 11-8",
+          "match_winner_first": "2-11, 11-6, 11-7, 11-8",
+          "result_fingerprint": "cf6105edc04e9263595acd127faf46c4e2ad3ee648ae62c98c24a30ca45c3a2d"
+        }
+      }
+    }
+  }
+}

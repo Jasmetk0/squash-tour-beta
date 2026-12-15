@@ -265,6 +265,42 @@ mode reached the reader. A separate calculation reproduced all 573 weights,
 42 original forecasts and 14 reciprocal FIFA forecasts. It checked the
 historical arithmetic, without executing the product.
 
+## Fourth held-out run and exact input checks
+
+[Fast CI 49446679201](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49446679201)
+ran on head `36aa51646bf5535e6edd20989f4116c82826eb0f`, merge
+`1233412e9830ab7d659896c8b8a167acd3a374a6` with the original base.
+All [15 ZIP digests](hosted/49446679201-zips.json) matched GitHub. Replaying
+the full collection and 13 sets of reports reproduced the published JSON byte
+for byte. All 5,159 original IDs were retained. The 64 additions are the 17
+previously excluded tools cases and 47 planner controls. The [run record](hosted/49446679201.json)
+has 5,218 passes, five planned skips and no overlap. It also records one real
+outer W52 setup and one storage fault seed, both on shard 4.
+
+Workflow elapsed was **22m49s**, including 154 s before the last-finishing
+shard was available, 206 s from job creation to start, 992 s of that job and
+17 s of final work. The longest job among the shards took 1,050 s and finished
+earlier. All job runtimes summed to 12,048 s (200.80 runner-minutes), all
+creation-to-start intervals to 387 s. Shard pytest processes took 11,476.205 s
+in total, including 394.446 s collecting. The 13 installations took 136 s.
+No billing data was available. The four elapsed observations include 64m01s,
+19m39s, 20m06s and 22m49s. They do not establish stable sub-20-minute CI.
+
+[Whole-module replay](fourth-replay.json) preserves all 5,223 cases and the
+same measured 11,053.564 phase seconds at each width. Maximum phase loads at
+12, 13, 14 and 15 workers were 1,023.039, 990.587, 990.587 and 990.587 s.
+The frozen 13-worker plan reproduced all actual shard phase loads. There is
+no phase benefit to paying for a fourteenth worker on this sample.
+
+At `b56a5feb6c2b6d725e4e17b9465fd289cd76e15d` only the offline check for
+a positive integer ID was extracted. All 94 targeted tests passed and
+raw-archive and retained-sample replay again produced byte-identical results,
+hints and samples. [Independent review](independent-schedule-full-b56a5feb.json)
+checked both input paths, 35 malformed sources per path and the forecast
+arithmetic on the first three hosted placements and the separate holdouts.
+The fourth hosted run above is a separate measurement. No old result supplies
+pass credit for a new revision.
+
 ## Alternatives and integrity controls
 
 [Width experiment](split-width.json) treats the two actual parameter IDs of

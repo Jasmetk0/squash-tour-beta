@@ -203,6 +203,34 @@ def _reconcile(expected, catalog, evidence):
     return rows
 
 
+def _baseline(sample):
+    # All fields are scalar values after validation by budget.plan.
+    return {r["id"]: r.copy() for r in sample["files"]}, sample.direct_ids
+
+
+def _check_transfer(before, after, added, candidates):
+    """Only our new immutable objects may appear between observations."""
+    old, direct = before
+    rows = {r["id"]: r for r in after["files"]}
+    extra = set(added.values())
+    if (extra & old.keys() or rows.keys() != old.keys() | extra
+            or after.direct_ids != direct | extra
+            or any(rows[item] != row for item, row in old.items())):
+        raise ValueError("Project changed during publication")
+    for key, item in added.items():
+        row = rows[item]
+        if (row["kind"] == "trash" or row["size"] != candidates[key]
+                or row.get("sha256") != key or row["previous_bytes"]):
+            raise ValueError("Unexpected staged object")
+
+
+def _refresh(remote, inventory, before, added, candidates, remaining, index):
+    after = Snapshot.observe(remote, inventory)
+    cost = _plan(after, remaining, index, {})
+    _check_transfer(before, after, added, candidates)
+    return after, cost
+
+
 def _dense(index, new):
     # Older packs can contain unrelated slices. Never send such bytes to a
     # destination where that pack is not already in the trusted namespace.
@@ -239,7 +267,8 @@ def _pending(remote, rows, ids, candidates, direct):
             continue
         row = rows[item]
         size = candidates[key]
-        if (item not in direct or row.get("kind") == "trash" or row.get("size") != size or row.get("sha256") != key
+        if (item not in direct or row.get("kind") == "trash" or row.get("size") != size
+                or row.get("sha256") != key or row["previous_bytes"]
                 or v1.digest(remote.get(item, size)) != key):
             raise ValueError("Conflicting staged bytes")
     return pending
@@ -294,14 +323,15 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
         packs.space(workspace, 3 * index.size + 16 * packs.MIB + sum(index.packs.values()))
         with tempfile.TemporaryDirectory(dir=workspace) as temp:
             _verify_source(local, index, Path(temp))
-        evidence = inventory()
-        if not isinstance(evidence, Snapshot):
-            raise PermissionError("Unbound inventory")
-        evidence.verify(remote)
+        evidence = Snapshot.observe(remote, inventory)
         _plan(evidence, {}, index, {})
         rows = _reconcile(expected, catalog, evidence)
         if dry_run:
             return None, _preflight(evidence, index, catalog, new)
+        # Freeze the previous rows before any remote I/O. Callbacks can share mutable records.
+        cloud = not getattr(remote, "local_only", False)
+        if cloud:
+            before = _baseline(evidence)
         ids, file_id = _reservations(state, remote, expected, name, index, new, receipt, evidence, catalog)
         catalog["objects"].update(ids)
         _validate(catalog, remote.folder_id)
@@ -321,9 +351,20 @@ def publish(remote, state, expected, name, directory, receipt, inventory, worksp
             cache = Path(temp) / "empty"
             cache.mkdir(mode=0o700)
             _recover(remote, catalog, name, cache, Path(temp) / "independent.sqlite")
-        if pin["sha256"] in pending and remote.put(data, file_id=file_id) != file_id:
+        upload_catalog = pin["sha256"] in pending
+        if cloud:
+            staged = {k: item for k, item in ids.items() if k in pending}
+            remaining = {pin["sha256"]: len(data)} if upload_catalog else {}
+            checked, _ = _refresh(remote, inventory, before, staged, candidates, remaining, index)
+            before = _baseline(checked)
+        if upload_catalog and remote.put(data, file_id=file_id) != file_id:
             raise ValueError("Different catalog ID")
         if catalog_at(remote, pin) != catalog:
             raise ValueError("Unverified catalog")
+        if cloud:
+            added = {pin["sha256"]: file_id} if upload_catalog else {}
+            _, verified = _refresh(remote, inventory, before, added, candidates, {}, index)
+            report["verified_physical_bytes"] = verified["physical_bytes"]
+            report["verified_peak_bytes"] = verified["peak_bytes"]
         _promote(state, remote, expected, pin)
         return pin, report

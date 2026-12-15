@@ -14,12 +14,14 @@ https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/li
 """
 from __future__ import annotations
 
+from contextvars import ContextVar
 from urllib.parse import urlencode
 
 from tools import phase8_budget as budget
 from tools.phase7_reference import _identifier
 from tools.phase8_drive import _FOLDER, _json, _number
 
+_OBSERVATION = ContextVar("phase8_inventory_observation", default=None)
 _FILES = "/drive/v3/files"
 _FIELDS = ("id,parents,ownedByMe,shared,trashed,driveId,mimeType,permissions(type,role),"
            "version,headRevisionId,size,quotaBytesUsed,sha256Checksum")
@@ -30,9 +32,24 @@ class Snapshot(dict):
 
     def __init__(self, source, direct_ids, report):
         super().__init__(report)
+        self._observation = _OBSERVATION.get()
         self.source = source
         self.folder = source.folder_id
         self.direct_ids = frozenset(direct_ids)
+
+    @classmethod
+    def observe(cls, source, inventory):
+        """Require a new sample within this exact call under the project lock."""
+        marker = object()
+        token = _OBSERVATION.set(marker)
+        try:
+            sample = inventory()
+        finally:
+            _OBSERVATION.reset(token)
+        if not isinstance(sample, cls) or sample._observation is not marker:
+            raise PermissionError("Expected a fresh inventory")
+        sample.verify(source)
+        return sample
 
     def verify(self, source):
         if self.source is not source or self.folder != source.folder_id:

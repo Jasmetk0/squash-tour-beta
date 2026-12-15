@@ -1,5 +1,6 @@
 """A closed SQLite backup for tests which require independent writable databases."""
 
+import json
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass, field
@@ -30,7 +31,38 @@ def finish_seed_server(server) -> None:
         runtime.repository._engine.dispose()
 
 
-def _validate_backup(dst, expected_head):
+def _require_calendar(clock, expected):
+    # JSON equality here distinguishes e.g. a Boolean offset from the integer 1.
+    if json.dumps(clock, sort_keys=True, allow_nan=False) != json.dumps(expected, sort_keys=True):
+        raise AssertionError("Unexpected calendar in the shared input")
+
+
+def _w52_clock(view):
+    if view["saved"] is not True or (view["run_id"], view["branch_id"]) != ("run", "branch"):
+        raise AssertionError("W52 needs a clean Saved Run and Branch")
+    expected = {
+        "schema_version": "run_calendar.v1", "weeks_per_year": 52,
+        "season_start_year_week": 1, "start_year": 2030, "season_count": 2,
+    }
+    _require_calendar(view["run_calendar"], expected)
+    position = view["state"]["week"]
+    _require_calendar(position["calendar"], expected)
+    clock = position["season_index"], position["week"]
+    if clock != (0, 4) or any(type(value) is not int for value in clock):
+        raise AssertionError("Expected season index zero and week four")
+    _require_players(view["players"])
+    return expected
+
+
+def _require_players(players):
+    ids = [player["player_id"] for player in players]
+    if not all(isinstance(value, str) and value.strip() for value in ids):
+        raise AssertionError("Expected non-empty player identifiers")
+    if len(ids) != 8 or len(set(ids)) != 8:
+        raise AssertionError("Expected eight distinct players")
+
+
+def _validate_backup(dst, expected_head, expected_calendar):
     if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
         raise AssertionError("Invalid SQLite backup")
     rows = dst.execute(
@@ -40,6 +72,9 @@ def _validate_backup(dst, expected_head):
     ).fetchall()
     if rows != [(expected_head,)]:
         raise AssertionError("SQLite backup differs from the inspected Saved HEAD")
+    if expected_calendar is not None:
+        (metadata,), = dst.execute("SELECT metadata_json FROM runs WHERE run_id='run'").fetchall()
+        _require_calendar(json.loads(metadata)["run_calendar"], expected_calendar)
 
 
 def _digest(path):
@@ -55,7 +90,14 @@ class SQLiteSeed:
     digest: bytes = field(repr=False)
 
     @classmethod
-    def capture(cls, source: Path, *, expected_head: str) -> "SQLiteSeed":
+    def capture_w52(cls, source: Path, view: dict) -> "SQLiteSeed":
+        """Bind the actual live view and the closed database to the W52 fixture."""
+        return cls.capture(
+            source, expected_head=view["saved_head_revision_id"], expected_calendar=_w52_clock(view),
+        )
+
+    @classmethod
+    def capture(cls, source: Path, *, expected_head: str, expected_calendar: dict | None = None) -> "SQLiteSeed":
         if not isinstance(expected_head, str) or not expected_head:
             raise ValueError("A Saved HEAD is required")
         uri = source.resolve(strict=True).as_uri() + "?mode=ro"
@@ -64,7 +106,7 @@ class SQLiteSeed:
             # Use SQLite's snapshot, including committed pages in the live WAL.
             with closing(sqlite3.connect(uri, uri=True)) as src, closing(sqlite3.connect(backup)) as dst:
                 src.backup(dst)
-                _validate_backup(dst, expected_head)
+                _validate_backup(dst, expected_head, expected_calendar)
             _require_standalone(backup)
             # Hash the closed file separately. A short read must never become
             # its own expected digest merely because quick_check ran earlier.

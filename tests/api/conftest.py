@@ -25,20 +25,20 @@ def prepared_slots_w52(tmp_path_factory):
     finally:
         # __exit__ is skipped when __enter__ raises during startup.
         finish_seed_server(server)
-    if not before["saved"]:
-        raise AssertionError("W52 seed still has a Working Draft")
-    seed = SQLiteSeed.capture(live, expected_head=before["saved_head_revision_id"])
+    seed = SQLiteSeed.capture_w52(live, before)
     fingerprint = seed.digest
     receipt = json.dumps(before, sort_keys=True, allow_nan=False)
     if os.environ.get("GITHUB_EVENT_NAME") == "native_global_slots_acceptance":
         # Retain the prior basetemp evidence. No consumer reads this copy.
         seed.clone(root / "seed.db")
-    yield seed, before
-    if json.dumps(before, sort_keys=True, allow_nan=False) != receipt:
-        raise AssertionError("A consumer modified the W52 HTTP receipt")
-    seed.verify()
-    if seed.digest != fingerprint:
-        raise AssertionError("A consumer replaced the W52 global-slot seed")
+    try:
+        yield seed, before
+    finally:
+        if json.dumps(before, sort_keys=True, allow_nan=False) != receipt:
+            raise AssertionError("A consumer modified the W52 HTTP receipt")
+        seed.verify()
+        if seed.digest != fingerprint:
+            raise AssertionError("A consumer replaced the W52 global-slot seed")
 
 
 @pytest.fixture(scope="session")

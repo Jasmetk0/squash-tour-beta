@@ -104,3 +104,48 @@ def test_interruption_clears_both_stale_and_partially_rebuilt_prefixes(
         assert memo.size() == 0 and version(source) == 7
     finally:
         memo.clear()
+
+
+def test_an_unknown_clone_provider_is_never_trusted(tmp_path):
+    class Unverified:
+        def clone(self, path):
+            pytest.fail("Unverified clone provider was called")
+
+    path = tmp_path / "untrusted.db"
+    with pytest.raises(TypeError, match="sealed seed"):
+        decode._copy_input(Unverified(), path)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("stuck", [False, True])
+def test_checkpoint_startup_failure_stops_the_server_before_disposing_the_pool(tmp_path, monkeypatch, stuck):
+    from types import SimpleNamespace
+
+    calls = []
+
+    class Server:
+        def __enter__(self):
+            raise InterruptedError("startup")
+
+        def __exit__(self, *_):
+            pytest.fail("The context was never entered")
+
+    def join(timeout):
+        assert server.server.should_exit is True
+        calls.append("join")
+
+    server = Server()
+    server.server = SimpleNamespace(should_exit=False)
+    server.thread = SimpleNamespace(is_alive=lambda: stuck or not calls, join=join)
+    engine = SimpleNamespace(dispose=lambda: calls.append("dispose"))
+    runtime = SimpleNamespace(repository=SimpleNamespace(_engine=engine))
+    server.app = SimpleNamespace(state=SimpleNamespace(runtime=runtime))
+    monkeypatch.setattr(decode, "ApiServer", lambda database_url: server)
+    if stuck:
+        with pytest.raises(RuntimeError, match="server did not stop"):
+            decode._build_checkpoint(tmp_path / "input.db")
+        assert calls == ["join"]
+    else:
+        with pytest.raises(InterruptedError, match="startup"):
+            decode._build_checkpoint(tmp_path / "input.db")
+        assert calls == ["join", "dispose"]

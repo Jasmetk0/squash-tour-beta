@@ -38,8 +38,10 @@ def _backup(source, path):
         if sidecar.exists() or sidecar.is_symlink():
             raise FileExistsError(sidecar)
     if not isinstance(source, (str, os.PathLike)):
-        # Only an immutable seed with its own clone operation can bypass
-        # the file reader. Never pass an arbitrary object to SQLite.
+        from tests.support.sqlite_seed import SQLiteSeed
+
+        if not isinstance(source, SQLiteSeed):
+            raise TypeError("Expected a SQLite path or sealed seed")
         source.clone(path)
         return
     uri = Path(source).absolute().as_uri() + "?mode=ro"
@@ -95,11 +97,16 @@ def _build_checkpoint(path):
     from beta_engine.infrastructure.db.models import (
         CalendarPlayerSportingCheckpointModel,
     )
+    from tests.support.sqlite_seed import finish_seed_server
 
-    with ApiServer(database_url=f"sqlite:///{path}") as server:
-        execute(server, command(inspect(server), "next-match", name="decode-cpu-first-result"))
-        with server.app.state.runtime.repository._session_factory() as session:
-            raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
+    server = ApiServer(database_url=f"sqlite:///{path}")
+    try:
+        with server:
+            execute(server, command(inspect(server), "next-match", name="decode-cpu-first-result"))
+            with server.app.state.runtime.repository._session_factory() as session:
+                raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
+    finally:
+        finish_seed_server(server)
     assert type(raw) is str
     assert len(json.loads(raw)["events"]) >= 2
     return raw

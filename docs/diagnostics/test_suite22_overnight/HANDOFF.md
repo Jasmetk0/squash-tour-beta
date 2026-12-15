@@ -2,6 +2,15 @@
 
 **15. prosince 2026. Uzavřený vývojový blok, dvacet samostatných Draft PR, žádný merge.** Výchozí a opakovaně ověřený [buuk](https://github.com/Jasmetk0/squash-tour-beta/commit/642e209574408af660c8c44713e6e6133812aad9) je `642e209574408af660c8c44713e6e6133812aad9`. Toto předání mění pouze dokumentaci a její důkazy. Žádné z dvaceti PR neupravuje produkční strom src. Politika výběru, nové triggery a případná integrace čekají na vlastníka. Nic zde neschvaluje vydání.
 
+**Stav k 14:12 UTC.** U všech dvaceti implementačních hlav prošly Fast CI, CodeScene, SonarCloud a CodeQL. Samostatně zůstává červený ruční browser na #2224, vnitřní akceptace Calendar na #2239 a tři případy mimo kritickou matici na měřené verzi #2241. Na buuk selhal SonarCloud a na #2189 CodeScene. Ani jeden Draft tímto neoznačuji za připravený k začlenění.
+
+| Rozhodnutí | Podklad |
+| --- | --- |
+| Zachovat 13 shardů | U 16 aktuálních backendových hlav byl medián 20:53,5. Pod 20 minutami byly 3 ze 16. Čtyři samostatné frontendové běhy jsou posuzovány odděleně. |
+| Zachovat dlouhou kompatibilitu | W52, W61 a W80 prošly na #2225 za 29:51, 37:52 a 52:06 na úlohu. Návrh zúžení nemá potvrzenou historickou úsporu. |
+| Posoudit izolované přínosy | Na 36 FIFA případech klesl lokální čas o 536,554 s. U 23 dekodérů klesl CPU o 69,17 %. Bez sčítání těchto úspor. |
+| Zatím neuzavírat kvalitu celku | Na původním buuk doplňková lokální sada vykázala 2 619 průchodů, 25 selhání, 7 přeskočení a 43 neuzavřených ID. Žádné započítání oprav z jiných stromů. |
+
 ## Kde začít
 
 | Potřeba | Dokument |
@@ -14,7 +23,9 @@
 | Jak zachovat práci před dalšími případnými PR | [Sedm oddělených rozdílů včetně nedokončeného W30](handoff/final/WIP.md) |
 | Podklady pro automatické čtení | [Kontroly](handoff/final/github.json.gz), [překryvy cest](handoff/final/trees.json), [případy](handoff/final/extended.json.gz), [obsah archivovaných změn](handoff/final/wip/patches.json) |
 
-## Závěr vlastníka testovací infrastruktury
+[Návod na ověření předání a pět neaktivních experimentů](handoff/final/VERIFY.md) zahrnuje kontrolní součty, příkazy a omezení.
+
+## Závěr auditu
 
 Největší změnou je možnost doložit, **co se skutečně spustilo, na jakém vstupu, s jakými závěry a co zůstalo mimo běh**. Přibyly testy, které původní zelená sada potřebovala. Zachytily například cizí identitu úlohy v hybridním scénáři, změnu HEAD po Save, záměnu platných odpovědí po restartu a úspěšný výběr bez jediného spuštěného frontendového testu. Čísla pro jednotlivé pokusy, včetně neúspěšných, jsou v navázaných důkazech.
 

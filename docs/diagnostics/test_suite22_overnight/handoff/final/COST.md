@@ -1,6 +1,6 @@
 # Cíle, časy a meze důkazu
 
-Poslední ověřený běh Fast CI pro každou z 19 hlav s úplnou evidencí. U 15 backendových běhů vyšel medián **20:36** a rozpětí 18:46 až 31:49. Pod 20 minutami bylo **3 z 15**. Čtyři samostatné frontendové běhy do tohoto výpočtu nevstupují. Vzorek obsahuje různé změny a zátěže. Není to experiment se stejnými vstupy.
+Poslední ověřený běh Fast CI pro každou z 20 hlav s úplnou evidencí. U 16 backendových běhů vyšel medián **20:53,5** a rozpětí 18:46 až 31:49. Pod 20 minutami bylo **3 z 16**. Čtyři samostatné frontendové běhy do tohoto výpočtu nevstupují. Vzorek obsahuje různé změny a zátěže. Není to experiment se stejnými vstupy.
 
 | Ukazatel | Cíl | Výsledek |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Poslední ověřený běh Fast CI pro každou z 19 hlav s úplnou evidencí. U 1
 | Saved v2 W52 | pod 15 minut | Nesplněno. [49457963992](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49457963992) na #2225, úloha 29:51, pytest 1 767,99 s. |
 | Saved v2 W61 | pod 15 minut | Nesplněno. Úloha 37:52, pytest 2 246,90 s. |
 | Saved v2 W80 | pod 20 minut | Nesplněno. Úloha 52:06, pytest 3 098,57 s. |
-| Kompletní PR | pod 25 minut | Nedoloženo. Fast CI se vešlo 14krát z 15. Drafty některé těžké úlohy přeskakují. Samostatná akceptace Native zabrala 92:13 a Saved v2 52:10. |
+| Kompletní PR | pod 25 minut | Nedoloženo. Fast CI se vešlo 15krát z 16. Drafty některé těžké úlohy přeskakují. Samostatná akceptace Native zabrala 92:13 a Saved v2 52:10. |
 | Pokrytí | zachovat nebo zlepšit | Doloženo pro konkrétní testy, matice a vnesené vady. Chybí společný běh posledních SHA. Nejde o metriku pokrytých řádků enginu. |
 | Duplicity | bez ztráty nezávislé kontroly | Konkrétní přípravy dat odstraněny uvnitř testů. Žádné vypnutí workflow, převzetí cizího výsledku ani smazání unikátního uzlu. |
 
@@ -37,9 +37,9 @@ Poslední ověřený běh Fast CI pro každou z 19 hlav s úplnou evidencí. U 1
 | [#2238](https://github.com/Jasmetk0/squash-tour-beta/pull/2238) | [49532353891](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49532353891) | 21:11 | 11203 | 33 | 5163 + 5 přeskočeno | `05f5b5442c05c4c37fe0c28d59588df3dcef70fe` |
 | [#2239](https://github.com/Jasmetk0/squash-tour-beta/pull/2239) | [49533103009](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49533103009) | 19:52 | 11361 | 63 | 5327 + 5 přeskočeno | `458c716b86b932b50351df41a42f19227a52480f` |
 | [#2240](https://github.com/Jasmetk0/squash-tour-beta/pull/2240) | [49538263588](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49538263588) | 22:24 | 12304 | 38 | 5251 + 5 přeskočeno | `117afa9f32670f0bcae17a169d1dcd5d98bbf654` |
-| [#2241](https://github.com/Jasmetk0/squash-tour-beta/pull/2241) | [49555352457](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49555352457) in_progress | — | — | — | Čeká na úplnou evidenci | — |
+| [#2241](https://github.com/Jasmetk0/squash-tour-beta/pull/2241) | [49555352457](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49555352457) | 22:05 | 12429 | 35 | 5154 + 5 přeskočeno | `ffb0af3324eb2fe58a84b61b3d3133804cfa656a` |
 
-Součet skutečného běhu úloh pro těchto 15 Fast CI s backendem je 176100 s, tedy 2935,00 runner-minut. Prodlevy činí dohromady 3722 s. Počet shardů celkem je 195. Tento řez nepopisuje celkové náklady všech verzí návrhů. V každém z těchto běhů zůstalo původních 5 159 ID, právě pět podmíněných přeskočení a žádný překryv uvnitř matice. Starší archiv v1 nelze vydávat za nový důkaz v2 s přísnějšími kontrolami. U webu značí součet dvě samostatná spuštění, nikoli počet různých případů.
+Součet skutečného běhu úloh pro těchto 16 Fast CI s backendem je 188529 s, tedy 3142,15 runner-minut. Prodlevy činí dohromady 3757 s. Počet shardů celkem je 208. Tento řez nepopisuje celkové náklady všech verzí návrhů. V každém z těchto běhů zůstalo původních 5 159 ID, právě pět podmíněných přeskočení a žádný překryv uvnitř matice. Starší archiv v1 nelze vydávat za nový důkaz v2 s přísnějšími kontrolami. U webu značí součet dvě samostatná spuštění, nikoli počet různých případů.
 
 Před dokumentační úpravou ověřovače měl #2241 na [`722537e2803e4d785eac62baaaabffebca683196`](https://github.com/Jasmetk0/squash-tour-beta/commit/722537e2803e4d785eac62baaaabffebca683196) běh [49551274726](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49551274726) za 20:15 s 11 604 s úloh a 32 s čekání. Znovu byly přečteny všechny jeho archivy. Tento pokus se nepočítá jako aktuální výsledek #2241.
 

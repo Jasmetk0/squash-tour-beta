@@ -288,4 +288,4 @@ Skutečný uložený Draw, vlastní Health druhé větve, obě pořadí registru
 
 **Doporučení.** Pozastavit. Úspěch kritického běhu by uvedená tři selhání nepokryl.
 
-Fast CI [49555352457](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49555352457) in_progress. Kontroly včetně jednotlivých přeskočení jsou v [přehledu](STATUS.md).
+Fast CI [49555352457](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49555352457) success. Kontroly včetně jednotlivých přeskočení jsou v [přehledu](STATUS.md).

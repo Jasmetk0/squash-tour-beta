@@ -1,0 +1,1464 @@
+{
+  "pin": "65202fdc82e2cd317d441e9bca24b00795c2b0a4",
+  "tree": "fff70bd3d3839ecdaa8d3b0b5a0aba918936f142",
+  "prior": "ac7e2c8d43ccd09302eedef195074bb7b6a65009",
+  "prior_tree": "cafe59e3692ffd943e6358a87c2269d50d795e37",
+  "previous_review": {
+    "pin": "ac7e2c8d43ccd09302eedef195074bb7b6a65009",
+    "sha256": "b9785c34d3c7291881da5e5e77369d57769a7fa028068f01b2f7abe3181263aa"
+  },
+  "scope": "Independent, read-only review of the W52 launcher, workflow and failure boundaries. No production season, external publication, gate credit, release decision or change to the reviewed checkout.",
+  "decision": "prior_in_process_findings_resolved_in_independent_retest",
+  "changed_files": [
+    "tests/tools/test_w52_inputs.py",
+    "tools/run_w52_inputs.py"
+  ],
+  "source_sha256": {
+    "tools/run_w52_inputs.py": "00b73174a79b34dc13b507acd7432ef061835b5208f336c5d7cffe883faea621",
+    ".github/workflows/prealpha-w52-shared-input.yml": "611b399615c214573a2cea669ca287dab3284342fee63076d5a21bc60c70447c",
+    "tests/tools/test_w52_inputs.py": "ae206e01ff3bd565c296eca504c01fb3bad32b3d8574b56880e81dd4e3819e3a",
+    "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+    "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py": "3dabf401f728c9cdf30eb33cc433059e35ebadd36e254561a05c9bdf552283fe",
+    "tests/api/conftest.py": "397ecf0623caee8ee7e1619719da2c2d4b14e942f93d5f88edf36b1548a5e80a",
+    "tests/api/test_native_long_run_cold_lineage.py": "8716d28089e7db8f222543e0b551bb60a787ca6869c64a15aeff002ea57d8f35",
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": "e840ce4f1b6743f9d9effea09f89ddff0f2a8c47902b3967331c3745c9310624"
+  },
+  "previous_changed_sha256": {
+    "tools/run_w52_inputs.py": "04124a5182551e71273559767b420eb15a20caa5b67482ca85cd777bb6ef7e15",
+    "tests/tools/test_w52_inputs.py": "874052d0ed8e556b5649135465be06c80084b4ec800ae0ced39c3574b817267d"
+  },
+  "runtime": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "pyyaml": "6.0.3",
+    "platform": "Linux",
+    "cpu": [
+      4
+    ],
+    "nice": 10,
+    "cpu_scope": "Local synthetic diagnostics only. Includes subprocess user and system time. No production performance or billing inference."
+  },
+  "diagnostic_script_sha256": {
+    "probe_gate.py": "3fcd423d9d76afdecdd4f4ecf3ad3348e151598d3a79b4fa9ef69fd213ff4458",
+    "review_gate.py": "8c6aa5a8b8ff13a4d25bd04b7d52cad6a6a24dc9df83de7f493b7cd157d9f5d2",
+    "review_extra.py": "936c2519a3880c98bd59f6dbbee2ea2f9ebb166f19605608bbf1c611a515c27f",
+    "review_window.py": "c375216c32747248d4034184bda6b4a6bd836f8e29bc00522a072076bbef94ca",
+    "pack.py": "cf4e4a2e95def9ed2050f2af3a744f5ff3cbe3c4448acb087549de81e750ec36"
+  },
+  "launcher": {
+    "private_synthetic_commit": "11cd05a1ce4649c54884708a8707989043e52b3e",
+    "roster": {
+      "nodes": 46,
+      "modules": [
+        8,
+        38
+      ],
+      "slot_bindings": 31,
+      "raw_bindings": 23,
+      "required_phase_reports": 138
+    },
+    "qa": {
+      "status": 0,
+      "passed": 86,
+      "log_digest": "bdcb7736913042cefc4d5335a8c494c5492b6734776f3a6c4a7c6cd023fb0e74"
+    },
+    "probe_cpu_s": 19.88,
+    "scenario_count": 70,
+    "cases": {
+      "healthy": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "051c7da60b2cfb316fed22762e817a8e97facbbee8dd907ae1382ebe62f50b0c"
+        }
+      },
+      "temp_import": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "9106c4d8f86119db7421228e2b3151073cab0e4e83dea7c85c67e01e0c0ed19b"
+        }
+      },
+      "stale_archive": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "directory",
+        "preexisting_untouched": true,
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": false,
+          "pr_head_match": true,
+          "run_and_attempt_match": false,
+          "event_sha256": "051c7da60b2cfb316fed22762e817a8e97facbbee8dd907ae1382ebe62f50b0c"
+        }
+      },
+      "occupied": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "directory",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "occupied_file": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "file",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "valid_link": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "symlink",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "dangling_link": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "symlink",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "sequential": {
+        "exit": [
+          0,
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "c36fe863cfe676068759601988de57e7c4e97b6ed1bb904197368d5d4c441fad"
+        }
+      },
+      "simultaneous": {
+        "exit": [
+          0,
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "0411ceffee830ca4c34bd8e0de770e8c7045003f2298b48daf6ee4c2b9ce7e61"
+        }
+      },
+      "same_process": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "32ea27f9a6a8784163769a5d36db6b599d4a9a8a8390480aa0705ab090e04842"
+        }
+      },
+      "bad_sha": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_sha": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "other_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "other_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "alias_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "alias_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "relative_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "relative_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "absent_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "absent_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_alias": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_missing": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_file": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_slash": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_both": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_relative": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_workspace": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "shared_writable": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "group_writable": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "no_write": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_wrong": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_relative": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_alias": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_exact": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a928c4e5832ab57b9355f8b5f3e1bd09961d861e42edbd21026ff28f717050da"
+        }
+      },
+      "cache_nonexistent": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "wrong_cwd": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "extra_path": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "external_tmp": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "optimized": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "optimized_twice": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_PREPARED_DATABASE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_CALENDAR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_PREPARED_V2_DATABASE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "PYTEST_PLUGINS": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "PYTEST_ADDOPTS": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "late_storage": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "fail_prepare": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 0,
+        "teardown": 0,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 2,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a79e5c592298682ebf6bec5b934c0d92632c321de29b5b422b7f062f42d7a3e2"
+        }
+      },
+      "fail_teardown": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 1,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "61fd158fb12c2fcbfb1b48204a71cdd2dac5600d7a28098f1726414e47e996b8"
+        }
+      },
+      "fail_test": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 1,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 3,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "05d0c2b4a866cdbdc2145483916dda415a4cfdd5dd2629fe60ff07f93a81631f"
+        }
+      },
+      "fail_skip": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "b5ed3a69e9fd28a1950f37a5fffb7ad68b95bc9fd003832abeffb07e26763fe1"
+        }
+      },
+      "fail_xfail": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "3a0d51ef48fcb4afb600a5b1b427895524fdfe0067cea770333e9bd853218af4"
+        }
+      },
+      "fail_missing": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_duplicate": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_mark": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "checkout_parent": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "checkout_child": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "common_0755": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "1fba328be8670efa1325bb49c25b1a6c4b5d52ada58c78961aa0562d790eb4dc"
+        }
+      },
+      "group_sticky": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "temp_override_blank": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "advisory_environment_only": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a369ddb1f08be95f7ad6be44c123892f4c5fdc5d3e582f1c633579eef80cc7ad"
+        }
+      },
+      "cache_trailing": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "fail_late_fixture_env": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_late_tmp_root": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_late_storage": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "161c1c18f85f583884804e6da515fb5db5ecf01a6bd4457e01bd7e60ecaa8569"
+        }
+      },
+      "fail_late_pytest": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "b69b3a24a96b4bb7aad3eac25acdd2e7aa78ccdf38dd024df41d8ce43e024e91"
+        }
+      }
+    }
+  },
+  "independent_checks": {
+    "workflow": {
+      "yaml_pins": {
+        "actions/checkout": true,
+        "actions/setup-python": true,
+        "actions/upload-artifact": true
+      },
+      "original_passed": true,
+      "success_only_upload": true,
+      "end_check_binds_sha": true,
+      "unchanged_pinned_install": true,
+      "mutations": {
+        "dropped_install": "AssertionError",
+        "disabled_install": "AssertionError",
+        "masked_install": "AssertionError",
+        "removed_install_pin": "AssertionError",
+        "disabled_checkout": "AssertionError",
+        "unpinned_checkout_action": "AssertionError",
+        "credential_persistence": "AssertionError",
+        "disabled_setup": "AssertionError",
+        "masked_setup_failure": "AssertionError",
+        "unpinned_setup_action": "AssertionError",
+        "different_setup_lock": "AssertionError",
+        "omitted_pip_check": "AssertionError",
+        "bypassed_hash_check": "AssertionError",
+        "python_unpinned": "AssertionError",
+        "before_install_duplicate_run": "AssertionError",
+        "duplicate_required_invocation": "AssertionError",
+        "missing_qa": "AssertionError",
+        "disabled_qa": "AssertionError",
+        "ignored_qa_failure": "AssertionError",
+        "masked_invocation": "AssertionError",
+        "suppressed_shell_failure": "AssertionError",
+        "old_invocation": "AssertionError",
+        "unverified_sha": "AssertionError",
+        "different_tmpdir": "AssertionError",
+        "relative_import_root": "AssertionError",
+        "no_python_safe_path": "AssertionError",
+        "untrusted_working_directory": "AssertionError",
+        "missing_diff": "AssertionError",
+        "missing_final_sha_binding": "AssertionError",
+        "exempt_final_diff_on_failure": "AssertionError",
+        "suppressed_diff": "AssertionError",
+        "missing_upload": "AssertionError",
+        "unpinned_upload_action": "AssertionError",
+        "overwritable_upload": "AssertionError",
+        "read_hidden_uploads": "AssertionError",
+        "longer_retention": "AssertionError",
+        "always_upload_for_cancelled": "AssertionError",
+        "ignored_missing_artifact": "AssertionError",
+        "stale_artifact_path": "AssertionError",
+        "missing_attempt": "AssertionError",
+        "upload_after_failure": "AssertionError",
+        "special_job_shell": "AssertionError",
+        "waived_job": "AssertionError",
+        "writable_permission": "AssertionError"
+      }
+    },
+    "exclusive_parent_mode_checks": {
+      "owner0700": "accepted",
+      "owner0755": "accepted",
+      "group0775": "rejected",
+      "world1777": "rejected",
+      "other_owner": "rejected"
+    },
+    "code": {
+      "unchanged_functions_and_classes": [
+        "binding",
+        "case_records",
+        "check_environment",
+        "check_role",
+        "expected_records",
+        "fixture_record",
+        "main",
+        "output_directory",
+        "read_record",
+        "read_roster",
+        "require",
+        "require_private_parent",
+        "require_runner_root",
+        "validate_collection",
+        "validate_flags",
+        "verify_run"
+      ],
+      "new_or_changed": [
+        "CheckInputs",
+        "check_summary",
+        "run",
+        "run_identity"
+      ],
+      "removed": []
+    },
+    "end_of_job_command_exits": {
+      "same_checkout": 0,
+      "tracked_edit": 1,
+      "tracked_staged": 1,
+      "different_clean_head": 1
+    },
+    "archives": [
+      {
+        "historical_pin": "7d259b62a2919c5094102ea32b325128e12c59f8",
+        "historical_tree": "fd4a8d2227262e67f473d509fa6d54ed4b2f2ab1",
+        "event_sha256": "ff2f672afa232dd27e3d7520055f78463c1a8082875f1e69209f2b3885c03583",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+        "historical_tree": "8171c98d311321cac75945e39678716c09e990b1",
+        "event_sha256": "47728aa36ccec84acdc32966bb44c4d26a74b28120f93e46652906eab8978e3b",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+        "historical_tree": "207035abbcfbe700a7eefd24f1192ab94a46c412",
+        "event_sha256": "0f595b06394db476978403db036a3f482be1ac308943ab5434bc56a8676372bd",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+        "historical_tree": "6f422b4aa3e25041969309cfdc516205b571c463",
+        "event_sha256": "ce9025a21fe3655e39d4babd0b93405de61d71d97e928380d72bc25d1df0ab9a",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      }
+    ],
+    "summary_probes": {
+      "identity": {
+        "GITHUB_RUN_ID": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "GITHUB_RUN_ATTEMPT": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "GITHUB_EVENT_NAME": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "GITHUB_WORKFLOW": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "GITHUB_JOB": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "GITHUB_SHA": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "ValueError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        },
+        "TEST_TELEMETRY_PR_HEAD": {
+          "changed_summary": "ValueError",
+          "incomplete_summary": "KeyError",
+          "changed_environment_and_summary": "ValueError",
+          "changed_environment_only": "ValueError"
+        }
+      },
+      "counts": {
+        "failing_exit": "ValueError",
+        "unknown_exit": "ValueError",
+        "selection_short": "ValueError",
+        "selection_extra": "ValueError",
+        "teardowns_short": "ValueError",
+        "teardowns_extra": "ValueError",
+        "phase_extra": "ValueError",
+        "empty_phase_outcomes": "ValueError",
+        "setup_short": "ValueError",
+        "setup_extra": "ValueError",
+        "call_short": "ValueError",
+        "call_extra": "ValueError",
+        "teardown_short": "ValueError",
+        "teardown_extra": "ValueError",
+        "absent_selected_cases": "KeyError",
+        "absent_cases_with_teardown_report": "KeyError",
+        "absent_exit_code": "KeyError",
+        "absent_phase_outcomes": "KeyError",
+        "absent_ci": "KeyError",
+        "absent_pr_head_sha": "KeyError"
+      },
+      "separate_pr_head_and_checkout_accepted": true,
+      "final_control_passed": true
+    },
+    "previous_documentation": {
+      "previous_workflow_sha256": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+      "previous_reader_sha256": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+      "matches_current": false,
+      "offline_verifier": {
+        "normal": {
+          "exit": 1,
+          "reason": "AssertionError"
+        },
+        "assertions_off": {
+          "exit": 1,
+          "reason": "RuntimeError"
+        }
+      }
+    },
+    "cpu_s": 1.22
+  },
+  "methods": [
+    "Read exact local Git objects from both pins. Copy only launcher, workflow, lock, telemetry, reviewed roster and QA module to a private, disposable Git repository. The synthetic SHA is separate from the candidate.",
+    "Generate inert pytest modules with the same 46 IDs, parameter labels, smoke markers, fixture names, provider paths, scopes and setup order. Trace each preparation, call body and teardown independently from telemetry. No application import, server, career or season in these probes.",
+    "Run the command text parsed from the workflow in Bash with errexit and pipefail. Use the Python 3.11 lock environment with automatic third-party plugins disabled. Set the private synthetic checkout SHA and attempt in the environment. The temporary root contains a space. Set umask 000 inside an enclosing owner-only directory to check the explicit output mode.",
+    "All root names and deliberate aliases are within the private disposable directory. Cases with cache preloaded, wrong current directory, an extra argument or a same-process retry call the launcher directly. Cache-relative intentionally sets Python's temporary directory cache to a dot. The protected sibling is a disposable sentinel directory. external_tmp sets PYTEST_DEBUG_TEMPROOT to that sibling.",
+    "Prepopulate an occupied target with a previously successful synthetic 46-case event stream and an older summary identity. Compare all existing bytes and links before and after the invocation. Repeat with an occupied file, a directory and valid or dangling links. Try sequential, concurrent and same-process repeats.",
+    "Change detached workflow dictionaries one field or step at a time, then call the original workflow QA check. Check the actual final shell command separately in a second disposable Git repository before edits, after plain and staged edits, and after a different clean commit.",
+    "Check each archived payload against its own tree, event digest, workflow digest and recorded status. For every reader and stream remove each required event individually. Also repeat each required event against the reviewed reader. Historical event replays only check readers. They can never substantiate a fresh gate.",
+    "The Python and shell exit statuses are independent measurements. A zero pytest exit in telemetry alone does not establish a successful launcher or job. Artifact service invocation and remote runner permissions were not tested.",
+    "Repeat all 70 main and four additional scenarios with the same probe scripts as the previous review. Compare each reported field except the digest of newly measured events. Sort the two exit statuses because either concurrent caller can win. The synthetic source commits differ as the candidate launcher and QA changed.",
+    "Rows count calls by fixture-independent body traces. A preparation counter increments on entry, before requesting a pytest temporary base. late_storage names an inherited GLOBAL_SLOT_FAKE_INHERITED override. fail_late_storage is a storage change at session end.",
+    "The four original follow-up probes are a healthy control, an occupied pytest user-directory link, a collection-time edit of tempfile.tempdir and a session-finish edit of GITHUB_SHA, TEST_TELEMETRY_PR_HEAD and GITHUB_RUN_ATTEMPT inside Python. Temporary data stays inside the disposable sandbox. The enclosing shell checkout SHA remains valid.",
+    "The five new full-launch probes use the pull_request event with distinct checkout and PR head values. A traced synthetic hook sets the cache at first case setup before prepared_slots is requested, or changes the cache, TMPDIR or RUNNER_TEMP at session finish. Exactly one marker must be present for each injection. The healthy control has no marker.",
+    "Direct summary checks use unmodified candidate code and a synthetic pull_request identity. For every identity field independently test an incorrect field in the summary, an omitted field, an environment change alone and an identical change to the environment and summary after snapshotting. Also try 20 incomplete or inconsistent top-level and phase records. Run valid controls before and after the mutations."
+  ],
+  "comparison": {
+    "same_main_scenarios": 70,
+    "unchanged_main_results": 70,
+    "same_follow_up_scenarios": 4,
+    "unchanged_follow_up_results": 2,
+    "changed": {
+      "fail_late_cache": {
+        "prior": [
+          0
+        ],
+        "current": [
+          3
+        ]
+      },
+      "fail_late_ci_labels": {
+        "prior": [
+          0
+        ],
+        "current": [
+          1
+        ]
+      }
+    }
+  },
+  "in_process_probes": {
+    "private_synthetic_commit": "cd1044730ab8a84fc4f071b424d1e0d6f79096f7",
+    "probe_cpu_s": 1.51,
+    "cases": {
+      "healthy": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "894a151c4bffd589154d7bfd371592642b1be6e2aace8df74024b9dbac5af2da"
+        }
+      },
+      "pytest_user_link": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 2,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "601e330283bf8a004feff210b93114ba4a0d947e981372114f651e077b9a0005"
+        }
+      },
+      "fail_late_cache": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_late_ci_labels": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": false,
+          "pr_head_match": false,
+          "run_and_attempt_match": false,
+          "event_sha256": "20ebca54dbfb28ed2a0b4f5eaeba43df9de3580ed86a504f85657955a6a43955"
+        }
+      }
+    }
+  },
+  "setup_and_finish_probes": {
+    "private_synthetic_commit": "e832184fbbe833e46527fefd2b272869b6f7d9e0",
+    "different_synthetic_pr_head": "3333333333333333333333333333333333333333",
+    "probe_cpu_s": 2.48,
+    "cases": {
+      "healthy": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "1cef9d79351dfa836d0758af3db413380bfac3cdb5fd27668e972734665d35c4"
+        },
+        "changes_observed": 0
+      },
+      "fail_setup_cache": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 2,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e04073d08aaf9d863784ad65868dcdc0d42fbf57a9e461d70501c8af6ee07461"
+        },
+        "changes_observed": 1
+      },
+      "fail_finish_cache": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "de1ed63e63c1667996b73fafd7e2e7c42ad165a6d40746e2026a60c183db12a3"
+        },
+        "changes_observed": 1
+      },
+      "fail_finish_tmpdir": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "3e6bc8779ba3dbef520edaa8510eca4d260254831db86c8eb87f2d2173548619"
+        },
+        "changes_observed": 1
+      },
+      "fail_finish_runner": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "5e014645698e86067a3bc3a776607de57fe6904f5ee0ad7bd8679fd6b4df06f2"
+        },
+        "changes_observed": 1
+      }
+    }
+  },
+  "discarded_probe": {
+    "first_attempt_sha256": "2151d21c875271184f411e16ea838f6dba7c5941210fc4061963c7d4a8cc2013",
+    "diagnostic_retry_sha256": "e5464846617bc3712f42999b6c472e1ffb0c2000e7e706aa6929a5af35783e2d",
+    "event": "The initial synthetic fixture hook was scoped to tests/api. A traced repeat observed zero requested edits before the session fixture, 46 calls and launcher exit zero. The test driver rejected the attempt for missing its injection marker.",
+    "diagnosis": "pytest resolves the session fixture through the session node's hook set. A nested conftest hook is not a reliable way to perturb that setup. Both attempts are excluded from credited probes.",
+    "correction": "Move the edit to an early pytest_runtest_setup hook before the first case and require a trace of exactly one edit. The reviewed launcher and gate were unchanged."
+  },
+  "verified": [
+    "All 86 candidate QA cases passed in the isolated copy. The fresh inert launcher recorded 46 calls, 138 passing phases, one preparation and one teardown. Its SHA, PR head and attempt matched this synthetic checkout. The separate pull_request control accepted different checkout and PR head values.",
+    "All 70 repeated main scenarios retained their previous outcomes, call counts and reported telemetry properties. Every occupied or symlink output target failed before fixture entry with the preexisting output unchanged. Sequential, concurrent and same-process duplicate attempts all ran exactly one body set. The link at the pytest user directory failed before any body.",
+    "Preexisting root overlap, group and world write, aliases, a conflicting cache, a relative cache, unknown roots and pytest debug-root overrides failed before preparation. All 79 credited launcher scenarios left the protected sibling untouched. All fixtures that obtained a base used the runner temporary root.",
+    "Collection-time cache reassignment now stops collection with status 3, zero fixtures and zero bodies. A separate cache reassignment at first case setup stops before fixture entry. A change to the cache, TMPDIR or RUNNER_TEMP at session finish causes a nonzero launcher result even after 46 fresh calls.",
+    "A late simultaneous change to checkout SHA, PR head and attempt now fails the launcher after 46 fresh calls. 28 direct mutations of the seven identity fields and 20 incomplete or inconsistent top-level and phase summaries all failed. The application cannot be credited from pytest summary exit alone.",
+    "Optimized Python, missing, skipped, xfailed or duplicate cases, a changed marker and failures in preparation, body and teardown failed the launcher. Injected fixture and debug overrides stopped collection. Late storage and pytest option overrides failed the launcher after all 46 calls.",
+    "The final command rejected plain edits, staged edits and a clean different commit, and accepted the unmodified synthetic checkout. Upload requires success and error on missing files. The reviewed QA rejected all 44 detached workflow edits including disabled and masked steps, omitted dependencies, extra runs and uploads after failure.",
+    "Across four historical streams the prior reader rejected 812 single omissions. The reviewed reader rejected the same 812 omissions and 812 single repeated records. The workflow, 46-case roster, telemetry, original fixtures and dependency lock remained byte-identical across the two commits."
+  ],
+  "findings": [
+    {
+      "priority": "documentation",
+      "location": "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py",
+      "issue": "The old verifier still rejects the prior quality stage against the changed workflow. Optimized Python also fails as required.",
+      "recommendation": "Rebind the diagnostic stage and document the current command separately. Historical observations remain historical."
+    }
+  ],
+  "limits": [
+    "No GitHub-hosted run, artifact service, live runner identity, production storage or real season is certified here. The private root tests assume owner-controlled ancestors. A writable hosted runner root for group or others will cause a closed failure. The actual hosted mode remains unverified.",
+    "These tests address mistakes, accidental overrides and stale files. They assume the initial CI metadata is supplied by the workflow. They do not certify protection against arbitrary Python code, transient changes between callbacks or filesystem edits with equivalent privileges.",
+    "The reported private log digests are observations only. Temporary paths and generated fixture data are not included. The deployment decision remains with the project owner."
+  ]
+}

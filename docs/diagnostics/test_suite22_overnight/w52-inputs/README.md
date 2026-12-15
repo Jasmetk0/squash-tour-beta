@@ -96,7 +96,7 @@ Ready/manual job pouze pro kontrolu sdíleného vstupu.
 [Prvních 13 pravidel](triggers.json) doplnil [čtrnáctý přímý vstup](ordered/triggers.json)
 pro samotný modul cold lineage a dále [16 souvisejících pravidel odvozených z grafu](ordered/edges.json)
 včetně testovacích importů, konfigurace a oficiálního světa FAX.
-[Výsledných 30 pravidel](quality/triggers.json) by vybralo stále stejných deset
+[Výsledných 30 pravidel](bound/triggers.json) by vybralo stále stejných deset
 změn. Čtyři z nich současně vybraly Native readers. Nevynecháváme jejich
 nezávislý test ani žádnou dlouhou sezonu. Jde o doplněk pro přímé změny
 přípravy a její kontroly. Další produktové a nepřímé závislosti zůstávají
@@ -110,7 +110,7 @@ vznikne W52, jednou za modul text a 23krát funkční vstup. Všech 38 testů
 dekodéru musí prokázat reset memoizace. Vyžadujeme označení smoke,
 zapnuté aserce a žádný marker pr_critical ani long_season.
 Dodaný `GLOBAL_SLOT_*`, `BETA_ENGINE_NEW_RUN_SAVED_STORAGE`, `PYTEST_ADDOPTS`
-ani `PYTEST_PLUGINS` nejsou pro tento konkrétní job přípustné.
+ani `PYTEST_PLUGINS` nebo `PYTEST_DEBUG_TEMPROOT` nejsou pro tento konkrétní job přípustné.
 [Nezávislá kontrola](shared-gate-7d259b62.json) zachytila i neplatné
 příkazy a chybějící důkazy. Samotné vyvolání provideru nemůže zaručit,
 že jeho hodnotu tělo testu správně použilo. To vyžaduje kontrolu testu.
@@ -130,6 +130,8 @@ optimalizaci.
 |---|---:|---:|---:|---:|---:|---:|
 | [ed59711c](review/real46.json) | 7 985 | 5 285 | 171/171 | 295,573 | 236,508 | 687 936 |
 | [bd5118f5](quality/real46.json) | 7 988 | 5 288 | 174/174 | 386,879 | 241,177 | 706 924 |
+| [ac7e2c8d](sealed/real46.json) | 8 003 | 5 303 | 189/189 | 336,668 | 235,408 | 709 484 |
+| [65202fdc](bound/real46.json) | 8 015 | 5 315 | 201/201 | 311,794 | 244,177 | 698 716 |
 
 Výstup nyní vede do pevného podadresáře runneru. Ovladač nebere cestu z
 argumentu příkazu. Kontrola záznamů používá shodnou délku položek pro výběr
@@ -142,12 +144,34 @@ ověřilo 59/59 testů ovladače, 46 syntetických případů a odmítnutí vše
 chybných spuštění. Tři čtečky nad dvěma pravými archivy odmítly celkem
 1 218 jednotlivých vynechání povinné události.
 
-Obě pozdější čtečky znovu odmítly všech 583 poruch ve
-[stejném prvním záznamu](quality/faults.json.gz). [Poslední sběr](quality/quality.json.gz)
+### Vazba na skutečné spuštění
+
+[Kontrola `c0052daa`](shared-gate-c0052daa.json) ukázala, jak může
+po neúspěšném běhu zůstat existující archiv s úspěchem ze staršího SHA.
+Nový job kontroluje HEAD před spuštěním i po něm. Změny sledovaných souborů
+kontroluje i při chybě. Teprve úspěch dovolí nahrát aktuální důkaz.
+Zápis probíhá do nového podadresáře s přístupem pouze pro vlastníka.
+Na Linuxu musí aktuální adresář patřit účtu runneru a zápis skupiny
+i ostatních musí být zakázaný. Adresář musí ležet mimo checkout a nesmí
+jej obsahovat. Ovladač vyžaduje shodu pracovní složky, obou absolutních
+cest prostředí a cache Pythonu před změnou pracovního adresáře.
+
+[Review `ac7e2c8d`](shared-gate-ac7e2c8d.json) potvrdilo opravu pěti
+původních problémů izolace. Zjistilo ještě dvě možné pozdní změny
+uvnitř procesu pytest. [Opakování na `65202fdc`](shared-gate-65202fdc.json)
+potvrdilo jejich odmítnutí. Změna cache při sběru zastavila přípravu,
+změna SHA či pokusu při ukončení zastavila publikaci i při všech
+46 úspěšných voláních. Vedle 86 QA případů bylo odmítnuto 44 mutací
+workflow a 48 poruch identity nebo počtů v souhrnu. Jde o kontrolu
+nechtěných záměn. Kód checkoutu, pluginy ve stejném procesu, účet
+a nadřazené složky runneru zůstávají důvěryhodnými vstupy.
+
+Obě čtečky znovu odmítly všech 583 poruch ve
+[stejném prvním záznamu](bound/faults.json.gz). [Poslední sběr](bound/bound.json.gz)
 a [výchozí sběr](quality/base.json.gz) umožňují zkontrolovat zachování pořadí,
-markerů a závislostí pro každé původní ID a všech [129 dodatků](quality/additions.json).
-Adresář `latest/` je historické označení běhu na `89688b12`.
-Aktuální porovnání s pracovním kódem používá `quality/`.
+markerů a závislostí pro každé původní ID a všech [156 dodatků](bound/additions.json).
+Adresáře `latest/`, `quality/` a `sealed/` jsou historická měření.
+Aktuální porovnání s pracovním kódem používá `bound/`.
 Všechny časy se vztahují pouze k měřeným pinům.
 
 [První ruční spuštění na GitHubu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49492558196)
@@ -155,7 +179,10 @@ na starším `d16cf617e0bf5b620beebf9ab247907cc42be8db` prošlo 53/53
 kontrol za 2,75 s a 46/46 reálných případů za 140,51 s v pytestu.
 Od vytvoření workflow po jeho dokončení uplynulo 263 s, z toho 94 s
 mezi vytvořením úlohy a jejím startem a 166 s práce runneru.
-Kontroly pozdějších verzí se musí spustit znovu.
+[Druhý ruční běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49498059473)
+na `447400d9ed633f95d6d63e6a16b2dc6ad723763c` měl 59/59 za 3,21 s,
+46/46 za 131,43 s, celkově 160 s, z toho 154 s práce úlohy a 2 s
+ve frontě. Výsledky nelze přenést na další SHA.
 
 ## Reprodukce
 
@@ -168,7 +195,10 @@ export PYTHONPATH=src:.
 python docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py
 python -m pytest -o addopts= -q tests/api/test_global_slot_seed.py tests/api/test_checkpoint_input_isolation.py tests/api/test_storage_fault_seed.py tests/infrastructure/test_storage_fault_paths.py tests/tools/test_w52_inputs.py tests/application/test_ci_acceptance_phase_policy.py
 out=$(mktemp -d)
-TMPDIR="$out" RUNNER_TEMP="$out" PYTHONPATH=src:.:tests/api python -m tools.run_w52_inputs
+out=$(cd -- "$out" && pwd -P)
+export PYTHONPATH="$PWD/src:$PWD:$PWD/tests/api"
+export TMPDIR="$out" RUNNER_TEMP="$out"
+(cd -- "$out" && python -P -m tools.run_w52_inputs)
 ```
 
 [Samostatná kontrola běžných cest](shared-paths-ddc502f8.json) ukázala,

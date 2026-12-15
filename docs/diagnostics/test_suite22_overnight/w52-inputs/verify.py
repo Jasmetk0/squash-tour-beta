@@ -25,7 +25,7 @@ def check_workflow(prefix, count):
     assert sum(row["already_readers"] for row in proof["events"]) == 4
     archived = (ROOT / (prefix + "workflow.txt")).read_bytes()
     assert digest(archived) == proof["file_sha256"]
-    if prefix == "quality/":
+    if prefix == "bound/":
         assert Path(proof["workflow"]).read_bytes() == archived
     return proof["file_sha256"]
 
@@ -55,8 +55,9 @@ def check_falsifications(stage):
     assert len(changes) == len({row["mutation"] for row in changes}) == faults["changes"] == 583
     assert sum(row["before"] != "accepted" for row in changes) == faults["rejected_before"] == 328
     assert sum(row["after"] != "accepted" for row in changes) == faults["rejected_after"] == 583
-    if stage == "quality":
+    if stage == "bound":
         assert faults["new_reader"] == digest(Path(gate.__file__).read_bytes())
+        assert faults["new_reader"] == read("shared-gate-65202fdc")["source_sha256"]["tools/run_w52_inputs.py"]
 
 
 def check_originals(raw_nodes):
@@ -101,7 +102,8 @@ def stored_digest(value):
 
 def verify_collection(stage):
     record = read("retention")["stages"][stage]
-    raw = gzip.decompress((ROOT / "quality" / (stage + ".json.gz")).read_bytes())
+    folder = "quality" if stage == "base" else stage
+    raw = gzip.decompress((ROOT / folder / (stage + ".json.gz")).read_bytes())
     rows = json.loads(raw)
     ids = [row[0] for row in rows]
     critical = [node for node, _, marks in rows if "pr_critical" in marks]
@@ -113,9 +115,10 @@ def verify_collection(stage):
     return {node: (fixtures, marks) for node, fixtures, marks in rows}
 
 
-def check_additions(before, after):
+def check_additions(before, after, stage):
     additions = [[node, *fields] for node, fields in after.items() if node not in before]
-    assert len(additions) == 129 and additions == read("quality/additions")
+    assert len(additions) == read("retention")["stages"][stage]["added"]
+    assert additions == read(stage + "/additions")
     assert all("pr_critical" in marks for _, _, marks in additions)
 
 
@@ -129,12 +132,12 @@ def check_fixture_changes(before, after):
     assert all("_checkpoint_input" in row["after"] for row in changed)
 
 
-def check_retention():
+def check_retention(stage):
     before = verify_collection("base")
-    after = verify_collection("quality")
+    after = verify_collection(stage)
     assert [node for node in after if node in before] == list(before)
     assert all(after[node][1] == fields[1] for node, fields in before.items())
-    check_additions(before, after)
+    check_additions(before, after, stage)
     check_fixture_changes(before, after)
 
 
@@ -144,10 +147,11 @@ def main():
     current = check_events("gate", "", 13)
     check_workflow("ordered/", 14)
     check_falsifications("ordered")
-    for stage in ("latest", "review", "quality"):
+    for stage in ("latest", "review", "quality", "sealed", "bound"):
         assert current == check_events(stage, stage + "/", 30)
         check_falsifications(stage)
-    check_retention()
+    for stage in ("quality", "sealed", "bound"):
+        check_retention(stage)
     check_originals(current)
     check_deltas()
     print("Checked the retained local observations. New checkouts require fresh execution.")

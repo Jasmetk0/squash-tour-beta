@@ -10,7 +10,9 @@
     "ordered": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
     "latest": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
     "review": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
-    "quality": "bd5118f5808494b19d8f81fb47070e18d335eed8"
+    "quality": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+    "sealed": "ac7e2c8d43ccd09302eedef195074bb7b6a65009",
+    "bound": "65202fdc82e2cd317d441e9bca24b00795c2b0a4"
   },
   "coverage": "Local default Python collection using -o addopts= --collect-only. Same pinned environment. Names in pytest order, original marker names, fixturenames and node IDs. Marker arguments and test bodies require a separate review.",
   "stages": {
@@ -137,6 +139,38 @@
       "unit_passed": 174,
       "unit_pytest_wall_s": 39.6,
       "unit_log_sha256": "4900ee9513c33b9d97c27c75d5e2068ef24481a1c62cbc419ac3896b63dd1763"
+    },
+    "sealed": {
+      "tree": "cafe59e3692ffd943e6358a87c2269d50d795e37",
+      "default": 8003,
+      "critical": 5303,
+      "default_ordered_sha256": "eff1ce730418379ee997d4a0b62f87137d842e16e4add7176bbf32134468ccc4",
+      "critical_ordered_sha256": "9c083c0d7f20a8269e82b7f83a7c3c87887544a65ed2abbc1b70d44c5cb896f0",
+      "all_bindings_sha256": "beb6cf2d375bf4802a1e20a063fa388b5c18a65fa877b20c9777168e7b0b84f3",
+      "retained_prior_order": true,
+      "removed": [],
+      "changed_marker_names": [],
+      "fixture_name_changes": 23,
+      "added": 144,
+      "unit_passed": 189,
+      "unit_pytest_wall_s": 9.35,
+      "unit_log_sha256": "42f2136a229ca72588a8e3924546ae995dd1b22295cb7c17ed6e5b220e2354f1"
+    },
+    "bound": {
+      "tree": "fff70bd3d3839ecdaa8d3b0b5a0aba918936f142",
+      "default": 8015,
+      "critical": 5315,
+      "default_ordered_sha256": "62f27dc4b4aaa652bcb1b1cbbec6b3d66b3e647a0085353d68dac9e96c5a3b66",
+      "critical_ordered_sha256": "1750c0173152e69acced1a77c8a77928a7fbe5f1f47571bc904582e912e90dfe",
+      "all_bindings_sha256": "78cac4fd43e54ba6730aff66750a41111842c54e2ed02ac30f924fa63d8342f0",
+      "retained_prior_order": true,
+      "removed": [],
+      "changed_marker_names": [],
+      "fixture_name_changes": 23,
+      "added": 156,
+      "unit_passed": 201,
+      "unit_pytest_wall_s": 21.36,
+      "unit_log_sha256": "98c56da32ffc5d777ad7ba0dc60469d461f3ba7c4c274f01908a09dbb77a6b60"
     }
   },
   "new": [
@@ -1910,7 +1944,9 @@
     "ordered": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
     "latest": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
     "review": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
-    "quality": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap."
+    "quality": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
+    "sealed": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
+    "bound": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap."
   },
-  "additions_note": "Top-level new covers the initial gate. Historical snapshots have ordered/additions.json, latest/additions.json and review/additions.json. The tested implementation is quality/additions.json."
+  "additions_note": "Top-level new covers the initial gate. Historical snapshots have ordered/additions.json, latest/additions.json and review/additions.json. The latest two runs use sealed/additions.json and bound/additions.json, with the latter compared to the tested implementation."
 }

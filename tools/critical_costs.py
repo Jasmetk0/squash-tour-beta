@@ -341,12 +341,16 @@ def parse_args():
     return parser.parse_args()
 
 
+def valid_source_id(value):
+    # JSON booleans and integer-looking floats can compare equal to integers.
+    return type(value) is int and value > 0
+
+
 def source_ids(runs):
     if not isinstance(runs, list) or not runs:
         raise ValueError("Expected a non-empty run list")
-    for run in runs:
-        if type(run) is not int or run < 1:
-            raise ValueError("Expected positive integer run IDs")
+    if not all(map(valid_source_id, runs)):
+        raise ValueError("Expected positive integer run IDs")
     if len(set(runs)) != len(runs):
         raise ValueError("Duplicate source run")
     return set(runs)

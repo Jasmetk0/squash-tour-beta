@@ -1,7 +1,6 @@
 """Exact canonical runtime proof plus real W52 server-side paired A/B."""
 import hashlib
 import json
-import sqlite3
 import statistics
 import time
 from threading import Lock
@@ -14,6 +13,7 @@ from beta_engine.domain.run_revisions import canonical_json
 from beta_engine.infrastructure.db import native_fork_runtime_state as storage
 from tests.api import test_native_full_simulation_tasks as native_w52_flow
 from tests.infrastructure.test_native_fork_runtime_format import runtime_root
+from tests.support.sqlite_reader import read_only_database
 
 pytestmark = pytest.mark.pr_critical
 
@@ -71,7 +71,7 @@ def test_actual_native_w52_server_and_paired_runtime_parser(tmp_path, monkeypatc
     )
     assert stats["calls"] >= 100
 
-    with sqlite3.connect(f"file:{tmp_path / 'matrix.db'}?mode=ro", uri=True) as sql:
+    with read_only_database(tmp_path / 'matrix.db') as sql:
         row = sql.execute(
             "SELECT payload_json FROM branch_saved_revisions "
             "WHERE payload_schema_version='native_fork_saved_root.v2' "

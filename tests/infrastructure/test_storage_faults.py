@@ -25,6 +25,7 @@ from beta_engine.infrastructure.db.storage_faults import (
     classify_storage_error,
     is_missing_schema_object,
 )
+from tests.support.sqlite_reader import read_only_database
 
 pytestmark = pytest.mark.pr_critical
 
@@ -64,7 +65,7 @@ def test_real_sqlite_full_busy_readonly_corrupt_and_unopenable_are_classified(tm
     fault = classify_storage_error(exc)
     assert fault.kind == STORAGE_BUSY and fault.retryable and fault.http_status == 503
 
-    with closing(sqlite3.connect(f"file:{full}?mode=ro", uri=True)) as connection:
+    with read_only_database(full) as connection:
         exc = _raised(lambda: connection.execute("DELETE FROM t"))
     assert classify_storage_error(exc).kind == STORAGE_IO_ERROR
     assert classify_storage_error(exc).source == "SQLITE_READONLY"

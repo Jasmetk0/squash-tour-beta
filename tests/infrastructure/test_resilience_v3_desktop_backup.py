@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.fault_kit import KILLED, child_python, small_volume
+from tests.support.sqlite_reader import read_only_database
 
 pytestmark = [pytest.mark.pr_critical]
 
@@ -47,7 +48,7 @@ def stopped_engine_data(tmp_path):
 
 
 def _rows(data):
-    with sqlite3.connect(f"file:{data / 'beta_engine.db'}?mode=ro", uri=True) as connection:
+    with read_only_database(data / 'beta_engine.db') as connection:
         return connection.execute("SELECT count(*), sum(length(body)) FROM saved_blob").fetchone()
 
 

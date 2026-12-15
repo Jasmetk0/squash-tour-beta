@@ -75,8 +75,10 @@ def check_execution(report, command, execution_root):
     start = timestamp(report.get("started_at_utc"))
     finish = timestamp(report.get("finished_at_utc"))
     require(before <= start < finish <= after, "Restart is outside command interval")
+    duration = seconds(command.get("elapsed_seconds"), "Invalid restart command duration")
+    require(abs((after - before).total_seconds() - duration) <= 1, "Restart command clocks disagree")
     elapsed = seconds(report.get("elapsed_seconds"), "Invalid restart elapsed time")
-    require(0 < elapsed <= command["elapsed_seconds"] + 1, "Restart duration exceeds its command")
+    require(0 < elapsed <= duration + 1, "Restart duration exceeds its command")
     require(abs((finish - start).total_seconds() - elapsed) <= 1, "Restart clocks disagree")
     for process in report["processes"]:
         require(process["platform"] == "linux", "Unexpected process platform in Linux component")
@@ -92,3 +94,27 @@ def check_manifest(root, files):
         require(not path.is_symlink(), "Linked process evidence")
         if path.is_file():
             require(path.relative_to(root).as_posix() in files, "Unmanifested restart artifact")
+
+
+def _ordered_captures(index, row, roles):
+    for number, role in enumerate(roles, 1):
+        path = row["http"][role]["path"]
+        require(path == f"process-{index}/http-{number:04d}.json", "Wrong HTTP evidence phase or order")
+        yield path
+
+
+def check_inventory(root, processes, sources, roles):
+    """The GET-only probe creates two disjoint process trees and three JSON files."""
+    expected = {"result.json"}
+    for index, row in enumerate(processes, 1):
+        expected.add(row["source_files"]["path"])
+        expected.add(row["log"]["path"])
+        expected.update(_ordered_captures(index, row, roles))
+        expected.update(f"process-{index}/" + source["path"] for source in sources["files"])
+    observed = set()
+    for path in root.rglob("*"):
+        require(not path.is_symlink(), "Linked process evidence")
+        if not path.is_dir():
+            require(path.is_file() and path.stat().st_nlink == 1, "Nonprivate restart artifact")
+            observed.add(path.relative_to(root).as_posix())
+    require(observed == expected, "Unexpected restart file inventory")

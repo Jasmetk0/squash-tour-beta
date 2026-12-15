@@ -118,7 +118,11 @@ original terminal marker and closing ranking even after a later transition.
 The component verifier also compares the recorded database location with
 the execution root, checks Linux process provenance, checks probe and
 command times within one second for duration rounding and verifies that
-the component manifest accounts for every restart artifact. Byte snapshots
+the component manifest accounts for every restart artifact. Each process
+must have its own port-specific log, sequential captures and separate
+source copies. Extra files, duplicate source paths and hard links invalidate
+the restart bundle. The recorded timers cover the restart command and its
+probe, with each process and its sequential GETs nested inside. Byte snapshots
 cannot exclude a transient write restored between observations.
 These fixture-specific checks do not define a general points policy.
 

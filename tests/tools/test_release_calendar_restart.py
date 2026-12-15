@@ -207,7 +207,7 @@ def fixture_branch_history(branch, clock, kind):
              "total_count": len(revisions), "saved_revisions": [{"revision_id": r} for r in revisions]}}
     routes = {"history:" + bid: history_path + "?limit=200"}
     hashes = {}
-    for revision in revisions:
+    for revision in sorted(revisions):
         role = f"revision:{bid}:{revision}"
         routes[role] = history_path + "/" + revision
         state[role] = fixture_saved_revision(revision, bid, clock, kind)
@@ -312,7 +312,7 @@ def fixture_process(root, database, index, state):
             "started_at_utc": f"2026-12-12T10:0{index * 2}:00+00:00",
             "stopped_at_utc": f"2026-12-12T10:0{index * 2 + 1}:00+00:00",
             "source_files": put(root, prefix + "-sources.json", manifest),
-            "log": artifact(root, prefix + "/api.log", b"fixture process log\n"),
+            "log": artifact(root, prefix + f"/api-{8000 + index}.log", b"fixture process log\n"),
             "snapshot_sha256": hashed(state), "http": {}}
 
 
@@ -458,6 +458,7 @@ def test_accepts_canonical_loopback_port_boundaries(tmp_path, port):
     root, report = fixture(tmp_path)
     for process in report["processes"]:
         process["base_url"] = f"http://127.0.0.1:{port}"
+        _move_log(root, process, f"api-{port}.log")
         for role, ref in process["http"].items():
             capture = load(root, ref)
             capture["url"] = process["base_url"] + capture["path"]
@@ -1204,3 +1205,86 @@ def test_individually_plausible_get_times_must_fit_their_sequential_process(tmp_
         mutate_http(root, report, role, lambda c: c.update(elapsed_seconds=35))
     with pytest.raises(ValueError, match="HTTP time exceeds"):
         validate_restart_report(root / "result.json", SHA, "worker")
+
+
+def _move_log(root, process, name):
+    previous = root / process["log"]["path"]
+    moved = previous.rename(previous.with_name(name))
+    process["log"]["path"] = moved.relative_to(root).as_posix()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change", [
+    {"elapsed_seconds": 365.0},
+    {"finished_at_utc": "2026-12-13T10:03:02+00:00"},
+    {"elapsed_seconds": True},
+])
+def test_command_clock_must_also_match_its_duration(tmp_path, change):
+    root, _, _, files = _with_wal(tmp_path)
+    reader = _component_reader(root, "worker", files)
+    reader.report["commands"][-1].update(change)
+    with pytest.raises(ValueError, match="command clocks|command duration"):
+        reader.restart()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("name", ["unrelated.log", "api-8000.log"])
+def test_restart_log_port_is_bound_to_the_actual_server(tmp_path, name):
+    root, report = fixture(tmp_path)
+    _move_log(root, report["processes"][1], name)
+    with pytest.raises(ValueError, match="log role"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("extra", [
+    "process-2/http-9999.json", "process-1/api-8001.log", "process-2/extra.txt",
+    "process-1/config/world_packages/official_fax_world/unused.txt", "process-3-sources.json",
+])
+def test_unclaimed_files_fail_even_if_the_outer_manifest_includes_them(tmp_path, extra):
+    root, _, _, files = _with_wal(tmp_path)
+    artifact(root, extra, b"{}")
+    reader = _component_reader(root, "worker", files)
+    assert "restart/" + extra in reader.files
+    with pytest.raises(ValueError, match="file inventory"):
+        reader.restart()
+
+
+@pytest.mark.pr_critical
+def test_two_processes_cannot_share_a_single_log_by_hard_link(tmp_path):
+    root, report = fixture(tmp_path)
+    first, second = [root / process["log"]["path"] for process in report["processes"]]
+    assert first.read_bytes() == second.read_bytes()
+    second.unlink()
+    second.hardlink_to(first)
+    with pytest.raises(ValueError, match="Nonprivate"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (lambda doc: doc["files"].append(deepcopy(doc["files"][0])), "Duplicate"),
+    (lambda doc: doc.update(schema_version="other"), "source format"),
+    (lambda doc: doc["files"][0].update(bytes=float(doc["files"][0]["bytes"])), "source length"),
+])
+def test_matching_source_manifests_must_be_well_formed(tmp_path, change, message):
+    root, report = fixture(tmp_path)
+    for process in report["processes"]:
+        ref = process["source_files"]
+        doc = load(root, ref)
+        change(doc)
+        process["source_files"] = put(root, ref["path"], doc)
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+def test_renumbering_http_files_cannot_hide_a_different_order(tmp_path):
+    root, report = fixture(tmp_path)
+    captures = report["processes"][0]["http"]
+    first, second = captures["run"], captures["branches"]
+    left, right = load(root, first), load(root, second)
+    captures["run"] = put(root, second["path"], left)
+    captures["branches"] = put(root, first["path"], right)
+    with pytest.raises(ValueError, match="HTTP evidence phase or order"):
+        validate_restart_report(persist(root, report), SHA, "worker")

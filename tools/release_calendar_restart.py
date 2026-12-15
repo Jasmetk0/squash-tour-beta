@@ -21,7 +21,7 @@ from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_calendar_cup import check_closed_boundary, check_cup_source, check_restart_cup
-from tools.release_calendar_retention import check_retention, record_retention, retained_copy
+from tools.release_calendar_retention import check_inventory, check_retention, record_retention, retained_copy
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
 from tools.release_w30_setup import copy_world_sources
 
@@ -471,12 +471,23 @@ def _check_process_chronology(process, previous_stop):
     return stop
 
 
+def _check_source_names(manifest):
+    require(manifest["schema_version"] == "prealpha_w30_source_files.v1", "Unexpected World source format")
+    require(manifest["source_directory"] == "config/world_packages/official_fax_world", "Missing World source copies")
+    rows = manifest["files"]
+    require(isinstance(rows, list) and rows, "Missing World source copies")
+    paths = [row["path"] for row in rows]
+    require(paths == sorted(set(paths)), "Duplicate or unordered World sources")
+    require(all(type(row["bytes"]) is int for row in rows), "Invalid World source length")
+
+
 def _check_process_sources(root, process, index, source_manifest):
     log = read_reference(root, process["log"], json_value=False)
-    require(log.parent == root / f"process-{index + 1}" and log.suffix == ".log", "Wrong restart log role")
+    port = urlsplit(process["base_url"]).port
+    require(log == root / f"process-{index + 1}/api-{port}.log", "Wrong restart log role")
     require(process["source_files"]["path"] == f"process-{index + 1}-sources.json", "Wrong input manifest role")
     manifest = read_reference(root, process["source_files"])
-    require(manifest["source_directory"] == "config/world_packages/official_fax_world" and manifest["files"], "Missing World source copies")
+    _check_source_names(manifest)
     for item in manifest["files"]:
         require(item["path"].startswith(manifest["source_directory"] + "/"), "Foreign source copy")
         copied = safe_path(root, f"process-{index + 1}/" + item["path"])
@@ -536,6 +547,7 @@ def _validate_report(path, expected_sha, kind, manifest):
         phases.append(_read_process_snapshot(root, process, identity, kind))
     require(_json_bytes(phases[0]) == _json_bytes(phases[1]), "Process restart changed authenticated state")
     _verify_lineage(phases[0], identity, lineage)
+    check_inventory(root, processes, source_manifest, phases[0].keys())
     return report
 
 

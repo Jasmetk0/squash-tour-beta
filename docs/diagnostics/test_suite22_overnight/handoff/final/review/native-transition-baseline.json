@@ -1,0 +1,335 @@
+{
+  "review": "Independent baseline review of native Week Transition measurement report",
+  "revision": "642e209574408af660c8c44713e6e6133812aad9",
+  "sha256": {
+    "scripts/profile_native_week_transition.py": "357f8195ab5ec0700e133cbf7a2d94828960573553a7efd84c57a5b573f8c752",
+    "tests/application/test_native_week_transition_diagnostic.py": "235b3d00252fc306a424b9a714e42785fe2a282eb12741d5c32761ff9a3f287d",
+    "docs/NATIVE_WEEK_TRANSITION_PERFORMANCE_V1.md": "167a867b4d73271492e5b085eb63701aaf1b0ae788af499ba235d3c2895b649e",
+    "docs/NATIVE_WEEK_TRANSITION_TURN_PRO_PERFORMANCE_V1.md": "5ed9dd4cdcecae3e9d4922a2f5eabb0d9dabe135cd4b720243db1fa2fd842ec6"
+  },
+  "scope": "Static reading of the pinned diagnostic, its tests, both historical performance documents, producer and HTTP contracts, and all five local historical versions of this diagnostic. Only the original report function was called. No candidate code, real season, database, network, browser, pytest suite or production operation was run.",
+  "verdict": "The baseline tests establish a limited comparison of two byte streams. A successful report cannot establish completeness of a measurement, a valid restart, a comparable pair of runs or even parseable proof files. Prioritize producer-shaped inputs, the primary and restart phases, strict modes and metadata, followed by checks tying the evidence to the saved inspection.",
+  "method": {
+    "execution": "Compiled the unchanged Git blob in isolation, then directly invoked report with small newly generated JSON files under temporary directories. The synthetic values exercise producer fields without constructing a real domain model or using any previously measured data. Files were deleted after every invocation. Records here contain labels and observations only.",
+    "default": "One synthetic main process and one cold restart per root. Two roots share a full input digest and both evidence streams. Git and source values differ across the two roots. Metadata, marks and labels initially follow the writer. Faults generally change only the second root. Identical proof faults are inserted independently into both roots to preserve raw equality.",
+    "interpretation": "An unverified case returns 0 and prints identical=true despite the named fault or loss of required proof. A scope limit shows where equal byte streams alone cannot prove independent measurement. Categories count deliberate input cases, not independent product defects.",
+    "total": 140,
+    "case_counts": {
+      "compatible": 18,
+      "existing_refusal": 7,
+      "existing_difference": 5,
+      "unverified": 92,
+      "scope_limit": 8,
+      "unclear_failure": 10
+    },
+    "ordered_result_sha256": "83ecc8788212a93e62321660339dce8050b6e131a62ed7239dbdf831cd3102d1",
+    "exit_0": 118,
+    "exit_2": 5,
+    "exceptions": {
+      "ValueError": 7,
+      "TypeError": 2,
+      "KeyError": 3,
+      "JSONDecodeError": 1,
+      "OverflowError": 2,
+      "FileNotFoundError": 2
+    }
+  },
+  "principal_findings": [
+    {
+      "source": "diagnostic 557-591, tests 37-75",
+      "finding": "The existing helper emits four parent phases, no restart phases and two empty objects. It never tests a complete successful run. An equivalent synthetic shape passed. No committed writer has this sparse shape.",
+      "recommendation": "Keep the byte-comparison intent and both exit statuses. Generate positive fixtures with both full phase sequences. Check groups and aggregates independently, plus failures at the specific validation boundary."
+    },
+    {
+      "source": "diagnostic 387-413,433-445,571-580",
+      "finding": "Flattening both phase lists into dictionaries hides missing, repeated, misplaced and reordered phases. A second preview in the restart file silently changed the displayed primary preview to 999.0. An extra phase named root or git_sha replaced its report identifier with 999.0.",
+      "recommendation": "Validate each list before combining it, with its own exact ordered labels. Reject unexpected labels. Compute four wall times and two CPU times only from validated main measurements."
+    },
+    {
+      "source": "diagnostic 463-478,563-571,581-588",
+      "finding": "The existing restart comparison checks only input digest, git_sha and quick checks. It accepts a different source tree, driver digest or Saved revision count. It ignores restart instrumentation. Boolean modes compare equal to integers.",
+      "recommendation": "Require full well-formed identifiers, positive integer Saved revision counts and exact boolean modes. Match parent and child git_sha, source_tree, script_sha256, input_sha256 and saved_revisions within the same root. Check both quick checks. Compare the full input digest and all four instrumentation flags across roots. Keep legitimate A/A and cross-tree A/B."
+    },
+    {
+      "source": "diagnostic 89-109,127-131,145-153,332-339,396-400,571-585",
+      "finding": "Negative or boolean values, ignored text timings, non-finite numbers and sums overflowing from two finite values can yield success. A higher peak can hide another process's invalid peak. Very large integer inputs and missing keys can instead raise unrelated exceptions.",
+      "recommendation": "Check every phase, including ignored ones, and both metadata blocks for type, finiteness and non-negativity. Exclude booleans. Check aggregates before emitting strict JSON. Preserve zero after rounding and possibly unsampled peaks. Check stage field types in instrumented files without fixing the labels. Reject malformed files with an explicit input error before printing a success summary."
+    },
+    {
+      "source": "diagnostic 441-455,573-576,589-591",
+      "finding": "Bytes are hashed without parsing expected.json or evidence.json. Two empty, truncated, non-UTF-8, switched, duplicate-key, identically unsaved or contradictory files can each produce identical=true.",
+      "recommendation": "Validate the four JSON documents with unambiguous keys and finite numbers. Preserve raw-byte hashes for cross-root comparison including newline and key-order differences. For a structural check, require the Saved inspection and its state, a nonempty ranking history and all emitted evidence fields. Compare shared values with JSON type sensitivity. Malformed input and a valid byte mismatch should remain distinguishable."
+    },
+    {
+      "source": "diagnostic 557-590,623-624",
+      "finding": "An alias or repetition of the same root is enough for apparent agreement. Different roots sharing a basename produce ambiguous group labels. Single-root reporting is explicitly permitted.",
+      "recommendation": "Do not present a single archive as proof of replication. Detect repeated directories when claiming multiple measurements. Distinguish repeated display names without printing source paths. Keep descriptive single-root reporting."
+    }
+  ],
+  "producer_bindings": [
+    "tests/api/test_calendar_tour_flow.py:34-56 and diagnostic 435-453 use the measured command ID and either transition or season-transition. src/beta_engine/api/routers/admin_calendar_tour.py:285-305 forwards the preview and returns the direct execution result by default.",
+    "src/beta_engine/application/calendar_tour_service.py:665-678,692-717 emits calendar_tour_inspection.v1, run, branch, Saved head, saved booleans, checkpoint, Tour fingerprint, players and state. Diagnostic copies players, checkpoint, Tour, state.week and the final state.rankings entry into the proof. Require agreement, including the state's checkpoint.",
+    "src/beta_engine/application/calendar_tour_service.py:948-986,1091-1115,1450-1454,1661-1672,1712-1753,1781 links preview.command to execute.action and command_id, preview.impact to execute.impact, target week to state.week and impact.ranking to the last ranking. The appended receipt carries the request, expected_preview_fingerprint and execution result. These can be checked against the measured command without replaying matches.",
+    "src/beta_engine/domain/tournaments/calendar_native_tour_week.py:211-223,304-357 and src/beta_engine/domain/calendar/run_week_position.py:9-21 use a Run-owned clock. The measured transition advances by one step, rolling the last week over to next-season week 1. Its nested sporting checkpoint identifies the successor. src/beta_engine/domain/rankings/calendar_official.py:29-31,95-108 puts just season_index and week in ranking.week and its clock in ranking.run_calendar.",
+    "src/beta_engine/domain/run_packages.py:17-22 and src/beta_engine/application/calendar_tour_service.py:985 hash the preview before insertion of preview_fingerprint, with sorted compact UTF-8 and ensure_ascii=False. Ranking fingerprint uses its own escaped representation in src/beta_engine/domain/rankings/calendar_official.py:23-26,149-151. Avoid using one normalization for unrelated hashes.",
+    "src/beta_engine/api/routers/admin_calendar_tour.py:342-397 and diagnostic 449 retain the Saved revision content hash. src/beta_engine/domain/run_revisions.py:347-348 hashes a separate envelope. Check digest shape. The Saved revision payload is unavailable for independent recomputation from the four files."
+  ],
+  "historical_compatibility": {
+    "source_method": "Compared the AST of measure in all historical script revisions reachable from the pin. Also inspected production shapes in the earliest revision. No historical measurement files were consumed.",
+    "history_fields": [
+      "commit",
+      "script_sha256",
+      "wrapped_targets",
+      "distinct_stage_names",
+      "machine_style",
+      "report_behavior"
+    ],
+    "history": [
+      [
+        "f2876b158d3728415c0231816c64dbd0c9523565",
+        "3389f89a0eb6f011e48c921bd9cbcacc1fd3de74cdced77099c705565a0a4a26",
+        16,
+        15,
+        "linux",
+        "absent"
+      ],
+      [
+        "2b0f94ee1b86eb77c54e98fccc8f51d716f4ed3c",
+        "affee22dab7edb32031aa840411b3d1f696fecd8053dac8b538ef394ad23c21c",
+        19,
+        18,
+        "linux",
+        "absent"
+      ],
+      [
+        "4d6a4b3fbd266b11599fd4aaa4815495717797f1",
+        "be3f7ce3d9594db9eb00d18c71d462345b7fb606f33bf67adac37d3372af9ef8",
+        19,
+        18,
+        "linux",
+        "print only"
+      ],
+      [
+        "8838534f4a2cad2ed7c7474b386ad29f391ea511",
+        "5fde6a8ce2ec3d93860e20204bf537133562a3ec23f972c1461144a941a33eb9",
+        19,
+        18,
+        "portable",
+        "returns status"
+      ],
+      [
+        "bf105bc1dabb96ee5f56f601dd071e24121b4e5f",
+        "357f8195ab5ec0700e133cbf7a2d94828960573553a7efd84c57a5b573f8c752",
+        32,
+        31,
+        "portable",
+        "returns status"
+      ]
+    ],
+    "stable_primary": [
+      "cold_get",
+      "preview",
+      "execute",
+      "draft_get",
+      "save",
+      "first_saved_get"
+    ],
+    "stable_restart": [
+      "restart_cold_get",
+      "restart_continuation_preview"
+    ],
+    "stable_metadata": [
+      "git_sha",
+      "source_tree",
+      "script_sha256",
+      "input",
+      "input_sha256",
+      "phases_instrumented",
+      "profiled",
+      "sqlite_quick_check",
+      "saved_revisions",
+      "machine",
+      "peak_rss_mib",
+      "peak_db_plus_wal_bytes"
+    ],
+    "stable_evidence_keys": [
+      "preview",
+      "execute",
+      "receipt_hash",
+      "players",
+      "ranking",
+      "week",
+      "checkpoint_fingerprint",
+      "tour_fingerprint"
+    ],
+    "relevant_notes": [
+      "diagnostic 471-478,609-624. Normal spawned restart does not propagate --phases, --profile, --action or --sha256. It records both flags false even if the primary used both. The hidden --restart-child path accepts separate flags. Preserve like-for-like manually instrumented child comparisons, or label them separately. Do not equate primary and restart flags inside one root.",
+      "diagnostic 414-433. A blocked next boundary uses create-edition for continuation. It still records restart_continuation_preview. A continuation preview is a separate command, with no second saved transition required.",
+      "diagnostic 396-409. Per-phase counters use bytes_db and the literal bytes_-wal. Empty stages can occur. Instrumentation labels have grown over time and the same label can group different callables. A plain profile need not carry stages. Files from cProfile, the input DB and fixture manifest are unnecessary for a report.",
+      "The first three writer versions used cpu/logical_cpus/mem_mib/python/platform. Portable scripts/process_measurement.py:85-137 uses a different schema and permits unavailable machine values. Keep older descriptors, relocated paths and inputs with spaces. Never require re-opening the original path.",
+      "docs/NATIVE_WEEK_TRANSITION_PERFORMANCE_V1.md:3-38,46-53,108-132 describes the one-Edition 16-player short Run, later 1,000-player Runs, several code versions and season rollover. docs/NATIVE_WEEK_TRANSITION_TURN_PRO_PERFORMANCE_V1.md:3-39,115-120 includes v87, A/A, A/B, both ordinary weeks and season rollover. Do not fix population, Edition count, week width, branch of the experiment, number of roots or a single current driver hash.",
+      "src/beta_engine/domain/tournaments/calendar_native_tour_week.py:202-205,236-239,348-356 can preserve pre-birth sporting behavior and omit optional Turn Pro fields. src/beta_engine/application/calendar_tour_service.py:1372-1433 and calendar_sporting_week_service.py:154-165 also support a sporting advance under the older nested shape. Keep common invariants and conditionally handle version-specific fields.",
+      "diagnostic 254-324,481-550. prepare and stage emit different artifacts and cannot substitute for a measure root. Legacy and v87 are fixture options. stage may profile or instrument and derives its action from the saved week."
+    ]
+  },
+  "limits": [
+    "The performance documents describe engineering evidence only. These probes are not timing measurements, assertions about real historical archives or proof of simulation correctness.",
+    "diagnostic 347-360,414-416,463-478 reads the input SHA from timings in the child and records no independent digest of either the restarted inspection or continuation response. The production assertion compares Python values, allowing some numeric type equivalences. Optimized Python also removes assertions. A report-only check cannot retrospectively authenticate a restart.",
+    "The input digest covers the main file, whereas SQLite backup can include an active WAL. Use immutable checkpointed snapshots. A matching digest does not independently prove a snapshot stayed fixed, or bind an untracked test helper, machine or interpreter to a run.",
+    "Support historical A/B while separately surfacing different measurement scripts or machines across roots as comparability cautions. Avoid claiming equal performance, machine identity, status of real HTTP calls or equivalent revision histories solely from identical serialized proof streams."
+  ],
+  "cases": {
+    "compatible_exit_0": [
+      "A_B_distinct_git_and_source",
+      "A_A_same_git_same_source",
+      "A_B_same_source_distinct_git",
+      "A_B_season_rollover",
+      "A_B_Turn_Pro_optional_impact",
+      "A_B_old_machine_fields",
+      "A_B_different_input_names",
+      "only_one_root_for_descriptive_report",
+      "A_B_primary_phases_child_off",
+      "A_B_primary_profile_child_off",
+      "A_B_primary_phases_profile_child_off",
+      "A_B_manual_child_has_both_flags",
+      "A_B_explicit_zero_elapsed_and_CPU",
+      "A_B_unsampled_zero_peak",
+      "A_B_instrumented_empty_save_stages",
+      "ordinary_prebirth_non_native_sporting_shape",
+      "different_timing_measurements_are_expected",
+      "different_instrumentation_stage_labels_between_versions"
+    ],
+    "existing_value_error": [
+      "restart_git_sha_differs",
+      "restart_input_sha256_differs",
+      "main_quick_check_failed",
+      "restart_quick_check_failed",
+      "between_inputs_differ_after_12_char_prefix",
+      "between_profile_modes_differ",
+      "between_phase_modes_differ"
+    ],
+    "existing_exit_2": [
+      "well_formed_changed_evidence_receipt_hash",
+      "well_formed_changed_saved_head",
+      "expected_newline_differs",
+      "evidence_json_key_order_differs",
+      "both_files_differ_second_run"
+    ],
+    "unverified_exit_0": [
+      "restart_no_phases",
+      "restart_missing_cold_get",
+      "restart_missing_continuation",
+      "main_missing_cold_get",
+      "main_missing_draft_get",
+      "main_phases_swapped",
+      "restart_reversed",
+      "preview_moved_to_restart",
+      "duplicate_main_preview_later_wins",
+      "duplicate_restart_preview_overwrites_main",
+      "phase_name_overwrites_root",
+      "phase_name_overwrites_git_sha",
+      "unknown_phase",
+      "stage_map_in_noninstrumented_run",
+      "all_stages_missing_despite_primary_flag",
+      "malformed_stage_map",
+      "negative_stage_calls",
+      "negative_stage_cpu",
+      "negative_preview_duration",
+      "boolean_execute_duration",
+      "nonfinite_seconds_NaN",
+      "sum_overflows_to_infinity",
+      "nonfinite_cpu_infinity",
+      "ignored_string_restart_duration",
+      "ignored_string_restart_cpu",
+      "ignored_negative_restart_cpu",
+      "negative_per_phase_peak",
+      "invalid_per_phase_db",
+      "missing_per_phase_wal",
+      "per_phase_peak_exceeds_process_final",
+      "negative_process_peak_hidden_by_other_process",
+      "negative_DB_WAL_peak_hidden_by_other_process",
+      "negative_saved_revision_count",
+      "restart_saved_revision_count_differs",
+      "restart_boolean_saved_revisions",
+      "restart_source_tree_differs",
+      "restart_script_digest_differs",
+      "missing_main_source_tree",
+      "missing_script_digest_restart",
+      "missing_main_saved_revisions",
+      "malformed_git_sha_with_matching_restart",
+      "short_input_digest_everywhere",
+      "invalid_hex_input_digest_everywhere",
+      "main_phase_mode_numeric_zero_equals_false",
+      "main_profile_mode_numeric_one_equals_true",
+      "one_restart_profiled_other_not",
+      "one_restart_instrumented_other_not",
+      "restart_flags_missing",
+      "malformed_restart_profile_type",
+      "duplicated_timing_json_key",
+      "identical_empty_expected_files",
+      "identical_empty_evidence_files",
+      "identical_non_UTF8_expected",
+      "identical_empty_json_objects",
+      "identical_truncated_json",
+      "identical_null_evidence",
+      "identical_duplicate_evidence_key",
+      "identical_nonfinite_inspection",
+      "identical_unsaved_inspection",
+      "identical_numeric_saved_flag",
+      "identical_missing_receipt_hash",
+      "identical_null_receipt_hash",
+      "identical_corrupt_receipt_hash",
+      "identical_shifted_evidence_week",
+      "identical_shifted_evidence_players",
+      "identical_shifted_evidence_ranking",
+      "identical_shifted_evidence_checkpoint",
+      "identical_shifted_evidence_tour",
+      "identical_missing_execute",
+      "identical_mismatched_execute_action",
+      "identical_mismatched_preview_parent_id",
+      "identical_mismatched_preview_impact",
+      "identical_bad_preview_fingerprint",
+      "identical_changed_last_saved_receipt",
+      "identical_changed_saved_current_week",
+      "identical_changed_saved_scope",
+      "identical_changed_saved_ranking_scope",
+      "identical_changed_saved_player_age_type",
+      "minimal_legacy_test_helper_4_plus_0_phases_empty_evidence",
+      "identical_json_expected_and_evidence_roles_exchanged",
+      "identical_missing_preview_command",
+      "identical_preview_boolean_season_equals_zero",
+      "identical_unsaved_sporting_flag",
+      "identical_missing_state_rankings",
+      "identical_changed_last_saved_receipt_result",
+      "missing_restart_phase_label_replaced_by_unknown",
+      "restart_with_repeated_cold_get_only",
+      "main_profile_mode_null_on_both",
+      "equal_script_digest_in_pair_but_wrong_format",
+      "equal_source_tree_in_pair_but_wrong_format",
+      "negative_instrumented_stage_wall",
+      "identical_timing_unknown_duplicated_metadata_key"
+    ],
+    "scope_limit_exit_0": [
+      "one_root_repeated_as_pair",
+      "same_directory_alias",
+      "different_roots_same_basename",
+      "different_machine_across_pair",
+      "different_restart_machine_metadata",
+      "different_script_digest_between_roots",
+      "revisions_differ_between_roots_and_match_within",
+      "different_restart_input_filename"
+    ],
+    "unclear_failure": {
+      "concatenated_text_cpu": "TypeError",
+      "missing_preview_phase": "KeyError",
+      "malformed_main_json": "JSONDecodeError",
+      "missing_metadata_quick_check": "KeyError",
+      "missing_restart_phase_seconds": "KeyError",
+      "invalid_numeric_type": "TypeError",
+      "huge_integer_db_peak": "OverflowError",
+      "stage_only_root": "FileNotFoundError",
+      "missing_report_file": "FileNotFoundError",
+      "enormous_integer_preview_seconds": "OverflowError"
+    }
+  }
+}

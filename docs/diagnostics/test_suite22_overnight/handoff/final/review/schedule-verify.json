@@ -1,0 +1,130 @@
+{
+  "schema": "schedule_verifiers_review.v1",
+  "source_checkout": "67cbb9fedce7a405eecc5347e1507499978a6db6",
+  "paths_relative_to": "docs/diagnostics/test_suite22_overnight/handoff",
+  "planner_pin": "f686d5bdd7d376c8250d3ca20371ed25baf463e7",
+  "method": "Compared the original and refactored CLI programs on the retained archive. Both scheduling scripts were run with PYTHONPATH=src:. on the documented planner checkout. Python 3.11.16 with assertions enabled and bytecode disabled. Only local observations were replayed.",
+  "checks": [
+    "python cc_compare.py --all",
+    "ruff 0.17.7 check --no-cache --extend-select C901,PLR0913 with lint.mccabe.max-complexity=8 and lint.pylint.max-args=4",
+    "git diff --check restricted to these three paths"
+  ],
+  "before": {
+    "parallel/verify.py": {
+      "script_sha256": "9d22dacc1572125301fc63244b7b93dcb30590304102048aa1230951fb45b587",
+      "cli_exit_code": 0,
+      "stdout_bytes": 85,
+      "stdout_sha256": "efca245b491930a2fd13415d8b8ef612811255a17b57b0ed73095338dc928719",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 5,
+      "mean_cc": 7.8,
+      "max_cc": 16,
+      "max_params": 4,
+      "max_condition": 0,
+      "max_nesting": 1
+    },
+    "scheduling/queue_effects.py": {
+      "script_sha256": "1ff029e999e70dff72757e87ec6a4ab7dc3c062db248a565095b1cdc81334bcb",
+      "cli_exit_code": 0,
+      "stdout_bytes": 18405,
+      "stdout_sha256": "83102302951f14a64eb2e7306f6f47b4a6b382da2800e34ff26499ffdf73e2c0",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 9,
+      "mean_cc": 5.556,
+      "max_cc": 15,
+      "max_params": 3,
+      "max_condition": 1,
+      "max_nesting": 1
+    },
+    "scheduling/night_compare.py": {
+      "script_sha256": "ca0f82eec1458fabcdd5c8419adf0a9d9df810a6b41c11fe5ede877a8c4c6e5d",
+      "cli_exit_code": 0,
+      "stdout_bytes": 79019,
+      "stdout_sha256": "f028dd944861a8fda400c0824d0ba6f4f1023af79eff679dcf3706de1b912556",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 3,
+      "mean_cc": 5.333,
+      "max_cc": 14,
+      "max_params": 3,
+      "max_condition": 0,
+      "max_nesting": 1
+    }
+  },
+  "after": {
+    "parallel/verify.py": {
+      "script_sha256": "884586b6f62f282a91ab200cb633b9a359d9d0243bb43faf1c41e64d8bd4d510",
+      "cli_exit_code": 0,
+      "stdout_bytes": 85,
+      "stdout_sha256": "efca245b491930a2fd13415d8b8ef612811255a17b57b0ed73095338dc928719",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 11,
+      "mean_cc": 3.727,
+      "max_cc": 7,
+      "max_params": 4,
+      "max_condition": 0,
+      "max_nesting": 1
+    },
+    "scheduling/queue_effects.py": {
+      "script_sha256": "02f00049011730df5696abfe2916521df5a223bd763a06bf0043622c460eb7d8",
+      "cli_exit_code": 0,
+      "stdout_bytes": 18405,
+      "stdout_sha256": "83102302951f14a64eb2e7306f6f47b4a6b382da2800e34ff26499ffdf73e2c0",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 15,
+      "mean_cc": 3.533,
+      "max_cc": 6,
+      "max_params": 3,
+      "max_condition": 1,
+      "max_nesting": 1
+    },
+    "scheduling/night_compare.py": {
+      "script_sha256": "a5cf40762ba29f760a7ff165fa31b948ef0a8dc2d9ed2eaba7c35043c2208758",
+      "cli_exit_code": 0,
+      "stdout_bytes": 79019,
+      "stdout_sha256": "f028dd944861a8fda400c0824d0ba6f4f1023af79eff679dcf3706de1b912556",
+      "stderr_bytes": 0,
+      "equals_expected_bytes": true,
+      "functions": 12,
+      "mean_cc": 3.333,
+      "max_cc": 7,
+      "max_params": 3,
+      "max_condition": 0,
+      "max_nesting": 2
+    }
+  },
+  "excluded": {
+    "path": "parallel/proposal/check_proposal.py",
+    "sha256": "5f9ad1a1b036129615a263c4fbd1455d933a659566d72d701fe88625da6b9585",
+    "reason": "The historical checked_python_sha256 in parallel/proposal/scope.json pins this exact file. It was left unchanged and excluded from the three-file verification."
+  },
+  "preserved_outputs": {
+    "parallel/verify.py": "Same 85-byte verification message, including the original failed startup record in the verification.",
+    "scheduling/queue_effects.py": "Exactly scheduling/queue.json",
+    "scheduling/night_compare.py": "Exactly scheduling/comparison.json"
+  },
+  "all_three_passed": true,
+  "cc_compare_sha256": "d1a48ad2669c671982ec2d0dc3a925a0939af11a3422e8fd31718798564292f0",
+  "retained_file_sha256": {
+    "scheduling/archive.json": "70069c0e207649ae8a6f428992db01f3972261a308b2ac5508455ed301bd0bd0",
+    "scheduling/replay.json": "3a7049090b04f3f32d95c4e57c53b52b8c576781bb257dee40f758045865a414",
+    "scheduling/study.json": "d4468dd16ffe7a065435dca924e592353e03ac29f8fd3047399d539f59774d50",
+    "scheduling/module-samples.jsonl": "26386e909bb572a4506989dcc1391bdbabba1d8e518789a34acaf87521db89fb",
+    "scheduling/queue.json": "83102302951f14a64eb2e7306f6f47b4a6b382da2800e34ff26499ffdf73e2c0",
+    "scheduling/comparison.json": "f028dd944861a8fda400c0824d0ba6f4f1023af79eff679dcf3706de1b912556",
+    "parallel/critical.json": "cb51badd38d706a0eef31550438b23539e3c79af260ed3feb8d0b59193e63655",
+    "parallel/paths.json": "94427a3c6a870017ce4c86bf661fdef44c549c4a7dec15ed67ad27f3efe394e5",
+    "parallel/roster.json": "7beea9e778e693d61faddfa82566cc503f34a83a889703c9079a2fe0d35f069f",
+    "parallel/combined.json": "f72f087ba75cb970b9d71c8b28b24585c3cac36ec5b4c0a2ab3f65192293869a",
+    "parallel/local/attempts.json": "3c9b23b8ffbdda83e4cfa1fba363b50fa4797a6c710b2f05e4f0f15925c142e6",
+    "parallel/local/full.jsonl.gz": "cdc25c2319b4c097654a9697c10dcd53793e6037b2542468fb968c1c71025056",
+    "parallel/local/repeat.jsonl.gz": "b8d2e19a336df9b2858267b33b80d73e6d35f2423b08a69193b2b58b9f5824da",
+    "parallel/local/guard.jsonl.gz": "55c9b216d75e825fb76f6402b67db0441172b2d6c017d1fa010153619ca3c06c",
+    "parallel/local/cli-negative.json": "98d8c696f146c0b779ce4a92bd2710cdd8e359ea69ac588280b1518fde9b3931",
+    "parallel/local/cli-failure.patch": "795d0d1ef57b14da410c57841239d1916fda7b33cf9817d95d76abfe80957678"
+  }
+}

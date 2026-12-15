@@ -1,0 +1,104 @@
+{
+  "dispatch": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "1b227713b757ef7fc64bdfc274ae3cddb5f7e83d",
+    "tree": "33a0b175a1083a3ac38d8f265ddef1001cdfef11",
+    "file": "dispatch.patch.gz",
+    "paths": [
+      ".github/workflows/claude-native-readers-acceptance.yml",
+      ".github/workflows/gen2-hybrid-platform.yml",
+      "tests/application/test_ci_matrix_dispatch.py"
+    ],
+    "sha256_gz": "96fff4f3a54c763f6ea8c36028e1d8b41f190e68cb8eae4fceccdbf8c278964d",
+    "sha256_diff": "38526d590d58847461cc37ccff20535d11613dad812b068acb590167e4e7093e",
+    "verified_temporary_index": true
+  },
+  "isolation": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+    "tree": "0d13b17a75c594df16d0bd7f9492ee2228d74a9b",
+    "file": "isolation.patch.gz",
+    "paths": [
+      "tests/api/test_admin_calendar_template_apply_contract_api.py",
+      "tests/api/test_admin_calendar_templates_api.py",
+      "tests/api/test_admin_season_builder_dry_run_build_api.py",
+      "tests/api/test_admin_season_builder_preflight_api.py"
+    ],
+    "sha256_gz": "45d549e8885b8753713911b8e476e3cd14322a94cb9a12d6f28021c43ec8e16a",
+    "sha256_diff": "e1f471f56419a23bcdf180939af49d7f50d5056d42002c52bbf7abe9729f39a2",
+    "verified_temporary_index": true
+  },
+  "simulation": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "7e2f2a68a866a14c75dc2c2c9cf1c95ecbbaaccc",
+    "tree": "c4e6f031afeca8ae7a51a969849c742952dc6894",
+    "file": "simulation.patch.gz",
+    "paths": [
+      "tests/api/test_simulation_api.py"
+    ],
+    "sha256_gz": "edeadfc43f1f2c3cb69f8e7cf0ee4bc4bfa56d4b5b6d8a30db380cb77a0f47cf",
+    "sha256_diff": "16a59acadfedb6b1274024a7155bce5553ea6f596aeaf1d924a829e659da262c",
+    "verified_temporary_index": true
+  },
+  "prospects": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "5ef5ce2483af0fe6af87160c528c4c106d7b3c1f",
+    "tree": "4458ec68e25ebf6273a12872083ade16a52b2ace",
+    "file": "prospects.patch.gz",
+    "paths": [
+      "tests/api/test_visible_prospects_api.py"
+    ],
+    "sha256_gz": "3097894d46f72fd856cb0ac7f5a83da87f7eb52507d07ab5f36eba7ebfcb0770",
+    "sha256_diff": "b6172082127bb887ead3daa68d169d6c92d1fefb2a14907f767e7c9538102c13",
+    "verified_temporary_index": true
+  },
+  "digest": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "b90bb0c1a74fb4226820a01817f750e41864b2ed",
+    "tree": "6cd552890209216e93438cf97c624414fc7d2f40",
+    "file": "digest.patch.gz",
+    "paths": [
+      "docs/diagnostics/test_suite22_overnight/saved-digest/README.md",
+      "docs/diagnostics/test_suite22_overnight/saved-digest/evidence.json",
+      "tests/api/test_saved_v2_digest_reuse_http.py"
+    ],
+    "sha256_gz": "a22e3e52bb020c08d02d14c267aa42c4b58d58ad5629d019e698bdbb0d994c91",
+    "sha256_diff": "9fb5ffe8862b6a4bfa2fe7608c4e6e9ef491dde155238478a87336672d41cf7c",
+    "verified_temporary_index": true
+  },
+  "w30": {
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "936f717b9e435ba413465533c55ae8c37052d481",
+    "tree": "d563038f8d0e0e89fc08780574855d53af9b4d22",
+    "file": "w30.patch.gz",
+    "paths": [
+      "docs/diagnostics/test_suite22_overnight/w30/README.md",
+      "docs/diagnostics/test_suite22_overnight/w30/evidence.json",
+      "docs/diagnostics/test_suite22_overnight/w30/pytest.json",
+      "docs/diagnostics/test_suite22_overnight/w30/reproduce.md",
+      "docs/diagnostics/test_suite22_overnight/w30/substitutions.json",
+      "tests/tools/test_release_w30_evidence.py",
+      "tests/tools/w30_evidence_fixture.py",
+      "tools/release_w30_checks.py",
+      "tools/release_w30_evidence.py"
+    ],
+    "sha256_gz": "224d7789b83660336fc9190b7c6544500f8049784eb3ec151e4ae58ea849f8aa",
+    "sha256_diff": "04bbd98c7c2bb640a28b77d7d2d1689d5a843fc531ba539b370716a2a3a95e56",
+    "verified_temporary_index": true
+  },
+  "w30-d": {
+    "parent": "936f717b9e435ba413465533c55ae8c37052d481",
+    "head": "46181508dced936c6d5982dce8070bac58c0e7cc",
+    "tree": "85090b67cb44582b1beaa5c4a611db41f7860a02",
+    "file": "w30-d.patch.gz",
+    "paths": [
+      "tests/tools/w30_cup_fixture.py",
+      "tools/release_w30_checks.py",
+      "tools/release_w30_cup.py",
+      "tools/release_w30_evidence.py"
+    ],
+    "sha256_gz": "b293ff286edcb4be9f9627ac05596031e49a45b909a63adf447ef21d1280aa75",
+    "sha256_diff": "1cfcf931633f338fffc1a20a42654ac17e3c6c790f64e0ae761155d80c4372d9",
+    "verified_temporary_index": true
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "pin": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "paths": {
+    "S": "tests/application/test_authoritative_simulation_stabilization.py",
+    "T": "tests/application/test_authoritative_slot_matches.py",
+    "D": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+    "X": "src/beta_engine/application/authoritative_slot_matches.py",
+    "G": "src/beta_engine/infrastructure/db/authoritative_group_state.py",
+    "W": "src/beta_engine/infrastructure/db/tournament_walkover_authority.py",
+    "H": "src/beta_engine/infrastructure/db/player_health_state.py",
+    "M": "SQUASH_ENGINE_MASTER_VISION.md"
+  },
+  "scope": "Seven application call failures on legacy authoritative SQLite slots, outside pr_critical and long_season. No L5, Saved v2 or browser path was established.",
+  "prior": {
+    "group": "extended/application-1",
+    "start_sha256": "21541d20e52c222c2c84ab7337e64d78e996673747ed15bf441ae48770de36e6",
+    "events_prefix_lines": 722,
+    "prefix_sha256": "30ae51456118d7f789bab5e35bc87f6983562b18f5ae40751e65d0e06f6c3439",
+    "phases": "Each setup and teardown passed. All seven calls failed without xfail.",
+    "call_s": 12.408395
+  },
+  "reproduction": {
+    "argv_before_one_id": [
+      "../locked/bin/python",
+      "-B",
+      "-m",
+      "pytest",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short"
+    ],
+    "affinity": [
+      0
+    ],
+    "nice": 6,
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.11.16",
+    "versions": {
+      "pytest": "9.2.0",
+      "SQLAlchemy": "2.1.6",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0"
+    },
+    "lock": ".github/requirements/fast-ci-linux.lock.txt",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "method": "One fresh locked environment process per ID, private HOME, TMPDIR and XDG_CACHE_HOME. HEAD and clean tracked and untracked status checked before and after each run. Logs hashed before summarizing. Linux wait4 counters are per child. Wall includes startup and collection, pytest_s is the printed session time. The prior event log gives outcomes without tracebacks.",
+    "started": "2026-12-15T11:06:46.173655+00:00",
+    "finished": "2026-12-15T11:08:33.294766+00:00",
+    "failed": 7,
+    "passed": 0,
+    "skipped": 0,
+    "sums": {
+      "wall_s": 105.179178,
+      "user_s": 34.75407,
+      "system_s": 2.823524,
+      "pytest_s": 66.84,
+      "warnings": 26
+    },
+    "runner_minutes": null
+  },
+  "cases": [
+    {
+      "classification": "missing_schedule",
+      "anchors": [
+        "S:140-224",
+        "T:1482-1483",
+        "D:12563-12594",
+        "D:11077-11094",
+        "M:1134-1142",
+        "M:3185-3187"
+      ],
+      "finding": "A synthetic canonical draw is registered without a Week Schedule. The driver requires chronology even for a four-player canonical draw. The first position read blocks before either semifinal or W/O.",
+      "next": "Adopt a real Match Day proposal with both expected fingerprints. Complete both scheduled semifinals explicitly even if split into separate slots. Retain the W/O, canonical stage, points, prize state and played-win/loss checks at S:249-318. See T:2598-2640 and T:3134-3156.",
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points",
+      "original_line": 555,
+      "call_s": 0.621359,
+      "definition": 98,
+      "failure_line": 226,
+      "exit": 1,
+      "error": "ValueError: tournaments lack authoritative cross-event or general-draw Simulation Slot chronology",
+      "pytest_s": 9.58,
+      "warnings": 5,
+      "wall_s": 15.283641,
+      "user_s": 4.318268,
+      "system_s": 0.477178,
+      "maxrss_kib": 178780,
+      "inblock": 760,
+      "oublock": 13408,
+      "log_sha256": "aa3a2ac377df0207bfe6df73ece0cac8dda9e798a4eab6314f48891a49d7508e"
+    },
+    {
+      "classification": "two_invalid_conditions",
+      "anchors": [
+        "T:1843-1862",
+        "D:9533-9535",
+        "D:12563-12594",
+        "D:11827-11832",
+        "T:1812-1837",
+        "M:1134-1142"
+      ],
+      "finding": "Two unscheduled packages and foreign match event IDs coexist. With a session, len(packages) > 1 short-circuits the later topology check. The separate sessionless identity check at T:1836 passed in the original sample at line 610. No-mutation checks here were never reached.",
+      "next": "Keep the exact chronology guard and all five empty-history checks. Independently request topology inspection on the malformed IDs and require the specific identity conflict plus unchanged history. Avoid a regex that accepts either outcome.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation",
+      "original_line": 614,
+      "call_s": 0.508038,
+      "definition": 1840,
+      "failure_line": 1849,
+      "exit": 1,
+      "error": "AssertionError: Regex pattern did not match. Expected regex: 'cross-event identity' Actual message: 'tournaments lack authoritative cross-event or general-draw Simulation Slot chronology'",
+      "pytest_s": 5.61,
+      "warnings": 4,
+      "wall_s": 9.719444,
+      "user_s": 3.862911,
+      "system_s": 0.322362,
+      "maxrss_kib": 150972,
+      "inblock": 0,
+      "oublock": 13368,
+      "log_sha256": "2f0cdcb56b2813c9a93165d602fb7d05144b108d298a12ff164f5789f8bab18e"
+    },
+    {
+      "classification": "private_signature_drift",
+      "anchors": [
+        "T:2953-2977",
+        "D:9525-9535",
+        "D:10174-10204",
+        "D:12951-12989",
+        "M:1138"
+      ],
+      "finding": "The test passes a pair. The fingerprint helper accepts typed evidence or a triple including the optional draw fingerprint. It fails on normal order before reversal.",
+      "next": "Use the actual legacy triple with no canonical draw after verifying the source. Assert that both registry orders survive serialization, then compare event order, authority fingerprint and inspected event and group IDs. Also prove a changed frozen input changes the digest.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order",
+      "original_line": 626,
+      "call_s": 0.573169,
+      "definition": 2953,
+      "failure_line": 2972,
+      "exit": 1,
+      "error": "ValueError: not enough values to unpack (expected 3, got 2)",
+      "pytest_s": 7.5,
+      "warnings": 4,
+      "wall_s": 12.339543,
+      "user_s": 4.706284,
+      "system_s": 0.422397,
+      "maxrss_kib": 178800,
+      "inblock": 0,
+      "oublock": 13528,
+      "log_sha256": "40c9ca14ce3ce4127ec951ac0322c4ed3af1ed63756df145832569207e447022"
+    },
+    {
+      "classification": "missing_branch_health",
+      "anchors": [
+        "T:366-382",
+        "T:3781-3817",
+        "T:3851-3867",
+        "X:743-758",
+        "H:124-175",
+        "M:1264-1266"
+      ],
+      "finding": "The fixture installs Health only on branch. It manually reconstructs world, lifecycle and sporting state for branch-b, omitting Health. The missing target follows from setup and loop order. The short trace has no local variables.",
+      "next": "Bootstrap Health against world_b and carry it to the exact week with owned players. Preserve both result histories, read-back fingerprints and the unchanged legacy registry SHA. Test missing target Health separately.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only",
+      "original_line": 664,
+      "call_s": 5.259011,
+      "definition": 3762,
+      "failure_line": 3810,
+      "exit": 1,
+      "error": "ValueError: Simulation Slot requires authoritative Health state",
+      "pytest_s": 20.63,
+      "warnings": 3,
+      "wall_s": 29.33104,
+      "user_s": 6.558665,
+      "system_s": 0.624521,
+      "maxrss_kib": 163884,
+      "inblock": 136,
+      "oublock": 14536,
+      "log_sha256": "ec603786f2eec4a69022ed70b0259b6d9f3b1bc8efb6d4272f32e16e53a354c9"
+    },
+    {
+      "classification": "missing_branch_health",
+      "anchors": [
+        "T:366-382",
+        "T:4137-4220",
+        "X:743-758",
+        "H:124-175",
+        "M:1264-1266"
+      ],
+      "finding": "The first match and absence of branch-b checkpoint pass. The second branch has no independent W1 Health row, so plan_b cannot freeze its slot.",
+      "next": "Install branch-b Health with its own initial world provenance and verify distinct scope. Preserve the empty target checkpoint before play and both independent result histories. These two manual branch setups do not exercise a Saved fork.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories",
+      "original_line": 692,
+      "call_s": 0.964884,
+      "definition": 4137,
+      "failure_line": 4193,
+      "exit": 1,
+      "error": "ValueError: Simulation Slot requires authoritative Health state",
+      "pytest_s": 6.16,
+      "warnings": 3,
+      "wall_s": 11.317503,
+      "user_s": 4.341512,
+      "system_s": 0.234088,
+      "maxrss_kib": 152296,
+      "inblock": 16,
+      "oublock": 12968,
+      "log_sha256": "9f3e5a8a99a526ac48ba1460d18c9509ba2497698aa6812317e92997c65b14f9"
+    },
+    {
+      "classification": "obsolete_error_wording",
+      "anchors": [
+        "T:4240-4257",
+        "X:634-648",
+        "X:700-728",
+        "T:4271-4294",
+        "M:1142",
+        "M:1156"
+      ],
+      "finding": "The previous incomplete slot is rejected as required. The expected wording changed. A second invalid condition also exists, with two feeders and one dependency.",
+      "next": "Require the exact current predecessor error and verify no later slot exists. Cover dependency mismatch separately after a valid predecessor. Re-run all three rollback faults, exact retry, changed seed, changed fingerprint and branch isolation.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults",
+      "original_line": 696,
+      "call_s": 0.627231,
+      "definition": 4223,
+      "failure_line": 4240,
+      "exit": 1,
+      "error": "AssertionError: Regex pattern did not match. Expected regex: 'complete predecessor' Actual message: 'later match slot requires the previous match slot to be complete'",
+      "pytest_s": 6.06,
+      "warnings": 3,
+      "wall_s": 10.867355,
+      "user_s": 4.198768,
+      "system_s": 0.330111,
+      "maxrss_kib": 149868,
+      "inblock": 208,
+      "oublock": 12864,
+      "log_sha256": "e01fd6f7b25d52be7750b04552c2c02c3735406430b822f0dbbfa3c93799af2e"
+    },
+    {
+      "classification": "production_conflict_dispatch",
+      "anchors": [
+        "T:4653-4679",
+        "T:4681-4756",
+        "G:23-55",
+        "G:72-95",
+        "X:903-925",
+        "X:1147-1155",
+        "X:1292-1295",
+        "M:1142",
+        "M:3175-3187"
+      ],
+      "finding": "The draw lookup is stubbed. Genuine W/O storage, terminal checkpoint, replay, played counts and exact W/O retry pass. A conflicting request to play the same group decodes a validated W/O then reads match-only engine_input before checking the command conflict. This is a production executor defect. No wrong score, new win, history corruption or HTTP exposure is demonstrated.",
+      "next": "Runtime owner should validate the stored type immediately after decoding and return the established conflict for a W/O before reading match-only fields. Keep corrupt-receipt rejection, exact W/O retry and played retry checks. Verify unchanged group and checkpoint after rejection, including after Restore with a real draw.",
+      "node": "tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects",
+      "original_line": 721,
+      "call_s": 3.854703,
+      "definition": 4624,
+      "failure_line": 4744,
+      "exit": 1,
+      "error": "AttributeError: 'TournamentWalkoverAuthority' object has no attribute 'engine_input'",
+      "pytest_s": 11.3,
+      "warnings": 4,
+      "wall_s": 16.320652,
+      "user_s": 6.767662,
+      "system_s": 0.412867,
+      "maxrss_kib": 158264,
+      "inblock": 184,
+      "oublock": 15520,
+      "log_sha256": "32a4678dc5cc905b3f0384575f93965b2e11cf6ab5e5d3ecf5230ae40ceebd9d"
+    }
+  ],
+  "history": {
+    "merged": {
+      "733": {
+        "merge": "2fa9517ea3a3d89c0b2e0e2d32f2eb487e34284d",
+        "changes": [
+          "df403f69ac27745800a844c2672fa02b1d884a33",
+          "0742feec8236f3110cead3e4e22f4fe1cebeebc1"
+        ]
+      },
+      "755": {
+        "merge": "16f2801d7349ca90ebe798a87f2d3bd3def6ae38",
+        "changes": [
+          "78f6c05c947c71c916ed007d81bf5a3cf5db0296"
+        ]
+      },
+      "1123": {
+        "merge": "b63e030fc1be7b9c439dbb8d305bd66bb11acf8f",
+        "changes": [
+          "78fcc2879120dc4acbc6417b625361e16e7d6d6e",
+          "98a82830ddf5d495bcf46d18d94c7c55362dc26c",
+          "e33d0bbd6ee64f6eeb6212b80ac9031e6b72f1cc",
+          "aae8d64641096fa6ffc82dbdb42ef073aefc48f6",
+          "9c10046dba8d3d318677591faabf3b8e363b6272",
+          "077fa740d81f867e538caaf1d5196a3851240a59"
+        ]
+      },
+      "870": {
+        "merge": "ba3afb6f3f0fe5cab93d7bcfbafda63ba9232fc0",
+        "changes": [
+          "37e8c6a6728074f2efc85e8e4b97bdefe23e96b2",
+          "f38a8ad1c6df9ed2bb636ea62bca8af0f504fb13"
+        ]
+      },
+      "732": {
+        "merge": "6c71012281326cfe1865f402cb25a8e0fb1684b0",
+        "changes": [
+          "fdc0937f9f165230cfa29688b5d5795f1016e93a"
+        ]
+      },
+      "769": {
+        "merge": "59d9a71e504c5cded428607a022950ff8789d733",
+        "changes": [
+          "cb65a05610a644ac731f4a0330f041c3c90bc302"
+        ]
+      },
+      "786": {
+        "merge": "9308c7b43ba9a104647c69f4badbf2dd532d9edc",
+        "changes": [
+          "0038225e2618e7adc04dc80ce90763e79a463a5d"
+        ]
+      },
+      "919": {
+        "merge": "0af8f0ab9357e1163bd7664cd7943effa6e16a17",
+        "changes": [
+          "70fe046c4f53d51108848c811ca77f5af32b6c86"
+        ]
+      }
+    },
+    "interpretation": "#732 and #733 cover multi-event evidence and identity. #755 handles draw-bound triples. #769 tests W/O conflict and #786 tests terminal awards. #870 updates slot order checks. #919 requires a schedule for canonical draws. #1123 seeds Health on one test branch and adds fork evidence at T:646-684. Its 78fcc287912 diff moves match-only reads ahead of conflict comparison. Historical attribution is static.",
+    "pr_sample": {
+      "local_refs": [
+        "2177",
+        "2189",
+        "2190",
+        "2191",
+        "2192",
+        "2193",
+        "2194",
+        "2195",
+        "2196",
+        "2197",
+        "2198",
+        "2199",
+        "2200",
+        "2201",
+        "2202",
+        "2203",
+        "2204",
+        "2205",
+        "2206",
+        "2207",
+        "2207-b",
+        "2208",
+        "2209",
+        "2210",
+        "2211",
+        "2212",
+        "2213",
+        "2214",
+        "2215",
+        "2218",
+        "2220",
+        "2230",
+        "2232",
+        "2233",
+        "2234"
+      ],
+      "count": 35,
+      "pin_map_sha256": "2fec481cfa2d828356c074b11fb1a8da494ee46938edf38cf53595b9a97ab38d",
+      "paths": "S T D X G W",
+      "non_base_changes": [
+        "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+        "7ce7971762d6c6d839c69a79bcf7136c94d911a1",
+        "9d0cd1b876568b2b08bf810d41f6a67530fc1162"
+      ],
+      "result": "Across commits reachable from these local snapshots and outside the base history only D changed, in prestart and application-validation sections. No direct fix found. #2212 contains all three changes. This sample excludes unfetched PRs, indirect dependencies and later revisions."
+    }
+  },
+  "recommendations": "Keep all seven IDs visible and red pending repairs. Six first failures indicate test preparation or assertion drift. Escalate the W/O conflict to the runtime owner. Recheck all downstream assertions after repairs.",
+  "open_questions": [
+    "Can an external Admin or API request reach this played-after-W/O conflict through current driver guards?",
+    "Will the original synthetic canonical draw support a real Match Day proposal without additional frozen inputs?",
+    "Do later checks reveal further failures once the six early blockers are repaired?"
+  ],
+  "limits": "Single local replay per ID. No production edits, patched reruns, fault injection, network access, GitHub jobs, performance deltas or release credit."
+}

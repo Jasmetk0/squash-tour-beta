@@ -103,8 +103,11 @@ def test_owner_is_checked_again_after_switch(saved, attr):
     assert calls[-1] == "a" and not rt._absent_matches
 
 
-def test_change_during_warm_read_drops_proof(saved, monkeypatch):
+@pytest.mark.parametrize("dirty", (False, True))
+def test_change_during_warm_read_drops_proof(saved, monkeypatch, dirty):
     rt, _, _ = saved
+    if dirty:
+        rt.pending.append("draft")
     rt.match_detail("c")
     original = history_lookup.decode_event
     with closing(L5Store(rt.store.path)) as other:
@@ -126,3 +129,31 @@ def test_prior_good_read_cannot_authorize_foreign_locator(saved):
     rt.closed["cp.events"].tail[0] = rt.store.put_blob('{"kind":"foreign"}')
     with pytest.raises(G2IntegrityError):
         rt.match_detail("c")
+
+
+def test_long_segment_checks_rows_beyond_the_bounded_proof(saved):
+    rt, calls, _ = saved
+    seq = rt.closed["cp.events"]
+    keys = [rt.store.put_blob(f"earlier-{i}") for i in range(65)]
+    seq.append(rt.store, [*keys, rt.store.put_blob("last")], ["match:last"], start=seq.base)
+    for _ in range(3):
+        assert rt.match_detail("last").match_id == "last"
+        assert len(rt._absent_matches[1][0][1]) == 64
+    assert calls.count("earlier-0") == 1
+    assert calls.count("earlier-64") == calls.count("last") == 3
+    rt.store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (keys[-1],))
+    with pytest.raises(G2IntegrityError):
+        rt.match_detail("last")
+
+
+def test_transaction_does_not_consume_or_publish_membership(saved):
+    rt, calls, _ = saved
+    rt.match_detail("c")
+    rt.store.db.execute("BEGIN")
+    try:
+        assert rt.match_detail("c").match_id == "c"
+        assert not rt._absent_matches
+    finally:
+        rt.store.db.rollback()
+    rt.match_detail("c")
+    assert calls == list("abc" * 3)

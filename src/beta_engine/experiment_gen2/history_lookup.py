@@ -87,7 +87,8 @@ def _position(rt):
     db = rt.store.db
     return (db, db.total_changes, db.execute("PRAGMA data_version").fetchone()[0],
             rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
-            rt.draft_version, rt.closed["cp.events"].root)
+            rt.draft_version, rt.closed["cp.events"].root, db.in_transaction,
+            bool(rt.pending), bool(rt.sink.pending))
 
 
 def _events(rt, match_id, select_model, known_absent):
@@ -120,15 +121,17 @@ def closed_match(rt, match_id, select_model):
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
     prior, rt._absent_matches = rt._absent_matches, ()
-    if rt._replay or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+    if rt._replay:
         return _events(rt, match_id, select_model, ())[0]
+    reuse = not (rt.pending or rt.sink.pending or rt.store.db.in_transaction)
     before = _position(rt)
     rt._check_head()
-    current = dict(prior[1]) if prior and prior[0] == before else {}
+    current = dict(prior[1]) if reuse and prior and prior[0] == before else {}
     match, absent = _events(rt, match_id, select_model, current.pop(match_id, ()))
     rt._check_head()
-    if before != _position(rt) or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+    if before != _position(rt):
         raise G2ConflictError("Saved history changed during match lookup")
-    current[match_id] = absent
-    rt._absent_matches = (before, tuple(current.items())[-2:])
+    if reuse:
+        current[match_id] = absent
+        rt._absent_matches = (before, tuple(current.items())[-2:])
     return match

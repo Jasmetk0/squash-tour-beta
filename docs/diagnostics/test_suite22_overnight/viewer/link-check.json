@@ -1,0 +1,71 @@
+{
+  "code_pin": "a5ae6d2e59d1286eec58618e0bfe167a4fe16437",
+  "compared": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+  "old_file_sha256": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e",
+  "new_file_sha256": "88b01a94a70b2341f371671272938f957fbf8d409221713d4080cb6e44a31c69",
+  "block_after_dedent_sha256": "4bf42204df40711739600e1a9f0a1125e4ae7e352b408296d769a59d202f89f3",
+  "link_check_calls": 1,
+  "exact_source_after_inline": true,
+  "focused_local": {
+    "head": "a5ae6d2e59d1286eec58618e0bfe167a4fe16437",
+    "tree": "9a498b70725921c6150363b3ff2bfd84f68cc893",
+    "diff": [],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "88b01a94a70b2341f371671272938f957fbf8d409221713d4080cb6e44a31c69"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      3
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:55:37.477117+00:00",
+    "completed": "2026-12-15T02:56:11.491158+00:00",
+    "returncode": 0,
+    "wall_s": 34.01359322699955,
+    "user_s": 11.201681,
+    "sys_s": 2.207535,
+    "rss_kib": 410868,
+    "inblock": 44912,
+    "oublock": 50472,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49"
+  },
+  "previous_ci": {
+    "run_id": 49449760108,
+    "job_id": 152220082150,
+    "head": "d2fe9105ae2b2c945a78b75b2d46374c2228e350",
+    "files": [
+      14,
+      2
+    ],
+    "tests": [
+      254,
+      284
+    ],
+    "build": "exit 0",
+    "elapsed_s": 122,
+    "job_s": 118,
+    "wait_s": 4,
+    "code_health": "Home test complexity 10"
+  }
+}

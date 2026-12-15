@@ -39,3 +39,7 @@ npm run build
 Platí všechny původní timeouty, samostatné brány a požadavky na interní i externí vydání. Testovací data jsou syntetická. Žádné rozšíření distribučních oprávnění ani nová závislost.
 
 [Závěrečná nezávislá revize](independent-viewer-fa3a86d3.json) přepočítala otisk každé záměrně změněné verze a ověřila jednotlivé výsledky přímo v záznamech Vitest. Sedm změn na Home se provádělo jednotlivě. Dvě dřívější skupiny čtyř a sedmi závad v Phase 1A byly vložené vždy společně, takže z nich nelze vyvozovat samostatnou citlivost na každou dílčí odchylku.
+
+## Následná kontrola odkazů
+
+Na předchozím pinu `d2fe9105ae2b2c945a78b75b2d46374c2228e350` prošlo v [běhu 49449760108](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49449760108/job/152220082150) 254 stabilních a 284 přímo změněných případů a sestavení aplikace. CodeScene označil složitost testu Home. Na `a5ae6d2e59d1286eec58618e0bfe167a4fe16437` se pět původních řádků kontroly odkazů přesunulo do samostatné funkce volané na stejném místě. [Přímým vložením zpět](link-check.json) vzniká po bajtech původní měřený modul. Lokálně byl znovu proveden právě dotčený případ. Ostatních 195 položek odfiltrovaných tímto cíleným příkazem se do výsledku nezapočítává. Vzdálená kontrola musí pokrýt obě celé sady na aktuálním pinu.

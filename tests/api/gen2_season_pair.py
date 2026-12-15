@@ -13,7 +13,12 @@ import pytest
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db import saved_v2_store
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
-from tests.api.gen2_season_awards import EDITIONS, check_awards, check_rallies
+from tests.api.gen2_season_awards import (
+    EDITIONS,
+    check_awards,
+    check_first_publication_order,
+    check_rallies,
+)
 from tests.api.test_calendar_global_slots import copy_database, ready
 from tests.api.test_calendar_tour_flow import command, inspect
 from tests.api.test_gen2_internal import TOUR, call, invoke, serve
@@ -281,6 +286,7 @@ def _publish_results(urls, current):
     week5 = tuple(step.saved for step in advance(urls, current, "transition", "s-0-w5"))
     assert evidence == current[1]["edition_evidence"] == week5[1]["edition_evidence"]
     _points(week5[1], "counted")
+    check_first_publication_order(current[1], week5[1])
     assert week5[1]["state"]["week"]["week"] == 5
     rows = week5[1]["state"]["rankings"][-1]["rows"]
     assert sorted(row["points"] for row in rows) == [30] * 4 + [60] * 2 + [100] * 2

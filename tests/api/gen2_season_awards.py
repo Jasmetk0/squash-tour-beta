@@ -1,5 +1,7 @@
 """Recompute the W6 winners and published awards without the production ranking helpers."""
 
+import hashlib
+import json
 from itertools import groupby
 from operator import itemgetter
 
@@ -104,6 +106,27 @@ def _check_publication(rows, expected):
         item = expected[row["player_id"]]
         assert row["points"] == item["main_points"]
         assert row["counted_results"] == [item] and row["disciplinary_zeros"] == []
+
+
+def check_first_publication_order(week4, week5):
+    # Each player has one W4 result, no previous rank and no zeros. Equal points
+    # therefore imply equal result and age profiles in this application-based fixture.
+    assert week4["state"]["rankings"][-1]["rows"] == []
+    tokens = {}
+    for edition in week4["state"]["editions"]:
+        for entry in edition["submissions"]:
+            player = entry["player_id"]
+            assert player not in tokens
+            identity = {"run": week4["run_id"], "branch": week4["branch_id"], "player": player}
+            encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            tokens[player] = hashlib.sha256(encoded.encode()).hexdigest()
+            assert tokens[player] == entry["nr_tie_break_token"]
+    assert set(tokens) == set(week5["contributions"]) and len(set(tokens.values())) == 8
+    ranking = week5["state"]["rankings"][-1]
+    assert ranking["policy"]["tie_break_version"] == "result_profile_age_previous_token.v1"
+    points = {pid: rows[0]["main_points"] for pid, rows in week5["contributions"].items()}
+    expected_order = sorted(tokens, key=lambda pid: (-points[pid], tokens[pid]))
+    assert [row["player_id"] for row in ranking["rows"]] == expected_order
 
 
 def check_awards(view, status):

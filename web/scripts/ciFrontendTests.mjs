@@ -55,12 +55,53 @@ const EXTERNAL = new Set([
 ])
 const MODULE_METHODS = new Set(['mock', 'doMock', 'unmock', 'doUnmock', 'importActual', 'importMock'])
 const VITEST_BINDINGS = new Set(['vi', 'vitest'])
+const VITEST_UTILITIES = new Set(['fn', 'hoisted', 'spyOn', 'mocked', 'isMockFunction'])
+const VITEST_MUTATORS = new Set(['clearAllMocks', 'restoreAllMocks', 'resetAllMocks', 'stubGlobal', 'unstubAllGlobals'])
+const GLOBALS = new Set(['globalThis', 'global', 'self', 'window'])
+
+function directCall(node) {
+  return ts.isCallExpression(node.parent) && node.parent.expression === node
+}
+
+function ignoredHookResult(arrow) {
+  if (!ts.isArrowFunction(arrow)) return false
+  const hook = arrow.parent
+  if (!ts.isCallExpression(hook) || hook.arguments[0] !== arrow || !ts.isIdentifier(hook.expression)) return false
+  return ['beforeEach', 'afterEach', 'beforeAll', 'afterAll'].includes(hook.expression.text)
+    && ts.isExpressionStatement(hook.parent)
+}
+
+function unsupportedVitestAccess(node) {
+  const name = node.name.text
+  const direct = ts.isIdentifier(node.expression) && VITEST_BINDINGS.has(node.expression.text)
+  if (!direct) {
+    // A mock's .mock.calls is ordinary inspection. Unknown loader receivers
+    // (including resetModules() chains) cannot establish a static source edge.
+    return MODULE_METHODS.has(name) && (name !== 'mock' || directCall(node))
+  }
+  if (VITEST_UTILITIES.has(name)) return false
+  if (!directCall(node)) return true
+  if (name === 'importActual' || name === 'importMock') return false
+  // Other loaders and these mutators can return the Vitest object itself.
+  if (!MODULE_METHODS.has(name) && !VITEST_MUTATORS.has(name)) return true
+  const owner = node.parent.parent
+  return !ts.isExpressionStatement(owner) && !ignoredHookResult(owner)
+}
+
+function unsupportedVitestImport(node) {
+  if (node.moduleSpecifier?.text !== 'vitest') return false
+  if (!ts.isImportDeclaration(node)) return true
+  const clause = node.importClause
+  if (!clause) return false
+  return !!clause.name || !clause.namedBindings || ts.isNamespaceImport(clause.namedBindings)
+}
 
 function unsupportedBinding(node) {
   const parent = node.parent
   if (ts.isImportSpecifier(node) && node.propertyName && VITEST_BINDINGS.has(node.propertyName.text)) return true
   if (!ts.isIdentifier(node)) return false
-  if (['getBuiltinModule', 'eval'].includes(node.text)) return true
+  if (['getBuiltinModule', 'eval', 'Function'].includes(node.text)) return true
+  if (GLOBALS.has(node.text) && ts.isElementAccessExpression(parent) && parent.expression === node) return true
   if (node.text === 'require') return !ts.isCallExpression(parent) || parent.expression !== node
   if (!VITEST_BINDINGS.has(node.text)) return false
   if (ts.isImportSpecifier(parent) || ts.isQualifiedName(parent)) return false
@@ -90,10 +131,12 @@ function dependencies(path, text, sources) {
   }
   function visit(node) {
     if (unsupportedBinding(node)) uncertain = true
+    if (ts.isPropertyAccessExpression(node) && unsupportedVitestAccess(node)) uncertain = true
     if (ts.isMetaProperty(node) && (!ts.isPropertyAccessExpression(node.parent) || node.parent.name.text !== 'env')) {
       always = true
     }
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (unsupportedVitestImport(node)) uncertain = true
       if (node.moduleSpecifier) add(node.moduleSpecifier)
     } else if (ts.isImportTypeNode(node)) {
       add(ts.isLiteralTypeNode(node.argument) ? node.argument.literal : null)
@@ -108,6 +151,7 @@ function dependencies(path, text, sources) {
     else if (ts.isCallExpression(node)) {
       const fn = node.expression
       if (fn.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(fn) && fn.text === 'require')) {
+        if (node.arguments[0]?.text === 'vitest') uncertain = true
         add(node.arguments[0])
       } else if (ts.isPropertyAccessExpression(fn) && fn.name.text === 'glob') always = true
     }

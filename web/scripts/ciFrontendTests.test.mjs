@@ -75,6 +75,43 @@ for (const code of [
   })
 }
 
+test('ordinary Vitest cleanup hooks leave a literal loader visible to dependent tests', () => {
+  const code = 'import { vi, afterEach } from "vitest"; afterEach(() => vi.restoreAllMocks()); vi.mock("./a")'
+  const plan = choose([changed], { 'src/more.ts': code, 'src/more.test.ts': 'import "./more"' })
+  assert.equal(plan.mode, 'affected')
+  assert.ok(plan.files.includes('src/more.test.ts'))
+})
+
+for (const code of [
+  'import * as h from "vitest"; export const v = await h["vi"].importActual("./a")',
+  'const h = await import("vitest"); export const v = await h["vi"].importActual("./a")',
+  'const h = await import("vitest"); const k = "vi"; const m = "importActual"; h[k][m]("./a")',
+  'const {["vi"]: v} = await import("vitest"); v.importActual("./a")',
+  'const {"vi": v} = await import("vitest"); v.importActual("./a")',
+  'const h = require("vitest"); h["vi"]["importActual"]("./a")',
+  'export * as tools from "vitest"',
+  'import v from "vitest"; v["vi"]["importActual"]("./a")',
+  'const name = "importActual"; globalThis["vi"][name]("./a")',
+  'globalThis["vi"].importActual("./a")',
+  'window["vitest"]["importMock"]("./a")',
+  'vi.resetModules().importActual("./a")',
+  'const chained = vi.clearAllMocks(); chained["importActual"]("./a")',
+  'vi.stubGlobal("flag", true).doMock("./a")',
+  'const h = () => vi.restoreAllMocks(); h()["importActual"]("./a")',
+  'afterEach(() => vi.clearAllMocks())["importActual"]("./a")',
+  'const helper = beforeEach(() => vi.resetAllMocks()); helper["importMock"]("./a")',
+  'vi.mock("./b").importActual("./a")',
+  'const h = other; h.importMock("./a")',
+]) {
+  test('an ordinary direct test cannot hide a second indirect Vitest loader in ' + code, () => {
+    const sources = new Map([
+      ['src/a.ts', 'export const a = 1'], ['src/a.test.ts', 'import "./a"'],
+      ['src/b.ts', code], ['src/b.test.ts', 'import "./b"'],
+    ])
+    assert.equal(select([changed], sources).mode, 'full')
+  })
+}
+
 test('missing evidence, shared setup dependencies, ambiguous resolutions and unsupported roots run all', () => {
   for (const list of [null, [], ['not-in-web']]) assert.equal(choose(list).mode, 'full')
   for (const extra of [

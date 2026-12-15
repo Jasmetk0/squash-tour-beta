@@ -17,6 +17,7 @@ from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 
+from . import review as code_review
 from .catalog import (
     CLASSES,
     RETAIN,
@@ -425,9 +426,11 @@ def retention_reasons(data: dict, module: dict | None) -> list:
     return [data["retention_basis"][role] for role in module["roles"]]
 
 
-def verified_archive(directory: Path, workspace: Workspace) -> dict:
+def verified_archive(directory: Path, workspace: Workspace, *, expected: str | None = None) -> dict:
     report, archive = workspace.load(directory)
     raw = gzip.decompress(archive)
+    if expected is not None and sha256(raw).hexdigest() != expected:
+        raise ValueError("Inventory differs from the reviewed snapshot")
     data = parse_json(raw)
     if report["schema"] != VERSION or report != manifest(data, raw):
         raise ValueError("Inventory digest or version mismatch")
@@ -435,7 +438,10 @@ def verified_archive(directory: Path, workspace: Workspace) -> dict:
 
 
 def show(directory: Path, path: str, *, workspace: Workspace = LOCAL) -> dict:
-    data = verified_archive(directory, workspace)
+    return details(verified_archive(directory, workspace), path)
+
+
+def details(data: dict, path: str) -> dict:
     if "::" in path:
         return case_details(data, path)
     if path in data["workflows"]:
@@ -466,6 +472,16 @@ def create(args, workspace: Workspace) -> None:
     write(data, output, workspace=workspace)
 
 
+def reviewed(args, *, workspace: Workspace = LOCAL) -> dict:
+    data = verified_archive(workspace.committed, workspace, expected=code_review.INVENTORY)
+    notes = code_review.read(workspace, data)
+    read_review(notes, data["revision"], data["graph"], data["workflows"])
+    result = code_review.report(args, notes, data, workspace)
+    if args.identity is not None:
+        result["inventory"] = details(data, args.identity)
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -479,12 +495,14 @@ def main() -> None:
     query = commands.add_parser("show", help="Read a path, pytest node ID or Vitest file::ordinal")
     query.add_argument("directory", type=Path, help="Committed inventory or generated report under work/")
     query.add_argument("path")
+    code_review.add_command(commands)
     args = parser.parse_args()
     try:
         if args.action == "build":
             create(args, LOCAL)
         else:
-            print(json.dumps(show(args.directory, args.path), indent=2, ensure_ascii=False))
+            result = reviewed(args) if args.action == "review" else show(args.directory, args.path)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
 

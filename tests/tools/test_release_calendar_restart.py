@@ -98,7 +98,8 @@ def seed_fixture_database(database, clock, identities, kind):
         db.execute("CREATE TABLE runs (run_id TEXT, metadata_json TEXT)")
         db.execute("CREATE TABLE run_branches (run_id TEXT, branch_id TEXT, saved_head_revision_id TEXT, forked_from_branch_id TEXT)")
         db.execute("CREATE TABLE full_simulation_tasks (run_id TEXT, task_id TEXT, branch_id TEXT, parent_command_id TEXT, payload_json TEXT)")
-        db.execute("CREATE TABLE branch_saved_revisions (run_id TEXT, revision_id TEXT PRIMARY KEY, content_hash TEXT)")
+        db.execute("CREATE TABLE branch_saved_revisions (run_id TEXT, revision_id TEXT PRIMARY KEY, "
+                   "content_hash TEXT, branch_id TEXT, sequence INTEGER, parent_revision_id TEXT)")
         db.execute("INSERT INTO runs VALUES (?,?)", (RID, json.dumps({"run_calendar": clock})))
         for branch in identities["branches"]:
             bid = branch["branch_id"]
@@ -124,13 +125,18 @@ def fixture_saved_revision(revision, bid, clock, kind):
     return {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash}
 
 
+def _history_entry(detail):
+    return {k: v for k, v in detail.items() if k not in {"payload", "branch_id", "run_id"}}
+
+
 def fixture_branch_history(branch, clock, kind):
     bid, head = branch["branch_id"], branch["saved_head_revision_id"]
     history_path = f"/run-containers/run/branches/{bid}/saved-revisions"
     revisions = ["initial", head] if bid != ACTIVE else ["initial", "source-before", "active-head"]
     if kind == "extension" and bid == ACTIVE:
         revisions.insert(2, "extended-source")
-    state = {"history:" + bid: {"saved_head_revision_id": head, "has_more_older": False,
+    state = {"history:" + bid: {"run_id": RID, "branch_id": bid, "saved_head_revision_id": head,
+             "next_before_sequence": None, "has_more_older": False,
              "total_count": len(revisions), "saved_revisions": [{"revision_id": r} for r in revisions]}}
     routes = {"history:" + bid: history_path + "?limit=200"}
     hashes = {}
@@ -138,9 +144,12 @@ def fixture_branch_history(branch, clock, kind):
         role = f"revision:{bid}:{revision}"
         routes[role] = history_path + "/" + revision
         state[role] = fixture_saved_revision(revision, bid, clock, kind)
+        state[role].update(is_branch_head=revision == head, content_hash_algorithm="sha256",
+                           is_shared_revision=bid != state[role]["revision_branch_id"])
         hashes[revision] = state[role]["content_hash"]
     for item in state["history:" + bid]["saved_revisions"]:
-        item["content_hash"] = hashes[item["revision_id"]]
+        detail = state[f"revision:{bid}:{item['revision_id']}"]
+        item.update(_history_entry(detail))
     return state, routes, hashes
 
 
@@ -236,8 +245,10 @@ def fixture(tmp_path, kind="worker"):
     task_views = seed_fixture_database(database, clock, identities, kind)
     state, routes = fixture_snapshot(identities, clock, task_views, kind)
     with sqlite3.connect(database) as db:
-        db.executemany("INSERT INTO branch_saved_revisions VALUES (?,?,?)",
-                       [(RID, revision, content_hash) for revision, content_hash in identities["saved_revision_hashes"].items()])
+        saved = {v["revision_id"]: v for k, v in state.items() if k.startswith("revision:")}
+        db.executemany("INSERT INTO branch_saved_revisions VALUES (?,?,?,?,?,?)",
+                       [(RID, revision, row["content_hash"], row["revision_branch_id"],
+                         row["sequence"], row["parent_revision_id"]) for revision, row in saved.items()])
     report = fixture_report(root, database, identities, kind)
     for index in range(2):
         process = fixture_process(root, database, index, state)
@@ -480,3 +491,118 @@ def test_rehashed_detail_still_has_to_match_retained_database_hash(tmp_path):
     mutate_http(root, report, "revision:branch-alt:source-before", rehash_detail)
     with pytest.raises(ValueError, match="Saved payload hash"):
         validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind", ["worker", "extension"])
+def test_shared_initial_revision_keeps_request_and_origin_distinct(tmp_path, kind):
+    root, report = fixture(tmp_path, kind)
+    documents = report["processes"][0]["http"]
+    shared = load(root, documents["revision:branch-alt:initial"])["response"]
+    original = load(root, documents["revision:branch:initial"])["response"]
+    assert shared["content_hash"] == original["content_hash"]
+    assert shared["revision_branch_id"] == original["branch_id"] == "branch"
+    assert shared["branch_id"] == ACTIVE and shared["is_shared_revision"] is True
+    assert validate_restart_report(root / "result.json", SHA, kind) == report
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind", ["worker", "extension"])
+@pytest.mark.parametrize("request_role, other", [
+    ("revision:branch:initial", "revision:branch:original-head"),
+    ("revision:branch:original-head", "revision:branch:initial"),
+    ("revision:branch-alt:initial", "revision:branch-alt:active-head"),
+    ("revision:branch-alt:active-head", "revision:branch-alt:initial"),
+    ("revision:branch-alt:source-before", "revision:branch-alt:initial"),
+    ("revision:branch-alt:source-before", "revision:branch-alt:active-head"),
+    ("revision:branch-alt:initial", "revision:branch:initial"),
+])
+def test_valid_detail_for_another_request_cannot_answer_both_processes(tmp_path, kind, request_role, other):
+    root, report = fixture(tmp_path, kind)
+    replacement = load(root, report["processes"][0]["http"][other])["response"]
+    # Leave the request URL, response hash and database intact. Supply the
+    # same genuine but misplaced response in both snapshots and recompute their digests.
+    mutate_http(root, report, request_role, lambda c: c.update(response=replacement))
+    with pytest.raises(ValueError, match="Saved detail differs from requested"):
+        validate_restart_report(root / "result.json", SHA, kind)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("role, updates, message", [
+    ("revision:branch-alt:active-head", {"run_id": "foreign"}, "Saved detail"),
+    ("revision:branch-alt:initial", {"is_shared_revision": False}, "shared flag"),
+    ("revision:branch-alt:active-head", {"is_branch_head": 1}, "HEAD flag"),
+    ("revision:branch-alt:active-head", {"content_hash_algorithm": "other"}, "hash algorithm"),
+    ("history:branch-alt", {"run_id": "foreign"}, "History scope"),
+    ("history:branch", {"branch_id": ACTIVE}, "History scope"),
+    ("history:branch", {"next_before_sequence": 1}, "reachability"),
+    ("history:branch", {"has_more_older": 0}, "truncated"),
+    ("history:branch", {"total_count": 2.0}, "Incomplete"),
+])
+def test_rehashed_scope_and_type_substitutions(tmp_path, role, updates, message):
+    root, report = fixture(tmp_path)
+    mutate_http(root, report, role, lambda c: c["response"].update(updates))
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("updates, message", [
+    ({"revision_branch_id": ACTIVE}, "origin"),
+    ({"parent_revision_id": "active-head"}, "parent"),
+    ({"sequence": True}, "sequence"),
+    ({"sequence": 7}, "sequence"),
+    ({"is_shared_revision": 1}, "shared flag"),
+    ({"is_branch_head": True}, "HEAD flag"),
+    ({"content_hash_algorithm": "other"}, "hash algorithm"),
+])
+def test_rehashed_index_fields_must_match_retained_lineage(tmp_path, updates, message):
+    root, report = fixture(tmp_path, "extension")
+    mutate_http(root, report, "history:branch-alt",
+                lambda c: c["response"]["saved_revisions"][0].update(updates))
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(root / "result.json", SHA, "extension")
+
+
+@pytest.mark.pr_critical
+def test_shortened_history_cannot_elect_a_new_first_revision(tmp_path):
+    root, report = fixture(tmp_path)
+    for process in report["processes"]:
+        del process["http"]["revision:branch:initial"]
+
+    def truncate(capture):
+        history = capture["response"]
+        history["saved_revisions"].pop(0)
+        history["total_count"] -= 1
+
+    mutate_http(root, report, "history:branch", truncate)
+    with pytest.raises(ValueError, match="complete retained parent chain"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+def test_process_equality_is_type_sensitive(tmp_path):
+    root, report = fixture(tmp_path)
+    mutate_http(root, report, "run", lambda c: c["response"].update(audit_field=True))
+    mutate_first_process_http(root, report, "run", lambda c: c["response"].update(audit_field=1))
+    with pytest.raises(ValueError, match="changed authenticated"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("extra, message", [
+    (b'"revision_id": "active-head",', "Duplicate JSON field"),
+    (b'"ignored": 1e500,', "Nonfinite"),
+    (b'"ignored": NaN,', "Nonfinite"),
+])
+def test_ambiguous_raw_capture_is_rejected_after_rehash(tmp_path, extra, message):
+    root, report = fixture(tmp_path)
+    role = "revision:branch-alt:initial"
+    refs = report["processes"][0]["http"]
+    path = refs[role]["path"]
+    raw = (root / path).read_bytes()
+    marker = b'"response": {'
+    assert raw.count(marker) == 1
+    refs[role] = artifact(root, path, raw.replace(marker, marker + extra))
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(persist(root, report), SHA, "worker")

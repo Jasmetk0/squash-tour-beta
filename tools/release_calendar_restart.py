@@ -10,6 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sqlite3
@@ -64,12 +65,31 @@ def reference(path, root):
     return {"path": path.relative_to(root).as_posix(), "sha256": digest(path)}
 
 
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate JSON field in restart evidence")
+        result[key] = value
+    return result
+
+
+def _finite(value):
+    number = float(value)
+    require(math.isfinite(number), "Nonfinite restart evidence")
+    return number
+
+
+def _load_evidence(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields,
+                      parse_float=_finite, parse_constant=_finite)
+
+
 def read_reference(root, ref, *, json_value=True):
     require(isinstance(ref, dict), "Missing artifact reference")
     path = safe_path(root, ref.get("path"))
     require(re.fullmatch(r"[a-f0-9]{64}", str(ref.get("sha256"))) is not None, "Invalid artifact hash")
     require(digest(path) == ref["sha256"], "Artifact bytes changed")
-    return json.loads(path.read_text(encoding="utf-8")) if json_value else path
+    return _load_evidence(path) if json_value else path
 
 
 def calendar(kind, seasons=2):
@@ -159,6 +179,16 @@ def paths_for(identity):
     return "/run-containers/" + rid, "/admin/runs/" + rid
 
 
+def _selected_revisions(history, branch, identity):
+    bid = branch["branch_id"]
+    ids = [row["revision_id"] for row in history["saved_revisions"]]
+    require(ids and len(ids) == len(set(ids)) and history["has_more_older"] is False, "History is truncated or duplicated")
+    selected = {ids[0], branch["saved_head_revision_id"]}
+    selected.update(t["original_command"]["expected_revision_id"] for t in identity["tasks"] if t["branch_id"] == bid)
+    require(selected <= set(ids), "Task source is outside reachable history")
+    return sorted(selected)
+
+
 def snapshot(read, identity):
     run_root, admin_root = paths_for(identity)
     result = {"run": read("run", run_root),
@@ -172,12 +202,7 @@ def snapshot(read, identity):
         result["tasks:" + bid] = read("tasks:" + bid, route + "/authoritative-simulation/full-simulation/tasks")
         history = read("history:" + bid, history_path + "?limit=200")
         result["history:" + bid] = history
-        ids = [row["revision_id"] for row in history["saved_revisions"]]
-        require(ids and len(ids) == len(set(ids)) and not history["has_more_older"], "History is truncated or duplicated")
-        selected = {ids[0], branch["saved_head_revision_id"]}
-        selected.update(t["original_command"]["expected_revision_id"] for t in identity["tasks"] if t["branch_id"] == bid)
-        require(selected <= set(ids), "Task source is outside reachable history")
-        for revision in sorted(selected):
+        for revision in _selected_revisions(history, branch, identity):
             key = "revision:" + bid + ":" + revision
             result[key] = read(key, history_path + "/" + quote(revision, safe=""))
     route = admin_root + "/branches/" + quote(identity["active_branch_id"], safe="") + "/calendar-tour"
@@ -209,8 +234,12 @@ def _check_branch_tour(value, branch, identity, kind):
     require(len(view["players"]) == 4, "Fixture population differs")
 
 
-def _check_saved_detail(detail, items, identity):
-    require(detail["run_id"] == identity["run_id"] and detail["revision_id"] in {i["revision_id"] for i in items}, "Foreign Saved detail")
+def _check_saved_detail(detail, identity, branch, requested):
+    # The origin of a shared revision may differ from the requested Branch.
+    # Both the route and the returned envelope must identify the request.
+    require((detail["run_id"], detail["branch_id"], detail["revision_id"]) ==
+            (identity["run_id"], branch["branch_id"], requested),
+            "Saved detail differs from requested Run, Branch or revision")
     require(isinstance(detail["payload"], dict) and re.fullmatch(r"[a-f0-9]{64}", detail["content_hash"]), "Malformed Saved detail")
     fields = {key: detail[key] for key in ("revision_id", "run_id", "sequence",
               "parent_revision_id", "kind", "payload_schema_version", "payload", "change_summary")}
@@ -222,14 +251,18 @@ def _check_saved_detail(detail, items, identity):
 def _check_branch_history(value, branch, identity, kind):
     bid, head = branch["branch_id"], branch["saved_head_revision_id"]
     history = value["history:" + bid]
-    require(history["saved_head_revision_id"] == head and not history["has_more_older"], "History HEAD or reachability differs")
+    require((history["run_id"], history["branch_id"]) == (identity["run_id"], bid), "History scope differs")
+    require(history["saved_head_revision_id"] == head and history["next_before_sequence"] is None,
+            "History HEAD or reachability differs")
     items = history["saved_revisions"]
-    require(history["total_count"] == len(items) and items[-1]["revision_id"] == head, "Incomplete history")
-    require(all(item["content_hash"] == identity["saved_revision_hashes"].get(item["revision_id"])
-                for item in items), "History index differs from retained Saved hashes")
-    details = [v for k, v in value.items() if k.startswith("revision:" + bid + ":")]
-    for detail in details:
-        _check_saved_detail(detail, items, identity)
+    require(type(history["total_count"]) is int and history["total_count"] == len(items), "Incomplete history")
+    require(items[-1]["revision_id"] == head, "Incomplete history")
+    for item in items:
+        expected = identity["saved_revision_hashes"][item["revision_id"]]
+        require(item["content_hash"] == expected, "History index differs from retained Saved hashes")
+    for requested in _selected_revisions(history, branch, identity):
+        detail = value["revision:" + bid + ":" + requested]
+        _check_saved_detail(detail, identity, branch, requested)
     current = value["revision:" + bid + ":" + head]
     require(current["payload"]["run"]["run_calendar"] == calendar(kind), "Saved HEAD horizon differs")
 
@@ -304,7 +337,7 @@ def _read_report(path, expected_sha, kind):
     require(re.fullmatch(r"[a-f0-9]{40}", expected_sha) is not None, "Expected full commit SHA")
     root = path.parent.resolve()
     require(not path.is_symlink(), "Symlink report")
-    report = json.loads(path.read_text(encoding="utf-8"))
+    report = _load_evidence(path)
     require((report["schema_version"], report["tested_sha"], report["kind"], report["status"]) ==
             (SCHEMA, expected_sha, kind, "passed"), "Restart report identity/status differs")
     require(report["release_approved"] is False and report["error"] is None, "Invalid release or error claim")
@@ -312,6 +345,44 @@ def _read_report(path, expected_sha, kind):
     require(report["configuration"] == {"calendar": calendar(kind), "http_timeout_seconds": 120,
             "scope": "post_pytest_read_only_process_reopening"}, "Restart configuration differs")
     return root, report
+
+
+def _retained_lineage(database, run_id):
+    # Reconstruct the parent chain independently of the reported identities.
+    # Read only structural columns, including unselected interior revisions.
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("PRAGMA query_only=ON")
+        rows = db.execute(
+            "SELECT revision_id, branch_id, sequence, parent_revision_id "
+            "FROM branch_saved_revisions WHERE run_id=?", (run_id,)
+        )
+        return {rid: (origin, sequence, parent) for rid, origin, sequence, parent in rows}
+
+
+def _verify_entry(item, branch, record):
+    origin, sequence, parent = record
+    require((item["revision_branch_id"], item["parent_revision_id"]) == (origin, parent),
+            "Saved origin or parent differs")
+    require(type(item["sequence"]) is int and item["sequence"] == sequence, "Saved sequence differs")
+    require(item["is_branch_head"] is (item["revision_id"] == branch["saved_head_revision_id"]),
+            "Saved HEAD flag differs")
+    require(item["is_shared_revision"] is (origin != branch["branch_id"]), "Saved shared flag differs")
+    require(item["content_hash_algorithm"] == "sha256", "Saved hash algorithm differs")
+
+
+def _verify_lineage(state, identity, lineage):
+    for branch in identity["branches"]:
+        bid = branch["branch_id"]
+        history = state["history:" + bid]
+        previous = None
+        for item in history["saved_revisions"]:
+            rid = item["revision_id"]
+            record = lineage[rid]
+            require(record[2] == previous, "Saved history is not the complete retained parent chain")
+            _verify_entry(item, branch, record)
+            previous = rid
+        for rid in _selected_revisions(history, branch, identity):
+            _verify_entry(state["revision:" + bid + ":" + rid], branch, lineage[rid])
 
 
 def _check_retained_database(root, report, kind):
@@ -327,7 +398,7 @@ def _check_retained_database(root, report, kind):
     require(report["database_before_sha256"] == report["database_after_sha256"] == dbref["sha256"], "Probe modified SQLite bytes")
     identity = database_identity(database, kind)
     require(report["identities"] == identity, "Retained database identity differs")
-    return identity, executed_database
+    return identity, executed_database, _retained_lineage(database, identity["run_id"])
 
 
 def _check_process_identity(process, index, executed_database):
@@ -383,7 +454,7 @@ def _read_process_snapshot(root, process, identity, kind):
 
 def _validate_report(path, expected_sha, kind):
     root, report = _read_report(path, expected_sha, kind)
-    identity, executed_database = _check_retained_database(root, report, kind)
+    identity, executed_database, lineage = _check_retained_database(root, report, kind)
     processes = report["processes"]
     require(len(processes) == 2 and len({p["pid"] for p in processes}) == 2, "Two distinct processes required")
     phases, previous_stop, source_manifest = [], None, None
@@ -392,7 +463,8 @@ def _validate_report(path, expected_sha, kind):
         previous_stop = _check_process_chronology(process, previous_stop)
         source_manifest = _check_process_sources(root, process, index, source_manifest)
         phases.append(_read_process_snapshot(root, process, identity, kind))
-    require(phases[0] == phases[1], "Process restart changed authenticated state")
+    require(_json_bytes(phases[0]) == _json_bytes(phases[1]), "Process restart changed authenticated state")
+    _verify_lineage(phases[0], identity, lineage)
     return report
 
 

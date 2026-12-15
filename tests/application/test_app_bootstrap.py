@@ -5,6 +5,7 @@ import importlib
 import sys
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 from sqlalchemy import inspect, make_url
@@ -33,13 +34,17 @@ def test_create_app_does_not_build_runtime_during_construction(monkeypatch, tmp_
 
 
 def _absolute_url(path):
-    value = f"sqlite:///{path}"
-    parsed = make_url(value)
-    # A literal '?' in a POSIX temporary directory is a URL delimiter.
-    # Fail before SQLite can open the truncated prefix or consume options.
-    if parsed.query or parsed.database != str(path):
-        raise ValueError("temporary path changed during SQLite URL parsing")
-    return value
+    # Resolve before I/O. A literal '?' starts a query and SQLAlchemy 2.1
+    # can also unescape an existing %xx in a POSIX or Windows directory.
+    raw = str(path)
+    for candidate in (raw, quote(raw, safe="/:")):
+        if "?" in candidate:
+            continue
+        value = f"sqlite:///{candidate}"
+        parsed = make_url(value)
+        if parsed.database == raw and not parsed.query:
+            return value
+    raise ValueError("temporary path changed during SQLite URL parsing")
 
 
 @contextmanager

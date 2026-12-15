@@ -147,8 +147,34 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
   it('blocks stale Saved Head or mismatched source fingerprint',async()=>{
     ctx.previewHead='old-revision'
     mount();await selectTarget()
+    expect(screen.getByRole('checkbox')).toBeDisabled()
     expect(screen.getByRole('button',{name:'Potvrdit do Working Draftu'})).toBeDisabled()
     expect(api.confirmATPReference).not.toHaveBeenCalled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    {lastDigit:'a',blocked:true},
+    {lastDigit:'b',blocked:false}
+  ])('checks the entire Setup fingerprint at the same Saved Head (blocked=$blocked)',async({lastDigit,blocked})=>{
+    const prefix='a'.repeat(63)
+    ctx.sourceFingerprint=prefix+'b'
+    const response=preview()
+    response.document_identity.source_fingerprint=prefix+lastDigit
+    api.previewATPReference.mockResolvedValue(response)
+    mount();await selectTarget()
+    const approval=screen.getByRole('checkbox')
+    const confirm=screen.getByRole('button',{name:'Potvrdit do Working Draftu'})
+    expect(approval).toHaveProperty('disabled',blocked)
+    expect(confirm).toBeDisabled()
+    await userEvent.click(approval)
+    expect(confirm).toHaveProperty('disabled',blocked)
+    if(blocked){
+      expect(screen.getByRole('alert')).toHaveTextContent('Náhled neodpovídá')
+      await userEvent.click(confirm)
+    }
+    expect(api.confirmATPReference).not.toHaveBeenCalled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 
   it('requires an explicit decision for locally diverged Category data',async()=>{

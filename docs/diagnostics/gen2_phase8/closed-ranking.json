@@ -1,0 +1,1313 @@
+{
+  "phase": 8,
+  "pr": 2218,
+  "units": "Each measures vector is A mean, B mean, percent delta. Times in seconds, memory in KiB, db and Linux physical/logical I/O in bytes. syscr/syscw are counts. Parent HWM is the largest process high water across play and restart. OS caches were not artificially dropped.",
+  "method": "A/B/B/A from identical SQLite bytes per runner. Separate artificial growth of 80 closed editions, 43 rows each, 100 warm reads of the end. Growth clocks only the reads after appending. The W52 fixture of 256 players measures three weeks after one prior week, plus cold reopen and unanchored replay. Proof includes every command, logical state, saved revision, ranking, inspected root and match. Do not compare raw W52 times across runners.",
+  "negative": "RP8NEG order is result body, result segment, submission body, submission segment. true means missing data was refused. RP8REAL removes a previous row on a second SQLite connection after a successful read on an actual W52 position, verifies rejection in B, then reinstates the original bytes and checks the published projection. A warm tuple on the old branch could hide damage. This does not imply a damaged Saved revision passed a full independent replay.",
+  "scope": "Retained result/edition digests are bound to verified closed entries. This alone does not establish completeness of the live summary, expiration or final Race. The original signed state, schedules and award coverage checks remain necessary. #2218 adds an integrity check with a cost. No end-to-end speedup claimed.",
+  "trials": [
+    {
+      "id": 49422259829,
+      "job": 152125468383,
+      "diagnostic": "be1a7f6b87f520346f6d2c2d9d6186e958135181",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "candidate": "494687fa72364dc49e5768043f2f6678d17b09e3",
+      "host": [
+        "Ubuntu",
+        "Architecture: x86_64",
+        "CPU(s): 4",
+        "Model name: INTEL(R) XEON(R) PLATINUM 8573C",
+        "Mem: 15982 1255 11230 46 3887 14726"
+      ],
+      "tests": [
+        "29 passed, 206 warnings in 64.04s (0:01:04)"
+      ],
+      "checks": [
+        "RP8NEG A0 [false, false, false, false]",
+        "RP8NEG B1 [true, true, true, true]",
+        "RP8NEG B2 [true, true, true, true]",
+        "RP8NEG A3 [false, false, false, false]"
+      ],
+      "real": [],
+      "growth": [
+        {
+          "tag": "A0",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.455156,
+                "cpu": 0.455063,
+                "rchar": 10024,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.10604,
+                "cpu": 0.106001,
+                "rchar": 1260,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.000961,
+                "cpu": 0.00096,
+                "rchar": 126,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 64880
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.16179,
+                "cpu": 0.161772,
+                "rchar": 10266,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.031012,
+                "cpu": 0.031008,
+                "rchar": 1290,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001066,
+                "cpu": 0.001066,
+                "rchar": 129,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 79240
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "B1",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.099403,
+                "cpu": 0.099344,
+                "rchar": 9463,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.02264,
+                "cpu": 0.022612,
+                "rchar": 1190,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001678,
+                "cpu": 0.001677,
+                "rchar": 119,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 64140
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.915294,
+                "cpu": 0.915567,
+                "rchar": 9770,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.209989,
+                "cpu": 0.210033,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001539,
+                "cpu": 0.001538,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 84880
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "B2",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.099346,
+                "cpu": 0.099347,
+                "rchar": 9525,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.020751,
+                "cpu": 0.020753,
+                "rchar": 1200,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001605,
+                "cpu": 0.001605,
+                "rchar": 120,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 63532
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.926876,
+                "cpu": 0.92684,
+                "rchar": 9778,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.216813,
+                "cpu": 0.21681,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001598,
+                "cpu": 0.001597,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 84396
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "A3",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.492233,
+                "cpu": 0.492057,
+                "rchar": 9525,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.113087,
+                "cpu": 0.113067,
+                "rchar": 1200,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.000963,
+                "cpu": 0.000963,
+                "rchar": 120,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 63608
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.162093,
+                "cpu": 0.162094,
+                "rchar": 9778,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.031229,
+                "cpu": 0.03123,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.00111,
+                "cpu": 0.001109,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 78552
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        }
+      ],
+      "play": [
+        {
+          "tag": "A0",
+          "proof": "c2d3c60668896886e20e313ee9a5007da97efb78ec4ce27fd1cf8832d081a04d",
+          "week_wall": 22.422226583000025,
+          "week_cpu": 22.297405474,
+          "transition": 0.923557503999973,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.084233785000038,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.355876745,
+              "child_cpu": 0.000619,
+              "parent_hwm_kib": 585632,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.452381,
+              "cpu": 26.320231,
+              "rchar": 42852981,
+              "wchar": 29081253,
+              "syscr": 5816,
+              "syscw": 11121,
+              "read_bytes": 0,
+              "write_bytes": 29958144
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.010366250000004129
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.164738593,
+              "child_cpu": 0.000572,
+              "parent_hwm_kib": 616876,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.139698,
+              "cpu": 26.131318,
+              "rchar": 32217195,
+              "wchar": 63203,
+              "syscr": 3220,
+              "syscw": 37,
+              "read_bytes": 0,
+              "write_bytes": 86016
+            }
+          ],
+          "opens": [
+            0.9095028840000055,
+            0.9721306049999896
+          ]
+        },
+        {
+          "tag": "B1",
+          "proof": "c2d3c60668896886e20e313ee9a5007da97efb78ec4ce27fd1cf8832d081a04d",
+          "week_wall": 22.310779808000007,
+          "week_cpu": 22.192792233,
+          "transition": 0.9041499319999389,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.199418748000028,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.208520019,
+              "child_cpu": 0.00075,
+              "parent_hwm_kib": 582656,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.300183,
+              "cpu": 26.172468,
+              "rchar": 42896351,
+              "wchar": 29081237,
+              "syscr": 5828,
+              "syscw": 11121,
+              "read_bytes": 0,
+              "write_bytes": 29958144
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.011192054000048302
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.287127078,
+              "child_cpu": 0.000606,
+              "parent_hwm_kib": 631580,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.266593,
+              "cpu": 26.254465,
+              "rchar": 32228176,
+              "wchar": 49124,
+              "syscr": 3223,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            0.888153955000007,
+            0.9957807719999892
+          ]
+        },
+        {
+          "tag": "B2",
+          "proof": "c2d3c60668896886e20e313ee9a5007da97efb78ec4ce27fd1cf8832d081a04d",
+          "week_wall": 22.685682102999976,
+          "week_cpu": 22.52692237,
+          "transition": 0.920960541999932,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.411210486000016,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.668652307,
+              "child_cpu": 0.000596,
+              "parent_hwm_kib": 579584,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.805297,
+              "cpu": 26.635527,
+              "rchar": 42896343,
+              "wchar": 29081247,
+              "syscr": 5827,
+              "syscw": 11121,
+              "read_bytes": 0,
+              "write_bytes": 29958144
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.011665324999967197
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.683396865,
+              "child_cpu": 0.000607,
+              "parent_hwm_kib": 621640,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.664121,
+              "cpu": 26.650062,
+              "rchar": 32228176,
+              "wchar": 49123,
+              "syscr": 3221,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            0.944439253999974,
+            1.087037123000016
+          ]
+        },
+        {
+          "tag": "A3",
+          "proof": "c2d3c60668896886e20e313ee9a5007da97efb78ec4ce27fd1cf8832d081a04d",
+          "week_wall": 22.78360921799998,
+          "week_cpu": 22.634247337000005,
+          "transition": 0.9235307159999024,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.461872024,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.807929125,
+              "child_cpu": 0.00061,
+              "parent_hwm_kib": 586140,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.934727,
+              "cpu": 26.775002,
+              "rchar": 42852973,
+              "wchar": 29081246,
+              "syscr": 5816,
+              "syscw": 11121,
+              "read_bytes": 0,
+              "write_bytes": 29958144
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.011404072999994241
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.700921165,
+              "child_cpu": 0.000785,
+              "parent_hwm_kib": 622744,
+              "db_bytes": 14282752
+            },
+            {
+              "op": "footprint",
+              "wall": 26.67892,
+              "cpu": 26.667674,
+              "rchar": 32221669,
+              "wchar": 49118,
+              "syscr": 3218,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            0.9611378029999855,
+            1.0481111740000415
+          ]
+        }
+      ],
+      "measures": {
+        "tour.results/growth/wall": [
+          0.473695,
+          0.099375,
+          -79.021395
+        ],
+        "tour.results/growth/cpu": [
+          0.47356,
+          0.099346,
+          -79.02156
+        ],
+        "tour.results/last10/wall": [
+          0.109563,
+          0.021695,
+          -80.198241
+        ],
+        "tour.results/last10/cpu": [
+          0.109534,
+          0.021683,
+          -80.204777
+        ],
+        "tour.results/hot100/wall": [
+          0.000962,
+          0.001642,
+          70.634096
+        ],
+        "tour.results/hot100/cpu": [
+          0.000962,
+          0.001641,
+          70.670827
+        ],
+        "tour.submissions/growth/wall": [
+          0.161941,
+          0.921085,
+          468.776379
+        ],
+        "tour.submissions/growth/cpu": [
+          0.161933,
+          0.921204,
+          468.879413
+        ],
+        "tour.submissions/last10/wall": [
+          0.031121,
+          0.213401,
+          585.724844
+        ],
+        "tour.submissions/last10/cpu": [
+          0.031119,
+          0.213421,
+          585.823773
+        ],
+        "tour.submissions/hot100/wall": [
+          0.001088,
+          0.001569,
+          44.163603
+        ],
+        "tour.submissions/hot100/cpu": [
+          0.001087,
+          0.001567,
+          44.137931
+        ],
+        "week_wall": [
+          22.602918,
+          22.498231,
+          -0.463157
+        ],
+        "week_cpu": [
+          22.465826,
+          22.359857,
+          -0.47169
+        ],
+        "transition": [
+          0.923544,
+          0.912555,
+          -1.189859
+        ],
+        "replay": [
+          22.273053,
+          22.305315,
+          0.144846
+        ],
+        "parent_hwm_kib": [
+          619810,
+          626610,
+          1.09711
+        ],
+        "db_bytes": [
+          14282752,
+          14282752,
+          0
+        ]
+      },
+      "input_sha256": "d42aeb31d06f9a91c444e775739718c887c6f1f31eab117ce7a12164fb1ef653"
+    },
+    {
+      "id": 49423313333,
+      "job": 152129086518,
+      "diagnostic": "02fc13c9e12db9932eeb257068ecfead0827db86",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "candidate": "819d433d357fc3ce72f7c052ec1fb86c925a6eb8",
+      "host": [
+        "Ubuntu",
+        "Architecture: x86_64",
+        "CPU(s): 4",
+        "Model name: AMD EPYC 9V74 80-Core Processor",
+        "Mem: 15983 1297 11186 45 3889 14685"
+      ],
+      "tests": [
+        "37 passed, 206 warnings in 72.34s (0:01:12)"
+      ],
+      "checks": [
+        "RP8NEG A0 [false, false, false, false]",
+        "RP8NEG B1 [true, true, true, true]",
+        "RP8NEG B2 [true, true, true, true]",
+        "RP8NEG A3 [false, false, false, false]"
+      ],
+      "real": [
+        "RP8REAL A0 {\"tour.results\": {\"count\": 136, \"digest\": \"525b86332ec57e9255347d0ada71e4ad8a1018c0514fd9c9bf5c0c00cdfea295\", \"refused_missing\": false}, \"tour.submissions\": {\"count\": 136, \"digest\": \"c25cfc7e21e8a1c970f16b130f990ed6cf26c5cd7dda7db2781102953c68445e\", \"refused_missing\": false}}",
+        "RP8REAL B1 {\"tour.results\": {\"count\": 136, \"digest\": \"525b86332ec57e9255347d0ada71e4ad8a1018c0514fd9c9bf5c0c00cdfea295\", \"refused_missing\": true}, \"tour.submissions\": {\"count\": 136, \"digest\": \"c25cfc7e21e8a1c970f16b130f990ed6cf26c5cd7dda7db2781102953c68445e\", \"refused_missing\": true}}",
+        "RP8REAL B2 {\"tour.results\": {\"count\": 136, \"digest\": \"525b86332ec57e9255347d0ada71e4ad8a1018c0514fd9c9bf5c0c00cdfea295\", \"refused_missing\": true}, \"tour.submissions\": {\"count\": 136, \"digest\": \"c25cfc7e21e8a1c970f16b130f990ed6cf26c5cd7dda7db2781102953c68445e\", \"refused_missing\": true}}",
+        "RP8REAL A3 {\"tour.results\": {\"count\": 136, \"digest\": \"525b86332ec57e9255347d0ada71e4ad8a1018c0514fd9c9bf5c0c00cdfea295\", \"refused_missing\": false}, \"tour.submissions\": {\"count\": 136, \"digest\": \"c25cfc7e21e8a1c970f16b130f990ed6cf26c5cd7dda7db2781102953c68445e\", \"refused_missing\": false}}"
+      ],
+      "growth": [
+        {
+          "tag": "A0",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.496833,
+                "cpu": 0.496563,
+                "rchar": 10024,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.113199,
+                "cpu": 0.113189,
+                "rchar": 1260,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.000943,
+                "cpu": 0.000877,
+                "rchar": 126,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 65104
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.154358,
+                "cpu": 0.154347,
+                "rchar": 10266,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.029886,
+                "cpu": 0.029884,
+                "rchar": 1290,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001086,
+                "cpu": 0.001084,
+                "rchar": 129,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 79424
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "B1",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.101999,
+                "cpu": 0.102012,
+                "rchar": 9463,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.020912,
+                "cpu": 0.02092,
+                "rchar": 1190,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001787,
+                "cpu": 0.001787,
+                "rchar": 119,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 64388
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.92211,
+                "cpu": 0.92201,
+                "rchar": 9770,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.227262,
+                "cpu": 0.227238,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001982,
+                "cpu": 0.001981,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 85644
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "B2",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.119412,
+                "cpu": 0.118805,
+                "rchar": 9525,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.023549,
+                "cpu": 0.023557,
+                "rchar": 1200,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.002025,
+                "cpu": 0.002026,
+                "rchar": 120,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 63744
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.910483,
+                "cpu": 0.910366,
+                "rchar": 9778,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.21084,
+                "cpu": 0.21085,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.00199,
+                "cpu": 0.001988,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 85080
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        },
+        {
+          "tag": "A3",
+          "series": {
+            "tour.results": {
+              "proof": "6d06518f307846dea279758925325b8cb6e8206103b9c959247bc78fb00dc740",
+              "growth": {
+                "wall": 0.476527,
+                "cpu": 0.476491,
+                "rchar": 9765,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.111122,
+                "cpu": 0.111126,
+                "rchar": 1230,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.000866,
+                "cpu": 0.000866,
+                "rchar": 123,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 63740
+            },
+            "tour.submissions": {
+              "proof": "4313607455b8fbe06f005d031592ed4d7bfbdc5d00309b692e1f89eefa083734",
+              "growth": {
+                "wall": 0.156591,
+                "cpu": 0.15657,
+                "rchar": 10018,
+                "wchar": 0,
+                "syscr": 160,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "last10": {
+                "wall": 0.030968,
+                "cpu": 0.030968,
+                "rchar": 1260,
+                "wchar": 0,
+                "syscr": 20,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "hot100": {
+                "wall": 0.001078,
+                "cpu": 0.001076,
+                "rchar": 126,
+                "wchar": 0,
+                "syscr": 2,
+                "syscw": 0,
+                "read_bytes": 0,
+                "write_bytes": 0
+              },
+              "rss": 78616
+            }
+          },
+          "db": 1572864,
+          "wal": 4128272
+        }
+      ],
+      "play": [
+        {
+          "tag": "A0",
+          "proof": "07f663b63b13e8fd6b7d1333dd0bb6f783d2b77d7a5efb813610dfd86acad9ef",
+          "week_wall": 22.401663649,
+          "week_cpu": 22.169530963999996,
+          "transition": 0.9321828509999932,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.176580823999984,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.64443784,
+              "child_cpu": 0.000696,
+              "parent_hwm_kib": 586968,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 26.849172,
+              "cpu": 26.606383,
+              "rchar": 42897884,
+              "wchar": 29200516,
+              "syscr": 5827,
+              "syscw": 11170,
+              "read_bytes": 0,
+              "write_bytes": 30076928
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.012665334000018902
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.596202895,
+              "child_cpu": 0.000696,
+              "parent_hwm_kib": 620160,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 26.596988,
+              "cpu": 26.560128,
+              "rchar": 32208827,
+              "wchar": 63203,
+              "syscr": 3218,
+              "syscw": 37,
+              "read_bytes": 0,
+              "write_bytes": 86016
+            }
+          ],
+          "opens": [
+            1.1518048769999893,
+            1.2272154260000434
+          ]
+        },
+        {
+          "tag": "B1",
+          "proof": "07f663b63b13e8fd6b7d1333dd0bb6f783d2b77d7a5efb813610dfd86acad9ef",
+          "week_wall": 23.341041056999984,
+          "week_cpu": 22.311498864,
+          "transition": 0.9365662489998954,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 23.225472492999984,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.740089317,
+              "child_cpu": 0.000705,
+              "parent_hwm_kib": 583008,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 27.744289,
+              "cpu": 26.701937,
+              "rchar": 42943776,
+              "wchar": 29200508,
+              "syscr": 5838,
+              "syscw": 11170,
+              "read_bytes": 0,
+              "write_bytes": 30076928
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.012401470999975572
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 27.841725459,
+              "child_cpu": 0.000714,
+              "parent_hwm_kib": 623376,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 27.832524,
+              "cpu": 27.805129,
+              "rchar": 32222330,
+              "wchar": 49124,
+              "syscr": 3220,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            1.1430570879999777,
+            1.2321216500000105
+          ]
+        },
+        {
+          "tag": "B2",
+          "proof": "07f663b63b13e8fd6b7d1333dd0bb6f783d2b77d7a5efb813610dfd86acad9ef",
+          "week_wall": 23.46105645900002,
+          "week_cpu": 22.911606091999996,
+          "transition": 0.9513503119999314,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.320537119999983,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 27.619677091,
+              "child_cpu": 0.000703,
+              "parent_hwm_kib": 582444,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 28.143975,
+              "cpu": 27.584236,
+              "rchar": 42943768,
+              "wchar": 29200518,
+              "syscr": 5838,
+              "syscw": 11170,
+              "read_bytes": 0,
+              "write_bytes": 30076928
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.012501462000045649
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.689420355,
+              "child_cpu": 0.000696,
+              "parent_hwm_kib": 628712,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 26.699188,
+              "cpu": 26.654751,
+              "rchar": 32222330,
+              "wchar": 49124,
+              "syscr": 3221,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            1.22214750400002,
+            1.1775525569999559
+          ]
+        },
+        {
+          "tag": "A3",
+          "proof": "07f663b63b13e8fd6b7d1333dd0bb6f783d2b77d7a5efb813610dfd86acad9ef",
+          "week_wall": 22.297600860999978,
+          "week_cpu": 22.052082016,
+          "transition": 0.934470991000012,
+          "commands": 97,
+          "matches": 112,
+          "saved": 65,
+          "replay": 22.177806962999966,
+          "metrics": [
+            {
+              "op": "closed",
+              "parent_cpu": 26.462271883,
+              "child_cpu": 0.000704,
+              "parent_hwm_kib": 577304,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 26.686073,
+              "cpu": 26.427636,
+              "rchar": 42897876,
+              "wchar": 29200508,
+              "syscr": 5827,
+              "syscw": 11170,
+              "read_bytes": 0,
+              "write_bytes": 30076928
+            },
+            {
+              "op": "restart_inspect",
+              "wall": 0.01109253700002455
+            },
+            {
+              "op": "closed",
+              "parent_cpu": 26.548875383,
+              "child_cpu": 0.0006709999999999999,
+              "parent_hwm_kib": 627316,
+              "db_bytes": 14319616
+            },
+            {
+              "op": "footprint",
+              "wall": 26.517457,
+              "cpu": 26.513574,
+              "rchar": 32213301,
+              "wchar": 49136,
+              "syscr": 3219,
+              "syscw": 36,
+              "read_bytes": 0,
+              "write_bytes": 69632
+            }
+          ],
+          "opens": [
+            1.1507354880000094,
+            1.1952064799999675
+          ]
+        }
+      ],
+      "measures": {
+        "tour.results/growth/wall": [
+          0.48668,
+          0.110706,
+          -77.252918
+        ],
+        "tour.results/growth/cpu": [
+          0.486527,
+          0.110408,
+          -77.306809
+        ],
+        "tour.results/last10/wall": [
+          0.11216,
+          0.022231,
+          -80.179742
+        ],
+        "tour.results/last10/cpu": [
+          0.112157,
+          0.022239,
+          -80.172079
+        ],
+        "tour.results/hot100/wall": [
+          0.000905,
+          0.001906,
+          110.724157
+        ],
+        "tour.results/hot100/cpu": [
+          0.000871,
+          0.001906,
+          118.760757
+        ],
+        "tour.submissions/growth/wall": [
+          0.155475,
+          0.916297,
+          489.354846
+        ],
+        "tour.submissions/growth/cpu": [
+          0.155458,
+          0.916188,
+          489.34571
+        ],
+        "tour.submissions/last10/wall": [
+          0.030427,
+          0.219051,
+          619.923095
+        ],
+        "tour.submissions/last10/cpu": [
+          0.030426,
+          0.219044,
+          619.923749
+        ],
+        "tour.submissions/hot100/wall": [
+          0.001082,
+          0.001986,
+          83.548983
+        ],
+        "tour.submissions/hot100/cpu": [
+          0.00108,
+          0.001985,
+          83.75
+        ],
+        "week_wall": [
+          22.349632,
+          23.401049,
+          4.704402
+        ],
+        "week_cpu": [
+          22.110806,
+          22.611552,
+          2.264712
+        ],
+        "transition": [
+          0.933327,
+          0.943958,
+          1.139082
+        ],
+        "replay": [
+          22.177194,
+          22.773005,
+          2.686593
+        ],
+        "parent_hwm_kib": [
+          623738,
+          626044,
+          0.369707
+        ],
+        "db_bytes": [
+          14319616,
+          14319616,
+          0
+        ]
+      },
+      "input_sha256": "a6bd69b59ea7785f35b9421d14ea64bf44c0fbac7b85779018a71c80260376d4"
+    }
+  ]
+}

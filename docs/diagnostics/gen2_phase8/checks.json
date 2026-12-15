@@ -1,0 +1,1107 @@
+{
+  "at": "2026-12-15T00:12:44.412Z",
+  "pulls": {
+    "2189": {
+      "title": "Phase 6 | Unified Gen II Admin, FAX Finals and private career restore (internal, do not merge)",
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "CodeScene Code Health Review (buuk)",
+          152036984323,
+          "failure",
+          "CodeScene PR Check"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          151879271127,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "failure": 1,
+        "success": 33,
+        "skipped": 42
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49352474874,
+          "success"
+        ],
+        [
+          "Pre-alpha FAX Reference Preparation",
+          49352474833,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Week 61 Save Boundary Browser",
+          49352474848,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Global Slots",
+          49352474826,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Second Week Browser",
+          49352474832,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Groups Global Slots",
+          49352474834,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Same Parent Restart Browser",
+          49352474841,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Shell Browser",
+          49352474828,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49352474827,
+          "skipped"
+        ],
+        [
+          "Saved Revision Branch Review",
+          49352474860,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Saved Group Edition Browser",
+          49352474872,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Controls Browser",
+          49352475312,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Server Tasks Browser",
+          49352474846,
+          "skipped"
+        ],
+        [
+          "Native Calendar Season Boundary API",
+          49352475550,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour Browser",
+          49352475579,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49352475352,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Boundary Targets Browser",
+          49352475507,
+          "skipped"
+        ],
+        [
+          "Native career season and follow acceptance",
+          49352474835,
+          "skipped"
+        ],
+        [
+          "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          49352474861,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49352475009,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49352474844,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49352475391,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49352474849,
+          "success"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49352474868,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Overlapping Cross-season Signed",
+          49352474886,
+          "success"
+        ],
+        [
+          "Edition Entry Timing",
+          49352475438,
+          "success"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Week Transition Browser",
+          49352475375,
+          "skipped"
+        ]
+      ],
+      "threads": 79
+    },
+    "2196": {
+      "title": "Gen II Phase 8 · Stream authenticated tournament bytes in cold Admin history",
+      "head": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152086221358,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 19,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49410750942,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49410750931,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2197": {
+      "title": "Phase 8 · Validate Run identities before loopback acceptance requests",
+      "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152087447911,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeQL",
+          152087034010,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152086695446,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 11,
+        "skipped": 6
+      },
+      "workflows": [
+        [
+          "Windows preview",
+          49411221661,
+          "success"
+        ],
+        [
+          "Cross-Run Saved comparison",
+          49411221666,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49411221691,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2198": {
+      "title": "Phase 8 · Reauthenticate closed history after Restore and bind the actual title match",
+      "head": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152089196957,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 22,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Gen II hybrid platform acceptance",
+          49411351197,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49411351202,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49411351188,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2199": {
+      "title": "Gen II Phase 8 · sestavit ověřený slot bez mezikopií celých zápasů",
+      "head": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152089129414,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 19,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49411491691,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49411491643,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2200": {
+      "title": "Phase 8 · FAX | Ověřit původ každé přihlášky před losem a živou kvalifikací",
+      "head": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152089995580,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 18,
+        "skipped": 6
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Reference Preparation",
+          49411781103,
+          "skipped"
+        ],
+        [
+          "Fast CI",
+          49411781130,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2201": {
+      "title": "Phase 8 · FAX | Ověřit veřejný žebříček jednou pro edici a týden v příkazu",
+      "head": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152089792518,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 18,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49411783933,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2202": {
+      "title": "Phase 8 · Verify Finals evidence once per confirmed command",
+      "head": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "base": "work/phase8-history-ownership-20261214",
+      "base_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152095979854,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "queued": 1,
+        "in_progress": 6,
+        "success": 14,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Internal Gen II migration and fallback",
+          49413516589,
+          "success"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49413516605,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49413516587,
+          "queued"
+        ]
+      ],
+      "threads": 0
+    },
+    "2203": {
+      "title": "Phase 8 · Validate MatchEngine and Entry timing subprocess arguments",
+      "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "CodeQL",
+          152092941574,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          152091432761,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152090051691,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "in_progress": 1,
+        "success": 23,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Edition Entry Timing",
+          49412159371,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49412159384,
+          "in_progress"
+        ]
+      ],
+      "threads": 0
+    },
+    "2204": {
+      "title": "Gen II · Phase 8 — keep Admin responsive through serial history and failed worker fallback",
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152091985776,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 20,
+        "skipped": 3
+      },
+      "workflows": [
+        [
+          "Internal Gen II migration and fallback",
+          49412351767,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49412351771,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2205": {
+      "title": "Phase 8 · Opt-in FAX S2 calendar, cross-season Entry and isolated Finals authorities",
+      "head": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152092824027,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "success": 21,
+        "skipped": 6
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Reference Preparation",
+          49412649428,
+          "skipped"
+        ],
+        [
+          "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          49412649499,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49412649419,
+          "success"
+        ],
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49412649456,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49412649508,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2206": {
+      "title": "Gen II · Phase 8 — bind Saved heads to their branches and guard fork, Restore and migration",
+      "head": "035ac929f3ef9250922310291663be6db131c1bf",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152095760213,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "in_progress": 3,
+        "success": 18,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Gen II hybrid platform acceptance",
+          49413423771,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49413423788,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49413423896,
+          "in_progress"
+        ]
+      ],
+      "threads": 0
+    },
+    "2208": {
+      "title": "Phase 8 · ověřit každý slot před zápisem i při jednotlivém zápasu a vypnutém opětovném použití",
+      "head": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152101263442,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 4,
+        "in_progress": 1,
+        "success": 20
+      },
+      "workflows": [
+        [
+          "Internal Gen II migration and fallback",
+          49414781361,
+          "success"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49414781380,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49414781352,
+          "in_progress"
+        ]
+      ],
+      "threads": 0
+    },
+    "2209": {
+      "title": "Phase 8 · Protect FAX and Signed season sources when writing reports",
+      "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "CodeQL",
+          152103549585,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          152101031384,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152099529594,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 26,
+        "skipped": 4
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49414839722,
+          "success"
+        ],
+        [
+          "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          49414839667,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49414839702,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2210": {
+      "title": "Phase 8 · Bind the complete W60 announcement and published award components",
+      "head": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "base": "work/phase8-finals-evidence-20261214",
+      "base_sha": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152101926959,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 32,
+        "in_progress": 8,
+        "success": 11
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49415171247,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49415171325,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Global Slots",
+          49415171365,
+          "skipped"
+        ],
+        [
+          "Native Calendar Season Boundary API",
+          49415171471,
+          "skipped"
+        ],
+        [
+          "Saved Revision Branch Review",
+          49415171283,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49415171459,
+          "skipped"
+        ],
+        [
+          "Native career season and follow acceptance",
+          49415171279,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Groups Global Slots",
+          49415171353,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour Browser",
+          49415171409,
+          "skipped"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49415171327,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49415171408,
+          "in_progress"
+        ]
+      ],
+      "threads": 0
+    },
+    "2211": {
+      "title": "Phase 8 · Rehearse parallel W61 Finals and S2 Entry with three required Draws",
+      "head": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "base": "work/phase8-fax-s2-20261214",
+      "base_sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152103718301,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 4,
+        "in_progress": 4,
+        "queued": 4,
+        "success": 10
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49415601615,
+          "queued"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49415601695,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2212": {
+      "title": "Phase 8 · FAX | Odmítnout neúplný opakovaný příkaz bez přepsání historie",
+      "head": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152104077247,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 11,
+        "queued": 9,
+        "success": 8
+      },
+      "workflows": [
+        [
+          "Pre-alpha Full Simulation Controls Browser",
+          49415775268,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Week 61 Save Boundary Browser",
+          49415775205,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Server Tasks Browser",
+          49415775400,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Second Week Browser",
+          49415775315,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Week Transition Browser",
+          49415775246,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Same Parent Restart Browser",
+          49415775166,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Boundary Targets Browser",
+          49415775188,
+          "skipped"
+        ],
+        [
+          "Fast CI",
+          49415775309,
+          "queued"
+        ]
+      ],
+      "threads": 0
+    },
+    "2213": {
+      "title": "Phase 8 · Start the opt-in Admin without loading the stock router tree",
+      "head": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152104980251,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "queued": 1,
+        "success": 13,
+        "in_progress": 7,
+        "skipped": 18
+      },
+      "workflows": [
+        [
+          "Pre-alpha Full Simulation Boundary Targets Browser",
+          49416084184,
+          "skipped"
+        ],
+        [
+          "Native career season and follow acceptance",
+          49416084209,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour Browser",
+          49416084421,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Server Tasks Browser",
+          49416084208,
+          "skipped"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49416084239,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49416084203,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49416084234,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Overlapping Cross-season Signed",
+          49416084252,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49416084185,
+          "queued"
+        ],
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49416084136,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2214": {
+      "title": "Phase 8 · Compute ordinal weeks directly and group disciplinary zeros by player",
+      "head": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "CodeQL",
+          152108425120,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "SonarCloud Code Analysis",
+          152106001113,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152104213983,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "queued": 7,
+        "skipped": 14,
+        "success": 15,
+        "in_progress": 3
+      },
+      "workflows": [
+        [
+          "Native Calendar Season Boundary API",
+          49416186212,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49416186314,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49416186280,
+          "skipped"
+        ],
+        [
+          "Fast CI",
+          49416186396,
+          "queued"
+        ],
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49416186538,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49416186342,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2215": {
+      "title": "Gen II Phase 8 · Verify requested contribution pages once per shared segment",
+      "head": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152120765957,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 4,
+        "queued": 11,
+        "in_progress": 2,
+        "success": 5
+      },
+      "workflows": [
+        [
+          "Internal Gen II migration and fallback",
+          49420541542,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49420541422,
+          "queued"
+        ]
+      ],
+      "threads": 0
+    },
+    "2218": {
+      "title": "Phase 8 · Revalidate closed ranking and submission evidence after SQLite changes",
+      "head": "819d433d357fc3ce72f7c052ec1fb86c925a6eb8",
+      "base": "work/phase8-history-ownership-20261214",
+      "base_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [],
+      "jobs": {
+        "queued": 5
+      },
+      "workflows": [
+        [
+          "Gen II hybrid platform acceptance",
+          49426686057,
+          "queued"
+        ],
+        [
+          "Fast CI",
+          49426686042,
+          "queued"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49426686040,
+          "queued"
+        ]
+      ],
+      "threads": 0
+    }
+  }
+}

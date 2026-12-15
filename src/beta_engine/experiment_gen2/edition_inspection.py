@@ -176,6 +176,7 @@ class EditionInspection:
 
     def __init__(self):
         self.source = self.version = self.local_writes = None
+        self.scanning = None
         self.editions = self.events = ()
         self.rows = {}
 
@@ -192,7 +193,12 @@ class EditionInspection:
         """
         db = runtime.store.db
         trusted = not db.in_transaction and self._same_source(runtime, self.version)
+        scan, self.scanning = self.scanning, None
+        observed = scan is not None and scan.matches(runtime)
         yield
+        if observed and not db.in_transaction:
+            scan.changes = db.total_changes
+            self.scanning = scan
         if trusted and self.source is runtime.closed and not db.in_transaction:
             self.local_writes = db.total_changes
 

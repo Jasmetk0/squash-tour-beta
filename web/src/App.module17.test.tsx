@@ -3453,27 +3453,8 @@ describe('Module 17 pages through routes', () => {
   it('renders the Viewer MSA home route with active run status links without duplicate run navigation', async () => {
     localStorage.setItem('beta_engine:viewer_active_product_run_id', 'product-run-1')
     localStorage.setItem('beta_engine:viewer_active_run_id', 'legacy-run-1')
-    api.listRuns.mockResolvedValueOnce({ runs: [] })
-    api.getRun.mockResolvedValueOnce({
-      run: { run_id: 'legacy-run-1', season: 2027, seed: 5, next_event_index: 0, total_events: 0, completed_event_ids: [] },
-      season_state: { season: 2027, next_event_index: 0, completed_event_ids: [], ordered_events: [] }
-    })
-    api.getRunStatusSummary.mockResolvedValueOnce({
-      run_id: 'legacy-run-1',
-      season: 2027,
-      seed: 5,
-      progress: { next_event_index: 0, total_events: 0, completed_event_count: 0 },
-      finals: { qualification_available: false, result_available: false },
-      rollover: null,
-      source: null,
-      lineage: { child_run_count: 0 },
-      history_counts: { events: 0, ranking_snapshots: 0, race_snapshots: 0 }
-    })
-    api.listEvents.mockResolvedValueOnce({ run_id: 'legacy-run-1', events: [] })
-    api.listRankingSnapshots.mockResolvedValueOnce({ run_id: 'legacy-run-1', snapshots: [] })
-    api.listRaceSnapshots.mockResolvedValueOnce({ run_id: 'legacy-run-1', snapshots: [] })
-    api.getRunActivity.mockResolvedValueOnce({ run_id: 'legacy-run-1', items: [] })
-    api.getFinalsSummary.mockResolvedValueOnce({ run_id: 'legacy-run-1', season: 2027, qualification: null, result: null })
+    // Never queue a one-shot reply for a legacy reader that must remain silent.
+    // clearAllMocks would leave it pending for the next route.
     // The hub header renders before the selected Saved branch is known.
     // Hold that response so a premature read cannot race a fast mock.
     const context = viewerOfficialContext('product-run-1', 'legacy-run-1')

@@ -35,7 +35,7 @@ from beta_engine.infrastructure.db.run_entry_decision_slots import (
     restore_saved_run_entry_decision_slots,
     validate_saved_entry_match_slot_collisions,
 )
-from test_authoritative_slot_matches import session_at
+from tests.application.test_authoritative_slot_matches import session_at
 
 
 WEEK = RankingWeek(season_index=0, week=1)

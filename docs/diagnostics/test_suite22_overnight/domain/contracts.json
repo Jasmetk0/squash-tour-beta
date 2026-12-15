@@ -1,0 +1,768 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "previous": "1b9231731b16feff6b1b1706b003c622035b17ed",
+  "candidate": "790d99618221ede32acd4c9a53e8fe0c5214481f",
+  "source_line_note": "The preceding review cites B. In C the added ranking report case starts at line 319 and the counted total is checked at line 332.",
+  "reviewed_map": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "candidate": "1b9231731b16feff6b1b1706b003c622035b17ed",
+    "scope": "Original IDs identify the narrow prior check under review. All original cases stay. Check lines refer to the candidate. Caller links are static code evidence only. The group cross-check is a local domain calculation with synthetic score inputs.",
+    "contracts": [
+      {
+        "role": "Legacy Finals group reducer",
+        "old_scope": "This fixture gives three players two wins and the fourth none. Its six single-game placeholders stand for matches claiming five, five, three, three, three and three games. It exercises differential ordering among three players.",
+        "addition": "Six complete straight-game BO5 scores follow the existing Group A pairings. Wins are 2, 2, 1, 1. Group points agree within each pair at 12 and 6. Both direct winners have worse rally margins. The earlier seed wins one tie and the later seed wins the other.",
+        "expectation": "The legacy order is p4, p1, p5, p7. The direct v2 standings builder and the v3 calendar group reducer reproduce it on identical scores. Both official-style calculations use synthetic schedule metadata in a separate diagnostic.",
+        "limit": "The older FinalsEngine orders two players with equal wins by their direct match without checking group points. A proposed 3-2, 0-3, 3-2, 3-0, 3-0, 0-3 fixture gives p1 eight points and p2 fourteen. Pinning p1 first would conflict with Master section 15.14. The candidate avoids that conflict and makes no decision about replacing historical behavior.",
+        "code": [
+          "src/beta_engine/domain/finals/engine.py:167-187",
+          "src/beta_engine/domain/finals/engine.py:215-290"
+        ],
+        "references": [
+          "SQUASH_ENGINE_MASTER_VISION.md:3084-3101",
+          "src/beta_engine/domain/tournaments/group_standings_authority.py:487-519",
+          "src/beta_engine/domain/tournaments/group_standings_authority.py:542-551",
+          "src/beta_engine/domain/tournaments/calendar_groups.py:147-159",
+          "tests/domain/test_tournament_group_standings_authority.py:227-254"
+        ],
+        "callers": [
+          "src/beta_engine/api/routers/sim.py:62-68",
+          "src/beta_engine/application/api_services.py:1959-1962",
+          "src/beta_engine/application/finals_service.py:129-145",
+          "src/beta_engine/application/finals_service.py:195-196"
+        ],
+        "checks": [
+          250,
+          253,
+          254
+        ],
+        "faults": [
+          "direct"
+        ],
+        "module": "tests/domain/test_finals_engine.py",
+        "original_ids": [
+          "tests/domain/test_finals_engine.py::test_group_tiebreak_uses_head_to_head_for_two_way_match_win_tie"
+        ],
+        "added_ids": [
+          "tests/domain/test_finals_engine.py::test_finals_two_way_ties_follow_direct_wins_despite_worse_rally_margins"
+        ]
+      },
+      {
+        "role": "Calendar ranking and season closure",
+        "old_scope": "For W4, W52, W61 and W80 the 100-point result expires at the closing boundary. One active 60-point result remains. The four widths are calendar inputs to a formula.",
+        "addition": "One W4 calendar has four results first published in weeks 1 through 4 with scores 100, 30, 60 and 15. The strongest expires at the exact boundary. Best 1, Best 2 and Best 3 verify the full counted records, totals and predecessor fingerprint.",
+        "expectation": "Published totals 100, 160 and 190 become 60, 90 and 105. The 60-point result lies between the oldest and newest survivors. Best 3 also checks record order when total points are unchanged.",
+        "limit": "The existing terminal-result cohort has up to two eligible results per player. It can catch a removed cap while leaving a cap truncated to two undetected. The tests use synthetic resolved awards and perform no transition or Save.",
+        "code": [
+          "src/beta_engine/domain/rankings/calendar_official.py:258-278",
+          "src/beta_engine/domain/rankings/calendar_season_closing.py:10-45",
+          "src/beta_engine/domain/rankings/calendar_season_closing.py:51-65"
+        ],
+        "references": [
+          "SQUASH_ENGINE_MASTER_VISION.md:3682-3690",
+          "tests/domain/test_calendar_terminal_result.py:55-81"
+        ],
+        "callers": [
+          "src/beta_engine/application/native_full_simulation_closure.py:48-77"
+        ],
+        "checks": [
+          84,
+          85,
+          92,
+          93,
+          94
+        ],
+        "faults": [
+          "uncapped",
+          "two_only",
+          "late_expiry",
+          "oldest",
+          "newest"
+        ],
+        "module": "tests/domain/test_calendar_season_closing.py",
+        "original_ids": [
+          "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[4-4]",
+          "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[52-35]",
+          "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[61-37]",
+          "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[80-80]"
+        ],
+        "added_ids": [
+          "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[1-100-60]",
+          "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[2-160-90]",
+          "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[3-190-105]"
+        ]
+      },
+      {
+        "role": "Historical RankingRaceEngine report",
+        "old_scope": "Thirteen equal awards make the excluded identity invisible to the total and count assertions.",
+        "addition": "A weaker result falls in week 7 between twelve equal wins. Ranking keeps the strongest twelve. Race retains the complete target season. The case checks metadata and contribution identities, including the weak result's window and Race flags.",
+        "expectation": "Ranking counts twelve results for 1200. Race counts thirteen for 1260. Only cup-7 is outside the ranking score.",
+        "limit": "The read-only W61 report defaults to twelve. OfficialRankingPolicy defaults to fifteen in the separate official path. This case establishes no new ranking policy or Finals Race rule.",
+        "code": [
+          "src/beta_engine/domain/rankings/engine.py:38-61",
+          "src/beta_engine/domain/rankings/engine.py:152-170",
+          "src/beta_engine/domain/rankings/engine.py:194-222",
+          "src/beta_engine/domain/rankings/engine.py:304-309"
+        ],
+        "references": [
+          "SQUASH_ENGINE_MASTER_VISION.md:3686-3690",
+          "src/beta_engine/domain/rankings/official.py:53-58"
+        ],
+        "callers": [
+          "src/beta_engine/application/services.py:318-331"
+        ],
+        "checks": [
+          329,
+          330,
+          331,
+          332,
+          335,
+          340,
+          341
+        ],
+        "faults": [
+          "recent"
+        ],
+        "module": "tests/domain/test_ranking_race_engine.py",
+        "original_ids": [
+          "tests/domain/test_ranking_race_engine.py::test_official_ranking_counts_only_best_12_results"
+        ],
+        "added_ids": [
+          "tests/domain/test_ranking_race_engine.py::test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results"
+        ]
+      },
+      {
+        "role": "Frozen Finals Race replacement and reseeding",
+        "old_scope": "The original tied reserve IDs P7, P8, P9 happen to be increasing in frozen rank order. The blank-reason check fails before a candidate search.",
+        "addition": "Revalidate a nine-row score tie with reserve IDs B, A, C at ranks 7, 8, 9. Withdraw P3. Decline B and accept A. Verify both offers, the lineage and the final seeds.",
+        "expectation": "The accepted A retains race rank eight and receives seed six after P6. Sorting by player ID would select A too early or invalidate the reconstructed field.",
+        "limit": "Token ordering is an input to this replacement test. The separate Race calculator already tests token ordering at equal positive score profiles.",
+        "code": [
+          "src/beta_engine/domain/finals/race.py:169-193",
+          "src/beta_engine/domain/finals/race_replacement.py:54-75",
+          "src/beta_engine/domain/finals/race_replacement.py:219-246",
+          "src/beta_engine/domain/finals/race_replacement.py:329-377"
+        ],
+        "references": [
+          "SQUASH_ENGINE_MASTER_VISION.md:4768-4774",
+          "tests/domain/test_world_tour_finals_race.py:83-101"
+        ],
+        "callers": [
+          "src/beta_engine/application/finals_race_replacement.py:177-182",
+          "src/beta_engine/application/finals_race_replacement.py:281-286"
+        ],
+        "checks": [
+          210,
+          215,
+          216,
+          218,
+          222,
+          223,
+          226
+        ],
+        "faults": [
+          "lexical",
+          "reseed"
+        ],
+        "module": "tests/domain/test_world_tour_finals_race_replacement.py",
+        "original_ids": [
+          "tests/domain/test_world_tour_finals_race_replacement.py::test_decline_then_accept_keeps_initial_selection_and_frozen_race_order"
+        ],
+        "added_ids": [
+          "tests/domain/test_world_tour_finals_race_replacement.py::test_tied_replacements_follow_frozen_race_order_through_decline_and_reseeding"
+        ]
+      },
+      {
+        "role": "Historical postseason identity gate",
+        "old_scope": "The foreign event has no matches, so moving the continuation loop ahead of the identity check can leave the rejection unchanged.",
+        "addition": "A v10 checkpoint and v5 event have four entrants and three synthetic entry records. A recording wrapper delegates to the genuine continuation reducer. Probe an outer-only event change, then change just the Run, Branch or fingerprint of the checkpoint copy using the original event and entries. The matching control begins the sequence at two against empty history.",
+        "expectation": "Both mismatches raise the outer source error with zero continuation calls. The matching pair reaches the inner sequence rejection exactly once on the same first entry.",
+        "limit": "Synthetic reducer input only. The first malformed event can disagree with its nested matches and would be rejected by full model validation. The checkpoint-only mismatch preserves Run and Branch across the event and its matches. No full v10 season boundary, valid tournament deserialization, database restart or signed replay is claimed.",
+        "code": [
+          "src/beta_engine/domain/players/calendar_followup_knockout.py:161-209",
+          "src/beta_engine/domain/players/calendar_continuation_match.py:141-168"
+        ],
+        "references": [
+          "src/beta_engine/domain/players/calendar_followup_knockout.py:61-89"
+        ],
+        "callers": [
+          "src/beta_engine/application/calendar_followup_knockout_service.py:268-272",
+          "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py:439-446"
+        ],
+        "checks": [
+          132,
+          133,
+          134,
+          139,
+          140,
+          141,
+          143,
+          144,
+          145
+        ],
+        "faults": [
+          "early_replay",
+          "unchecked_run",
+          "unchecked_source"
+        ],
+        "module": "tests/domain/test_calendar_postseason_knockout_version.py",
+        "original_ids": [
+          "tests/domain/test_calendar_postseason_knockout_version.py::test_season_reducer_rejects_foreign_sources_before_replay"
+        ],
+        "added_ids": [
+          "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[run]",
+          "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[branch]",
+          "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[predecessor]"
+        ]
+      }
+    ],
+    "source_anchor_rule": "Each SHA-256 covers the inclusive line range joined with LF, excluding the final LF. The checksums match at both Git pins.",
+    "source_anchors_sha256": {
+      "SQUASH_ENGINE_MASTER_VISION.md:3084-3101": "be3ab38116209c90d0c81cfc524c2a6f149c7f1077b663efde69dde9a00c897b",
+      "src/beta_engine/domain/tournaments/group_standings_authority.py:487-519": "1f13bbc6b7e6e5995ad31ae9a2f35a1d52afc04b8bda8dd0167d154d1c8098bc",
+      "src/beta_engine/domain/tournaments/group_standings_authority.py:542-551": "91c4c8a8bd358edeca5dbb0bdf65fcd728d9da008e1878f611c6dccb20b404dd",
+      "src/beta_engine/domain/tournaments/calendar_groups.py:147-159": "580d3f5d1c0281ea9d9e95aeb9f2963d88fa3550fdfcb1759c7ff4c49412130f",
+      "tests/domain/test_tournament_group_standings_authority.py:227-254": "2975c52341b326ce28ff1896bde0658f92854100f41908fb9087303e8e17dfc3",
+      "src/beta_engine/domain/finals/engine.py:167-187": "e7ba51d9ba37c26bb08cd6105ae642a9b70038be4761a09181fbb6686d8fb0c8",
+      "src/beta_engine/domain/finals/engine.py:215-290": "03c66dbe69746a8f6766518db8cc5f214172f38061dd1081b48a9d6af278c0cf",
+      "src/beta_engine/api/routers/sim.py:62-68": "207ea7a7b92af0127725b65b9a35ea38e00f8691e5742d5e276af970348a0062",
+      "src/beta_engine/application/api_services.py:1959-1962": "f8ab3ea6b8d47c5f17b0b68812320aa9149b8f82fbc3a5572452cbb88282cd02",
+      "src/beta_engine/application/finals_service.py:129-145": "0d4c44ae1b2f34abdc557e8d4ec17927390908b7ff6fec8e46d0e74ef5dd883f",
+      "src/beta_engine/application/finals_service.py:195-196": "7d9e276d7ef667e8b7ac89d40fe1a9702e175066fcb0c5df3db4b8a57ed1005f",
+      "SQUASH_ENGINE_MASTER_VISION.md:3682-3690": "9ce2b95220a4fcfcc7e20c6d77fa7c110f820127c45b7f73b7a925034cd8c0bd",
+      "tests/domain/test_calendar_terminal_result.py:55-81": "97c1e59158221ddd2390d07d62eb784c4acc8f230ccb36c5cb7541f5e8bab225",
+      "src/beta_engine/domain/rankings/calendar_official.py:258-278": "44716ff2937a9427ea8bc63135a3fe82a09188fef9727a5adff5bf4048341f54",
+      "src/beta_engine/domain/rankings/calendar_season_closing.py:10-45": "de50894e7587d4c05e785c48473349f71b433300ad6b0490689a0a5e5d5c81bc",
+      "src/beta_engine/domain/rankings/calendar_season_closing.py:51-65": "3671cf586c96db4009e6ce2e109d9ae9ea0c73eade2c51901db54ebaef2d59a1",
+      "src/beta_engine/application/native_full_simulation_closure.py:48-77": "565c2fe2e519d13e1477aea5dde6949755886ee3af29d56558a2349fbad7a221",
+      "SQUASH_ENGINE_MASTER_VISION.md:3686-3690": "6e8353bacea3e1120c467ac73e6d6c6f4eb9cf8ca1291d219f6acdb0f0720923",
+      "src/beta_engine/domain/rankings/official.py:53-58": "37836e5f17cc923b4cc4f31eae5b14147ea7219b21d562ef0a5996d198b95e66",
+      "src/beta_engine/domain/rankings/engine.py:38-61": "fed3a390cff9a5db2827d26e291c1555078a00c84980b0c6548adb1d56185f45",
+      "src/beta_engine/domain/rankings/engine.py:152-170": "2fbca7851c08a95958a66405292a4e54134afc23040915f051ef1f24f3f330ac",
+      "src/beta_engine/domain/rankings/engine.py:194-222": "10027385ddbffe2b28fc1852c60e05936bb616b1154c7fd58f965c06faf395f2",
+      "src/beta_engine/domain/rankings/engine.py:304-309": "757ebd5b07ada8172ddacdcd8b341acdf4fe9e61df2beabc856c79f284e49447",
+      "src/beta_engine/application/services.py:318-331": "15ac8b05025629d8df05b648d800dddd2bb5e8840619c904ff8570252eab4ad3",
+      "SQUASH_ENGINE_MASTER_VISION.md:4768-4774": "250da5bafc436e28d4b314a3d68168fb518166d3e72411d8ed9538e783a693c0",
+      "tests/domain/test_world_tour_finals_race.py:83-101": "c12599b0081681e6f064b64a4b1f0f8f0af00bbcba85588c3effa7bcf0352742",
+      "src/beta_engine/domain/finals/race.py:169-193": "c83bec1f31923a9e57dce9e1678e0e145d27276f16971b47383dc4b0164f1206",
+      "src/beta_engine/domain/finals/race_replacement.py:54-75": "f2ad3e4c5718fc006d9acb8a4ace29eaf7e974b41178252f93f6395e19b17eb5",
+      "src/beta_engine/domain/finals/race_replacement.py:219-246": "c047e3d25d1899c43643aad30ec2ca9178ca543eb41567dcbf1c7dc9ef20cea7",
+      "src/beta_engine/domain/finals/race_replacement.py:329-377": "5e69d550fe6f7f96baff0254f56dcf419dee9b64e87f880fa905c41516d1dd9e",
+      "src/beta_engine/application/finals_race_replacement.py:177-182": "65ffa0651c7bce73e26c728ffea62824b837413733b661dca5a8a75067e33c1f",
+      "src/beta_engine/application/finals_race_replacement.py:281-286": "4a7c8491670d962c03968c014fd83f7e9edc7d589e055d89c9ffed01939b087a",
+      "src/beta_engine/domain/players/calendar_followup_knockout.py:61-89": "1ecb07fca70f66782ba06461b7f2c1ac66c675fa54f9c83368ecf418f8c5faba",
+      "src/beta_engine/domain/players/calendar_followup_knockout.py:161-209": "2b6d017eb63fa0715e5b043d703ed9ba67f06efaed6146926c52e07105cf9607",
+      "src/beta_engine/domain/players/calendar_continuation_match.py:141-168": "a58c1f4052b9c9f266bae356498bd9473bf12e2c7f6095c10d4246b39e8f484d",
+      "src/beta_engine/application/calendar_followup_knockout_service.py:268-272": "023a52825c8e55956901c528a151b5abc304b71688684e78499a2a5f15519511",
+      "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py:439-446": "32b57d62f82b51eb273db72ab121776261a7fb93674bb9cff67674aec7c4868d"
+    }
+  },
+  "candidate_items": [
+    {
+      "node": "tests/domain/test_finals_engine.py::test_finals_event_is_replay_deterministic_for_same_seed_and_race_input",
+      "line": 50,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_finals_engine.py::test_qualification_uses_top_8_and_deterministic_reserves",
+      "line": 63,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_finals_engine.py::test_seeding_places_top_four_in_standard_split_and_rest_deterministically",
+      "line": 76,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_finals_engine.py::test_group_tiebreak_uses_head_to_head_for_two_way_match_win_tie",
+      "line": 98,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_finals_engine.py::test_knockout_progression_uses_a1_vs_b2_b1_vs_a2_then_final",
+      "line": 164,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_finals_engine.py::test_finals_two_way_ties_follow_direct_wins_despite_worse_rally_margins",
+      "line": 192,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[4-4]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "weeks",
+        "offset"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[52-35]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "weeks",
+        "offset"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[61-37]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "weeks",
+        "offset"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_native_closing_expires_at_boundary_and_uses_outgoing_best_n[80-80]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "weeks",
+        "offset"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[1-100-60]",
+      "line": 46,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "best_n",
+        "published_points",
+        "closing_points"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[2-160-90]",
+      "line": 46,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "best_n",
+        "published_points",
+        "closing_points"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_season_closing.py::test_closing_selects_the_best_active_results_after_expiry[3-190-105]",
+      "line": 46,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "best_n",
+        "published_points",
+        "closing_points"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_authored_stage_names_have_identical_awards_without_mutating_inputs[False-False]",
+      "line": 12,
+      "markers": [
+        "parametrize",
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline",
+        "legacy"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_authored_stage_names_have_identical_awards_without_mutating_inputs[False-True]",
+      "line": 12,
+      "markers": [
+        "parametrize",
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline",
+        "legacy"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_authored_stage_names_have_identical_awards_without_mutating_inputs[True-False]",
+      "line": 12,
+      "markers": [
+        "parametrize",
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline",
+        "legacy"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_authored_stage_names_have_identical_awards_without_mutating_inputs[True-True]",
+      "line": 12,
+      "markers": [
+        "parametrize",
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline",
+        "legacy"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_ambiguous_legacy_and_canonical_stages_are_rejected[False]",
+      "line": 33,
+      "markers": [
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_ambiguous_legacy_and_canonical_stages_are_rejected[True]",
+      "line": 33,
+      "markers": [
+        "parametrize"
+      ],
+      "fixtures": [
+        "inline"
+      ]
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_ranking_race_report_is_deterministic_for_same_inputs",
+      "line": 70,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_official_ranking_respects_rolling_61_week_window",
+      "line": 109,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_official_ranking_counts_only_best_12_results",
+      "line": 150,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_race_counts_only_target_season_results",
+      "line": 179,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_point_awards_resolve_from_distribution_ref_and_inline_distribution",
+      "line": 216,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_point_awards_infer_round_based_finishes_when_rounds_are_provided",
+      "line": 258,
+      "markers": [],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_ranking_race_engine.py::test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results",
+      "line": 319,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_world_tour_finals_race_replacement.py::test_decline_then_accept_keeps_initial_selection_and_frozen_race_order",
+      "line": 69,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_world_tour_finals_race_replacement.py::test_accepted_replacement_can_withdraw_and_exhaustion_fails_closed",
+      "line": 126,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_world_tour_finals_race_replacement.py::test_requires_reason_and_never_uses_player_id_fallback",
+      "line": 176,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_world_tour_finals_race_replacement.py::test_tied_replacements_follow_frozen_race_order_through_decline_and_reseeding",
+      "line": 196,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": []
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_after_season_knockout_retains_exact_original_checkpoint_version[calendar_sporting_checkpoint.v10-calendar_followup_knockout.v5-calendar_sporting_checkpoint.v10]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "checkpoint_version",
+        "event_version",
+        "expected"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_after_season_knockout_retains_exact_original_checkpoint_version[calendar_sporting_checkpoint.v9-calendar_followup_knockout.v5-calendar_sporting_checkpoint.v9]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "checkpoint_version",
+        "event_version",
+        "expected"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_after_season_knockout_retains_exact_original_checkpoint_version[calendar_sporting_checkpoint.v8-calendar_followup_knockout.v4-calendar_sporting_checkpoint.v8]",
+      "line": 20,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "checkpoint_version",
+        "event_version",
+        "expected"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_season_reducer_rejects_foreign_sources_before_replay",
+      "line": 61,
+      "markers": [
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[run]",
+      "line": 84,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "field",
+        "foreign_value"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[branch]",
+      "line": 84,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "field",
+        "foreign_value"
+      ]
+    },
+    {
+      "node": "tests/domain/test_calendar_postseason_knockout_version.py::test_postseason_rejects_foreign_identity_before_the_first_continuation[predecessor]",
+      "line": 84,
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "fixtures": [
+        "monkeypatch",
+        "field",
+        "foreign_value"
+      ]
+    }
+  ],
+  "perturbations": [
+    {
+      "id": "direct",
+      "path": "src/beta_engine/domain/finals/engine.py",
+      "line": 285,
+      "description": "Move the direct-win flag behind both score differentials.",
+      "test_module": "tests/domain/test_finals_engine.py",
+      "before_substring_sha256": "9a126c49f83c8d4f4e99d7fc60cdffa2418b660c173c88b768d57706578cf870",
+      "after_substring_sha256": "930d41838c80bf26b442b7b928fd1ebf21c8f5011751d2f89b8e2ec6935aabd7"
+    },
+    {
+      "id": "uncapped",
+      "path": "src/beta_engine/domain/rankings/calendar_season_closing.py",
+      "line": 44,
+      "description": "Count every eligible result regardless of outgoing Best N.",
+      "test_module": "tests/domain/test_calendar_season_closing.py",
+      "before_substring_sha256": "51431f844e9aa6cbf2274bf86613e180d9ed6bb87b432d1638019add39ad80c1",
+      "after_substring_sha256": "bc9e04da36abb819972cbea51f9035e80bca795040eca5313256c5584048c913"
+    },
+    {
+      "id": "two_only",
+      "path": "src/beta_engine/domain/rankings/calendar_season_closing.py",
+      "line": 44,
+      "description": "Truncate the outgoing policy to two eligible results.",
+      "test_module": "tests/domain/test_calendar_season_closing.py",
+      "before_substring_sha256": "51431f844e9aa6cbf2274bf86613e180d9ed6bb87b432d1638019add39ad80c1",
+      "after_substring_sha256": "603bba276c417fb14eb1e57f3afadeea8ae7dc8d670d1b6fe926fc5d6b3dae45"
+    },
+    {
+      "id": "late_expiry",
+      "path": "src/beta_engine/domain/rankings/calendar_season_closing.py",
+      "line": 35,
+      "description": "Retain the expiring result for one extra closing boundary.",
+      "test_module": "tests/domain/test_calendar_season_closing.py",
+      "before_substring_sha256": "b7d2d9fc933df7aa23a7e3a83cf7c8db7fc5a93141b6191efdf35766fd854728",
+      "after_substring_sha256": "2e50cdd44a8b8ac386cc1ce4c23335640b120e17e0d6d9242687c5481b6342e4"
+    },
+    {
+      "id": "recent",
+      "path": "src/beta_engine/domain/rankings/engine.py",
+      "line": 309,
+      "description": "Rank by recency ahead of points when selecting the report contributions.",
+      "test_module": "tests/domain/test_ranking_race_engine.py",
+      "before_substring_sha256": "0a3bee471573edf20b2a1f6483b090850558f42d252c78b147f066697aab5149",
+      "after_substring_sha256": "9d3006c08f4ce68446105934d3c4696713e796d896cefaf69f08e32f1fc73eca"
+    },
+    {
+      "id": "lexical",
+      "path": "src/beta_engine/domain/finals/race_replacement.py",
+      "line": 246,
+      "description": "Offer the next replacement in player ID order.",
+      "test_module": "tests/domain/test_world_tour_finals_race_replacement.py",
+      "before_substring_sha256": "c9d071f81b43af7a53b598109c25d47aa61b66ec6ff438b203c945a99a9522a3",
+      "after_substring_sha256": "b6e69b761c396462e77469855c26c2ba1478a26d1f9da385a3427bba3a46c217"
+    },
+    {
+      "id": "reseed",
+      "path": "src/beta_engine/domain/finals/race_replacement.py",
+      "line": 345,
+      "description": "Rebuild the accepted field in player ID order.",
+      "test_module": "tests/domain/test_world_tour_finals_race_replacement.py",
+      "before_substring_sha256": "cc0b142bbfc290440549e5f8613979bff037be6aa2e3913ea898598884c01638",
+      "after_substring_sha256": "9e1de12fe659a4eb5e2651115aedc18b3a5bb9529d5b891ecdd3b9f3cdb8e12e"
+    },
+    {
+      "id": "early_replay",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 174,
+      "description": "Execute the real continuation loop before the outer identity gate.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "3aae79283472c680984b05c4d1c36a2c9805979f237a168eff19bbca05add049",
+      "after_substring_sha256": "2493c342384bef844f3c03db7400841adf1a5e3cbcba1bee8a13629008bed5db"
+    },
+    {
+      "id": "unchecked_run",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 183,
+      "description": "Check only the branch and ignore a different Run.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "eef1c8e89a80cd290eb015b34a05d25ab271977b7a9d569e4ec59935c7b1e108",
+      "after_substring_sha256": "822253935a7b7ab745148e7a6e67a2da9789dfe3e3ed2ee13a6b7cb37196e43c"
+    },
+    {
+      "id": "unchecked_source",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 184,
+      "description": "Remove the outer checkpoint fingerprint guard.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "1560c3edca4d1ad9a8769e538f06176504d942f0fb31304ded79179fb4f8a321",
+      "after_substring_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "oldest",
+      "path": "src/beta_engine/domain/rankings/calendar_season_closing.py",
+      "line": 43,
+      "description": "Sort by oldest completed week first instead of points.",
+      "test_module": "tests/domain/test_calendar_season_closing.py",
+      "before_substring_sha256": "3d90fddf8468b8b46db56efde0cae8b2c4907ce89e6b5cf706670e06bd9b17c7",
+      "after_substring_sha256": "d2ac172df90969b037b06cd2a4a775791b93d4509e661e4a07b313e0bc0a59f5"
+    },
+    {
+      "id": "newest",
+      "path": "src/beta_engine/domain/rankings/calendar_season_closing.py",
+      "line": 43,
+      "description": "Sort by newest completed week first instead of points.",
+      "test_module": "tests/domain/test_calendar_season_closing.py",
+      "before_substring_sha256": "3d90fddf8468b8b46db56efde0cae8b2c4907ce89e6b5cf706670e06bd9b17c7",
+      "after_substring_sha256": "faa99ae3b9fdea900c76291f986355518ceb56eb1c0f8e9feff4033adfc5ffc7"
+    },
+    {
+      "id": "nested_run",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 183,
+      "description": "Use first entry run_id instead of checkpoint run_id if present.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "320efe5248f94b34e05e95594d3c57b630f905424aff7cd614c5f7570ad0543c",
+      "after_substring_sha256": "2142f79e107cc62631a2ce82415d15e82ecf1aa6703a18447119523eeb32f0af"
+    },
+    {
+      "id": "nested_branch",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 183,
+      "description": "Use first entry branch_id instead of checkpoint branch_id if present.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "320efe5248f94b34e05e95594d3c57b630f905424aff7cd614c5f7570ad0543c",
+      "after_substring_sha256": "949d044ae1e162111c137c5b6dc86da65c52bf2a6704fcab1ee44407e9e01208"
+    },
+    {
+      "id": "nested_predecessor",
+      "path": "src/beta_engine/domain/players/calendar_followup_knockout.py",
+      "line": 184,
+      "description": "Use first entry source_checkpoint_fingerprint instead of checkpoint fingerprint if present.",
+      "test_module": "tests/domain/test_calendar_postseason_knockout_version.py",
+      "before_substring_sha256": "5452d98647cf56ee46a3eee9aa6dfc03e3ea5ef245c2389e316712069f4efd5c",
+      "after_substring_sha256": "b60459d1c55a03d023fab9d2394c0806450a41aab423d21aa487b83ee76ad7fc"
+    },
+    {
+      "id": "duplicate",
+      "path": "src/beta_engine/domain/rankings/engine.py",
+      "line": 220,
+      "description": "Duplicate the last Race contribution after computing the correct total and count.",
+      "test_module": "tests/domain/test_ranking_race_engine.py",
+      "before_substring_sha256": "3826310056d1d1e662296bea9572bff85f917f955118f1b2ebbb926a67de2108",
+      "after_substring_sha256": "c50de5c89231e7eca4a4b16f1842113c6f4dbbf9c8f831617c6cd49d8066ce98"
+    }
+  ]
+}

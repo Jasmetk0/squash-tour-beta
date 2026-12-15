@@ -79,3 +79,67 @@ def test_season_reducer_rejects_foreign_sources_before_replay(monkeypatch):
     )
     with pytest.raises(ValueError,match="source/roster or identity"):
         followup.append_followup_knockout(state,object(),foreign)
+
+
+@pytest.mark.parametrize(
+    ("field", "foreign_value"),
+    [
+        ("run_id", "other-run"),
+        ("branch_id", "other-branch"),
+        ("source_checkpoint_fingerprint", "b" * 64),
+    ],
+    ids=["run", "branch", "predecessor"],
+)
+def test_postseason_rejects_foreign_identity_before_the_first_continuation(
+    monkeypatch, field: str, foreign_value: str,
+) -> None:
+    clock = RunCalendar(4, 2, 2030, 3)
+    week = RunWeekPosition(calendar=clock, season_index=1, week=1)
+    entrants = ("p1", "p2", "p3", "p4")
+    state = SimpleNamespace(
+        schema_version="calendar_sporting_checkpoint.v10",
+        run_id="r", branch_id="b", week=week, fingerprint="a" * 64,
+        week_events=(object(),), weekly_advances=(), played_continuations=(),
+        tournaments=(), closures=(),
+        players=tuple(SimpleNamespace(player_id=pid) for pid in entrants),
+    )
+    # A sequence starting at two must fail inside the real continuation reducer.
+    # The outer identity check must reject a foreign event before reaching it.
+    local = SimpleNamespace(
+        schema_version="calendar_followup_knockout.v5",
+        run_id="r", branch_id="b", source_checkpoint_fingerprint=state.fingerprint,
+        week=week, command_id="c", tournament_id="t", entrant_ids=entrants,
+        matches=tuple(
+            SimpleNamespace(
+                schema_version="calendar_continuation_match.v2",
+                week=week, run_id="r", branch_id="b", sequence=i,
+                source_checkpoint_fingerprint=state.fingerprint,
+                command_id=f"c:{stage}", match_id=f"t:{stage}",
+            )
+            for i, stage in enumerate(("sf1", "sf2", "final"), start=2)
+        ),
+    )
+    foreign = SimpleNamespace(**{**vars(local), field: foreign_value})
+    replayed = []
+    replay = followup.append_continuation
+
+    def observe(checkpoint, world, entry, **kwargs):
+        replayed.append(entry)
+        return replay(checkpoint, world, entry, **kwargs)
+
+    monkeypatch.setattr(followup, "append_continuation", observe)
+    # Probe the reducer directly with a malformed outer event.
+    with pytest.raises(ValueError, match="Knockout source/roster or identity"):
+        followup.append_followup_knockout(state, object(), foreign)
+    assert replayed == []
+
+    # Keep the event and its nested matches aligned. Only the checkpoint differs.
+    checkpoint_field = "fingerprint" if field == "source_checkpoint_fingerprint" else field
+    foreign_state = SimpleNamespace(**{**vars(state), checkpoint_field: foreign_value})
+    with pytest.raises(ValueError, match="Knockout source/roster or identity"):
+        followup.append_followup_knockout(foreign_state, object(), local)
+    assert replayed == []
+
+    with pytest.raises(ValueError, match="Continuation predecessor, identity, order or calendar"):
+        followup.append_followup_knockout(state, object(), local)
+    assert replayed == [local.matches[0]]

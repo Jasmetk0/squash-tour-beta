@@ -1,0 +1,1736 @@
+{
+  "scope": "Isolated Linux import-order checks on repository tests. No hosted CI or release gate.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "base_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "test_source": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+  "test_source_tree": "cb54d92fa7dd3513b3a549ab2367001b4751c1c2",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "Linux x86_64",
+    "pytest": "9.2.0",
+    "sqlite": "3.53.1",
+    "version_matches": 25,
+    "lock": ".github/requirements/fast-ci-linux.lock.txt",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "PYTHONPATH": "src",
+    "PYTHONHASHSEED": 0,
+    "observer_sha256": "9de9f79f2b63dc94396b7ada93af85454d2c917e2c7cb79727938634e04140f8"
+  },
+  "reference_export": {
+    "pin": "642e209574408af660c8c44713e6e6133812aad9",
+    "paths": [
+      "src",
+      "tests",
+      "tools",
+      "scripts",
+      ".github",
+      "pyproject.toml",
+      "config/balance",
+      "config/calendar",
+      "config/player_generation",
+      "config/points",
+      "config/reference_packages",
+      "config/settings.example.toml",
+      "config/tournament_templates",
+      "config/world_packages/official_fax_world",
+      "config/world_packages/real_world"
+    ],
+    "members": 5072,
+    "bytes": 27828326,
+    "git_tree_listing_sha256": "470b78f1260724f0580526bc3ad173198dea97b5e53d7a8c028f786315c0e79c"
+  },
+  "static": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "candidate": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+    "changed": {
+      "tests/api/test_admin_points_api.py": {
+        "original_sha256": "ddfe8e4d23777c31688b8f702c2129dbbb8d6e35c38fb97ef5625ced99d80eca",
+        "candidate_sha256": "beee61571a22e60d5d0af38ebaeeb0cebbd8fa877b07705c840b8aef98bb721a",
+        "normalized_ast_sha256": "59eb4c3da39acde340a2a89a962303f53ed494037098825aaeb250d37384ffba",
+        "qualified_targets": [
+          [
+            14,
+            "tests/application/test_season_event_results_service.py",
+            [
+              "_persist_synthetic_package"
+            ]
+          ]
+        ],
+        "removed": [
+          [
+            4,
+            "import sys"
+          ],
+          [
+            10,
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'application'))"
+          ]
+        ],
+        "import_relocations": [
+          {
+            "module": "test_season_event_results_service",
+            "prior_line": 14,
+            "current_line": 14
+          }
+        ],
+        "definitions": 6,
+        "differing_definitions": [],
+        "asserts": 30,
+        "test_functions": 5
+      },
+      "tests/api/test_calendar_package_run_adapter.py": {
+        "original_sha256": "61015ad887903d353f61f3d57f256612084c465a65de8e55be60373deb87053a",
+        "candidate_sha256": "d0bd8edc1c1957a40f4585fd9523dcf8557fd869b640ef0164ef28a92b12490c",
+        "normalized_ast_sha256": "f86c7256adf43b3c9de405adca506ed65d8222b4b5ed69cfba51a5b2284a5326",
+        "qualified_targets": [
+          [
+            10,
+            "tests/application/test_season_point_awards_service.py",
+            [
+              "make_points_service"
+            ]
+          ]
+        ],
+        "removed": [],
+        "import_relocations": [],
+        "definitions": 1,
+        "differing_definitions": [],
+        "asserts": 42,
+        "test_functions": 1
+      },
+      "tests/api/test_point_breakdowns_api.py": {
+        "original_sha256": "8294cc8a2e6d607e9e615c7b1ddb65c514570b02b51ddd562e92958162657243",
+        "candidate_sha256": "e3006ef62b68c973f53511fe05165dd794ba1305de39f6a56dd0400c8fe51ba6",
+        "normalized_ast_sha256": "33b8ae5d2688855de33e9ba49458847742c6668bb8b4f9a08d8a5b8808e6d418",
+        "qualified_targets": [],
+        "removed": [
+          [
+            5,
+            "import sys"
+          ],
+          [
+            7,
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'application'))"
+          ]
+        ],
+        "import_relocations": [],
+        "definitions": 8,
+        "differing_definitions": [],
+        "asserts": 18,
+        "test_functions": 7
+      },
+      "tests/application/test_season_event_results_service.py": {
+        "original_sha256": "f6746b591bc0cadc2f76f0927b1a16bd18c18209c6a63db9c33414cd83da195d",
+        "candidate_sha256": "3c69e2bcddd133bcf0fe6669cc34c0d54dd7b41ce61c06a2ce7d0bd0c4cee93a",
+        "normalized_ast_sha256": "05c723cb275fa3eb49d23df7922d115527ac4f19bc5b9574015f1d35b83cc825",
+        "qualified_targets": [
+          [
+            9,
+            "tests/application/test_season_match_service.py",
+            [
+              "make_match_service"
+            ]
+          ]
+        ],
+        "removed": [],
+        "import_relocations": [],
+        "definitions": 7,
+        "differing_definitions": [],
+        "asserts": 24,
+        "test_functions": 5
+      },
+      "tests/application/test_season_match_service.py": {
+        "original_sha256": "5f11c9f7c43d44ec48bf524b693ff8564ea892c49a687d1619939f160eca0c1f",
+        "candidate_sha256": "14203c501c9791b9facee9a46b1ab1d026d08411b4e4a62c72452f73f9491c5a",
+        "normalized_ast_sha256": "b1acd6e1bf2dcd3628c5f68f14afdbde85977d37254512ffd9cd61e3cfac3106",
+        "qualified_targets": [
+          [
+            27,
+            "tests/application/test_season_entry_list_service.py",
+            [
+              "first_event_id",
+              "make_service"
+            ]
+          ]
+        ],
+        "removed": [],
+        "import_relocations": [
+          {
+            "module": "test_season_entry_list_service",
+            "prior_line": 7,
+            "current_line": 27
+          }
+        ],
+        "definitions": 27,
+        "differing_definitions": [],
+        "asserts": 159,
+        "test_functions": 19
+      },
+      "tests/application/test_season_point_awards_service.py": {
+        "original_sha256": "b03407dafc1e4ae6a5ee3e02893dfbb5eb6e09c4411dfb6bda9d75be4da31129",
+        "candidate_sha256": "158832bd2c8eccf9d9886378edebcbd1eca190e2ae604b6b7d6628e3bd2406e3",
+        "normalized_ast_sha256": "217c542d217d84b76fd2fa0aabf0986d0aac042e0768eb1c30869cf0b6f03c98",
+        "qualified_targets": [
+          [
+            15,
+            "tests/application/test_season_event_results_service.py",
+            [
+              "_persist_synthetic_package"
+            ]
+          ]
+        ],
+        "removed": [],
+        "import_relocations": [
+          {
+            "module": "test_season_event_results_service",
+            "prior_line": 6,
+            "current_line": 15
+          }
+        ],
+        "definitions": 9,
+        "differing_definitions": [],
+        "asserts": 32,
+        "test_functions": 7
+      },
+      "tests/infrastructure/test_run_entry_decision_slots.py": {
+        "original_sha256": "531c3de9304ef473c76801897d8543e7ee80e2fae2b35527cd581dbb9b1706a3",
+        "candidate_sha256": "9694282e733cc34e5278c7289fb35b65f0295baf9b23222de04ae527557a52b0",
+        "normalized_ast_sha256": "523dd5cb737f27c7cdcff86d266ed6afd9a31c0f26004413bce1505146748d22",
+        "qualified_targets": [
+          [
+            38,
+            "tests/application/test_authoritative_slot_matches.py",
+            [
+              "session_at"
+            ]
+          ]
+        ],
+        "removed": [],
+        "import_relocations": [],
+        "definitions": 21,
+        "differing_definitions": [],
+        "asserts": 25,
+        "test_functions": 16
+      }
+    },
+    "totals": {
+      "definitions": 79,
+      "asserts": 330,
+      "test_functions": 60
+    },
+    "scope": "AST equality after removing the old sys.path insertions and their now-unused imports, and stripping only the new tests.application prefix from the indicated ImportFrom statements and restoring only their former top-level order for comparison. Helper and test bodies compare separately before normalization."
+  },
+  "import_scan": {
+    "base": {
+      "files": 843,
+      "bare_edges": 187,
+      "bare_consumers": 116,
+      "between_directories": [
+        [
+          "tests/api/test_admin_points_api.py",
+          14,
+          "tests/application/test_season_event_results_service.py"
+        ],
+        [
+          "tests/api/test_calendar_package_run_adapter.py",
+          10,
+          "tests/application/test_season_point_awards_service.py"
+        ],
+        [
+          "tests/api/test_ranking_preparation_preview_api.py",
+          390,
+          "tests/application/test_season_event_simulation_service.py"
+        ],
+        [
+          "tests/infrastructure/test_run_entry_decision_slots.py",
+          38,
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        [
+          "tests/support/full_simulation_http_flow.py",
+          104,
+          "tests/application/test_authoritative_simulation_api.py"
+        ],
+        [
+          "tests/support/full_simulation_http_flow.py",
+          147,
+          "tests/application/test_authoritative_simulation_api.py"
+        ]
+      ]
+    },
+    "source": {
+      "files": 843,
+      "bare_edges": 181,
+      "bare_consumers": 111,
+      "between_directories": [
+        [
+          "tests/api/test_ranking_preparation_preview_api.py",
+          390,
+          "tests/application/test_season_event_simulation_service.py"
+        ],
+        [
+          "tests/support/full_simulation_http_flow.py",
+          104,
+          "tests/application/test_authoritative_simulation_api.py"
+        ],
+        [
+          "tests/support/full_simulation_http_flow.py",
+          147,
+          "tests/application/test_authoritative_simulation_api.py"
+        ]
+      ]
+    }
+  },
+  "review": {
+    "scope": "Git objects only. No checkout modification, package import, pytest, CI, or external test receipt inspection. The reported original ModuleNotFoundError is consistent with the graph. Runtime observations must be evaluated separately on the exact candidate.",
+    "assessment": "No blocking contract loss identified statically for normal pytest prepend collection from the repository root. Retain the narrow import fix for owner review. Avoid asserting global import-order independence or a single Python module identity.",
+    "sha256": "25325d0511445205077908523255c8832213d30c7f01b0890726267c3c3a0c80"
+  },
+  "ruff": {
+    "version": "ruff 0.17.7",
+    "base_count": 5,
+    "retained": [
+      "tests/api/test_calendar_package_run_adapter.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+      "tests/application/test_season_event_results_service.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+      "tests/infrastructure/test_run_entry_decision_slots.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+      "tests/infrastructure/test_run_entry_decision_slots.py:621:9: F841 Local variable `payload` is assigned to but never used"
+    ],
+    "new": []
+  },
+  "full_collection": {
+    "original": {
+      "count": 7859,
+      "ordered_sha256": "7555e399a82cee2af80960035b221b0924711c6bafec0f008b6ac2e683fbd3ac",
+      "critical": 5159,
+      "focus_bindings": 199,
+      "focus_sha256": "025d8d36ebd4519ad631ebc6eca406be5809af2a2b020ea192872e7bd5711320",
+      "aliases": {
+        "test_authoritative_slot_matches": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 85,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": {
+            "frozen": true,
+            "same_object": false,
+            "same_value": true
+          }
+        },
+        "test_season_entry_list_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 15,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_event_lifecycle_service": {
+          "aliases": [
+            "bare"
+          ],
+          "production_types": null,
+          "same_production_types": null,
+          "same_sources": null,
+          "same_object": null,
+          "week": null
+        },
+        "test_season_event_results_service": {
+          "aliases": [
+            "bare"
+          ],
+          "production_types": null,
+          "same_production_types": null,
+          "same_sources": null,
+          "same_object": null,
+          "week": null
+        },
+        "test_season_event_simulation_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 18,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_match_service": {
+          "aliases": [
+            "bare"
+          ],
+          "production_types": null,
+          "same_production_types": null,
+          "same_sources": null,
+          "same_object": null,
+          "week": null
+        },
+        "test_season_point_awards_service": {
+          "aliases": [
+            "bare"
+          ],
+          "production_types": null,
+          "same_production_types": null,
+          "same_sources": null,
+          "same_object": null,
+          "week": null
+        }
+      }
+    },
+    "candidate": {
+      "count": 7859,
+      "ordered_sha256": "7555e399a82cee2af80960035b221b0924711c6bafec0f008b6ac2e683fbd3ac",
+      "critical": 5159,
+      "focus_bindings": 199,
+      "focus_sha256": "025d8d36ebd4519ad631ebc6eca406be5809af2a2b020ea192872e7bd5711320",
+      "aliases": {
+        "test_authoritative_slot_matches": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 85,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": {
+            "frozen": true,
+            "same_object": false,
+            "same_value": true
+          }
+        },
+        "test_season_entry_list_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 15,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_event_lifecycle_service": {
+          "aliases": [
+            "bare"
+          ],
+          "production_types": null,
+          "same_production_types": null,
+          "same_sources": null,
+          "same_object": null,
+          "week": null
+        },
+        "test_season_event_results_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 5,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_event_simulation_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 18,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_match_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 13,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        },
+        "test_season_point_awards_service": {
+          "aliases": [
+            "bare",
+            "qualified"
+          ],
+          "production_types": 4,
+          "same_production_types": true,
+          "same_sources": true,
+          "same_object": false,
+          "week": null
+        }
+      }
+    },
+    "retained_base_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "changed_bindings": {
+      "test_calendar_package_run_adapter.make_points_service": {
+        "module": "tests.application.test_season_point_awards_service",
+        "name": "make_points_service",
+        "path": "tests/application/test_season_point_awards_service.py",
+        "source_sha256": "0253e1761bb4e5c0eb90acd4ce1f221b9fa638303b97c6ec1b8ed4bb357ee2e1"
+      },
+      "test_admin_points_api._persist_synthetic_package": {
+        "module": "tests.application.test_season_event_results_service",
+        "name": "_persist_synthetic_package",
+        "path": "tests/application/test_season_event_results_service.py",
+        "source_sha256": "f948a9c3cf86a6849872b2b3296d99e46f66d5482ab3e34ffa5ef96842d92742"
+      },
+      "test_run_entry_decision_slots.session_at": {
+        "module": "tests.application.test_authoritative_slot_matches",
+        "name": "session_at",
+        "path": "tests/application/test_authoritative_slot_matches.py",
+        "source_sha256": "a37244a7b67add324b1b986979a9f0c0ce5fb9b9dda5b2c5442557cac7637e00"
+      },
+      "test_season_event_results_service.make_match_service": {
+        "module": "tests.application.test_season_match_service",
+        "name": "make_match_service",
+        "path": "tests/application/test_season_match_service.py",
+        "source_sha256": "5bcba47fe30fbfc6299c296377da978b0b7e5a1af5d8d62d82b20188f3f9cd17"
+      },
+      "test_season_point_awards_service._persist_synthetic_package": {
+        "module": "tests.application.test_season_event_results_service",
+        "name": "_persist_synthetic_package",
+        "path": "tests/application/test_season_event_results_service.py",
+        "source_sha256": "f948a9c3cf86a6849872b2b3296d99e46f66d5482ab3e34ffa5ef96842d92742"
+      },
+      "test_season_match_service.first_event_id": {
+        "module": "tests.application.test_season_entry_list_service",
+        "name": "first_event_id",
+        "path": "tests/application/test_season_entry_list_service.py",
+        "source_sha256": "e44304ba0508f178609d5073a7e80def414dd0785e96dff936a7748fabbf4c22"
+      },
+      "test_season_match_service.make_service": {
+        "module": "tests.application.test_season_entry_list_service",
+        "name": "make_service",
+        "path": "tests/application/test_season_entry_list_service.py",
+        "source_sha256": "7e407783d5420de137ac8b283e2f8d883116f26b8b93c39cd40daf71c3c6d1b4"
+      }
+    },
+    "counts_include_only_default_tests": true,
+    "base_process": {
+      "at": "2026-12-15T08:49:49.804186+00:00",
+      "wall_s": 85.14685,
+      "cpu_s": 69.027632,
+      "peak_kib": 352472,
+      "inblock": 4512,
+      "oublock": 5048,
+      "status": 0,
+      "log_sha256": "9fb12e461f35dfc5ea05a74f244be0f4b61fbd3fac2a19c229f33c3410ffebfe",
+      "records_sha256": "40ef5aef1d6731a1e079b9357fafc9d9070a11668f85763c94b7b0fdc90bbef5",
+      "pytest_s": 76.91,
+      "warnings": 0
+    },
+    "source_process": {
+      "at": "2026-12-15T08:43:32.803605+00:00",
+      "wall_s": 375.607726,
+      "cpu_s": 72.53023,
+      "peak_kib": 352844,
+      "inblock": 26032,
+      "oublock": 5120,
+      "status": 0,
+      "log_sha256": "42aece4214eebeb0dbb6001f09c8cc66bef62515f16ab19d3fcadbf6cbb4e12e",
+      "records_sha256": "ddfe550f6c4d562f8063f6f6850ff2cb4c6f18adf214040c45b0671f265d65d4",
+      "pytest_s": 352.82,
+      "warnings": 0
+    },
+    "binding_counts": {
+      "tests/api/test_admin_points_api.py": 5,
+      "tests/api/test_calendar_package_run_adapter.py": 1,
+      "tests/api/test_point_breakdowns_api.py": 7,
+      "tests/api/test_ranking_preparation_preview_api.py": 13,
+      "tests/application/test_authoritative_slot_matches.py": 96,
+      "tests/application/test_season_entry_list_service.py": 6,
+      "tests/application/test_season_event_lifecycle_service.py": 6,
+      "tests/application/test_season_event_results_service.py": 5,
+      "tests/application/test_season_event_simulation_service.py": 15,
+      "tests/application/test_season_match_service.py": 22,
+      "tests/application/test_season_point_awards_service.py": 7,
+      "tests/infrastructure/test_run_entry_decision_slots.py": 16
+    }
+  },
+  "contracts": {
+    "five_module_order": [
+      "tests/api/test_calendar_package_run_adapter.py",
+      "tests/infrastructure/test_run_entry_decision_slots.py",
+      "tests/api/test_admin_points_api.py",
+      "tests/api/test_point_breakdowns_api.py",
+      "tests/api/test_ranking_preparation_preview_api.py"
+    ],
+    "additional_targets_in_order": [
+      "tests/application/test_season_event_results_service.py",
+      "tests/application/test_season_match_service.py",
+      "tests/application/test_season_point_awards_service.py",
+      "tests/application/test_season_entry_list_service.py",
+      "tests/application/test_authoritative_slot_matches.py::test_same_slot_frozen_snapshot_and_iteration_order_independence",
+      "tests/application/test_authoritative_slot_matches.py::test_persisted_supported_main_draw_is_adopted_as_slot_truth",
+      "tests/application/test_authoritative_slot_matches.py::test_driver_split_then_next_slot_closes_once_and_rejects_stale"
+    ],
+    "all_changed_modules": {
+      "node_ids": 63,
+      "definition_names": 60,
+      "multiple_cases": {
+        "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen": 4
+      },
+      "markers": {
+        "parametrize+pr_critical": 4,
+        "pr_critical": 21,
+        "smoke": 1,
+        "unmarked": 37
+      }
+    },
+    "by_changed_module": {
+      "tests/api/test_admin_points_api.py": {
+        "node_ids": 5,
+        "definition_names": 5,
+        "multiple_cases": {},
+        "markers": {
+          "unmarked": 5
+        }
+      },
+      "tests/api/test_calendar_package_run_adapter.py": {
+        "node_ids": 1,
+        "definition_names": 1,
+        "multiple_cases": {},
+        "markers": {
+          "pr_critical": 1
+        }
+      },
+      "tests/api/test_point_breakdowns_api.py": {
+        "node_ids": 7,
+        "definition_names": 7,
+        "multiple_cases": {},
+        "markers": {
+          "unmarked": 7
+        }
+      },
+      "tests/application/test_season_event_results_service.py": {
+        "node_ids": 5,
+        "definition_names": 5,
+        "multiple_cases": {},
+        "markers": {
+          "unmarked": 5
+        }
+      },
+      "tests/application/test_season_match_service.py": {
+        "node_ids": 22,
+        "definition_names": 19,
+        "multiple_cases": {
+          "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen": 4
+        },
+        "markers": {
+          "parametrize+pr_critical": 4,
+          "pr_critical": 4,
+          "smoke": 1,
+          "unmarked": 13
+        }
+      },
+      "tests/application/test_season_point_awards_service.py": {
+        "node_ids": 7,
+        "definition_names": 7,
+        "multiple_cases": {},
+        "markers": {
+          "unmarked": 7
+        }
+      },
+      "tests/infrastructure/test_run_entry_decision_slots.py": {
+        "node_ids": 16,
+        "definition_names": 16,
+        "multiple_cases": {},
+        "markers": {
+          "pr_critical": 16
+        }
+      }
+    },
+    "expanded": {
+      "node_ids": 85,
+      "definition_names": 79,
+      "multiple_cases": {
+        "tests/api/test_ranking_preparation_preview_api.py::test_invalid_result_correction_rolls_back_zero_batch": 2,
+        "tests/api/test_ranking_preparation_preview_api.py::test_preview_failure_and_invalid_confirmation_leave_storage_unchanged": 3,
+        "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen": 4
+      },
+      "markers": {
+        "parametrize": 5,
+        "parametrize+pr_critical": 4,
+        "pr_critical": 23,
+        "smoke": 7,
+        "unmarked": 46
+      }
+    },
+    "expanded_ids": [
+      "tests/api/test_calendar_package_run_adapter.py::test_source_calendar_applies_to_run_and_projects_without_live_link",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_wc_slot_then_entry_slot_collision_fails_closed",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_wc_slot_then_match_slot_collision_fails_closed",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_completed_wc_slot_satisfies_prior_global_ordinal_for_entry",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_revision_rejects_wc_entry_global_slot_collision",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_entry_slot_store_is_idempotent_and_immutable",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_match_slot_then_entry_slot_collision_fails_closed",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_entry_slot_then_match_slot_collision_fails_closed",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_later_entry_slot_requires_prior_entry_validation_completion",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_match_after_entry_slot_requires_validation_completion",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_entry_slots_remap_branch_identity_with_explicit_fingerprint_map",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_entry_slots_remap_branch_identity_and_fingerprint",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_component_round_trip_restores_entry_slots",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_revision_target_rejects_entry_match_global_slot_collision",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_revision_rejects_unowned_sparse_match_gap",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_entry_slot_cannot_overtake_missing_prior_global_slot",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_saved_revision_rejects_entry_only_global_gap",
+      "tests/api/test_admin_points_api.py::test_get_empty_awards_state",
+      "tests/api/test_admin_points_api.py::test_real_tournament_completion_persists_awards_without_publishing_points",
+      "tests/api/test_admin_points_api.py::test_generate_persist_apply_and_duplicate_prevention",
+      "tests/api/test_admin_points_api.py::test_missing_result_package_errors",
+      "tests/api/test_admin_points_api.py::test_apply_requires_persisted_awards",
+      "tests/api/test_point_breakdowns_api.py::test_get_admin_point_breakdown",
+      "tests/api/test_point_breakdowns_api.py::test_get_viewer_point_breakdown_summary_rows",
+      "tests/api/test_point_breakdowns_api.py::test_point_breakdown_accepts_long_and_compact_labels_equivalently",
+      "tests/api/test_point_breakdowns_api.py::test_point_breakdown_invalid_season_label_returns_400",
+      "tests/api/test_point_breakdowns_api.py::test_player_id_param_works",
+      "tests/api/test_point_breakdowns_api.py::test_applied_only_false_includes_unapplied",
+      "tests/api/test_point_breakdowns_api.py::test_missing_active_players_error",
+      "tests/api/test_ranking_preparation_preview_api.py::test_preview_is_read_only_and_confirm_matches_then_retries",
+      "tests/api/test_ranking_preparation_preview_api.py::test_week_preview_rolls_back_zero_batch_and_stale_confirm_is_atomic",
+      "tests/api/test_ranking_preparation_preview_api.py::test_preview_failure_and_invalid_confirmation_leave_storage_unchanged[invalid_audit]",
+      "tests/api/test_ranking_preparation_preview_api.py::test_preview_failure_and_invalid_confirmation_leave_storage_unchanged[lineage]",
+      "tests/api/test_ranking_preparation_preview_api.py::test_preview_failure_and_invalid_confirmation_leave_storage_unchanged[wrong_fingerprint]",
+      "tests/api/test_ranking_preparation_preview_api.py::test_real_run_preview_confirm_save_and_reopen",
+      "tests/api/test_ranking_preparation_preview_api.py::test_derived_ranking_transition_authority_preview_confirm_save_and_reopen",
+      "tests/api/test_ranking_preparation_preview_api.py::test_authoritative_week_inputs_are_server_resolved_and_preview_is_read_only",
+      "tests/api/test_ranking_preparation_preview_api.py::test_real_tournament_adoption_candidate_save_reopen_and_restore",
+      "tests/api/test_ranking_preparation_preview_api.py::test_confirmation_binds_audit_and_exact_request_as_well_as_snapshot",
+      "tests/api/test_ranking_preparation_preview_api.py::test_result_correction_preview_confirm_history_and_recovery",
+      "tests/api/test_ranking_preparation_preview_api.py::test_invalid_result_correction_rolls_back_zero_batch[timing]",
+      "tests/api/test_ranking_preparation_preview_api.py::test_invalid_result_correction_rolls_back_zero_batch[stale_predecessor]",
+      "tests/application/test_season_event_results_service.py::test_missing_match_package_errors",
+      "tests/application/test_season_event_results_service.py::test_dry_run_extracts_complete_result_without_persisting",
+      "tests/application/test_season_event_results_service.py::test_persist_get_and_overwrite_safety",
+      "tests/application/test_season_event_results_service.py::test_completion_statuses_and_determinism",
+      "tests/application/test_season_event_results_service.py::test_impossible_multiple_losses_blocks_persist",
+      "tests/application/test_season_match_service.py::test_missing_prerequisites_block_match_generation",
+      "tests/application/test_season_match_service.py::test_dry_run_persist_overwrite_and_determinism",
+      "tests/application/test_season_match_service.py::test_status_classification_and_warnings",
+      "tests/application/test_season_match_service.py::test_simulate_selected_next_deterministic_propagates_and_preserves_points",
+      "tests/application/test_season_match_service.py::test_simulate_rejects_non_pending_and_missing_player_match",
+      "tests/application/test_season_match_service.py::test_match_timing_override_is_snapshotted_and_replayed",
+      "tests/application/test_season_match_service.py::test_simulate_next_completes_first_pending_and_is_replay_deterministic",
+      "tests/application/test_season_match_service.py::test_match_replay_cursor_navigates_stored_rallies_without_rng_rerun",
+      "tests/application/test_season_match_service.py::test_fresh_v11_match_reopens_in_new_service_and_replays_stored_bytes",
+      "tests/application/test_season_match_service.py::test_existing_v10_record_reopens_and_replays_without_rerun",
+      "tests/application/test_season_match_service.py::test_pre_rules_snapshot_paired_with_current_rally_log_is_rejected",
+      "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen[future-v12]",
+      "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen[relabelled-v10]",
+      "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen[snapshot-hash]",
+      "tests/application/test_season_match_service.py::test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen[rally-event-hash]",
+      "tests/application/test_season_match_service.py::test_match_package_stores_effective_format_with_nearest_override_provenance",
+      "tests/application/test_season_match_service.py::test_completed_match_locks_package_format_against_overwrite",
+      "tests/application/test_season_match_service.py::test_process_byes_refresh_and_status_are_idempotent",
+      "tests/application/test_season_match_service.py::test_promote_qualifiers_is_idempotent_and_refreshes_main_placeholder",
+      "tests/application/test_season_match_service.py::test_simulate_round_deterministic_propagates_and_preserves_points",
+      "tests/application/test_season_match_service.py::test_post_draw_replacement_shortcut_fails_closed_without_mutation",
+      "tests/application/test_season_match_service.py::test_post_draw_replacement_stays_locked_after_match_package",
+      "tests/application/test_season_point_awards_service.py::test_missing_result_package_errors",
+      "tests/application/test_season_point_awards_service.py::test_dry_run_awards_do_not_persist_or_mutate_players",
+      "tests/application/test_season_point_awards_service.py::test_persist_get_overwrite_safety_and_stage_mapping",
+      "tests/application/test_season_point_awards_service.py::test_apply_mutates_only_awarded_players_and_blocks_duplicates",
+      "tests/application/test_season_point_awards_service.py::test_missing_active_player_apply_errors_without_partial_mutation",
+      "tests/application/test_season_point_awards_service.py::test_incomplete_event_preview_persist_allowed_but_apply_blocked",
+      "tests/application/test_season_point_awards_service.py::test_determinism_and_seed_fingerprint",
+      "tests/application/test_season_entry_list_service.py::test_missing_prerequisites_and_unknown_event",
+      "tests/application/test_season_entry_list_service.py::test_dry_run_does_not_persist_and_persist_gets_entry_list",
+      "tests/application/test_season_entry_list_service.py::test_overwrite_safety_and_determinism",
+      "tests/application/test_season_entry_list_service.py::test_acceptance_counts_and_template_snapshot",
+      "tests/application/test_season_entry_list_service.py::test_overlapping_provisional_entries_are_persisted_with_warning",
+      "tests/application/test_season_entry_list_service.py::test_active_player_adapter_preserves_lifecycle_boundary_ages_and_birth_identity",
+      "tests/application/test_authoritative_slot_matches.py::test_same_slot_frozen_snapshot_and_iteration_order_independence",
+      "tests/application/test_authoritative_slot_matches.py::test_persisted_supported_main_draw_is_adopted_as_slot_truth",
+      "tests/application/test_authoritative_slot_matches.py::test_driver_split_then_next_slot_closes_once_and_rejects_stale"
+    ]
+  },
+  "cli_collection": {
+    "base": [
+      {
+        "label": 1,
+        "at": "2026-12-15T08:27:51.963848+00:00",
+        "status": 2,
+        "log_sha256": "d2c22a8add4d0fc6eebda0adb249e359775f5227b6232880d000ccaff08aa4d2",
+        "cpu_s": 3.4433059999999998,
+        "wall_s": 24.09127909000017,
+        "peak_kib": 115908,
+        "inblock": 376,
+        "oublock": 56,
+        "errors": [
+          "E   ModuleNotFoundError: No module named 'test_authoritative_slot_matches'"
+        ],
+        "node_lines": 0,
+        "ordered_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "label": 4,
+        "at": "2026-12-15T08:28:16.982907+00:00",
+        "status": 0,
+        "log_sha256": "e9657132b5a2ffedd2bc43f13b081c788061e3096716ba124560d79941439d7d",
+        "cpu_s": 8.765243,
+        "wall_s": 18.949108163000346,
+        "peak_kib": 195296,
+        "inblock": 568,
+        "oublock": 24,
+        "errors": [],
+        "node_lines": 13,
+        "ordered_ids_sha256": "db716991fc7c5a20e20f3e6e03d31ee72a6b84d2d3cad4fa9563cd1973af8453"
+      },
+      {
+        "label": "group",
+        "at": "2026-12-15T08:28:36.033012+00:00",
+        "status": 2,
+        "log_sha256": "ec3f9b892150fae2bb7f0da5f320cffc9dad467ac909e8af9f9955a44bc43d83",
+        "cpu_s": 9.715225,
+        "wall_s": 12.215509928002575,
+        "peak_kib": 206396,
+        "inblock": 40,
+        "oublock": 16,
+        "errors": [
+          "E   ModuleNotFoundError: No module named 'test_season_point_awards_service'",
+          "E   ModuleNotFoundError: No module named 'test_authoritative_slot_matches'"
+        ],
+        "node_lines": 25,
+        "ordered_ids_sha256": "134e131c4d57a3009b78ff34f801aba78f8416d077faa3ec52568e0a187f45c9"
+      },
+      {
+        "label": "reverse",
+        "at": "2026-12-15T08:28:48.393927+00:00",
+        "status": 0,
+        "log_sha256": "65c7df583fe8c5ce46b98668ef197a4a60f35641a2dfc228c15aea7928f84e54",
+        "cpu_s": 8.629284,
+        "wall_s": 11.691667974999291,
+        "peak_kib": 198052,
+        "inblock": 2032,
+        "oublock": 24,
+        "errors": [],
+        "node_lines": 42,
+        "ordered_ids_sha256": "5736ed46a6a86e29fb912793603b66fb8e030f97778e7b9f77beb08b83e67c88"
+      }
+    ],
+    "candidate": [
+      {
+        "label": 0,
+        "at": "2026-12-15T08:51:15.675218+00:00",
+        "status": 0,
+        "log_sha256": "3704720c8f4190845b16700412a76b047a4da9886b5853afb0c2a7317b7a2be5",
+        "cpu_s": 8.203907000000001,
+        "wall_s": 11.127599240000563,
+        "peak_kib": 203036,
+        "inblock": 2752,
+        "oublock": 512,
+        "errors": [],
+        "node_lines": 1,
+        "ordered_ids_sha256": "ad21e84fd0954790a98f196334a69f16979e668a90e46538ac99161df2006544"
+      },
+      {
+        "label": 1,
+        "at": "2026-12-15T08:51:26.885711+00:00",
+        "status": 0,
+        "log_sha256": "9226c8a9adb2c6a3c5924248b06887cbb7791221ad3c3d29a25d36638aa4cf8b",
+        "cpu_s": 2.702018,
+        "wall_s": 3.6048642189998645,
+        "peak_kib": 110760,
+        "inblock": 128,
+        "oublock": 16,
+        "errors": [],
+        "node_lines": 16,
+        "ordered_ids_sha256": "ed9ce5412cde1e44291400621d0cbe1d15b697d5567bc6247a96cf97b8f41f12"
+      },
+      {
+        "label": 2,
+        "at": "2026-12-15T08:51:30.587027+00:00",
+        "status": 0,
+        "log_sha256": "39547694b041b5b7530d28735f3d2e6db464ca1da8bae652b509ddcf0c855009",
+        "cpu_s": 8.739973999999998,
+        "wall_s": 12.456898215001274,
+        "peak_kib": 195452,
+        "inblock": 8,
+        "oublock": 96,
+        "errors": [],
+        "node_lines": 5,
+        "ordered_ids_sha256": "0b5aa0daa51613ceb8a37037b0788c67bef41bb633839400a99290c75ee439bc"
+      },
+      {
+        "label": 3,
+        "at": "2026-12-15T08:51:43.105843+00:00",
+        "status": 0,
+        "log_sha256": "a235031095da1e147a93b2d25bb5e27b146f701b9fc8eb387ce7650064ad0db5",
+        "cpu_s": 8.67344,
+        "wall_s": 11.230944873001135,
+        "peak_kib": 195448,
+        "inblock": 8,
+        "oublock": 16,
+        "errors": [],
+        "node_lines": 7,
+        "ordered_ids_sha256": "0c7b02e981563604cc257cf55712f30331c968ebaa51180462a6f7c61f44aaf2"
+      },
+      {
+        "label": 4,
+        "at": "2026-12-15T08:51:54.404647+00:00",
+        "status": 0,
+        "log_sha256": "ef38a8bee155466c5d0241346d0f4593c376bec4268459ef21cc816146cc5151",
+        "cpu_s": 8.29867,
+        "wall_s": 11.097069456998724,
+        "peak_kib": 195108,
+        "inblock": 16,
+        "oublock": 24,
+        "errors": [],
+        "node_lines": 13,
+        "ordered_ids_sha256": "db716991fc7c5a20e20f3e6e03d31ee72a6b84d2d3cad4fa9563cd1973af8453"
+      },
+      {
+        "label": "group",
+        "at": "2026-12-15T08:52:05.599086+00:00",
+        "status": 0,
+        "log_sha256": "496a3c364268f417f4d85b5a1d9a8f358721fccc4136ecd393bb422ac0a3e9e4",
+        "cpu_s": 7.746884,
+        "wall_s": 10.037876979997236,
+        "peak_kib": 197620,
+        "inblock": 16,
+        "oublock": 8,
+        "errors": [],
+        "node_lines": 42,
+        "ordered_ids_sha256": "185301cb3e8120c4904554770838632dd9de8886f5b08e3f45f3bcf4ec6cb1ac"
+      },
+      {
+        "label": "reverse",
+        "at": "2026-12-15T08:52:15.746497+00:00",
+        "status": 0,
+        "log_sha256": "191a54e482cc1d0833af54d95ed5861e7c822724e80e80312781d1f15013c563",
+        "cpu_s": 8.414066,
+        "wall_s": 11.289174863999506,
+        "peak_kib": 198136,
+        "inblock": 0,
+        "oublock": 8,
+        "errors": [],
+        "node_lines": 42,
+        "ordered_ids_sha256": "5736ed46a6a86e29fb912793603b66fb8e030f97778e7b9f77beb08b83e67c88"
+      }
+    ]
+  },
+  "observed_execution": {
+    "forward": {
+      "at": "2026-12-15T08:58:52.545444+00:00",
+      "wall_s": 94.641395,
+      "cpu_s": 53.461403,
+      "peak_kib": 416212,
+      "inblock": 176,
+      "oublock": 498768,
+      "status": 0,
+      "log_sha256": "75922d8f52b7f7ec569dfe0e42631d08ae350759873f0be9d4602cd5d752b40e",
+      "records_sha256": "87a0b492cbdbdd09f2006aa91d9c007dc6151585b7e8c14b4d7340b174c6ffc6",
+      "pytest_s": 85.38,
+      "warnings": 392,
+      "source": "candidate",
+      "targets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ids": 42,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "e348724304909cf3939eede82ad25cd9327b76b80c33bfff03c00ccfe038be3f",
+      "bindings_sha256": "42515cb06ee74cdda3ea96fe992f0768ca7f04be81c76c5c0777942cca2a959f",
+      "phases_sha256": "f8b2f41794bcb9e5263077543593202a783d16e24cec3a389e922e5275f79e31",
+      "fixture_events": 52,
+      "fixture_events_sha256": "998a8980d4e315a145e4e98b99111cf4f9f22c75cf75a917c21be6520c6474c2",
+      "path_at_collection": false,
+      "path_at_finish": true,
+      "keys_collected": "d32d122346",
+      "keys_finished": "b73959d775"
+    },
+    "reverse": {
+      "at": "2026-12-15T09:00:27.661949+00:00",
+      "wall_s": 87.596325,
+      "cpu_s": 57.225049,
+      "peak_kib": 394420,
+      "inblock": 8,
+      "oublock": 498992,
+      "status": 0,
+      "log_sha256": "7b78dde1a429619c79d3ae4ea7a561171be32d2ad37b030c2c4246df3563cde7",
+      "records_sha256": "68bf88cb9a094f23a00755a800d575417bd85ec0eff3dc3b6f5ae04d41b12f84",
+      "pytest_s": 81.81,
+      "warnings": 392,
+      "source": "candidate",
+      "targets": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "ids": 42,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "664788861974670f764f564643acb80765e0b0a443b025b97325348a5f6bf887",
+      "bindings_sha256": "42515cb06ee74cdda3ea96fe992f0768ca7f04be81c76c5c0777942cca2a959f",
+      "phases_sha256": "b46d9514b376b7118676af93bad60db446a3189be5fcedab3e50fa7e8b301f1c",
+      "fixture_events": 52,
+      "fixture_events_sha256": "95a783c341561462b5dfa47a2e69acd2ecaea5d4804489335597925c9ff2b084",
+      "path_at_collection": false,
+      "path_at_finish": true,
+      "keys_collected": "d32d122346",
+      "keys_finished": "b73959d775"
+    },
+    "reference": {
+      "at": "2026-12-15T09:01:55.894335+00:00",
+      "wall_s": 85.192271,
+      "cpu_s": 56.911298,
+      "peak_kib": 394708,
+      "inblock": 16,
+      "oublock": 499720,
+      "status": 0,
+      "log_sha256": "d7359292630fa1d73023da5962505da2ac4a12ef531f4e09ea2f0a9f3e614d12",
+      "records_sha256": "8b7af39d88de706dd7f6ec90f0b05a4b500919642abd15819e21850074279d33",
+      "pytest_s": 77.72,
+      "warnings": 392,
+      "source": "base",
+      "targets": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "ids": 42,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "664788861974670f764f564643acb80765e0b0a443b025b97325348a5f6bf887",
+      "bindings_sha256": "42515cb06ee74cdda3ea96fe992f0768ca7f04be81c76c5c0777942cca2a959f",
+      "phases_sha256": "b46d9514b376b7118676af93bad60db446a3189be5fcedab3e50fa7e8b301f1c",
+      "fixture_events": 52,
+      "fixture_events_sha256": "95a783c341561462b5dfa47a2e69acd2ecaea5d4804489335597925c9ff2b084",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "d4d7ab3e63",
+      "keys_finished": "c6a3ef6ef0"
+    },
+    "consumers-first": {
+      "at": "2026-12-15T08:53:09.370353+00:00",
+      "wall_s": 106.182932,
+      "cpu_s": 70.991802,
+      "peak_kib": 407604,
+      "inblock": 88,
+      "oublock": 661520,
+      "status": 0,
+      "log_sha256": "3e2eceb08249cbf2feb29f3d42e94b86d0a479c7489a3223cfd5e8e96e4b7400",
+      "records_sha256": "c40d9933fe1d85c3fd106c8308f284cce058fb8e4fb6b0892b2c4345df22f901",
+      "pytest_s": 99.93,
+      "warnings": 428,
+      "source": "candidate",
+      "targets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "ids": 85,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "79517eecde7514a8a0b16a0c192430e6ea026b06315aef35c3852de7bcda7317",
+      "bindings_sha256": "c8fe1ad03b67fc49df4939f32acab6bf57e8b88629bd3711b8b970f929416de7",
+      "phases_sha256": "569e2fed1258c756a3840f79e972b41307b2d02448c14b3fc78fdafacc4fc2cb",
+      "fixture_events": 103,
+      "fixture_events_sha256": "ce70d7fac21a2d61e85318bcda980ce5096ac5f5bcf81e4876f7c23b736de3f6",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "14f7505152",
+      "keys_finished": "a9008f97fb"
+    },
+    "providers-first": {
+      "at": "2026-12-15T08:54:55.932835+00:00",
+      "wall_s": 111.919504,
+      "cpu_s": 74.851692,
+      "peak_kib": 429336,
+      "inblock": 1024,
+      "oublock": 662024,
+      "status": 0,
+      "log_sha256": "5647b7c3184c420495029870cf26258588aee54cf528ab772c898f3e96d857ea",
+      "records_sha256": "7370ee08650c8e57a2bd8b9ee7eccefe2ea8e1775f5fb070afaf3e5f3865c577",
+      "pytest_s": 105.77,
+      "warnings": 428,
+      "source": "candidate",
+      "targets": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ids": 85,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "8f6d8507dcdd091b58ae3cc7eff769db3951cca4d797e2956dea123861110fe7",
+      "bindings_sha256": "c8fe1ad03b67fc49df4939f32acab6bf57e8b88629bd3711b8b970f929416de7",
+      "phases_sha256": "4fd7fa2225fcb7f767d351eff7b746a2a2da710a7f796dbf76a3a9fcdf8b8073",
+      "fixture_events": 103,
+      "fixture_events_sha256": "92439e7c67454b20eeb06eb8adaf8e0be4edbd9daf867d3cf2c07ed9910bba32",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "14f7505152",
+      "keys_finished": "a9008f97fb"
+    },
+    "providers-reference": {
+      "at": "2026-12-15T08:56:48.275897+00:00",
+      "wall_s": 122.96874,
+      "cpu_s": 72.222246,
+      "peak_kib": 432068,
+      "inblock": 8,
+      "oublock": 661984,
+      "status": 0,
+      "log_sha256": "bbafa9acec99b0d4569852dede7001e33bf893af04ed6deb214fda0cd84b5cb3",
+      "records_sha256": "cfd31d3c742dc135105ef11e2dc344aceaafa936b7d50c397525735950fc01cd",
+      "pytest_s": 113.41,
+      "warnings": 428,
+      "source": "base",
+      "targets": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ids": 85,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "8f6d8507dcdd091b58ae3cc7eff769db3951cca4d797e2956dea123861110fe7",
+      "bindings_sha256": "c8fe1ad03b67fc49df4939f32acab6bf57e8b88629bd3711b8b970f929416de7",
+      "phases_sha256": "4fd7fa2225fcb7f767d351eff7b746a2a2da710a7f796dbf76a3a9fcdf8b8073",
+      "fixture_events": 103,
+      "fixture_events_sha256": "92439e7c67454b20eeb06eb8adaf8e0be4edbd9daf867d3cf2c07ed9910bba32",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "d4d7ab3e63",
+      "keys_finished": "c6a3ef6ef0"
+    },
+    "0": {
+      "at": "2026-12-15T08:52:31.784293+00:00",
+      "wall_s": 17.720536,
+      "cpu_s": 13.127436,
+      "peak_kib": 224780,
+      "inblock": 2352,
+      "oublock": 8616,
+      "status": 0,
+      "log_sha256": "11ce48e788e09582630cf67c45b63f94e6b7101f6cdfdeeec8fc0f8719208695",
+      "records_sha256": "5e8c3e3e8b8e25b04739c8faf54dc728fe231aa6ba90bfc60321b15681d72aa9",
+      "pytest_s": 11.75,
+      "warnings": 21,
+      "source": "candidate",
+      "targets": [
+        0
+      ],
+      "ids": 1,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "b6c7459ec0c665da744546fc81d0bdc0040e3b9ae8d306e3245c84087cb3df2f",
+      "bindings_sha256": "197ee0ded481f5e5494029d8bc4752ef867503ab2e5121e2f7b3e4a9fddb311c",
+      "phases_sha256": "85041c98410e811a2770179fbeaae22568702ca96c13a0918d46f77086e13b51",
+      "fixture_events": 2,
+      "fixture_events_sha256": "1ecf981ce18059479a5888d23065094748eb199022d8b1dc242f0ad517c42474",
+      "path_at_collection": false,
+      "path_at_finish": false,
+      "keys_collected": "ed2c5a94bc",
+      "keys_finished": "ed2c5a94bc"
+    },
+    "1": {
+      "at": "2026-12-15T08:52:50.007217+00:00",
+      "wall_s": 18.898596,
+      "cpu_s": 10.717956,
+      "peak_kib": 174996,
+      "inblock": 0,
+      "oublock": 205808,
+      "status": 0,
+      "log_sha256": "131e0325491bcfd9a2a610c31f3f456f1d52e301b9c2751fc55d1e8448c33b8f",
+      "records_sha256": "d4ad28baea378d4782dfd4dee7c0ed81d2f5b46376483620b1d8af4b5315be18",
+      "pytest_s": 14.44,
+      "warnings": 48,
+      "source": "candidate",
+      "targets": [
+        1
+      ],
+      "ids": 16,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "6564bca97395efdcc4e260b3c60e4fdd5cde02a120abd552e2c0ab44fb9afd8a",
+      "bindings_sha256": "0021c40e8bb43b925cb19c0587b1caee8247e48076f262156217b20b3938cf05",
+      "phases_sha256": "f0992bb73b1fb2418af950bc3338a5de6eeb4f5b6cc4c9f0b2bd04bf445eef9b",
+      "fixture_events": 17,
+      "fixture_events_sha256": "f4684891076ec5b94bdf235faae73d537fa22a1126fde0d2da4526ac04e22fb1",
+      "path_at_collection": false,
+      "path_at_finish": false,
+      "keys_collected": "78a297215e",
+      "keys_finished": "78a297215e"
+    },
+    "2": {
+      "at": "2026-12-15T09:03:22.198385+00:00",
+      "wall_s": 32.643048,
+      "cpu_s": 23.459521,
+      "peak_kib": 309004,
+      "inblock": 16,
+      "oublock": 95056,
+      "status": 0,
+      "log_sha256": "745b87c40777a8ac03bda9d1d12103f945145e171974d8723c7b87e690478d9e",
+      "records_sha256": "d7b59398f8c0f5391d3e0e14f9b44460714bc4f97bbaf59e0f95e4f70a3f35a7",
+      "pytest_s": 25.91,
+      "warnings": 25,
+      "source": "candidate",
+      "targets": [
+        2
+      ],
+      "ids": 5,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "76278b9df5b9021a1a3f7819da601dad2d77569b624fa79d3e0e0d67322173dc",
+      "bindings_sha256": "ba02e0719cd7a8b0e5d86172b42f9b18a2566efd3d52548388a44d92a434f1b1",
+      "phases_sha256": "acf8360da23debb27b40a378cf8148e3f9acd8bced33a96345f2b016782e9078",
+      "fixture_events": 6,
+      "fixture_events_sha256": "c7647ef285adbff1eef06b52148ac576fd0babf891442c43a9afdd16ed66f126",
+      "path_at_collection": false,
+      "path_at_finish": false,
+      "keys_collected": "878b6e7a8b",
+      "keys_finished": "878b6e7a8b"
+    },
+    "3": {
+      "at": "2026-12-15T09:03:56.080578+00:00",
+      "wall_s": 35.762375,
+      "cpu_s": 24.896821,
+      "peak_kib": 269036,
+      "inblock": 0,
+      "oublock": 57656,
+      "status": 0,
+      "log_sha256": "5152226b73dfbcfb20a0c8953f2a20fd795111680b67ea1d743e8dd77bac11c7",
+      "records_sha256": "83d1d2fd211fc415e9882c3b3da89728ff2ed0cd4403dd4a841f30769de6f3f7",
+      "pytest_s": 28.09,
+      "warnings": 35,
+      "source": "candidate",
+      "targets": [
+        3
+      ],
+      "ids": 7,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "226e27a045a54587e7107ac45b8d8cc5858286bd07006eb6c9fb2c6ed5f7075e",
+      "bindings_sha256": "4011047c849874fe8d858026c91c9a8399a94b4ee3aa7550015b89f5e571dcc7",
+      "phases_sha256": "41248c6f5104d1d94a457a79cd597daf75bac0ecf6705bb0f22da2cb04e5064b",
+      "fixture_events": 8,
+      "fixture_events_sha256": "27b73c8d3de12d7209304f88370f92b0960b24d6a1b4ca1b2a1bdc7daf60d49f",
+      "path_at_collection": false,
+      "path_at_finish": false,
+      "keys_collected": "878b6e7a8b",
+      "keys_finished": "878b6e7a8b"
+    },
+    "4": {
+      "at": "2026-12-15T09:04:32.360729+00:00",
+      "wall_s": 49.430397,
+      "cpu_s": 33.933778,
+      "peak_kib": 321476,
+      "inblock": 152,
+      "oublock": 130872,
+      "status": 0,
+      "log_sha256": "441e1edc9aa7a5faf557658fd4dfe31d7a6d2421b3abf557d2e9ec5a659504e2",
+      "records_sha256": "aef02f4244ee6e84bbd1d70c6be39741eea62376a65ff13c8b03ec26fd253671",
+      "pytest_s": 43.11,
+      "warnings": 263,
+      "source": "candidate",
+      "targets": [
+        4
+      ],
+      "ids": 13,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "d1f985de0a2a44878d1522dd14fe75f57c9a67aae504e12f5ab679bb8a6b5141",
+      "bindings_sha256": "876ac68f493c0f273aa12950eb8d1456baad00dd8fc2372d1db87562314a8190",
+      "phases_sha256": "4b2841dd51394c613401965c68e16c833319349fd37922fa60bb848f22da17f7",
+      "fixture_events": 23,
+      "fixture_events_sha256": "d12a4320760613c952e8ef95536dba06c75edea3ccafc33c57f3df99bfb11b6d",
+      "path_at_collection": false,
+      "path_at_finish": true,
+      "keys_collected": "44136fa355",
+      "keys_finished": "939ec75f83"
+    },
+    "5": {
+      "at": "2026-12-15T09:07:42.607192+00:00",
+      "wall_s": 3.950831,
+      "cpu_s": 2.687552,
+      "peak_kib": 68300,
+      "inblock": 0,
+      "oublock": 1880,
+      "status": 0,
+      "log_sha256": "90bd7cd50294b893fa831b79123ae739248b81ef7543eda050e6aea77b1c65a6",
+      "records_sha256": "f28d6ca4bddc85c51c177c224559516147aa3f82ccb51bdabb64e4d30e943630",
+      "pytest_s": 0.61,
+      "warnings": 0,
+      "source": "candidate",
+      "targets": [
+        5
+      ],
+      "ids": 5,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "704f97660a59960d52af128e3415c4a0f0e953ec38adc6da3e534dbf607b2cdd",
+      "bindings_sha256": "79a906804a7bf21a51625e5bd12e6f905cadc3741119d51b24c96b8275fd85a1",
+      "phases_sha256": "317a05b256290e462df96f2588bdf9c2200574469776cbbe71e5b5a170457226",
+      "fixture_events": 6,
+      "fixture_events_sha256": "2a6717a87608d4e558926f40ae72b4ebabf22a8798ca99130340d46af4fbee5f",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "ee2e3f0c53",
+      "keys_finished": "ee2e3f0c53"
+    },
+    "6": {
+      "at": "2026-12-15T09:07:47.212025+00:00",
+      "wall_s": 13.988553,
+      "cpu_s": 10.524094,
+      "peak_kib": 95352,
+      "inblock": 0,
+      "oublock": 89112,
+      "status": 0,
+      "log_sha256": "85231622b814ce8e81008abbc9aa5dacfc19b2183f4dcd56ba392ceef5b2d677",
+      "records_sha256": "706daa6768df1874cbbec4f361b33e1f9ec5750c734263b57113222b5f1f4a3f",
+      "pytest_s": 11.02,
+      "warnings": 0,
+      "source": "candidate",
+      "targets": [
+        6
+      ],
+      "ids": 22,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "fad15f77f80be54395e3aa37ea3c498e99382882900b27d075cd046d2e3d3cd7",
+      "bindings_sha256": "612da97de960d0866ef2d5d7ebf0799225902117d84409a46f582da54ea73ecc",
+      "phases_sha256": "8f37efde575ec67971041bcc3e3b08bc4a0da02bca8256590e1132295ce4e7c8",
+      "fixture_events": 32,
+      "fixture_events_sha256": "a3812aaae17778b45a9c2e8ac87e26ffff89220bc319f648563433c8b4bc512c",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "6315b61627",
+      "keys_finished": "6315b61627"
+    },
+    "7": {
+      "at": "2026-12-15T09:08:01.861201+00:00",
+      "wall_s": 3.301936,
+      "cpu_s": 2.497775,
+      "peak_kib": 68808,
+      "inblock": 0,
+      "oublock": 2632,
+      "status": 0,
+      "log_sha256": "60464bc3186eab045990d45155062ad331e218b1dd774147606e27adba23d864",
+      "records_sha256": "0b61f24a0f97e2acadc64147994b311b081760e387c8a7a702d918c639cc594c",
+      "pytest_s": 0.69,
+      "warnings": 0,
+      "source": "candidate",
+      "targets": [
+        7
+      ],
+      "ids": 7,
+      "all_setup_call_teardown_passed": true,
+      "items_sha256": "7f0b191915f0cbf6f32c55106eee24ef32e3c627d72c24be40da425e44770c82",
+      "bindings_sha256": "63247004efc70f9e324560fb451aae1eac93994249276b3fb7da4919bef3bf30",
+      "phases_sha256": "2c75040e3d6efa6e7b051967fd2a8ffb0375339d18eef7aeba76b65e395ea53c",
+      "fixture_events": 8,
+      "fixture_events_sha256": "52756ffa0045c32d89495faf80e5822cf6e3841de613c51a0d66677c615ba861",
+      "path_at_collection": true,
+      "path_at_finish": true,
+      "keys_collected": "3148bdaef0",
+      "keys_finished": "3148bdaef0"
+    }
+  },
+  "alias_patterns": {
+    "d32d122346": {
+      "test_authoritative_slot_matches": "qualified",
+      "test_season_entry_list_service": "qualified",
+      "test_season_event_results_service": "qualified",
+      "test_season_match_service": "qualified",
+      "test_season_point_awards_service": "qualified"
+    },
+    "b73959d775": {
+      "test_authoritative_slot_matches": "qualified",
+      "test_season_entry_list_service": "both",
+      "test_season_event_lifecycle_service": "bare",
+      "test_season_event_results_service": "both",
+      "test_season_event_simulation_service": "bare",
+      "test_season_match_service": "qualified",
+      "test_season_point_awards_service": "both"
+    },
+    "d4d7ab3e63": {
+      "test_authoritative_slot_matches": "bare",
+      "test_season_entry_list_service": "bare",
+      "test_season_event_results_service": "bare",
+      "test_season_match_service": "bare",
+      "test_season_point_awards_service": "bare"
+    },
+    "c6a3ef6ef0": {
+      "test_authoritative_slot_matches": "bare",
+      "test_season_entry_list_service": "bare",
+      "test_season_event_lifecycle_service": "bare",
+      "test_season_event_results_service": "bare",
+      "test_season_event_simulation_service": "bare",
+      "test_season_match_service": "bare",
+      "test_season_point_awards_service": "bare"
+    },
+    "14f7505152": {
+      "test_authoritative_slot_matches": "both",
+      "test_season_entry_list_service": "both",
+      "test_season_event_results_service": "both",
+      "test_season_match_service": "both",
+      "test_season_point_awards_service": "both"
+    },
+    "a9008f97fb": {
+      "test_authoritative_slot_matches": "both",
+      "test_season_entry_list_service": "both",
+      "test_season_event_lifecycle_service": "bare",
+      "test_season_event_results_service": "both",
+      "test_season_event_simulation_service": "bare",
+      "test_season_match_service": "both",
+      "test_season_point_awards_service": "both"
+    },
+    "ed2c5a94bc": {
+      "test_season_entry_list_service": "qualified",
+      "test_season_event_results_service": "qualified",
+      "test_season_match_service": "qualified",
+      "test_season_point_awards_service": "qualified"
+    },
+    "78a297215e": {
+      "test_authoritative_slot_matches": "qualified"
+    },
+    "878b6e7a8b": {
+      "test_season_entry_list_service": "qualified",
+      "test_season_event_results_service": "qualified",
+      "test_season_match_service": "qualified"
+    },
+    "44136fa355": {},
+    "939ec75f83": {
+      "test_season_entry_list_service": "both",
+      "test_season_event_lifecycle_service": "bare",
+      "test_season_event_results_service": "both",
+      "test_season_event_simulation_service": "bare",
+      "test_season_match_service": "qualified",
+      "test_season_point_awards_service": "bare"
+    },
+    "ee2e3f0c53": {
+      "test_season_entry_list_service": "qualified",
+      "test_season_event_results_service": "bare",
+      "test_season_match_service": "qualified"
+    },
+    "6315b61627": {
+      "test_season_entry_list_service": "qualified",
+      "test_season_match_service": "bare"
+    },
+    "3148bdaef0": {
+      "test_season_entry_list_service": "qualified",
+      "test_season_event_results_service": "qualified",
+      "test_season_match_service": "qualified",
+      "test_season_point_awards_service": "bare"
+    }
+  },
+  "individual_baseline_failures": [
+    {
+      "target": "tests/api/test_calendar_package_run_adapter.py",
+      "unresolved": "test_season_point_awards_service",
+      "at": "2026-12-15T09:05:34.464439+00:00",
+      "wall_s": 22.047039,
+      "cpu_s": 12.517505,
+      "peak_kib": 206192,
+      "inblock": 0,
+      "oublock": 48,
+      "status": 2,
+      "log_sha256": "9221c172d6cc1144215febb1fb0b17bc303ea88e6db5ef5f4c5dd2c570c76cf0",
+      "records_sha256": "afa1ea3c695016db4524ff92dabc77fa7a75eed964f1cdf450569791099c7c84",
+      "pytest_s": 14.26,
+      "warnings": 0
+    },
+    {
+      "target": "tests/infrastructure/test_run_entry_decision_slots.py",
+      "unresolved": "test_authoritative_slot_matches",
+      "at": "2026-12-15T09:05:57.571477+00:00",
+      "wall_s": 12.684715,
+      "cpu_s": 6.135989,
+      "peak_kib": 117932,
+      "inblock": 0,
+      "oublock": 32,
+      "status": 2,
+      "log_sha256": "5296201e8cc20d109609b45e58ce757fd8cc43bed7675cebf198df829173c127",
+      "records_sha256": "afa1ea3c695016db4524ff92dabc77fa7a75eed964f1cdf450569791099c7c84",
+      "pytest_s": 5.9,
+      "warnings": 0
+    }
+  ],
+  "name_resolution_faults": {
+    "pin": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+    "cases": [
+      {
+        "consumer": "tests/api/test_admin_points_api.py",
+        "provider": "tests/application/test_season_event_results_service.py",
+        "names": [
+          "_persist_synthetic_package"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      },
+      {
+        "consumer": "tests/api/test_calendar_package_run_adapter.py",
+        "provider": "tests/application/test_season_point_awards_service.py",
+        "names": [
+          "make_points_service"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      },
+      {
+        "consumer": "tests/application/test_season_event_results_service.py",
+        "provider": "tests/application/test_season_match_service.py",
+        "names": [
+          "make_match_service"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      },
+      {
+        "consumer": "tests/application/test_season_match_service.py",
+        "provider": "tests/application/test_season_entry_list_service.py",
+        "names": [
+          "first_event_id",
+          "make_service"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      },
+      {
+        "consumer": "tests/application/test_season_point_awards_service.py",
+        "provider": "tests/application/test_season_event_results_service.py",
+        "names": [
+          "_persist_synthetic_package"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      },
+      {
+        "consumer": "tests/infrastructure/test_run_entry_decision_slots.py",
+        "provider": "tests/application/test_authoritative_slot_matches.py",
+        "names": [
+          "session_at"
+        ],
+        "reverted_without_provider": "ModuleNotFoundError",
+        "reverted_with_shadow": "shadow",
+        "candidate_with_shadow": "expected source",
+        "application_path_inserted": false
+      }
+    ],
+    "cpu_s": 6.974403,
+    "wall_s": 11.455928827999742
+  },
+  "paired_fixture_faults": {
+    "targets": [
+      "tests/api/test_admin_points_api.py::test_get_empty_awards_state",
+      "tests/api/test_calendar_package_run_adapter.py::test_source_calendar_applies_to_run_and_projects_without_live_link",
+      "tests/infrastructure/test_run_entry_decision_slots.py::test_entry_slot_store_is_idempotent_and_immutable"
+    ],
+    "mutations": {
+      "base": [
+        {
+          "provider": "tests/application/test_season_point_awards_service.py",
+          "helper": "make_points_service",
+          "insert_before_line": 34,
+          "added_code_sha256": "a0a10fbc0f110bb0735f87b015cd1ccc9ab5175cd75b10629cca31c84772fb5a",
+          "original_sha256": "b03407dafc1e4ae6a5ee3e02893dfbb5eb6e09c4411dfb6bda9d75be4da31129",
+          "faulty_sha256": "2ba7ce023de93740693cba70a8c3d90865dd64ab7eaf7acddaebccabc09bef4f"
+        },
+        {
+          "provider": "tests/application/test_authoritative_slot_matches.py",
+          "helper": "session_at",
+          "insert_before_line": 405,
+          "added_code_sha256": "b7521d918f5ba9f66905be6133a854ad308d4c4dbb5cad36a44dc1ac65628d45",
+          "original_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+          "faulty_sha256": "8b3873e6cac99c4e4cad7fc6a3cf8a641712256226457e2db0f6d60bfc575b3e"
+        }
+      ],
+      "candidate": [
+        {
+          "provider": "tests/application/test_season_point_awards_service.py",
+          "helper": "make_points_service",
+          "insert_before_line": 36,
+          "added_code_sha256": "a0a10fbc0f110bb0735f87b015cd1ccc9ab5175cd75b10629cca31c84772fb5a",
+          "original_sha256": "158832bd2c8eccf9d9886378edebcbd1eca190e2ae604b6b7d6628e3bd2406e3",
+          "faulty_sha256": "3a7afaed92af25582c1dd77dcb6d1a4db74770638991c18d922693eba99e2097"
+        },
+        {
+          "provider": "tests/application/test_authoritative_slot_matches.py",
+          "helper": "session_at",
+          "insert_before_line": 405,
+          "added_code_sha256": "b7521d918f5ba9f66905be6133a854ad308d4c4dbb5cad36a44dc1ac65628d45",
+          "original_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+          "faulty_sha256": "8b3873e6cac99c4e4cad7fc6a3cf8a641712256226457e2db0f6d60bfc575b3e"
+        }
+      ]
+    },
+    "runs": {
+      "base-healthy": {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "label": "base-healthy",
+        "at": "2026-12-15T09:06:12.679278+00:00",
+        "wall_s": 24.453115194999555,
+        "cpu_s": 16.417965,
+        "peak_kib": 245568,
+        "inblock": 0,
+        "oublock": 29480,
+        "status": 0,
+        "log_sha256": "299051b1d1cc53e9c65f33d29dbfa60674b9f2d7ba7948f5df1059c918ebacd9",
+        "records_sha256": "fdf6fccede2caa730949038af3236f0e65a7eb84f7a6447eb4aa10f8871b547d",
+        "call_outcomes": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "path_at_collection": true
+      },
+      "base-faults": {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "label": "base-faults",
+        "at": "2026-12-15T09:06:37.367372+00:00",
+        "wall_s": 22.581954506997135,
+        "cpu_s": 14.143758,
+        "peak_kib": 240924,
+        "inblock": 0,
+        "oublock": 21416,
+        "status": 1,
+        "log_sha256": "9d4f36ca033bcbc73f0c6d687fd5d387151e9510b4d7f857225c2cf500213bd1",
+        "records_sha256": "e0846b8150d4af54eab0d036aa59a2db797d19749453dcaef042830340ba3c94",
+        "call_outcomes": [
+          "passed",
+          "failed",
+          "failed"
+        ],
+        "path_at_collection": true
+      },
+      "candidate-healthy": {
+        "pin": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+        "label": "candidate-healthy",
+        "at": "2026-12-15T09:07:00.553140+00:00",
+        "wall_s": 21.502582500001154,
+        "cpu_s": 15.865476999999998,
+        "peak_kib": 247676,
+        "inblock": 0,
+        "oublock": 29360,
+        "status": 0,
+        "log_sha256": "671ab082f3528d04a860f455eed99bf92f9f42936a8ce60b7c08738d20d08668",
+        "records_sha256": "660bf4c93c4ac5f053b0c697b16e9c110a1f45485d18a397952ab87b3036d854",
+        "call_outcomes": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "path_at_collection": false
+      },
+      "candidate-faults": {
+        "pin": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+        "label": "candidate-faults",
+        "at": "2026-12-15T09:07:22.254456+00:00",
+        "wall_s": 19.47739677500067,
+        "cpu_s": 14.561594,
+        "peak_kib": 241736,
+        "inblock": 0,
+        "oublock": 21240,
+        "status": 1,
+        "log_sha256": "763d8044e0195956f64c037864a7746fea0014aa11d7aa3a3c0a2cfcf9e567ed",
+        "records_sha256": "bfa892003daf6045a6c240bc1d252c77a8808b5184ce682a194934618f811477",
+        "call_outcomes": [
+          "passed",
+          "failed",
+          "failed"
+        ],
+        "path_at_collection": false
+      }
+    },
+    "expected_signatures": [
+      "assert source.events",
+      "ValueError: Run entry decision slot scope is not writable"
+    ]
+  },
+  "direct_cli_execution": [
+    {
+      "pin": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+      "target": "tests/api/test_calendar_package_run_adapter.py",
+      "at": "2026-12-15T09:08:05.375841+00:00",
+      "wall_s": 14.194010819999676,
+      "cpu_s": 8.674773,
+      "peak_kib": 222604,
+      "inblock": 4832,
+      "oublock": 8640,
+      "status": 0,
+      "log_sha256": "110fba82f7b90d645b075e9be956bf9efa02ea92152d2cf87e4eedad40a2be08",
+      "xml_sha256": "a6cb7bb3b0c7bdb7bc71cd7a8e0d049efdb6b9c11858afa778bab5c70230608b",
+      "passed": 1,
+      "xml_suite_s": 8.847
+    },
+    {
+      "pin": "cd3e5eac10b3d7f6b89c207944b4cdbf4ea2e54f",
+      "target": "tests/infrastructure/test_run_entry_decision_slots.py",
+      "at": "2026-12-15T09:08:19.885466+00:00",
+      "wall_s": 19.310603557998547,
+      "cpu_s": 7.70291,
+      "peak_kib": 159672,
+      "inblock": 8,
+      "oublock": 205824,
+      "status": 0,
+      "log_sha256": "e682da7638398281ab4573226fba1c52454040f5428a4d45849d786a67b2258d",
+      "xml_sha256": "0eaa2bb875d6b6720a68d184526984b7505389db8e4792902e3b0a59f435d2de",
+      "passed": 16,
+      "xml_suite_s": 15.598
+    }
+  ],
+  "presentation": {
+    "command_review": "All 20 Bash commands were expanded under an argument recorder and checked against the exact CLI collection and execution targets.",
+    "counts": "Definitions are unique top-level test names within a file. Cases are unique collected node IDs after parametrization. The same test repeated in a different order does not add a contract.",
+    "affinity": "The candidate default collection moved from CPU 0 to CPU 1. The pytest.main observer processes ran serially at nice +8 on one CPU at a time.",
+    "checks": "All changed modules were verified without a marker filter. The unchanged pr_critical policy would select 25 of their 63 cases.",
+    "warnings": "The affected HTTP/SQLite exercises report SQLAlchemy deprecation warnings. Full collection also reports the existing invalid escape deprecation warning.",
+    "debt": "I001 and F841 entries were already present before these edits. No lint suppression was introduced."
+  },
+  "scope_notes": [
+    "All collection probes compare node IDs, not pass counts. Each observer execution verifies exact IDs, fixture and marker names, fixture definition lists, parameter digests and setup, call and teardown outcomes.",
+    "The five ordered focus modules have indices 0 to 4. The additional targets have indices 5 to 11. Reported target arrays use these zero-based indices. Both group and forward denote indices 0 through 4.",
+    "Fixture events record tmp_path, tmp_path_factory, api, request and monkeypatch setup when observed. Same-order pairs compare exact sequences. Opposite orders compare their sorted multisets.",
+    "The default prepend importer can create distinct bare and qualified module objects. Paths are relative to each separate source. Identity checks are within an interpreter only.",
+    "The path flags report whether tests/application was present on sys.path. It was absent before every observer probe. The unmodified ranking smoke test can add that path after collection.",
+    "The CLI collection probes used python -m pytest -o addopts= --collect-only -q. The direct CLI execution checks used --junitxml without the observer. The separate observer used pytest.main in fresh processes. No cross-process sharing of test setup or imported test modules.",
+    "Timings and ru_inblock, ru_oublock and ru_maxrss (KiB) are local process diagnostics. Aggregate CPU seconds combine user and system time. Contention varied. No hosted cost or speed claim.",
+    "SHA-256 values for local logs and records identify original observations. Logs include machine paths and transient values and are not portable assertions. Ordered list and binding digests use sorted keys, compact ASCII JSON and SHA-256.",
+    "No GitHub Actions, CI policy change, importlib-mode guarantee or claim of full execution. Full regression and final-head requirements remain separate."
+  ]
+}

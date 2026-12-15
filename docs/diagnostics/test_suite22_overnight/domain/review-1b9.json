@@ -1,0 +1,18 @@
+{
+  "branch": "suite22/overnight-domain-parity",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "previous": "71d491f8c0f710a89fd4464dd46c10bbeccf0dcb",
+  "candidate": "1b9231731b16feff6b1b1706b003c622035b17ed",
+  "recommendation": "Suitable for a separate test-only Draft. Both review findings are resolved at the tested domain boundaries. No new blocker or weakened assertion found.",
+  "changes": "Relative to the previous pin, 11 lines added and two removed in two new tests. Reversing two date literals and removing the additional checkpoint probe restores the previous syntax trees. Relative to the base, five modules gain 257 lines, preserving all 19 original test functions and 28 cases. Production, configuration, CI and web trees match across all three pins.",
+  "closing": "tests/domain/test_calendar_season_closing.py:74-96 follows Master 18.2 and 18.5.1. Publication scores 100,30,60,15 give ages 4,3,2,1 at the four-week boundary. Best 1, 2 and 3 give 100,160,190 before expiry and 60,90,105 afterwards. Oldest-first passed on both earlier pins and now fails on the Best 1 total at line 93 and the Best 2 and 3 ordered records at line 94. Newest-first fails on both test candidates. The adjacent terminal-result case already detects newest-first and removal of the cap.",
+  "postseason": "tests/domain/test_calendar_postseason_knockout_version.py:130-145 retains the malformed outer event and independently changes only the receiving checkpoint's Run, Branch or fingerprint. The event and nested identities stay aligned in that second attempt. Each substitution of first-entry data for a checkpoint field escapes the two older pins and fails at line 139 on the revised pin in both orders. The actual continuation guard raises the inner error. The healthy matching control enters it exactly once with sequence two instead of one.",
+  "verification": {
+    "evidence_sha256": "1bd8c2fc8f2705c62c43347cd59ff7a61e29650b52e82ae94ae43b04cda270a3",
+    "checkpoint_comparison_sha256": "9191cb9201fe8534c7fafa4e90953a462b5c505eb7f6ecf71423d3c17b0fb9d1",
+    "method": "Independent static inspection, arithmetic and local record verification. Checked 124 checksums, three Git manifests, 37 LF source anchors, 15 fault substitutions and 89 process records. No runtime or pytest rerun.",
+    "controls": "All 247 healthy calls passed across repeated and overlapping controls. Base and candidate passed 28 and 37 cases respectively in both orders. All nine additions are critical. The prior candidate passed 20 critical cases in each order.",
+    "faults": "The 552 altered calls produced 83 expected failures. Per direction, selected baseline cases detected 1 of 12 primary faults and the revised cases detected 12 of 12. Three nested substitutions were measured separately. Both orders retain the same failing node IDs for the ten faults in the earlier study."
+  },
+  "limits": "The postseason objects are synthetic. They establish rejection order without validating a typed v10 checkpoint or replaying a complete tournament. Legacy Finals and Best 12 remain narrowly scoped. No timing, suite-wide, deployment or release inference."
+}

@@ -94,26 +94,92 @@ def test_simulation_rejects_non_writable_scope_before_any_write(tmp_path, scope)
         assert session.scalars(select(OwnedTournamentRankingSourceModel)).all() == []
 
 
+def _stage_walkover_draw(session, week, event_id, direct_players):
+    """Persist the original four-player draw through the Run-owned authorities."""
+    from beta_engine.domain.rankings.official import (
+        OfficialRankingPolicy,
+        calculate_official_ranking,
+    )
+    from beta_engine.domain.tournaments.entry_field import (
+        TournamentEntryApplication,
+        TournamentEntryFieldCapacity,
+    )
+    from beta_engine.infrastructure.db.models import PublishedOfficialRankingModel
+    from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
+    from beta_engine.infrastructure.db.tournament_draw_authority import (
+        TournamentDrawAuthorityStore,
+    )
+    from beta_engine.infrastructure.db.tournament_draw_input_authority import (
+        TournamentDrawInputAuthorityStore,
+    )
+    from beta_engine.infrastructure.db.tournament_entry_field import (
+        TournamentEntryFieldStore,
+    )
+    from beta_engine.infrastructure.db.tournament_ranking_snapshot_authority import (
+        TournamentRankingSnapshotAuthorityStore,
+    )
+
+    lifecycle = get_lifecycle(session, run_id="run", branch_id="branch", week=week)
+    assert lifecycle is not None
+    roster = lifecycle.ranking_roster()
+    assert {player.player_id for player in roster} == set(direct_players)
+    ranking = calculate_official_ranking(
+        run_id="run",
+        branch_id="branch",
+        week=week,
+        policy=OfficialRankingPolicy(policy_id="policy"),
+        players=roster,
+        results=(),
+    )
+    # This fixture enters all four players this week. They are still NR.
+    assert ranking.rows == ()
+    session.add(
+        PublishedOfficialRankingModel(
+            run_id="run",
+            branch_id="branch",
+            week_ordinal=week.ordinal,
+            snapshot_fingerprint=ranking.fingerprint,
+            payload_json=ranking.model_dump_json(),
+        )
+    )
+    session.flush()
+    scope = {"run_id": "run", "branch_id": "branch", "event_id": event_id}
+    TournamentRankingSnapshotAuthorityStore(session).adopt(
+        **scope, ranking_week=week, command_id="adopt-ranking"
+    )
+    applications = tuple(
+        TournamentEntryApplication(
+            **scope,
+            application_id=f"app-{player_id}",
+            player_id=player_id,
+            entry_window="main",
+            decision_slot_ordinal=10,
+            nr_tie_break_token=f"entry-{player_id}",
+        )
+        for player_id in direct_players
+    )
+    TournamentEntryFieldStore(session).stage_initial(
+        **scope,
+        applications=applications,
+        capacity=TournamentEntryFieldCapacity(
+            main_draw_size=4, qualification_draw_size=0, qualifier_spots=0
+        ),
+        command_id="initial-field",
+    )
+    draw_input = TournamentDrawInputAuthorityStore(session).commit(
+        **scope, command_id="commit-draw-input", draw_seed=1802
+    )
+    draw = TournamentDrawAuthorityStore(session).generate(
+        **scope, command_id="walkover-canonical-draw"
+    )
+    assert draw.draw_input_fingerprint == draw_input.fingerprint
+    assert tuple(slot.player_id for slot in draw.main.slots) == direct_players
+    return draw
+
+
 @pytest.mark.smoke
-def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
-    tmp_path,
-    monkeypatch,
-):
+def test_terminal_walkover_closes_canonical_tournament_with_stage_points(tmp_path):
     driver, factory, week = _driver_fixture(tmp_path / "walkover-close")
-
-    from beta_engine.application import authoritative_run_simulation_driver as driver_module
-    from beta_engine.domain.tournaments.draw_authority import (
-        TournamentDrawAuthority,
-        TournamentDrawBracket,
-        TournamentDrawNode,
-        TournamentDrawSlot,
-    )
-    from beta_engine.infrastructure.db import tournament_walkover_authority as walkover_module
-    from beta_engine.infrastructure.db import (
-        tournament_replacement_cutoff_authority as cutoff_module,
-    )
-    from beta_engine.infrastructure.db.models import TournamentDrawAuthorityModel
-
     legacy_package = next(
         iter(driver.match_service._load_registry().matches_by_event_id.values())
     )
@@ -125,10 +191,6 @@ def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
         ),
         key=lambda match: match.bracket_position,
     )
-    final = max(
-        legacy_package.main_draw_matches,
-        key=lambda match: (match.round_number, match.bracket_position),
-    )
     assert len(opening) == 2
     direct_players = tuple(
         player_id
@@ -137,94 +199,44 @@ def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
     )
     assert all(player_id is not None for player_id in direct_players)
 
-    draw = TournamentDrawAuthority(
+    # Preserve the eight-place legacy calendar with qualification. The canonical
+    # Draw supplies the actual four-player bracket for this event.
+    calendars = driver.awards_service.calendar_service._load_registry()
+    calendar = calendars.calendars_by_season[legacy_package.season]
+    event = next(e for e in calendar.events if e.event_id == legacy_package.event_id)
+    assert (event.main_draw_size, event.qualification_draw_size) == (8, 4)
+    with factory.begin() as session:
+        draw = _stage_walkover_draw(session, week, event.event_id, direct_players)
+
+    assert sorted(
+        (match.round_number, match.bracket_position)
+        for match in legacy_package.main_draw_matches
+    ) == sorted((node.round_number, node.round_sequence) for node in draw.main.nodes)
+
+    proposed = driver.propose_topological_schedule(run_id="run", branch_id="branch")
+    schedule = proposed["schedule"]
+    assert schedule["schema_version"] == "week_simulation_schedule.v2"
+    slots = schedule["slots"]
+    assert [slot["round_number"] for slot in slots] == [1, 1, 2]
+    assert all(len(slot["group_ids"]) == 1 for slot in slots)
+    assert {slot["group_ids"][0] for slot in slots} == {
+        node.node_id for node in draw.main.nodes
+    }
+    adopted = driver.adopt_topological_schedule_proposal(
         run_id="run",
         branch_id="branch",
-        event_id=legacy_package.event_id,
-        generated_by_command_id="walkover-canonical-draw",
-        draw_input_fingerprint="d" * 64,
-        main=TournamentDrawBracket(
-            draw_type="main",
-            bracket_size=4,
-            seed_positions=(),
-            slots=tuple(
-                TournamentDrawSlot(
-                    slot_index=index,
-                    entrant_kind="player",
-                    player_id=player_id,
-                )
-                for index, player_id in enumerate(direct_players, start=1)
-            ),
-            nodes=(
-                TournamentDrawNode(
-                    node_id=opening[0].match_id,
-                    round_number=1,
-                    round_sequence=1,
-                    source_top="slot:1",
-                    source_bottom="slot:2",
-                ),
-                TournamentDrawNode(
-                    node_id=opening[1].match_id,
-                    round_number=1,
-                    round_sequence=2,
-                    source_top="slot:3",
-                    source_bottom="slot:4",
-                ),
-                TournamentDrawNode(
-                    node_id=final.match_id,
-                    round_number=2,
-                    round_sequence=1,
-                    source_top=f"winner:{opening[0].match_id}",
-                    source_bottom=f"winner:{opening[1].match_id}",
-                ),
-            ),
-        ),
+        request_id="walkover-match-days",
+        expected_week=week,
+        expected_schedule_fingerprint=proposed["schedule_fingerprint"],
+        expected_position_fingerprint=proposed["position_fingerprint"],
     )
+    assert adopted["schedule_fingerprint"] == proposed["schedule_fingerprint"]
 
-    class CanonicalDrawStore:
-        def __init__(self, session):
-            self.session = session
-
-        def get(self, *, run_id, branch_id, event_id):
-            if (run_id, branch_id, event_id) != (
-                "run",
-                "branch",
-                draw.event_id,
-            ):
-                return None
-            return draw
-
-    monkeypatch.setattr(
-        driver_module,
-        "TournamentDrawAuthorityStore",
-        CanonicalDrawStore,
-    )
-    monkeypatch.setattr(
-        walkover_module,
-        "TournamentDrawAuthorityStore",
-        CanonicalDrawStore,
-    )
-    monkeypatch.setattr(
-        cutoff_module,
-        "TournamentDrawAuthorityStore",
-        CanonicalDrawStore,
-    )
-    with factory.begin() as session:
-        session.add(
-            TournamentDrawAuthorityModel(
-                run_id="run",
-                branch_id="branch",
-                event_id=draw.event_id,
-                command_id=draw.generated_by_command_id,
-                request_fingerprint="e" * 64,
-                authority_fingerprint=draw.fingerprint,
-                draw_input_fingerprint=draw.draw_input_fingerprint,
-                payload_json=draw.model_dump_json(),
-            )
-        )
-
+    # V2 assigns one global slot to each semifinal. Read a fresh position for both.
     semifinals, _ = _driver_command(driver, week, "walkover-semifinals")
     driver.simulate_next_slot(semifinals)
+    second_semifinal, _ = _driver_command(driver, week, "walkover-semifinal-two")
+    driver.simulate_next_slot(second_semifinal)
 
     position = driver.position(run_id="run", branch_id="branch")
     assert len(position.eligible_match_ids) == 1

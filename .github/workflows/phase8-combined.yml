@@ -1,7 +1,7 @@
-name: Phase 8 integrated FAX, W61 browser comparison and unanchored replay
+name: Phase 8 W61 repeated title proof and restored closed results
 on:
   push:
-    branches: ['diagnostic/phase8-combined-20261214']
+    branches: ['diagnostic/phase8-finalproof-20261215']
 permissions: {}
 jobs:
   reference:
@@ -24,12 +24,7 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
-          path: baseline
-      - name: Verify the actual base and each pinned change in the detached engine
+      - name: Build both detached trees and verify exact inputs
         run: |
           set -euo pipefail
           export GIT_TERMINAL_PROMPT=0
@@ -79,6 +74,42 @@ jobs:
           append_diff "$unified" "$pr2206" pr2206
           append_diff "$unified" "$pr2211" pr2211
           append_diff "$unified" "$pr2212" pr2212
+          prior_to_slot=$current
+          # Resolve only the known adjacency between the Finals hook and the serial guard.
+          path=src/beta_engine/experiment_gen2/runtime_l5.py
+          git read-tree "$pr2208"
+          git restore --source="$unified" --staged -- "$path"
+          remainder=$(git commit-tree "$(git write-tree)" -p "$unified" -m 'Unrelated slot guard changes')
+          append_diff "$unified" "$remainder" pr2208_nonoverlap
+          git read-tree "$current"
+          python -I - "$unified" "$pr2208" "$current" "$path" <<'PY'
+          import sys, subprocess
+          source, guard, current, name = sys.argv[1:]
+          def code(ref):
+              return subprocess.check_output(["git","show",ref+":"+name]).decode()
+          def section(raw):
+              return raw.split("    def execute(self, request_json, *, journal=True):\n")[1].split("    def _preview_slot(")[0]
+          before, incoming, staged = map(code, (source,guard,current))
+          old, new = section(before), section(incoming)
+          assert incoming == before.replace(old,new) and staged.count(old) == 1
+          assert section(staged).endswith(old) and "with _STEP_LOCK, confirming(self):" in section(staged)
+          result = staged.replace(old,new)
+          blob = subprocess.check_output(["git","hash-object","-w","--stdin"], input=result.encode()).decode().strip()
+          subprocess.run(["git","update-index","--cacheinfo","100644,"+blob+","+name],check=True)
+          PY
+          current=$(git commit-tree "$(git write-tree)" -p "$current" -m "Isolated proof of $pr2208 with the exact Finals hook")
+          echo "P8_TREE pr2208 $pr2208 $current $(git rev-parse "$current^{tree}")"
+          echo "P8_CONTROL $current $(git rev-parse "$current^{tree}")"
+          git read-tree --empty
+          git worktree add -q --detach ../baseline "$current"
+          echo "CONTROL=$current" >> "$GITHUB_ENV"
+          current=$prior_to_slot
+          member=7d041fd47b5222b609b4a44e19b71bebaf8ba284
+          closed=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
+          history=0bfae841d59289550a29edc6058f0b4d830bad7f
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$member" "$closed" "$history"
+          append_diff "$finals" "$member" membership
+          append_diff "$history" "$closed" closed_ranking
           # Resolve only the known adjacency between the Finals hook and the serial guard.
           path=src/beta_engine/experiment_gen2/runtime_l5.py
           git read-tree "$pr2208"
@@ -111,18 +142,18 @@ jobs:
           echo "P8_COMBINED $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
 
           echo "ENGINE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-      - name: Standalone contracts at the Finals head
+      - name: Membership and transaction contracts at the isolated candidate
         run: |
           mkdir single
-          git -C engine archive 0d03e4b8b432517d38436e838887ffdec8cdec4b | tar -xf - -C single
+          git -C engine archive 7d041fd47b5222b609b4a44e19b71bebaf8ba284 | tar -xf - -C single
           cd single
-          python -m pytest -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_history_lookup.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution
+          python -m pytest -ra --tb=short tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_history_lookup.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution
       - name: Check overlapping decisions, late retries, restore and slot identity
         run: |
           cd engine
           python -m pytest -ra --tb=short -m 'smoke or not smoke' \
              tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py \
-             tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_fax_second_season.py \
+             tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_closed_ranking.py tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_second_season.py \
              tests/api/test_prestart_entry_retry.py tests/experiment_gen2/test_fax_w61_overlap.py \
              tests/api/test_gen2_startup.py tests/api/test_gen2_branch_ownership.py \
              tests/api/test_gen2_cooperative_history.py tests/api/test_gen2_history_restore.py \
@@ -156,6 +187,7 @@ jobs:
           test ! -e "$RUNNER_TEMP/fax-phase5"
           df -h "$RUNNER_TEMP"
           nproc
+          lscpu | head -26
           free -m
           python -I tools/build_gen2_canonical.py
           python -I tools/build_gen2_canonical.py --check
@@ -207,7 +239,7 @@ jobs:
       - name: Build baseline for paired same-host browser measurement
         run: |
           cd baseline
-          test "$(git rev-parse HEAD)" = "60c378bf209b559c3809a7a6c0225aba5ee52089"
+          test "$(git rev-parse HEAD)" = "$CONTROL"
           nproc
           free -m
           lscpu | head -26
@@ -317,6 +349,39 @@ jobs:
               assert len({r[key] for r in rows})==1,key
           print("WEB8_ALL",rows[0]["receipt"])
           PY
+      - name: Verify live W61 ranking and submission projections after older data changes
+        if: "!cancelled() && steps.late.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          (
+           cd engine
+           extra=5eb1408d9202553cc51a5ab1380847a65bd12e95
+           parent=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
+           git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$extra" "$parent"
+           test "$(git rev-parse HEAD)" = "$ENGINE"
+           tree=$(git merge-tree --write-tree --merge-base="$parent" "$ENGINE" "$extra")
+           rev=$(GIT_AUTHOR_NAME=experiment GIT_COMMITTER_NAME=experiment GIT_AUTHOR_EMAIL=local@invalid.test GIT_COMMITTER_EMAIL=local@invalid.test git commit-tree "$tree" -p "$ENGINE" -m 'Frame experiment only')
+           echo "P8_FRAMES $rev $tree"
+           git worktree add -q --detach ../frames "$rev"
+          )
+          for tag in A0 B1 C2 C3 B4 A5; do
+           (
+            case "$tag" in A*) cd baseline;; B*) cd engine;; C*) cd frames;; esac
+            export GITHUB_SHA="$(git rev-parse HEAD)"
+            python -u ../tools/phase8_projection.py "$tag"
+           )
+          done
+          python -I - <<'PY'
+          from pathlib import Path
+          import json,os
+          root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
+          rows=[json.loads((root/f"summary-{x}{i}.json").read_bytes()) for i,x in enumerate("ABCCBA")]
+          assert len({r["copy"] for r in rows})==1
+          for key in ["tour.results","tour.submissions"]:
+              assert len({r[key]["evidence"] for r in rows})==1
+              print("CLOSED8_PARITY",key,rows[0][key]["entries"],rows[0][key]["evidence"])
+          PY
+          git -C engine worktree remove ../frames
       - name: Actual default profile browser and continuation from the independent restore
         if: "!cancelled() && steps.late.outcome == 'success'"
         run: |

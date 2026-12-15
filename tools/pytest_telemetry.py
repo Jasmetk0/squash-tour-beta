@@ -183,7 +183,9 @@ def reviewed_input(report):
 
     approved = REVIEWED_SUBTESTS.get(report.nodeid)
     args = getattr(getattr(report, "context", None), "kwargs", None)
-    if not approved or not isinstance(args, dict) or len(args) != 1:
+    if not approved:
+        return None
+    if not isinstance(args, dict) or len(args) != 1:
         return None
     name, value = next(iter(args.items()))
     if not isinstance(name, str) or not isinstance(value, str):
@@ -313,13 +315,17 @@ class PytestTelemetry:
             try:
                 code = pytest.main(args, plugins=[*plugins, self])
                 possible_success = code in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
-                if self.identity and possible_success and fast_ci_identity() != self.identity:
-                    raise ValueError("Critical test environment changed during pytest")
+                if self.identity and possible_success:
+                    self.check_environment()
                 result = code
                 return result
             finally:
                 plan = getattr(plugins[0], "partition_counts", None) if plugins else None
                 self.write_summary(result, plan)
+
+    def check_environment(self):
+        if fast_ci_identity() != self.identity:
+            raise ValueError("Critical test environment changed during pytest")
 
     def write_summary(self, result, plan):
         elapsed = self.elapsed()

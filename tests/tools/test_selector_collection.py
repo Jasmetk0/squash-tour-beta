@@ -176,11 +176,15 @@ def test_each_shared_history_seed_must_still_resolve_on_its_reviewed_cases():
             require_seed(node, ("other_seed",))
 
 
+def _modules(cases, paths):
+    return [[case for case in cases if case.node_id.startswith(path + "::")] for path in paths]
+
+
 def test_each_explicit_storage_module_matches_its_default_sequence_and_fixtures():
     paths = (PROVIDER, *CONSUMERS)
     cases = _reviewed_cases(*paths)
     assert len(cases) >= 33
-    by_module = [[case for case in cases if case.node_id.startswith(path + "::")] for path in paths]
+    by_module = _modules(cases, paths)
     require_storage([case for group in reversed(by_module) for case in group], cases)
     for group in by_module:
         other = [case for case in cases if case not in group]

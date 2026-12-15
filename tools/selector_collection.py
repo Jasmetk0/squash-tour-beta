@@ -79,7 +79,8 @@ class Selection:
         self.incomplete = []
 
     def pytest_collectreport(self, report):
-        if report.failed or (self.reject_skips and report.skipped):
+        unsupported = self.reject_skips and report.skipped
+        if report.failed or unsupported:
             self.incomplete.append(report.nodeid)
 
     def pytest_sessionfinish(self, session, exitstatus):
@@ -96,13 +97,16 @@ def _names(values):
     return isinstance(values, tuple) and all(_name(value) for value in values)
 
 
+def checked_id(case):
+    if not isinstance(case, Case) or not _name(case.node_id):
+        raise ValueError("Invalid selector case or node ID")
+    if not _names(case.fixtures) or not _names(case.markers):
+        raise ValueError("Invalid selector fixture or marker names")
+    return case.node_id
+
+
 def validate(cases):
-    for case in cases:
-        if not isinstance(case, Case) or not _name(case.node_id):
-            raise ValueError("Invalid selector case or node ID")
-        if not _names(case.fixtures) or not _names(case.markers):
-            raise ValueError("Invalid selector fixture or marker names")
-    nodes = [case.node_id for case in cases]
+    nodes = list(map(checked_id, cases))
     if not nodes or len(set(nodes)) != len(nodes):
         raise ValueError("Expected distinct non-empty node IDs")
     return nodes
@@ -179,12 +183,16 @@ def _require_paths(paths, explicit):
         raise ValueError(f"Expected explicit modules {paths}, collected {sorted(observed)}")
 
 
+def in_module(cases, path):
+    return [case for case in cases if case.node_id.startswith(path + "::")]
+
+
 def _compare_module(path, explicit, critical, *, allow_unmarked=False):
-    prefix = path + "::"
-    expected = [case for case in explicit if case.node_id.startswith(prefix) and "pr_critical" in case.markers]
-    observed = [case for case in critical if case.node_id.startswith(prefix)]
-    if not allow_unmarked or expected or observed:
-        require_same(f"{path} in default critical collection", expected, observed)
+    expected = [case for case in in_module(explicit, path) if "pr_critical" in case.markers]
+    observed = in_module(critical, path)
+    if allow_unmarked and not any((expected, observed)):
+        return
+    require_same(f"{path} in default critical collection", expected, observed)
 
 
 def require_domain(explicit, critical):
@@ -207,9 +215,11 @@ def require_storage(explicit, critical):
 def require_tools(path, explicit, critical, roots):
     """Only the original tests-only configuration can omit the tools root."""
     _require_paths((path,), explicit)
-    if not isinstance(roots, (list, tuple)) or not roots or not all(_name(root) for root in roots):
+    if not isinstance(roots, (list, tuple)) or not roots:
         raise ValueError("Invalid default pytest roots")
-    if tuple(roots) == ("tests",) and not any(case.node_id.startswith(path + "::") for case in critical):
+    if not all(map(_name, roots)):
+        raise ValueError("Invalid default pytest roots")
+    if tuple(roots) == ("tests",) and not in_module(critical, path):
         return
     _compare_module(path, explicit, critical)
 

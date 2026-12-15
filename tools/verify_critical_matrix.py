@@ -83,16 +83,20 @@ class Proof:
     lock: str
 
 
+def commit_parents():
+    # git rev-list can suppress parents at a shallow boundary.
+    commit = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "commit", "HEAD"])
+    return [line[7:].decode() for line in commit.partition(b"\n\n")[0].splitlines()
+            if line.startswith(b"parent ")]
+
+
 def checkout_proof(head, base, checkout, attempt):
     if attempt < 1 or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (head, base, checkout)):
         raise ValueError("Missing or invalid PR identity")
     actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
     if actual != checkout:
         raise ValueError("Unexpected tested checkout")
-    # Read the commit itself. git rev-list can suppress parents at a shallow boundary.
-    commit = subprocess.check_output(["git", "cat-file", "commit", "HEAD"])
-    parents = [line[7:].decode() for line in commit.partition(b"\n\n")[0].splitlines()
-               if line.startswith(b"parent ")]
+    parents = commit_parents()
     if parents != [base, head]:
         raise ValueError("Tested checkout does not merge this PR head into this event base")
     lock = Path(".github/requirements/fast-ci-linux.lock.txt").read_bytes()
@@ -111,11 +115,14 @@ def latest(directory: Path, label: str) -> Path:
 
 def check_fields(record, expected):
     for field, value in expected.items():
-        if field not in record or type(record[field]) is not type(value) or record[field] != value:
+        if field not in record:
+            raise ValueError(f"Unexpected {field} in critical telemetry")
+        if type(record[field]) is not type(value) or record[field] != value:
             raise ValueError(f"Unexpected {field} in critical telemetry")
 
 
-def check_identity(summary, run, head, partition, proof, attempt):
+def check_identity(summary, source, partition, attempt):
+    run, head, proof = source.run, source.head, source.proof
     mode = "collection" if partition is None else "execution"
     check_fields(summary, {
         "schema_version": 2 if proof else 1, "pr_head_sha": head, "mode": mode,
@@ -142,7 +149,7 @@ def environment(summary):
     if not re.fullmatch(r"3\.11\.\d+", summary["python"]):
         raise ValueError("Fast CI requires CPython 3.11 for every critical shard")
     values = (summary["python"], summary["pytest"], summary["runner_image"], identity["sqlite"])
-    if not all(isinstance(value, str) and value for value in values):
+    if not nonempty_strings(values):
         raise ValueError("Missing runner identity")
     return (*values, identity["installed_sha256"], identity["settings_sha256"])
 
@@ -153,11 +160,18 @@ def validate_report(row, strict):
         raise ValueError(f"Unexpected xfail or xpass for {row['node_id']}")
     if row["kind"] == "subtest" and row["outcome"] != "passed":
         raise ValueError(f"Unsuccessful subtest for {row['node_id']}")
-    if strict and row["outcome"] != "skipped" and row.get("skip_reason") is not None:
-        raise ValueError(f"Contradictory skip reason for {row['node_id']}")
-    if (strict and row["outcome"] == "skipped"
-            and PLANNED_SKIPS.get(row["node_id"]) != (row["phase"], row.get("skip_reason"))):
-        raise ValueError(f"Unplanned skip for {row['node_id']}")
+    if strict:
+        validate_skip(row)
+
+
+def validate_skip(row):
+    node = row["node_id"]
+    reason = row.get("skip_reason")
+    if row["outcome"] == "skipped":
+        if PLANNED_SKIPS.get(node) != (row["phase"], reason):
+            raise ValueError(f"Unplanned skip for {node}")
+    elif reason is not None:
+        raise ValueError(f"Contradictory skip reason for {node}")
 
 
 def unique_fields(pairs):
@@ -196,20 +210,28 @@ def read_events(path, summary, strict):
         check_fields(selection, {"kind": "selection"})
         for line in events:
             digest.update(line)
-            row = decode_record(line)
-            if row["kind"] != "fixture_setup":
-                record_report(row, phases, strict)
-                if strict and row["kind"] == "subtest":
-                    record_nested_input(row, nested)
-            elif strict and row.keys() != {"kind", "fixture", "scope", "owner_node_id", "seconds"}:
-                raise ValueError("Malformed fixture timing record")
+            consume_event(decode_record(line), phases, nested, strict)
     if strict:
         check_stream(summary, digest, phases)
-        for node in REVIEWED_SUBTESTS.keys() & phases.keys():
-            missing = REVIEWED_SUBTESTS[node] - nested[node]
-            if missing:
-                raise ValueError(f"Missing reviewed nested inputs for {node}: {sorted(missing)}")
+        check_nested(phases, nested)
     return selection["node_ids"], phases
+
+
+def consume_event(row, phases, nested, strict):
+    if row["kind"] == "fixture_setup":
+        if strict and row.keys() != {"kind", "fixture", "scope", "owner_node_id", "seconds"}:
+            raise ValueError("Malformed fixture timing record")
+        return
+    record_report(row, phases, strict)
+    if strict and row["kind"] == "subtest":
+        record_nested_input(row, nested)
+
+
+def check_nested(phases, nested):
+    for node in REVIEWED_SUBTESTS.keys() & phases.keys():
+        missing = REVIEWED_SUBTESTS[node] - nested[node]
+        if missing:
+            raise ValueError(f"Missing reviewed nested inputs for {node}: {sorted(missing)}")
 
 
 def record_nested_input(row, nested):
@@ -238,8 +260,16 @@ def record_report(row, phases, strict):
         raise ValueError("Subtest outside parent call")
 
 
+def valid_list(values):
+    return isinstance(values, list) and bool(values)
+
+
+def nonempty_strings(values):
+    return all(isinstance(value, str) and value for value in values)
+
+
 def selected_nodes(path, nodes, expected_count):
-    if type(nodes) is not list or not nodes or not all(isinstance(node, str) and node for node in nodes):
+    if not valid_list(nodes) or not nonempty_strings(nodes):
         raise ValueError(f"Invalid selection in {path.name}")
     selected = set(nodes)
     if len(selected) != len(nodes):
@@ -279,38 +309,73 @@ def check_collection(nodes):
     print(f"Critical witness {WITNESS_SHA256} retained {len(witness)} IDs with {len(nodes - witness)} additions")
 
 
-def read_artifact(path: Path, run: str, head: str, partition: int | None, proof=None, *, audit_only=False):
-    summary = decode_record((path / "summary.json").read_text(encoding="utf-8"))
-    attempt = None
-    if proof:
-        attempt = proof.attempt if audit_only else int(path.name.rsplit("-", 1)[1])
-        if not 1 <= attempt <= proof.attempt:
+@dataclass(frozen=True)
+class CriticalRun:
+    """Bind all downloaded reports to one PR run and one trust level."""
+
+    run: str
+    head: str
+    proof: Proof | None
+
+    def attempt_for(self, path, audit_only):
+        if not self.proof:
+            return None
+        attempt = self.proof.attempt if audit_only else int(path.name.rsplit("-", 1)[1])
+        if not 1 <= attempt <= self.proof.attempt:
             raise ValueError(f"Invalid attempt for {path.name}")
-    check_identity(summary, run, head, partition, proof, attempt)
-    raw_nodes, phases = read_events(path / "events.jsonl", summary, proof is not None)
-    nodes = selected_nodes(path, raw_nodes, summary["selected_cases"])
-    if proof:
-        check_plan(summary, partition, len(nodes))
-    if partition is not None:
-        check_fields(summary, {"cases_with_teardown_report": len(nodes)})
-        if list(phases) != raw_nodes:
-            raise ValueError(f"Incomplete or reordered execution in {path.name}")
-    elif proof:
-        check_fields(summary, {"cases_with_teardown_report": 0})
-        if phases:
-            raise ValueError("Unexpected execution in the unpartitioned collection")
-        check_collection(nodes)
-    return raw_nodes, phases, summary
+        return attempt
+
+    def read_artifact(self, path, partition, *, audit_only=False):
+        summary = decode_record((path / "summary.json").read_text(encoding="utf-8"))
+        check_identity(summary, self, partition, self.attempt_for(path, audit_only))
+        raw_nodes, phases = read_events(path / "events.jsonl", summary, self.proof is not None)
+        nodes = selected_nodes(path, raw_nodes, summary["selected_cases"])
+        if self.proof:
+            check_plan(summary, partition, len(nodes))
+        if partition is not None:
+            check_fields(summary, {"cases_with_teardown_report": len(nodes)})
+            if list(phases) != raw_nodes:
+                raise ValueError(f"Incomplete or reordered execution in {path.name}")
+        elif self.proof:
+            check_fields(summary, {"cases_with_teardown_report": 0})
+            if phases:
+                raise ValueError("Unexpected execution in the unpartitioned collection")
+            check_collection(nodes)
+        return raw_nodes, phases, summary
+
+    def verify(self, directory, partitions):
+        audit, _, summary = self.read_artifact(latest(directory, "collection"), None)
+        check_partition_indices(partitions, summary["partitions"])
+        if self.proof:
+            check_artifact_plan(directory, partitions, summary)
+        results = {}
+        modules = set()
+        for index in partitions:
+            path = latest(directory, f"shard-{index}")
+            raw, phases, shard = self.read_artifact(path, index)
+            check_fields(shard, {"partitions": summary["partitions"]})
+            nodes = ordered_subset(raw, audit, path)
+            if self.proof:
+                compare_run(summary, shard, path)
+                check_whole_modules(nodes, modules, path)
+            add_partition(results, nodes, phases)
+        compare_selection(set(audit), results)
+        return results
+
+
+def valid_count(value):
+    return type(value) is int and value >= 0
 
 
 def check_plan(summary, partition, selected):
     counts = summary["partition_counts"]
-    if not isinstance(counts, list) or not counts or any(type(n) is not int or n < 0 for n in counts):
+    if not valid_list(counts) or not all(map(valid_count, counts)):
         raise ValueError("Invalid critical partition counts")
     check_fields(summary, {"partitions": len(counts)})
     if partition is not None and not 0 <= partition < len(counts):
         raise ValueError("Shard outside its reported partition plan")
-    if selected != (sum(counts) if partition is None else counts[partition]):
+    expected = sum(counts) if partition is None else counts[partition]
+    if selected != expected:
         raise ValueError("Selection and critical partition counts disagree")
 
 
@@ -333,45 +398,49 @@ def add_partition(results, nodes, phases):
 
 
 def check_partition_indices(partitions, count):
-    if type(count) is not int or count < 1 or not isinstance(partitions, list) or not partitions:
+    if not valid_count(count) or count == 0:
         raise ValueError("Invalid partition plan")
-    if any(type(index) is not int or not 0 <= index < count for index in partitions):
+    if not valid_list(partitions):
+        raise ValueError("Invalid partition plan")
+    if not all(map(valid_count, partitions)) or max(partitions) >= count:
         raise ValueError("Invalid partition index")
     if sorted(set(partitions)) != partitions:
         raise ValueError("Duplicate or unordered partition indices")
 
 
-def verify(directory: Path, run: str, head: str, partitions: list[int], *, proof: Proof | None = None):
-    """The CLI always supplies proof. Without it only archived schema v1 can be analysed."""
-    audit, _, summary = read_artifact(latest(directory, "collection"), run, head, None, proof)
-    check_partition_indices(partitions, summary["partitions"])
-    if proof and partitions != [i for i, n in enumerate(summary["partition_counts"]) if n]:
+def check_artifact_plan(directory, partitions, summary):
+    active = [i for i, count in enumerate(summary["partition_counts"]) if count]
+    if partitions != active:
         raise ValueError("Requested partitions differ from the audited plan")
-    if proof:
-        expected = {"pytest-collection", *(f"pytest-shard-{i}" for i in partitions)}
-        if any(path.name.rpartition("-attempt-")[0] not in expected
-               for path in directory.glob("pytest-*-attempt-*")):
+    expected = {"pytest-collection", *(f"pytest-shard-{i}" for i in partitions)}
+    for path in directory.glob("pytest-*-attempt-*"):
+        if path.name.rpartition("-attempt-")[0] not in expected:
             raise ValueError("Unexpected critical artifact outside the audited plan")
-    results = {}
-    modules = set()
-    for index in partitions:
-        path = latest(directory, f"shard-{index}")
-        raw, phases, shard = read_artifact(path, run, head, index, proof)
-        check_fields(shard, {"partitions": summary["partitions"]})
-        if proof:
-            check_fields(shard, {"partition_counts": summary["partition_counts"]})
-        if proof and environment(summary) != environment(shard):
-            raise ValueError(f"Different execution environment for {path.name}")
-        nodes = set(raw)
-        if raw != [node for node in audit if node in nodes]:
-            raise ValueError(f"Selection differs from the original ordering in {path.name}")
-        add_partition(results, nodes, phases)
-        batch = {node.split("::", 1)[0] for node in nodes}
-        if proof and batch & modules:
-            raise ValueError(f"Module split across partitions in {path.name}")
-        modules.update(batch)
-    compare_selection(set(audit), results)
-    return results
+
+
+def ordered_subset(raw, audit, path):
+    nodes = set(raw)
+    if raw != [node for node in audit if node in nodes]:
+        raise ValueError(f"Selection differs from the original ordering in {path.name}")
+    return nodes
+
+
+def compare_run(summary, shard, path):
+    check_fields(shard, {"partition_counts": summary["partition_counts"]})
+    if environment(summary) != environment(shard):
+        raise ValueError(f"Different execution environment for {path.name}")
+
+
+def check_whole_modules(nodes, modules, path):
+    batch = {node.split("::", 1)[0] for node in nodes}
+    if batch & modules:
+        raise ValueError(f"Module split across partitions in {path.name}")
+    modules.update(batch)
+
+
+def verify(directory: Path, run: str, head: str, partitions: list[int]):
+    """Analyse archived schema v1 only. CI always constructs a proven CriticalRun."""
+    return CriticalRun(run, head, None).verify(directory, partitions)
 
 
 def compare_selection(reference, results):
@@ -408,11 +477,12 @@ def report(directory, results):
 if __name__ == "__main__":
     args = parse_args()
     proof = checkout_proof(args.head, args.base, args.checkout, args.attempt)
+    source = CriticalRun(args.run, args.head, proof)
     if args.audit_only:
-        _, _, summary = read_artifact(args.directory, args.run, args.head, None, proof, audit_only=True)
+        _, _, summary = source.read_artifact(args.directory, None, audit_only=True)
         environment(summary)
         print(f"Critical collection verified at {proof.checkout}. Execution pending.")
     else:
-        results = verify(args.directory, args.run, args.head, args.partitions, proof=proof)
+        results = source.verify(args.directory, args.partitions)
         print(f"Critical merge {proof.checkout} from base {proof.base} and head {args.head}, lock {proof.lock}")
         report(args.directory, results)

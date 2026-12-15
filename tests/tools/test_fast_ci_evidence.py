@@ -28,6 +28,7 @@ from tools.verify_critical_matrix import (
     REQUIRED_CRITICAL,
     REVIEWED_SUBTESTS,
     WITNESS,
+    CriticalRun,
     Proof,
     check_collection,
     check_plan,
@@ -75,33 +76,40 @@ def write_trace(path, summary, rows):
     (path / "summary.json").write_text(json.dumps(summary))
 
 
-def artifact(root, partition, nodes, attempt=1, *, roster=REQUIRED_CRITICAL):
-    audit = partition is None
-    label = "collection" if audit else f"shard-{partition}"
-    path = root / f"pytest-{label}-attempt-{attempt}"
-    path.mkdir()
-    api_count = sum(node.startswith("tests/api/") for node in roster)
-    summary = {
-        "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
-        "mode": "collection" if audit else "execution", "partition": partition,
-        "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
-        "partition_counts": [api_count, len(roster) - api_count],
-        "cases_with_teardown_report": 0 if audit else len(nodes),
-        "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
-               "event_name": "pull_request", "workflow": "Fast CI",
-               "job": "backend-preflight" if audit else "backend-critical-shards"},
-        "identity": {"checkout_sha": PROOF.checkout, "pr_base_sha": PROOF.base,
-                     "lock_sha256": PROOF.lock, "installed_sha256": "e" * 64,
-                     "settings_sha256": "f" * 64, "sqlite": "3.40.1",
-                     "implementation": "CPython", "optimization": 0},
-        "os": "Linux", "arch": "x86_64", "python": "3.11.18",
-        "pytest": "9.2.0", "runner_image": "20261129.15.1",
-    }
-    rows = [{"kind": "selection", "node_ids": nodes}]
-    if not audit:
-        rows.extend(row for node in nodes for row in reports(node))
-    write_trace(path, summary, rows)
-    return path
+class Reports:
+    """Synthetic two-shard replay with a fixed audited roster."""
+
+    def __init__(self, root, roster=REQUIRED_CRITICAL):
+        self.root = root
+        api_count = sum(node.startswith("tests/api/") for node in roster)
+        self.counts = [api_count, len(roster) - api_count]
+
+    def write(self, partition, nodes, attempt=1):
+        audit = partition is None
+        label = "collection" if audit else f"shard-{partition}"
+        path = self.root / f"pytest-{label}-attempt-{attempt}"
+        path.mkdir()
+        summary = {
+            "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
+            "mode": "collection" if audit else "execution", "partition": partition,
+            "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
+            "partition_counts": self.counts,
+            "cases_with_teardown_report": 0 if audit else len(nodes),
+            "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
+                   "event_name": "pull_request", "workflow": "Fast CI",
+                   "job": "backend-preflight" if audit else "backend-critical-shards"},
+            "identity": {"checkout_sha": PROOF.checkout, "pr_base_sha": PROOF.base,
+                         "lock_sha256": PROOF.lock, "installed_sha256": "e" * 64,
+                         "settings_sha256": "f" * 64, "sqlite": "3.40.1",
+                         "implementation": "CPython", "optimization": 0},
+            "os": "Linux", "arch": "x86_64", "python": "3.11.18",
+            "pytest": "9.2.0", "runner_image": "20261129.15.1",
+        }
+        rows = [{"kind": "selection", "node_ids": nodes}]
+        if not audit:
+            rows.extend(row for node in nodes for row in reports(node))
+        write_trace(path, summary, rows)
+        return path
 
 
 @pytest.fixture
@@ -112,14 +120,15 @@ def matrix(tmp_path, monkeypatch):
     monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: REQUIRED_CRITICAL)
     api = sorted(node for node in REQUIRED_CRITICAL if node.startswith("tests/api/"))
     other = sorted(REQUIRED_CRITICAL - set(api))
-    artifact(tmp_path, None, api + other)
-    artifact(tmp_path, 0, api)
-    artifact(tmp_path, 1, other, attempt=1)
-    return artifact(tmp_path, 1, other, attempt=2)
+    output = Reports(tmp_path)
+    output.write(None, api + other)
+    output.write(0, api)
+    output.write(1, other, attempt=1)
+    return output.write(1, other, attempt=2)
 
 
 def run_matrix(root):
-    return verify(root, RUN, HEAD, [0, 1], proof=PROOF)
+    return CriticalRun(RUN, HEAD, PROOF).verify(root, [0, 1])
 
 
 def load(path):
@@ -170,24 +179,33 @@ def test_reviewed_subtests_can_reorder_and_gain_passing_inputs(matrix, node):
     assert run_matrix(matrix.parent)[node] == "passed"
 
 
-@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
-@pytest.mark.parametrize("damage", ["drop", "drop all", "replacement", "duplicate", "other parent", "type"])
-def test_rehashed_nested_loss_or_replacement_is_rejected(matrix, node, damage):
-    summary, rows = load(matrix)
+def corrupt_subtest(rows, node, damage):
     inputs = [row for row in rows if row.get("node_id") == node and row["kind"] == "subtest"]
     if damage == "drop":
         rows.remove(inputs[0])
     elif damage == "drop all":
-        rows = [row for row in rows if row not in inputs]
-    elif damage == "replacement":
-        inputs[0]["reviewed_input"] = None
-    elif damage == "duplicate":
-        inputs[0]["reviewed_input"] = inputs[1]["reviewed_input"]
-    elif damage == "other parent":
-        inputs[0]["reviewed_input"] = next(row["reviewed_input"] for row in rows
-                                            if row["kind"] == "subtest" and row["node_id"] != node)
+        rows[:] = [row for row in rows if row not in inputs]
     else:
-        inputs[0]["reviewed_input"] = [inputs[0]["reviewed_input"]]
+        inputs[0]["reviewed_input"] = bad_nested_value(damage, inputs, rows)
+
+
+def bad_nested_value(damage, inputs, rows):
+    if damage == "replacement":
+        return None
+    if damage == "duplicate":
+        return inputs[1]["reviewed_input"]
+    if damage == "other parent":
+        return next(row["reviewed_input"] for row in rows
+                    if row["kind"] == "subtest" and row["node_id"] != inputs[0]["node_id"])
+    assert damage == "type"
+    return [inputs[0]["reviewed_input"]]
+
+
+@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
+@pytest.mark.parametrize("damage", ["drop", "drop all", "replacement", "duplicate", "other parent", "type"])
+def test_rehashed_nested_loss_or_replacement_is_rejected(matrix, node, damage):
+    summary, rows = load(matrix)
+    corrupt_subtest(rows, node, damage)
     write_trace(matrix, summary, rows)
     with pytest.raises(ValueError, match="reviewed nested input"):
         run_matrix(matrix.parent)
@@ -213,9 +231,10 @@ def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replac
     roster = original | {"tests/tools/test_example.py::test_new"}
     api = sorted(node for node in roster if node.startswith("tests/api/"))
     other = sorted(roster - set(api))
-    audit = artifact(tmp_path, None, api + other, roster=roster)
-    shard = artifact(tmp_path, 0, api, roster=roster)
-    artifact(tmp_path, 1, other, roster=roster)
+    output = Reports(tmp_path, roster)
+    audit = output.write(None, api + other)
+    shard = output.write(0, api)
+    output.write(1, other)
     assert set(run_matrix(tmp_path)) == roster
 
     lost = "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]"
@@ -267,7 +286,7 @@ def test_ambiguous_or_future_attempt_is_not_accepted(matrix, name):
 
 
 def test_unrequested_extra_partition_cannot_hide_overlap(matrix):
-    artifact(matrix.parent, 2, [CASE])
+    Reports(matrix.parent).write(2, [CASE])
     with pytest.raises(ValueError, match="outside"):
         run_matrix(matrix.parent)
 
@@ -315,7 +334,7 @@ def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, va
 @pytest.mark.parametrize("partitions", [[], "01", {}, [True, 1], [0, 0], [1, 0], [1, 2], [0]])
 def test_invalid_or_partial_plan_cannot_satisfy_gate(matrix, partitions):
     with pytest.raises(ValueError):
-        verify(matrix.parent, RUN, HEAD, partitions, proof=PROOF)
+        CriticalRun(RUN, HEAD, PROOF).verify(matrix.parent, partitions)
 
 
 @pytest.mark.parametrize("event", [
@@ -346,6 +365,22 @@ def test_unplanned_skip_xfail_or_xpass_is_not_a_pass(matrix, change):
         run_matrix(matrix.parent)
 
 
+def corrupt_skip(rows, change):
+    skipped = next(row for row in rows if row.get("node_id") == JUNCTION)
+    match change:
+        case "wrong reason":
+            skipped["skip_reason"] = "bounded_tmpfs"
+        case "wrong phase":
+            rows.insert(rows.index(skipped), {**skipped, "outcome": "passed", "skip_reason": None})
+            skipped["phase"] = "call"
+        case "missing phase":
+            rows.remove(skipped)
+        case "order":
+            rows[0]["node_ids"].reverse()
+        case _:
+            raise AssertionError(change)
+
+
 @pytest.mark.parametrize("change", ["wrong reason", "wrong phase", "missing phase", "same count deletion", "order"])
 def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, change):
     root = matrix.parent
@@ -356,16 +391,7 @@ def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, cha
             write_trace(path, summary, json.loads(json.dumps(rows).replace(CASE, "other::case")))
     else:
         summary, rows = load(matrix)
-        skipped = next(row for row in rows if row.get("node_id") == JUNCTION)
-        if change == "wrong reason":
-            skipped["skip_reason"] = "bounded_tmpfs"
-        elif change == "wrong phase":
-            rows.insert(rows.index(skipped), {**skipped, "outcome": "passed", "skip_reason": None})
-            skipped["phase"] = "call"
-        elif change == "missing phase":
-            rows.remove(skipped)
-        elif change == "order":
-            rows[0]["node_ids"].reverse()
+        corrupt_skip(rows, change)
         write_trace(matrix, summary, rows)
     with pytest.raises(ValueError):
         run_matrix(root)
@@ -606,15 +632,22 @@ def resolve(tmp_path, filters, count):
     return dict(line.split("=") for line in out.read_text().splitlines())
 
 
+def affected_count(paths, patterns):
+    includes = [p for p in patterns if not p.startswith("!")]
+    excludes = [p[1:] for p in patterns if p.startswith("!")]
+    return sum(matches(path, includes) and not matches(path, excludes) for path in paths)
+
+
+def matches(path, patterns):
+    return any(fnmatchcase(path, pattern) for pattern in patterns)
+
+
 def filters_for(*paths):
     # Exercise the simple globs used here. The pinned action runs on GitHub.
     rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
     flags = {}
     for key, patterns in rules.items():
-        includes = [p for p in patterns if not p.startswith("!")]
-        excludes = [p[1:] for p in patterns if p.startswith("!")]
-        selected = sum(any(fnmatchcase(path, p) for p in includes)
-                       and not any(fnmatchcase(path, p) for p in excludes) for path in paths)
+        selected = affected_count(paths, patterns)
         flags[key] = "true" if selected else "false"
         flags[f"{key}_count"] = str(selected)
     return flags
@@ -671,24 +704,32 @@ OWNERS = {
 }
 
 
+def check_browser_owner(name, owner):
+    path = f"scripts/{name}.py"
+    workflow = yaml.load((ROOT / ".github/workflows" / f"{owner}.yml").read_text(), Loader=yaml.BaseLoader)
+    assert "workflow_dispatch" in workflow["on"]
+    assert any(fnmatchcase(path, p) for p in workflow["on"]["pull_request"]["paths"])
+    assert_browser_command(workflow, owner, name, path)
+
+
+def assert_browser_command(workflow, owner, name, path):
+    commands = "\n".join(s.get("run", "") for job in workflow["jobs"].values() for s in job["steps"])
+    if owner == "prealpha-saved-player-replay-browser":
+        assert "python scripts/admin_first_tournament_smoke.py" in commands and "--saved-tour" in commands
+        assert f"from {name} import" in (ROOT / "scripts/admin_first_tournament_smoke.py").read_text()
+    elif owner == "claude-native-readers-acceptance":
+        assert name.removesuffix("_browser_acceptance") in workflow["jobs"]["browser"]["strategy"]["matrix"]["script"]
+        assert "scripts/${SCRIPT}_browser_acceptance.py" in commands
+    else:
+        assert f"python {path}" in commands
+
+
 def test_every_exception_retains_its_dedicated_browser_gate():
     rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
     exclusions = {p[1:] for p in rules["backend_core"] if p.startswith("!")}
     assert exclusions == {f"scripts/{name}.py" for name in OWNERS}
     for name, owner in OWNERS.items():
-        path = f"scripts/{name}.py"
-        workflow = yaml.load((ROOT / ".github/workflows" / f"{owner}.yml").read_text(), Loader=yaml.BaseLoader)
-        assert "workflow_dispatch" in workflow["on"]
-        assert any(fnmatchcase(path, p) for p in workflow["on"]["pull_request"]["paths"])
-        commands = "\n".join(s.get("run", "") for job in workflow["jobs"].values() for s in job["steps"])
-        if owner == "prealpha-saved-player-replay-browser":
-            assert "python scripts/admin_first_tournament_smoke.py" in commands and "--saved-tour" in commands
-            assert f"from {name} import" in (ROOT / "scripts/admin_first_tournament_smoke.py").read_text()
-        elif owner == "claude-native-readers-acceptance":
-            assert name.removesuffix("_browser_acceptance") in workflow["jobs"]["browser"]["strategy"]["matrix"]["script"]
-            assert "scripts/${SCRIPT}_browser_acceptance.py" in commands
-        else:
-            assert f"python {path}" in commands
+        check_browser_owner(name, owner)
 
 
 @pytest.mark.parametrize("path", ["web/package.json", "web/src/main.ts", *(f"scripts/{key}.py" for key in OWNERS)])
@@ -734,15 +775,21 @@ def test_unbounded_file_lists_expand_fast_ci(tmp_path, count):
     assert scope["docs_only"] == "false"
 
 
-@pytest.mark.parametrize("state, ref, head, base, valid", [
+def live_pair(row):
+    state, ref, head, base, valid = row
+    return pytest.param((state, ref, head, base), valid, id="-".join(map(str, row)))
+
+
+@pytest.mark.parametrize("pair, valid", [live_pair(row) for row in (
     ("open", "buuk", HEAD, PROOF.base, True),
     ("open", "buuk", HEAD, PROOF.checkout, False),
     ("open", "buuk", PROOF.checkout, PROOF.base, False),
     ("open", "other", HEAD, PROOF.base, False),
     ("closed", "buuk", HEAD, PROOF.base, False),
     ("unavailable", "buuk", HEAD, PROOF.base, False),
-])
-def test_stale_pair_or_lookup_failure_prevents_publication(state, ref, head, base, valid):
+)])
+def test_stale_pair_or_lookup_failure_prevents_publication(pair, valid):
+    state, ref, head, base = pair
     freshness = step("backend-tests", name="Require this PR head and the live base before publishing")
     changes = JOBS["changes"]["steps"]
     assert changes.index(step("changes", id="filter")) < changes.index(freshness) < changes.index(step("changes", id="scope"))
@@ -782,7 +829,7 @@ def test_ambiguous_evidence_is_never_accepted(record):
 
 
 def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
-    path = artifact(tmp_path, 0, [CASE], roster={CASE})
+    path = Reports(tmp_path, {CASE}).write(0, [CASE])
     summary, _ = load(path)
     summary["phase_outcomes"]["call:passed"] = True
     with pytest.raises(ValueError, match="integer phase counts"):

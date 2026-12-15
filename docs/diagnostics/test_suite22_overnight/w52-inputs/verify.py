@@ -75,16 +75,24 @@ def check_originals(raw_nodes):
         assert row["fixture"]["sha256"] == "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
 
 
+def impacted(members, key, phase):
+    return {event["sha"] for event in members if event["hits"][key][phase]}
+
+
+def added_numbers(members, added):
+    return sorted(event["pr"] for event in members if event["sha"] in added)
+
+
 def check_deltas():
     observations = json.loads(gzip.decompress((ROOT / "historical-paths.json.gz").read_bytes()))
     assert len(observations["obs"]) == 118
     for key, record in read("impact")["change"].items():
         members = [event for event in observations["obs"] if key in event["hits"]]
-        before = {e["sha"] for e in members if e["hits"][key]["before"]}
-        after = {e["sha"] for e in members if e["hits"][key]["after"]}
+        before = impacted(members, key, "before")
+        after = impacted(members, key, "after")
         assert before <= after
         assert (len(before), len(after)) == (record["before"], record["after"])
-        assert sorted(e["pr"] for e in members if e["sha"] in after - before) == record["added"]
+        assert added_numbers(members, after - before) == record["added"]
 
 
 def stored_digest(value):
@@ -105,14 +113,13 @@ def verify_collection(stage):
     return {node: (fixtures, marks) for node, fixtures, marks in rows}
 
 
-def check_retention():
-    before = verify_collection("base")
-    after = verify_collection("quality")
-    assert [node for node in after if node in before] == list(before)
-    assert all(after[node][1] == fields[1] for node, fields in before.items())
+def check_additions(before, after):
     additions = [[node, *fields] for node, fields in after.items() if node not in before]
     assert len(additions) == 129 and additions == read("quality/additions")
     assert all("pr_critical" in marks for _, _, marks in additions)
+
+
+def check_fixture_changes(before, after):
     changed = [
         {"id": node, "before": fields[0], "after": after[node][0]}
         for node, fields in before.items()
@@ -120,6 +127,15 @@ def check_retention():
     ]
     assert len(changed) == 23 and changed == read("retention")["changed_fixtures"]
     assert all("_checkpoint_input" in row["after"] for row in changed)
+
+
+def check_retention():
+    before = verify_collection("base")
+    after = verify_collection("quality")
+    assert [node for node in after if node in before] == list(before)
+    assert all(after[node][1] == fields[1] for node, fields in before.items())
+    check_additions(before, after)
+    check_fixture_changes(before, after)
 
 
 def main():

@@ -17,7 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 WORKFLOW = ".github/workflows/prealpha-w52-shared-input.yml"
 QA = "python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py"
-RUN = 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\npython -m tools.run_w52_inputs\n'
+RUN = """test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+test -n "$RUNNER_TEMP"
+test "$TMPDIR" = "$RUNNER_TEMP"
+cd -- "$RUNNER_TEMP"
+python -P -m tools.run_w52_inputs
+"""
 
 
 @pytest.fixture
@@ -35,7 +40,7 @@ def require_commands(job):
         assert set(step) == {"name", "run", "env"}
     assert steps[0]["env"] == {"PYTHONPATH": "src:."}
     assert steps[1]["env"] == {
-        "PYTHONPATH": "src:.:tests/api",
+        "PYTHONPATH": "${{ github.workspace }}/src:${{ github.workspace }}:${{ github.workspace }}/tests/api",
         "TMPDIR": "${{ runner.temp }}",
         "TEST_TELEMETRY_PR_HEAD": "${{ github.event.pull_request.head.sha || github.sha }}",
     }
@@ -172,9 +177,9 @@ def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
 
 def start_launcher(directory, *args, options=()):
     return subprocess.run(
-        [sys.executable, *options, "-m", "tools.run_w52_inputs", *args],
-        cwd=ROOT, capture_output=True, timeout=30, check=False,
-        env={**os.environ, "RUNNER_TEMP": str(directory), "TMPDIR": str(directory)},
+        [sys.executable, *options, "-P", "-m", "tools.run_w52_inputs", *args],
+        cwd=directory, capture_output=True, timeout=30, check=False,
+        env={**os.environ, "PYTHONPATH": str(ROOT), "RUNNER_TEMP": str(directory), "TMPDIR": str(directory)},
     )
 
 
@@ -192,6 +197,7 @@ def test_arbitrary_cli_destination_is_rejected(tmp_path):
 
 
 def test_temporary_directory_cannot_silently_fall_back(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path.parent))
     monkeypatch.setenv("TMPDIR", str(tmp_path.parent))
@@ -201,6 +207,7 @@ def test_temporary_directory_cannot_silently_fall_back(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("requested", [None, "", "unexpected"])
 def test_cached_or_fallback_temp_dir_cannot_mask_bad_configuration(tmp_path, monkeypatch, requested):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     if requested is None:
@@ -211,9 +218,38 @@ def test_cached_or_fallback_temp_dir_cannot_mask_bad_configuration(tmp_path, mon
         w52.output_directory()
 
 
+def test_matching_declared_root_does_not_authorize_a_stale_cache(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path.parent))
+    with pytest.raises(ValueError, match="cache differs"):
+        w52.output_directory()
+
+
+def test_public_or_foreign_parent_is_rejected(monkeypatch):
+    monkeypatch.setattr(os, "geteuid", lambda: 10, raising=False)
+    with pytest.raises(ValueError, match="publicly writable"):
+        w52.require_private_parent(SimpleNamespace(st_mode=0o1777, st_uid=10))
+    with pytest.raises(ValueError, match="owned by the runner"):
+        w52.require_private_parent(SimpleNamespace(st_mode=0o755, st_uid=11))
+    w52.require_private_parent(SimpleNamespace(st_mode=0o755, st_uid=10))
+
+
+def test_cached_root_does_not_authorize_an_unrelated_working_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path.parent))
+    monkeypatch.setenv("TMPDIR", str(tmp_path.parent))
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path.parent))
+    with pytest.raises(ValueError, match="runner temporary directory"):
+        w52.output_directory()
+    assert not (tmp_path / "w52-evidence").exists()
+
+
 def test_no_prior_evidence_is_consumed_or_overwritten(tmp_path, monkeypatch):
     for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
         monkeypatch.delenv(key, raising=False)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     monkeypatch.setenv("TMPDIR", str(tmp_path))

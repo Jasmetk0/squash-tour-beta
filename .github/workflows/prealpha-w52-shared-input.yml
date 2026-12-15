@@ -70,12 +70,15 @@ jobs:
         run: python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py
       - name: Check all consumers against a freshly prepared W52 input
         env:
-          PYTHONPATH: src:.:tests/api
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}:${{ github.workspace }}/tests/api
           TMPDIR: ${{ runner.temp }}
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m tools.run_w52_inputs
+          test -n "$RUNNER_TEMP"
+          test "$TMPDIR" = "$RUNNER_TEMP"
+          cd -- "$RUNNER_TEMP"
+          python -P -m tools.run_w52_inputs
       - name: Reject changes to tracked files
         if: always()
         run: git diff --exit-code HEAD -- .

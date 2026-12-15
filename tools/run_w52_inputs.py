@@ -2,6 +2,7 @@
 
 import json
 import os
+import stat
 import sys
 from pathlib import Path
 from tempfile import gettempdir
@@ -134,7 +135,7 @@ def run(output):
     if not __debug__:
         raise RuntimeError("W52 requires Python assertions")
     check_environment()
-    output.mkdir()
+    output.mkdir(mode=0o700)
     telemetry = PytestTelemetry(output, partition=0, partitions=1, audit=False)
     result = telemetry.run(
         ["-o", "addopts=", "-vv", "--maxfail=1", "--durations=10", *MODULES],
@@ -148,16 +149,34 @@ def run(output):
     return 0
 
 
+def require_runner_root(root, environment):
+    # Compare the declared settings with the real working directory. Neither
+    # environment value nor the temporary-directory cache chooses the destination.
+    require(environment.get("RUNNER_TEMP") == str(root), "W52 requires the runner temporary directory")
+    require(environment.get("TMPDIR") == str(root), "W52 requires an explicit runner TMPDIR")
+    require(root.samefile(gettempdir()), "W52 temporary directory cache differs from the runner")
+
+
+def require_private_parent(info):
+    require(not info.st_mode & stat.S_IWOTH, "W52 rejects publicly writable directories")
+    require(info.st_uid == os.geteuid(), "W52 requires a directory owned by the runner")
+
+
 def output_directory():
-    # The runner supplies its own private temporary root, independent of PR inputs.
-    requested = os.environ["RUNNER_TEMP"]
-    require(os.environ.get("TMPDIR") == requested, "W52 requires an explicit runner TMPDIR")
-    expected = Path(requested)
-    root = Path(gettempdir())
-    require(expected.is_absolute() and root.samefile(expected), "W52 requires the runner temporary directory")
+    root = Path.cwd()
+    if os.name == "posix":
+        require_private_parent(root.stat())
+    require_runner_root(root, os.environ)
     return root / "w52-evidence"
 
 
-if __name__ == "__main__":
+def main():
     require(len(sys.argv) == 1, "The W52 launcher takes no path arguments")
-    sys.exit(run(output_directory()))
+    output = output_directory()
+    # Resolve relative test IDs and telemetry from the same checked-out repository.
+    os.chdir(Path(__file__).resolve().parents[1])
+    return run(output)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

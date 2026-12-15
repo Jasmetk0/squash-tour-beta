@@ -1,0 +1,102 @@
+{
+  "workflow": ".github/workflows/prealpha-w52-shared-input.yml",
+  "file_sha256": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+  "paths": [
+    ".github/workflows/prealpha-w52-shared-input.yml",
+    ".github/requirements/fast-ci-linux.lock.txt",
+    "tests/conftest.py",
+    "tests/api/conftest.py",
+    "tests/api/test_calendar_global_slots.py",
+    "tests/api/test_calendar_tour_flow.py",
+    "tests/api/test_saved_revision_history_api.py",
+    "tests/api/test_checkpoint_decode_cpu_reuse.py",
+    "tests/support/sqlite_seed.py",
+    "tests/tools/test_w52_inputs.py",
+    "tools/pytest_telemetry.py",
+    "tools/run_w52_inputs.py",
+    "tools/w52_inputs.json"
+  ],
+  "events": [
+    {
+      "pr": 1841,
+      "sha": "06bcb815e43df68669be72341384c38d4a766973",
+      "paths": [
+        "tests/api/conftest.py",
+        "tests/api/test_calendar_global_slots.py"
+      ],
+      "already_readers": true
+    },
+    {
+      "pr": 1861,
+      "sha": "8af660dc84e038ca1c6bc24539509993af376b90",
+      "paths": [
+        "tests/api/test_calendar_global_slots.py"
+      ],
+      "already_readers": true
+    },
+    {
+      "pr": 2025,
+      "sha": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+      "paths": [
+        "tests/api/test_checkpoint_decode_cpu_reuse.py"
+      ],
+      "already_readers": false
+    },
+    {
+      "pr": 2039,
+      "sha": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+      "paths": [
+        "tests/api/test_checkpoint_decode_cpu_reuse.py"
+      ],
+      "already_readers": true
+    },
+    {
+      "pr": 2043,
+      "sha": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+      "paths": [
+        "tests/api/test_checkpoint_decode_cpu_reuse.py"
+      ],
+      "already_readers": true
+    },
+    {
+      "pr": 2047,
+      "sha": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+      "paths": [
+        "tests/api/test_calendar_global_slots.py"
+      ],
+      "already_readers": false
+    },
+    {
+      "pr": 2156,
+      "sha": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+      "paths": [
+        "tests/conftest.py"
+      ],
+      "already_readers": false
+    },
+    {
+      "pr": 2158,
+      "sha": "8b3d82421865dd508b99688b03926dd210caa303",
+      "paths": [
+        "tools/pytest_telemetry.py"
+      ],
+      "already_readers": false
+    },
+    {
+      "pr": 2166,
+      "sha": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+      "paths": [
+        "tests/api/conftest.py"
+      ],
+      "already_readers": false
+    },
+    {
+      "pr": 2192,
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "paths": [
+        "tests/api/conftest.py"
+      ],
+      "already_readers": false
+    }
+  ]
+}

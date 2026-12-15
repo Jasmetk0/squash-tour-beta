@@ -1,0 +1,603 @@
+{
+  "scope": "Independent raw Path call-site and fault review. Read-only Git analysis and synthetic temporary SQLite files. This is separate from the W52 Ready gate review.",
+  "pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "combined": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+    "existing_W6": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "comparison": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f"
+  },
+  "disposition": "Keep the unsealed helper changes separate from W52 and checkpoint reuse. A narrow storage-only follow-up using the ed3a848a design is reasonable subject to caller checks. No requirement found to overwrite an occupied destination.",
+  "methods": [
+    "Read immutable Git blobs at the combined pin. Grep all tracked Python files for the helper names, imported provider modules and reexports. Parse qualified and local helper imports and call expressions with Python ast. A second literal call-site count agreed after excluding the unrelated local names in test_tour_save_first_entry_proof.py and test_gen2_hybrid_handoff.py.",
+    "Trace producer return values, helper arguments, parameter lists and destination construction. A source classification describes the code path under ordinary repository fixtures, not runtime invocation counts. All line numbers in call_sites refer to the combined pin. Parameter references are listed separately.",
+    "For copy_database and _copy compile the exact function AST from each Git blob with sqlite3 available. For compact_copy execute the exact support modules as isolated in-memory modules, with each pin's own sqlite_seed and sqlite_reader. Feed real sqlite3 connections and fresh files under one scratch directory. No HTTP server or user data used.",
+    "Healthy control creates a table and a committed value, switches to WAL, truncates the checkpoint, retains one committed WAL-only change and one uncommitted update in an open writer, then copies before and after commit. Check the earlier snapshot remains isolated, the visible value in both destinations and the source main-file digest. Synthetic filesystem names contain literal spaces, a question mark, hash and percent escape.",
+    "Negative controls independently exercise a missing, zero-byte or malformed source, a pre-existing output, a destination symlink to a populated victim, and dangling WAL, SHM or journal sidecar symlinks. Compare exact prior bytes and row value where a populated destination exists. A failure leaving a reserved private file never permits reusing it."
+  ],
+  "static": {
+    "direct_sites": 132,
+    "direct_files": 33,
+    "other_parameter_references": 2,
+    "helper_counts": {
+      "copy_database": {
+        "direct_sites": 77,
+        "direct_files": 22,
+        "by_mode": {
+          "raw": 38,
+          "W52_default": 36,
+          "W52_forced": 1,
+          "seed_param": 1,
+          "W52_and_raw": 2
+        }
+      },
+      "compact_copy": {
+        "direct_sites": 33,
+        "direct_files": 8,
+        "by_mode": {
+          "seed_and_raw": 2,
+          "seed": 15,
+          "raw": 16
+        }
+      },
+      "_copy": {
+        "direct_sites": 22,
+        "direct_files": 3,
+        "by_mode": {
+          "seed_param": 1,
+          "W52_default": 2,
+          "raw": 20
+        }
+      }
+    },
+    "modes": {
+      "raw": "Always an ordinary file or external input under the inspected calls. May include committed WAL pages.",
+      "W52_default": "Direct prepared_slots input. Sealed under default W52. Raw Path for alternate calendar or supplied database.",
+      "W52_and_raw": "Mixed helper arguments. Either default prepared_slots (including overrides) or unsealed per-test or Saved v2 paths.",
+      "W52_forced": "Forced W52 seed even if a different prepared_slots override exists.",
+      "seed": "W6 sealed SQLiteSeed or a deliberately invalid seed in a rejection test.",
+      "seed_and_raw": "Crash-phase control or victim. Execute uses the seed. Save uses an independently changed unsaved Path.",
+      "seed_param": "Parametrized clone callable in test_global_slot_seed.py, exercised on a sealed synthetic SQLite input. These two references are excluded from direct call counts."
+    },
+    "call_sites": {
+      "copy_database": {
+        "scripts/profile_native_save.py": {
+          "raw": [
+            192
+          ]
+        },
+        "tests/api/test_calendar_global_slots.py": {
+          "W52_default": [
+            97,
+            156,
+            356,
+            403,
+            457,
+            573,
+            673,
+            728,
+            779,
+            882,
+            975,
+            1020,
+            1080,
+            1135,
+            1262,
+            1284,
+            1401,
+            1468,
+            1519,
+            1565,
+            1652
+          ],
+          "raw": [
+            532
+          ]
+        },
+        "tests/api/test_calendar_global_slots_boundaries.py": {
+          "W52_default": [
+            42
+          ]
+        },
+        "tests/api/test_calendar_native_group_withdrawal.py": {
+          "raw": [
+            42,
+            112,
+            144,
+            177,
+            218,
+            227,
+            232
+          ]
+        },
+        "tests/api/test_calendar_native_groups.py": {
+          "raw": [
+            166,
+            197,
+            229,
+            286
+          ]
+        },
+        "tests/api/test_calendar_tour_appended_slot_verification.py": {
+          "W52_default": [
+            134,
+            166,
+            265,
+            302,
+            317
+          ]
+        },
+        "tests/api/test_calendar_tour_inspection_decode.py": {
+          "raw": [
+            80,
+            129,
+            167
+          ]
+        },
+        "tests/api/test_canonical_record_composition.py": {
+          "raw": [
+            42
+          ]
+        },
+        "tests/api/test_gen2_closed_editions.py": {
+          "W52_default": [
+            74
+          ]
+        },
+        "tests/api/test_gen2_internal.py": {
+          "W52_forced": [
+            68
+          ],
+          "raw": [
+            70,
+            167
+          ],
+          "W52_default": [
+            247
+          ]
+        },
+        "tests/api/test_global_slot_seed.py": {
+          "seed_param": [
+            40
+          ]
+        },
+        "tests/api/test_native_long_run_cold_lineage.py": {
+          "W52_default": [
+            26,
+            117,
+            141,
+            178,
+            219
+          ],
+          "raw": [
+            194
+          ]
+        },
+        "tests/api/test_native_official_ranking_reuse.py": {
+          "raw": [
+            31
+          ]
+        },
+        "tests/api/test_native_week_transition_performance.py": {
+          "W52_default": [
+            23
+          ]
+        },
+        "tests/api/test_native_working_checkpoint_fingerprint.py": {
+          "W52_default": [
+            17
+          ]
+        },
+        "tests/api/test_save_committed_oversize_text.py": {
+          "W52_and_raw": [
+            57
+          ]
+        },
+        "tests/api/test_saved_v2_bounded_cold_lineage.py": {
+          "raw": [
+            35,
+            254
+          ]
+        },
+        "tests/api/test_saved_v2_cold_direct_text_reads.py": {
+          "W52_and_raw": [
+            37
+          ],
+          "raw": [
+            214,
+            237
+          ]
+        },
+        "tests/api/test_saved_v2_http.py": {
+          "raw": [
+            172,
+            216,
+            230,
+            243,
+            257,
+            279,
+            312,
+            340
+          ]
+        },
+        "tests/api/test_tour_compact_played_origin.py": {
+          "raw": [
+            25
+          ]
+        },
+        "tests/api/test_tour_save_deferred_origin_rows.py": {
+          "raw": [
+            154,
+            155
+          ]
+        },
+        "tests/api/test_tour_saved_checkpoint_admission_bound.py": {
+          "raw": [
+            27
+          ]
+        },
+        "tools/gen2_portable_slots_pilot.py": {
+          "raw": [
+            146
+          ]
+        }
+      },
+      "compact_copy": {
+        "tests/api/test_crash_phase_recovery_http.py": {
+          "seed_and_raw": [
+            81,
+            164
+          ],
+          "seed": [
+            105,
+            183
+          ]
+        },
+        "tests/api/test_resilience_v2_commit_boundary_http.py": {
+          "seed": [
+            64,
+            181
+          ]
+        },
+        "tests/api/test_resilience_v2_crash_operations_http.py": {
+          "raw": [
+            55,
+            59,
+            105,
+            132
+          ],
+          "seed": [
+            149
+          ]
+        },
+        "tests/api/test_resilience_v2_memory_http.py": {
+          "raw": [
+            90,
+            144,
+            168
+          ]
+        },
+        "tests/api/test_resilience_v2_recovery_http.py": {
+          "raw": [
+            135,
+            145,
+            168,
+            211
+          ]
+        },
+        "tests/api/test_resilience_v3_verified_backup.py": {
+          "raw": [
+            67
+          ]
+        },
+        "tests/api/test_storage_fault_resilience_http.py": {
+          "raw": [
+            115,
+            427,
+            474
+          ],
+          "seed": [
+            160,
+            179,
+            180,
+            214,
+            215
+          ]
+        },
+        "tests/api/test_storage_fault_seed.py": {
+          "raw": [
+            66
+          ],
+          "seed": [
+            68,
+            79,
+            102,
+            108,
+            126
+          ]
+        }
+      },
+      "_copy": {
+        "tests/api/test_global_slot_seed.py": {
+          "seed_param": [
+            40
+          ]
+        },
+        "tests/api/test_native_full_simulation_appended_slot.py": {
+          "W52_default": [
+            48
+          ],
+          "raw": [
+            73,
+            111,
+            167
+          ]
+        },
+        "tests/api/test_native_full_simulation_prepared_step.py": {
+          "W52_default": [
+            182
+          ],
+          "raw": [
+            202,
+            255,
+            292,
+            296,
+            317,
+            321,
+            345,
+            379,
+            410,
+            469,
+            521,
+            605,
+            642,
+            681
+          ]
+        },
+        "tests/api/test_review_cyclic_gc_pause.py": {
+          "raw": [
+            72,
+            88,
+            107
+          ]
+        }
+      }
+    },
+    "observations": [
+      "The W52 seed changes only the first materialization in several tests. Subsequent copies of a Working Draft, native worker input, extended history or Saved v2 lineage remain ordinary SQLite backups.",
+      "In test_gen2_internal.py:68 the migration input is sealed. Lines 70 and 167 respectively copy the Gen I reference and an already migrated L5 database. The latter runs serial, corrupted and simultaneous independent variants using distinct labels and actions. A Gen I-only SQL validator on the generic raw helper would break the L5 contract.",
+      "Unsealed native group withdrawal can retain recent committed WAL pages behind pooled connections. Full Simulation source fixtures return paths after preparing a real worker command. The external profiling tool creates a fresh root before copying and its restart child avoids copying. The portable pilot uses unique per-pair engine paths.",
+      "Test destinations come from per-case temporary paths or new fixture directories. Dynamic labels, branch modes and operation names reviewed here are distinct. In the storage crash suite, Execute uses the seed while Save explicitly prepares an unsaved database. Recovery, memory, backup and terminal-season inputs are required raw callers.",
+      "The paired storage-fixture workflow explicitly exercises four consumer modules. The raw helper is also used by the V2 memory and recovery modules and V3 verified backup. Include these real critical controls when qualifying a storage-only change."
+    ]
+  },
+  "synthetic": {
+    "sqlite": "3.53.1",
+    "python": "3.11.16",
+    "ed": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f",
+    "tests": {
+      "copy_database": {
+        "missing": {
+          "status": "accepted",
+          "target_present": true,
+          "origin_created": true
+        },
+        "empty": {
+          "status": "accepted",
+          "target_present": true
+        },
+        "invalid": {
+          "status": "DatabaseError",
+          "target_present": true
+        },
+        "occupied": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "linked": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "dangling-wal": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-shm": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-journal": {
+          "status": "OperationalError",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "wal": {
+          "in_flight_excluded": true,
+          "following_commit_included": true,
+          "held_main_unchanged": true,
+          "earlier_clone_unchanged": true,
+          "literal_uri_chars": true
+        }
+      },
+      "_copy": {
+        "missing": {
+          "status": "accepted",
+          "target_present": true,
+          "origin_created": true
+        },
+        "empty": {
+          "status": "accepted",
+          "target_present": true
+        },
+        "invalid": {
+          "status": "DatabaseError",
+          "target_present": true
+        },
+        "occupied": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "linked": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "dangling-wal": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-shm": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-journal": {
+          "status": "OperationalError",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "wal": {
+          "in_flight_excluded": true,
+          "following_commit_included": true,
+          "held_main_unchanged": true,
+          "earlier_clone_unchanged": true,
+          "literal_uri_chars": true
+        }
+      },
+      "compact_copy": {
+        "missing": {
+          "status": "accepted",
+          "target_present": true,
+          "origin_created": true
+        },
+        "empty": {
+          "status": "accepted",
+          "target_present": true
+        },
+        "invalid": {
+          "status": "DatabaseError",
+          "target_present": true
+        },
+        "occupied": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "linked": {
+          "status": "accepted",
+          "target_present": true,
+          "prior_data_intact": false
+        },
+        "dangling-wal": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-shm": {
+          "status": "accepted",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "dangling-journal": {
+          "status": "OperationalError",
+          "target_present": true,
+          "sidecar_link_intact": true
+        },
+        "wal": {
+          "in_flight_excluded": true,
+          "following_commit_included": true,
+          "held_main_unchanged": true,
+          "earlier_clone_unchanged": true,
+          "literal_uri_chars": true
+        }
+      },
+      "compact_copy_ed": {
+        "missing": {
+          "status": "OperationalError",
+          "target_present": false,
+          "origin_created": false
+        },
+        "empty": {
+          "status": "ValueError",
+          "target_present": false
+        },
+        "invalid": {
+          "status": "DatabaseError",
+          "target_present": false
+        },
+        "occupied": {
+          "status": "FileExistsError",
+          "target_present": true,
+          "prior_data_intact": true
+        },
+        "linked": {
+          "status": "FileExistsError",
+          "target_present": true,
+          "prior_data_intact": true
+        },
+        "dangling-wal": {
+          "status": "FileExistsError",
+          "target_present": false,
+          "sidecar_link_intact": true
+        },
+        "dangling-shm": {
+          "status": "FileExistsError",
+          "target_present": false,
+          "sidecar_link_intact": true
+        },
+        "dangling-journal": {
+          "status": "FileExistsError",
+          "target_present": false,
+          "sidecar_link_intact": true
+        },
+        "wal": {
+          "in_flight_excluded": true,
+          "following_commit_included": true,
+          "held_main_unchanged": true,
+          "earlier_clone_unchanged": true,
+          "literal_uri_chars": true
+        }
+      }
+    },
+    "sources": {
+      "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7": {
+        "tests/support/sqlite_seed.py": "e49fb2cf6ddfa95ed4e7ba93be420d0e9ce0e0ee94689e25b4e8cd68a59cb07e",
+        "tests/support/sqlite_reader.py": "d4256b85a115121a06f6ee9e0bfaedca445d034935a4721c2e7fe140729e8910",
+        "tests/support/storage_faults.py": "d6d95f741a28ae0d5716184164384c429436fd9152b3ff8e445f2e78a0050821",
+        "tests/api/test_calendar_global_slots.py": "0edb6555d4eea50b81719dd26b3211ab0113eab739e6c3ac136ca53d6f16922c",
+        "tests/api/test_native_full_simulation_prepared_step.py": "81333c5e4ecfa9ebbd3523a3cda8d2978c257eae6abdaf74663f3481881fbbba"
+      },
+      "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f": {
+        "tests/support/sqlite_seed.py": "222deba80b3c2a6de0cc448fb7604556c98b602b32ac3829f1b0388e94e5c944",
+        "tests/support/sqlite_reader.py": "d4256b85a115121a06f6ee9e0bfaedca445d034935a4721c2e7fe140729e8910",
+        "tests/support/storage_faults.py": "d34de184f589da0e1cffd752282b57a82ad715bdd27e7feaeba73f8e261dd334"
+      }
+    },
+    "cpu_s": 1.0586
+  },
+  "result": [
+    "At ddc502f8 all three raw helpers created a missing origin, accepted empty input, replaced occupied evidence and followed an existing destination symlink. Malformed origins raised after creating the target. Dangling WAL and SHM links were accepted. Dangling rollback-journal links raised after creating the target.",
+    "The isolated ed3a848a storage implementation rejected those eight conditions without publishing a new destination in those cases and preserved both pre-existing victims. All four implementations returned the expected committed snapshot during and after an open WAL transaction.",
+    "The combined storage_faults and sqlite_reader blobs equal 2a1f0b94. The comparison changes only storage_faults.py and an added storage fault copy test relative to 2a1f0b94. sqlite_seed has different W52 validation on the combined candidate, so testing ed3a848a in isolation cannot certify the combined tree.",
+    "The W52 adapter code preserves the former unsealed behavior. These artificial missing-input and overwrite results are helper-level risks. No actual overwrite was observed in normal project execution during this review."
+  ],
+  "follow_up": [
+    "Retain exclusive output reservation, source mode=ro with literal path encoding, nonempty readable origin, no stale sidecars and explicit connection close for raw helpers. Keep live WAL visibility. Do not use immutable=1 or copy only the main bytes. Keep VACUUM and W6 validation specific to compact_copy.",
+    "Before applying storage-only guards to the combined branch, exercise the added target controls, the sealed fixture cases, all seven HTTP/resilience consumer modules, and inspect interrupted-copy evidence and fresh retries.",
+    "Qualify generic Path guards independently with external inputs, W61 and W80, Saved v2, real groups and workers, L5 concurrent stores and profiling tools. Keep runtime-independent SQLite backup logic and the current local import boundary. Do not convert these inputs to the W52 contract."
+  ],
+  "limitations": [
+    "Static Python sources and checked-in helper bindings only. External callers, arbitrary dynamic imports and future path reuse remain outside the count.",
+    "Synthetic files and live SQLite transactions exercise the copy boundaries, not the full products. No permission-denied platform, process kill, directory replacement race, Windows filesystem or multi-host behavior was verified.",
+    "No performance delta, charged runner minutes, full candidate acceptance or merge recommendation derives from this review."
+  ],
+  "probe_cpu_seconds": {
+    "callsite_scan": 2.2972,
+    "synthetic": 1.0586
+  }
+}

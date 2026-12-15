@@ -1,0 +1,444 @@
+{
+  "scope": "Independent review of the proposed supplemental W52 Ready/manual acceptance, separate from unsealed Path hardening. No repository edits, HTTP service, GitHub job or long simulation.",
+  "pins": {
+    "integration": "642e209574408af660c8c44713e6e6133812aad9",
+    "combined_before_gate": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+    "initial": "e678d797b55055c1b05b74efae577205e26fc821",
+    "command_guard": "6409e4d1c99debce04726b7e4aede47ca7a82272",
+    "final_reviewed": "7d259b62a2919c5094102ea32b325128e12c59f8"
+  },
+  "conclusion": "The final gate is a defensible narrowly additive check. It preserves all prior workflows and runs one explicit invocation for two full acceptance modules on the default shared input. Treat the additional exercise as purchased coverage. The evidence does not imply a runtime or cost saving.",
+  "methods": [
+    "Inspect committed blobs and chain of patches. The initial patch adds four files only. The command follow-up changes the workflow and wiring tests. The final follow-up changes only the tests.",
+    "Recompute the positive path replay from first-parent merges after long_run first appeared, through the verified integration pin. Compare a full git diff --no-renames --name-only against each first parent with the 13 exact new paths and 43 current Native readers globs. Segment-wise case-sensitive matching suffices for these positive single-star patterns. Reapply today's globs retrospectively. No event or Actions completion is inferred.",
+    "For changes to the three provider files compare Python AST dumps excluding source coordinates for prepared_slots, prepared_slots_w52, ready and copy_database. This identifies local function changes only. Imports, autouse fixtures and shared callees can change behavior outside those functions.",
+    "Project the full baseline collection to the two explicit modules in invocation order and compare every node ID, prepared_slots flag and raw_checkpoint flag against the committed roster. Independently compare these modules with the earlier locked collection at 0f8d4d32. The later producer guard adds checks while preserving the case declarations.",
+    "Load each exact runner and wiring test from Git blobs in a fresh isolated directory. Import the unchanged pytest telemetry module. Replace only the actual test process with a structural stub returning each pytest status and writing independent synthetic phase/fixture events. Exercise the original validate_collection, verify_run, run and workflow assertion functions. No simulated outcome is treated as a real pass.",
+    "Change a single command, trigger, order, provider, reported owner, skip, xfail, teardown or selection in the isolated copies. Baseline wiring and valid ordered event control accepted. ValueError, AssertionError or FileExistsError indicates the relevant boundary rejected that change. Environment and extra-step cases test the limits of command assertions."
+  ],
+  "roster": {
+    "source": "Baseline locked collection at 642e2095 projected in MODULES order. SHA-256 digests below use compact UTF-8 JSON arrays in original node order without a trailing newline.",
+    "modules": {
+      "tests/api/test_native_long_run_cold_lineage.py": {
+        "count": 8,
+        "w52": 8,
+        "pr_critical": 0,
+        "smoke": 8,
+        "node_sha256": "fc106be3d48a9e94b45888d0857e7ad181fb96279a9834adb0208d63575f9dcd",
+        "w52_sha256": "fc106be3d48a9e94b45888d0857e7ad181fb96279a9834adb0208d63575f9dcd"
+      },
+      "tests/api/test_checkpoint_decode_cpu_reuse.py": {
+        "count": 38,
+        "w52": 23,
+        "pr_critical": 0,
+        "smoke": 38,
+        "node_sha256": "f07849d8af4c5c673efcf4d3c44218893c41f1f2256b449e1cd9b6864c7c2b3e",
+        "w52_sha256": "f52d3ef93fd514ebed8f3f8cbda033c462d1c985e55ffa3ce6310b314e52306f"
+      }
+    },
+    "all_cases": 46,
+    "uses_W52": 31,
+    "uses_raw_checkpoint": 23,
+    "other_decoder_cases": 15,
+    "pr_critical_in_these_modules": 0,
+    "earlier_combined_collection": "0f8d4d32505a45ea0feb3d0feb65693c3b2d126f"
+  },
+  "path_replay": {
+    "new_workflow_paths": [
+      ".github/workflows/prealpha-w52-shared-input.yml",
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "tests/conftest.py",
+      "tests/api/conftest.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/support/sqlite_seed.py",
+      "tests/tools/test_w52_inputs.py",
+      "tools/pytest_telemetry.py",
+      "tools/run_w52_inputs.py",
+      "tools/w52_inputs.json"
+    ],
+    "prior_workflow_globs": 43,
+    "historical_window": [
+      "f82bd81985dad82020d49bb99fa808ea31c57e87",
+      "642e209574408af660c8c44713e6e6133812aad9"
+    ],
+    "history": [
+      {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "changes": 82,
+        "proposed_paths": [
+          "tests/api/conftest.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": [
+          "prepared_slots",
+          "prepared_slots_w52"
+        ]
+      },
+      {
+        "commit": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+        "changes": 15,
+        "proposed_paths": [
+          "tests/api/conftest.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "8b3d82421865dd508b99688b03926dd210caa303",
+        "changes": 11,
+        "proposed_paths": [
+          "tools/pytest_telemetry.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+        "changes": 5,
+        "proposed_paths": [
+          "tests/conftest.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+        "changes": 2,
+        "proposed_paths": [
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+        "changes": 45,
+        "proposed_paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "existing_readers_hits": 3,
+        "reader_examples": [
+          "src/beta_engine/infrastructure/db/calendar_tour.py",
+          "src/beta_engine/infrastructure/db/exact_text_digest.py"
+        ],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+        "changes": 63,
+        "proposed_paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "existing_readers_hits": 1,
+        "reader_examples": [
+          "src/beta_engine/domain/players/calendar_sporting_week.py"
+        ],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+        "changes": 8,
+        "proposed_paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "existing_readers_hits": 0,
+        "reader_examples": [],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "8af660dc84e038ca1c6bc24539509993af376b90",
+        "changes": 4,
+        "proposed_paths": [
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "existing_readers_hits": 1,
+        "reader_examples": [
+          "src/beta_engine/infrastructure/db/repositories.py"
+        ],
+        "changed_local_provider_functions": []
+      },
+      {
+        "commit": "06bcb815e43df68669be72341384c38d4a766973",
+        "changes": 13,
+        "proposed_paths": [
+          "tests/api/conftest.py",
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "existing_readers_hits": 3,
+        "reader_examples": [
+          "src/beta_engine/infrastructure/db/exact_text_digest.py",
+          "src/beta_engine/infrastructure/db/native_fork_runtime_state.py"
+        ],
+        "changed_local_provider_functions": []
+      }
+    ],
+    "attempts": 10,
+    "both": 4,
+    "provider_hits": 5,
+    "provider_both": 2,
+    "changed_local_function_hits": 1,
+    "other_workflows_unmodified": true,
+    "cpu_s": 0.4311
+  },
+  "interpretation": [
+    "Ten positive-path hits, four also matched Native readers. Six would add the two-module job without invoking readers under the replay. The four dual matches overlap exactly the eight lineage case identities with long_run_reads, not the two other reader contracts or the seasonal clocks. Their independent workflow purpose remains intact.",
+    "Five of the ten changed a W52 provider file. Two of those five matched readers. Three missed, #2192, #2166 and #2047. Only #2192 changed the named W52 provider functions. #2166 added W6 setup and a module import. #2047 changed a separate test in the helper module. Path exposure is a conservative approximation of dependency.",
+    "The five other hits were the decoder module on three commits plus pytest telemetry and root conftest on one commit apiece. Decoder bodies were absent before their own introduction. The replay measures trigger potential, not historical execution of a roster that did not exist.",
+    "As a path-only replay over this window, the extra job would run ten times. If today's two modules existed and all runs completed each time, four dual hits could repeat 32 lineage executions. Runner time, queue delay and billing are unmeasured. Do not multiply partial benchmark wall time into savings.",
+    "The new job leaves the complete original reader branch and its two independent reader checks, browser jobs and W52/W61/W80 seasonal jobs unchanged. A standalone change to the long-run test already matches readers. The exact additive paths avoid starting all those jobs when only an input provider changes."
+  ],
+  "probes": [
+    {
+      "pin": "e678d797b55055c1b05b74efae577205e26fc821",
+      "base": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+      "sha256": {
+        ".github/workflows/prealpha-w52-shared-input.yml": "b17d65725334911665a338a78215d4e37a2906c736ca7d68ab07c50464c8503c",
+        "tools/run_w52_inputs.py": "4c99ae43706c5bb796387a0684f5c63bca40bb8ba875f1a71ab8d2deb6e7333a",
+        "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+        "tests/tools/test_w52_inputs.py": "118749e28a9f4404443634ae18b4046cd565d2a535b2069d21afa1b18bc30fd3"
+      },
+      "baseline_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+      "roster_equals_642e2095_ordered_fixture_projection": true,
+      "rows": 46,
+      "expected_events": 165,
+      "expected_phases": 138,
+      "expected_setups": 26,
+      "collection_mutations": {
+        "remove": "ValueError",
+        "reverse": "ValueError",
+        "drop_prepared": "ValueError",
+        "drop_dependency": "ValueError",
+        "replace_dependency": "ValueError"
+      },
+      "run_mutations": {
+        "collect_only": "ValueError",
+        "drop_one_test": "ValueError",
+        "duplicate_one": "ValueError",
+        "wrong_module": "ValueError",
+        "wrong_scope": "ValueError",
+        "skip": "ValueError",
+        "xfail": "ValueError",
+        "failed_teardown": "ValueError",
+        "missing_raw": "ValueError",
+        "wrong_raw_owner": "ValueError",
+        "unknown_type": "ValueError",
+        "line_shift_same_path_name": "accepted",
+        "setup_after_phase": "accepted",
+        "additional_unrelated_fixture": "accepted"
+      },
+      "status_propagation": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "preexisting_dir": "FileExistsError",
+        "GLOBAL_SLOT_CALENDAR": "ValueError",
+        "GLOBAL_SLOT_PREPARED_DATABASE": "ValueError",
+        "GLOBAL_SLOT_PREPARED_V2_DATABASE": "ValueError",
+        "GLOBAL_SLOT_UNKNOWN": "ValueError"
+      },
+      "wiring_test": {
+        "baseline": "accepted",
+        "remove": "AssertionError",
+        "echo": "accepted",
+        "suffix": "accepted",
+        "conditional": "accepted",
+        "ignore_error": "accepted",
+        "change_Sha_guard": "accepted",
+        "remove_ready": "accepted",
+        "skip_check": "accepted"
+      },
+      "cpu_s": 0.3816
+    },
+    {
+      "pin": "6409e4d1c99debce04726b7e4aede47ca7a82272",
+      "base": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+      "sha256": {
+        ".github/workflows/prealpha-w52-shared-input.yml": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+        "tools/run_w52_inputs.py": "4c99ae43706c5bb796387a0684f5c63bca40bb8ba875f1a71ab8d2deb6e7333a",
+        "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+        "tests/tools/test_w52_inputs.py": "3c56d72be62c9df2782b4fe307eed2300a3df232ee82bec97e7feeff569b4696"
+      },
+      "baseline_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+      "roster_equals_642e2095_ordered_fixture_projection": true,
+      "rows": 46,
+      "expected_events": 165,
+      "expected_phases": 138,
+      "expected_setups": 26,
+      "collection_mutations": {
+        "remove": "ValueError",
+        "reverse": "ValueError",
+        "drop_prepared": "ValueError",
+        "drop_dependency": "ValueError",
+        "replace_dependency": "ValueError"
+      },
+      "run_mutations": {
+        "collect_only": "ValueError",
+        "drop_one_test": "ValueError",
+        "duplicate_one": "ValueError",
+        "wrong_module": "ValueError",
+        "wrong_scope": "ValueError",
+        "skip": "ValueError",
+        "xfail": "ValueError",
+        "failed_teardown": "ValueError",
+        "missing_raw": "ValueError",
+        "wrong_raw_owner": "ValueError",
+        "unknown_type": "ValueError",
+        "line_shift_same_path_name": "accepted",
+        "setup_after_phase": "accepted",
+        "additional_unrelated_fixture": "accepted"
+      },
+      "status_propagation": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "preexisting_dir": "FileExistsError",
+        "GLOBAL_SLOT_CALENDAR": "ValueError",
+        "GLOBAL_SLOT_PREPARED_DATABASE": "ValueError",
+        "GLOBAL_SLOT_PREPARED_V2_DATABASE": "ValueError",
+        "GLOBAL_SLOT_UNKNOWN": "ValueError"
+      },
+      "wiring_test": {
+        "baseline": "accepted",
+        "remove": "AssertionError",
+        "echo": "AssertionError",
+        "suffix": "AssertionError",
+        "conditional": "AssertionError",
+        "ignore_error": "AssertionError",
+        "change_Sha_guard": "AssertionError",
+        "remove_ready": "accepted",
+        "skip_check": "AssertionError",
+        "order": "AssertionError",
+        "remove_qa": "AssertionError",
+        "remove_consumer": "AssertionError",
+        "echo_qa": "AssertionError",
+        "skip_qa": "AssertionError",
+        "skip_consumers": "AssertionError",
+        "job_accept_errors": "AssertionError",
+        "job_defaults": "AssertionError",
+        "workflow_defaults": "AssertionError",
+        "workflow_env": "accepted",
+        "job_env": "accepted",
+        "restrict_branch": "accepted",
+        "remove_head": "AssertionError",
+        "remove_workflow_dispatch": "AssertionError",
+        "drop_provider": "AssertionError",
+        "insert_extra_echo_before_main": "accepted"
+      },
+      "cpu_s": 0.3282
+    },
+    {
+      "pin": "7d259b62a2919c5094102ea32b325128e12c59f8",
+      "base": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+      "sha256": {
+        ".github/workflows/prealpha-w52-shared-input.yml": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+        "tools/run_w52_inputs.py": "4c99ae43706c5bb796387a0684f5c63bca40bb8ba875f1a71ab8d2deb6e7333a",
+        "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+        "tests/tools/test_w52_inputs.py": "d5fe712569b55d667e76f3bd66c28d7613a185bd37b184e1c9b06f36ab61b5ed"
+      },
+      "baseline_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+      "roster_equals_642e2095_ordered_fixture_projection": true,
+      "rows": 46,
+      "expected_events": 165,
+      "expected_phases": 138,
+      "expected_setups": 26,
+      "collection_mutations": {
+        "remove": "ValueError",
+        "reverse": "ValueError",
+        "drop_prepared": "ValueError",
+        "drop_dependency": "ValueError",
+        "replace_dependency": "ValueError"
+      },
+      "run_mutations": {
+        "collect_only": "ValueError",
+        "drop_one_test": "ValueError",
+        "duplicate_one": "ValueError",
+        "wrong_module": "ValueError",
+        "wrong_scope": "ValueError",
+        "skip": "ValueError",
+        "xfail": "ValueError",
+        "failed_teardown": "ValueError",
+        "missing_raw": "ValueError",
+        "wrong_raw_owner": "ValueError",
+        "unknown_type": "ValueError",
+        "line_shift_same_path_name": "accepted",
+        "setup_after_phase": "accepted",
+        "additional_unrelated_fixture": "accepted"
+      },
+      "status_propagation": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "preexisting_dir": "FileExistsError",
+        "GLOBAL_SLOT_CALENDAR": "ValueError",
+        "GLOBAL_SLOT_PREPARED_DATABASE": "ValueError",
+        "GLOBAL_SLOT_PREPARED_V2_DATABASE": "ValueError",
+        "GLOBAL_SLOT_UNKNOWN": "ValueError"
+      },
+      "wiring_test": {
+        "baseline": "accepted",
+        "remove": "AssertionError",
+        "echo": "AssertionError",
+        "suffix": "AssertionError",
+        "conditional": "AssertionError",
+        "ignore_error": "AssertionError",
+        "change_Sha_guard": "AssertionError",
+        "remove_ready": "AssertionError",
+        "skip_check": "AssertionError",
+        "order": "AssertionError",
+        "remove_qa": "AssertionError",
+        "remove_consumer": "AssertionError",
+        "echo_qa": "AssertionError",
+        "skip_qa": "AssertionError",
+        "skip_consumers": "AssertionError",
+        "job_accept_errors": "AssertionError",
+        "job_defaults": "AssertionError",
+        "workflow_defaults": "AssertionError",
+        "workflow_env": "accepted",
+        "job_env": "accepted",
+        "restrict_branch": "AssertionError",
+        "remove_head": "AssertionError",
+        "remove_workflow_dispatch": "AssertionError",
+        "drop_provider": "AssertionError",
+        "write_permission": "AssertionError",
+        "remove_dispatch": "AssertionError",
+        "add_push": "AssertionError",
+        "change_jobs_env": "accepted",
+        "collect_only_consumer": "AssertionError",
+        "k_subset": "AssertionError",
+        "insert_extra_echo_before_main": "accepted"
+      },
+      "cpu_s": 0.4464
+    }
+  ],
+  "resolved": [
+    "At e678d797 the wiring assertion accepted an echo-only command, success suffix, disabled step and lost SHA guard in temporary copies. The actual command was present and correct. This was a test of regression detection.",
+    "6409e4d1 pins the command, ordering, exact step settings and PR head metadata. The workflow explicitly invokes wiring tests before the acceptance run. Standalone tool or workflow changes cannot rely on Fast CI's backend path list for this check.",
+    "7d259b62 also rejects a missing ready_for_review trigger, branch restriction, missing manual dispatch, extra push event and wrong permissions. All tested invocation masks, removals and reorderings now failed the wiring control.",
+    "The runner requires a new output directory, exact ordered selection and fixture roles, exactly 26 relevant setups and all 138 passing phases without xfail. A nonzero pytest status propagates. No legacy PR selector is active in the inspected root conftest. Existing GITHUB_EVENT_NAME remains available for telemetry.",
+    "The workflow compares the checkout to GITHUB_SHA within the command and records the PR head separately. Manual runs fall back to the checkout SHA. Inherited GLOBAL_SLOT_* overrides are refused, including empty strings, before creating evidence. Fixture environment overrides are not credited as default input."
+  ],
+  "boundaries": [
+    "Fixture counts establish that the named providers with expected scopes were invoked in the recorded run. They cannot prove the body consumed the returned value. The guard permits a numeric line shift within the same module and counts setup events independently of their chronological position. Unrelated fixture setups are deliberately ignored.",
+    "The exact command assertion permits added global or job environment variables and unrelated echo steps. None is present in the inspected gate. Environment checks and the phase requirement provide independent runtime controls for GLOBAL_SLOT_* and collect-only respectively. This is not proof against arbitrary plugin or workflow modification.",
+    "The gate verifies artifacts locally in the producing command. No stale artifact or cross-job evidence is consumed. It is not an independent authenticity mechanism if both test logic and roster are rewritten together. Keep owner review of roster and provider changes.",
+    "GitHub event delivery, truncated changed-file lists, workflow cancellation and manual availability depend on GitHub configuration. The first-parent replay uses complete local diffs and is unaffected by those limits. No broad selector, reader release gate, dependency action or existing trigger was narrowed.",
+    "The fixture guard reviews and real acceptance measurements belong to separate evidence. These fast synthetic probes do not measure the new job, reach a target elapsed time, authorize a policy change or certify the final combined branch."
+  ]
+}

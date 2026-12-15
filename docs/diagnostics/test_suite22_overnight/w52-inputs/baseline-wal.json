@@ -1,0 +1,38 @@
+{
+  "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+  "copy_file_sha256": "4e0b219dbb961ef4963cec616e74580e665397006ee510e8afb25768f636ea1a",
+  "guard_file_sha256": "f5747658a69f7fede06231f54ae60fd7e925ccc0de0095fee921484aad754a4f",
+  "sqlite": "3.53.1",
+  "copy_lines": [
+    78,
+    80
+  ],
+  "guard_lines": [
+    24,
+    30
+  ],
+  "scope": "Exact helper and SHA guard ASTs on a disposable copy of the real B1 W52 seed. No synthetic change to the original input or source code.",
+  "cases": {
+    "control": {
+      "guard": "passed",
+      "initial": 0,
+      "copied": 0,
+      "unchanged_main_file": true,
+      "wal_bytes": 0
+    },
+    "open_writer": {
+      "guard": "passed",
+      "initial": 0,
+      "copied": 122,
+      "unchanged_main_file": true,
+      "wal_bytes": 4152
+    },
+    "checkpointed": {
+      "guard": "rejected",
+      "initial": 0,
+      "copied": 122,
+      "unchanged_main_file": false,
+      "wal_bytes": 0
+    }
+  }
+}

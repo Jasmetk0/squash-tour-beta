@@ -1,0 +1,126 @@
+[
+  {
+    "name": "cases-reverse",
+    "pin": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+    "cpus": [
+      2
+    ],
+    "fixture": {
+      "body": {
+        "branch_id": "fcce49047e714afffc4f1581b5ce472263ed7631521c9c8d5bcded98d3988d6d",
+        "competition_root": "3c177bc1fd2898bc609526edd0205550f2fc246f1017add70f5ddaf51c41fc6f",
+        "events": "19f1c47b690dca3741ffe0c7a1b693383e7eb550fc50dddc53788ab61b445fc7",
+        "run_id": "5e87f618bd8837e87070ae7f83753c6a23ff095f43de6ededcd38ae535031c29",
+        "schema_version": "39d0d7e4618edd19fcbbe26d06210890de4b30cd3a4ed63dad4246158002aa33"
+      },
+      "bytes": 736645,
+      "event_count": 3,
+      "kind": "builder",
+      "node": "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "scope": "module",
+      "seconds": 73.36182454699883,
+      "sha256": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "type": "str"
+    },
+    "seed": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "ids": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "summary": {
+      "final_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "inblock": 1792,
+      "kind": "summary",
+      "oublock": 1286280,
+      "rss": 357736,
+      "status": 0,
+      "sys_s": 3.209799,
+      "user_s": 84.415297,
+      "wall": 938.473184298
+    },
+    "probe_sha256": "416fba5f8dca2a6598ca2a530ab28c12ee25258c1af06370af1d38f27958c1b1"
+  },
+  {
+    "name": "cases-all",
+    "pin": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+    "cpus": [
+      2
+    ],
+    "fixture": {
+      "body": {
+        "branch_id": "fcce49047e714afffc4f1581b5ce472263ed7631521c9c8d5bcded98d3988d6d",
+        "competition_root": "3c177bc1fd2898bc609526edd0205550f2fc246f1017add70f5ddaf51c41fc6f",
+        "events": "19f1c47b690dca3741ffe0c7a1b693383e7eb550fc50dddc53788ab61b445fc7",
+        "run_id": "5e87f618bd8837e87070ae7f83753c6a23ff095f43de6ededcd38ae535031c29",
+        "schema_version": "39d0d7e4618edd19fcbbe26d06210890de4b30cd3a4ed63dad4246158002aa33"
+      },
+      "bytes": 736645,
+      "event_count": 3,
+      "kind": "builder",
+      "node": "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "scope": "module",
+      "seconds": 65.86186061700027,
+      "sha256": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "type": "str"
+    },
+    "seed": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "ids": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state"
+    ],
+    "summary": {
+      "final_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "inblock": 42168,
+      "kind": "summary",
+      "oublock": 1258032,
+      "rss": 354748,
+      "status": 0,
+      "sys_s": 3.153492,
+      "user_s": 79.439613,
+      "wall": 836.602834886
+    },
+    "probe_sha256": "a1ef41183df3236ff93ea4e140ed06dd8d65154707ad6019ea4467872bb1eae0"
+  }
+]

@@ -1,0 +1,150 @@
+{
+  "base": "792868aa3503c96fe6716edf908b4335ca61e002",
+  "after": "571ae1553b9106625c4f0f7ef1bdd2236ee45ee8",
+  "scope": "Static Git comparison plus private tiny SQLite inputs on local Linux. Only two copied backup helper definitions are executed. This is not a production or pytest execution. The guarded variant is a reviewer-only control, not a project edit.",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "sha256": {
+    "tests/api/test_calendar_global_slots.py": "4e0b219dbb961ef4963cec616e74580e665397006ee510e8afb25768f636ea1a",
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": "642c67f744256bc2524c2aa20b51a3672e5ad210b0bc732a706380c064d69706"
+  },
+  "unchanged": {
+    "test_definitions": 22,
+    "parameterized_cases_from_source": 38,
+    "direct_assertions": 60,
+    "raw_checkpoint_test_definitions": 17,
+    "raw_checkpoint_uses_from_source": 23,
+    "memo_cleanup": true,
+    "build_after_backup": true
+  },
+  "held_writer": [
+    {
+      "source_mode": "wal",
+      "page_bytes": 4096,
+      "backup_bytes": 8192,
+      "committed_wal_bytes": 4152,
+      "source_main_unchanged_after_commit": true,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "wal",
+      "page_bytes": 1024,
+      "backup_bytes": 2048,
+      "committed_wal_bytes": 1080,
+      "source_main_unchanged_after_commit": true,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "delete",
+      "page_bytes": 4096,
+      "backup_bytes": 8192,
+      "committed_wal_bytes": 0,
+      "source_main_unchanged_after_commit": false,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "delete",
+      "page_bytes": 1024,
+      "backup_bytes": 2048,
+      "committed_wal_bytes": 0,
+      "source_main_unchanged_after_commit": false,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    }
+  ],
+  "faults_in_private_tempdirs": {
+    "current": {
+      "vanished_source": {
+        "status": "ok",
+        "source_created": true,
+        "dest_created": true
+      },
+      "malformed_source": {
+        "status": "DatabaseError",
+        "left_target": true
+      },
+      "retry_fresh_destination": "ok",
+      "symlink": {
+        "status": "ok",
+        "changed_unrelated_destination": true,
+        "matches_valid_seed": false
+      },
+      "hardlink": {
+        "status": "ok",
+        "changed_unrelated_destination": true,
+        "matches_valid_seed": false
+      },
+      "existing": {
+        "status": "ok",
+        "changed_unrelated_destination": true,
+        "matches_valid_seed": false
+      }
+    },
+    "readonly": {
+      "vanished_source": {
+        "status": "OperationalError",
+        "source_created": false,
+        "dest_created": false
+      },
+      "malformed_source": {
+        "status": "DatabaseError",
+        "left_target": false
+      },
+      "retry_fresh_destination": "ok",
+      "symlink": {
+        "status": "FileExistsError",
+        "changed_unrelated_destination": false,
+        "matches_valid_seed": false
+      },
+      "hardlink": {
+        "status": "FileExistsError",
+        "changed_unrelated_destination": false,
+        "matches_valid_seed": false
+      },
+      "existing": {
+        "status": "FileExistsError",
+        "changed_unrelated_destination": false,
+        "matches_valid_seed": false
+      }
+    }
+  },
+  "settings_signature_changes": {
+    "BETA_ENGINE_MATCH_WORKERS": true,
+    "GLOBAL_SLOT_CALENDAR": true,
+    "SAVED_V2_RESTORE_FIXTURE_DIR": true,
+    "SQUASH_ENGINE_MODE": true,
+    "G2_ATTEST_KEY": true,
+    "OTHER": false
+  },
+  "settings_reorder_same": true,
+  "connection_context": "Both context-managed connections permit queries after the helper returns if a reference remains. The read-only control uses explicit closing.",
+  "limits": [
+    "A destination alias is a synthetic precondition. Pytest normally supplies fresh private directories. No live history was touched.",
+    "Signature equality authenticates the source backup and selected settings relative to first use. It does not independently authenticate the first generated HTTP text or other engine inputs.",
+    "A mode=ro connection can need or maintain WAL bookkeeping. No immutable flag was used. This is a local Linux check and does not establish Windows behavior or resistance to concurrent path replacement."
+  ],
+  "recommendation": "Preserve the SQLite backup. Open the source in URI mode=ro, close both connections explicitly, reserve a new private destination without clobbering and reject preexisting sidecars. Keep the existing source and environment recheck and independent memo cleanup."
+}

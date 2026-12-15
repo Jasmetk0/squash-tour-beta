@@ -1,0 +1,472 @@
+{
+  "method": "Read-only Git comparisons of exact blobs and function syntax trees. Parsed workflow YAML, removed pull_request.paths and compared the full remaining documents. Checked literal test invocations and matching paths. Python 3.11.16 on Linux with CPU affinity 4 at nice 12. No hosted workflow, production data or real service execution during this review.",
+  "pins": {
+    "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+    "global_seed": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "storage_seed": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "checkpoint_producer": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "checkpoint_controls": "e5ce933f6e64148ccb7e1e8050fdeed8414e6a02",
+    "combined_before_lazy_import": "7474c5053763be39810e7b63c12e5bebf1210828",
+    "initial": "0f8d4d32505a45ea0feb3d0feb65693c3b2d126f",
+    "followup": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
+    "independent_selector_comparison_only": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323"
+  },
+  "reviewed": "0f8d4d32505a45ea0feb3d0feb65693c3b2d126f",
+  "tree": "fd4ad675f4cf9cd4b402f6f166d96190866ff32b",
+  "verdict": "Two publication defects reproduced under substitution. Address them before relying on safe module reuse. A focused ready-coverage gap also remains.",
+  "checks": {
+    "changed_files": 21,
+    "workflow_changes": 4,
+    "followup_files": [
+      "tests/api/conftest.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/api/test_checkpoint_input_isolation.py",
+      "tests/api/test_global_slot_seed.py",
+      "tests/support/sqlite_seed.py"
+    ],
+    "all_test_and_workflow_only": true,
+    "ready_body_unchanged": true,
+    "backup_import_moves_only": true,
+    "storage_fixture_same_as_storage_pin": true,
+    "checkpoint_same_as_measured_pin_on_first_revision": true,
+    "checkpoint_original_test_bodies": 22,
+    "checkpoint_original_assertions": 60,
+    "checkpoint_ast_sha256": "ce36dc13482c006f04fcd6dfb61d55bca0ec03de2b1fb75f7706acd0d0e1074f",
+    "checkpoint_followup_changed_helpers": [
+      "_backup",
+      "_build_checkpoint"
+    ]
+  },
+  "collection": {
+    "pytest": "9.2.0",
+    "reference_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "selected_module_count": 37,
+    "old_cases": 262,
+    "new_cases": 311,
+    "missing": 0,
+    "marker_changes": 0,
+    "unexpected_fixture_changes": 0,
+    "additional_modules": {
+      "tests/api/test_checkpoint_input_isolation.py": 13,
+      "tests/api/test_global_slot_seed.py": 21,
+      "tests/api/test_storage_fault_seed.py": 10,
+      "tests/infrastructure/test_storage_fault_paths.py": 5
+    },
+    "new_pr_critical": 49,
+    "legacy_node_order_equal": true,
+    "roles": {
+      "W52": {
+        "count": 94,
+        "reference_equal": true,
+        "node_hash": "b01369c409a7cd8252a4ee2ce801e0c0d567c1dafe0bc476bc7de7c6e234f55a",
+        "critical": 5,
+        "modules": {
+          "tests/api/test_calendar_global_slots.py": 26,
+          "tests/api/test_calendar_global_slots_boundaries.py": 1,
+          "tests/api/test_calendar_tour_appended_slot_verification.py": 10,
+          "tests/api/test_checkpoint_decode_cpu_reuse.py": 23,
+          "tests/api/test_gen2_closed_editions.py": 1,
+          "tests/api/test_gen2_internal.py": 2,
+          "tests/api/test_native_full_simulation_appended_slot.py": 3,
+          "tests/api/test_native_full_simulation_prepared_step.py": 4,
+          "tests/api/test_native_long_run_cold_lineage.py": 8,
+          "tests/api/test_native_long_run_text_proofs.py": 9,
+          "tests/api/test_native_week_transition_performance.py": 3,
+          "tests/api/test_native_working_checkpoint_fingerprint.py": 1,
+          "tests/api/test_save_committed_oversize_text.py": 2,
+          "tests/api/test_saved_v2_cold_direct_text_reads.py": 1
+        }
+      },
+      "Saved_v2": {
+        "count": 40,
+        "reference_equal": true,
+        "node_hash": "fb35013e638b8f6dac71eeb214663276e7230894584440fa002adbf5e0cb4436",
+        "critical": 0,
+        "modules": {
+          "tests/api/test_calendar_global_slots.py": 1,
+          "tests/api/test_calendar_tour_inspection_decode.py": 3,
+          "tests/api/test_canonical_record_composition.py": 7,
+          "tests/api/test_cold_lineage_exact_layout_reuse.py": 8,
+          "tests/api/test_native_official_ranking_reuse.py": 3,
+          "tests/api/test_saved_v2_bounded_cold_lineage.py": 10,
+          "tests/api/test_saved_v2_cold_direct_text_reads.py": 5,
+          "tests/api/test_tour_compact_played_origin.py": 1,
+          "tests/api/test_tour_save_deferred_origin_rows.py": 1,
+          "tests/api/test_tour_saved_checkpoint_admission_bound.py": 1
+        }
+      },
+      "first_match": {
+        "count": 23,
+        "reference_equal": true,
+        "node_hash": "ed70e792bbfe173ece41de63fce17a7d90ce7b08eae364d63dcd247c6fee071d",
+        "critical": 0,
+        "modules": {
+          "tests/api/test_checkpoint_decode_cpu_reuse.py": 23
+        }
+      },
+      "W6": {
+        "count": 18,
+        "reference_equal": true,
+        "node_hash": "7e2d9653fa935f29e29ae98ac4db21b45b41ad5acb56930f2fe75475a27021f2",
+        "critical": 18,
+        "modules": {
+          "tests/api/test_crash_phase_recovery_http.py": 7,
+          "tests/api/test_resilience_v2_commit_boundary_http.py": 6,
+          "tests/api/test_resilience_v2_crash_operations_http.py": 2,
+          "tests/api/test_storage_fault_resilience_http.py": 3
+        }
+      }
+    },
+    "cpu_s_before_process_exit": 17.8915,
+    "modules": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_global_slots_boundaries.py",
+      "tests/api/test_calendar_native_group_withdrawal.py",
+      "tests/api/test_calendar_native_groups.py",
+      "tests/api/test_calendar_tour_appended_slot_verification.py",
+      "tests/api/test_calendar_tour_inspection_decode.py",
+      "tests/api/test_canonical_record_composition.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/api/test_checkpoint_input_isolation.py",
+      "tests/api/test_cold_lineage_exact_layout_reuse.py",
+      "tests/api/test_crash_phase_recovery_http.py",
+      "tests/api/test_gen2_closed_editions.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_global_slot_seed.py",
+      "tests/api/test_native_full_simulation_appended_slot.py",
+      "tests/api/test_native_full_simulation_prepared_step.py",
+      "tests/api/test_native_long_run_cold_lineage.py",
+      "tests/api/test_native_long_run_text_proofs.py",
+      "tests/api/test_native_official_ranking_reuse.py",
+      "tests/api/test_native_week_transition_performance.py",
+      "tests/api/test_native_working_checkpoint_fingerprint.py",
+      "tests/api/test_resilience_v2_commit_boundary_http.py",
+      "tests/api/test_resilience_v2_crash_operations_http.py",
+      "tests/api/test_resilience_v3_verified_backup.py",
+      "tests/api/test_save_committed_oversize_text.py",
+      "tests/api/test_saved_v2_bounded_cold_lineage.py",
+      "tests/api/test_saved_v2_cold_direct_text_reads.py",
+      "tests/api/test_saved_v2_long_seasons.py",
+      "tests/api/test_storage_fault_resilience_http.py",
+      "tests/api/test_storage_fault_seed.py",
+      "tests/api/test_tour_compact_played_origin.py",
+      "tests/api/test_tour_save_deferred_origin_rows.py",
+      "tests/api/test_tour_saved_checkpoint_admission_bound.py",
+      "tests/infrastructure/test_native_runtime_canonical_single_pass.py",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py",
+      "tests/infrastructure/test_storage_fault_paths.py",
+      "tests/infrastructure/test_storage_faults.py"
+    ],
+    "pin": "0f8d4d32505a45ea0feb3d0feb65693c3b2d126f",
+    "exit": 0,
+    "method": "Fresh locked pytest collection in a clean shared-inputs checkout of the selected actual modules. --collect-only -o addopts= -q -p no:cacheprovider with GITHUB_EVENT_NAME unset. Compared node identity, declaration order, marker names and resolved fixture sets to the baseline ledger. Allowed the new _checkpoint_input only for raw_checkpoint consumers. The default W52 count includes one explicit migration and three dynamic calls identified by the prepared_slots storage parameter and global prepared-step variant. Role counts overlap. Node hashes cover sorted UTF-8 compact JSON lists of node IDs. No original test ran during this collection."
+  },
+  "import_and_copy_controls": {
+    "sqlite_seed_cold_import": false,
+    "wide_ready_control_calls": [
+      [
+        52,
+        3,
+        8
+      ],
+      [
+        61,
+        3,
+        8
+      ],
+      [
+        80,
+        3,
+        8
+      ]
+    ],
+    "mode": "Candidate imports of conftests, long seasons and prepared step, with the new seed import blocked. Invoked actual ready with application interfaces stubbed for the three widths. Import and control flow only, no HTTP.",
+    "seed_pin_blocked": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_native_full_simulation_prepared_step.py"
+    ],
+    "candidate_copy_calls_blocked": [
+      "copy_database",
+      "_copy"
+    ],
+    "sqlite_version": "3.53.1",
+    "combined_routes": {
+      "copy_database": "committed state sealed, uncommitted excluded, later live state in path copy only, private writes isolated",
+      "_copy": "committed state sealed, uncommitted excluded, later live state in path copy only, private writes isolated",
+      "_copy_input": "committed state sealed, uncommitted excluded, later live state in path copy only, private writes isolated",
+      "compact_copy": "committed state sealed, uncommitted excluded, later live state in path copy only, private writes isolated"
+    },
+    "checkpoint": {
+      "immutable_input_repeat": true,
+      "pathlike_precedes_clone": true,
+      "changed_wal_changed_digest": true
+    },
+    "provider_routes": {
+      "default": "prepared_slots_w52",
+      "explicit_path_precedence": true,
+      "separate_widths": [
+        61,
+        80
+      ]
+    },
+    "test_inputs": 26,
+    "module_hash": "d38077bfef3273ff588cf42bf6db210a52cdf2f899cb8af7bf514bb1772aced1",
+    "production_boundary": "Real candidate test modules with application imports substituted. RunCalendar and resolve_new_run_storage loaded from Git source. Actual SQLite and SHA-256 operations. No HTTP or migration claim.",
+    "cpu_s": 1.0005
+  },
+  "workflow_review": {
+    "method": "Evaluated the 21 candidate file changes against explicit paths and workflow commands. The follow-up modifies five of those files. All four modified workflows only gain pull request paths. The two Gen II jobs already run on opened and synchronized draft PRs. The two Native workflows retain the ready_for_review event and draft exclusion. Fast CI includes tests/** in both backend filters and invokes the focused migration preflight. No path or marker was removed.",
+    "workflows": {
+      "gen2-hybrid-platform.yml": {
+        "only_added_pull_request_paths": [
+          "tests/api/conftest.py",
+          "tests/support/sqlite_seed.py",
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_gen2_internal.py"
+        ],
+        "draft_guard": false,
+        "ready_for_review": false
+      },
+      "gen2-internal.yml": {
+        "only_added_pull_request_paths": [
+          "tests/api/conftest.py",
+          "tests/support/sqlite_seed.py",
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "draft_guard": false,
+        "ready_for_review": false
+      },
+      "prealpha-native-full-simulation.yml": {
+        "only_added_pull_request_paths": [
+          "tests/api/conftest.py",
+          "tests/support/sqlite_seed.py"
+        ],
+        "draft_guard": true,
+        "ready_for_review": true
+      },
+      "prealpha-native-global-slots.yml": {
+        "only_added_pull_request_paths": [
+          "tests/api/conftest.py",
+          "tests/support/sqlite_seed.py"
+        ],
+        "draft_guard": true,
+        "ready_for_review": true
+      }
+    },
+    "path_matches": {
+      "native_readers": [],
+      "native_groups": [],
+      "saved_v2_existing": [],
+      "saved_v2_selector_pin": [
+        "tests/api/conftest.py",
+        "tests/api/test_calendar_global_slots.py",
+        "tests/support/sqlite_seed.py"
+      ]
+    },
+    "observations": [
+      "The Saved v2 long-season chain imports the wide scenario and ready. Neither import nor ready reaches SQLiteSeed on the new test path. The combined checkout retains the original Saved v2 workflow. The separate selector comparison already covers the shared helper, conftest and calendar module. This review provides no basis to remove an existing trigger or count an exemption.",
+      "Native Groups invokes copy_database with ordinary file inputs. The local import is still needed when either copy helper actually executes, even for a plain path. No W52 fixture use was found in those group modules.",
+      "The Native readers long_run_reads case invokes all eight smoke cases from tests/api/test_native_long_run_cold_lineage.py. None of the combined changes matches .github/workflows/claude-native-readers-acceptance.yml. This pre-existing path gap affects a real W52 consumer. Cover these eight cases explicitly before readiness. A focused additional job can avoid unrelated reader and full-season replays.",
+      "The 23 checkpoint consumers are smoke cases. The new critical helper checks cannot certify successful HTTP checkpoint generation. The original paired storage workflow remains diagnostic and has its own trigger."
+    ]
+  },
+  "pair_method": {
+    "method": "Ran the same fixture logic on both revisions in isolated module namespaces from Git blobs. Used the actual SQLiteSeed class, prepared_slots_w52 generator, decoder setup, backup and build functions, RunCalendar conversion, and ApiServer enter/exit methods. Constructed fresh synthetic SQLite WAL databases with matching branch, revision and runs.metadata_json. Used synthetic ready/inspect, sessions, transport and thread states. No HTTP server or real match executed.",
+    "control": "The healthy receipt includes Run and Branch identity, exact Boolean saved, a matching head, eight distinct synthetic player strings, a complete calendar and a state.week clock at season index 0 and week 4. The shape, calendar and player count match a separately captured W52 summary. Both revisions published it. Early minimal setup probes lacked these fields and are excluded from the comparison.",
+    "faults": "A committed wrong-width update changes the WAL only, with the main file and HEAD unchanged. A pending update stays uncommitted. Normal cleanup resumes the generator. Interrupted cleanup closes it after a receipt type change or replacement of image and matching digest. Decoder startup fails after the thread starts. Late termination needs a second join. The stuck thread never reports termination. A successful parse or clear alone gives no publication credit.",
+    "limits": "A rejected producer may still be alive when both joins time out. Refusal prevents publication and avoids disposing an active pool. There is no forced termination, real scheduler race, process-death, cross-platform or restart guarantee from this probe."
+  },
+  "probe": {
+    "publication": {
+      "expected": "published",
+      "draft": "rejected",
+      "truthy_non_boolean": "published",
+      "saved_one": "published",
+      "wrong_run": "published",
+      "wrong_branch": "published",
+      "wrong_head": "rejected",
+      "duplicate_players": "published",
+      "blank_player": "published",
+      "missing_player": "published",
+      "extra_player": "published",
+      "bool_offset": "published",
+      "wrong_position_clock": "published",
+      "wrong_position_week": "published",
+      "typed_week": "published",
+      "typed_season": "published",
+      "extra_calendar_field": "published",
+      "wrong_width_matching_head": "published",
+      "wrong_width_in_inspect_only": "published",
+      "wrong_width_in_sql_only": "published",
+      "wal_wrong_width": "published",
+      "wal_pending_width": "published",
+      "sql_typed_offset": "published",
+      "additional_row": "published",
+      "missing_metadata": "published",
+      "wrong_sql_head": "rejected",
+      "normal_receipt": "teardown_detected",
+      "interrupted_receipt": "teardown_missed",
+      "interrupted_seed": "teardown_missed"
+    },
+    "decoder": {
+      "normal": {
+        "result": "published",
+        "alive": false,
+        "shutdown_signalled": true,
+        "joins": 1,
+        "engine_disposals": 0,
+        "memo_clears": 2
+      },
+      "startup": {
+        "result": "rejected",
+        "alive": true,
+        "shutdown_signalled": false,
+        "joins": 0,
+        "engine_disposals": 0,
+        "memo_clears": 2
+      },
+      "stuck": {
+        "result": "published",
+        "alive": true,
+        "shutdown_signalled": true,
+        "joins": 1,
+        "engine_disposals": 0,
+        "memo_clears": 2
+      },
+      "late": {
+        "result": "published",
+        "alive": true,
+        "shutdown_signalled": true,
+        "joins": 1,
+        "engine_disposals": 0,
+        "memo_clears": 2
+      },
+      "execute_failure": {
+        "result": "rejected",
+        "alive": false,
+        "shutdown_signalled": true,
+        "joins": 1,
+        "engine_disposals": 0,
+        "memo_clears": 2
+      }
+    },
+    "pathlike_before_clone": true,
+    "untrusted_clone": "accepted",
+    "sqlite_version": "3.53.1",
+    "pin": "0f8d4d32505a45ea0feb3d0feb65693c3b2d126f",
+    "tree": "fd4ad675f4cf9cd4b402f6f166d96190866ff32b",
+    "clock_source": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "clock_shape_matched": true
+  },
+  "findings": [
+    {
+      "scope": "tests/api/conftest.py prepared_slots_w52",
+      "risk": "high",
+      "result": "A matching Saved HEAD did not bind the requested W52 calendar. A W6 image, a receipt-only mismatch, a SQL-only mismatch and a committed WAL substitution were all published. The Boolean false control failed closed, while a nonempty string spelling false passed. Closing the generator early skipped the trailing checks.",
+      "impact": "The all-week boundary test derives the loop bound from the observed Run, so a coherently shorter input can silently reduce the scheduled width. The normal ready call still requests W52. This probe does not show an actual production clock error.",
+      "action": "Before publication validate the exact HTTP calendar, identity, player count and saved state, compare the calendar on the committed SQLite snapshot, and retain receipt and digest checks in finally."
+    },
+    {
+      "scope": "tests/api/test_checkpoint_decode_cpu_reuse.py _build_checkpoint",
+      "risk": "high",
+      "result": "Startup failure left a synthetic live thread without a shutdown signal. On a timed-out exit the module fixture published a result while the producer remained alive. Both attempts cleared the prefix memo twice.",
+      "impact": "An unfinished producer may outlive setup and interact with later test state. This failure mode existed before reuse. Sharing one result makes publication control important.",
+      "action": "Always stop the producer, dispose the stopped engine and refuse capture if the thread does not stop."
+    },
+    {
+      "scope": "tests/api/test_checkpoint_decode_cpu_reuse.py _backup",
+      "risk": "bounded",
+      "result": "An object with a clone method could bypass the SQLite file path. Current real providers supply Path or SQLiteSeed. No such unknown object was observed in the real fixture collection.",
+      "action": "Restrict the non-path branch to the sealed seed type."
+    }
+  ],
+  "unsealed_paths": {
+    "verified_on_both": {
+      "copy_database": {
+        "created_missing_unsealed_source": true,
+        "existing_target_survived_missing_source": false,
+        "overwrote_existing_target_from_healthy_source": true
+      },
+      "_copy": {
+        "created_missing_unsealed_source": true,
+        "existing_target_survived_missing_source": false,
+        "overwrote_existing_target_from_healthy_source": true
+      },
+      "compact_copy": {
+        "created_missing_unsealed_source": true,
+        "existing_target_survived_missing_source": false,
+        "overwrote_existing_target_from_healthy_source": true
+      },
+      "_backup": {
+        "created_missing_unsealed_source": false,
+        "existing_target_survived_missing_source": true,
+        "overwrote_existing_target_from_healthy_source": false
+      }
+    },
+    "scope": "Isolated generated SQLite sources and destinations only. Existing file-based branches of the three legacy helpers can create absent sources and replace existing targets. This predates the candidate. It is separate from the sealed W52/W6 route and should be reviewed against the caller inventory. Checkpoint file backups use read-only input and exclusive creation."
+  },
+  "performance": {
+    "order": [
+      "A1",
+      "B1",
+      "B2",
+      "A2"
+    ],
+    "raw_ledger_sha256": [
+      "08b7e2c0fb73b8bde659fad82c39da67bd26cf18fecbe33b881cb62009a3a884",
+      "155e89eae13e99b82d83169e09fe7f75b439706f82e8b01d16b46c4516bb7ca8",
+      "9c582757c23bfd0cfcfc93595bfe4446b029e157daf02154e6ff1eca27b559e0",
+      "0d72c13557e602b8aa93631809a84d83b2b3373a23ba9b51398d4876617749b0"
+    ],
+    "matched_source": true,
+    "payload_count": 92,
+    "identical_payload_digest": true,
+    "phase_checks": 276,
+    "metrics": {
+      "wall": {
+        "per_run": [
+          2366.01311,
+          536.91696,
+          908.57246,
+          2749.53333
+        ],
+        "change_pct": -71.743
+      },
+      "cpu": {
+        "per_run": [
+          246.29943,
+          76.05184,
+          78.22682,
+          254.08558
+        ],
+        "change_pct": -69.168
+      },
+      "rss": {
+        "per_run": [
+          566300,
+          357944,
+          356348,
+          570896
+        ],
+        "change_pct": -37.188
+      },
+      "oublock": {
+        "per_run": [
+          1244056,
+          1256360,
+          1256496,
+          1244832
+        ],
+        "change_pct": 0.963
+      }
+    },
+    "method": "Recomputed resource changes from the four existing A1 B1 B2 A2 local decoder process ledgers. A is baseline and B is checkpoint_producer. The second half reverses the same 23 cases. Each run returned the same input digest before and after, all setup, call and teardown phases passed, and every raw payload had the same digest. Wall and process CPU are seconds. RSS is KiB. oublock counts output blocks. Percentages compare the two run means.",
+    "limits": "Shared-CPU elapsed time is noisy. Output blocks increased. These figures are historical for the standalone producer with a fixed supplied source. They do not measure either combined revision, the new default immutable input route or an actual hosted runner. The follow-up also changes decoder startup and cleanup. No Fast CI speedup or billing reduction is established.",
+    "hosted_runner_minutes": null
+  },
+  "contrary_evidence": [
+    "The clean W52 and explicit draft/incorrect HEAD controls behaved as intended. A pending uncommitted calendar was correctly excluded.",
+    "The existing W6 consumer fixture is unchanged from storage_seed. The four copy routes preserved private mutations and isolated later WAL writes under the combined control.",
+    "The eager import issue on global_seed disappeared at the initial pin. The ready function body stayed unchanged. Trigger coverage still matters for tests calling the copy helpers."
+  ]
+}

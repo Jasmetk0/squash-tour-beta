@@ -1,0 +1,1381 @@
+{
+  "standalone": {
+    "mode": "one",
+    "label": "standalone",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 122339,
+    "start": "2026-12-15T03:42:17.083190+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 38.99600726300014
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 5.472592550999252
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00028273700081626885
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "injected": false,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "end": "2026-12-15T03:43:55.791046+00:00",
+    "wall_s": 98.41137541999888,
+    "user_s": 15.21686,
+    "sys_s": 1.156796,
+    "peak_rss_kib": 332540,
+    "inblock": 83840,
+    "oublock": 152248,
+    "exit_code": 0,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "parallel-one": {
+    "mode": "one",
+    "label": "parallel-one",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 127386,
+    "start": "2026-12-15T03:49:41.163086+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 44.45104842699948
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 5.808775805999176
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0003787320001720218
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "injected": false,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse"
+    ],
+    "end": "2026-12-15T03:51:22.739693+00:00",
+    "wall_s": 101.3622536820003,
+    "user_s": 13.654679999999999,
+    "sys_s": 0.8938429999999999,
+    "peak_rss_kib": 333436,
+    "inblock": 8,
+    "oublock": 152272,
+    "exit_code": 0,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "parallel-two": {
+    "mode": "two",
+    "label": "parallel-two",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      4
+    ],
+    "pid": 127385,
+    "start": "2026-12-15T03:49:41.441623+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 63.2010330789999
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.5308874909987935
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0004018259987788042
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": false,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "end": "2026-12-15T03:51:58.547029+00:00",
+    "wall_s": 136.73830896400068,
+    "user_s": 13.751156,
+    "sys_s": 1.158764,
+    "peak_rss_kib": 333104,
+    "inblock": 0,
+    "oublock": 152200,
+    "exit_code": 0,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "failed-case": {
+    "mode": "failed-case",
+    "label": "failed-case",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 133800,
+    "start": "2026-12-15T03:56:55.388677+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 47.43348988099933
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 6.352628090999133
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00039611700049135834
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.1172187850006594
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.6117763599995669
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00030089299980318174
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": true,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "errors": [
+      "AssertionError"
+    ],
+    "end": "2026-12-15T03:58:46.502785+00:00",
+    "wall_s": 110.71877071000017,
+    "user_s": 14.744684,
+    "sys_s": 1.6646079999999999,
+    "peak_rss_kib": 333380,
+    "inblock": 184,
+    "oublock": 202432,
+    "exit_code": 1,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "interrupted": {
+    "mode": "interrupted",
+    "label": "interrupted",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 124105,
+    "start": "2026-12-15T03:44:14.702924+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 38.73771762999968
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 5.14700550499947
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0004663540003093658
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.40605768299974443
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.5459804060010356
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00041812099880189635
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": false,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "end": "2026-12-15T03:46:02.702784+00:00",
+    "wall_s": 107.67079143600131,
+    "user_s": 16.337066,
+    "sys_s": 1.1803029999999999,
+    "peak_rss_kib": 333168,
+    "inblock": 8,
+    "oublock": 202384,
+    "exit_code": 0,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "disposition": "Excluded. The handler touched a second module import. No fault was injected."
+  },
+  "interrupted-corrected": {
+    "mode": "interrupted",
+    "label": "interrupted-corrected",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 126723,
+    "start": "2026-12-15T03:48:26.850031+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "failed",
+        "seconds": 0.61037399900124
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00021374199968704488
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "failed",
+        "seconds": 0.0003346439989400096
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.02047553199918184
+      }
+    ],
+    "payloads": [],
+    "builds": [],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": true,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "fixture_module": "test_checkpoint_decode_cpu_reuse",
+    "errors": [
+      "InterruptedError",
+      "InterruptedError"
+    ],
+    "end": "2026-12-15T03:49:23.692544+00:00",
+    "wall_s": 56.195030423999924,
+    "user_s": 7.559589,
+    "sys_s": 0.785038,
+    "peak_rss_kib": 201356,
+    "inblock": 0,
+    "oublock": 100352,
+    "exit_code": 1,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "altered-input": {
+    "mode": "altered-input",
+    "label": "altered-input",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 131836,
+    "start": "2026-12-15T03:54:41.342285+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 46.715666799000246
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 8.000766940998801
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00034546200004115235
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "failed",
+        "seconds": 0.5318044790001295
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0005850720008311328
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": true,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "errors": [
+      "AssertionError"
+    ],
+    "end": "2026-12-15T03:56:36.298995+00:00",
+    "wall_s": 113.500713808,
+    "user_s": 15.12292,
+    "sys_s": 1.6570019999999999,
+    "peak_rss_kib": 334164,
+    "inblock": 1312,
+    "oublock": 202440,
+    "exit_code": 1,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "1a244042703174c4c463353c7eadb02d496e095250c7b4b33d20fb8f3b93fa9d"
+  },
+  "wrong-setting": {
+    "mode": "wrong-setting",
+    "label": "wrong-setting",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 130154,
+    "start": "2026-12-15T03:52:23.767033+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 49.16728857000089
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 6.989300146999085
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00024570100140408613
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "failed",
+        "seconds": 0.765847061000386
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.020766863999597263
+      }
+    ],
+    "payloads": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "builds": [
+      "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "injected": true,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder"
+    ],
+    "errors": [
+      "AssertionError"
+    ],
+    "end": "2026-12-15T03:54:17.066806+00:00",
+    "wall_s": 112.89247966600124,
+    "user_s": 15.053211,
+    "sys_s": 1.396757,
+    "peak_rss_kib": 333596,
+    "inblock": 0,
+    "oublock": 202360,
+    "exit_code": 1,
+    "source_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+    "local_copy_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+  },
+  "cold": {
+    "mode": "cold",
+    "label": "cold",
+    "requested": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py"
+    ],
+    "source_sha256": null,
+    "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+    "tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+    "cpu_affinity": [
+      1
+    ],
+    "pid": 135149,
+    "start": "2026-12-15T03:59:03.963610+00:00",
+    "phases": [
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value0]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.0010354210007790243
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value0]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.0057022990004043095
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value0]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0001457899998058565
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value1]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.008677896999870427
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value1]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.0004382210008770926
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value1]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00014497800111712422
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value2]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.0002639479989738902
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value2]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.03041623500030255
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value2]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00018374700084677897
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value3]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.000392260999433347
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value3]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00022428800002671778
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value3]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00012170300033176318
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value4]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00017046700122591574
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value4]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.0006585930004803231
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value4]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 8.742200043343473e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00016558999959670473
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00013804800073558
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 6.555799882335123e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 8.882400106813293e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00015875899953243788
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 5.7806999393505976e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 564.2668297330001
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 2.178756934001285
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.016699535999578075
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.0350037529988185
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.2830862379996688
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.02044266700067965
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.0703416349988402
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 405.7961318130001
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00030608199995185714
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.2829609050004365
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.6811413299983542
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00018901600014942233
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left0-right0]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.0003972590002376819
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left0-right0]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00022723199981555808
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left0-right0]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 8.329500087711494e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left1-right1]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00017270999887841754
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left1-right1]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 9.548399975756183e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left1-right1]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 6.562899943673983e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left2-right2]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00018976599858433474
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left2-right2]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00011387199992896058
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left2-right2]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 6.632999975408893e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left3-right3]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.0001498259989602957
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left3-right3]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 7.189899952209089e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left3-right3]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 6.11119994573528e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left4-right4]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00015339099991251715
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left4-right4]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 6.745199971192051e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left4-right4]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 6.551800106535666e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left5-right5]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00014412699965760112
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left5-right5]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 6.384600055753253e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left5-right5]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 5.8457999330130406e-05
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left6-right6]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.00014695199934067205
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left6-right6]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.00030709299971931614
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left6-right6]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00012299500122026075
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.733459089000462
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.3627252170008433
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00027167000007466413
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.084977604999949
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 2.4137954950001586
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00027476399918668903
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 1.201857388999997
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 8.440306967999277
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.02847607900002913
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.9322356289994786
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 2.637833058999604
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.000189275000593625
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.6626882289983769
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 7.769277053999758
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0004745559999719262
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.9267539440006658
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.9010990299993864
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00020444800065888558
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.22680403500089596
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 4.774236115999884
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0004122419995837845
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.797366888000397
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.8691020739988744
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.000511510999785969
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.4526234060012939
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 2.409029106000162
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.02376817900039896
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.4979337460008537
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.159725569999864
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0002490660008334089
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.20572817799984477
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 5.040328130999114
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.000306601999909617
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.4578420409998216
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.8701675850006723
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00020182399930490647
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.9773767500009853
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 2.5349054489997798
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0003247500008001225
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.8057517759989423
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 4.464049355001407
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00021538500004680827
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.7950021990000096
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.1228467569999339
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.0002221750000899192
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.5248603170002752
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 1.249389025999335
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00021977100004733074
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.5177294099994469
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 3.2310119250014395
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00020535899966489524
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.572261534000063
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 5.076881850000063
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.00023355300072580576
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.0001688939992163796
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 0.013936550998550956
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.000167733000125736
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state",
+        "phase": "setup",
+        "status": "passed",
+        "seconds": 0.5125138379989949
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state",
+        "phase": "call",
+        "status": "passed",
+        "seconds": 10.675473622999561
+      },
+      {
+        "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state",
+        "phase": "teardown",
+        "status": "passed",
+        "seconds": 0.18436163400110672
+      }
+    ],
+    "payloads": [
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1",
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1"
+    ],
+    "builds": [
+      "6061bcf0f8bafb47d090ac32ac2eab98635d9461fb4c4e09e71ff26819cba4c1"
+    ],
+    "teardowns": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value0]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value1]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value2]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value3]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value4]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left0-right0]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left1-right1]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left2-right2]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left3-right3]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left4-right4]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left5-right5]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left6-right6]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state"
+    ],
+    "injected": false,
+    "collected": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value0]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value1]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value2]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value3]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_to_json_text_parses_to_the_same_typed_value_as_json_dumps[value4]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left0-right0]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left1-right1]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left2-right2]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left3-right3]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left4-right4]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left5-right5]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_equal_serializer_text_implies_equal_canonical_json_for_loose_values[left6-right6]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state"
+    ],
+    "end": "2026-12-15T04:17:40.874865+00:00",
+    "wall_s": 1116.9108408400007,
+    "user_s": 153.156469,
+    "sys_s": 5.633799,
+    "peak_rss_kib": 446092,
+    "inblock": 4856,
+    "oublock": 1361992,
+    "exit_code": 0,
+    "source_after": null,
+    "local_copy_after": null,
+    "input_note": "Cold W52, external file was not supplied. Its payload need not equal the fixed input."
+  }
+}

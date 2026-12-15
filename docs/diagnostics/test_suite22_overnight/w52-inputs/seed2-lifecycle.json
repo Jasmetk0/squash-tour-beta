@@ -1,0 +1,170 @@
+{
+  "candidate": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "scope": "Direct fixture-generator invocation in isolated process with substitute HTTP/thread lifecycle and actual SQLiteSeed logic on a toy WAL DB. A component diagnostic only. No HTTP, real server lifetime or product acceptance is inferred.",
+  "sha256": {
+    "seed2/tests/api/conftest.py": "5e9803bb02db929d02c7dc194842ca9790749e6d586456029a17d95e36603adc",
+    "seed2/tests/support/sqlite_seed.py": "222deba80b3c2a6de0cc448fb7604556c98b602b32ac3829f1b0388e94e5c944"
+  },
+  "cases": {
+    "control": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": null
+    },
+    "enter": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "join",
+        "dispose"
+      ],
+      "caught": "entered failed"
+    },
+    "stuck": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "join"
+      ],
+      "caught": "Seed API server did not stop"
+    },
+    "prepare": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "prepare",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "ready interrupted"
+    },
+    "inspect": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "inspect interrupted"
+    },
+    "draft": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "W52 seed still has a Working Draft"
+    },
+    "head": {
+      "produced": false,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "SQLite backup differs from the inspected Saved HEAD"
+    },
+    "archive": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": null
+    },
+    "archive_changed": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": null
+    },
+    "receipt_modified": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "A consumer modified the W52 HTTP receipt"
+    },
+    "receipt_boolean_retyped": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "A consumer modified the W52 HTTP receipt"
+    },
+    "replace_digest": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "Shared SQLite seed changed to a mutable representation"
+    },
+    "replace_bytes_and_digest": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": "A consumer replaced the W52 global-slot seed"
+    },
+    "retry": {
+      "produced": true,
+      "sequence": [
+        "start",
+        "prepare",
+        "inspect",
+        "exit",
+        "join",
+        "dispose"
+      ],
+      "caught": null
+    }
+  }
+}

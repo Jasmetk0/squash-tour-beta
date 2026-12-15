@@ -1,0 +1,94 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "workflows": {
+    ".github/workflows/gen2-hybrid-platform.yml": {
+      "previous": 15,
+      "proposed": 19,
+      "added": [
+        "tests/api/conftest.py",
+        "tests/support/sqlite_seed.py",
+        "tests/api/test_calendar_global_slots.py",
+        "tests/api/test_gen2_internal.py"
+      ],
+      "unchanged_other_yaml": true,
+      "sha256": "57d511e4331cff5fd10af389d54c947b40024da683a8d217736cd2dc6c7b1c1f"
+    },
+    ".github/workflows/gen2-internal.yml": {
+      "previous": 12,
+      "proposed": 15,
+      "added": [
+        "tests/api/conftest.py",
+        "tests/support/sqlite_seed.py",
+        "tests/api/test_calendar_global_slots.py"
+      ],
+      "unchanged_other_yaml": true,
+      "sha256": "8ba95a9364c6fcad77abe3802ad8c9a8dc3244798a3ab4ea9f1904301e5963ab",
+      "same_globs_added_by_gen2": [
+        "tests/api/conftest.py",
+        "tests/api/test_calendar_global_slots.py"
+      ],
+      "dry_apply": {
+        "618a03c6816a942c348f7145e0d8f4d11199274a": {
+          "next": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+          "clean": true,
+          "stderr": ""
+        },
+        "ce315241646de4b2fc860a342f7bbdf1a0b31000": {
+          "next": "618a03c6816a942c348f7145e0d8f4d11199274a",
+          "clean": true,
+          "stderr": ""
+        }
+      }
+    },
+    ".github/workflows/prealpha-native-full-simulation.yml": {
+      "previous": 56,
+      "proposed": 58,
+      "added": [
+        "tests/api/conftest.py",
+        "tests/support/sqlite_seed.py"
+      ],
+      "unchanged_other_yaml": true,
+      "sha256": "6d8f7d2244d3b54e618d51a9dfe458798eea305967544877b636f72342edcf8b"
+    },
+    ".github/workflows/prealpha-native-global-slots.yml": {
+      "previous": 14,
+      "proposed": 16,
+      "added": [
+        "tests/api/conftest.py",
+        "tests/support/sqlite_seed.py"
+      ],
+      "unchanged_other_yaml": true,
+      "sha256": "05497985027b4283ac9832339528247eb40658d4f6944bd7be9b714bb96f8c72"
+    }
+  },
+  "gen2": "618a03c6816a942c348f7145e0d8f4d11199274a",
+  "limits": "Parsed YAML scope and scratch patch check only. No dispatch or combined test claim.",
+  "saved_selector": {
+    "workflow_sha256": "e73e79f9de098e8af79e66f7f6f46f82829da1d503881f2af404810e9aaca98f",
+    "w52_helper_trigger": false,
+    "transitive_path": [
+      "tests/api/test_saved_v2_long_seasons.py",
+      "tests/api/test_native_season_archive_wide.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/support/sqlite_seed.py"
+    ],
+    "matches": [
+      {
+        "file": "tests/api/test_saved_v2_long_seasons.py",
+        "line": 27,
+        "source": "from tests.api import test_native_season_archive_wide as wide"
+      },
+      {
+        "file": "tests/api/test_native_season_archive_wide.py",
+        "line": 17,
+        "source": "from tests.api.test_calendar_global_slots import ready"
+      },
+      {
+        "file": "tests/api/test_calendar_global_slots.py",
+        "line": 20,
+        "source": "from tests.support.sqlite_seed import SQLiteSeed"
+      }
+    ]
+  }
+}

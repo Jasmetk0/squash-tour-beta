@@ -58,6 +58,80 @@ ADMIN_BROWSER_INPUTS = {
     ),
 }
 
+# Each row names the executable script, fresh database directory, port and
+# scenario flags. These jobs use one foreground browser command per step.
+BROWSER_RUNS = {
+    "hybrid-multiround": (GROUP, "hybrid-multiround-run", 8019, "--hybrid-multiround"),
+    "hybrid-format": (GROUP, "hybrid-format-run", 8014, "--hybrid-progression"),
+    "full-sim-real-hybrid-week": (GROUP, "full-sim-hybrid-worker-run", 8014, "--hybrid-worker-transition"),
+    "full-sim-real-hybrid-second-week": (
+        GROUP, "full-sim-hybrid-second-week-run", 8014, "--hybrid-second-week",
+    ),
+    "full-sim-same-parent-restart": (
+        GROUP, "full-sim-same-parent-restart-run", 8014, "--hybrid-same-parent-restart",
+    ),
+    "full-sim-week61-save-boundary": (
+        GROUP, "full-sim-week61-save-boundary-run", 8014, "--hybrid-season-boundary-save",
+    ),
+    "real-cyclic-tie": (GROUP, "real-cyclic-tie-run", 8014, "--cyclic-tie-browser"),
+    "saved-group-edition": (GROUP, "saved-group-run", 8014, "--complete-groups", "--reconstruct-one-group-match"),
+    "saved-player-replay": (
+        "scripts/admin_first_tournament_smoke.py", "saved-replay-run", 8013,
+        "--saved-replay-only", "--saved-replay-fork", "--saved-tour", "--country-records",
+    ),
+    "full-simulation-server-tasks": (SERVER_TASKS, "full-simulation-server-tasks", 8021),
+    "full-simulation-boundary-targets": (
+        "scripts/full_simulation_boundary_targets_browser.py", "full-simulation-boundary-targets", 8023,
+    ),
+    "full-simulation-controls": ("scripts/full_simulation_controls_browser.py", "full-simulation-controls", 8020),
+    "large-initial-cohort": ("scripts/admin_large_cohort_browser.py", "large-cohort-run", 8018),
+    "selected-append": ("scripts/admin_selected_append_browser.py", "selected-append-run", 8020),
+    "week2-ranking-integrity": ("scripts/admin_week2_integrity_browser.py", "week2-integrity-run", 8022),
+}
+
+
+def browser_command(filename):
+    url = "--base-url http://127.0.0.1:5173"
+    if filename == "prealpha-shell-browser.yml":
+        return (
+            f"python web/acceptance/prealpha_shell_browser_smoke.py --population-size 64 {url} "
+            '--artifacts "$RUNNER_TEMP/prealpha-shell-artifacts"'
+        )
+    scenario = filename.removeprefix("prealpha-").removesuffix("-browser.yml")
+    script, directory, port, *flags = BROWSER_RUNS[scenario]
+    return " ".join((
+        f'python {script} --acceptance "$RUNNER_TEMP/{directory}" --port {port}',
+        *flags, url, '--chromium "$CHROME_BIN"',
+    ))
+
+
+def command_step(step):
+    # Compare the complete step, allowing only display names and the existing
+    # shell line continuations to vary. Echoes or additional commands must fail.
+    result = {k: v for k, v in step.items() if k != "name"}
+    if "run" in result:
+        result["run"] = result["run"].replace(" \\\n  ", " ").rstrip("\n")
+    return result
+
+
+def assert_admin_browser_launch(filename, workflow):
+    (job,) = workflow["jobs"].values()
+    assert "defaults" not in workflow and "defaults" not in job
+    assert "continue-on-error" not in job
+    steps = [command_step(step) for step in job["steps"]]
+    expected = {"run": browser_command(filename)}
+    selector = "web/scripts/ciHybridBrowserImpact.mjs"
+    if selector in ADMIN_BROWSER_INPUTS[filename]:
+        impact = {
+            "id": "impact",
+            "run": "node --test web/scripts/ciHybridBrowserImpact.test.mjs\n"
+                   f"node {selector} '.github/workflows/{filename}'",
+        }
+        assert steps.count(impact) == 1
+        steps = steps[steps.index(impact) + 1:]
+        expected["if"] = "steps.impact.outputs.run_browser == 'true'"
+    assert steps.count(expected) == 1, expected
+
 
 def assert_admin_browser_inputs(filename, pull_request):
     # Branch restrictions or a later negative glob could cancel a required path.
@@ -93,6 +167,7 @@ def test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs(p
     assert events["pull_request"]["paths"], "Keep the existing change-impact filters"
     if path.name in ADMIN_BROWSER_INPUTS:
         assert_admin_browser_inputs(path.name, events["pull_request"])
+        assert_admin_browser_launch(path.name, workflow)
     assert workflow["jobs"]
     for job in workflow["jobs"].values():
         # Cheap read-only audits also run on Drafts. An unconditional job is

@@ -97,6 +97,7 @@ async def _local_change(rt, rollback):
             await session.full(rt, reader, current, _inspect)
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("rollback", [True, False])
 def test_local_sqlite_mutation_invalidates_detail_and_complete_history(tmp_path, monkeypatch, rollback):
     monkeypatch.setattr(workers, "_workers", lambda: 1)
@@ -104,6 +105,7 @@ def test_local_sqlite_mutation_invalidates_detail_and_complete_history(tmp_path,
         asyncio.run(_local_change(_runtime(store), rollback))
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("worker_failure", [False, True])
 def test_repeated_cancellation_keeps_reader_admission_until_drain(
     tmp_path, monkeypatch, worker_failure
@@ -143,6 +145,7 @@ def test_repeated_cancellation_keeps_reader_admission_until_drain(
         asyncio.run(cancel(_runtime(store)))
 
 
+@pytest.mark.pr_critical
 def test_worker_error_without_cancellation_is_propagated(monkeypatch):
     def fail(*args):
         raise RuntimeError("worker failed without cancellation")

@@ -148,11 +148,15 @@ The [candidate verification](verification.json) compares exact IDs and bindings.
 
 The original inventory commit `caa881e713cb48a8d0298aafc7ee1c9ab1002bcf` passed the 13 new checks and a separate default critical collection. The subsequent checkout guard at `709cdc636300f9d74b0e486b2bd00d923ea8e6b3` adds assertions within the same test. The complete targeted group passed 39 checks. An independent review reproduced the hidden-file gap, confirmed its repair, matched 78 trace symbols and lines, verified timing and node identities and checked that the final 29 review additions affected only annotations and roles.
 
+The quality review follow-up retains those 13 test identities and adds four diagnostics covering CLI arguments, committed versus scratch input, nonregular files and workflow syntax. The historical totals above apply to their stated revisions.
+
 ## Reproduction on a trusted Linux checkout
 
 Use an isolated, complete Git checkout. Collection imports project code and frontend setup, so run only with trusted sources. The version manifest records CPython, pytest, PyYAML, Node, TypeScript, Vitest and lock hashes. The local Node version differs from the hosted Node 20 job. This inventory makes no hosted frontend pass claim.
 
-From the branch containing the generator, use fresh paths under `work/`.
+The generator resolves relative paths from its own repository root. It accepts that checkout itself or a complete trusted clone under `work/` as `--root`. Choose a fresh directory under `work/` for `--output`, outside the nested source checkout and any `.git` metadata. Optional timings and local review files also belong under `work/`. Two read-only exceptions allow `--review` to read this committed `review.json` and `show` to open this committed inventory. The same query works on a generated report under `work/`.
+
+Use ordinary files and directories without `..` components or symlinks. Install dependencies directly in the audited checkout, including its own `web/node_modules`. The collector sends its JSON to the parent process, which creates fresh reports with exclusive writes. These checks assume a trusted, stable workspace. Keep other writers away from the work area during collection. Local hard links and concurrent ancestor replacement remain outside this check.
 
 ```sh
 D=docs/diagnostics/test_suite22_overnight/inventory

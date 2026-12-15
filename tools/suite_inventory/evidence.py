@@ -9,29 +9,18 @@ import subprocess
 from hashlib import sha256
 from pathlib import Path
 
+from .paths import read_json
+
 
 def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=root, text=True, encoding="utf-8").strip()
-
-
-def unique_object(pairs: list) -> dict:
-    obj = dict(pairs)
-    if len(obj) != len(pairs):
-        raise ValueError("Duplicate evidence key")
-    return obj
-
-
-def read_json(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
 
 
 def valid_time(value) -> bool:
     return type(value) in (float, int) and math.isfinite(value) and value >= 0
 
 
-def observations(root: Path, path: Path, critical: dict) -> tuple[dict, dict]:
-    """Accept historical costs only for identical trees and complete ordered IDs."""
-    raw = read_json(path)
+def observation_source(root: Path, raw: dict) -> dict:
     checkout = raw["checkout"]
     if not re.fullmatch(r"[a-f0-9]{40}", checkout) or type(raw["run_id"]) is not int or raw["run_id"] <= 0:
         raise ValueError("Invalid run identity")
@@ -40,6 +29,12 @@ def observations(root: Path, path: Path, critical: dict) -> tuple[dict, dict]:
     tree = git(root, "rev-parse", "--verify", checkout + "^{tree}")
     if tree != git(root, "rev-parse", "HEAD^{tree}") or tree != raw.get("tree", tree):
         raise ValueError("Observed checkout tree mismatch")
+    return {"run_id": raw["run_id"], "checkout": checkout, "tree": tree}
+
+
+def observations(root: Path, raw: dict, critical: dict) -> tuple[dict, dict]:
+    """Accept historical costs only for identical trees and complete ordered IDs."""
+    source = observation_source(root, raw)
     values = raw["modules"]
     if not critical or set(values) != set(critical):
         raise ValueError("Incomplete or unexpected timing modules")
@@ -49,7 +44,7 @@ def observations(root: Path, path: Path, critical: dict) -> tuple[dict, dict]:
         if row["nodeids"] != nodeids or not valid_time(row["phase_seconds"]):
             raise ValueError(f"Different nodes or invalid timing for {module}")
         seconds[module] = row["phase_seconds"]
-    return {"run_id": raw["run_id"], "checkout": checkout, "tree": tree}, seconds
+    return source, seconds
 
 
 def estimate_for(weights: dict, path: str, nodes: list[str]) -> tuple:
@@ -69,10 +64,10 @@ def estimate_for(weights: dict, path: str, nodes: list[str]) -> tuple:
     return count, value
 
 
-def attach_durations(root: Path, modules: dict, critical: dict, timing_file: Path | None) -> dict:
-    weights = read_json(root / "tools/fast_ci_observed_module_seconds.json")
+def attach_durations(root: Path, modules: dict, critical: dict, timings: dict | None) -> dict:
+    weights = read_json(root, Path("tools/fast_ci_observed_module_seconds.json"))
     metadata = {k: v for k, v in weights.items() if k != "measurements"}
-    provenance, observed = observations(root, timing_file, critical) if timing_file else (None, {})
+    provenance, observed = observations(root, timings, critical) if timings is not None else (None, {})
     for path, nodes in critical.items():
         count, estimate = estimate_for(weights, path, nodes)
         modules[path]["critical_seconds"] = {

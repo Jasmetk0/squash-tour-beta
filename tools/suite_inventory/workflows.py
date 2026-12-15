@@ -28,19 +28,22 @@ def path_pattern(pattern: str) -> re.Pattern | None:
     return re.compile("".join(wildcards.get(p, re.escape(p)) for p in parts))
 
 
+def matching_paths(spec: dict, paths: set[str]):
+    pr = spec["on"].get("pull_request") or {}
+    for glob in pr.get("paths", []):
+        regex = path_pattern(glob)
+        if not regex:
+            spec.setdefault("unindexed_paths", []).append(glob)
+            continue
+        candidates = paths if "*" in glob else paths.intersection({glob})
+        yield from ((path, glob) for path in candidates if regex.fullmatch(path))
+
+
 def watches(workflows: dict, paths: set[str]) -> dict:
     by_path = defaultdict(dict)
     for workflow, spec in workflows.items():
-        pr = spec["on"].get("pull_request") or {}
-        for glob in pr.get("paths", []):
-            regex = path_pattern(glob)
-            if not regex:
-                spec.setdefault("unindexed_paths", []).append(glob)
-                continue
-            matches = [p for p in paths if regex.fullmatch(p)] if "*" in glob else [glob]
-            for path in matches:
-                if path in paths:
-                    by_path[path].setdefault(workflow, []).append(glob)
+        for path, glob in matching_paths(spec, paths):
+            by_path[path].setdefault(workflow, []).append(glob)
     return by_path
 
 
@@ -76,20 +79,27 @@ def target_paths(command: str, matrix: dict) -> set[str]:
     return paths
 
 
+COMMAND_PATTERNS = (
+    ("embedded pytest", re.compile(r"pytest\.main\(")),
+    (
+        "embedded pytest",
+        re.compile(r"""sys\.executable,\s*['"]-m['"],\s*['"]pytest['"]"""),
+    ),
+    ("pytest", re.compile(r"^pytest\b")),
+    ("pytest", re.compile(r"\bpython3?\s+-m\s+pytest\b")),
+    ("vitest", re.compile(r"\bnpm (?:--prefix web )?(?:run )?test\b")),
+    ("web build", re.compile(r"\bnpm (?:--prefix web )?run build\b")),
+    ("node:test", re.compile(r"node --test")),
+    ("compile", re.compile(r"py_compile|compileall")),
+    ("driver", MODULE),
+)
+
+
 def kind(line: str) -> str | None:
-    if "pytest.main(" in line or re.search(r"""sys\.executable,\s*['"]-m['"],\s*['"]pytest['"]""", line):
-        return "embedded pytest"
-    if re.search(r"^pytest\b|\bpython3?\s+-m\s+pytest\b", line):
-        return "pytest"
-    if re.search(r"\bnpm (?:--prefix web )?(?:run )?test\b", line):
-        return "vitest"
-    if re.search(r"\bnpm (?:--prefix web )?run build\b", line):
-        return "web build"
-    if "node --test" in line:
-        return "node:test"
-    if "py_compile" in line or "compileall" in line:
-        return "compile"
-    if MODULE.search(line) or (PY.search(line) or "node " in line) and PATH.search(line):
+    for label, pattern in COMMAND_PATTERNS:
+        if pattern.search(line):
+            return label
+    if (PY.search(line) or "node " in line) and PATH.search(line):
         return "driver"
     if "scripts/${SCRIPT}_browser_acceptance.py" in line:
         return "driver"
@@ -132,57 +142,73 @@ def commands(run: str, matrix: dict, tracked: set[str]) -> list[dict]:
     return results
 
 
+def guard_hints(run: str) -> list[str]:
+    hints = []
+    for line in run.splitlines():
+        content = line.lstrip()
+        if re.search(r"TOKEN|PASSWORD|SECRET|secrets\.", content):
+            continue
+        if content.startswith(("case ", "if ", "elif ")) or re.fullmatch(r"[\w|*-]+\)\s*", content):
+            hints.append(content.rstrip())
+    return hints
+
+
+def installation(run: str) -> list[str]:
+    return [
+        line.strip()
+        for line in run.splitlines()
+        if re.search(r"pip install|npm (?:--prefix web )?ci|requirements/.*\.txt", line)
+        and not line.lstrip().startswith("#")
+    ]
+
+
+def describe_step(number: int, step: dict, matrix: dict, tracked: set[str]) -> dict:
+    row = {**subset(step, STEP_KEYS), "step": number}
+    options = step.get("with", {})
+    if "filters" in options:
+        row["area_filters"] = yaml.load(options["filters"], Loader=WorkflowLoader)
+    if keep := subset(options, WITH_KEYS):
+        row["with"] = keep
+    run = step.get("run", "")
+    if sites := commands(run, matrix, tracked):
+        row["commands"] = sites
+        if guards := guard_hints(run):
+            row["guard_hints"] = guards
+    if setup := installation(run):
+        row["installation"] = setup
+    return row
+
+
 def describe_workflow(source: str, tracked: set[str]) -> dict:
     workflow = yaml.load(source, Loader=WorkflowLoader)
     record = subset(workflow, ("name", "on", "concurrency"))
     record["jobs"] = {}
     for key, job in workflow["jobs"].items():
         matrix = job.get("strategy", {}).get("matrix", {})
-        info = subset(job, JOB_KEYS)
-        info["steps"] = []
-        record["jobs"][key] = info
-        for number, step in enumerate(job.get("steps", []), 1):
-            row = subset(step, STEP_KEYS)
-            row["step"] = number
-            options = step.get("with", {})
-            if "filters" in options:
-                row["area_filters"] = yaml.load(options["filters"], Loader=WorkflowLoader)
-            if keep := subset(options, WITH_KEYS):
-                row["with"] = keep
-            if sites := commands(step.get("run", ""), matrix, tracked):
-                row["commands"] = sites
-                guards = [
-                    line.strip()
-                    for line in step["run"].splitlines()
-                    if re.match(r"^\s*(?:case |if |elif |[\w|*-]+\)\s*$)", line)
-                    and not re.search(r"TOKEN|PASSWORD|SECRET|secrets\.", line)
-                ]
-                if guards:
-                    row["guard_hints"] = guards
-            if setup := [
-                line.strip()
-                for line in step.get("run", "").splitlines()
-                if re.search(r"pip install|npm (?:--prefix web )?ci|requirements/.*\.txt", line)
-                and not line.strip().startswith("#")
-            ]:
-                row["installation"] = setup
-            info["steps"].append(row)
+        steps = [
+            describe_step(number, step, matrix, tracked)
+            for number, step in enumerate(job.get("steps", []), 1)
+        ]
+        record["jobs"][key] = {**subset(job, JOB_KEYS), "steps": steps}
     return record
+
+
+def job_commands(info: dict):
+    for step in info["steps"]:
+        for command in step.get("commands", []):
+            yield step["step"], command
+
+
+def workflow_commands(workflows: dict):
+    for workflow, spec in workflows.items():
+        for job, info in spec["jobs"].items():
+            for step, command in job_commands(info):
+                yield {"workflow": workflow, "job": job, "step": step}, command
 
 
 def command_index(workflows: dict) -> dict:
     by_path = defaultdict(list)
-    for workflow, spec in workflows.items():
-        for job, info in spec["jobs"].items():
-            for step in info["steps"]:
-                for command in step.get("commands", []):
-                    for path in command["paths"]:
-                        by_path[path].append(
-                            {
-                                "workflow": workflow,
-                                "job": job,
-                                "step": step["step"],
-                                "kind": command["kind"],
-                            }
-                        )
+    for location, command in workflow_commands(workflows):
+        for path in command["paths"]:
+            by_path[path].append({**location, "kind": command["kind"]})
     return by_path

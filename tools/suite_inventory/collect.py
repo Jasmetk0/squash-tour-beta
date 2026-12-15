@@ -7,7 +7,9 @@ import inspect
 import json
 import sys
 import textwrap
+from contextlib import redirect_stdout
 from functools import cache
+from io import StringIO
 from pathlib import Path
 
 import pytest
@@ -24,6 +26,19 @@ def location(value) -> tuple[str, str]:
     return "@" + module, name
 
 
+def fixture_argument(node: ast.AST) -> tuple[str, str] | None:
+    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        return None
+    if node.func.attr != "getfixturevalue" or not node.args:
+        return None
+    name = node.args[0]
+    if isinstance(name, ast.Constant) and isinstance(name.value, str):
+        return "literal", name.value
+    if isinstance(name, ast.Name):
+        return "parameter", name.id
+    return None
+
+
 @cache
 def requested_names(function) -> list[tuple[str, str]]:
     """Keep dynamic candidates separate. Branch conditions have not run."""
@@ -31,18 +46,15 @@ def requested_names(function) -> list[tuple[str, str]]:
     if "getfixturevalue" not in function.__code__.co_names:
         return []
     tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
-    result = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
-            continue
-        if node.func.attr != "getfixturevalue" or not node.args:
-            continue
-        name = node.args[0]
-        if isinstance(name, ast.Constant) and isinstance(name.value, str):
-            result.append(("literal", name.value))
-        elif isinstance(name, ast.Name):
-            result.append(("parameter", name.id))
-    return result
+    return [request for node in ast.walk(tree) if (request := fixture_argument(node))]
+
+
+def possible_names(functions, parameters):
+    for function in functions:
+        for kind, token in requested_names(function):
+            name = parameters.get(token) if kind == "parameter" else token
+            if isinstance(name, str):
+                yield name
 
 
 class Collection:
@@ -73,17 +85,13 @@ class Collection:
 
     def possible_requests(self, item, functions, parameters):
         requests = {}
-        for function in functions:
-            for kind, token in requested_names(function):
-                name = parameters.get(token) if kind == "parameter" else token
-                if isinstance(name, str):
-                    definitions = item.session._fixturemanager.getfixturedefs(name, item)
-                    # The branch may never be taken. Preserve the unresolved
-                    # request so a reviewer can check the actual runtime path.
-                    requests[name] = self.provider(definitions[-1]) if definitions else "@unresolved"
+        for name in possible_names(functions, parameters):
+            definitions = item.session._fixturemanager.getfixturedefs(name, item)
+            # The branch may never be taken. Preserve unresolved requests.
+            requests[name] = self.provider(definitions[-1]) if definitions else "@unresolved"
         return requests
 
-    def describe(self, item) -> dict:
+    def bindings(self, item) -> tuple[dict, list]:
         bindings = {}
         functions = [item.obj]
         # Fixture definitions are pytest-internal. Fail on an incompatible API,
@@ -99,6 +107,10 @@ class Collection:
             provider = definitions[-1]
             functions.append(provider.func)
             bindings[name] = self.provider(provider)
+        return bindings, functions
+
+    def describe(self, item) -> dict:
+        bindings, functions = self.bindings(item)
         path, symbol = location(item.obj)
         params = item.callspec.params if hasattr(item, "callspec") else {}
         dynamic = self.possible_requests(item, functions, params)
@@ -107,7 +119,7 @@ class Collection:
             "definition": path + "::" + symbol,
             "marks": sorted({mark.name for mark in item.iter_markers()}),
             "parameters": sorted(params),
-            "arguments": list(fixture_info.argnames),
+            "arguments": list(item._fixtureinfo.argnames),
             "fixtures": bindings,
             **({"possible_fixtures": dynamic} if dynamic else {}),
         }
@@ -134,5 +146,18 @@ def collect(roots: list[str]) -> dict:
     }
 
 
+def collect_to_stdout(roots: list[str]) -> None:
+    # Keep pytest's progress stream separate from the machine-readable output.
+    # Only the parent creates files. No output filename crosses this boundary.
+    log = StringIO()
+    try:
+        with redirect_stdout(log):
+            report = collect(roots)
+    except Exception:
+        print(log.getvalue()[-4096:], file=sys.stderr)
+        raise
+    json.dump(report, sys.stdout)
+
+
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text(json.dumps(collect(sys.argv[2:])), encoding="utf-8")
+    collect_to_stdout(sys.argv[1:])

@@ -3,6 +3,8 @@
 import json
 import os
 import subprocess
+import sys
+from argparse import Namespace
 from hashlib import sha256
 from pathlib import Path
 
@@ -11,14 +13,19 @@ import pytest
 from tools.suite_inventory.__main__ import (
     VERSION,
     case_details,
+    check_frontend_tools,
     checkout,
+    create,
+    main,
     read_review,
+    shell_references,
     show,
     write,
 )
 from tools.suite_inventory.catalog import (
     CLASSES,
     RETAIN,
+    CaseIndex,
     build_modules,
     collection_sites,
     critical_nodes,
@@ -34,13 +41,14 @@ from tools.suite_inventory.evidence import (
     attach_durations,
     estimate_for,
     observations,
-    read_json,
 )
+from tools.suite_inventory.paths import Workspace, read_json
 from tools.suite_inventory.sources import Modules, closure, python_facts, web_facts
 from tools.suite_inventory.workflows import (
     command_index,
     commands,
     describe_workflow,
+    kind,
     watches,
 )
 
@@ -332,7 +340,7 @@ def test_scheduler_weights_require_matching_schema_and_order_when_available():
         estimate_for({**old, "schema_version": 2}, "test.py", ids)
 
 
-def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate(tmp_path, monkeypatch):
+def timing_repository(tmp_path, monkeypatch, module):
     for key in list(os.environ):
         if key.startswith("GIT_"):
             monkeypatch.delenv(key)
@@ -341,15 +349,19 @@ def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separa
 
     def git(*args):
         return subprocess.check_output(
-            ["git", "-c", "user.email=tests@example.invalid", "-c", "user.name=Tests", *args],
+            [
+                "git",
+                "-c",
+                "user.email=tests@example.invalid",
+                "-c",
+                "user.name=Tests",
+                *args,
+            ],
             cwd=tmp_path,
             text=True,
         ).strip()
 
     git("init", "--quiet")
-    module = "tests/test_contract.py"
-    nodes = [module + "::test_a", module + "::test_b"]
-    critical = {module: nodes}
     tools = tmp_path / "tools"
     tools.mkdir()
     (tools / "fast_ci_observed_module_seconds.json").write_text(
@@ -363,30 +375,11 @@ def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separa
     )
     git("add", "tools")
     git("commit", "-qm", "observed checkout")
-    previous = checkout(tmp_path)
-    git("commit", "--allow-empty", "-qm", "same source tree")
-    current = checkout(tmp_path)
-    assert previous["sha"] != current["sha"]
-    evidence = {
-        "run_id": 1,
-        "tree": previous["tree"],
-        "checkout": previous["sha"],
-        "modules": {module: {"nodeids": nodes, "phase_seconds": 9.5}},
-    }
-    path = tmp_path / "input.json"
+    return git
 
-    def record(data):
-        path.write_text(json.dumps(data), encoding="utf-8")
-        return path
 
-    modules = {module: {}}
-    metadata = attach_durations(tmp_path, modules, critical, record(evidence))
-    assert metadata["observation"]["checkout"] == previous["sha"]
-    assert modules[module]["critical_seconds"] == {
-        "observed_phases": 9.5,
-        "estimated_phases": None,
-        "estimate_case_count": 1,
-    }
+def reject_changed_observations(tmp_path, evidence, critical, record):
+    module, nodes = next(iter(critical.items()))
     for changes in (
         {"nodeids": nodes[::-1]},
         {"nodeids": nodes[:1]},
@@ -405,18 +398,11 @@ def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separa
     with pytest.raises(ValueError, match="Invalid run"):
         observations(tmp_path, record({**evidence, "checkout": "HEAD"}), critical)
     with pytest.raises(ValueError, match="identify a commit"):
-        observations(tmp_path, record({**evidence, "checkout": previous["tree"]}), critical)
-    git("config", "status.showUntrackedFiles", "no")
-    assert not git("status", "--porcelain")
-    with pytest.raises(ValueError, match="clean checkout"):
-        checkout(tmp_path)
-    record(evidence)
-    git("add", "input.json")
-    git("commit", "-qm", "different source tree")
-    with pytest.raises(ValueError, match="tree mismatch"):
-        observations(tmp_path, path, critical)
+        observations(tmp_path, record({**evidence, "checkout": evidence["tree"]}), critical)
+
+
+def check_hidden_edits(tmp_path, git, path):
     clean = checkout(tmp_path)
-    assert clean["tree"] != previous["tree"]
     original = path.read_bytes()
     for flag in ("skip-worktree", "assume-unchanged"):
         git("update-index", "--" + flag, "input.json")
@@ -427,6 +413,50 @@ def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separa
         path.write_bytes(original)
         git("update-index", "--no-" + flag, "input.json")
         assert checkout(tmp_path) == clean
+
+
+def test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate(tmp_path, monkeypatch):
+    module = "tests/test_contract.py"
+    nodes = [module + "::test_a", module + "::test_b"]
+    critical = {module: nodes}
+    git = timing_repository(tmp_path, monkeypatch, module)
+    previous = checkout(tmp_path)
+    git("commit", "--allow-empty", "-qm", "same source tree")
+    current = checkout(tmp_path)
+    assert previous["sha"] != current["sha"]
+    evidence = {
+        "run_id": 1,
+        "tree": previous["tree"],
+        "checkout": previous["sha"],
+        "modules": {module: {"nodeids": nodes, "phase_seconds": 9.5}},
+    }
+    path = tmp_path / "input.json"
+
+    def record(data):
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return read_json(tmp_path, path)
+
+    modules = {module: {}}
+    metadata = attach_durations(tmp_path, modules, critical, record(evidence))
+    assert metadata["observation"]["checkout"] == previous["sha"]
+    assert modules[module]["critical_seconds"] == {
+        "observed_phases": 9.5,
+        "estimated_phases": None,
+        "estimate_case_count": 1,
+    }
+    reject_changed_observations(tmp_path, evidence, critical, record)
+    git("config", "status.showUntrackedFiles", "no")
+    assert not git("status", "--porcelain")
+    with pytest.raises(ValueError, match="clean checkout"):
+        checkout(tmp_path)
+    record(evidence)
+    git("add", "input.json")
+    git("commit", "-qm", "different source tree")
+    with pytest.raises(ValueError, match="tree mismatch"):
+        observations(tmp_path, read_json(tmp_path, path), critical)
+    clean = checkout(tmp_path)
+    assert clean["tree"] != previous["tree"]
+    check_hidden_edits(tmp_path, git, path)
 
 
 def test_annotations_are_revision_bound_and_cannot_recommend_retirement(tmp_path):
@@ -444,7 +474,7 @@ def test_annotations_are_revision_bound_and_cannot_recommend_retirement(tmp_path
             ),
             encoding="utf-8",
         )
-        return source
+        return read_json(tmp_path, source)
 
     with pytest.raises(ValueError, match="different source revision"):
         read_review(review("A"), {**revision, "sha": "old"}, {path: {}}, {})
@@ -458,14 +488,14 @@ def test_annotations_are_revision_bound_and_cannot_recommend_retirement(tmp_path
         read_review(review("C"), revision, {}, {})
     source.write_text('{"run": 1, "run": 2}', encoding="utf-8")
     with pytest.raises(ValueError, match="Duplicate evidence"):
-        read_json(source)
+        read_json(tmp_path, source)
 
 
 def test_archive_rejects_tampering_and_retains_uncertain_paths(tmp_path):
     path = "scripts/manual.py"
     other = "web/unknown.mjs"
     graph = {path: {"imports": []}, other: {"imports": []}}
-    modules = build_modules(graph, {}, {"calendar_plan": {}}, {}, {}, {})
+    modules = build_modules(graph, {}, {"calendar_plan": {}}, CaseIndex({}, {}), {})
     assert modules[other]["roles"] == ["U"]
     assert modules[other]["recommendation"] == "retain"
     data = {
@@ -481,12 +511,133 @@ def test_archive_rejects_tampering_and_retains_uncertain_paths(tmp_path):
         "fixtures": {},
         "overlap": {"uncollected_definitions": [], "repeated_bodies": {}},
     }
-    output = tmp_path / "report"
-    write(data, output)
-    assert show(output, path)["module"]["kind"] == "support or driver"
+    workspace = Workspace(tmp_path)
+    output = workspace.scratch / "report"
+    write(data, output, workspace=workspace)
+    assert show(output, path, workspace=workspace)["module"]["kind"] == "support or driver"
     with pytest.raises(FileExistsError):
-        write(data, output)
+        write(data, output, workspace=workspace)
     report = output / "summary.json"
-    report.write_text(json.dumps({**read_json(report), "json_sha256": "0" * 64}), encoding="utf-8")
+    report.write_text(
+        json.dumps({**read_json(workspace.scratch, report), "json_sha256": "0" * 64}),
+        encoding="utf-8",
+    )
     with pytest.raises(ValueError, match="digest"):
-        show(output, path)
+        show(output, path, workspace=workspace)
+
+
+def test_inventory_creation_rejects_nonlocal_paths_before_collection(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["inventory", "build", "--output", "../outside"])
+    with pytest.raises(SystemExit) as invalid:
+        main()
+    assert invalid.value.code == 2
+    assert "outside the allowed directory" in capsys.readouterr().err
+    project = tmp_path / "project"
+    project.mkdir()
+    workspace = Workspace(project)
+    destination = Path("work/new")
+    args = {"root": project, "output": destination, "review": None, "timings": None}
+    for change in (
+        {"root": tmp_path},
+        {"root": Path("work/../work/source")},
+        {"timings": project / "timing.json"},
+        {"timings": Path("work/../timing.json")},
+        {"review": workspace.committed / "summary.json"},
+        {"output": tmp_path / "outside"},
+        {"output": Path("work/../../outside")},
+        {"output": Path("work/source/.git/objects/inventory")},
+        {"output": Path("work/source/.GIT/new")},
+        {"output": workspace.committed},
+        {"output": workspace.scratch},
+    ):
+        with pytest.raises(ValueError):
+            create(Namespace(**{**args, **change}), workspace)
+    assert not workspace.scratch.exists()
+    assert not (tmp_path / "outside").exists()
+    clone = workspace.scratch / "source"
+    clone.mkdir(parents=True)
+    nested = Namespace(**{**args, "root": clone, "output": clone / "tests/new"})
+    with pytest.raises(ValueError, match="outside the audited clone"):
+        create(nested, workspace)
+    assert not (clone / "tests").exists()
+
+
+def test_committed_inputs_are_read_only_and_scratch_inputs_are_confined(tmp_path):
+    workspace = Workspace(tmp_path)
+    committed = workspace.committed
+    committed.mkdir(parents=True)
+    (committed / "review.json").write_text('{"records": {}}', encoding="utf-8")
+    (committed / "summary.json").write_bytes(b"{}")
+    (committed / "inventory.json.gz").write_bytes(b"data")
+    assert workspace.load(committed) == ({}, b"data")
+    assert workspace.review(committed / "review.json") == {"records": {}}
+    with pytest.raises(ValueError, match="inside work/"):
+        workspace.save(committed, b"tampered", b"{}")
+    assert workspace.load(committed) == ({}, b"data")
+    target = workspace.scratch / "nested/report"
+    workspace.save(target, b"archive", b"{}")
+    assert workspace.load(target.relative_to(tmp_path)) == ({}, b"archive")
+    assert workspace.source(Path("work/nested")) == target.parent
+    assert workspace.review(target / "summary.json") == {}
+    assert workspace.timings(target / "summary.json") == {}
+    with pytest.raises(ValueError, match="regular file"):
+        workspace.review(target)
+    with pytest.raises(ValueError, match="checkout directory"):
+        workspace.source(target / "summary.json")
+
+
+def test_symlinks_and_special_files_are_rejected_before_io(tmp_path):
+    workspace = Workspace(tmp_path)
+    scratch = workspace.scratch
+    scratch.mkdir()
+    (scratch / "web").mkdir()
+    with pytest.raises(ValueError, match="regular file"):
+        workspace.timings(scratch / "web")
+    with pytest.raises(ValueError, match="frontend dependencies"):
+        check_frontend_tools(scratch)
+    if hasattr(os, "mkfifo"):
+        pipe = scratch / "pipe"
+        os.mkfifo(pipe)
+        with pytest.raises(ValueError, match="regular file"):
+            workspace.timings(pipe)
+    if os.name == "nt":
+        return  # Unprivileged Windows cannot reliably create symbolic links.
+    outside = tmp_path / "private"
+    outside.mkdir()
+    (scratch / "web/node_modules").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinks"):
+        check_frontend_tools(scratch)
+    original = outside / "evidence.json"
+    original.write_bytes(b"{}")
+    linked = scratch / "linked"
+    linked.symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinks"):
+        workspace.save(linked / "nested", b"invalid", b"invalid")
+    assert not (outside / "nested").exists()
+    with pytest.raises(ValueError, match="symlinks"):
+        workspace.source(linked)
+    source = scratch / "input.json"
+    source.symlink_to(original)
+    with pytest.raises(ValueError, match="symlinks"):
+        workspace.timings(source)
+    (scratch / "summary.json").write_bytes(b"{}")
+    report = scratch / "report"
+    report.mkdir()
+    (report / "summary.json").symlink_to(scratch / "summary.json")
+    with pytest.raises(ValueError, match="symlinks"):
+        workspace.load(report)
+
+
+def test_literal_shell_suffixes_and_workflow_command_precedence():
+    assert shell_references("python tools/a.b.py --file=tool.mjs.old " + "x" * 4096) == {"a.b.py", "tool.mjs"}
+    assert kind("pytest tests") == "pytest"
+    assert kind("echo pytest tests") is None
+    assert kind("if python3 -m pytest tests") == "pytest"
+    assert kind("python -m pytest.main([])") == "embedded pytest"
+    assert kind("node --test scripts/test.mjs") == "node:test"
+    steps = describe_workflow(
+        "on: push\njobs:\n  probe:\n    steps:\n      - run: |\n"
+        "          if true\n          foo*)\n          if SECRET\n          python -m pytest tests\n",
+        set(),
+    )
+    assert steps["jobs"]["probe"]["steps"][0]["guard_hints"] == ["if true", "foo*)"]

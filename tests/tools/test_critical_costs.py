@@ -322,3 +322,17 @@ def test_retained_forecast_rejects_replaced_case_ids_setup_and_same_total_costs(
         with pytest.raises(ValueError, match="Unreviewed retained"):
             costs.replay_samples(tmp_path, study)
         path.write_bytes(original)
+
+
+def test_training_and_reference_are_unambiguous_before_reading_any_archive(tmp_path):
+    study = {"captures": [{"run": 1}, {"run": 2}], "training": [1], "reference": 2}
+    costs.validate_sources(study)
+    for partial in (
+        {"captures": []}, {"captures": [{"run": 1}, {"run": 1}]}, {"captures": [{"run": True}]},
+        {"training": []}, {"training": [1, 1]}, {"training": [False]}, {"training": [1.0]},
+        {"training": "1"}, {"training": [0]}, {"training": [3]},
+        {"reference": True}, {"reference": 1.0}, {"reference": -1}, {"reference": 3},
+    ):
+        for samples in (True, False):
+            with pytest.raises(ValueError):
+                costs.load_captures(SimpleNamespace(root=tmp_path, samples=samples), study | partial, {})

@@ -341,18 +341,32 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_captures(args, study, groups):
-    if args.samples:
-        captures = replay_samples(args.root, study)
-    else:
-        captures = {p["run"]: read_capture(args.root / str(p["run"]) / "unpacked", p, groups)
-                    for p in study["captures"]}
-    training = study["training"]
-    if len(captures) != len(study["captures"]):
+def source_ids(runs):
+    if not isinstance(runs, list) or not runs:
+        raise ValueError("Expected a non-empty run list")
+    for run in runs:
+        if type(run) is not int or run < 1:
+            raise ValueError("Expected positive integer run IDs")
+    if len(set(runs)) != len(runs):
         raise ValueError("Duplicate source run")
-    if not training or len(set(training)) != len(training):
-        raise ValueError("Expected distinct sources and a non-empty training set")
-    return captures
+    return set(runs)
+
+
+def validate_sources(study):
+    """Check training membership before opening any raw archive or sample."""
+    available = source_ids([p["run"] for p in study["captures"]])
+    training = source_ids(study["training"])
+    reference = source_ids([study["reference"]])
+    if not (training | reference) <= available:
+        raise ValueError("Every training and reference run must have a capture")
+
+
+def load_captures(args, study, groups):
+    validate_sources(study)
+    if args.samples:
+        return replay_samples(args.root, study)
+    return {p["run"]: read_capture(args.root / str(p["run"]) / "unpacked", p, groups)
+            for p in study["captures"]}
 
 
 def scenario_table(capture, hints, groups):

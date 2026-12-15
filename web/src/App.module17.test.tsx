@@ -290,6 +290,14 @@ function viewerOfficialContext(productRunId: string, legacySimulationRunId: stri
   return { product_run_id: productRunId, product_run_display_name: `Product Run ${productRunId}`, product_run_status: 'active', product_run_storage_kind: 'custom_local', product_run_read_only: false, official_branch_id: `branch-${productRunId}`, official_branch_display_name: 'Official Branch', official_branch_status: 'active', official_branch_read_only: false, official_branch_seed: 42, legacy_simulation_run_id: legacySimulationRunId, head_checkpoint_id: 'checkpoint-a', head_checkpoint_kind: 'current_state_capture', current_season: 2027, current_week: 9, current_event_id: null, current_event_sequence: null, resolution_version: 'viewer_official_branch_v1' }
 }
 
+function expectActiveViewerHomeLinks() {
+  expect(screen.getByRole('link', { name: 'Active Run Rankings' })).toHaveAttribute('href', '/viewer/runs/product-run-1/rankings')
+  expect(screen.queryByRole('navigation', { name: 'Viewer active run quick links' })).not.toBeInTheDocument()
+  const runHrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/viewer/runs/'))
+  expect(runHrefs.some((href) => href?.includes('product-run-1'))).toBe(true)
+  expect(runHrefs.some((href) => href?.includes('legacy-run-1') || href?.includes('/viewer/runs//'))).toBe(false)
+}
+
 function editableCountryDetail() {
   return { package: { world_id: 'my_custom_world', name: 'My Custom World', description: 'Custom.', type: 'custom', status: 'active', source: 'custom_config', editable: true, deletable: true, archivable: true, version: 'v1', fingerprint: 'fingerprint-before', country_count: 1, continent_count: 1, region_count: 2, travel_region_count: 2, timezone_area_count: 2, used_by_run_count: null, validation_status: 'valid', storage: {} }, country: { code: 'GER', name: 'Germanica', flag_asset: null, region: 'EUROPE', population: 169702055, area_km2: 870516, default_population_year: 2020, default_population: 169702055, population_by_year: { '2020': 169702055 }, squash_access: 5, squash_popularity: 3, squash_tradition: 3, development_quality: 5, competition_quality: 4, elite_support: 5, court_count: 1800, travel_region: 'EUROPE', timezone_area: 'TZ_EAST', notes: 'Saved note' }, region: { code: 'EUROPE', name: 'Europe', continent_code: 'EUR' }, continent: { code: 'EUR', name: 'Europe' }, travel_region: { code: 'EUROPE', name: 'Europe', description: null }, timezone_area: { code: 'TZ_EAST', name: 'East', position: 1 }, source_path: 'config/world_packages/custom/my_custom_world/countries/GER' }
 }
@@ -3480,11 +3488,7 @@ describe('Module 17 pages through routes', () => {
     for (const legacyReader of [api.getRun, api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots, api.getRunActivity, api.getFinalsSummary]) {
       expect(legacyReader).not.toHaveBeenCalled()
     }
-    expect(screen.getByRole('link', { name: 'Active Run Rankings' })).toHaveAttribute('href', '/viewer/runs/product-run-1/rankings')
-    expect(screen.queryByRole('navigation', { name: 'Viewer active run quick links' })).not.toBeInTheDocument()
-    const runHrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/viewer/runs/'))
-    expect(runHrefs.some((href) => href?.includes('product-run-1'))).toBe(true)
-    expect(runHrefs.some((href) => href?.includes('legacy-run-1') || href?.includes('/viewer/runs//'))).toBe(false)
+    expectActiveViewerHomeLinks()
   })
 
   it('renders top-level canonical Official Ranking without duplicate active run nav', async () => {

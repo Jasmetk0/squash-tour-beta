@@ -5,13 +5,14 @@ from pathlib import Path
 from urllib.error import HTTPError
 
 import pytest
-
 from test_admin_results_api import Server as ResultsServer
 from test_admin_results_api import call
-from tests.application.test_season_event_results_service import _persist_synthetic_package
 
 from beta_engine.application.season_event_results_service import (
     EventResultExtractRequest,
+)
+from tests.application.test_season_event_results_service import (
+    _persist_synthetic_package,
 )
 
 

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.application.test_season_entry_list_service import first_event_id, make_service
 
 from beta_engine.application.season_draw_service import (
     DrawGenerateRequest,
@@ -24,6 +23,10 @@ from beta_engine.domain.matches import (
     MatchTimingOverride,
     PlayerRestartTimingProfile,
     RestartIntent,
+)
+from tests.application.test_season_entry_list_service import (
+    first_event_id,
+    make_service,
 )
 from tests.support.legacy_match_snapshot import store_legacy_generation_result
 

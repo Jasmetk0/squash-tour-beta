@@ -1,0 +1,390 @@
+{
+  "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+  "by_opened_paths_and_contents": {
+    "7e77b2d91f2934325ae71129665eee85ecc0eefbb44dde9bbb2c444deeefcc5f": [
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+      "tests/application/test_fifa_country_calibration_signals.py",
+      "tests/application/test_fifa_dimension_evidence_scores.py"
+    ],
+    "6c9a9e8539937468be0f23b8f892b9392d87cd24c8d028a0bd58c77417bdbbf2": [
+      "tests/application/test_fifa_dimension_score_prototype_audit.py",
+      "tests/application/test_fifa_prototype_signal_audit.py"
+    ],
+    "7d5589354b5193b361dd214352dcbc59ee5c76b238d5bf2d2f310602b4d2b0e1": [
+      "tests/application/test_fifa_structural_feature_hypotheses.py"
+    ],
+    "0cfcb7856ae6edc21f8feaf5c6447771c10a919cf106b3ca799d29374ac67491": [
+      "tests/application/test_fifa_observation_identity_resolutions.py"
+    ]
+  },
+  "by_builder": {
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 1327,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "072056889feb53fd2a1348bab605e5a662c4acb06f1c89f4a341318bcf7697db"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 1464,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "155991b181b2723a1ed190b668c57d14592e26d0dbadd597982e88b18cd68056"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 6,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "9e7ba338d56c3c837a278845f0bf2beba0a0d18ca8716f0391c7c996be1307c2"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 15,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "e4ba3ba61a74ba9fc7a75f16d4a5b1e0d4ae93b67eaf07952d29becb162933b3"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 1668,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "2d0cd40193dcaf3afcbea24b722eec8045c888e633bdfb9f23ea4bc2417dd85d"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 1912,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "00294257597030835b15a6d1b62fcc7b5dfe98f391f2090dd77b241bf23df1a3"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 1680,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "ccce2c61c04c7cff8ac6203288f812796be57e9fc22fed04d3ce7d39d9ca09a6"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 501,
+        "opens": 3759,
+        "path_content_sha256": "eb671b9c83db46a96fa067fa4104138d1554bf15de67e7d8d40ade7da721e31f",
+        "path_content_count_sha256": "7a23026cd4e41ccf8e18d3f81bc97d9b41c1cd7630ba35706518da8ecc5a57df"
+      }
+    },
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 664,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "b51ce25f4e87b800df1d77a97d7d5f50780d1b87fd58f26d5f3f876f66d1f99a"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 732,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "6ef2f4604856540648c231f9362e3c532a0f917d5ccd0422ff2b44a3647494ba"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 3,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "d04c5eead7ec8835eeb3dd4290559d2f43de44565796c313b43aad2815ec3861"
+      },
+      "config/earth_research/fifa_earth_prototype_anchors_v2.json": {
+        "distinct_files": 1,
+        "opens": 1,
+        "path_content_sha256": "a7ea2431c966a2b3122454710601fce6b29363ff95997a119a99270677576a8b",
+        "path_content_count_sha256": "d1471b5abb40c8a0aa4654cc4d35a927346f5f3f5a28f19bb970ba29485eea25"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 11,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "ec4436836450071286b0296927730a56d005557fd3c69c1a86eb59902fa0f037"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 834,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "1154e7dc0441c0bf1f5e694f93760aa281b9757a3083639a5dda6d1e648f32eb"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 956,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "f2cbc0acbd9e215495aa3f303d0818f678eab9794e65f736eb6c7f39cda8794b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 840,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "b5ae2675373d2550515b65e5933f68eada13ead9bb5bacf2cf8609bb1175f74a"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 501,
+        "opens": 2756,
+        "path_content_sha256": "eb671b9c83db46a96fa067fa4104138d1554bf15de67e7d8d40ade7da721e31f",
+        "path_content_count_sha256": "84d1b2c9b401b80fa3d8395819cb690c6d0e7cfbe7e67dcd6d4cd6eced263a75"
+      }
+    },
+    "tests/application/test_fifa_structural_feature_hypotheses.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 663,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "a8cb66200d996500eed7976b0e584523f2ade365d122c4d0c3d37850b9175c90"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 732,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "6ef2f4604856540648c231f9362e3c532a0f917d5ccd0422ff2b44a3647494ba"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 3,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "d04c5eead7ec8835eeb3dd4290559d2f43de44565796c313b43aad2815ec3861"
+      },
+      "config/earth_research/fifa_earth_prototype_anchors_v2.json": {
+        "distinct_files": 1,
+        "opens": 1,
+        "path_content_sha256": "a7ea2431c966a2b3122454710601fce6b29363ff95997a119a99270677576a8b",
+        "path_content_count_sha256": "d1471b5abb40c8a0aa4654cc4d35a927346f5f3f5a28f19bb970ba29485eea25"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 4,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "d822dfe1d1b3a1bc81ac04e635bcc869e1e193abd34f6dec94150b19465bf340"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 834,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "1154e7dc0441c0bf1f5e694f93760aa281b9757a3083639a5dda6d1e648f32eb"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 956,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "f2cbc0acbd9e215495aa3f303d0818f678eab9794e65f736eb6c7f39cda8794b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 840,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "b5ae2675373d2550515b65e5933f68eada13ead9bb5bacf2cf8609bb1175f74a"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 251,
+        "opens": 1006,
+        "path_content_sha256": "197415437c9a3ae497df04cc49c23b36a4338d2bae1d4e477c69157b995facf1",
+        "path_content_count_sha256": "19ba186345a6137f30f6da8c6029f3d091aaa81bd342fab9a780227391e45c46"
+      }
+    },
+    "tests/application/test_fifa_prototype_signal_audit.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 663,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "a8cb66200d996500eed7976b0e584523f2ade365d122c4d0c3d37850b9175c90"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 732,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "6ef2f4604856540648c231f9362e3c532a0f917d5ccd0422ff2b44a3647494ba"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 3,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "d04c5eead7ec8835eeb3dd4290559d2f43de44565796c313b43aad2815ec3861"
+      },
+      "config/earth_research/fifa_earth_prototype_anchors_v2.json": {
+        "distinct_files": 1,
+        "opens": 1,
+        "path_content_sha256": "a7ea2431c966a2b3122454710601fce6b29363ff95997a119a99270677576a8b",
+        "path_content_count_sha256": "d1471b5abb40c8a0aa4654cc4d35a927346f5f3f5a28f19bb970ba29485eea25"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 11,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "ec4436836450071286b0296927730a56d005557fd3c69c1a86eb59902fa0f037"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 834,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "1154e7dc0441c0bf1f5e694f93760aa281b9757a3083639a5dda6d1e648f32eb"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 956,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "f2cbc0acbd9e215495aa3f303d0818f678eab9794e65f736eb6c7f39cda8794b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 840,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "b5ae2675373d2550515b65e5933f68eada13ead9bb5bacf2cf8609bb1175f74a"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 501,
+        "opens": 2756,
+        "path_content_sha256": "eb671b9c83db46a96fa067fa4104138d1554bf15de67e7d8d40ade7da721e31f",
+        "path_content_count_sha256": "84d1b2c9b401b80fa3d8395819cb690c6d0e7cfbe7e67dcd6d4cd6eced263a75"
+      }
+    },
+    "tests/application/test_fifa_country_calibration_signals.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 663,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "a8cb66200d996500eed7976b0e584523f2ade365d122c4d0c3d37850b9175c90"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 732,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "6ef2f4604856540648c231f9362e3c532a0f917d5ccd0422ff2b44a3647494ba"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 3,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "d04c5eead7ec8835eeb3dd4290559d2f43de44565796c313b43aad2815ec3861"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 11,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "ec4436836450071286b0296927730a56d005557fd3c69c1a86eb59902fa0f037"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 834,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "1154e7dc0441c0bf1f5e694f93760aa281b9757a3083639a5dda6d1e648f32eb"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 956,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "f2cbc0acbd9e215495aa3f303d0818f678eab9794e65f736eb6c7f39cda8794b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 840,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "b5ae2675373d2550515b65e5933f68eada13ead9bb5bacf2cf8609bb1175f74a"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 501,
+        "opens": 2755,
+        "path_content_sha256": "eb671b9c83db46a96fa067fa4104138d1554bf15de67e7d8d40ade7da721e31f",
+        "path_content_count_sha256": "4352f9e2f2753f33e3a20087fa626ba9ab5d8bcdfd5aab6c11d13d2331be7c8e"
+      }
+    },
+    "tests/application/test_fifa_dimension_evidence_scores.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 664,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "b51ce25f4e87b800df1d77a97d7d5f50780d1b87fd58f26d5f3f876f66d1f99a"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 732,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "6ef2f4604856540648c231f9362e3c532a0f917d5ccd0422ff2b44a3647494ba"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 3,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "d04c5eead7ec8835eeb3dd4290559d2f43de44565796c313b43aad2815ec3861"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 11,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "ec4436836450071286b0296927730a56d005557fd3c69c1a86eb59902fa0f037"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 834,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "1154e7dc0441c0bf1f5e694f93760aa281b9757a3083639a5dda6d1e648f32eb"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 956,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "f2cbc0acbd9e215495aa3f303d0818f678eab9794e65f736eb6c7f39cda8794b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 840,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "b5ae2675373d2550515b65e5933f68eada13ead9bb5bacf2cf8609bb1175f74a"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 501,
+        "opens": 2755,
+        "path_content_sha256": "eb671b9c83db46a96fa067fa4104138d1554bf15de67e7d8d40ade7da721e31f",
+        "path_content_count_sha256": "4352f9e2f2753f33e3a20087fa626ba9ab5d8bcdfd5aab6c11d13d2331be7c8e"
+      }
+    },
+    "tests/application/test_fifa_observation_identity_resolutions.py": {
+      "config/earth_research/calibration": {
+        "distinct_files": 221,
+        "opens": 442,
+        "path_content_sha256": "9c6d07b30538bd52309aa9fbafcc5ee917c8c53aafd15556c1518e528e8e45a3",
+        "path_content_count_sha256": "aeb3c3a4758c615400e44389045e282b66b11152059d90fc716a4722a135d911"
+      },
+      "config/earth_research/countries": {
+        "distinct_files": 244,
+        "opens": 488,
+        "path_content_sha256": "9048f96dde6105654fdfc24ad309ff0a2f984d135a01aae003757f464d8b5a02",
+        "path_content_count_sha256": "30a9a14e47b61de46acb240c702a7fa57a5f011d076a6c5bd0f977a41333f348"
+      },
+      "config/earth_research/fifa_earth.json": {
+        "distinct_files": 1,
+        "opens": 2,
+        "path_content_sha256": "5c281d552d1b1761e334bfbeb32a781a76560e9b0ec687dbfac11bf73dacbdfe",
+        "path_content_count_sha256": "c1be3f30a812c7405e5cd2fc47cf6815603fe01633f8074ab992eeb1fa73c4b4"
+      },
+      "config/earth_research/mappings": {
+        "distinct_files": 2,
+        "opens": 4,
+        "path_content_sha256": "c39558377898a9b11d8abc3f0f40c75df3fa5424944013fbbb0d79319aa2e681",
+        "path_content_count_sha256": "d822dfe1d1b3a1bc81ac04e635bcc869e1e193abd34f6dec94150b19465bf340"
+      },
+      "config/earth_research/observation_manifests": {
+        "distinct_files": 278,
+        "opens": 556,
+        "path_content_sha256": "ce7033e6e72a1d1048e9ee55b1748a888d4a4ca660db198b7545de33ee61b0b5",
+        "path_content_count_sha256": "2b7ad3ce25b7fd28b1f6e5503db8e89d36946f25050d433feb356d6d94423e5a"
+      },
+      "config/earth_research/observations": {
+        "distinct_files": 320,
+        "opens": 638,
+        "path_content_sha256": "1e01c615cf44f610f81b4092adfc96af9874c8ea5d0186d3ebba25c7d170d21a",
+        "path_content_count_sha256": "fbca55080627351f0e012668fdca414289fe371d1bc8d77cb4c8dd05b1caa55b"
+      },
+      "config/earth_research/sources": {
+        "distinct_files": 280,
+        "opens": 560,
+        "path_content_sha256": "19f80b299dd48fdbec6db69e43149cce07bc050548cfcd062f0ca7cd4332b06c",
+        "path_content_count_sha256": "a88d0617996c802211b06afd508d254849f358ac8b9ca32f59f59961b847a4cd"
+      },
+      "config/world_packages/real_world": {
+        "distinct_files": 251,
+        "opens": 1004,
+        "path_content_sha256": "197415437c9a3ae497df04cc49c23b36a4338d2bae1d4e477c69157b995facf1",
+        "path_content_count_sha256": "bf7889198a7184822b2c43668c6c09d99ee709c2a18a8404754b50008f40e163"
+      }
+    }
+  }
+}

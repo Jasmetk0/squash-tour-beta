@@ -1,0 +1,2741 @@
+{
+  "measurements_sha256": "157a5f540b62091273881a489a5fc5b43037c7ea245c8d1d87a63750baa5b5ed",
+  "control": {
+    "run_id": 49381009552,
+    "attempt": 1,
+    "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+    "pr_head": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "environment": {
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "20261129.15.1"
+    },
+    "outcomes_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+    "outcomes": {
+      "passed": 5154,
+      "skipped": 5
+    },
+    "collection_s": 27.801314474,
+    "workload": {
+      "workflow_elapsed_s": 1513,
+      "all_successful_job_s": 12292,
+      "shard_job_s": 12000,
+      "shard_created_to_start_s": 1702,
+      "longest_shard_job_s": 1095,
+      "shard_test_process_s": 11664.204105875,
+      "shard_phase_s": 11236.708749075,
+      "shard_collection_s": 397.1843465540002
+    },
+    "totals": {
+      "count": 36,
+      "first_s": 128.20176130399977,
+      "later_s": 336.78877959399995,
+      "unchanged_s": 50.68359104199999,
+      "total_s": 515.6741319399997,
+      "builder_setups": 0,
+      "copies": 0,
+      "additional_guard_s": 0
+    },
+    "modules": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+        "shard": "6",
+        "count": 6,
+        "first_s": 33.52281552599993,
+        "later_s": 33.78726961799998,
+        "unchanged_s": 23.096052180000015,
+        "total_s": 90.40613732399993,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+        "shard": "11",
+        "count": 5,
+        "first_s": 19.44037910899999,
+        "later_s": 74.6829036639997,
+        "unchanged_s": 0,
+        "total_s": 94.12328277299969,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_structural_feature_hypotheses.py": {
+        "shard": "10",
+        "count": 5,
+        "first_s": 17.703340034000007,
+        "later_s": 69.1240114340003,
+        "unchanged_s": 0,
+        "total_s": 86.8273514680003,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_prototype_signal_audit.py": {
+        "shard": "9",
+        "count": 4,
+        "first_s": 16.750198282999918,
+        "later_s": 49.06422707799993,
+        "unchanged_s": 0,
+        "total_s": 65.81442536099985,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_country_calibration_signals.py": {
+        "shard": "3",
+        "count": 5,
+        "first_s": 15.218027622000022,
+        "later_s": 59.08182709599987,
+        "unchanged_s": 0,
+        "total_s": 74.29985471799989,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_dimension_evidence_scores.py": {
+        "shard": "12",
+        "count": 7,
+        "first_s": 13.290933371999813,
+        "later_s": 27.17709698200008,
+        "unchanged_s": 27.587142628999914,
+        "total_s": 68.0551729829998,
+        "builder_setups": 0,
+        "copies": 0
+      },
+      "tests/application/test_fifa_observation_identity_resolutions.py": {
+        "shard": "10",
+        "count": 4,
+        "first_s": 12.276067358000091,
+        "later_s": 23.871443722000095,
+        "unchanged_s": 0.0003962330000604197,
+        "total_s": 36.147907313000246,
+        "builder_setups": 0,
+        "copies": 0
+      }
+    },
+    "shards": {
+      "0": {
+        "job": 151982312915,
+        "queue_proxy_s": 59,
+        "job_s": 1034,
+        "selected": 2,
+        "test_process_wall_s": 1011.9991638759999,
+        "collection_s": 29.246665563000004,
+        "phase_s": {
+          "setup": 0.003492602000022771,
+          "call": 980.4867340870001,
+          "teardown": 0.000374895999925684
+        },
+        "events_sha256": "f9bfbb3677d91ed1fabfc0b64a4e685f44b074171728fa5f40094857efccb686",
+        "nodes": {},
+        "fixtures": []
+      },
+      "1": {
+        "job": 151982312628,
+        "queue_proxy_s": 26,
+        "job_s": 1067,
+        "selected": 530,
+        "test_process_wall_s": 1042.107103787,
+        "collection_s": 36.83989411099999,
+        "phase_s": {
+          "setup": 57.55859089800067,
+          "call": 944.6312123689997,
+          "teardown": 1.1023191990015988
+        },
+        "events_sha256": "86f98ea54cdd9e042a473ea3d26954873b5ddafffef9cedc204950f9776e0424",
+        "nodes": {},
+        "fixtures": []
+      },
+      "2": {
+        "job": 151982312603,
+        "queue_proxy_s": 4,
+        "job_s": 945,
+        "selected": 474,
+        "test_process_wall_s": 924.527887033,
+        "collection_s": 30.908176345,
+        "phase_s": {
+          "setup": 15.68418557499939,
+          "call": 875.7868225649994,
+          "teardown": 0.20186964800140572
+        },
+        "events_sha256": "f41efcff90ac58bf65807e1d051999f81bd3e096115a01f3c925c418395749a0",
+        "nodes": {},
+        "fixtures": []
+      },
+      "3": {
+        "job": 151982312749,
+        "queue_proxy_s": 152,
+        "job_s": 808,
+        "selected": 266,
+        "test_process_wall_s": 786.5464702400001,
+        "collection_s": 23.826587527999997,
+        "phase_s": {
+          "setup": 77.07130311500104,
+          "call": 683.5087787130005,
+          "teardown": 0.08562640099798102
+        },
+        "events_sha256": "10ec9ce954363bc2648b3562d6929818025ae60042b403fec6b01d9608bc7c37",
+        "nodes": {
+          "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling": {
+            "index": 108,
+            "setup": 7.348799999817857e-05,
+            "call": 15.217787294000004,
+            "teardown": 0.00016684000001987442
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts": {
+            "index": 109,
+            "setup": 7.299899993995496e-05,
+            "call": 14.511607701999992,
+            "teardown": 0.0001157650000322974
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_professional_signals_keep_missing_and_partial_aggregates_missing": {
+            "index": 110,
+            "setup": 7.819699999345175e-05,
+            "call": 14.983304285999907,
+            "teardown": 0.00011750600003779255
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_gbr_big_count_is_complete_non_overlapping_aggregate": {
+            "index": 111,
+            "setup": 8.090300002550066e-05,
+            "call": 14.716315294999958,
+            "teardown": 0.0001143279999951119
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score": {
+            "index": 112,
+            "setup": 7.994300005975674e-05,
+            "call": 14.869816691999972,
+            "teardown": 0.0001234799999565439
+          }
+        },
+        "fixtures": []
+      },
+      "4": {
+        "job": 151982312655,
+        "queue_proxy_s": 196,
+        "job_s": 726,
+        "selected": 271,
+        "test_process_wall_s": 697.182040295,
+        "collection_s": 23.663112959999992,
+        "phase_s": {
+          "setup": 50.15491625399983,
+          "call": 621.638267464,
+          "teardown": 0.06940858699971386
+        },
+        "events_sha256": "54a13a2df1d59ac465d0ae706c58e16715e5b0d8938a360e597900a0e2933b9d",
+        "nodes": {},
+        "fixtures": []
+      },
+      "5": {
+        "job": 151982312680,
+        "queue_proxy_s": 205,
+        "job_s": 913,
+        "selected": 394,
+        "test_process_wall_s": 884.3212846150001,
+        "collection_s": 29.642817592,
+        "phase_s": {
+          "setup": 94.25516652699955,
+          "call": 757.7360184099991,
+          "teardown": 0.571865530000494
+        },
+        "events_sha256": "a685d484f0bb13753efd4310531b8ebc40fffc2d8aba9ab108cc22fa5087fd09",
+        "nodes": {},
+        "fixtures": []
+      },
+      "6": {
+        "job": 151982312672,
+        "queue_proxy_s": 60,
+        "job_s": 894,
+        "selected": 353,
+        "test_process_wall_s": 867.482339164,
+        "collection_s": 34.23273367500002,
+        "phase_s": {
+          "setup": 29.998424246999775,
+          "call": 800.8030301590018,
+          "teardown": 0.08188883299874306
+        },
+        "events_sha256": "84e717b2ea01f8b62b185e1e50d6127d3a7a2032b4c7b12eae3b715bde4a10fb",
+        "nodes": {
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_fifa_2023_ranking_dataset_is_reproducible_and_registered": {
+            "index": 145,
+            "setup": 0.00012873200000740326,
+            "call": 5.740553351000017,
+            "teardown": 0.0001414060000115569
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_seed_preserves_exact_review_and_heldout_2023_values": {
+            "index": 146,
+            "setup": 0.0001363459999765837,
+            "call": 0.00038073600001098384,
+            "teardown": 7.985100000951206e-05
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_observations_are_validation_only_direct_mapped_outcomes": {
+            "index": 147,
+            "setup": 0.00011280199998964235,
+            "call": 0.0004997700000330951,
+            "teardown": 7.671399998798734e-05
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_country_evidence_admits_ranking_outcomes_without_changing_manual_partition": {
+            "index": 148,
+            "setup": 0.00011463500004538218,
+            "call": 17.35360123099997,
+            "teardown": 0.00022660599995560915
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate": {
+            "index": 149,
+            "setup": 0.00014047399997707544,
+            "call": 33.52253336599995,
+            "teardown": 0.0001416860000063025
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance": {
+            "index": 150,
+            "setup": 0.00014396100004887558,
+            "call": 33.78699089299994,
+            "teardown": 0.0001347639999949024
+          }
+        },
+        "fixtures": []
+      },
+      "7": {
+        "job": 151982312820,
+        "queue_proxy_s": 213,
+        "job_s": 1046,
+        "selected": 472,
+        "test_process_wall_s": 1021.7523005589999,
+        "collection_s": 33.274390790000005,
+        "phase_s": {
+          "setup": 81.04761077899977,
+          "call": 903.1245703089993,
+          "teardown": 1.2547898580020984
+        },
+        "events_sha256": "0cdc8c13091865c11de3abe171d1fbf2abec53ca8502d7d640f791cc8f6a8093",
+        "nodes": {},
+        "fixtures": []
+      },
+      "8": {
+        "job": 151982313044,
+        "queue_proxy_s": 219,
+        "job_s": 987,
+        "selected": 276,
+        "test_process_wall_s": 961.5281677250001,
+        "collection_s": 29.659730493000012,
+        "phase_s": {
+          "setup": 83.66440108399989,
+          "call": 846.126535697,
+          "teardown": 0.12807260599893766
+        },
+        "events_sha256": "0c770b88c2d316a7a66571af59cc0b485f66e70aec5a3a929b9bf134455fa61c",
+        "nodes": {},
+        "fixtures": []
+      },
+      "9": {
+        "job": 151982312775,
+        "queue_proxy_s": 95,
+        "job_s": 898,
+        "selected": 445,
+        "test_process_wall_s": 875.2143850909999,
+        "collection_s": 30.323636055,
+        "phase_s": {
+          "setup": 65.14711713900068,
+          "call": 776.7514742240002,
+          "teardown": 0.7250324799979353
+        },
+        "events_sha256": "530f2697e41383522303655550344cb4f84fe11e7d048f62c0afcde001d52c26",
+        "nodes": {
+          "tests/application/test_fifa_prototype_signal_audit.py::test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings": {
+            "index": 133,
+            "setup": 6.938499996067549e-05,
+            "call": 16.750011289999975,
+            "teardown": 0.00011760799998228322
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_2006_audit_preserves_measured_signal_vs_attribute_distinction": {
+            "index": 134,
+            "setup": 7.682599994041084e-05,
+            "call": 17.000515866,
+            "teardown": 0.00021268199998303317
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling": {
+            "index": 135,
+            "setup": 8.7211000050047e-05,
+            "call": 16.01758659500001,
+            "teardown": 0.00011846899997181026
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_review_inversions_are_diagnostic_pairs_not_failure_flags": {
+            "index": 136,
+            "setup": 0.00010651100001268787,
+            "call": 16.04541132999998,
+            "teardown": 0.0001115879999815661
+          }
+        },
+        "fixtures": []
+      },
+      "10": {
+        "job": 151982313095,
+        "queue_proxy_s": 214,
+        "job_s": 1009,
+        "selected": 378,
+        "test_process_wall_s": 981.758999052,
+        "collection_s": 34.000009022,
+        "phase_s": {
+          "setup": 1.9162147659995412,
+          "call": 943.6130399850013,
+          "teardown": 0.10737792500054866
+        },
+        "events_sha256": "2e57dd840323d66fa9464e7738b0c09af733fb491573e9e7b1ccb204dd270bdc",
+        "nodes": {
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_fifa_identity_resolution_sets_cover_every_canonical_observation_once": {
+            "index": 79,
+            "setup": 9.431700004824961e-05,
+            "call": 12.275823469999978,
+            "teardown": 0.00014957100006540713
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_big_count_identity_resolution_counts_and_manual_boundaries": {
+            "index": 80,
+            "setup": 0.00014945099997021316,
+            "call": 11.94469825200008,
+            "teardown": 0.00013242800002899457
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_professional_identity_resolution_is_page_aware": {
+            "index": 81,
+            "setup": 0.00016031099994506803,
+            "call": 11.926181281000027,
+            "teardown": 0.00012199900004361552
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_identity_contract_fails_closed_on_invalid_resolution_shapes": {
+            "index": 82,
+            "setup": 0.00012549500002023706,
+            "call": 0.0001925010000149996,
+            "teardown": 7.823700002518308e-05
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_simple_structural_hypotheses_are_rejected_on_review_set": {
+            "index": 83,
+            "setup": 9.655200005909137e-05,
+            "call": 17.70311971000001,
+            "teardown": 0.00012377199993807153
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_tradition_age_alone_does_not_explain_prototype_tradition": {
+            "index": 84,
+            "setup": 0.0001262170000018159,
+            "call": 16.53939523100007,
+            "teardown": 0.00012189799997486261
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_development_history_or_recency_alone_do_not_explain_quality": {
+            "index": 85,
+            "setup": 0.00013021300003401848,
+            "call": 17.5816120180001,
+            "teardown": 0.00011813200001142832
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_heldout_validation_countries_never_enter_hypothesis_fit_rows": {
+            "index": 86,
+            "setup": 0.00011743000004571513,
+            "call": 17.840773040000045,
+            "teardown": 0.0001520550000577714
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_rejection_does_not_claim_structural_features_are_irrelevant": {
+            "index": 87,
+            "setup": 0.00013960199999019096,
+            "call": 17.161194852999984,
+            "teardown": 0.00013074499997856037
+          }
+        },
+        "fixtures": []
+      },
+      "11": {
+        "job": 151982312813,
+        "queue_proxy_s": 76,
+        "job_s": 1095,
+        "selected": 965,
+        "test_process_wall_s": 1065.842973938,
+        "collection_s": 36.49327448400001,
+        "phase_s": {
+          "setup": 276.5669779750003,
+          "call": 748.2213052730009,
+          "teardown": 0.362092141000943
+        },
+        "events_sha256": "d463b69ea52e76aea4deac55b3a437e622bf488435569483e8b34ff370943d5c",
+        "nodes": {
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_dimension_score_audit_uses_expected_prototype_samples": {
+            "index": 492,
+            "setup": 9.887999999591557e-05,
+            "call": 19.440117334999968,
+            "teardown": 0.000162894000027336
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_review_flags_are_exactly_large_absolute_deltas": {
+            "index": 493,
+            "setup": 0.00015254000004460977,
+            "call": 17.25106998700005,
+            "teardown": 0.00017962899994472536
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_preserves_source_observation_provenance": {
+            "index": 494,
+            "setup": 0.000150949999920158,
+            "call": 20.58136626099997,
+            "teardown": 0.00015835900012461934
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_2023_audit_does_not_reintroduce_missing_professional_countries": {
+            "index": 495,
+            "setup": 0.00011148899989166239,
+            "call": 17.88297928199995,
+            "teardown": 0.00025921299993569846
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_is_diagnostic_and_has_no_authoring_instruction": {
+            "index": 496,
+            "setup": 0.0001348749999579013,
+            "call": 18.96600694599988,
+            "teardown": 0.00033413300002393953
+          }
+        },
+        "fixtures": []
+      },
+      "12": {
+        "job": 151982312751,
+        "queue_proxy_s": 183,
+        "job_s": 578,
+        "selected": 333,
+        "test_process_wall_s": 543.9409904999999,
+        "collection_s": 25.07331793600008,
+        "phase_s": {
+          "setup": 29.281470162998176,
+          "call": 487.2041345909996,
+          "teardown": 0.036236000998542295
+        },
+        "events_sha256": "6a939c3a5ffc08515c7bdafc40eb240e85a573cceb0d0ccfe53d9b418a7df4bc",
+        "nodes": {
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_transfer_curve_is_explicit_monotone_and_hits_declared_points": {
+            "index": 60,
+            "setup": 8.072399998582114e-05,
+            "call": 0.0002608390000204963,
+            "teardown": 4.882199993971881e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical": {
+            "index": 61,
+            "setup": 5.8102999901166186e-05,
+            "call": 13.29076445699991,
+            "teardown": 0.0001108120000026247
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_recipe_coverage_matches_required_signal_intersections": {
+            "index": 62,
+            "setup": 5.882799996470567e-05,
+            "call": 27.585926853999922,
+            "teardown": 0.00010756199992556503
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_access_evidence_preserves_measured_country_ordering": {
+            "index": 63,
+            "setup": 8.952899997893837e-05,
+            "call": 13.304984966999996,
+            "teardown": 0.00011134900000797643
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_scores_require_both_components_and_never_fill_missing": {
+            "index": 64,
+            "setup": 7.087400001637434e-05,
+            "call": 13.87173309700006,
+            "teardown": 0.00010716600002069754
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_model_file_has_no_recipe_for_dimensions_not_measured_by_current_sources": {
+            "index": 65,
+            "setup": 6.460400004471012e-05,
+            "call": 0.00015395000002627057,
+            "teardown": 4.766699998981494e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_recipes_are_scale_dominant_in_model_v2": {
+            "index": 66,
+            "setup": 5.340100005923887e-05,
+            "call": 0.00029182700006913365,
+            "teardown": 4.75509999660062e-05
+          }
+        },
+        "fixtures": []
+      }
+    },
+    "input_group": "matching_manifest",
+    "checkout_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "different_from_manifest": {},
+    "assignment_vs_2192": {
+      "common_nodes": 5159,
+      "moved_nodes": 0,
+      "common_modules": 573,
+      "moved_modules": 0,
+      "moved_fifa_nodes": 0,
+      "added": 0,
+      "absent": 0
+    },
+    "skips": [
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+    ],
+    "successful_jobs": [
+      {
+        "id": 151979354318,
+        "name": "changes",
+        "status": "success",
+        "created": "2026-12-14T20:08:03Z",
+        "started": "2026-12-14T20:08:48Z",
+        "completed": "2026-12-14T20:08:56Z"
+      },
+      {
+        "id": 151979997589,
+        "name": "Frontend build + critical tests",
+        "status": "success",
+        "created": "2026-12-14T20:08:56Z",
+        "started": "2026-12-14T20:09:29Z",
+        "completed": "2026-12-14T20:10:38Z"
+      },
+      {
+        "id": 151979997855,
+        "name": "Backend preflight",
+        "status": "success",
+        "created": "2026-12-14T20:08:56Z",
+        "started": "2026-12-14T20:10:35Z",
+        "completed": "2026-12-14T20:12:07Z"
+      },
+      {
+        "id": 151979998046,
+        "name": "Focused backend preflight / Focused native and deterministic contracts",
+        "status": "success",
+        "created": "2026-12-14T20:08:56Z",
+        "started": "2026-12-14T20:09:21Z",
+        "completed": "2026-12-14T20:11:18Z"
+      },
+      {
+        "id": 151982312603,
+        "name": "Backend critical shard 2",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:12:11Z",
+        "completed": "2026-12-14T20:27:56Z"
+      },
+      {
+        "id": 151982312628,
+        "name": "Backend critical shard 1",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:12:33Z",
+        "completed": "2026-12-14T20:30:20Z"
+      },
+      {
+        "id": 151982312655,
+        "name": "Backend critical shard 4",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:23Z",
+        "completed": "2026-12-14T20:27:29Z"
+      },
+      {
+        "id": 151982312672,
+        "name": "Backend critical shard 6",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:13:07Z",
+        "completed": "2026-12-14T20:28:01Z"
+      },
+      {
+        "id": 151982312680,
+        "name": "Backend critical shard 5",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:32Z",
+        "completed": "2026-12-14T20:30:45Z"
+      },
+      {
+        "id": 151982312749,
+        "name": "Backend critical shard 3",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:14:39Z",
+        "completed": "2026-12-14T20:28:07Z"
+      },
+      {
+        "id": 151982312751,
+        "name": "Backend critical shard 12",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:10Z",
+        "completed": "2026-12-14T20:24:48Z"
+      },
+      {
+        "id": 151982312775,
+        "name": "Backend critical shard 9",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:13:42Z",
+        "completed": "2026-12-14T20:28:40Z"
+      },
+      {
+        "id": 151982312813,
+        "name": "Backend critical shard 11",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:13:23Z",
+        "completed": "2026-12-14T20:31:38Z"
+      },
+      {
+        "id": 151982312820,
+        "name": "Backend critical shard 7",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:40Z",
+        "completed": "2026-12-14T20:33:06Z"
+      },
+      {
+        "id": 151982312915,
+        "name": "Backend critical shard 0",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:13:06Z",
+        "completed": "2026-12-14T20:30:20Z"
+      },
+      {
+        "id": 151982313044,
+        "name": "Backend critical shard 8",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:46Z",
+        "completed": "2026-12-14T20:32:13Z"
+      },
+      {
+        "id": 151982313095,
+        "name": "Backend critical shard 10",
+        "status": "success",
+        "created": "2026-12-14T20:12:07Z",
+        "started": "2026-12-14T20:15:41Z",
+        "completed": "2026-12-14T20:32:30Z"
+      },
+      {
+        "id": 151997556810,
+        "name": "Backend PR critical",
+        "status": "success",
+        "created": "2026-12-14T20:33:06Z",
+        "started": "2026-12-14T20:33:08Z",
+        "completed": "2026-12-14T20:33:14Z"
+      }
+    ],
+    "run_created": "2026-12-14T20:08:02Z",
+    "run_updated": "2026-12-14T20:33:15Z",
+    "workflow_path": ".github/workflows/ci.yml",
+    "downloaded_zip_sha256": {
+      "critical-results-attempt-1.zip": "c09fd952462e33a33053f9c31d151ef1d1a152072a9216ad876165719b7df24d",
+      "pytest-collection-attempt-1.zip": "f8f3b79b40b42eb625501679e37993bd1c9de67ab85e2f93349d15c961f241bf",
+      "pytest-shard-0-attempt-1.zip": "e5f888c4d62faafb1ef752f14b29c9ad527839a6c8e463133e17dbc4d34f6cfd",
+      "pytest-shard-1-attempt-1.zip": "9e3ccd56674e3eb3806892e50c35f77dfa6aa89db0e1144e437efc59e2dd2160",
+      "pytest-shard-10-attempt-1.zip": "b303d731dd5fb07a7ba46fef9c905e9b0dcb5b4c593bb19377b6a9398574c490",
+      "pytest-shard-11-attempt-1.zip": "28db5f3dbbfd29c3c4679d0bc4564ed11622f8e9be1a2610f30c7d84ad6c43d5",
+      "pytest-shard-12-attempt-1.zip": "787b606c00b30e1640e059d2ead9e3517f80eddd92d950f56a61f2239255d498",
+      "pytest-shard-2-attempt-1.zip": "53066216d954716946ac3defa4d77fcc1829abfd00baa62f5d74954dd4a7946b",
+      "pytest-shard-3-attempt-1.zip": "7d2f88e0bd16542a7fde97e3caa425999d3d5eab8257b8a9e766f66ee2fe4bca",
+      "pytest-shard-4-attempt-1.zip": "52521b2c8c7f0e210fc6e35f0479978596faed26accdd221ae47e5de99890df6",
+      "pytest-shard-5-attempt-1.zip": "d674fa22598ee5d706152576c3d2aac9db2b058d0d816804e13616e5d074189f",
+      "pytest-shard-6-attempt-1.zip": "40bc86f8346393964b89dd2e4926793d18bd0fdb78dcc7a6d51718eec5ce5892",
+      "pytest-shard-7-attempt-1.zip": "e4657933c59dcd714626739393bccb3ab3c7a283642c3972bd1330786f8c8ad1",
+      "pytest-shard-8-attempt-1.zip": "f907d02f3b8ca0da29f2e2330f261907871d145c9aa6b751e721f13f7c312c0b",
+      "pytest-shard-9-attempt-1.zip": "4003c9184051b17685db78b1e0bea75721e3bb106cc1cb755515cabf141b6b2c"
+    },
+    "unmodified_earth_case": {
+      "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "shard": 1,
+      "job": 151982312628,
+      "phase_s": 816.8923156109998,
+      "module_blob": "f6a4367334304f196417deddfff8eeb07a778a65"
+    }
+  },
+  "candidate": {
+    "run_id": 49429857718,
+    "attempt": 1,
+    "checkout": "b9ac5a3d9c48fa1e5704df8fbd6dc4ca73ab38c0",
+    "pr_head": "30ed133d70cfcc8ab58703c21caf72fc8f3cbc50",
+    "environment": {
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "20261129.15.1"
+    },
+    "outcomes_sha256": "16a39d13319c6c7cf018297ff169045b8e1afcb1e9fc331ed1c0ad299994c3ec",
+    "outcomes": {
+      "passed": 5156,
+      "skipped": 5
+    },
+    "collection_s": 29.05691039,
+    "workload": {
+      "workflow_elapsed_s": 2639,
+      "all_successful_job_s": 11228,
+      "shard_job_s": 10998,
+      "shard_created_to_start_s": 5275,
+      "longest_shard_job_s": 1059,
+      "shard_test_process_s": 10618.529740109001,
+      "shard_phase_s": 10216.214813558,
+      "shard_collection_s": 373.677737075
+    },
+    "totals": {
+      "count": 36,
+      "first_s": 125.04943433999989,
+      "later_s": 0.19133790199998657,
+      "unchanged_s": 54.169902993999756,
+      "total_s": 179.41067523599963,
+      "builder_setups": 7,
+      "copies": 27,
+      "additional_guard_s": 0.0011698790001446469
+    },
+    "modules": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+        "shard": "6",
+        "count": 6,
+        "first_s": 38.95892699799998,
+        "later_s": 0.0008195980000209602,
+        "unchanged_s": 26.881665575999875,
+        "total_s": 65.84141217199988,
+        "builder_setups": 1,
+        "copies": 2
+      },
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+        "shard": "11",
+        "count": 5,
+        "first_s": 12.42284349900001,
+        "later_s": 0.004119165000020075,
+        "unchanged_s": 0,
+        "total_s": 12.42696266400003,
+        "builder_setups": 1,
+        "copies": 5
+      },
+      "tests/application/test_fifa_structural_feature_hypotheses.py": {
+        "shard": "10",
+        "count": 5,
+        "first_s": 16.987119268000015,
+        "later_s": 0.002160364000019399,
+        "unchanged_s": 0,
+        "total_s": 16.989279632000034,
+        "builder_setups": 1,
+        "copies": 5
+      },
+      "tests/application/test_fifa_prototype_signal_audit.py": {
+        "shard": "9",
+        "count": 4,
+        "first_s": 17.948654235999925,
+        "later_s": 0.005347049999841147,
+        "unchanged_s": 0,
+        "total_s": 17.954001285999766,
+        "builder_setups": 1,
+        "copies": 4
+      },
+      "tests/application/test_fifa_country_calibration_signals.py": {
+        "shard": "3",
+        "count": 5,
+        "first_s": 13.533671004999974,
+        "later_s": 0.10934673400004158,
+        "unchanged_s": 0,
+        "total_s": 13.643017739000015,
+        "builder_setups": 1,
+        "copies": 5
+      },
+      "tests/application/test_fifa_dimension_evidence_scores.py": {
+        "shard": "12",
+        "count": 7,
+        "first_s": 13.322243071000003,
+        "later_s": 0.03696536000006745,
+        "unchanged_s": 27.28220980200001,
+        "total_s": 40.64141823300008,
+        "builder_setups": 1,
+        "copies": 3
+      },
+      "tests/application/test_fifa_observation_identity_resolutions.py": {
+        "shard": "10",
+        "count": 4,
+        "first_s": 11.875976262999984,
+        "later_s": 0.03257963099997596,
+        "unchanged_s": 0.00602761599986934,
+        "total_s": 11.91458350999983,
+        "builder_setups": 1,
+        "copies": 3
+      }
+    },
+    "shards": {
+      "0": {
+        "job": 152159485270,
+        "queue_proxy_s": 775,
+        "job_s": 1000,
+        "selected": 2,
+        "test_process_wall_s": 979.230454797,
+        "collection_s": 30.438168333999997,
+        "phase_s": {
+          "setup": 0.003103434000010452,
+          "call": 946.474196566,
+          "teardown": 0.0003467239998826699
+        },
+        "events_sha256": "82c8e5579369c6b03afb16b09d8a135a7d687e5b9cd32fd7001eb5a738016072",
+        "nodes": {},
+        "fixtures": []
+      },
+      "1": {
+        "job": 152159485068,
+        "queue_proxy_s": 501,
+        "job_s": 869,
+        "selected": 416,
+        "test_process_wall_s": 834.080507019,
+        "collection_s": 22.898672981999994,
+        "phase_s": {
+          "setup": 34.83184517499825,
+          "call": 773.0518025230011,
+          "teardown": 1.1767324210006223
+        },
+        "events_sha256": "452656ebf5c13715883a7d585e0b6ce61f3ace2bd0c82955368041d1d46f6893",
+        "nodes": {},
+        "fixtures": []
+      },
+      "2": {
+        "job": 152159485139,
+        "queue_proxy_s": 234,
+        "job_s": 980,
+        "selected": 368,
+        "test_process_wall_s": 957.30175085,
+        "collection_s": 33.888445782000005,
+        "phase_s": {
+          "setup": 17.2109108629989,
+          "call": 904.0692568870012,
+          "teardown": 0.26605721800103765
+        },
+        "events_sha256": "706e2a4cc9a8759d78ee63af01704171d9404f819909e4099e47cfe567d38868",
+        "nodes": {},
+        "fixtures": []
+      },
+      "3": {
+        "job": 152159485166,
+        "queue_proxy_s": 680,
+        "job_s": 737,
+        "selected": 469,
+        "test_process_wall_s": 700.835353392,
+        "collection_s": 23.258989375,
+        "phase_s": {
+          "setup": 89.21111115600233,
+          "call": 585.9692274529999,
+          "teardown": 0.10168794699821149
+        },
+        "events_sha256": "3207b6694262c4eb798e955d89767d1e63907f00f8fa795b2961ee17cce88dab",
+        "nodes": {
+          "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling": {
+            "index": 150,
+            "setup": 13.53298028200004,
+            "call": 0.0006018359999870881,
+            "teardown": 8.888699994713534e-05
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts": {
+            "index": 151,
+            "setup": 0.02443817800008219,
+            "call": 0.00011479299996608461,
+            "teardown": 6.21839999439544e-05
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_professional_signals_keep_missing_and_partial_aggregates_missing": {
+            "index": 152,
+            "setup": 0.02406718000008823,
+            "call": 0.00010232800002540898,
+            "teardown": 8.617100002084044e-05
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_gbr_big_count_is_complete_non_overlapping_aggregate": {
+            "index": 153,
+            "setup": 0.024088772000027348,
+            "call": 9.619000002203393e-05,
+            "teardown": 5.9321999970052275e-05
+          },
+          "tests/application/test_fifa_country_calibration_signals.py::test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score": {
+            "index": 154,
+            "setup": 0.023547746999952324,
+            "call": 0.00010023699996963842,
+            "teardown": 0.012583631999973477
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:11::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py",
+            "seconds": 13.508141336999984
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:16::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+            "seconds": 0.02427862299998651
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:16::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts",
+            "seconds": 0.02415815400001975
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:16::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py::test_professional_signals_keep_missing_and_partial_aggregates_missing",
+            "seconds": 0.02383448499995211
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:16::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py::test_gbr_big_count_is_complete_non_overlapping_aggregate",
+            "seconds": 0.023872667999967234
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_country_calibration_signals.py:16::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_country_calibration_signals.py::test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score",
+            "seconds": 0.023300717000097393
+          }
+        ]
+      },
+      "4": {
+        "job": 152159485190,
+        "queue_proxy_s": 550,
+        "job_s": 723,
+        "selected": 281,
+        "test_process_wall_s": 690.9671751819999,
+        "collection_s": 23.376613142000025,
+        "phase_s": {
+          "setup": 51.52236286999835,
+          "call": 614.337746267,
+          "teardown": 0.07936051700139046
+        },
+        "events_sha256": "e3151f8be8714058ec77605476d2d7d2cd64e77d72562ffa320a555711743525",
+        "nodes": {},
+        "fixtures": []
+      },
+      "5": {
+        "job": 152159485169,
+        "queue_proxy_s": 153,
+        "job_s": 979,
+        "selected": 426,
+        "test_process_wall_s": 953.412489887,
+        "collection_s": 35.061781803,
+        "phase_s": {
+          "setup": 101.47848374599681,
+          "call": 814.3699347080002,
+          "teardown": 0.38458621900173284
+        },
+        "events_sha256": "2cd3be228add17d70f107be77fc5cee6a65d5f16020c501d86f1f434d042c9ff",
+        "nodes": {},
+        "fixtures": []
+      },
+      "6": {
+        "job": 152159485138,
+        "queue_proxy_s": 127,
+        "job_s": 969,
+        "selected": 260,
+        "test_process_wall_s": 941.9165512559999,
+        "collection_s": 40.63197448500001,
+        "phase_s": {
+          "setup": 73.2961110779997,
+          "call": 825.2674900579999,
+          "teardown": 0.05239606999987245
+        },
+        "events_sha256": "9d082943c18049a6f4bc7209fbfae5ca494a121be2fcef5ef01e8f3fd7925a75",
+        "nodes": {
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_fifa_2023_ranking_dataset_is_reproducible_and_registered": {
+            "index": 100,
+            "setup": 0.0001261450000242803,
+            "call": 6.950528587000008,
+            "teardown": 0.00015335499995217106
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_seed_preserves_exact_review_and_heldout_2023_values": {
+            "index": 101,
+            "setup": 0.00015197300001545955,
+            "call": 0.0003063510000060887,
+            "teardown": 8.337599996366407e-05
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_observations_are_validation_only_direct_mapped_outcomes": {
+            "index": 102,
+            "setup": 0.00011973400000897527,
+            "call": 0.0005080979999547708,
+            "teardown": 8.165200000576078e-05
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_country_evidence_admits_ranking_outcomes_without_changing_manual_partition": {
+            "index": 103,
+            "setup": 0.00011660699999538338,
+            "call": 19.929347792999977,
+            "teardown": 0.0001419049999640265
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate": {
+            "index": 104,
+            "setup": 38.95849855,
+            "call": 0.00032464499997786334,
+            "teardown": 0.00010380300000178977
+          },
+          "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance": {
+            "index": 105,
+            "setup": 0.0005138280000096529,
+            "call": 0.00010170899997774541,
+            "teardown": 0.00020406100003356187
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_2023_ranking_outcome_validation.py:31::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+            "seconds": 38.957371438999985
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_2023_ranking_outcome_validation.py:36::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate",
+            "seconds": 0.00025847199998452197
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_2023_ranking_outcome_validation.py:36::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+            "seconds": 0.00029834600002232037
+          }
+        ]
+      },
+      "7": {
+        "job": 152159485189,
+        "queue_proxy_s": 609,
+        "job_s": 746,
+        "selected": 299,
+        "test_process_wall_s": 711.154114615,
+        "collection_s": 23.221073921,
+        "phase_s": {
+          "setup": 56.04258212599851,
+          "call": 628.5357299070005,
+          "teardown": 0.8076867500000162
+        },
+        "events_sha256": "c3d7527700051d0d2eca8589dfc66f93098792ecca799d157ca45bf605a3cbc1",
+        "nodes": {},
+        "fixtures": []
+      },
+      "8": {
+        "job": 152159485284,
+        "queue_proxy_s": 24,
+        "job_s": 1059,
+        "selected": 318,
+        "test_process_wall_s": 1029.7356776679999,
+        "collection_s": 32.449390845,
+        "phase_s": {
+          "setup": 88.1802428669991,
+          "call": 906.779772936001,
+          "teardown": 0.24151800100125342
+        },
+        "events_sha256": "d67e87c7d0af5b88be260c3534f51d196de40ad12cf4bb44a84487fccc0adddd",
+        "nodes": {
+          "tests/application/test_fifa_report_fixtures.py::test_reports_are_private_even_after_failure_and_parallel_access": {
+            "index": 139,
+            "setup": 9.117500007960189e-05,
+            "call": 0.000594969000076162,
+            "teardown": 5.5081000027712435e-05
+          },
+          "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation": {
+            "index": 140,
+            "setup": 0.00018539400002737239,
+            "call": 0.00017773299987311475,
+            "teardown": 6.552700006068335e-05
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "monkeypatch.py:35::monkeypatch",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation",
+            "seconds": 2.4396000071646995e-05
+          }
+        ]
+      },
+      "9": {
+        "job": 152159485142,
+        "queue_proxy_s": 149,
+        "job_s": 874,
+        "selected": 512,
+        "test_process_wall_s": 850.444200928,
+        "collection_s": 32.024858357,
+        "phase_s": {
+          "setup": 88.63859530099936,
+          "call": 726.8474671540009,
+          "teardown": 0.6613889439994125
+        },
+        "events_sha256": "f97b0df2fff82524ac8cc4dc3bf0d5d8318bb0825e016049e0428226978aa571",
+        "nodes": {
+          "tests/application/test_fifa_prototype_signal_audit.py::test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings": {
+            "index": 116,
+            "setup": 17.948262494000005,
+            "call": 0.0002747629999930723,
+            "teardown": 0.00011697899992668681
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_2006_audit_preserves_measured_signal_vs_attribute_distinction": {
+            "index": 117,
+            "setup": 0.0013940830000365168,
+            "call": 0.0003118319999657615,
+            "teardown": 9.839299991654116e-05
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling": {
+            "index": 118,
+            "setup": 0.001354357999957756,
+            "call": 0.00010303199996997137,
+            "teardown": 9.262200001103338e-05
+          },
+          "tests/application/test_fifa_prototype_signal_audit.py::test_review_inversions_are_diagnostic_pairs_not_failure_flags": {
+            "index": 119,
+            "setup": 0.001331816000060826,
+            "call": 0.0001089840000076947,
+            "teardown": 0.0005519299999150462
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_prototype_signal_audit.py:11::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_prototype_signal_audit.py",
+            "seconds": 17.946413401999962
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_prototype_signal_audit.py:16::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_prototype_signal_audit.py::test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings",
+            "seconds": 0.0012018539999871791
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_prototype_signal_audit.py:16::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_prototype_signal_audit.py::test_2006_audit_preserves_measured_signal_vs_attribute_distinction",
+            "seconds": 0.001151289000063116
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_prototype_signal_audit.py:16::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_prototype_signal_audit.py::test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling",
+            "seconds": 0.0011324749999630512
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_prototype_signal_audit.py:16::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_prototype_signal_audit.py::test_review_inversions_are_diagnostic_pairs_not_failure_flags",
+            "seconds": 0.0011403800000380215
+          }
+        ]
+      },
+      "10": {
+        "job": 152159485191,
+        "queue_proxy_s": 536,
+        "job_s": 869,
+        "selected": 412,
+        "test_process_wall_s": 844.171529183,
+        "collection_s": 30.860212180000005,
+        "phase_s": {
+          "setup": 29.00268414199988,
+          "call": 782.3878164609988,
+          "teardown": 0.042602006999970854
+        },
+        "events_sha256": "f8180b0fd4dda05a45e5c0a4bc9efdecbbc51e6a08df97d553065d6e10ec44c2",
+        "nodes": {
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_fifa_identity_resolution_sets_cover_every_canonical_observation_once": {
+            "index": 69,
+            "setup": 11.862311085999977,
+            "call": 0.013542346000008365,
+            "teardown": 0.00012283099999876868
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_big_count_identity_resolution_counts_and_manual_boundaries": {
+            "index": 70,
+            "setup": 0.015117717000066477,
+            "call": 0.00042055999995227467,
+            "teardown": 8.463500000743807e-05
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_professional_identity_resolution_is_page_aware": {
+            "index": 71,
+            "setup": 0.01667398199992931,
+            "call": 0.0002016170000160855,
+            "teardown": 8.112000000437547e-05
+          },
+          "tests/application/test_fifa_observation_identity_resolutions.py::test_identity_contract_fails_closed_on_invalid_resolution_shapes": {
+            "index": 72,
+            "setup": 8.691799996540794e-05,
+            "call": 0.00016974999994090467,
+            "teardown": 0.0057709479999630275
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_simple_structural_hypotheses_are_rejected_on_review_set": {
+            "index": 78,
+            "setup": 16.986777554000014,
+            "call": 0.0002594229999886011,
+            "teardown": 8.22910000124466e-05
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_tradition_age_alone_does_not_explain_prototype_tradition": {
+            "index": 79,
+            "setup": 0.0004998889999114908,
+            "call": 7.203699999536184e-05,
+            "teardown": 5.956799998330098e-05
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_development_history_or_recency_alone_do_not_explain_quality": {
+            "index": 80,
+            "setup": 0.00035084800003915007,
+            "call": 6.371399990712234e-05,
+            "teardown": 5.6083000004036876e-05
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_heldout_validation_countries_never_enter_hypothesis_fit_rows": {
+            "index": 81,
+            "setup": 0.00032348800004911027,
+            "call": 7.2087000035026e-05,
+            "teardown": 5.7064000088757894e-05
+          },
+          "tests/application/test_fifa_structural_feature_hypotheses.py::test_rejection_does_not_claim_structural_features_are_irrelevant": {
+            "index": 82,
+            "setup": 0.00032436000003599474,
+            "call": 0.00013382800000272255,
+            "teardown": 0.00014739799996732472
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_observation_identity_resolutions.py:21::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_observation_identity_resolutions.py",
+            "seconds": 11.846359968999991
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_observation_identity_resolutions.py:26::sets",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_observation_identity_resolutions.py::test_fifa_identity_resolution_sets_cover_every_canonical_observation_once",
+            "seconds": 0.015415817000075549
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_observation_identity_resolutions.py:26::sets",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_observation_identity_resolutions.py::test_big_count_identity_resolution_counts_and_manual_boundaries",
+            "seconds": 0.014814911000030406
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_observation_identity_resolutions.py:26::sets",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_observation_identity_resolutions.py::test_professional_identity_resolution_is_page_aware",
+            "seconds": 0.016344817000003786
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:14::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py",
+            "seconds": 16.98602903799997
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_simple_structural_hypotheses_are_rejected_on_review_set",
+            "seconds": 0.00021225399996183114
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_tradition_age_alone_does_not_explain_prototype_tradition",
+            "seconds": 0.000201437999976406
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_development_history_or_recency_alone_do_not_explain_quality",
+            "seconds": 0.00021256499996979983
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_heldout_validation_countries_never_enter_hypothesis_fit_rows",
+            "seconds": 0.00019414700000197627
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_structural_feature_hypotheses.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_rejection_does_not_claim_structural_features_are_irrelevant",
+            "seconds": 0.00019638000003396883
+          }
+        ]
+      },
+      "11": {
+        "job": 152159485128,
+        "queue_proxy_s": 129,
+        "job_s": 659,
+        "selected": 934,
+        "test_process_wall_s": 625.542491814,
+        "collection_s": 22.879813362999997,
+        "phase_s": {
+          "setup": 185.24395735699716,
+          "call": 414.5353116750014,
+          "teardown": 0.19134645900217606
+        },
+        "events_sha256": "4810a9bce2ab101c89d9e0d023b95b32d975a39d9da594a4e04d470c33e5b810",
+        "nodes": {
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_dimension_score_audit_uses_expected_prototype_samples": {
+            "index": 510,
+            "setup": 12.422651090000045,
+            "call": 0.0001290349999862883,
+            "teardown": 6.33739999784666e-05
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_review_flags_are_exactly_large_absolute_deltas": {
+            "index": 511,
+            "setup": 0.0008399839999810865,
+            "call": 0.00024657799997385155,
+            "teardown": 6.02759999992486e-05
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_preserves_source_observation_provenance": {
+            "index": 512,
+            "setup": 0.0008019319999448271,
+            "call": 8.170700004939135e-05,
+            "teardown": 5.7008999988283904e-05
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_2023_audit_does_not_reintroduce_missing_professional_countries": {
+            "index": 513,
+            "setup": 0.0007906629999752113,
+            "call": 7.726500007265713e-05,
+            "teardown": 5.33850000010716e-05
+          },
+          "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_is_diagnostic_and_has_no_authoring_instruction": {
+            "index": 514,
+            "setup": 0.000759765999987394,
+            "call": 7.259100004830543e-05,
+            "teardown": 0.00027800899999874673
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:14::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py",
+            "seconds": 12.421667985999989
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_dimension_score_audit_uses_expected_prototype_samples",
+            "seconds": 0.0006080429999428816
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_review_flags_are_exactly_large_absolute_deltas",
+            "seconds": 0.000652350999985174
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_preserves_source_observation_provenance",
+            "seconds": 0.0006574949999276214
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_2023_audit_does_not_reintroduce_missing_professional_countries",
+            "seconds": 0.0006484729999556293
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_score_prototype_audit.py:19::audit",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_is_diagnostic_and_has_no_authoring_instruction",
+            "seconds": 0.0006261199999926248
+          }
+        ]
+      },
+      "12": {
+        "job": 152159485219,
+        "queue_proxy_s": 808,
+        "job_s": 534,
+        "selected": 464,
+        "test_process_wall_s": 499.737443518,
+        "collection_s": 22.687742505999978,
+        "phase_s": {
+          "setup": 43.39471452099974,
+          "call": 431.4391623039984,
+          "teardown": 0.08748474600105283
+        },
+        "events_sha256": "0f60a6c7d2b4b94f66a02577361543278be54946af6377caf6781de33780de66",
+        "nodes": {
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_transfer_curve_is_explicit_monotone_and_hits_declared_points": {
+            "index": 51,
+            "setup": 7.322600004044943e-05,
+            "call": 0.0002808790000017325,
+            "teardown": 4.581799998959468e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical": {
+            "index": 52,
+            "setup": 13.321722336999983,
+            "call": 0.0004348390000359359,
+            "teardown": 8.589499998379324e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_recipe_coverage_matches_required_signal_intersections": {
+            "index": 53,
+            "setup": 0.00011123400008727913,
+            "call": 27.273600657999964,
+            "teardown": 0.00015572300003441342
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_access_evidence_preserves_measured_country_ordering": {
+            "index": 54,
+            "setup": 0.019363649999945665,
+            "call": 0.0001261439999780123,
+            "teardown": 6.592200008981308e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_scores_require_both_components_and_never_fill_missing": {
+            "index": 55,
+            "setup": 0.017235561000006783,
+            "call": 8.839400004490017e-05,
+            "teardown": 8.568900000227586e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_model_file_has_no_recipe_for_dimensions_not_measured_by_current_sources": {
+            "index": 56,
+            "setup": 8.468600003652682e-05,
+            "call": 0.00018634099990322284,
+            "teardown": 5.037000005359005e-05
+          },
+          "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_recipes_are_scale_dominant_in_model_v2": {
+            "index": 57,
+            "setup": 5.5594999935237865e-05,
+            "call": 0.00025023899991083454,
+            "teardown": 0.007315033000054427
+          }
+        },
+        "fixtures": [
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_evidence_scores.py:19::_report_copies",
+            "scope": "module",
+            "owner_node_id": "tests/application/test_fifa_dimension_evidence_scores.py",
+            "seconds": 13.303759129000014
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_evidence_scores.py:24::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_evidence_scores.py::test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical",
+            "seconds": 0.017491617000018778
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_evidence_scores.py:24::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_evidence_scores.py::test_access_evidence_preserves_measured_country_ordering",
+            "seconds": 0.018981080999992628
+          },
+          {
+            "kind": "fixture_setup",
+            "fixture": "tests/application/test_fifa_dimension_evidence_scores.py:24::result",
+            "scope": "function",
+            "owner_node_id": "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_scores_require_both_components_and_never_fill_missing",
+            "seconds": 0.016990435000025172
+          }
+        ]
+      }
+    },
+    "input_group": "trial",
+    "checkout_tree": "4af062876368d225a4e02c4386c62c42fe4addb2",
+    "different_from_manifest": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": "1c14f5c0e64680bdabde731494bb200c065cf0b1",
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": "4061d0b52a41c97a1d2e612ed7eceb3ef3f532ef",
+      "tests/application/test_fifa_structural_feature_hypotheses.py": "fc56917730adeb673a4af69e3cc75e78cb51f3c6",
+      "tests/application/test_fifa_prototype_signal_audit.py": "3f8572852cd6f9d5343ad15806bc17390d89c252",
+      "tests/application/test_fifa_country_calibration_signals.py": "30f67338131fb66180a229055d7150d90aa8b962",
+      "tests/application/test_fifa_dimension_evidence_scores.py": "107bd4984e77ff5b09c53bfdb2216e6e195ca53c",
+      "tests/application/test_fifa_observation_identity_resolutions.py": "247405af776415f35f38a54effce4f784cca1941"
+    },
+    "assignment_vs_2192": {
+      "common_nodes": 5159,
+      "moved_nodes": 2678,
+      "common_modules": 573,
+      "moved_modules": 342,
+      "moved_fifa_nodes": 0,
+      "added": 2,
+      "absent": 0
+    },
+    "skips": [
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+    ],
+    "successful_jobs": [
+      {
+        "id": 152151841752,
+        "name": "changes",
+        "status": "success",
+        "created": "2026-12-15T00:31:37Z",
+        "started": "2026-12-15T00:34:49Z",
+        "completed": "2026-12-15T00:34:57Z"
+      },
+      {
+        "id": 152153623166,
+        "name": "Backend preflight",
+        "status": "success",
+        "created": "2026-12-15T00:34:57Z",
+        "started": "2026-12-15T00:44:12Z",
+        "completed": "2026-12-15T00:45:52Z"
+      },
+      {
+        "id": 152153623464,
+        "name": "Focused backend preflight / Focused native and deterministic contracts",
+        "status": "success",
+        "created": "2026-12-15T00:34:57Z",
+        "started": "2026-12-15T00:42:58Z",
+        "completed": "2026-12-15T00:44:53Z"
+      },
+      {
+        "id": 152159485068,
+        "name": "Backend critical shard 1",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:54:13Z",
+        "completed": "2026-12-15T01:08:42Z"
+      },
+      {
+        "id": 152159485128,
+        "name": "Backend critical shard 11",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:48:01Z",
+        "completed": "2026-12-15T00:59:00Z"
+      },
+      {
+        "id": 152159485138,
+        "name": "Backend critical shard 6",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:47:59Z",
+        "completed": "2026-12-15T01:04:08Z"
+      },
+      {
+        "id": 152159485139,
+        "name": "Backend critical shard 2",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:49:46Z",
+        "completed": "2026-12-15T01:06:06Z"
+      },
+      {
+        "id": 152159485142,
+        "name": "Backend critical shard 9",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:48:21Z",
+        "completed": "2026-12-15T01:02:55Z"
+      },
+      {
+        "id": 152159485166,
+        "name": "Backend critical shard 3",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:57:12Z",
+        "completed": "2026-12-15T01:09:29Z"
+      },
+      {
+        "id": 152159485169,
+        "name": "Backend critical shard 5",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:48:25Z",
+        "completed": "2026-12-15T01:04:44Z"
+      },
+      {
+        "id": 152159485189,
+        "name": "Backend critical shard 7",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:56:01Z",
+        "completed": "2026-12-15T01:08:27Z"
+      },
+      {
+        "id": 152159485190,
+        "name": "Backend critical shard 4",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:55:02Z",
+        "completed": "2026-12-15T01:07:05Z"
+      },
+      {
+        "id": 152159485191,
+        "name": "Backend critical shard 10",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:54:48Z",
+        "completed": "2026-12-15T01:09:17Z"
+      },
+      {
+        "id": 152159485219,
+        "name": "Backend critical shard 12",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:59:20Z",
+        "completed": "2026-12-15T01:08:14Z"
+      },
+      {
+        "id": 152159485270,
+        "name": "Backend critical shard 0",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:58:47Z",
+        "completed": "2026-12-15T01:15:27Z"
+      },
+      {
+        "id": 152159485284,
+        "name": "Backend critical shard 8",
+        "status": "success",
+        "created": "2026-12-15T00:45:52Z",
+        "started": "2026-12-15T00:46:16Z",
+        "completed": "2026-12-15T01:03:55Z"
+      },
+      {
+        "id": 152175043410,
+        "name": "Backend PR critical",
+        "status": "success",
+        "created": "2026-12-15T01:15:27Z",
+        "started": "2026-12-15T01:15:29Z",
+        "completed": "2026-12-15T01:15:36Z"
+      }
+    ],
+    "run_created": "2026-12-15T00:31:37Z",
+    "run_updated": "2026-12-15T01:15:36Z",
+    "workflow_path": ".github/workflows/ci.yml",
+    "downloaded_zip_sha256": {
+      "critical-results-attempt-1.zip": "8d454bb55614350af16c2007a18f0501e42d1b68c2db2596634799b93f7f0804",
+      "pytest-collection-attempt-1.zip": "471a6d75bedf113ded24f2ee060a282fef237cecc4b80cd7fe086b568099d686",
+      "pytest-shard-0-attempt-1.zip": "4dee29ba1610fd49cad96e6de669058fbc7f258d778cf44ebd38ad871728e38b",
+      "pytest-shard-1-attempt-1.zip": "22c5fae6e40d73419c84631685f1da9d55bc816dbb5dd0fd6858432f36469dac",
+      "pytest-shard-10-attempt-1.zip": "4713d84a0d441dbe569d4388f7feb57f238b3098817e030a8cf13be9fbd2f249",
+      "pytest-shard-11-attempt-1.zip": "5756df90c1973bde9e571a1fc786d04d738a56150fe9fdb5b3c12195b4906ca5",
+      "pytest-shard-12-attempt-1.zip": "73e138a845bad37faf64011f5261fe16b7a414333c3a0ac93874daa326df5e16",
+      "pytest-shard-2-attempt-1.zip": "d5c44ade1cb4077c091e2622bcdc423654ffad06f9f92dcd32295447ffa412d8",
+      "pytest-shard-3-attempt-1.zip": "1c66c2608e68fd045237aca0c8eac68110aaa07f7832541f1dd57d8764f6d6cd",
+      "pytest-shard-4-attempt-1.zip": "17345742089dbde04fedcbdc3376290249e15279d0916e505b29931f73f13ac9",
+      "pytest-shard-5-attempt-1.zip": "7bdf9199ee40834be13647b510ee7c7ac2ca0424be859639cb181322156990e8",
+      "pytest-shard-6-attempt-1.zip": "e192cc579cd8cd24c71d68a5e5906788ae2622ac70afe0e427a5a91d1412ccd4",
+      "pytest-shard-7-attempt-1.zip": "91025a2cb4dc1f932eaefe17ffb8248ed4e717a94ca1ba91bd92297cc83604ab",
+      "pytest-shard-8-attempt-1.zip": "655800f44f185385c66f848c79aa3412e4de24734660f66ca1cdb794aa0bd547",
+      "pytest-shard-9-attempt-1.zip": "8d7dd5c45135c1da4ff7f18cc7041d40f602f55d9630d5cd78645bbb25666393"
+    },
+    "unmodified_earth_case": {
+      "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+      "shard": 1,
+      "job": 152159485068,
+      "phase_s": 682.8730150079999,
+      "module_blob": "f6a4367334304f196417deddfff8eeb07a778a65"
+    }
+  },
+  "observed_phase_difference_including_guards_s": 336.26228682499993,
+  "scope": {
+    "description": "Each attempt verified against its own reference collection. Independent hosted observations. No transfer or replay of acceptance across SHAs.",
+    "inputs": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": "5f1a8db2e9a5c78510a89d890284e9352fc042d2",
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": "8de89e153c4f3f6cdf7283e97747b2a3de01935c",
+      "tests/application/test_fifa_structural_feature_hypotheses.py": "cfaee344eb643e2a8c8beedf382dd434ea2f7c05",
+      "tests/application/test_fifa_prototype_signal_audit.py": "a59ed95a72cb08d26c351c6e1ce4d3d63b0e4ccc",
+      "tests/application/test_fifa_country_calibration_signals.py": "eb773790b1b46eb968a8ef223f8e3db4f5d4d990",
+      "tests/application/test_fifa_dimension_evidence_scores.py": "19fa9cadfd43e40a049ff0e4d6d661d585401972",
+      "tests/application/test_fifa_observation_identity_resolutions.py": "e1bcbf4cfaf80258e30e7e5e7a2cc15b0bd762c2",
+      "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "scripts": "acb713b5a191364d14813d3fdef738b1ec5c7348",
+      "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+      ".github/requirements/fast-ci-linux.lock.txt": "b5494179da63434da3cbd1c35382d852daee3055",
+      ".github/workflows/ci.yml": "5ffb473faceec1b6e8033a8c1567b001932a9aaf",
+      "pyproject.toml": "cef42443006b35b7866dbfd6eb638f0a5fb5a91b",
+      "tests/conftest.py": "5855edd80a6521cdf191ba12f68d57f225b5d5fd",
+      "tests/application/conftest.py": null,
+      "tests/__init__.py": "3607d07a4bc9cd34d600c623604ce294f984ecc3",
+      "tools/pytest_telemetry.py": "43ae028946ff5ea2a0cf00159070d08a0575cff7",
+      "tools/run_pr_critical_shard.py": "d1c21c6c72e57820b435f493928f9cbaf699ab59",
+      "tools/fast_ci_observed_module_seconds.json": "760de5f41f57e4f883c5c9aee25be4d8729a946e",
+      "tools/verify_critical_matrix.py": "11fc5961e5cc282d2e3b12de94b71e38476ba202"
+    },
+    "module_order": [
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+      "tests/application/test_fifa_dimension_score_prototype_audit.py",
+      "tests/application/test_fifa_structural_feature_hypotheses.py",
+      "tests/application/test_fifa_prototype_signal_audit.py",
+      "tests/application/test_fifa_country_calibration_signals.py",
+      "tests/application/test_fifa_dimension_evidence_scores.py",
+      "tests/application/test_fifa_observation_identity_resolutions.py"
+    ],
+    "assignment": "One partition per module in each job plan. Node indices are zero-based in the emitted shard selection.",
+    "phase_unit": "seconds including setup, call and teardown. Fixture timers are nested.",
+    "queue_proxy": "Started minus created, in whole seconds per job. This includes scheduling delays and is separate from billing.",
+    "attempt_status": "The source data for each run are the successful attempt 1 GitHub artifacts and job metadata.",
+    "case_index_reference": "measurements.json nodes and modules.<path>.using_copy in the same directory",
+    "exact_observed_order": "Within each module the setup/call/teardown phase sequence matched the ordered nodes in the reference.",
+    "controller_base": "642e209574408af660c8c44713e6e6133812aad9",
+    "changed_paths": [
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/README.md",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/actions.json",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/callers.json",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/configuration.json",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/controls.json",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/controls.py",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/fixtures.py",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/graph.py",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/measurements.json",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/proof.py",
+      "docs/diagnostics/test_suite22_overnight/fifa_fixtures/review-graph.jsonl",
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+      "tests/application/test_fifa_country_calibration_signals.py",
+      "tests/application/test_fifa_dimension_evidence_scores.py",
+      "tests/application/test_fifa_dimension_score_prototype_audit.py",
+      "tests/application/test_fifa_observation_identity_resolutions.py",
+      "tests/application/test_fifa_prototype_signal_audit.py",
+      "tests/application/test_fifa_report_fixtures.py",
+      "tests/application/test_fifa_structural_feature_hypotheses.py",
+      "tests/support/fifa_reports.py"
+    ],
+    "trial_added_blobs": {
+      "tests/application/test_fifa_report_fixtures.py": "3d51fc35d270853aca52d3fda6153a2dece3b8c2",
+      "tests/support/fifa_reports.py": "b606d6a1e7fd31782e5ab89589255d529c40d0c8"
+    }
+  },
+  "references": [
+    {
+      "run_id": 49327686198,
+      "attempt": 1,
+      "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "pr_head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+      "outcomes": {
+        "passed": 5111,
+        "skipped": 5
+      },
+      "collection_s": 22.985185204000004,
+      "totals": {
+        "count": 36,
+        "first_s": 126.08361423900016,
+        "later_s": 334.76830730200004,
+        "unchanged_s": 55.66262704100018,
+        "total_s": 516.5145485820003,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "other_source_or_selection",
+      "checkout_tree": "dd2203ca19dd2dad760645b6275d954c2f2da75a",
+      "different_from_manifest": {
+        "src": "dc52ff42d8cad95fa4450b9be6fe9b545df3c18f",
+        "tools/run_pr_critical_shard.py": "aa2a9473e4512ec8e75f6510654220ba4d5967c0"
+      },
+      "assignment_vs_2192": {
+        "common_nodes": 5116,
+        "moved_nodes": 4588,
+        "common_modules": 568,
+        "moved_modules": 500,
+        "moved_fifa_nodes": 25,
+        "added": 0,
+        "absent": 43
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 33.44166612499993,
+          "later_s": 33.75046879399997,
+          "unchanged_s": 23.15012422299992,
+          "total_s": 90.34225914199982,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654136
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "12",
+          "count": 5,
+          "first_s": 13.840740223000012,
+          "later_s": 57.11175700300009,
+          "unchanged_s": 0,
+          "total_s": 70.9524972260001,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654297
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "9",
+          "count": 5,
+          "first_s": 16.86229685100011,
+          "later_s": 67.05056268599992,
+          "unchanged_s": 0,
+          "total_s": 83.91285953700003,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654385
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "4",
+          "count": 4,
+          "first_s": 17.995504653000012,
+          "later_s": 51.3917775230002,
+          "unchanged_s": 0,
+          "total_s": 69.38728217600021,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654525
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 17.741595357000165,
+          "later_s": 69.78311569099958,
+          "unchanged_s": 0,
+          "total_s": 87.52471104799974,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654312
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "5",
+          "count": 7,
+          "first_s": 17.003384712999946,
+          "later_s": 34.428955054000085,
+          "unchanged_s": 32.512179963000335,
+          "total_s": 83.94451973000037,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654202
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "1",
+          "count": 4,
+          "first_s": 9.198426316999985,
+          "later_s": 21.25167055100019,
+          "unchanged_s": 0.0003228549999221286,
+          "total_s": 30.450419723000095,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151789654268
+        }
+      }
+    },
+    {
+      "run_id": 49352475009,
+      "attempt": 1,
+      "checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "pr_head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "collection_s": 28.288357216,
+      "totals": {
+        "count": 36,
+        "first_s": 122.48147936999999,
+        "later_s": 314.80894458800014,
+        "unchanged_s": 52.36644129000024,
+        "total_s": 489.6568652480004,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "other_source_or_selection",
+      "checkout_tree": "fdfbb63e2f63b77333fb778e349cec45630c5d37",
+      "different_from_manifest": {
+        "src": "f9c08a5bd22c551729a751e60acd003ac64aec22",
+        "scripts": "821ab1f0aafba247a7846e06331de04785c35810"
+      },
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 4472,
+        "common_modules": 573,
+        "moved_modules": 482,
+        "moved_fifa_nodes": 4,
+        "added": 236,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 36.8136652180001,
+          "later_s": 38.09570993800014,
+          "unchanged_s": 24.014735276000238,
+          "total_s": 98.92411043200048,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225668
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "11",
+          "count": 5,
+          "first_s": 14.222230094999873,
+          "later_s": 54.927488866999965,
+          "unchanged_s": 0,
+          "total_s": 69.14971896199984,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225576
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 16.672977323000055,
+          "later_s": 68.3567272659999,
+          "unchanged_s": 0,
+          "total_s": 85.02970458899995,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225675
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "9",
+          "count": 4,
+          "first_s": 18.18756684799996,
+          "later_s": 52.891521153999975,
+          "unchanged_s": 0,
+          "total_s": 71.07908800199993,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879227901
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 13.49948588199993,
+          "later_s": 52.950404651999975,
+          "unchanged_s": 0,
+          "total_s": 66.4498905339999,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225652
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "12",
+          "count": 7,
+          "first_s": 14.119940536000058,
+          "later_s": 28.1661723750002,
+          "unchanged_s": 28.351369911999996,
+          "total_s": 70.63748282300025,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225801
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "12",
+          "count": 4,
+          "first_s": 8.965613468000015,
+          "later_s": 19.420920335999995,
+          "unchanged_s": 0.0003361020000056669,
+          "total_s": 28.386869906000015,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 151879225801
+        }
+      }
+    },
+    {
+      "run_id": 49399212682,
+      "attempt": 1,
+      "checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "pr_head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "outcomes": {
+        "passed": 5154,
+        "skipped": 5
+      },
+      "collection_s": 27.590260433000005,
+      "totals": {
+        "count": 36,
+        "first_s": 123.83003216999998,
+        "later_s": 324.49553454,
+        "unchanged_s": 55.45722217199989,
+        "total_s": 503.78278888199986,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "matching_manifest",
+      "checkout_tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "different_from_manifest": {},
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 0,
+        "common_modules": 573,
+        "moved_modules": 0,
+        "moved_fifa_nodes": 0,
+        "added": 0,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 31.955475778999983,
+          "later_s": 31.588670429000047,
+          "unchanged_s": 22.27338776499988,
+          "total_s": 85.81753397299991,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136516
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "11",
+          "count": 5,
+          "first_s": 15.23144695499991,
+          "later_s": 59.0637700719999,
+          "unchanged_s": 0,
+          "total_s": 74.29521702699981,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136512
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 17.180609922000144,
+          "later_s": 68.43151129300031,
+          "unchanged_s": 0,
+          "total_s": 85.61212121500046,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136561
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "9",
+          "count": 4,
+          "first_s": 18.6887235800001,
+          "later_s": 55.03950338699974,
+          "unchanged_s": 0,
+          "total_s": 73.72822696699984,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136544
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 12.297577921999846,
+          "later_s": 52.42541370399999,
+          "unchanged_s": 0,
+          "total_s": 64.72299162599984,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136448
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "12",
+          "count": 7,
+          "first_s": 15.284184613999969,
+          "later_s": 32.87391171599995,
+          "unchanged_s": 33.18348012500002,
+          "total_s": 81.34157645499994,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136627
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "10",
+          "count": 4,
+          "first_s": 13.192013398000029,
+          "later_s": 25.07275393900005,
+          "unchanged_s": 0.0003542819999893254,
+          "total_s": 38.26512161900007,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152046136561
+        }
+      }
+    },
+    {
+      "run_id": 49400903818,
+      "attempt": 1,
+      "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "pr_head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "collection_s": 34.44569971599999,
+      "totals": {
+        "count": 36,
+        "first_s": 121.8873515959998,
+        "later_s": 326.88168079700006,
+        "unchanged_s": 54.602449078999825,
+        "total_s": 503.3714814719997,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "other_source_or_selection",
+      "checkout_tree": "41ccb9bc477b3080d2e93ddcf48b84dfdf3338ba",
+      "different_from_manifest": {
+        "src": "f9c08a5bd22c551729a751e60acd003ac64aec22",
+        "scripts": "821ab1f0aafba247a7846e06331de04785c35810"
+      },
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 4472,
+        "common_modules": 573,
+        "moved_modules": 482,
+        "moved_fifa_nodes": 4,
+        "added": 236,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 26.1999819130001,
+          "later_s": 27.457597677999956,
+          "unchanged_s": 17.988196420999884,
+          "total_s": 71.64577601199994,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051570464
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "11",
+          "count": 5,
+          "first_s": 16.982594801999994,
+          "later_s": 67.68841573900022,
+          "unchanged_s": 0,
+          "total_s": 84.67101054100021,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051571505
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 16.183684950000043,
+          "later_s": 59.20515554499991,
+          "unchanged_s": 0,
+          "total_s": 75.38884049499995,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051570732
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "9",
+          "count": 4,
+          "first_s": 17.496991497999943,
+          "later_s": 50.02151602499998,
+          "unchanged_s": 0,
+          "total_s": 67.51850752299993,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051570978
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 15.893914969999855,
+          "later_s": 62.81772942099997,
+          "unchanged_s": 0,
+          "total_s": 78.71164439099982,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051571293
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "12",
+          "count": 7,
+          "first_s": 17.71266151799989,
+          "later_s": 34.966745314000036,
+          "unchanged_s": 36.61386955899991,
+          "total_s": 89.29327639099984,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051571044
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "12",
+          "count": 4,
+          "first_s": 11.417521944999976,
+          "later_s": 24.724521074999984,
+          "unchanged_s": 0.00038309900003241637,
+          "total_s": 36.14242611899999,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152051571044
+        }
+      }
+    },
+    {
+      "run_id": 49401722908,
+      "attempt": 1,
+      "checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "pr_head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "803e2ba456a4ab282af7ec8b9e9259e779c68aa9ac35791296a71f084facf596",
+      "outcomes": {
+        "passed": 5156,
+        "skipped": 5
+      },
+      "collection_s": 21.378007457000024,
+      "totals": {
+        "count": 36,
+        "first_s": 122.38709137500013,
+        "later_s": 323.89441675600006,
+        "unchanged_s": 49.275563532000035,
+        "total_s": 495.5570716630002,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "other_source_or_selection",
+      "checkout_tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+      "different_from_manifest": {
+        "src": "92d72794559531de8b9d2ca50635886761c47771"
+      },
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 3594,
+        "common_modules": 573,
+        "moved_modules": 432,
+        "moved_fifa_nodes": 0,
+        "added": 2,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 31.86918004000006,
+          "later_s": 32.708723963999944,
+          "unchanged_s": 22.607573295000066,
+          "total_s": 87.18547729900007,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931205
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "11",
+          "count": 5,
+          "first_s": 13.141917572999887,
+          "later_s": 52.5129116170001,
+          "unchanged_s": 0,
+          "total_s": 65.65482918999999,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931093
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 16.18353643099988,
+          "later_s": 62.48447526899997,
+          "unchanged_s": 0,
+          "total_s": 78.66801169999985,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931052
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "9",
+          "count": 4,
+          "first_s": 18.235135550999985,
+          "later_s": 53.55155704200001,
+          "unchanged_s": 0,
+          "total_s": 71.786692593,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931159
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 18.842808037000168,
+          "later_s": 76.42323893800017,
+          "unchanged_s": 0,
+          "total_s": 95.26604697500034,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931043
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "12",
+          "count": 7,
+          "first_s": 13.348408035999967,
+          "later_s": 24.797965918999978,
+          "unchanged_s": 26.66760317500001,
+          "total_s": 64.81397712999996,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931266
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "10",
+          "count": 4,
+          "first_s": 10.766105707000179,
+          "later_s": 21.41554400699988,
+          "unchanged_s": 0.0003870619999588598,
+          "total_s": 32.18203677600002,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152054931052
+        }
+      }
+    },
+    {
+      "run_id": 49423440632,
+      "attempt": 1,
+      "checkout": "0d30a095ddb5122bebffb06c506c4d95dfdef6da",
+      "pr_head": "c827548a1d7ebf9b60070289402df972a00acf34",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "736a4f046fc75734b8664fac3364b013016bf8d748a0134023b05932a1559055",
+      "outcomes": {
+        "passed": 5208,
+        "skipped": 5
+      },
+      "collection_s": 32.43188631700001,
+      "totals": {
+        "count": 36,
+        "first_s": 126.20084895200034,
+        "later_s": 340.9982985729998,
+        "unchanged_s": 52.76506230300026,
+        "total_s": 519.9642098280003,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "other_source_or_selection",
+      "checkout_tree": "0031b4ec9bfa902e0684436f62612f137a713036",
+      "different_from_manifest": {
+        "pyproject.toml": "d43f1e1b1b888fc17a71e95c61c1f8a24a9405da",
+        "tools/run_pr_critical_shard.py": "2629913e3b80d098a6da518e920d03ec3412d361",
+        "tools/fast_ci_observed_module_seconds.json": "52ea30050462a7b0e445447ff7ce1a58669ede43"
+      },
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 4371,
+        "common_modules": 573,
+        "moved_modules": 518,
+        "moved_fifa_nodes": 36,
+        "added": 54,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "11",
+          "count": 6,
+          "first_s": 31.5129540060002,
+          "later_s": 31.73782290799977,
+          "unchanged_s": 21.835821278000367,
+          "total_s": 85.08659819200034,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134221975
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 17.31419616700009,
+          "later_s": 66.85553476599989,
+          "unchanged_s": 0,
+          "total_s": 84.16973093299998,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134221997
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "5",
+          "count": 5,
+          "first_s": 13.952886148000061,
+          "later_s": 57.506255731000124,
+          "unchanged_s": 0,
+          "total_s": 71.45914187900019,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134222113
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "2",
+          "count": 4,
+          "first_s": 18.80661460400006,
+          "later_s": 53.44558654499997,
+          "unchanged_s": 0,
+          "total_s": 72.25220114900003,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134222048
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "6",
+          "count": 5,
+          "first_s": 19.58767113199997,
+          "later_s": 78.21125814200008,
+          "unchanged_s": 0,
+          "total_s": 97.79892927400005,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134222091
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "8",
+          "count": 7,
+          "first_s": 15.02361429899986,
+          "later_s": 31.524728393000032,
+          "unchanged_s": 30.928894067999977,
+          "total_s": 77.47723675999987,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134222316
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "8",
+          "count": 4,
+          "first_s": 10.002912596000101,
+          "later_s": 21.717112087999908,
+          "unchanged_s": 0.00034695699991971196,
+          "total_s": 31.72037164099993,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152134222316
+        }
+      }
+    },
+    {
+      "run_id": 49425682271,
+      "attempt": 1,
+      "checkout": "af71238e1b65a85b03bfeb0448fc2f88492e6f48",
+      "pr_head": "e276d4d82d52b9d33035219471c52c5db9589f9f",
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "outcomes_sha256": "fde20362a5e2cf9d29d4a2e56704887d6aaf193e8b249fe76f3c332c05f8d45c",
+      "outcomes": {
+        "passed": 5167,
+        "skipped": 5
+      },
+      "collection_s": 27.586625067,
+      "totals": {
+        "count": 36,
+        "first_s": 120.29574935200026,
+        "later_s": 322.1071846169998,
+        "unchanged_s": 53.43878846999985,
+        "total_s": 495.8417224389999,
+        "builder_setups": 0,
+        "copies": 0,
+        "additional_guard_s": 0
+      },
+      "input_group": "matching_manifest",
+      "checkout_tree": "835f8f1b3250a6c80f08b1062d2d73f4c327b686",
+      "different_from_manifest": {},
+      "assignment_vs_2192": {
+        "common_nodes": 5159,
+        "moved_nodes": 3812,
+        "common_modules": 573,
+        "moved_modules": 439,
+        "moved_fifa_nodes": 0,
+        "added": 13,
+        "absent": 0
+      },
+      "skips": [
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+      ],
+      "modules": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+          "shard": "6",
+          "count": 6,
+          "first_s": 27.60084218199995,
+          "later_s": 27.833938044999968,
+          "unchanged_s": 18.435209036999822,
+          "total_s": 73.86998926399974,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454477
+        },
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+          "shard": "11",
+          "count": 5,
+          "first_s": 15.58664529300006,
+          "later_s": 65.38178405100018,
+          "unchanged_s": 0,
+          "total_s": 80.96842934400024,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454424
+        },
+        "tests/application/test_fifa_structural_feature_hypotheses.py": {
+          "shard": "10",
+          "count": 5,
+          "first_s": 17.565253809999945,
+          "later_s": 67.56225661699966,
+          "unchanged_s": 0,
+          "total_s": 85.1275104269996,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454434
+        },
+        "tests/application/test_fifa_prototype_signal_audit.py": {
+          "shard": "9",
+          "count": 4,
+          "first_s": 13.014200974000119,
+          "later_s": 39.00502922299984,
+          "unchanged_s": 0,
+          "total_s": 52.019230196999956,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454416
+        },
+        "tests/application/test_fifa_country_calibration_signals.py": {
+          "shard": "3",
+          "count": 5,
+          "first_s": 17.357637915000055,
+          "later_s": 64.54302777900011,
+          "unchanged_s": 0,
+          "total_s": 81.90066569400017,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454446
+        },
+        "tests/application/test_fifa_dimension_evidence_scores.py": {
+          "shard": "12",
+          "count": 7,
+          "first_s": 17.02987242600011,
+          "later_s": 34.749948389999986,
+          "unchanged_s": 35.003158135000035,
+          "total_s": 86.78297895100013,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454401
+        },
+        "tests/application/test_fifa_observation_identity_resolutions.py": {
+          "shard": "10",
+          "count": 4,
+          "first_s": 12.141296752000017,
+          "later_s": 23.031200512000055,
+          "unchanged_s": 0.0004212979999920208,
+          "total_s": 35.17291856200006,
+          "builder_setups": 0,
+          "copies": 0,
+          "job": 152144454434
+        }
+      }
+    }
+  ],
+  "guards": [
+    "tests/application/test_fifa_report_fixtures.py::test_reports_are_private_even_after_failure_and_parallel_access",
+    "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation"
+  ],
+  "matching_manifest_range": {
+    "runs": [
+      49381009552,
+      49399212682,
+      49425682271
+    ],
+    "minimum_s": 495.8417224389999,
+    "median_s": 503.78278888199986,
+    "maximum_s": 515.6741319399997
+  },
+  "all_originals_range": {
+    "runs": [
+      49381009552,
+      49327686198,
+      49352475009,
+      49399212682,
+      49400903818,
+      49401722908,
+      49423440632,
+      49425682271
+    ],
+    "minimum_s": 489.6568652480004,
+    "median_s": 503.5771351769998,
+    "maximum_s": 519.9642098280003
+  }
+}

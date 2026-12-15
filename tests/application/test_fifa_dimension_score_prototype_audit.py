@@ -2,17 +2,26 @@ from __future__ import annotations
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
-
 from scripts.audit_fifa_dimension_scores_against_prototype import (
     REVIEW_ABSOLUTE_DELTA,
     build_audit,
 )
+from tests.support.fifa_reports import report_copies
+
+pytestmark = pytest.mark.pr_critical
 
 
-def test_dimension_score_audit_uses_expected_prototype_samples() -> None:
-    audit = build_audit()
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_audit())
 
+
+@pytest.fixture
+def audit(_report_copies):
+    return _report_copies()
+
+
+def test_dimension_score_audit_uses_expected_prototype_samples(audit) -> None:
     assert audit["schema_version"] == "fifa_dimension_score_prototype_audit.v1"
     assert audit["prototype_country_count"] == 9
     assert audit["rating_ready"] is False
@@ -37,9 +46,7 @@ def test_dimension_score_audit_uses_expected_prototype_samples() -> None:
         assert len(payload["countries"]) == expected_count
 
 
-def test_review_flags_are_exactly_large_absolute_deltas() -> None:
-    audit = build_audit()
-
+def test_review_flags_are_exactly_large_absolute_deltas(audit) -> None:
     for payload in audit["recipes"].values():
         for country in payload["countries"]:
             assert country["review_required"] == (
@@ -52,9 +59,7 @@ def test_review_flags_are_exactly_large_absolute_deltas() -> None:
             assert 1 <= country["prototype_rating"] <= 10
 
 
-def test_audit_preserves_source_observation_provenance() -> None:
-    audit = build_audit()
-
+def test_audit_preserves_source_observation_provenance(audit) -> None:
     access = audit["recipes"]["squash_access@2006"]
     cze = next(
         country
@@ -75,9 +80,7 @@ def test_audit_preserves_source_observation_provenance() -> None:
     assert cze["prototype_method"] == "sourced_estimate"
 
 
-def test_2023_audit_does_not_reintroduce_missing_professional_countries() -> None:
-    audit = build_audit()
-
+def test_2023_audit_does_not_reintroduce_missing_professional_countries(audit) -> None:
     competition_codes = {
         row["country_code"]
         for row in audit["recipes"]["competition_quality@2023"]["countries"]
@@ -96,9 +99,7 @@ def test_2023_audit_does_not_reintroduce_missing_professional_countries() -> Non
     )
 
 
-def test_audit_is_diagnostic_and_has_no_authoring_instruction() -> None:
-    audit = build_audit()
-
+def test_audit_is_diagnostic_and_has_no_authoring_instruction(audit) -> None:
     assert audit["rating_ready"] is False
     assert any(
         "No audit result automatically changes a rating" in limitation

@@ -1,0 +1,151 @@
+{
+  "baseline": {
+    "heldout_leakage": {
+      "path": "scripts/audit_fifa_competition_against_2023_ranking.py",
+      "original": "026d2a3a38955f71f7a5739a38773eca1725f0327cbf8056564ff5fe7c6c8c50",
+      "injected": "62ef3081dab76a7bf11cca9bdfa90d62d95965faf0364ef6ca68c53d781ce025",
+      "nodes": [
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate",
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance"
+      ],
+      "pytest_exit": 1,
+      "interrupted": false,
+      "failed": "test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+      "verified_message": "assert ranking_id not in"
+    },
+    "failed_consumer": {
+      "path": "tests/application/test_fifa_country_calibration_signals.py",
+      "original": "d89d36e78daafdfb0ede727620e504fa6c5b67899ef7b6610047a107852094a9",
+      "injected": "b9c4c09ca267458cbea01922bd3210c51adee224bbb7be1ba11698713065c186",
+      "nodes": [
+        "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+        "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts"
+      ],
+      "pytest_exit": 1,
+      "interrupted": false,
+      "failed": "test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+      "verified_message": "consumer stopped after mutation"
+    }
+  },
+  "candidate": {
+    "heldout_leakage": {
+      "path": "scripts/audit_fifa_competition_against_2023_ranking.py",
+      "original": "026d2a3a38955f71f7a5739a38773eca1725f0327cbf8056564ff5fe7c6c8c50",
+      "injected": "62ef3081dab76a7bf11cca9bdfa90d62d95965faf0364ef6ca68c53d781ce025",
+      "nodes": [
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate",
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance"
+      ],
+      "pytest_exit": 1,
+      "interrupted": false,
+      "failed": "test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+      "verified_message": "assert ranking_id not in"
+    },
+    "failed_consumer": {
+      "path": "tests/application/test_fifa_country_calibration_signals.py",
+      "original": "b341bfce2a378c0722f99061c41ccb39333ab91c3edfb88e20a229442faaf99b",
+      "injected": "1b15d8e2186a8216a003fbc69c9e557714d7aef08a481bd147b37648b2b6460e",
+      "nodes": [
+        "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+        "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts"
+      ],
+      "pytest_exit": 1,
+      "interrupted": false,
+      "failed": "test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+      "verified_message": "consumer stopped after mutation"
+    },
+    "offline_guard": {
+      "hidden_test": "tests/application/test_fifa_2023_ranking_outcome_validation.py: tests differ",
+      "missing_assertion": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance: changed test body",
+      "wrong_fixture": "tests/application/test_fifa_2023_ranking_outcome_validation.py: unexpected module change",
+      "changed_marker": "tests/application/test_fifa_2023_ranking_outcome_validation.py: unexpected module change"
+    },
+    "interrupted": {
+      "path": "scripts/build_fifa_country_calibration_signals.py",
+      "original": "16086f90429e806d507d715bc6400a97f05c34acc90716ecd95c7f7cb3252ed7",
+      "injected": "377dc3fd63985ec4a84ae22d226cba4c4ddbe597ece7e811558fab50d39cb129",
+      "nodes": [
+        "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts"
+      ],
+      "pytest_exit": 2,
+      "interrupted": true,
+      "failed": null,
+      "verified_message": "preparation interrupted"
+    },
+    "parallel_retry": [
+      {
+        "nodes": [
+          "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts"
+        ],
+        "pytest_exit": 0,
+        "interrupted": false,
+        "failed": null,
+        "verified_message": null
+      },
+      {
+        "nodes": [
+          "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts"
+        ],
+        "pytest_exit": 0,
+        "interrupted": false,
+        "failed": null,
+        "verified_message": null
+      }
+    ]
+  },
+  "standalone_passed": [
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate",
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py::test_dimension_score_audit_uses_expected_prototype_samples",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py::test_review_flags_are_exactly_large_absolute_deltas",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_preserves_source_observation_provenance",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py::test_2023_audit_does_not_reintroduce_missing_professional_countries",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_is_diagnostic_and_has_no_authoring_instruction",
+    "tests/application/test_fifa_structural_feature_hypotheses.py::test_simple_structural_hypotheses_are_rejected_on_review_set",
+    "tests/application/test_fifa_structural_feature_hypotheses.py::test_tradition_age_alone_does_not_explain_prototype_tradition",
+    "tests/application/test_fifa_structural_feature_hypotheses.py::test_development_history_or_recency_alone_do_not_explain_quality",
+    "tests/application/test_fifa_structural_feature_hypotheses.py::test_heldout_validation_countries_never_enter_hypothesis_fit_rows",
+    "tests/application/test_fifa_structural_feature_hypotheses.py::test_rejection_does_not_claim_structural_features_are_irrelevant",
+    "tests/application/test_fifa_prototype_signal_audit.py::test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings",
+    "tests/application/test_fifa_prototype_signal_audit.py::test_2006_audit_preserves_measured_signal_vs_attribute_distinction",
+    "tests/application/test_fifa_prototype_signal_audit.py::test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling",
+    "tests/application/test_fifa_prototype_signal_audit.py::test_review_inversions_are_diagnostic_pairs_not_failure_flags",
+    "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+    "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts",
+    "tests/application/test_fifa_country_calibration_signals.py::test_professional_signals_keep_missing_and_partial_aggregates_missing",
+    "tests/application/test_fifa_country_calibration_signals.py::test_gbr_big_count_is_complete_non_overlapping_aggregate",
+    "tests/application/test_fifa_country_calibration_signals.py::test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score",
+    "tests/application/test_fifa_dimension_evidence_scores.py::test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical",
+    "tests/application/test_fifa_dimension_evidence_scores.py::test_access_evidence_preserves_measured_country_ordering",
+    "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_scores_require_both_components_and_never_fill_missing",
+    "tests/application/test_fifa_observation_identity_resolutions.py::test_fifa_identity_resolution_sets_cover_every_canonical_observation_once",
+    "tests/application/test_fifa_observation_identity_resolutions.py::test_big_count_identity_resolution_counts_and_manual_boundaries",
+    "tests/application/test_fifa_observation_identity_resolutions.py::test_professional_identity_resolution_is_page_aware"
+  ],
+  "new_tests": {
+    "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+    "passed": 2,
+    "node_ids": [
+      "tests/application/test_fifa_report_fixtures.py::test_reports_are_private_even_after_failure_and_parallel_access",
+      "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation"
+    ],
+    "pytest_seconds": 0.202
+  },
+  "collection": {
+    "marker": "pr_critical",
+    "scope": "explicit seven modules, plus candidate guards",
+    "a": 36,
+    "b": 38,
+    "unchanged_original_nodes_in_order": true,
+    "added": [
+      "tests/application/test_fifa_report_fixtures.py::test_reports_are_private_even_after_failure_and_parallel_access",
+      "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation"
+    ]
+  },
+  "independent_graph_repeat": {
+    "graphs": 7,
+    "mutable_objects_per_set_of_sources": 18856,
+    "internal_aliases": 1750,
+    "same_types_fields_and_aliases": true
+  }
+}

@@ -5,8 +5,6 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
-
 from beta_engine.application.earth_package_builder import load_earth_research_bundle
 from beta_engine.application.earth_research_observations import (
     EarthObservationDataset,
@@ -22,9 +20,22 @@ from scripts.normalize_fifa_mens_ranking_2023 import (
     build_dataset,
     build_manifest,
 )
+from tests.support.fifa_reports import report_copies
+
+pytestmark = pytest.mark.pr_critical
 
 
 RESEARCH = Path("config/earth_research/fifa_earth.json")
+
+
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_audit())
+
+
+@pytest.fixture
+def audit(_report_copies):
+    return _report_copies()
 
 
 def test_fifa_2023_ranking_dataset_is_reproducible_and_registered() -> None:
@@ -136,9 +147,7 @@ def test_country_evidence_admits_ranking_outcomes_without_changing_manual_partit
     )
 
 
-def test_competition_outcome_audit_keeps_review_and_heldout_separate() -> None:
-    audit = build_audit()
-
+def test_competition_outcome_audit_keeps_review_and_heldout_separate(audit) -> None:
     assert audit["schema_version"] == "fifa_competition_outcome_validation.v1"
     assert audit["outcome_year"] == 2023
     assert audit["competition_recipe"] == "competition_quality@2023"
@@ -173,8 +182,7 @@ def test_competition_outcome_audit_keeps_review_and_heldout_separate() -> None:
         assert all(country["fit_allowed"] is False for country in payload["countries"])
 
 
-def test_heldout_ranking_outcomes_do_not_enter_model_component_provenance() -> None:
-    audit = build_audit()
+def test_heldout_ranking_outcomes_do_not_enter_model_component_provenance(audit) -> None:
     heldout = audit["groups"]["held_out_validation"]
 
     for country in heldout["countries"]:

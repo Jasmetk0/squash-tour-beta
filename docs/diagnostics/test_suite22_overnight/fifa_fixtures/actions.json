@@ -1,0 +1,194 @@
+[
+  {
+    "run_id": 49381009552,
+    "sha": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "modules": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+        "seconds": 90.4061,
+        "following_consumers_s": 33.7873,
+        "first_consumer_s": 33.5228,
+        "partition": 6
+      },
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+        "seconds": 94.1233,
+        "following_consumers_s": 74.6829,
+        "first_consumer_s": 19.4404,
+        "partition": 11
+      },
+      "tests/application/test_fifa_structural_feature_hypotheses.py": {
+        "seconds": 86.8274,
+        "following_consumers_s": 69.124,
+        "first_consumer_s": 17.7033,
+        "partition": 10
+      },
+      "tests/application/test_fifa_prototype_signal_audit.py": {
+        "seconds": 65.8144,
+        "following_consumers_s": 49.0642,
+        "first_consumer_s": 16.7502,
+        "partition": 9
+      },
+      "tests/application/test_fifa_country_calibration_signals.py": {
+        "seconds": 74.2999,
+        "following_consumers_s": 59.0818,
+        "first_consumer_s": 15.218,
+        "partition": 3
+      },
+      "tests/application/test_fifa_dimension_evidence_scores.py": {
+        "seconds": 68.0552,
+        "following_consumers_s": 27.1771,
+        "first_consumer_s": 13.2909,
+        "partition": 12
+      },
+      "tests/application/test_fifa_observation_identity_resolutions.py": {
+        "seconds": 36.1479,
+        "following_consumers_s": 23.8714,
+        "first_consumer_s": 12.2761,
+        "partition": 10
+      }
+    },
+    "partition_pytest_phase_seconds": {
+      "0": 980.4906,
+      "1": 1003.2921,
+      "2": 891.6729,
+      "3": 760.6657,
+      "4": 671.8626,
+      "5": 852.5631,
+      "6": 830.8833,
+      "7": 985.427,
+      "8": 929.919,
+      "9": 842.6236,
+      "10": 945.6366,
+      "11": 1025.1504,
+      "12": 516.5218
+    }
+  },
+  {
+    "run_id": 49399212682,
+    "sha": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+    "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+    "modules": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+        "seconds": 85.8175,
+        "following_consumers_s": 31.5887,
+        "first_consumer_s": 31.9555,
+        "partition": 6
+      },
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+        "seconds": 74.2952,
+        "following_consumers_s": 59.0638,
+        "first_consumer_s": 15.2314,
+        "partition": 11
+      },
+      "tests/application/test_fifa_structural_feature_hypotheses.py": {
+        "seconds": 85.6121,
+        "following_consumers_s": 68.4315,
+        "first_consumer_s": 17.1806,
+        "partition": 10
+      },
+      "tests/application/test_fifa_prototype_signal_audit.py": {
+        "seconds": 73.7282,
+        "following_consumers_s": 55.0395,
+        "first_consumer_s": 18.6887,
+        "partition": 9
+      },
+      "tests/application/test_fifa_country_calibration_signals.py": {
+        "seconds": 64.723,
+        "following_consumers_s": 52.4254,
+        "first_consumer_s": 12.2976,
+        "partition": 3
+      },
+      "tests/application/test_fifa_dimension_evidence_scores.py": {
+        "seconds": 81.3416,
+        "following_consumers_s": 32.8739,
+        "first_consumer_s": 15.2842,
+        "partition": 12
+      },
+      "tests/application/test_fifa_observation_identity_resolutions.py": {
+        "seconds": 38.2651,
+        "following_consumers_s": 25.0728,
+        "first_consumer_s": 13.192,
+        "partition": 10
+      }
+    },
+    "partition_pytest_phase_seconds": {
+      "0": 935.5971,
+      "1": 1019.0143,
+      "2": 803.3626,
+      "3": 719.7123,
+      "4": 892.1063,
+      "5": 667.5321,
+      "6": 790.2095,
+      "7": 710.9466,
+      "8": 796.3807,
+      "9": 930.5024,
+      "10": 814.012,
+      "11": 811.9547,
+      "12": 572.4269
+    }
+  },
+  {
+    "run_id": 49401722908,
+    "sha": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+    "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+    "modules": {
+      "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+        "seconds": 87.1855,
+        "following_consumers_s": 32.7087,
+        "first_consumer_s": 31.8692,
+        "partition": 6
+      },
+      "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+        "seconds": 65.6548,
+        "following_consumers_s": 52.5129,
+        "first_consumer_s": 13.1419,
+        "partition": 11
+      },
+      "tests/application/test_fifa_structural_feature_hypotheses.py": {
+        "seconds": 78.668,
+        "following_consumers_s": 62.4845,
+        "first_consumer_s": 16.1835,
+        "partition": 10
+      },
+      "tests/application/test_fifa_prototype_signal_audit.py": {
+        "seconds": 71.7867,
+        "following_consumers_s": 53.5516,
+        "first_consumer_s": 18.2351,
+        "partition": 9
+      },
+      "tests/application/test_fifa_country_calibration_signals.py": {
+        "seconds": 95.266,
+        "following_consumers_s": 76.4232,
+        "first_consumer_s": 18.8428,
+        "partition": 3
+      },
+      "tests/application/test_fifa_dimension_evidence_scores.py": {
+        "seconds": 64.814,
+        "following_consumers_s": 24.798,
+        "first_consumer_s": 13.3484,
+        "partition": 12
+      },
+      "tests/application/test_fifa_observation_identity_resolutions.py": {
+        "seconds": 32.182,
+        "following_consumers_s": 21.4155,
+        "first_consumer_s": 10.7661,
+        "partition": 10
+      }
+    },
+    "partition_pytest_phase_seconds": {
+      "0": 1077.0161,
+      "1": 985.2422,
+      "2": 896.8591,
+      "3": 1112.4993,
+      "4": 878.2742,
+      "5": 649.0396,
+      "6": 664.5716,
+      "7": 925.5334,
+      "8": 741.3655,
+      "9": 887.8622,
+      "10": 861.7908,
+      "11": 711.4163,
+      "12": 482.0295
+    }
+  }
+]

@@ -4,8 +4,6 @@ import json
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
-
 from scripts.build_fifa_country_calibration_signals import build_signals
 from scripts.build_fifa_dimension_evidence_scores import (
     DEFAULT_MODEL,
@@ -13,6 +11,19 @@ from scripts.build_fifa_dimension_evidence_scores import (
     build_dimension_evidence_scores,
     percentile_to_score,
 )
+from tests.support.fifa_reports import report_copies
+
+pytestmark = pytest.mark.pr_critical
+
+
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_dimension_evidence_scores())
+
+
+@pytest.fixture
+def result(_report_copies):
+    return _report_copies()
 
 
 def test_transfer_curve_is_explicit_monotone_and_hits_declared_points() -> None:
@@ -33,9 +44,7 @@ def test_transfer_curve_is_explicit_monotone_and_hits_declared_points() -> None:
     assert percentile_to_score(50, model) != 5.0
 
 
-def test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical() -> None:
-    result = build_dimension_evidence_scores()
-
+def test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical(result) -> None:
     assert result["schema_version"] == "fifa_dimension_evidence_scores.v2"
     assert result["rating_scale"] == "country_ratings_1_10.v2"
     assert result["rating_ready"] is False
@@ -91,9 +100,7 @@ def test_recipe_coverage_matches_required_signal_intersections() -> None:
     assert scores["recipe_observed_counts"] == expected
 
 
-def test_access_evidence_preserves_measured_country_ordering() -> None:
-    result = build_dimension_evidence_scores()
-
+def test_access_evidence_preserves_measured_country_ordering(result) -> None:
     cze = result["countries"]["CZE"]["squash_access@2006"]
     usa = result["countries"]["USA"]["squash_access@2006"]
     india = result["countries"]["IND"]["squash_access@2006"]
@@ -109,9 +116,7 @@ def test_access_evidence_preserves_measured_country_ordering() -> None:
     }
 
 
-def test_professional_scores_require_both_components_and_never_fill_missing() -> None:
-    result = build_dimension_evidence_scores()
-
+def test_professional_scores_require_both_components_and_never_fill_missing(result) -> None:
     faroes_competition = result["countries"]["FRO"]["competition_quality@2023"]
     gbr_elite = result["countries"]["GBR"]["elite_support@2023"]
     cze_competition = result["countries"]["CZE"]["competition_quality@2023"]

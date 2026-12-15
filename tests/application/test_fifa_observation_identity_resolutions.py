@@ -3,8 +3,6 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-pytestmark = pytest.mark.pr_critical
-
 from beta_engine.application.earth_research_identity import (
     EarthObservationIdentityResolution,
     EarthObservationIdentityResolutionSet,
@@ -15,11 +13,22 @@ from scripts.build_fifa_observation_identity_resolutions import (
     PROFESSIONAL_DATASET_IDS,
     build_resolution_sets,
 )
+from tests.support.fifa_reports import report_copies
+
+pytestmark = pytest.mark.pr_critical
 
 
-def test_fifa_identity_resolution_sets_cover_every_canonical_observation_once() -> None:
-    sets = build_resolution_sets()
+@pytest.fixture(scope="module")
+def _report_copies():
+    yield from report_copies(build_resolution_sets())
 
+
+@pytest.fixture
+def sets(_report_copies):
+    return _report_copies()
+
+
+def test_fifa_identity_resolution_sets_cover_every_canonical_observation_once(sets) -> None:
     assert set(sets) == {
         "fifa-big-count-2006-identity-v1",
         "fifa-professional-2023-identity-v1",
@@ -50,8 +59,8 @@ def test_fifa_identity_resolution_sets_cover_every_canonical_observation_once() 
     )
 
 
-def test_big_count_identity_resolution_counts_and_manual_boundaries() -> None:
-    resolution_set = build_resolution_sets()["fifa-big-count-2006-identity-v1"]
+def test_big_count_identity_resolution_counts_and_manual_boundaries(sets) -> None:
+    resolution_set = sets["fifa-big-count-2006-identity-v1"]
 
     status_counts: dict[str, int] = {}
     for item in resolution_set.resolutions:
@@ -98,8 +107,8 @@ def test_big_count_identity_resolution_counts_and_manual_boundaries() -> None:
     assert {item.earth_country_code for item in czech} == {"CZE"}
 
 
-def test_professional_identity_resolution_is_page_aware() -> None:
-    resolution_set = build_resolution_sets()[
+def test_professional_identity_resolution_is_page_aware(sets) -> None:
+    resolution_set = sets[
         "fifa-professional-2023-identity-v1"
     ]
 

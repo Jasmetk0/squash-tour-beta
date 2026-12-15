@@ -1,0 +1,304 @@
+{
+  "ledger_checks": {
+    "base_file_hash_table_sha256": "ac4206d65266291c13e6b3d1daf9d6b046b5b462b704f62cc021fff2f4bd8167",
+    "base_files_checked_including_clean_mutation_targets": 36,
+    "input_sha256": {
+      "attempts.json": "9f207727364658b984792dfd68a40834ee00fb71638ae073a0fe27341db06657",
+      "contracts.json": "c3551ac2ff3fae95dfd4c02e2b0aa667782ffac755ac20088e60a7d3a1a70297",
+      "faults.json": "52b90b016b515bfca7413f51881f1b3703aa0125f1bc81345a8f5d03926fe7f5",
+      "matrix.json": "b57679fa05242bc7adff99a54bbbcfb98c287312298ff44c042a0a09e23cdb55",
+      "validation.json": "ba4c535cc106f2180a2313fa1ba6389446d3415977e5bc334e313ecd32169e21"
+    },
+    "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "reported_fault_stages": {
+      "boundaries": {
+        "failed_ordinals": [
+          56,
+          79,
+          83,
+          85,
+          86,
+          87,
+          88
+        ],
+        "selected": 16
+      },
+      "control": {
+        "failed_ordinals": [],
+        "selected": 16
+      },
+      "original": {
+        "failed_ordinals": [
+          36,
+          37,
+          77,
+          79
+        ],
+        "selected": 16
+      },
+      "prior-boundaries": {
+        "failed_ordinals": [],
+        "selected": 5
+      },
+      "prior-control": {
+        "failed_ordinals": [],
+        "selected": 5
+      },
+      "routes": {
+        "failed_ordinals": [
+          89,
+          90,
+          91
+        ],
+        "selected": 3
+      }
+    },
+    "scope": "The ledger supplied results. I checked integrity links, clean source hashes and group-level target lists. Reported fault groups applied multiple changes at once. Three exploratory routes, ordinals 89–91, are outside the 88-case candidate. These are not 88 independent fault injections.",
+    "unchanged_route_evidence_hashes_verified": 28,
+    "viewer_changed_cases_exactly_equal_reported_baseline_failures": true,
+    "viewer_declaration_hashes_and_ranges_verified": 30,
+    "viewer_full_module_results_as_reported": {
+      "baseline_dedicated": {
+        "failed": 24,
+        "passed": 60
+      },
+      "candidate_dedicated": {
+        "failed": 0,
+        "passed": 88
+      }
+    }
+  },
+  "limits": "Static review only. No Vitest, production build, synthetic mutation, service traffic, hosted acceptance, timing measurement or repository edits. No evidence of actual storage generation, real colliding careers or runner savings follows from this report.",
+  "method": [
+    "Read immutable Git objects for the named commits. Check each single-file diff, production references, workflow-independent Viewer ledger, package lock and test mock boundaries.",
+    "Parse TSX declarations with TypeScript 5.9.3 without importing either test module. Expand literal it.each rows in source order. Compare nested titles, explicit timeouts, ordinals and declaration bodies. Hash the source line range with trailing whitespace removed.",
+    "Use SHA-256 on exact bytes for files and compact ASCII JSON for ordered title arrays and [ordinal, declaration hash] lists. Ordinals are one-based within the named module.",
+    "Review current readers, routes, source identity checks, preconditions and negative controls. Check the order of the pending-context assertions, all three Saved readers and the seven forbidden legacy readers."
+  ],
+  "module17_review": {
+    "assessment": "The follow-up b2b76ee preserves all earlier destination and negative legacy checks. It holds the response through the initial shell render, requires zero early reader calls, waits for the verified summary, checks every observed context tuple and requires exactly one call per Saved reader with the Product ID.",
+    "case": 64,
+    "evidence": [
+      "web/src/App.module17.test.tsx:289-309,3453-3507",
+      "web/src/pages/viewer/ViewerHomePage.tsx:35-93,125-158",
+      "web/src/pages/viewer/viewerHomePublicSources.ts:35-73,92-116",
+      "web/src/pages/viewer/rankings/rankingHistoryBrowsing.ts:22-60",
+      "web/src/pages/viewer/rankings/finalsRaceBrowsing.ts:90-106",
+      "web/src/viewer/useViewerOfficialRunContext.ts:4-12",
+      "web/src/components/ViewerRunSelector.tsx:25-30"
+    ],
+    "limitations": "The response releases both query keys together. The case checks one render cycle with empty public histories. Independent response order, stale responses, focus refresh, later retries, real latency and actual HTTP branch identity remain outside this check.",
+    "preexisting_isolation_risk": {
+      "assessment": "Unconsumed mockResolvedValueOnce responses for seven forbidden reads may survive vi.clearAllMocks and override defaults on a later Run route. The edited case retains these earlier fixtures. Actual downstream contamination was not executed in this review.",
+      "follow_up": "Compare later Run routes in isolated, ordered and reversed runs before changing one-shot fixture cleanup.",
+      "sources": [
+        "web/src/App.module17.test.tsx:298-309,3456-3476,3499-3501,3538-3557,3634-3642,3687-3691",
+        "web/vite.config.ts:6-11",
+        "@vitest/spy/dist/index.js:142-156"
+      ],
+      "spy_dist_sha256": "125bd25008172821d8d88c96fa2ebd189d52bf1494302486669dde9a4bc5c62d",
+      "spy_version": "4.1.12"
+    },
+    "resolved_risk": "df64731 gave every context request the same pending result and checked only the existence of one correct lookup. A correct selector lookup could hide a wrong Home lookup. Its wait ended at invocation. b2b76ee adds the final summary and checks all observed context IDs while allowing multiple valid requests."
+  },
+  "pins": {
+    "module17-base": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "module": "web/src/App.module17.test.tsx",
+      "module_sha256": "63e79199d4599b63169ee5faf14ebdc89669c394b60f9b6a307c76b9890121f5",
+      "ordered_title_sha256": "a456c7db77ab8db87f56d7f374201c3f862b8c8023e8b019b8ced95bc5269469",
+      "registered_cases_static": 196,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "module17-intermediate": {
+      "added_ordinals": [],
+      "changed_baseline_ordinals": [
+        64
+      ],
+      "changed_budget_ordinals": [],
+      "commit": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+      "module": "web/src/App.module17.test.tsx",
+      "module_sha256": "fe4cf1112ba088e4ecd37b83ce30df61650de4127c324fe0037b375e8541e269",
+      "ordered_title_sha256": "a456c7db77ab8db87f56d7f374201c3f862b8c8023e8b019b8ced95bc5269469",
+      "registered_cases_static": 196,
+      "renamed_ordinals": [],
+      "tree": "dd5c33c66ae699191a6cede9e34a40fcac3df987",
+      "unchanged_case_declarations": 195,
+      "unchanged_ordinal_and_declaration_hash_pairs_sha256": "9500c13942497f982bfeb7a6919988e33e6727ea6887de822545bf9fd5f59efc"
+    },
+    "module17-reviewed": {
+      "added_ordinals": [],
+      "changed_baseline_ordinals": [
+        64
+      ],
+      "changed_budget_ordinals": [],
+      "commit": "b2b76ee336c0eabe1a99b03dac4dd8cd1f07afc3",
+      "module": "web/src/App.module17.test.tsx",
+      "module_sha256": "0001ceca9e53b30267181eb04af2c98c0137903a85ed78eb17b7c3f308339995",
+      "ordered_title_sha256": "a456c7db77ab8db87f56d7f374201c3f862b8c8023e8b019b8ced95bc5269469",
+      "registered_cases_static": 196,
+      "renamed_ordinals": [],
+      "tree": "c5e37716cce1d4f99e4c5d801f3fd0b86bdaafd4",
+      "unchanged_case_declarations": 195,
+      "unchanged_ordinal_and_declaration_hash_pairs_sha256": "9500c13942497f982bfeb7a6919988e33e6727ea6887de822545bf9fd5f59efc"
+    },
+    "viewer-base": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "module": "web/src/App.viewerPhase1A.test.tsx",
+      "module_sha256": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+      "ordered_title_sha256": "e5f8d98cda51d38649946084ef81738cfc74e06beb9e7bc000974c7100949547",
+      "registered_cases_static": 84,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "viewer-reviewed": {
+      "added_ordinals": [
+        85,
+        86,
+        87,
+        88
+      ],
+      "changed_baseline_ordinals": [
+        13,
+        18,
+        19,
+        26,
+        27,
+        28,
+        29,
+        30,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        47,
+        51,
+        52,
+        56,
+        76,
+        77,
+        78,
+        79,
+        81,
+        83
+      ],
+      "changed_budget_ordinals": [],
+      "commit": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "module": "web/src/App.viewerPhase1A.test.tsx",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "ordered_title_sha256": "38638b82d15d3ef9ad2942d7d975048aba1f2b76e1be62b3c06e92075577e6ca",
+      "registered_cases_static": 88,
+      "renamed_ordinals": [
+        26,
+        28,
+        35,
+        51,
+        76,
+        78,
+        79,
+        81
+      ],
+      "tree": "200897deab8101594eb651264e041294ad3597c3",
+      "unchanged_case_declarations": 60,
+      "unchanged_ordinal_and_declaration_hash_pairs_sha256": "c05788345964b67d4dd8e2e761f9b6bc7bda9aeaab99b1357d3a8307fad2b4cb"
+    }
+  },
+  "remaining_owner_review": [
+    {
+      "basis": "Success synchronizes the resolved Product before the matching-404 fallback can apply. The exploratory collision used a mocked namespace. Real career reachability is unverified.",
+      "question": "Can a selected legacy SimulationRun ID also resolve as a different Product with a valid Saved head?",
+      "sources": [
+        "web/src/viewer/ViewerProductRunRouteContext.tsx:51-67",
+        "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx:113-128,228-249",
+        "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx:199-220"
+      ]
+    },
+    {
+      "basis": "An EG link can be emitted. The profile requires three letters. A successful player click and a checked EGY href do not verify the EG country destination.",
+      "question": "How should the historical two-letter country sample be handled?",
+      "sources": [
+        "web/src/pages/viewer/people/viewerPeopleRender.tsx:39-41,80-88",
+        "web/src/pages/ViewerRunPlayersCountriesPage.tsx:746-748,809"
+      ]
+    },
+    {
+      "basis": "Home enables reads only when both IDs exist. The Module 17 fixture supplies both. Predictor's separate no-SimulationRun behavior establishes no Home policy.",
+      "question": "Should the Home reader support a valid Product with no SimulationRun binding?",
+      "sources": [
+        "web/src/pages/viewer/ViewerHomePage.tsx:35-57,125-171",
+        "web/src/App.viewerPhase1A.test.tsx:1453-1473"
+      ]
+    },
+    {
+      "basis": "The API requires saved_head_revision_id and permits nullable checkpoints. The client omits the former and declares string checkpoints. The Module 17 helper retains the earlier v1 fixture. Split Viewer contexts and case 37 add a Saved revision.",
+      "question": "Should the web context declaration and legacy fixtures align with the Saved revision response?",
+      "sources": [
+        "web/src/App.module17.test.tsx:289-290",
+        "web/src/api/types.ts:7922-7941",
+        "src/beta_engine/api/schemas.py:2250-2269",
+        "web/src/App.viewerPhase1A.test.tsx:767-775,1679-1687"
+      ]
+    }
+  ],
+  "schema": "suite22.viewer-independent-review.v1",
+  "scope": "Two separate local test-only changes, each compared independently with the same base. The combined checkout was not mounted or executed for this review.",
+  "viewer_review": {
+    "accounting": [
+      {
+        "basis": "The legacy W12-only destination cannot encode season. Search now verifies 2028/2029, W12 and the exact planned and published destinations for GOLD-1, and rejects the ambiguous link.",
+        "case": 35,
+        "sources": [
+          "web/src/App.viewerPhase1A.test.tsx:1610-1623",
+          "web/src/pages/viewer/explore/ViewerSearchPage.tsx:95-100",
+          "docs/VIEWER_SAVED_SEASON_CALENDAR_BROWSING.md:39-44"
+        ]
+      },
+      {
+        "basis": "The selected Saved directory has the player name as a profile link, plain ID text, a three-letter country link and the Run directory. Per-row assertions compute the links for both cohorts. The historical country, ranking and tournament shortcuts are absent from this page in the pinned app. The category links and directory destination are retained.",
+        "case": 79,
+        "sources": [
+          "web/src/App.viewerPhase1A.test.tsx:548-593,2481-2501",
+          "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx:130-132,173-176,195-196"
+        ]
+      },
+      {
+        "basis": "The matching-ID fixtures still check exact historical links. Split IDs select the SimulationRun for legacy requests and require the selected Product, roster, profile, country href and stored IDs after clicking. The explicit URL tests cover matching 404 with preserved suffix, query and fragment, unrelated 404 and matching 409. This does not prove that the profile link used a direct Product URL before resolution.",
+        "cases": [
+          28,
+          29,
+          83,
+          85,
+          86,
+          87,
+          88
+        ],
+        "sources": [
+          "web/src/App.viewerPhase1A.test.tsx:760-776,803-832,2679-2754",
+          "web/src/viewer/ViewerProductRunRouteContext.tsx:41-75",
+          "web/src/components/ViewerRunSelector.tsx:25-31"
+        ]
+      },
+      {
+        "basis": "Reviewed source-join failures, count and ordinal errors, single-field and compound country and player negatives, and explicit ranking detail activation. The corrected Home projection distinguishes calendar year 2030, season index 30 and ordinal 1869. Preserve the previous negative inputs alongside valid controls.",
+        "cases": [
+          36,
+          37,
+          56,
+          77,
+          79,
+          83
+        ]
+      }
+    ],
+    "assessment": "No supported baseline behavior was identified as lost in the edited declarations. A shared helper can still affect an unchanged declaration. A retained heading, route or label alone does not demonstrate that the target reader ran.",
+    "baseline_only_viewer_url_literals": [
+      "/viewer/runs/phase-3ak-run/countries",
+      "/viewer/runs/phase-3ak-run/countries/EG",
+      "/viewer/runs/phase-3ak-run/players/P-A/career",
+      "/viewer/runs/phase-3ak-run/rankings",
+      "/viewer/runs/phase-3ak-run/tournaments",
+      "/viewer/runs/search%20run/weeks/12"
+    ]
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "method": "Independent static review of two Git blobs, TypeScript syntax trees, production readers, route and API contracts and sanitized evidence. No Vitest invocation, HTTP traffic, source mutation or fault injection in this review.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "22785482a70958adf64709bb8c8575b12f3869be",
+  "candidate_tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+  "only_changed_path": "web/src/App.viewerPhase1A.test.tsx",
+  "ledger_sha256": {
+    "attempts.json": "42ee143e568c3ff8378346683c4e0951a53a79e5455e8ec8c378c4f460f94d66",
+    "contracts.json": "0fff9b321075fce151e84d72a2d13890160a73d7e9ae65d6662eddb10d76fea4",
+    "faults.json": "b8a2dd3136dbf38f127d3a8863749d47617ffa2f8af006f0e0853ca005785236",
+    "matrix.json": "b57679fa05242bc7adff99a54bbbcfb98c287312298ff44c042a0a09e23cdb55",
+    "validation.json": "508e901d7cf92dc127773a49c7693b844dc1d484599dde1b6041c51dce53f96b"
+  },
+  "independently_checked": {
+    "typescript": "5.9.3",
+    "cases_per_pin": 84,
+    "identical_declarations": 60,
+    "changed_ordinals_equal_dedicated_baseline_failures": [
+      13,
+      18,
+      19,
+      26,
+      27,
+      28,
+      29,
+      30,
+      33,
+      34,
+      35,
+      36,
+      37,
+      43,
+      47,
+      51,
+      52,
+      56,
+      76,
+      77,
+      78,
+      79,
+      81,
+      83
+    ],
+    "renamed_ordinals": [
+      26,
+      28,
+      35,
+      51,
+      76,
+      78,
+      79,
+      81
+    ],
+    "review_declaration_sha256_matches": 26,
+    "unchanged_declaration_hash": "c05788345964b67d4dd8e2e761f9b6bc7bda9aeaab99b1357d3a8307fad2b4cb",
+    "candidate_ordinal_title_line_hash": "3dced8564a5b94b0c6fce0bbf1e5e8c5763f382a0baf36cf30aa46a49a8def7f",
+    "explicit_timeout_changes": 0,
+    "unchanged_loaded_timeout_cases": [
+      32,
+      74
+    ],
+    "full_title_digests_both_match": true,
+    "ledger_links_match": true,
+    "reviewed_history_sha_subject_date_matches": 33,
+    "focused_references_in_ledger": {
+      "collected_only": 15,
+      "passed": 42
+    },
+    "matching_fault_source_blobs": 4,
+    "reported_failed_ordinals_equal_intended_combined_mutation_targets": [
+      36,
+      37,
+      77,
+      79
+    ],
+    "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+  },
+  "supported_changes": [
+    {
+      "cases": [
+        18,
+        19,
+        33,
+        34,
+        35,
+        36
+      ],
+      "basis": "Search requires a Product Run, input and four joined public responses. An unscoped historical week alone cannot distinguish multiple seasons. The season, scheduled week, calendar event and published event remain visible.",
+      "evidence": [
+        "web/src/pages/viewer/explore/ViewerSearchPage.tsx:224-355",
+        "docs/VIEWER_SAVED_SEASON_CALENDAR_BROWSING.md:40-45"
+      ]
+    },
+    {
+      "cases": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        77
+      ],
+      "basis": "A selected result requires a deliberate read. The predictor uses exact legacy player details and withholds output on a missing player. No. 1 uses publication metadata first and a separate explicit detail read. The URL issue below is independent.",
+      "evidence": [
+        "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx:113-159,224-256",
+        "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx:95-133",
+        "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.tsx"
+      ]
+    },
+    {
+      "cases": [
+        37,
+        43,
+        47,
+        51,
+        52,
+        76,
+        78,
+        79,
+        81,
+        83
+      ],
+      "basis": "Reader activation and public Saved projections support replacing obsolete placeholder copy and private attributes. Legacy W61 ordinal for S30 W40 is 1869. The 2-case timeout issue needed no timeout change.",
+      "evidence": [
+        "web/src/pages/viewer/rankings/rankingHistoryBrowsing.ts:11-59",
+        "web/src/pages/viewer/viewerHomePublicSources.ts:37-105",
+        "web/src/pages/viewer/people/viewerPlayerDirectory.ts:24-85",
+        "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx:34-69"
+      ]
+    }
+  ],
+  "findings_at_candidate": [
+    {
+      "severity": "high",
+      "cases": [
+        28,
+        29,
+        83
+      ],
+      "test_lines": "1342-1356,1362-1378,2477,2558-2572",
+      "finding": "Distinct-ID tests require legacy SimulationRun IDs inside Product Run destinations. Resolving the link first queries the path as a Product Run. Only a 404 with matching stored legacy ID redirects. The current mock supplies a successful context for arbitrary other IDs. A colliding Product ID would change selection. No real collision was exercised.",
+      "evidence": [
+        "web/src/App.tsx:295-308",
+        "web/src/viewer/ViewerProductRunRouteContext.tsx:40-75",
+        "web/src/viewer/viewerRoutes.ts:235-240",
+        "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx:208,219",
+        "docs/VIEWER_CANONICAL_PEOPLE_DETAILS_V1.md"
+      ],
+      "action": "Keep original href checks with equal IDs. Separate distinct-ID legacy read assertions and exercise the 404 and conflict boundaries. Refer collision handling for production review."
+    },
+    {
+      "severity": "medium",
+      "cases": [
+        37
+      ],
+      "test_lines": "1544-1551,1634",
+      "finding": "The official context uses a calendar year. Index 30, week 40 and ordinal 1869 imply current_season 2030 on the legacy public projection. The fixture retains 30 and event E2/2 despite the projection returning null event metadata.",
+      "evidence": [
+        "src/beta_engine/infrastructure/db/repositories.py:7578-7592",
+        "web/src/pages/viewer/ViewerHomePage.tsx:146-156"
+      ],
+      "action": "Use 2030 and null current-event fields in the Home context while retaining index 30 in ranking and race publications."
+    },
+    {
+      "severity": "medium",
+      "cases": [
+        56,
+        83
+      ],
+      "test_lines": "607-617,1941-1946",
+      "finding": "An orphan top-player name has other invalid fields on both paths. Removing name-to-ID validation alone could leave both tests green because non-null OVR fields also reject a null ID. The hub additionally has an empty country code.",
+      "evidence": [
+        "web/src/pages/viewer/people/ViewerCountriesPage.tsx:35-48",
+        "web/src/pages/viewer/people/viewerSavedCountries.ts:39-52"
+      ],
+      "action": "Retain the compound controls and isolate an orphan name on an otherwise valid row with both OVR fields and ID null."
+    },
+    {
+      "severity": "medium",
+      "cases": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        52,
+        77,
+        79,
+        83
+      ],
+      "test_lines": "315-323,342-344,486-489,559-573,2548-2574",
+      "finding": "A last-called check can conceal an earlier wrong-source read. Event, ranking and race counters on legacy country routes can fall back to identical values in status metadata. Some no-legacy assertions omit getRun or list endpoints. The player invalid fixture combines two private keys.",
+      "evidence": [
+        "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx:39-104",
+        "web/src/pages/viewer/explore/ViewerSearchPage.tsx:225-261"
+      ],
+      "action": "Check all relevant argument tuples, negative readers per page, absent result regions on failed joins and single-key private-field faults."
+    },
+    {
+      "severity": "handoff",
+      "test_lines": "100-121",
+      "finding": "The browser client shape omits saved_head_revision_id and makes checkpoint fields required strings. The API requires a revision ID, allows nullable checkpoints and returns viewer_saved_revision_v2. Browser mocks do not establish completeness of a real HTTP response.",
+      "evidence": [
+        "web/src/api/types.ts:7922-7940",
+        "src/beta_engine/api/schemas.py:2250-2269",
+        "src/beta_engine/infrastructure/db/repositories.py:870-878"
+      ]
+    }
+  ],
+  "scope_limit": "This report covers the named pin only. Timings and pass/fail results come from the supplied ledger. Four source mutations were applied together in the original experiment. Identical declarations can depend on changed helpers. No conclusion about real drives, production simulation, data persistence, or hosted runner cost follows."
+}

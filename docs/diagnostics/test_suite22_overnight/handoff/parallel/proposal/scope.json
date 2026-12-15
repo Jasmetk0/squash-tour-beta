@@ -1,0 +1,624 @@
+{
+  "status": "Dormant offline review only. No Actions dispatch or CI change.",
+  "future_path": ".github/workflows/gen2-private-storage.yml",
+  "template_sha256": "2f416ea8d27f7435e6bf96f1888b18f6d40eaae5a5092b0b2839a676c7d0fbfb",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "stack": {
+    "2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "2194": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+    "2207": "4c2951eb3248352bc934bb88bf9a3ccd2db96825"
+  },
+  "roster": {
+    "source": "../roster.json",
+    "selection_checkout": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+    "test_module_bytes_equal_to_stack": true,
+    "cases": 126,
+    "sha256_lf_terminated": "246fddd93a864baa67656807db2e31b99baa65eca50d2b2580c6c5e8624539c3",
+    "counts": {
+      "tests/experiment_gen2/test_phase7_reference.py": 10,
+      "tests/experiment_gen2/test_phase8_bench.py": 4,
+      "tests/experiment_gen2/test_phase8_budget.py": 12,
+      "tests/experiment_gen2/test_phase8_catalog.py": 39,
+      "tests/experiment_gen2/test_phase8_drive.py": 37,
+      "tests/experiment_gen2/test_phase8_inventory.py": 17,
+      "tests/experiment_gen2/test_phase8_payload.py": 5,
+      "tests/experiment_gen2/test_phase8_reference.py": 2
+    }
+  },
+  "file_sha256": {
+    "tests/experiment_gen2/test_phase7_reference.py": "277c3fc6651f0a445377a572691ebecedd8f5ce3f11b578ffc0c895d824590da",
+    "tests/experiment_gen2/test_phase8_bench.py": "bc764004185bbe22db610e2bb03c83e9f8e640373aefe88e345b151cbd3b8265",
+    "tests/experiment_gen2/test_phase8_budget.py": "9504f8ebb90ef0294da7881d1a0609d614374cf515f631ea0dc2baade04b74ea",
+    "tests/experiment_gen2/test_phase8_catalog.py": "08effef7d3c2cbd2703b3eee2c29d7adb1ad431a57f0a8226b79ee704179df17",
+    "tests/experiment_gen2/test_phase8_drive.py": "b2b9e5ae8fe1f83e7e9288867e7820548f712c22e8f3bb170a2682fdd8f08323",
+    "tests/experiment_gen2/test_phase8_inventory.py": "a9b1af8e76164d5fb994ec95a67f5d5d74e8dec0f6fba5a21129a5d921804045",
+    "tests/experiment_gen2/test_phase8_payload.py": "760a539a3001526fcc1a37467228cafbb335f5aaf804ee5e4016cb36842be651",
+    "tests/experiment_gen2/test_phase8_reference.py": "3878ca436b4e85d8755d50c7536fd9d408920e25c9cbabc795f16a928d3d2df0",
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    ".github/requirements/windows-preview-win-amd64.lock.txt": "6612f633f61c87d806f21f032d608462dfdbdbc52099d390e0b389ff1f8c9bf7",
+    "docs/diagnostics/gen2_storage_phase8/projections.json": "d194c4fb2bab7683e07686115fd565e1f2c5dccb0b3926577eabd7b319476cc4"
+  },
+  "imports": {
+    "tests/api/test_calendar_continuation_flow.py": [
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_global_slots.py": [
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_health_edit.py": [
+      "tests/api/test_admin_player_health_api.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_initial_health.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_initial_world_adoption.py": [
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_opening_knockout_flow.py": [
+      "tests/api/test_calendar_standalone_match_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_population_sporting_checkpoint.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_sporting_week_flow.py": [
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_standalone_match_flow.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_tour_flow.py": [
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_health_edit.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_sporting_week_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_gen2_internal.py": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_player_generation_calendar_gate.py": [
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/application/test_run_package_review_acceptance.py"
+    ],
+    "tests/conftest.py": [
+      "tests/support/fax_reference.py"
+    ],
+    "tests/experiment_gen2/test_phase6_checkpoint.py": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tools/phase6_checkpoint_verify.py"
+    ],
+    "tests/experiment_gen2/test_phase7_reference.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase7_blocks.py",
+      "tools/phase7_reference.py"
+    ],
+    "tests/experiment_gen2/test_phase8_bench.py": [
+      "tools/phase8_bench.py"
+    ],
+    "tests/experiment_gen2/test_phase8_budget.py": [
+      "tools/phase8_budget.py"
+    ],
+    "tests/experiment_gen2/test_phase8_catalog.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase8_catalog.py",
+      "tools/phase8_packs.py"
+    ],
+    "tests/experiment_gen2/test_phase8_drive.py": [
+      "tools/phase8_drive.py"
+    ],
+    "tests/experiment_gen2/test_phase8_inventory.py": [
+      "tools/phase8_budget.py",
+      "tools/phase8_inventory.py"
+    ],
+    "tests/experiment_gen2/test_phase8_payload.py": [
+      "tools/phase8_bench.py",
+      "tools/phase8_payload.py"
+    ],
+    "tests/experiment_gen2/test_phase8_reference.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase8_reference.py"
+    ],
+    "tools/phase6_checkpoint.py": [
+      "tools/phase6_checkpoint_verify.py"
+    ],
+    "tools/phase7_blocks.py": [
+      "tools/phase6_checkpoint.py"
+    ],
+    "tools/phase7_reference.py": [
+      "tools/phase7_blocks.py"
+    ],
+    "tools/phase8_catalog.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_budget.py",
+      "tools/phase8_inventory.py",
+      "tools/phase8_packs.py"
+    ],
+    "tools/phase8_drive.py": [
+      "tools/phase7_reference.py"
+    ],
+    "tools/phase8_inventory.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_budget.py",
+      "tools/phase8_drive.py"
+    ],
+    "tools/phase8_packs.py": [
+      "tools/phase7_blocks.py",
+      "tools/phase7_reference.py"
+    ],
+    "tools/phase8_payload.py": [
+      "tools/phase8_bench.py"
+    ],
+    "tools/phase8_reference.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_catalog.py",
+      "tools/phase8_drive.py",
+      "tools/phase8_packs.py"
+    ]
+  },
+  "scope": {
+    "path_rules": 53,
+    "tracked_matches_at_stack": 824,
+    "sorted_paths_sha256_lf_terminated": "c0468f0449e9d42543bd352f39d7c37d6f7cd80608f2583895b7810a198dcb77",
+    "source_and_fax_paths_checked": 755,
+    "witnesses": [
+      ".gitattributes",
+      ".github/requirements/fast-ci-linux.lock.txt",
+      ".github/requirements/windows-preview-win-amd64.lock.txt",
+      ".github/workflows/gen2-private-storage.yml",
+      ".gitignore",
+      ".pytest.ini",
+      ".pytest.toml",
+      "config/balance/entry_tuning.json",
+      "config/calendar/season_2027.json",
+      "config/player_generation/manual_player_overrides.json",
+      "config/points/mvp_points.json",
+      "config/settings.example.toml",
+      "config/tournament_templates/mvp_templates.json",
+      "config/world_packages/official_fax_world/countries/BOG/attributes/area_km2.json",
+      "conftest.py",
+      "docs/diagnostics/gen2_storage_phase8/projections.json",
+      "pyproject.toml",
+      "pytest.ini",
+      "pytest.toml",
+      "setup.cfg",
+      "src/beta_engine/__init__.py",
+      "tests/__init__.py",
+      "tests/api/__init__.py",
+      "tests/api/conftest.py",
+      "tests/api/test_admin_player_health_api.py",
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_health_edit.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_sporting_week_flow.py",
+      "tests/api/test_calendar_standalone_match_flow.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/application/__init__.py",
+      "tests/application/conftest.py",
+      "tests/application/test_run_package_review_acceptance.py",
+      "tests/conftest.py",
+      "tests/experiment_gen2/__init__.py",
+      "tests/experiment_gen2/conftest.py",
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tests/experiment_gen2/test_phase7_reference.py",
+      "tests/experiment_gen2/test_phase8_bench.py",
+      "tests/experiment_gen2/test_phase8_budget.py",
+      "tests/experiment_gen2/test_phase8_catalog.py",
+      "tests/experiment_gen2/test_phase8_drive.py",
+      "tests/experiment_gen2/test_phase8_inventory.py",
+      "tests/experiment_gen2/test_phase8_payload.py",
+      "tests/experiment_gen2/test_phase8_reference.py",
+      "tests/support/fax_reference.py",
+      "tools/__init__.py",
+      "tools/phase6_checkpoint.py",
+      "tools/phase6_checkpoint_verify.py",
+      "tools/phase7_blocks.py",
+      "tools/phase7_reference.py",
+      "tools/phase8_bench.py",
+      "tools/phase8_budget.py",
+      "tools/phase8_catalog.py",
+      "tools/phase8_drive.py",
+      "tools/phase8_inventory.py",
+      "tools/phase8_packs.py",
+      "tools/phase8_payload.py",
+      "tools/phase8_reference.py",
+      "tox.ini"
+    ],
+    "witness_total": 68,
+    "existing_gen2_internal_matches_among_eight_modules_and_twelve_tools": 0,
+    "all_tracked_paths": 17128,
+    "source_files": 697,
+    "python_source_files": 695,
+    "official_fax_input_files": 58,
+    "python_import_scan_files": 38,
+    "phase6_to_8_tools": 12,
+    "scan_boundary": "AST imports in selected modules, conftest, the Phase 6 fixture and tools. Top-level imports in API, application and support helpers. Extra CLI and data edges inspected separately.",
+    "additional_edges": {
+      "tests/experiment_gen2/test_phase6_checkpoint.py::cli": "tools/phase6_checkpoint.py",
+      "tests/api/test_gen2_internal.py::invoke": "src/beta_engine/experiment_gen2/internal.py",
+      "tools/phase7_blocks.py::restore": "tools/phase6_checkpoint.py",
+      "tests/experiment_gen2/test_phase8_reference.py::_run": "tools/phase8_reference.py",
+      "tests/api/test_player_generation_calendar_gate.py::_world": "config/world_packages/official_fax_world/**",
+      "tools/phase6_checkpoint.py::_engine": "src/beta_engine/experiment_gen2/attest.py::validator_manifest",
+      "src/beta_engine/experiment_gen2/attest.py::validator_manifest": "all .py under src/beta_engine"
+    },
+    "codec_variants": {
+      "source": "tools/phase8_bench.py::cases(False)",
+      "sha256": "8cd101bf5b1a1a85d70b62c33d3d5c09d03617180d15ba1751239cb9cb7ad56d",
+      "enumerated_without_running_codecs": {
+        "raw": 1,
+        "zlib": 6,
+        "lz4": 2,
+        "zstd": 11
+      },
+      "linux_optional": [
+        "lz4",
+        "zstd"
+      ],
+      "limits": "test_all_available_codecs_and_measurements accepts library_unavailable for optional variants. The Windows loader always reports them unavailable."
+    }
+  },
+  "deltas": {
+    "source": "../paths.json",
+    "start": "2026-12-15 05:08:20 UTC",
+    "finish": "2026-12-15 05:08:57 UTC",
+    "pull_requests": 23,
+    "draft": 23,
+    "path_matched": 20,
+    "jobs_if_each_matching_delta_ran_once_ready": 40,
+    "matching_paths": {
+      "2218": [
+        "src/beta_engine/experiment_gen2/closed_ranking.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py"
+      ],
+      "2220": [
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py"
+      ],
+      "2208": [
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "src/beta_engine/experiment_gen2/slot_encoding.py",
+        "tests/api/test_gen2_internal.py"
+      ],
+      "2206": [
+        "src/beta_engine/experiment_gen2/l5store.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py"
+      ],
+      "2204": [
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/experiment_gen2/active_read.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "src/beta_engine/experiment_gen2/snapshot_scan.py"
+      ],
+      "2203": [],
+      "2209": [],
+      "2199": [
+        "src/beta_engine/experiment_gen2/slot_encoding.py",
+        "tests/api/test_gen2_internal.py"
+      ],
+      "2215": [
+        "src/beta_engine/experiment_gen2/active_read.py"
+      ],
+      "2207": [
+        "docs/diagnostics/gen2_storage_phase8/projections.json",
+        "tests/experiment_gen2/test_phase8_bench.py",
+        "tests/experiment_gen2/test_phase8_budget.py",
+        "tests/experiment_gen2/test_phase8_catalog.py",
+        "tests/experiment_gen2/test_phase8_drive.py",
+        "tests/experiment_gen2/test_phase8_inventory.py",
+        "tests/experiment_gen2/test_phase8_payload.py",
+        "tests/experiment_gen2/test_phase8_reference.py",
+        "tools/phase8_bench.py",
+        "tools/phase8_budget.py",
+        "tools/phase8_catalog.py",
+        "tools/phase8_drive.py",
+        "tools/phase8_inventory.py",
+        "tools/phase8_packs.py",
+        "tools/phase8_payload.py",
+        "tools/phase8_reference.py"
+      ],
+      "2196": [
+        "src/beta_engine/domain/tournaments/inspection_inputs.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py"
+      ],
+      "2212": [
+        "src/beta_engine/application/authoritative_run_simulation_driver.py",
+        "src/beta_engine/application/automatic_entry_validation.py",
+        "src/beta_engine/application/prestart_entry_commit.py",
+        "src/beta_engine/infrastructure/db/tournament_application_submissions.py"
+      ],
+      "2201": [
+        "src/beta_engine/application/automatic_entry_validation.py",
+        "src/beta_engine/domain/tournaments/prestart_participation.py"
+      ],
+      "2200": [
+        "src/beta_engine/application/fax_first_live_qualification.py",
+        "src/beta_engine/application/fax_opening_draw.py"
+      ],
+      "2214": [
+        "src/beta_engine/domain/calendar/run_calendar.py",
+        "src/beta_engine/domain/rankings/calendar_official.py"
+      ],
+      "2213": [
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/tour_contract.py",
+        "src/beta_engine/main.py"
+      ],
+      "2211": [
+        "src/beta_engine/experiment_gen2/fax_w61_overlap.py"
+      ],
+      "2202": [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "src/beta_engine/experiment_gen2/finals_execution.py",
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py"
+      ],
+      "2210": [
+        "src/beta_engine/domain/tournaments/calendar_tour.py",
+        "src/beta_engine/experiment_gen2/fax_finals_entry.py",
+        "src/beta_engine/experiment_gen2/fax_finals_notice.py",
+        "src/beta_engine/experiment_gen2/fax_finals_race.py"
+      ],
+      "2205": [
+        "src/beta_engine/application/fax_reference_entry_schedule.py",
+        "src/beta_engine/application/fax_second_season.py",
+        "src/beta_engine/application/pre_alpha_fax_acceptance_calendar_source.py",
+        "src/beta_engine/application/pre_alpha_fax_reference_finals.py",
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        "src/beta_engine/experiment_gen2/fax_finals_draw.py",
+        "src/beta_engine/experiment_gen2/fax_regular_entry.py",
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        "src/beta_engine/experiment_gen2/fax_second_preview.py",
+        "tests/support/fax_reference_second_season_v1.json"
+      ],
+      "2197": [],
+      "2198": [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py"
+      ],
+      "2194": [
+        "tests/experiment_gen2/test_phase7_reference.py",
+        "tools/phase7_blocks.py",
+        "tools/phase7_reference.py"
+      ]
+    },
+    "job_eligible_as_drafts": 0,
+    "file_hits": 73,
+    "observed_statuses": [
+      "added",
+      "modified"
+    ]
+  },
+  "historical": {
+    "phase8_driver_path": ".github/workflows/phase8-storage-only.yml",
+    "phase8_driver_sha256": "83f9dfaddeb8f6e650859bac3d9dfd37cfb76fb913c8386ee4dd3c09cdcd421b",
+    "observed": [
+      {
+        "pr": 2194,
+        "driver_sha": "ccfc94923bf9f38386e6604419c8ffe02b702bf1",
+        "run": 49399841791,
+        "attempt": 1,
+        "job": 152046334546,
+        "os": [
+          "ubuntu-latest"
+        ],
+        "created": "2026-12-14T21:41:17Z",
+        "started": "2026-12-14T21:41:18Z",
+        "completed": "2026-12-14T21:43:00Z",
+        "checkout": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+        "wait_s": 1,
+        "job_s": 102,
+        "reported_pytest": [
+          {
+            "passed": 10,
+            "deselected": 0,
+            "seconds": 78.81
+          }
+        ]
+      },
+      {
+        "pr": 2207,
+        "driver_sha": "9ac62249d664c8500141a6448776549e33acfb75",
+        "run": 49418118077,
+        "attempt": 1,
+        "job": 152111012202,
+        "os": [
+          "windows-latest"
+        ],
+        "created": "2026-12-14T23:19:24Z",
+        "started": "2026-12-14T23:21:59Z",
+        "completed": "2026-12-14T23:27:43Z",
+        "checkout": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+        "wait_s": 155,
+        "job_s": 344,
+        "reported_pytest": [
+          {
+            "passed": 114,
+            "deselected": 2,
+            "seconds": 9.25
+          },
+          {
+            "passed": 2,
+            "deselected": 39,
+            "seconds": 279.36
+          }
+        ]
+      },
+      {
+        "pr": 2207,
+        "driver_sha": "9ac62249d664c8500141a6448776549e33acfb75",
+        "run": 49418118077,
+        "attempt": 1,
+        "job": 152111011766,
+        "os": [
+          "ubuntu-latest"
+        ],
+        "created": "2026-12-14T23:19:24Z",
+        "started": "2026-12-14T23:22:10Z",
+        "completed": "2026-12-14T23:26:49Z",
+        "checkout": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+        "wait_s": 166,
+        "job_s": 279,
+        "reported_pytest": [
+          {
+            "passed": 114,
+            "deselected": 2,
+            "seconds": 1.6
+          },
+          {
+            "passed": 2,
+            "deselected": 39,
+            "seconds": 247.96
+          }
+        ]
+      }
+    ],
+    "phase8_job_sum_s": 623,
+    "phase8_job_span_including_wait_s": 499,
+    "illustrative_minutes_at_116_case_job_sum_for_all_matching_deltas": 207.667,
+    "proposed_126_case_job_minutes": null,
+    "billing": null
+  },
+  "checks": {
+    "reviewed_template_sha256": "2f416ea8d27f7435e6bf96f1888b18f6d40eaae5a5092b0b2839a676c7d0fbfb",
+    "checked_python_sha256": "5f9ad1a1b036129615a263c4fbd1455d933a659566d72d701fe88625da6b9585",
+    "actionlint": "1.7.12 passed",
+    "ruff": "0.17.7 check passed",
+    "paths": "Python segment matching agreed with picomatch 4.0.4 (dot=true, nonegate=true) under Node 24.19.0 on the full stack tree, 23 deltas and all positive path removals. No GitHub event simulation.",
+    "single_rule_removals_detected": 53,
+    "controller": "Linux Python 3.11.16, one CPU affinity, nice +14. Temporary copies of the 23-delta snapshot and the first selection event as a raw list of IDs.",
+    "local_unittest": {
+      "passed": 4,
+      "reported_s": 0.062,
+      "wall_s": 0.158,
+      "cpu_s": 0.154225,
+      "peak_rss_kib": 23372,
+      "synthetic_rejections": [
+        "changed HEAD",
+        "dirty checkout",
+        "storage credential",
+        "pytest override",
+        "module missing",
+        "module added",
+        "omitted node",
+        "same count substitution",
+        "reordered selection",
+        "deselection",
+        "incomplete setup",
+        "incomplete call",
+        "incomplete teardown",
+        "non-pass",
+        "XPASS",
+        "external HTTP event",
+        "pytest error",
+        "projection drift"
+      ]
+    },
+    "real_hook_probe": {
+      "scope": "Extracted Audit class on three synthetic suites with pytest 9.2.0. Standard library audit events simulated in process. No engine, transport calls, network or credentials.",
+      "runs": [
+        {
+          "control": "two ordinary passes and loopback events",
+          "pytest_exit": 0,
+          "selected": 2,
+          "setup_call_teardown_passes": [
+            2,
+            2,
+            2
+          ],
+          "invalid": false,
+          "incomplete": false,
+          "wall_s": 13.1156
+        },
+        {
+          "control": "skipped call, XPASS, teardown skip",
+          "pytest_exit": 0,
+          "selected": 3,
+          "setup_call_teardown_passes": [
+            3,
+            1,
+            2
+          ],
+          "invalid": true,
+          "incomplete": true,
+          "wall_s": 22.0316
+        },
+        {
+          "control": "caught external http.client.connect event",
+          "pytest_exit": 0,
+          "selected": 1,
+          "setup_call_teardown_passes": [
+            1,
+            1,
+            1
+          ],
+          "invalid": true,
+          "incomplete": false,
+          "wall_s": 15.3111
+        }
+      ],
+      "sum_user_cpu_s": 1.445945,
+      "sum_system_cpu_s": 0.158908,
+      "largest_child_rss_kib": 32948,
+      "inblock": 0,
+      "oublock": 232
+    },
+    "engine_execution_by_proposal": false,
+    "hosted_proposal_runs": [],
+    "prior_controller": {
+      "sha256": "bd1ee30bc32cf2f874ce1d673651f34a36beaaaf27d99443a03aeb2ed410a436",
+      "passed": 4,
+      "reported_s": 2.994,
+      "wall_s": 7.968,
+      "cpu_s": 0.249951,
+      "peak_rss_kib": 23312,
+      "boundary": "Before LF normalization and standalone roster count/uniqueness check. Different contention, no performance comparison."
+    },
+    "optimized_interpreter_control": {
+      "python_flag": "-O",
+      "result": "refused before collection",
+      "wall_s": 3.483,
+      "cpu_s": 0.2729,
+      "peak_rss_kib": 24688
+    }
+  },
+  "unverified": [
+    "Windows and Linux execution of this template on the final candidate, roster portability, job cost and billing",
+    "GitHub path dispatch including renames, removed names, large diffs and base movement",
+    "Private recovery, real Drive transport, cross-OS transfer, whole-host network isolation and release clearance"
+  ]
+}

@@ -1,0 +1,1513 @@
+{
+  "title": "Independent Phase 8 review of test selection beyond Fast CI critical",
+  "scope": "Read-only. Pinned active PR heads and repository workflows. No actions triggered, test services, storage operations or cloud transport. The separate artifact audit owns Fast CI rosters, measured execution outcomes and standalone diagnostic runs.",
+  "conclusions": [
+    "The inspected repository workflows have no ordinary PR execution path for the 10 Phase 7 storage cases, 116 additional Phase 8 storage cases, one history Restore case, nine cooperative history cases and one competing-draft migration case described below. These are literal expansion counts across different heads. They are not an executed matrix or the measured count on a combined checkout.",
+    "Automatic Windows preview explicitly invokes the desktop module on #2197. Fast frontend infers the changed #2204 UI module from a successful path diff. Both are distinct from an actual per-node execution report.",
+    "No scheduled workflow is defined in either tree. The manual Full Test Suite can select these Python storage and Gen II tests by discovery. The desktop module lives outside configured testpaths. No run, skip or passing result is inferred for any manual dispatch.",
+    "The repository explicitly permits targeted and manual smoke coverage during construction. A missing automatic contract merits targeted evidence before integration. It is not by itself proof of a policy violation, of untested code everywhere or of a test failing."
+  ],
+  "source": {
+    "pull_requests": 23,
+    "all_draft": true,
+    "active_pr_snapshot_utc": [
+      "2026-12-15 05:08:20 UTC",
+      "2026-12-15 05:08:57 UTC"
+    ],
+    "sha256": {
+      "other-active": "94427a3c6a870017ce4c86bf661fdef44c549c4a7dec15ed67ad27f3efe394e5",
+      "others-checks": "fa4eb87672d8e8e440d004201e66757791e6c64f1ef7222ee4dad9026c9c7448"
+    },
+    "pin_checks": "For each PR the local read ref, active snapshot and check snapshot heads agree. The Git merge base equals the recorded base. git diff --name-only at that range equals the snapshot paths. The supplied check array length equals its snapshot total. This is not a fresh remote query.",
+    "workflows": [
+      {
+        "reference_commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "tree": "f7b87a63f430ff89318fc35f747814c7668dc796",
+        "pulls": 4,
+        "workflows": 60,
+        "event_counts": {
+          "pull_request": 58,
+          "workflow_dispatch": 56,
+          "push": 3,
+          "workflow_call": 1,
+          "schedule": 0
+        }
+      },
+      {
+        "reference_commit": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+        "pulls": 19,
+        "workflows": 63,
+        "event_counts": {
+          "pull_request": 58,
+          "workflow_dispatch": 57,
+          "push": 6,
+          "workflow_call": 1,
+          "schedule": 0
+        }
+      }
+    ],
+    "unchanged_workflow_files_between_trees": 59,
+    "critical_config": "No diff between the two reference SHAs in pyproject.toml, tests/conftest.py, tools/run_pr_critical_shard.py, web/package.json or docs/PRE_ALPHA_TEST_POLICY.md.",
+    "reviewed_workflow_sha256": {
+      "ci.yml": "72c3330fede19bf058228f518570ccac92b04c054bb31711603a80128d15832d",
+      "cross-run-saved-compare.yml": "9d346fbce7c6d046fec4a587d5d995b7f885aea09f11029d7bab62c2259c1c3a",
+      "windows-preview.yml": "1584e707bf8982be64ed83e1e4c9ae089ebd321938e732af9e1316e5d5ba1847",
+      "full-test-suite.yml": "0bd0a83931cb7a804ab0cfca294d4267261494ff50d43e7e4eeb9d49dd6c9fda",
+      "gen2-internal.yml": "66cbdb21db321db161cc447f2dae5584c1492849c4494e38a1941e36134621e2",
+      "gen2-hybrid-platform.yml": "d52f5aebf2bfe080f233526b2aaeb92bfdfae1f3696787784a5d9eef50faf848",
+      "phase6-check.yml": "d484b10d8c3f031f8478baa7c0e51e56f901a07c7d6ca71ebbdbd96d297ab183",
+      "test-suite-preflight.yml": "eb64bafa46e8e829b0ddb39c47d8002b3a8d6c907472fd3835d4fa684f353f85"
+    }
+  },
+  "methods": [
+    "Walk all 32 changed Python test-module entries across 23 heads with ast. Inspect pytestmark, function decorators and parametrization. Count only literal parameter arrays for the reported noncritical defaults. These modules have no locally parametrized fixtures. Unmarked and smoke are distinct labels. Imported helper code and module collection do not execute test bodies.",
+    "Read both complete workflow trees by Git object ID. Parse YAML using BaseLoader and inspect pytest, matrix and indirect commands, frontend and helper jobs, branch-specific pushes, workflow_call, manual dispatch and scheduling. The two trees differ by three added workflows and one reference-preparation edit.",
+    "Replay positive pull-request paths and applicable base restrictions on the six priority diffs. Match single stars within path components and double stars across components. The observed PR patterns have no negations, bracket expressions or brace expansions. For Fast CI use per-file positive matches with exclusions. Event filters describe eligibility, not a job result.",
+    "No transfer of results between heads, base branches, default PR merge checkouts, Python platforms or diagnostic runs. Confirmatory check labels are snapshot metadata. A green workflow is weaker evidence than a pinned roster of passed phases.",
+    "The small frontend shell replay used the actual selection body after the fetch and before the npm command, in a disposable directory with only the necessary path names. It pointed Git at the read-only repo and substituted an explicit tested SHA for HEAD. An invalid diff uses an unresolved object in that isolated control. Production-only and explicit-test-only cases feed controlled path lists. No fetch, npm command, source write or Vitest process was performed.",
+    "Python probes used CPU 4 with nice +14. Counts and path replay are independent from the Fast CI artifact audit."
+  ],
+  "policy": [
+    "docs/PRE_ALPHA_TEST_POLICY.md lines 85–108, 184–213 and 237–250. Draft skips do not count. Current-head evidence is required. Applicable backend jobs use the entire critical selection. Dedicated workflows use explicit acceptance paths. Full release and checkpoint coverage remains mandatory. The documented convention requires bypassing the changed-module filter for explicit acceptance commands. The reviewed root conftest currently contains no such selector.",
+    "pyproject.toml lines 34–40 use testpaths = [tests] and distinguish pr_critical, smoke and long_season. tools/run_pr_critical_shard.py:206 uses -m pr_critical. tests/** changes activate the backend in ci.yml. tools/phase7_*.py and tools/phase8_*.py have no corresponding Fast backend filter.",
+    ".github/workflows/full-test-suite.yml is workflow_dispatch only. Backend uses pytest --durations=20 -m 'not long_season' with editable dev dependencies. Frontend invokes npm test and build. There is no automatic weekly or scheduled catch-all here. Desktop tests require an explicit path because tools/tests lies outside testpaths.",
+    "docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md preserves release checks independently. Internal synthetic and local recovery probes cannot establish private cloud deployment, live upload, identity, Drive authorization, second-host recovery or release readiness."
+  ],
+  "pr_path_matches": {
+    "2194": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filter_keys": [
+        "backend",
+        "backend_core",
+        "docs_only"
+      ]
+    },
+    "2197": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ],
+        "cross-run-saved-compare.yml": [
+          "web/acceptance/cross_run_saved_compare_browser.py"
+        ],
+        "windows-preview.yml": [
+          "tools/desktop/acceptance.py",
+          "tools/desktop/acceptance_http.py",
+          "tools/tests/test_desktop_preview.py"
+        ]
+      },
+      "fast_filter_keys": [
+        "frontend"
+      ]
+    },
+    "2198": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ],
+        "gen2-hybrid-platform.yml": [
+          "src/beta_engine/experiment_gen2/runtime_l5.py"
+        ],
+        "gen2-internal.yml": [
+          "src/beta_engine/experiment_gen2/fax_finals_race.py",
+          "src/beta_engine/experiment_gen2/history_lookup.py",
+          "src/beta_engine/experiment_gen2/runtime_l5.py"
+        ]
+      },
+      "fast_filter_keys": [
+        "backend",
+        "backend_core"
+      ]
+    },
+    "2204": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ],
+        "gen2-internal.yml": [
+          "src/beta_engine/api/gen2_admin.py",
+          "src/beta_engine/experiment_gen2/active_read.py",
+          "src/beta_engine/experiment_gen2/edition_inspection.py",
+          "src/beta_engine/experiment_gen2/snapshot_scan.py"
+        ]
+      },
+      "fast_filter_keys": [
+        "backend",
+        "backend_core",
+        "frontend",
+        "docs_only"
+      ]
+    },
+    "2206": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ],
+        "gen2-hybrid-platform.yml": [
+          "src/beta_engine/experiment_gen2/runtime_l5.py"
+        ],
+        "gen2-internal.yml": [
+          "src/beta_engine/experiment_gen2/l5store.py",
+          "src/beta_engine/experiment_gen2/runtime_l5.py"
+        ]
+      },
+      "fast_filter_keys": [
+        "backend",
+        "backend_core"
+      ]
+    },
+    "2207": {
+      "matched_workflows": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filter_keys": [
+        "backend",
+        "backend_core",
+        "docs_only"
+      ]
+    }
+  },
+  "counterfactuals": {
+    "phase7_tools_only": {
+      "pr": 2194,
+      "files": [
+        "tools/phase7_blocks.py",
+        "tools/phase7_reference.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": []
+    },
+    "phase8_tools_only": {
+      "pr": 2207,
+      "files": [
+        "tools/phase8_bench.py",
+        "tools/phase8_budget.py",
+        "tools/phase8_catalog.py",
+        "tools/phase8_drive.py",
+        "tools/phase8_inventory.py",
+        "tools/phase8_packs.py",
+        "tools/phase8_payload.py",
+        "tools/phase8_reference.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": []
+    },
+    "desktop_helper_only": {
+      "pr": 2197,
+      "files": [
+        "tools/desktop/acceptance_http.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ],
+        "windows-preview.yml": [
+          "tools/desktop/acceptance_http.py"
+        ]
+      },
+      "fast_filters": []
+    },
+    "active_source_only": {
+      "pr": 2204,
+      "files": [
+        "web/src/pages/gen2/ActiveTour.tsx",
+        "web/src/pages/gen2/TourHistory.tsx",
+        "web/src/pages/gen2/api.ts"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": [
+        "frontend"
+      ]
+    },
+    "only_restore_test": {
+      "pr": 2198,
+      "files": [
+        "tests/api/test_gen2_history_restore.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": [
+        "backend",
+        "backend_core"
+      ]
+    },
+    "only_cooperative_test": {
+      "pr": 2204,
+      "files": [
+        "tests/api/test_gen2_cooperative_history.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": [
+        "backend",
+        "backend_core"
+      ]
+    },
+    "only_ownership_test": {
+      "pr": 2206,
+      "files": [
+        "tests/api/test_gen2_branch_ownership.py"
+      ],
+      "matches": {
+        "ci.yml": [
+          "<pull_request>"
+        ]
+      },
+      "fast_filters": [
+        "backend",
+        "backend_core"
+      ]
+    }
+  },
+  "coverage": {
+    "storage": {
+      "priors": [
+        2194,
+        2207
+      ],
+      "phase7_static": 10,
+      "phase8_additional_static": 116,
+      "phase8_with_unchanged_phase7_static": 126,
+      "finding": "All eight modules are smoke only. #2207 inherits the Phase 7 module byte for byte at the reviewed pins. Ordinary PRs activate Fast CI due to tests/**, while tools-only edits would activate the changes workflow without any matching filter. No explicit transport test path appears in either workflow tree. An explicit critical case about contributions is a different feature.",
+      "independent_contracts": "Phase 7 checks bounded data, pinning, object selection and replay with continued play. Phase 8 adds pack/catalog integrity, interrupted or ambiguous transfer recovery, inventory and budget checks, CLI and payload controls. Live local checkpoint materialization is used by test_phase7_reference, test_phase8_catalog and test_phase8_reference through test_phase6_checkpoint helpers. Phase 8 reuses Phase 7 primitives. The dependency direction does not let a Phase 6 job execute the later test modules.",
+      "limits": "Storage CLI and transfer tests use controlled transport and isolated vaults. Separate PR-body diagnostic links, including reported run IDs 49399841791 and 49418118077, are outside the automatic-check snapshot and were not credited by this review."
+    },
+    "history_restore": {
+      "pr": 2198,
+      "critical_related": "test_history_lookup.py and test_fax_finals_publication.py have critical cases. Repository Gen II workflow lists do not include test_gen2_history_restore.py.",
+      "missing": "The smoke test uses prepared_slots and copy_database, migrates a saved run, publishes, corrupts history under savepoints, verifies lookup behavior with repaired data, restores, checks future receipts are absent after reopen and runs a full replay without trusting an anchor. A narrower lookup unit test cannot substitute."
+    },
+    "cooperative": {
+      "pr": 2204,
+      "python": "Nine unmarked cases are outside both -m pr_critical and a hypothetical -m smoke rerun. Explicitly request the whole module with no marker restriction. It exercises serial and worker interruption, mutation and rollback invalidation, repeated cancellation and read admission during drain.",
+      "frontend": "The UI test directly imports ActiveTour and api. It is outside the fixed Fast baseline. All seven declared tests in active.test.tsx are potential Vitest targets under the changed-file path. The check label alone cannot confirm their individual outcomes.",
+      "trap": "ci.yml:455–489 suppresses git diff errors inside process substitution via a pipeline ending in || true. The isolated bad diff returned zero, printed the empty-list message and selected no tests, exactly as an unchanged tree. A failed preceding fetch is a different condition. Production-only changes to the three edited source files do not map to active.test.tsx under name-based colocation. No evidence shows that the recorded #2204 run itself encountered the simulated failure."
+    },
+    "branch_ownership": {
+      "pr": 2206,
+      "critical_related": "Four parametrized pointer checks are critical. The migration case is smoke only in the same module.",
+      "missing": "The smoke case uses prepared_slots_w52[0] with copy_database and an isolated child. It covers the L2 migration boundary, competing Working Draft and head races, shared ancestry and replay. A module-present check is insufficient to establish that this case ran."
+    },
+    "desktop": {
+      "pr": 2197,
+      "static_total": 26,
+      "static_new": 16,
+      "new_definitions": [
+        "test_acceptance_rejects_missing_route_and_unsupported_write",
+        "test_bad_identity_stops_before_any_http_connection",
+        "test_loopback_api_preserves_methods_query_and_timeouts",
+        "test_loopback_json_errors_are_visible_and_redirects_never_followed",
+        "test_portable_created_run_url_is_local_and_names_one_run"
+      ],
+      "explicit": "windows-preview.yml:52–94 checks out the PR head explicitly. The Windows Python 3.12 launcher step sets the acceptance event and names tools/tests/test_desktop_preview.py, tools/tests/test_desktop_backup.py and the application boundaries module. This step also runs for drafts. The workflow invokes the packaged application after the build. No marker or testpaths assumption is needed for its explicit paths.",
+      "complementary": "cross-run-saved-compare.yml checks out the exact head and runs web/acceptance/cross_run_saved_compare_browser.py on Linux with Python 3.12, Node 22 and Chromium. The changed script directly imports tools.desktop.acceptance_http. A future helper-only change currently matches Windows preview but misses this browser. Neither the browser nor the Fast frontend job executes the desktop pytest module."
+    },
+    "non_gaps": [
+      "#2196 test_gen2_inspection_workers has one unmarked test. gen2-internal.yml explicitly runs the full module at that pin.",
+      "#2199 and #2208 test_gen2_internal include a smoke-only migration. Focused preflight and gen2-internal explicitly run it. The hybrid matrix additionally matched #2208. Critical and smoke dual-marked cases are separate from that smoke-only case."
+    ]
+  },
+  "workflows": [
+    "gen2-internal.yml:9–21 selects source paths and a fixed test list. Lines 44–48 explicitly run test_gen2_history_directory, test_gen2_internal, test_gen2_closed_editions, test_gen2_inspection_workers and test_gen2_inspection_integrity. New test_gen2_* siblings do not inherit this selection. Its push is branch-specific and it has no manual event.",
+    "gen2-hybrid-platform.yml:6–20 and 81–87 explicitly run native encoding, hybrid handoff and test_gen2_internal under platform verification. The runtime_l5 change explains this workflow on #2198 and #2206. The successful jobs do not imply selection of the two new modules.",
+    "test-suite-preflight.yml:35–46 includes test_gen2_internal. The separately skipped stale Save fault control is not a passing test. phase6-check.yml targets pushes only to work/phase6-unified-20261214. Being based on that branch does not make a PR a matching push. Its tools/phase*.py compile step and test_phase6_checkpoint.py invocation do not execute the later storage suites.",
+    "Other dynamic pytest commands inspected are scoped. Earth smoke specifies its own module, sports profile constructs an eight-knockout node, selector audit uses collection only and the paired SQLite storage fixture specifies four different fault modules. None supplies the missing Phase 7/8 or Gen II cases."
+  ],
+  "storage_imports_partial": {
+    "tests/experiment_gen2/test_phase7_reference.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase7_blocks.py",
+      "tools/phase7_reference.py"
+    ],
+    "tests/experiment_gen2/test_phase8_bench.py": [
+      "tools/phase8_bench.py"
+    ],
+    "tests/experiment_gen2/test_phase8_budget.py": [
+      "tools/phase8_budget.py"
+    ],
+    "tests/experiment_gen2/test_phase8_catalog.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase8_catalog.py",
+      "tools/phase8_packs.py"
+    ],
+    "tests/experiment_gen2/test_phase8_drive.py": [
+      "tools/phase8_drive.py"
+    ],
+    "tests/experiment_gen2/test_phase8_inventory.py": [
+      "tools/phase8_budget.py",
+      "tools/phase8_inventory.py"
+    ],
+    "tests/experiment_gen2/test_phase8_payload.py": [
+      "tools/phase8_bench.py",
+      "tools/phase8_payload.py"
+    ],
+    "tests/experiment_gen2/test_phase8_reference.py": [
+      "tests/experiment_gen2/test_phase6_checkpoint.py",
+      "tools/phase8_reference.py"
+    ],
+    "tools/phase7_blocks.py": [
+      "tools/phase6_checkpoint.py"
+    ],
+    "tools/phase7_reference.py": [
+      "tools/phase7_blocks.py"
+    ],
+    "tools/phase8_bench.py": [],
+    "tools/phase8_budget.py": [],
+    "tools/phase8_catalog.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_budget.py",
+      "tools/phase8_inventory.py",
+      "tools/phase8_packs.py"
+    ],
+    "tools/phase8_drive.py": [
+      "tools/phase7_reference.py"
+    ],
+    "tools/phase8_inventory.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_budget.py",
+      "tools/phase8_drive.py"
+    ],
+    "tools/phase8_packs.py": [
+      "tools/phase7_blocks.py",
+      "tools/phase7_reference.py"
+    ],
+    "tools/phase8_payload.py": [
+      "tools/phase8_bench.py"
+    ],
+    "tools/phase8_reference.py": [
+      "tools/phase7_reference.py",
+      "tools/phase8_catalog.py",
+      "tools/phase8_drive.py",
+      "tools/phase8_packs.py"
+    ],
+    "tools/phase6_checkpoint.py": [
+      "src/beta_engine/experiment_gen2/attest.py",
+      "src/beta_engine/experiment_gen2/internal.py",
+      "src/beta_engine/experiment_gen2/l5hash.py",
+      "tools/phase6_checkpoint_verify.py"
+    ],
+    "tools/phase6_checkpoint_verify.py": [
+      "src/beta_engine/api/deps.py",
+      "src/beta_engine/experiment_gen2/l2.py",
+      "src/beta_engine/experiment_gen2/l5audit.py",
+      "src/beta_engine/experiment_gen2/l5store.py",
+      "src/beta_engine/experiment_gen2/runtime_l5.py",
+      "src/beta_engine/infrastructure/db/initial_world_state.py",
+      "src/beta_engine/infrastructure/db/run_package_state.py"
+    ],
+    "tests/experiment_gen2/test_phase6_checkpoint.py": [
+      "src/beta_engine/experiment_gen2/l5store.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tools/phase6_checkpoint_verify.py"
+    ]
+  },
+  "frontend_control": {
+    "step": "Run frontend tests changed by this PR",
+    "step_sha256": "fa6b06bd14beb3e7dc87fa82d257080babd139840c3821805c75eea695fc5cc2",
+    "delta": [
+      "web/src/pages/gen2/ActiveTour.tsx",
+      "web/src/pages/gen2/TourHistory.tsx",
+      "web/src/pages/gen2/active.test.tsx",
+      "web/src/pages/gen2/api.ts"
+    ],
+    "real_inferred": [
+      "web/src/pages/gen2/active.test.tsx"
+    ],
+    "controls": {
+      "real_head_tree": {
+        "status": 0,
+        "git_failed": false,
+        "announced": [
+          "src/pages/gen2/active.test.tsx"
+        ],
+        "empty_message": false
+      },
+      "no_changes": {
+        "status": 0,
+        "git_failed": false,
+        "announced": [],
+        "empty_message": true
+      },
+      "invalid_diff": {
+        "status": 0,
+        "git_failed": true,
+        "announced": [],
+        "empty_message": true
+      },
+      "production_only": {
+        "status": 0,
+        "git_failed": false,
+        "announced": [],
+        "empty_message": true
+      },
+      "explicit_test": {
+        "status": 0,
+        "git_failed": false,
+        "announced": [
+          "src/pages/gen2/active.test.tsx"
+        ],
+        "empty_message": false
+      },
+      "other_unchanged": {
+        "status": 0,
+        "git_failed": false,
+        "announced": [],
+        "empty_message": true
+      }
+    },
+    "cpu_s": 0.2065
+  },
+  "records_key": "observed_jobs rows are [run ID, check label, snapshot conclusion]. non_critical rows are [function name, literal parameter multiplicity]. Missing fields mean no noncritical module in this narrow inventory. Neither row type is an executed pytest roster.",
+  "pulls": {
+    "2194": {
+      "pr": 2194,
+      "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_phase7_reference.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/experiment_gen2/test_phase7_reference.py",
+          "markers": {
+            "smoke": {
+              "defs": 4,
+              "literal_cases": 10,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_bounded_stream_and_block_integrity",
+              1
+            ],
+            [
+              "test_untrusted_drive_scope_never_requests_media",
+              7
+            ],
+            [
+              "test_pinned_catalogue_refuses_ambiguity_and_incomplete_references",
+              1
+            ],
+            [
+              "test_two_private_objects_and_real_play_after_pinned_restore",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49400903818",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49400903818",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49400903818",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49400903818",
+          "Backend preflight",
+          "success"
+        ]
+      ]
+    },
+    "2196": {
+      "pr": 2196,
+      "head": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_inspection_workers.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_inspection_workers.py",
+          "markers": {
+            "pr_critical": {
+              "defs": 5,
+              "literal_cases": 6,
+              "unknown": 0
+            },
+            "unmarked": {
+              "defs": 1,
+              "literal_cases": 1,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_spawned_readers_authenticate_payloads_and_never_see_drafts",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49410750942",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49410750942",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49410750942",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49410750942",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49410750931",
+          "integration",
+          "success"
+        ]
+      ]
+    },
+    "2197": {
+      "pr": 2197,
+      "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "workflow_tree": "f7b87a63f430ff89318fc35f747814c7668dc796",
+      "changed_python_tests": [
+        "tools/tests/test_desktop_preview.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tools/tests/test_desktop_preview.py",
+          "markers": {
+            "unmarked": {
+              "defs": 14,
+              "literal_cases": 26,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_same_build_restart_preserves_world_and_edited_packages",
+              1
+            ],
+            [
+              "test_acceptance_environment_uses_canonical_windows_keys_and_removes_host_tools",
+              1
+            ],
+            [
+              "test_foreign_build_and_unknown_data_fail_closed",
+              1
+            ],
+            [
+              "test_interrupted_seed_copy_never_publishes_identity",
+              1
+            ],
+            [
+              "test_os_lock_prevents_second_writer_and_can_be_reacquired",
+              1
+            ],
+            [
+              "test_occupied_ports_reject_before_creating_data",
+              2
+            ],
+            [
+              "test_frontend_deep_links_assets_and_private_file_boundaries",
+              1
+            ],
+            [
+              "test_build_identity_requires_complete_package",
+              1
+            ],
+            [
+              "test_shutdown_retains_data_lock_until_late_worker_has_stopped",
+              1
+            ],
+            [
+              "test_bad_identity_stops_before_any_http_connection",
+              12
+            ],
+            [
+              "test_portable_created_run_url_is_local_and_names_one_run",
+              1
+            ],
+            [
+              "test_acceptance_rejects_missing_route_and_unsupported_write",
+              1
+            ],
+            [
+              "test_loopback_api_preserves_methods_query_and_timeouts",
+              1
+            ],
+            [
+              "test_loopback_json_errors_are_visible_and_redirects_never_followed",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49411221691",
+          "Backend PR critical",
+          "skipped"
+        ],
+        [
+          "49411221691",
+          "Backend preflight",
+          "skipped"
+        ],
+        [
+          "49411221691",
+          "Frontend build + critical tests",
+          "success"
+        ],
+        [
+          "49411221661",
+          "Portable Windows build and restart acceptance",
+          "success"
+        ],
+        [
+          "49411221666",
+          "Cross-Run Saved / real Chromium SQLite restart",
+          "success"
+        ]
+      ]
+    },
+    "2198": {
+      "pr": 2198,
+      "head": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_history_restore.py",
+        "tests/experiment_gen2/test_fax_finals_publication.py",
+        "tests/experiment_gen2/test_history_lookup.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_history_restore.py",
+          "markers": {
+            "smoke": {
+              "defs": 1,
+              "literal_cases": 1,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_restored_runtime_does_not_expose_future_receipts",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49411351188",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49411351188",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49411351188",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49411351188",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49411351197",
+          "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "success"
+        ],
+        [
+          "49411351197",
+          "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "success"
+        ],
+        [
+          "49411351197",
+          "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "success"
+        ],
+        [
+          "49411351202",
+          "integration",
+          "success"
+        ]
+      ]
+    },
+    "2199": {
+      "pr": 2199,
+      "head": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_internal.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_internal.py",
+          "markers": {
+            "smoke": {
+              "defs": 1,
+              "literal_cases": 1,
+              "unknown": 0
+            },
+            "pr_critical,smoke": {
+              "defs": 4,
+              "literal_cases": 4,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_internal_gen2_migration_play_replay_and_gen1_fallback",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49411491691",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49411491691",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49411491691",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49411491691",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49411491643",
+          "integration",
+          "success"
+        ]
+      ]
+    },
+    "2200": {
+      "pr": 2200,
+      "head": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_fax_opening_ledger.py"
+      ]
+    },
+    "2201": {
+      "pr": 2201,
+      "head": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_prestart_public_evidence.py"
+      ]
+    },
+    "2202": {
+      "pr": 2202,
+      "head": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_finals_execution.py"
+      ]
+    },
+    "2203": {
+      "pr": 2203,
+      "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "workflow_tree": "f7b87a63f430ff89318fc35f747814c7668dc796",
+      "changed_python_tests": [
+        "tests/tools/test_diagnostic_arguments.py"
+      ]
+    },
+    "2204": {
+      "pr": 2204,
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_cooperative_history.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_cooperative_history.py",
+          "markers": {
+            "unmarked": {
+              "defs": 3,
+              "literal_cases": 9,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_interrupt_before_next_event",
+              6
+            ],
+            [
+              "test_local_sqlite_mutation_invalidates_detail_and_complete_history",
+              2
+            ],
+            [
+              "test_repeated_cancellation_keeps_reader_admission_until_drain",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49412351771",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49412351771",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49412351771",
+          "Frontend build + critical tests",
+          "success"
+        ],
+        [
+          "49412351771",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49412351767",
+          "integration",
+          "success"
+        ]
+      ]
+    },
+    "2205": {
+      "pr": 2205,
+      "head": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_fax_second_season.py"
+      ]
+    },
+    "2206": {
+      "pr": 2206,
+      "head": "035ac929f3ef9250922310291663be6db131c1bf",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_branch_ownership.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_branch_ownership.py",
+          "markers": {
+            "pr_critical": {
+              "defs": 1,
+              "literal_cases": 4,
+              "unknown": 0
+            },
+            "smoke": {
+              "defs": 1,
+              "literal_cases": 1,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_clean_migration_and_branch_writes_preserve_competing_draft",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49413423896",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49413423896",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49413423896",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49413423896",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49413423771",
+          "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "success"
+        ],
+        [
+          "49413423771",
+          "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "success"
+        ],
+        [
+          "49413423788",
+          "integration",
+          "success"
+        ],
+        [
+          "49413423771",
+          "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "success"
+        ]
+      ]
+    },
+    "2207": {
+      "pr": 2207,
+      "head": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+      "base": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_phase8_bench.py",
+        "tests/experiment_gen2/test_phase8_budget.py",
+        "tests/experiment_gen2/test_phase8_catalog.py",
+        "tests/experiment_gen2/test_phase8_drive.py",
+        "tests/experiment_gen2/test_phase8_inventory.py",
+        "tests/experiment_gen2/test_phase8_payload.py",
+        "tests/experiment_gen2/test_phase8_reference.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/experiment_gen2/test_phase8_bench.py",
+          "markers": {
+            "smoke": {
+              "defs": 4,
+              "literal_cases": 4,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_all_available_codecs_and_measurements",
+              1
+            ],
+            [
+              "test_shared_frames_survive_absent_older_index_and_detect_corruption",
+              1
+            ],
+            [
+              "test_page_cdc_limits_and_sidecar_rejection",
+              1
+            ],
+            [
+              "test_segment_payload_is_not_equivalent_to_reencoded_content",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_budget.py",
+          "markers": {
+            "smoke": {
+              "defs": 7,
+              "literal_cases": 12,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_dry_run_counts_physical_files_versions_and_transient_peak",
+              1
+            ],
+            [
+              "test_each_missing_scope_blocks_even_with_zero_new_bytes",
+              1
+            ],
+            [
+              "test_shared_project_limit_includes_transient_amplification",
+              6
+            ],
+            [
+              "test_account_space_is_an_independent_limit",
+              1
+            ],
+            [
+              "test_refuse_contradictions_unverified_reuse_and_bad_amounts",
+              1
+            ],
+            [
+              "test_cli_rejects_duplicate_fields_and_exposes_only_aggregates",
+              1
+            ],
+            [
+              "test_growth_scenarios_share_only_first_season_per_career",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_catalog.py",
+          "markers": {
+            "smoke": {
+              "defs": 13,
+              "literal_cases": 39,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_damage_has_no_playing_copy",
+              13
+            ],
+            [
+              "test_forged_even_if_repinned",
+              12
+            ],
+            [
+              "test_swapped_slices_and_oversized_block",
+              1
+            ],
+            [
+              "test_resumable_cache_and_missing_pack",
+              1
+            ],
+            [
+              "test_recover_ambiguous_transfer_without_replacing_prior",
+              4
+            ],
+            [
+              "test_unknown_inventory_or_over_budget_sends_nothing",
+              1
+            ],
+            [
+              "test_exclusive_publication_and_duplicate_names",
+              1
+            ],
+            [
+              "test_real_save_restart_from_independent_local_transport",
+              1
+            ],
+            [
+              "test_publication_requires_inventory_of_all_older_objects",
+              1
+            ],
+            [
+              "test_unreferenced_slice_not_sent_to_new_destination",
+              1
+            ],
+            [
+              "test_cold_cache_space_checked_before_first_write",
+              1
+            ],
+            [
+              "test_inventory_checks_membership_and_origin",
+              1
+            ],
+            [
+              "test_catalog_estimate_is_nonpublishing_and_bounds_first_upload",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_drive.py",
+          "markers": {
+            "smoke": {
+              "defs": 15,
+              "literal_cases": 37,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_read_only_default_and_no_implicit_identifiers",
+              1
+            ],
+            [
+              "test_recover_partial_upload_only_after_querying_status",
+              1
+            ],
+            [
+              "test_lost_ack_does_not_duplicate_upload",
+              1
+            ],
+            [
+              "test_invalid_progress_never_sends_another_chunk",
+              4
+            ],
+            [
+              "test_untrusted_location_or_redirect_rejected_before_body",
+              6
+            ],
+            [
+              "test_unknown_or_shared_scope_denied_before_media",
+              11
+            ],
+            [
+              "test_conflict_requires_byte_for_byte_readback",
+              1
+            ],
+            [
+              "test_retry_download_then_fail_closed_for_oversized_data",
+              1
+            ],
+            [
+              "test_permanent_errors_do_not_echo_response_or_retry",
+              1
+            ],
+            [
+              "test_exhausted_transient_failures_are_bounded",
+              1
+            ],
+            [
+              "test_changed_object_is_not_returned",
+              1
+            ],
+            [
+              "test_resume_cannot_redirect_and_no_progress_is_bounded",
+              1
+            ],
+            [
+              "test_recheck_private_folder_after_session_creation",
+              1
+            ],
+            [
+              "test_unbounded_or_untrusted_size_denied_before_media",
+              5
+            ],
+            [
+              "test_publication_needs_a_pinned_project",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_inventory.py",
+          "markers": {
+            "smoke": {
+              "defs": 6,
+              "literal_cases": 17,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_recursive_paginated_private_inventory_counts_versions_trash_and_copies",
+              1
+            ],
+            [
+              "test_unverifiable_file_blocks_scan",
+              8
+            ],
+            [
+              "test_refuse_unknown_space_unscoped_roots_and_unaccounted_destinations",
+              1
+            ],
+            [
+              "test_broken_pagination_and_concurrent_changes_block_scan",
+              5
+            ],
+            [
+              "test_ceiling_requires_authoritative_extra_bound_and_never_reports_exact_usage",
+              1
+            ],
+            [
+              "test_out_of_band_document_history_is_bound_to_size_and_version",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_payload.py",
+          "markers": {
+            "smoke": {
+              "defs": 3,
+              "literal_cases": 5,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages",
+              3
+            ],
+            [
+              "test_refuse_damaged_inverse_map",
+              1
+            ],
+            [
+              "test_refuse_interior_pointer_cycle",
+              1
+            ]
+          ]
+        },
+        {
+          "path": "tests/experiment_gen2/test_phase8_reference.py",
+          "markers": {
+            "smoke": {
+              "defs": 2,
+              "literal_cases": 2,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_separate_cli_processes_and_save_after_local_restore",
+              1
+            ],
+            [
+              "test_no_shared_authority_and_no_id_path_traversal",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49418111865",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49418111865",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49418111865",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49418111865",
+          "Backend preflight",
+          "success"
+        ]
+      ]
+    },
+    "2208": {
+      "pr": 2208,
+      "head": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_internal.py"
+      ],
+      "explicit_or_gap": [
+        {
+          "path": "tests/api/test_gen2_internal.py",
+          "markers": {
+            "smoke": {
+              "defs": 1,
+              "literal_cases": 1,
+              "unknown": 0
+            },
+            "pr_critical,smoke": {
+              "defs": 3,
+              "literal_cases": 3,
+              "unknown": 0
+            }
+          },
+          "non_critical": [
+            [
+              "test_internal_gen2_migration_play_replay_and_gen1_fallback",
+              1
+            ]
+          ]
+        }
+      ],
+      "observed_jobs": [
+        [
+          "49414781352",
+          "Backend PR critical",
+          "success"
+        ],
+        [
+          "49414781352",
+          "Frontend build + critical tests",
+          "skipped"
+        ],
+        [
+          "49414781352",
+          "Focused backend preflight / Focused native and deterministic contracts",
+          "success"
+        ],
+        [
+          "49414781352",
+          "Backend preflight",
+          "success"
+        ],
+        [
+          "49414781380",
+          "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "success"
+        ],
+        [
+          "49414781380",
+          "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "success"
+        ],
+        [
+          "49414781380",
+          "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "success"
+        ],
+        [
+          "49414781361",
+          "integration",
+          "success"
+        ]
+      ]
+    },
+    "2209": {
+      "pr": 2209,
+      "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "workflow_tree": "f7b87a63f430ff89318fc35f747814c7668dc796",
+      "changed_python_tests": [
+        "tests/tools/test_native_signed_season_evidence.py",
+        "tests/tools/test_report_output.py"
+      ]
+    },
+    "2210": {
+      "pr": 2210,
+      "head": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "base": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_fax_finals_publication.py"
+      ]
+    },
+    "2211": {
+      "pr": 2211,
+      "head": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "base": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_fax_w61_overlap.py"
+      ]
+    },
+    "2212": {
+      "pr": 2212,
+      "head": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_prestart_entry_retry.py"
+      ]
+    },
+    "2213": {
+      "pr": 2213,
+      "head": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_gen2_startup.py"
+      ]
+    },
+    "2214": {
+      "pr": 2214,
+      "head": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "workflow_tree": "f7b87a63f430ff89318fc35f747814c7668dc796",
+      "changed_python_tests": [
+        "tests/domain/test_calendar_official_ranking.py"
+      ]
+    },
+    "2215": {
+      "pr": 2215,
+      "head": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/api/test_phase8_contribution_batch.py"
+      ]
+    },
+    "2218": {
+      "pr": 2218,
+      "head": "6926b38db4e91406b55a102b03d08158c1b95186",
+      "base": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_closed_ranking.py"
+      ]
+    },
+    "2220": {
+      "pr": 2220,
+      "head": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "base": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "workflow_tree": "e839b0c1e5663b6c0c6948e7f0f765e9197934d5",
+      "changed_python_tests": [
+        "tests/experiment_gen2/test_match_membership.py"
+      ]
+    }
+  },
+  "recommendations": [
+    "On an exact combined SHA containing the relevant branches, explicitly run both migration/Restore smoke cases, the entire unmarked cooperative module and the eight storage modules against their actual dependencies. Verify fresh inputs, checked commands, dependency versions, node IDs and outcomes. Do not transfer an isolated or predecessor result.",
+    "If approved, provide narrowly scoped supplementary tests on dependency paths after these branches exist. Include shared Phase 6 and Phase 7 providers and nested imports. Treat the partial import map as positive evidence only. Keep the private transport isolated from real credentials, network accounts and live backups.",
+    "Harden the frontend diff at its source. Distinguish a valid empty change set from command errors, validate both revisions, handle path changes safely and select a broader set or fail when evidence is missing. Add explicit Gen II UI and desktop cross-browser dependency coverage where reviewed. Preserve all independent release gates."
+  ],
+  "storage_imports_note": "Selected repository imports on #2207, including test-local imports. Support modules also invoke CLI commands in child processes. Dynamic loads, hooks and other transitive edges are not exhausted by this map."
+}

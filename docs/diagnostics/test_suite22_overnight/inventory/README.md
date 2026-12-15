@@ -157,12 +157,35 @@ to equal the number of originally marked cases across both roots. Those
 are different sets. The extra Earth cases still need their own discovery fix.
 All original ordered bindings and markers survived filtering the additions.
 The [CLI probes](qa-cli.json) and [archive check](qa-archive-check.json)
-record the exact pins. The [last replay](replay-qa2.json) at generator
+record the exact pins. The [previous replay](replay-qa2.json) at generator
 `20aca466b80c8af3e293ecb8db6028b36e35d93f` rebuilt the archive and
 manifest byte for byte from the retained collections. The delivery commit
 `8313ebf038f6e255e5e0ccdd96ec06efb32d3ac4` has the same tree,
 `7610a9932e7993a3b96ad2ed519afa6212cd95ca`. Its 17 focused tests passed.
 No earlier archived pass is transferred to a later revision.
+
+### Focused diagnostic modules
+
+The [module split and replay](replay-qa3.json) compare `85b6f12f55146ba3b64c7633d386f4e7418b9f5a`
+with generator `9474b5d733f848576f5f2ea6f72a3f8c7654809b`. The 17 new diagnostic
+tests now occupy five files. Thirteen changed their path prefix. The receipt
+maps each function to both files and verifies identical syntax trees for
+all 17 tests and three helpers, including 92 assertions. All 17 passed
+in default order, in reverse order and in separate module processes.
+Two fresh collections preserved the original 7,899 ordered pytest records
+and 5,159 default critical IDs after excluding those additions. Restoring
+only the diagnostic paths and order reproduced the earlier 7,916-record
+metadata digest, including fixtures and markers.
+
+The new scan reproduced all 2,577 source records. The two parser versions
+emitted identical bytes for 884 tracked TypeScript and MJS sources.
+Each version also rejected six invalid inputs on both Node 20 and Node 24.
+Rebuilding with the retained collections and fresh workflow extraction
+reproduced the committed archive and manifest byte for byte.
+All 12,070 case lookups and 5,861 negative lookups agreed.
+These are inventory queries. The full replay reused the original Vitest list.
+A separate CLI build ran both collectors on the small synthetic checkout
+from `qa-cli.json` and reproduced that report exactly.
 
 ## Reproduction on a trusted Linux checkout
 

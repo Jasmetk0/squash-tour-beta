@@ -1,0 +1,563 @@
+{
+  "scope": "Local offline inventory quality follow-up. Diagnostics use the audited inputs and the pinned Python lock. No workflow, selection, product or release change. No acceptance pass or performance gain transfers between revisions.",
+  "previous_head": {
+    "sha": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+    "tree": "8f64832815cb944e7ce3971a13e072184976c7ec"
+  },
+  "generator": {
+    "sha": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+    "tree": "c25940a885237182b62cfc61d9f47230fe38403b"
+  },
+  "source": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "environment": "Linux x86_64, same Python lock as summary.json. CPU 3, nice 10, parallel workloads. Times measure these local observations. Peak RSS is the largest individual process. Block counts use getrusage and exclude hosted billing.",
+  "methods": {
+    "targeted": "PYTHONPATH=src:. PYTHONHASHSEED=0 python -m pytest -o addopts= -vv tests/tools/test_suite_inventory*.py",
+    "collected": "python -P tools/suite_inventory/collect.py tests tools/tests and python -m pytest --collect-only -o addopts= -q -m pr_critical with the same environment. Compared both output streams after filtering only this PR’s 17 additions. Restored their prior order, id and definition prefixes separately for the qa-identity.json comparison.",
+    "graph": "Fresh inspection of the audited source with the recorded parser hashes. Exact match to graph-final.json from the prior capture. Reference hashes appear in replay-qa2.json.",
+    "web": "For each web_deps.mjs version, pass a JSON array of all tracked .ts, .tsx and .mjs paths from the audited checkout in sorted order. Compare stdout byte for byte. Run each synthetic parser case separately on each Node version.",
+    "archive": "Rebuild with the five retained inputs, the committed review and freshly extracted workflows. Verify byte equality of summary.json and inventory.json.gz. The Vitest listing is retained. This is independent of the new pytest collections and source scan.",
+    "queries": "Compare outputs from the prior and current case_details for every collected pytest and Vitest identity. Also request empty, 0001, -1 and missing suffixes per module and one unknown path.",
+    "reviews": "Compare prior and current check_annotation for all records. Reject a blank reason or roles G, BA and DD for each record plus one nonexistent source. Force A then AC on all direct Saved v2 imports. A alone must be rejected.",
+    "timing": "Compare prior and current observation_source for a known matching run, a synthetic record substituting the audited same-tree commit and an absent optional tree. Reject run IDs -1, true, 0 and string 1, checkout HEAD or a tree object, plus all-zero and null trees. The synthetic rows are probes only and supply no measurement."
+  },
+  "collection": {
+    "revision": {
+      "sha": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+      "tree": "c25940a885237182b62cfc61d9f47230fe38403b"
+    },
+    "old_metadata_reference": "qa-identity.json",
+    "preserved_source": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "scope": "Two real pytest collections with 17 offline diagnostic passes. No other case execution implied.",
+    "hash_method": "SHA-256 of compact ASCII JSON, sorted object keys, preserved list order.",
+    "counts": {
+      "baseline": 7899,
+      "baseline_critical": 5159,
+      "candidate": 7916,
+      "candidate_critical": 5176,
+      "new_test_count": 17
+    },
+    "new_paths": 13,
+    "candidate_full_metadata_sha256": "bbdcfb7ca1ffae4b090ad76161e0a4ddc63ac842d26e0eb807186f6ff5091e12",
+    "candidate_critical_ids_sha256": "2d7e2d144d4f71ec8e114fdb29e75a24666191c02eda8e1f3e8db23701ce618d",
+    "after_restoring_previous_diagnostic_ids_order_sha256": "11a2be4fbe2cf02a3ae2c97793975d944338104f2d2036a4c53b0857e6b5fb1f",
+    "after_filtering_new_diagnostics_sha256": "a1f377891d66a034e8266790c83ef9280db3d2e89d6800a1096d832f78c5d94d",
+    "after_filtering_critical_diagnostics_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4",
+    "ordered_targeted_passes": [
+      "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+      "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+      "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+      "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+      "tests/tools/test_suite_inventory_collection.py::test_dynamic_requests_are_candidates_only",
+      "tests/tools/test_suite_inventory_collection.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+      "tests/tools/test_suite_inventory_collection.py::test_web_mock_and_source_read_are_separate_evidence",
+      "tests/tools/test_suite_inventory_evidence.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+      "tests/tools/test_suite_inventory_evidence.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+      "tests/tools/test_suite_inventory_evidence.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+      "tests/tools/test_suite_inventory_evidence.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+      "tests/tools/test_suite_inventory_paths.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+      "tests/tools/test_suite_inventory_paths.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+      "tests/tools/test_suite_inventory_paths.py::test_symlinks_and_special_files_are_rejected_before_io",
+      "tests/tools/test_suite_inventory_workflows.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+      "tests/tools/test_suite_inventory_workflows.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+      "tests/tools/test_suite_inventory_workflows.py::test_literal_shell_suffixes_and_workflow_command_precedence"
+    ],
+    "targeted_pytest_seconds": 6.76,
+    "collection_and_targeted_tests": {
+      "elapsed_seconds": 712.1960683130001,
+      "cpu_user_seconds": 31.995993000000002,
+      "cpu_system_seconds": 2.5871619999999997,
+      "max_rss_kib_largest_process": 304600,
+      "input_blocks": 78808,
+      "output_blocks": 9032
+    }
+  },
+  "standalone_and_reversed": {
+    "revision": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+    "method": "Separate python -m pytest -vv -o addopts= -m pr_critical processes. First pass the 17 targeted IDs in reverse order. Then exercise each module alone using its path. Hash the ordered passing ID list as compact ASCII JSON.",
+    "max_child_rss_kib": 64392,
+    "runs": [
+      {
+        "label": "reverse",
+        "passes": 17,
+        "id_sequence_sha256": "f5b181a2a94b95f40736d51742931ad1f8b8fc076380c75b5a34e3e4f4d3cd69",
+        "wall_s": 31.17821410600027,
+        "pytest_s": 7.5,
+        "cpu_user_s": 1.373663,
+        "cpu_sys_s": 0.215905,
+        "input_blocks": 0,
+        "output_blocks": 32
+      },
+      {
+        "label": "test_suite_inventory.py",
+        "passes": 4,
+        "id_sequence_sha256": "4332c24c5166884db4b9de12aa3f8f6387b612234bc688c939a59c07f08b9086",
+        "wall_s": 25.535548556999856,
+        "pytest_s": 2.58,
+        "cpu_user_s": 1.2137219999999997,
+        "cpu_sys_s": 0.12190200000000001,
+        "input_blocks": 0,
+        "output_blocks": 24
+      },
+      {
+        "label": "test_suite_inventory_collection.py",
+        "passes": 3,
+        "id_sequence_sha256": "5451b6e5e2a57119b6d638b7a428ae7a58d1060140fa4e2c627c48f926364f0e",
+        "wall_s": 27.81055058399943,
+        "pytest_s": 1.61,
+        "cpu_user_s": 1.131653,
+        "cpu_sys_s": 0.15173099999999995,
+        "input_blocks": 0,
+        "output_blocks": 40
+      },
+      {
+        "label": "test_suite_inventory_evidence.py",
+        "passes": 4,
+        "id_sequence_sha256": "70c203fa15b33123b83c46e9354b01767138e4b69ea67f6c292dae7fcd7eff0d",
+        "wall_s": 35.71337178700014,
+        "pytest_s": 6.98,
+        "cpu_user_s": 1.3943760000000003,
+        "cpu_sys_s": 0.16297000000000006,
+        "input_blocks": 0,
+        "output_blocks": 24
+      },
+      {
+        "label": "test_suite_inventory_paths.py",
+        "passes": 3,
+        "id_sequence_sha256": "8a9c2c75c71e9100401ab7f15d811974a55f0c0615e3da788722991dcaa2f908",
+        "wall_s": 22.545047545999296,
+        "pytest_s": 1.27,
+        "cpu_user_s": 1.0209139999999994,
+        "cpu_sys_s": 0.09291399999999994,
+        "input_blocks": 0,
+        "output_blocks": 24
+      },
+      {
+        "label": "test_suite_inventory_workflows.py",
+        "passes": 3,
+        "id_sequence_sha256": "74c1d8f3c7faccba95098c22af826d73412b4400b6b737d355ac827b6f1a8274",
+        "wall_s": 23.933908733000862,
+        "pytest_s": 0.82,
+        "cpu_user_s": 1.1064120000000006,
+        "cpu_sys_s": 0.08230300000000002,
+        "input_blocks": 0,
+        "output_blocks": 24
+      }
+    ]
+  },
+  "test_functions": {
+    "previous": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+    "same_imports_for_function_names": true,
+    "same_pr_critical_marker": true,
+    "tests": 17,
+    "helpers": 3,
+    "assertions": 92,
+    "method": "SHA-256 of UTF-8 ast.dump using CPython 3.11 with positions excluded. Function signatures, decorators and body included. Same digest and imported name bindings for every entry.",
+    "mapping": [
+      {
+        "name": "test_python_edges_are_distinct_from_weak_and_runtime_references",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory.py",
+        "function_ast_sha256": "108a0156a6c1093250861b81f14082d76e968f7013994fcb10654b72167968bb"
+      },
+      {
+        "name": "test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory.py",
+        "function_ast_sha256": "8dff8ed1689f7ebd4e459b6cf427a3aadc9957706a1e61a56ba5a337347eec93"
+      },
+      {
+        "name": "test_real_stock_opt_in_and_l5_have_separate_imports",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory.py",
+        "function_ast_sha256": "35480f8c8a2e850045c00310021888f8fa8a58146bf099c8d8c223b99b6060a3"
+      },
+      {
+        "name": "test_dynamic_requests_are_candidates_only",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_collection.py",
+        "function_ast_sha256": "93a03c9253eedc14cc56104deca346955045fd1992157a29b43ee2e28803bb8a"
+      },
+      {
+        "name": "test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory.py",
+        "function_ast_sha256": "66a83737fe476432b81e39aa49d261b9f09f612005ddaff9f7502a8c589c89da"
+      },
+      {
+        "name": "test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_collection.py",
+        "function_ast_sha256": "106aa2ad8ea7e9a85c7e27052ba1e052ec8adf0851046e846081e6cd7e860178"
+      },
+      {
+        "name": "test_web_mock_and_source_read_are_separate_evidence",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_collection.py",
+        "function_ast_sha256": "30e16f3797dcec9169a115c875916d7cfa21b905801db4d9c4cb03ca531b5f36"
+      },
+      {
+        "name": "test_pr_paths_commands_and_dynamic_selection_are_independent",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_workflows.py",
+        "function_ast_sha256": "ef5ff7751ba7ef92de4528b8be4200c81ca57353d409d98e00ee847796883671"
+      },
+      {
+        "name": "test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_workflows.py",
+        "function_ast_sha256": "056e5aed1c45fd2005c9be01ae4cbb101150ce7cde3ff9fd10813b380f047f47"
+      },
+      {
+        "name": "test_scheduler_weights_require_matching_schema_and_order_when_available",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "e990e3ccee056d31c0e438c9285be63b92d47b02a9abad4b33d6fa8eda7a7cd1"
+      },
+      {
+        "name": "timing_repository",
+        "test": false,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "8081f97ec4ee08622d857bc5f06cb785b9efc950f3ac43c6874bc145ee1e8708"
+      },
+      {
+        "name": "reject_changed_observations",
+        "test": false,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "92e87cafa71aeb1af68faf077923b2b2e8c3bec445246da800ca63ba2c2a4c3f"
+      },
+      {
+        "name": "check_hidden_edits",
+        "test": false,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "cf8b3e47d687939553b62047cb760253948f24041787e3b54995d6d2c527e9fd"
+      },
+      {
+        "name": "test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "d402281469c88299d5b306be61507e5a1bb4babe83a4880222825260fb369e87"
+      },
+      {
+        "name": "test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "1f907b8c36e4699cf8c65692735864313c31d664dfe07abd3ac62a6432e216f2"
+      },
+      {
+        "name": "test_archive_rejects_tampering_and_retains_uncertain_paths",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_evidence.py",
+        "function_ast_sha256": "4b9beea9b915c9aa19011da83d40615bd19919c50f5f6c1961f4bf906d2ec772"
+      },
+      {
+        "name": "test_inventory_creation_rejects_nonlocal_paths_before_collection",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_paths.py",
+        "function_ast_sha256": "63254b3ddb55254079afd2cf8e80dda8b0d3149367179056b107196c816b9059"
+      },
+      {
+        "name": "test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_paths.py",
+        "function_ast_sha256": "9106ff2980e0e0a220c4d44fe744c28efc9a031a77294a378f1dbd5b32a66ebe"
+      },
+      {
+        "name": "test_symlinks_and_special_files_are_rejected_before_io",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_paths.py",
+        "function_ast_sha256": "1dbf1a553ed7184a460e5bce652e9062a4c2b8632757eec202757491c7787833"
+      },
+      {
+        "name": "test_literal_shell_suffixes_and_workflow_command_precedence",
+        "test": true,
+        "previous": "tests/tools/test_suite_inventory.py",
+        "current": "tests/tools/test_suite_inventory_workflows.py",
+        "function_ast_sha256": "4da9cd978e339bf972ab5549999f37ec5e1adae473d59fb96f560ce928b637b1"
+      }
+    ]
+  },
+  "source_check": {
+    "inputs": {
+      "critical.txt": "9deb8cd4127f945ae5ff2ebf06d56e3534ea971846633db8223aeaf3b1358c00",
+      "graph-final.json": "66f606ab0dce701d41c314366ae11230e3f5264bcacee68340cd39da09eedcc3",
+      "pytest2.json": "088f72bf2e01ba44c55757f92ce808baaf6dad12b51c2bf818e5eb32a199d749",
+      "verified-observed.json": "86eaefe1d457ce6365efd6c4fa4344bdedf94b4098e148c23a2a68b5e3d16609",
+      "vitest.json": "36f4ef7af9c69bc326e268d738089a698d33efd1b2660a4849c5a54c0515dfda"
+    },
+    "parsers": {
+      "__main__.py": "892410071a2a8717596d95a1ff615ab94803090cb04fdaadbc161878dca452d9",
+      "sources.py": "08a761067e67a2cd19ffa793cd7eb1cff6c8419db867810bef211c9df80655db",
+      "catalog.py": "933039411522c017e1adb2a2b9829f65da8660531a04fd81ec618b639f545ffb",
+      "web_deps.mjs": "c51bc003fa8b6939ee79d0e32dd6191aaa15e5e559aa824e143a53bd412f24eb",
+      "paths.py": "cc67879e37a66e7197a11f8bc1b4f5fe5792e6b6a019ab381f67f49d1511f192",
+      "collect.py": "4a4374337ef8c9c4f2d384b8a6acaaa0f1ecaf1d9dfb4602ed967d258c9dfaf3",
+      "__init__.py": "8043eac98e154f3545e5b3b68d362229e3c4745181967a264009fa427fa63365",
+      "workflows.py": "4ac6f7696ce6e116139c94e47e20fe40617bf27fd998b7b61ff91128b8fce99b",
+      "evidence.py": "07cd24714d943747d1d77e1daf193bdf4b9db3de2d43a791d8bc1a63d493b30a"
+    },
+    "web": {
+      "node": "v24.19.0",
+      "typescript": "5.9.3"
+    },
+    "graph_size": 2577,
+    "wall_s": 347.00013427500016,
+    "cpu_user_s": 19.589273,
+    "cpu_sys_s": 1.2415349999999998,
+    "max_rss_kib": 185476
+  },
+  "standalone_cli": {
+    "scope": "Real CLI build and queries on the tiny synthetic checkout from qa-cli.json. Both the compressed report and manifest matched that previous result byte for byte. No product cases were executed by this probe.",
+    "generator": {
+      "sha": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+      "tree": "c25940a885237182b62cfc61d9f47230fe38403b"
+    },
+    "fixture": {
+      "sha": "c5f5a91b8b6da57a676d0550d3036eaec1f9e301",
+      "tree": "4be73eb154040926a6c1a543d54a364e56374912"
+    },
+    "reference": "23141c31171b9385ec4447fd2a967f19d750ace3",
+    "raw_json_sha256": "cb590e7037dd2b4e5303c5ff884fcbb3dbad38431b4c257bb75cd88a2f8f3739",
+    "same_query_results": [
+      "tests/test_sentinel.py::test_order",
+      "tools/tests/test_manual.py::test_manual",
+      "web/src/probe.test.ts::1",
+      ".github/workflows/probe.yml"
+    ],
+    "rejected": [
+      "web/src/probe.test.ts::2",
+      "tests/test_sentinel.py::test_wrong"
+    ],
+    "resources": {
+      "elapsed_seconds": 71.72466399899986,
+      "cpu_user_seconds": 2.827616,
+      "cpu_system_seconds": 0.680044,
+      "max_rss_kib_largest_process": 77440,
+      "input_blocks": 30696,
+      "output_blocks": 160
+    }
+  },
+  "web_files": {
+    "after": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+    "before": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+    "audited": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "matching_parser_stdout_sha256": "330e3ecbf11215cd940ee5b80471269b21ce60b6c4991d43903e0ab5df869263",
+    "parser_bytes": 683159,
+    "tracked_ts_tsx_mjs_files": 884,
+    "path_list_sha256": "3aeccf6d9460ce861758e21fd1e719f0239a50335142f241006d55b35e95b99d",
+    "node": "v24.19.0",
+    "typescript": "5.9.3",
+    "selected_record_counts": {
+      "edges": 4810,
+      "mocks": 405,
+      "dynamic": 13,
+      "tests": 3479,
+      "assertions": 18126,
+      "files": 9
+    },
+    "resources": {
+      "elapsed_seconds": 96.90588007299993,
+      "cpu_user_seconds": 6.858781,
+      "cpu_system_seconds": 1.0594089999999998,
+      "max_rss_kib_largest_process": 186408,
+      "input_blocks": 88,
+      "output_blocks": 40
+    }
+  },
+  "web_parser_controls": {
+    "before": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+    "after": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+    "type": "Standalone parser exercise in a disposable local tree. Same source bytes, TypeScript parser, and fixture on both revisions. Input fixture was not executed.",
+    "source": "import { x } from \"./service\"\nexport { x }\nexport { x as y } from \"./service\"\nimport(\"./lazy\")\nimport(variable)\nrequire(\"dep\")\nvi.importActual(\"./helper\")\nvi.importMock(variable)\nvi.mock(\"./mocked\", factory)\nvi.doMock(variable)\nimport.meta.glob(\"../docs/**/*.md\")\nreadFileSync(\"src/file.tsv\")\nreaddirSync(variable)\nexpect(1).toEqual(1)\nassert(1)\nassert.deepStrictEqual(1, 1)\nit(\"one\", callback)\ntest.skip(\"two\", callback)\nit.todo(\"three\")\ntest.only(\"four\", callback)\ntest()\nnotAssert()\nunrelated(\"src/extra.tsv\")\n",
+    "facts": {
+      "edges": [
+        [
+          "import",
+          "./service"
+        ],
+        [
+          "import",
+          "./service"
+        ],
+        [
+          "dynamic-import",
+          "./lazy"
+        ],
+        [
+          "dynamic-import",
+          "dep"
+        ],
+        [
+          "dynamic-import",
+          "./helper"
+        ],
+        [
+          "mock",
+          "./mocked"
+        ]
+      ],
+      "assertions": [
+        14,
+        15,
+        16
+      ],
+      "tests": [
+        {
+          "line": 17,
+          "title": "\"one\""
+        },
+        {
+          "line": 18,
+          "title": "\"two\""
+        },
+        {
+          "line": 19,
+          "title": "\"three\""
+        },
+        {
+          "line": 20,
+          "title": "\"four\""
+        },
+        {
+          "line": 21
+        }
+      ],
+      "dynamic": [
+        [
+          "dynamic-import",
+          5
+        ],
+        [
+          "dynamic-import",
+          8
+        ],
+        [
+          "mock",
+          10
+        ],
+        [
+          "import.meta.glob",
+          11,
+          "../docs/**/*.md"
+        ],
+        [
+          "readFileSync",
+          12,
+          "src/file.tsv"
+        ],
+        [
+          "readdirSync",
+          13,
+          ""
+        ]
+      ],
+      "mocks": [
+        9,
+        10
+      ],
+      "files": [
+        "../docs/**/*.md",
+        "src/file.tsv",
+        "src/extra.tsv"
+      ]
+    },
+    "checks": [
+      {
+        "node": "v24.19.0",
+        "typescript": "5.9.3",
+        "same_valid_stdout_sha256": "fa3a5ec3ebc36ddc0de9734f144d40145a6bd7494b12871c825eb84411bead1b",
+        "both_rejected": [
+          "parent segment",
+          "absolute",
+          "backslash",
+          "directory",
+          "symlink",
+          "invalid syntax"
+        ]
+      },
+      {
+        "node": "v20.20.2",
+        "typescript": "5.9.3",
+        "same_valid_stdout_sha256": "da3d2faaa129c89826b593bcfc8e4d1339f0a3a5daf70c1b6211e3928b188e72",
+        "both_rejected": [
+          "parent segment",
+          "absolute",
+          "backslash",
+          "directory",
+          "symlink",
+          "invalid syntax"
+        ]
+      }
+    ],
+    "resources": {
+      "elapsed_seconds": 188.72308860900011,
+      "cpu_user_seconds": 7.11861,
+      "cpu_system_seconds": 2.004032,
+      "max_rss_kib_largest_process": 88012,
+      "input_blocks": 28808,
+      "output_blocks": 47464
+    }
+  },
+  "replay": {
+    "scope": "Replay with retained inputs listed in replay-qa2.json. Real workflow extraction and all case lookups. Counts for negative probes describe supplied mutations, not test executions. Prior code at 85b6f12f55146ba3b64c7633d386f4e7418b9f5a and current functions produced identical values or ValueErrors, including error text.",
+    "pin": {
+      "sha": "9474b5d733f848576f5f2ea6f72a3f8c7654809b",
+      "tree": "c25940a885237182b62cfc61d9f47230fe38403b"
+    },
+    "base": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "archive": {
+      "inventory.json.gz": "d942b6bfe7a5734f44d41589dfd580e86b17bf8b04a6c927010f669c38dec6dd",
+      "summary.json": "3d01f86e63a9289798c7eec05b9b258ea1a68fd0d775a55c28e5b64c351bbe36"
+    },
+    "raw_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+    "checks": {
+      "invalid_queries": 5861,
+      "valid_vitest": 4171,
+      "valid_pytest": 7899,
+      "review_accepted": 251,
+      "invalid_reviews": 1005,
+      "saved_v2_forced_role_pairs": 28,
+      "invalid_observation_sources": 8,
+      "valid_observation_forms": 3
+    },
+    "query_order_sha256": "72a9696b3bfb3f5ede293ebc9162ead619bbea52b16080cd7c40f9157a74db61",
+    "resources": {
+      "elapsed_seconds": 47.80574409899964,
+      "cpu_user_seconds": 1.833929,
+      "cpu_system_seconds": 0.663839,
+      "max_rss_kib_largest_process": 98564,
+      "input_blocks": 0,
+      "output_blocks": 2376
+    }
+  }
+}

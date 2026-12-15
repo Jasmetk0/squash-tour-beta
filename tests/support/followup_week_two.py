@@ -52,10 +52,17 @@ class WeekTwoSeed:
                 if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                     raise AssertionError("Invalid W2 backup")
             _require_standalone(backup)
-            image = backup.read_bytes()
-        return cls(receipt, image, sha256(image).digest())
+            # Authenticate the closed file independently of the read that fills the cache.
+            with backup.open("rb") as stream:
+                digest = file_digest(stream, "sha256").digest()
+            seed = cls(receipt, backup.read_bytes(), digest)
+            _require_standalone(backup)
+            seed.verify()
+        return seed
 
     def verify(self) -> None:
+        if type(self.image) is not bytes or type(self.digest) is not bytes:
+            raise AssertionError("W2 seed must be immutable bytes")
         if sha256(self.image).digest() != self.digest:
             raise AssertionError("W2 seed changed")
 

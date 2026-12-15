@@ -75,11 +75,35 @@ def test_clone_refuses_existing_sources_sidecars_and_links(tmp_path):
     assert source.read_bytes() == original
 
 
+def test_capture_rejects_bad_readback_even_when_the_image_is_valid_sqlite(tmp_path, monkeypatch):
+    source, other = tmp_path / "source.db", tmp_path / "other.db"
+    seed = capture(source)
+    seed.clone(other)
+    with closing(sqlite3.connect(other)) as db:
+        db.execute("PRAGMA user_version=122")
+        assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+    assert version(other) == 122 and version(source) == 7
+    original = Path.read_bytes
+    damaged_images = (seed.image[:-1], b"X" + seed.image[1:], other.read_bytes(), bytearray(seed.image))
+    for image in damaged_images:
+        def bad_read(path, damaged=image):
+            return damaged if path.name == "backup.db" else original(path)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "read_bytes", bad_read)
+            with pytest.raises(AssertionError, match="W2 seed"):
+                WeekTwoSeed.capture(source, RECEIPT)
+        assert WeekTwoSeed.capture(source, RECEIPT) == seed
+    assert set(tmp_path.iterdir()) == {source, other}
+
+
 def test_reject_damaged_seed_and_damaged_copy_before_use(tmp_path, monkeypatch):
     seed = capture(tmp_path / "input.db")
     target = tmp_path / "copy.db"
     with pytest.raises(AssertionError, match="seed changed"):
         replace(seed, image=seed.image[:-1]).clone(target)
+    with pytest.raises(AssertionError, match="immutable bytes"):
+        replace(seed, digest=bytearray(seed.digest)).clone(target)
     assert not target.exists()
     original = Path.open
 

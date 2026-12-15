@@ -1,0 +1,28 @@
+{
+  "pin": "636ed1fb5839bab7e8b961935228d25c9e025ea3",
+  "label": "typescript",
+  "node": "v20.20.2",
+  "tree": "a71ffb46e4f7c3390cf8f81f59db569df0cd0d1c",
+  "lock": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+  "affinity": [
+    0
+  ],
+  "start": "2026-12-15T11:09:23.062096+00:00",
+  "argv": [
+    "node",
+    "node_modules/typescript/bin/tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "finish": "2026-12-15T11:11:41.485332+00:00",
+  "exit_code": 0,
+  "wall_s": 138.42308138900262,
+  "user_s": 83.208085,
+  "sys_s": 3.186425,
+  "peak_kib": 1056752,
+  "inblock": 50648,
+  "oublock": 896,
+  "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

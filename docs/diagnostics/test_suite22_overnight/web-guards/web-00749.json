@@ -1,0 +1,35 @@
+{
+  "subject": "Independent review of the web-evidence test changes on suite22/overnight-web-evidence",
+  "pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "00749db8055a0f37d62f2ffab5aa906c2c959b20"
+  },
+  "evidence": {
+    "file": "web-evidence.json",
+    "sha256": "ba01eea7b4c4116786fa736c63a10ee37d72573ad55a952f7fbd1fe05bbb38dc",
+    "checks": "Read pinned Git objects and local records only. Recomputed both 889-file manifests, the unchanged file hashes and all five original and mutated file hashes. Verified 24 profiles and 24 Vitest report hashes, selections, case orders, outcomes and failure locations. No test rerun."
+  },
+  "assessment": "All five faults escaped the selected baseline tests in matched runs. The candidate exposes each through a specific UI expectation, with no evidence of a stub exception causing those failures. All original lines survive in order. Only three test files changed, adding 64 lines.",
+  "controls": "Both opposite file orders passed with 18 original and 23 candidate UI cases. The three unchanged package validator cases also passed separately. The 16 matched runs used normal priority. Exclude the eight earlier exploratory runs from attribution. Two exploratory runs contained an unrelated missing date or STACK_TRACE_ERROR on old cases, with cause unresolved.",
+  "routes_from_web_src": [
+    "App.tsx:149-150 mounts the package and calendar pages. Their wrappers use api/atpReferencePackages.ts:95 and api/atpCalendarReferencePackages.ts:81. Full Setup digest equality feeds pages/admin/ATPSourceApplyPage.tsx:94-113,337-344. Approval and confirmation are distinct. Save is separate at 187-205.",
+    "App.tsx:209 reaches pages/PlannedEventDetailPage.tsx:1462-1467. Its components/RunCurrentEntryFreezePanel.tsx:79-82 validates then refuses persisted or empty previews. Line 104 independently blocks submission. The API client is mocked."
+  ],
+  "split_expectations": [
+    "A2 and K5 retained compound names but changed only the preview revision. Even a valid unapproved preview disables confirm. New approval assertions make these stale checks meaningful. A3/A4 and K6/K7 isolate a one-digit change after 63 matching hex digits at fixed revision. Only a full match plus approval enables confirm. A1 and K4 separately exercise confirm and Save. U2 covered a wholly different digest.",
+    "F6 still expects a well-formed persisted preview to pass api/runCurrentEntryFreeze.ts:48-78 despite its title. F8 changes only count to zero. F7 keeps 15 decisions, expects the already-frozen message, no approval or confirmation controls and no apply call. F3 covers explicit approval on a fresh proposal."
+  ],
+  "matched_fault_signals": {
+    "prefix-package": "A3, ATPReferenceApplyPage.test.tsx:168. The approval checkbox became enabled.",
+    "prefix-calendar": "K6, ATPCalendarReferenceApplyPage.test.tsx:273. The approval checkbox became enabled.",
+    "stale-head": "K5:255 and A2:150. Removing both revision checks enabled approval.",
+    "frozen-proposal": "F7, RunCurrentEntryFreezePanel.test.tsx:149. Removing the early persisted check showed a stale review instead of the frozen alert. This alone does not demonstrate a write.",
+    "frozen-write": "F7:152. Injecting an unexpected retry before refusal produced exactly one apply call with persisted true. The zero-call assertion detects that injected call."
+  },
+  "material_gap_at_reviewed_pin": "The package and calendar fixtures derive both the branch head and draft base from ctx.savedHead. Either check at ATPSourceApplyPage.tsx:98-99 can mask deletion of the other. On the shared page, test a stale draft with preview matching only the draft, then only the branch. Verify each single deletion separately.",
+  "follow_up_outside_pins": {
+    "commit": "636ed1fb5839bab7e8b961935228d25c9e025ea3",
+    "static_only": "The next commit adds both recommended cases to ATPReferenceApplyPage.test.tsx:180-200. Its execution results are outside this review."
+  },
+  "limits": "Only the selected frontend suites and five edits. These tests use mocked responses. They do not measure transport, persistence, browser behavior, historical source correctness or broader suite coverage."
+}

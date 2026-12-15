@@ -446,6 +446,11 @@ def acceptance(
                             request=request, page=page, run_url=run_url,
                             simulation_scope=simulation_scope,
                             frozen=hybrid_task_handoff, artifacts=artifacts,
+                            reviewed={
+                                "ranking": hybrid_ranking["official_week_2"],
+                                "saved_head": hybrid_ranking["saved_week_2_revision"],
+                                "matches": hybrid_result["archived_edition"]["published_result"]["matches"],
+                            },
                         )
                     assert saved(revision) == expected
                     print("HYBRID BROWSER: two real group games, "

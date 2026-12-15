@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -108,15 +109,19 @@ def test_handoff_rejects_identity_drift_or_unproven_match_history(
     assert not (tmp_path / "hybrid-task-after-real-knockout.json").exists()
 
 
-@pytest.fixture
-def resume():
+def _observer():
     """Load the actual browser contract without requiring Playwright to import."""
     path = Path(__file__).resolve().parents[2] / "scripts" / "real_hybrid_full_simulation_task_browser_checks.py"
     spec = importlib.util.spec_from_file_location("hybrid_task_resume_browser", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.resume_real_hybrid_task_at_explicit_week_two_target
+    return module
+
+
+@pytest.fixture
+def resume():
+    return _observer().resume_real_hybrid_task_at_explicit_week_two_target
 
 
 TASK = "/scope/full-simulation/tasks/task-1"
@@ -130,19 +135,41 @@ READS = [("GET", path) for path in (TASK, POSITION, REPLAYS, PREVIEW, RANKING)]
 
 def _inputs():
     frozen, task, matches = data()
-    return frozen, {
+    for match, pair in zip(matches, (("a", "b"), ("c", "d"), ("a", "c")), strict=True):
+        match["winner_player_id"], match["loser_player_id"] = pair
+    scope = {"run_id": "run", "branch_id": "branch"}
+    ranking = {"week_ordinal": 1, "season_index": 0, "week": 2, "snapshot_fingerprint": "a" * 64}
+    prior = {"ranking": deepcopy(ranking), "saved_head": "head", "matches": deepcopy(matches)}
+    return frozen, prior, {
         TASK: {"tasks": [task]},
-        POSITION: {"current_week": {"season_index": 0, "week": 2}},
-        REPLAYS: {"matches": matches},
-        PREVIEW: {"run_id": "run", "branch_id": "branch", "saved_head_revision_id": "head", "draft_version": 7},
-        RANKING: {"week_ordinal": 1},
+        POSITION: {**scope, "current_week": {"season_index": 0, "week": 2}},
+        REPLAYS: {**scope, "matches": matches},
+        PREVIEW: {**scope, "saved_head_revision_id": "head", "draft_version": 7},
+        RANKING: ranking,
     }
+
+
+def _zero_revision(frozen, task):
+    frozen["revision"] = task["revision"] = 0
 
 
 def _corrupt(wrong, frozen, responses):
     task = responses[TASK]["tasks"][0]
     matches = responses[REPLAYS]["matches"]
     changes = {
+        "zero_revision": lambda: _zero_revision(frozen, task),
+        "position_run": lambda: responses[POSITION].update(run_id="foreign"),
+        "position_branch": lambda: responses[POSITION].update(branch_id="foreign"),
+        "replay_run": lambda: responses[REPLAYS].update(run_id="foreign"),
+        "replay_branch": lambda: responses[REPLAYS].update(branch_id="foreign"),
+        "replaced_match": lambda: matches[0].update(match_id="other"),
+        "replaced_winner": lambda: matches[0].update(winner_player_id="d"),
+        "replaced_loser": lambda: matches[2].update(loser_player_id="b"),
+        "extra_match": lambda: matches.append(dict(matches[2])),
+        "different_head": lambda: responses[PREVIEW].update(saved_head_revision_id="other"),
+        "old_ranking": lambda: responses[RANKING].update(week_ordinal=0),
+        "boolean_ordinal": lambda: responses[RANKING].update(week_ordinal=True),
+        "ranking_digest": lambda: responses[RANKING].update(snapshot_fingerprint="b" * 64),
         "task_state": lambda: task.update(state="failed"),
         "task_checkpoint": lambda: task.update(checkpoint="week_preparation_required"),
         "task_id": lambda: task.update(task_id="another-task"),
@@ -209,6 +236,19 @@ REJECTIONS = {
     "draft_type": (4, "invalid draft version"),
     "save_run": (4, "save scope"),
     "save_branch": (4, "save scope"),
+    "zero_revision": (1, "task revision"),
+    "position_run": (2, "response Run"),
+    "position_branch": (2, "response Branch"),
+    "replay_run": (3, "response Run"),
+    "replay_branch": (3, "response Branch"),
+    "replaced_match": (3, "archived outcomes"),
+    "replaced_winner": (3, "archived outcomes"),
+    "replaced_loser": (3, "archived outcomes"),
+    "extra_match": (3, "match count"),
+    "different_head": (4, "unexpected Saved HEAD"),
+    "old_ranking": (5, "wrong ranking week"),
+    "boolean_ordinal": (5, "wrong ranking week"),
+    "ranking_digest": (5, "published ranking differs"),
 }
 
 
@@ -216,7 +256,7 @@ REJECTIONS = {
 @pytest.mark.parametrize("wrong", list(REJECTIONS))
 def test_original_hybrid_task_resume_never_approves_invalid_external_state(tmp_path, resume, wrong):
     """Only the observer's own guard may satisfy the expected rejection."""
-    frozen, responses = _inputs()
+    frozen, reviewed, responses = _inputs()
     _corrupt(wrong, frozen, responses)
     count, signal = REJECTIONS[wrong]
     operations = []
@@ -230,7 +270,7 @@ def test_original_hybrid_task_resume_never_approves_invalid_external_state(tmp_p
     with pytest.raises(AssertionError, match=signal):
         resume(
             request=request, page=None, run_url="http://host/admin/runs/run",
-            simulation_scope="/scope", frozen=frozen, artifacts=tmp_path,
+            simulation_scope="/scope", frozen=frozen, reviewed=reviewed, artifacts=tmp_path,
         )
     assert operations == READS[:count]
     assert not (tmp_path / "real-hybrid-original-task-terminal.json").exists()
@@ -238,7 +278,7 @@ def test_original_hybrid_task_resume_never_approves_invalid_external_state(tmp_p
 
 @pytest.mark.pr_critical
 def test_valid_week_two_reaches_the_reviewed_target_only_after_five_reads(tmp_path, resume):
-    frozen, responses = _inputs()
+    frozen, reviewed, responses = _inputs()
     operations = []
     writes = []
 
@@ -255,10 +295,121 @@ def test_valid_week_two_reaches_the_reviewed_target_only_after_five_reads(tmp_pa
     with pytest.raises(TargetRequested):
         resume(
             request=request, page=None, run_url="http://host/admin/runs/run",
-            simulation_scope="/scope", frozen=frozen, artifacts=tmp_path,
+            simulation_scope="/scope", frozen=frozen, reviewed=reviewed, artifacts=tmp_path,
         )
     assert operations == [*READS, ("POST", TARGET)]
     [command] = writes
     assert command["target_command_id"] == frozen["parent_command_id"]
     assert command["target_week"] == responses[POSITION]["current_week"]
     assert not (tmp_path / "real-hybrid-original-task-terminal.json").exists()
+
+
+def _approval(replayed):
+    week = {"season_index": 0, "week": 2}
+    return {
+        "schema_version": "authoritative_full_simulation_target_result.v1",
+        "run_id": "run",
+        "branch_id": "branch",
+        "target_command_id": "full-parent",
+        "control_command_id": "real-hybrid-task-reviewed-target-week2",
+        "requested_target_week": dict(week),
+        "requested_relative_target": None,
+        "resolved_from_week": dict(week),
+        "effective_target_week": dict(week),
+        "original_final_week": {"season_index": 1, "week": 61},
+        "applied_revision": 1,
+        "target_revision": 1,
+        "committed_child_work_persists": True,
+        "replayed": replayed,
+    }
+
+
+class FirstPostApprovalRead(Exception):
+    """The live browser follows this point through review and terminal publication."""
+
+
+def _reach_receipts(resume, tmp_path, replies, operations):
+    frozen, reviewed, responses = _inputs()
+    commands = []
+
+    def approve(body):
+        commands.append(deepcopy(body))
+        if len(commands) > 2 or commands[-1] != commands[0]:
+            pytest.fail("The target retry must repeat the same request exactly once")
+        return replies[len(commands) - 1]
+
+    def request(method, path, body=None):
+        operations.append((method, path))
+        if (method, path) == ("POST", TARGET):
+            return approve(body)
+        if (method, path) == ("GET", REPLAYS) and len(commands) == 2:
+            raise FirstPostApprovalRead
+        if commands:
+            pytest.fail(f"Unexpected operation after target review {method} {path}")
+        if method != "GET" or path not in responses:
+            pytest.fail(f"Unexpected operation during target review {method} {path}")
+        return responses[path]
+
+    resume(
+        request=request, page=None, run_url="http://host/admin/runs/run",
+        simulation_scope="/scope", frozen=frozen, reviewed=reviewed, artifacts=tmp_path,
+    )
+
+
+@pytest.mark.pr_critical
+def test_same_receipt_admits_the_next_read_only_after_the_retry(tmp_path, resume):
+    operations = []
+    replies = [_approval(False), _approval(True)]
+    with pytest.raises(FirstPostApprovalRead):
+        _reach_receipts(resume, tmp_path, replies, operations)
+    assert operations == [*READS, ("POST", TARGET), ("POST", TARGET), ("GET", REPLAYS)]
+    assert not (tmp_path / "real-hybrid-original-task-terminal.json").exists()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("index, changes, signal", [
+    (0, {"run_id": "other"}, "response Run"),
+    (1, {"branch_id": "other"}, "response Branch"),
+    (0, {"target_command_id": "other"}, "target parent"),
+    (1, {"control_command_id": "other"}, "target control"),
+    (0, {"replayed": True}, "target replay"),
+    (1, {"replayed": 1}, "target replay"),
+    (0, {"schema_version": "other"}, "target schema"),
+    (1, {"committed_child_work_persists": 1}, "child work flag"),
+    (0, {"requested_target_week": {"season_index": 0, "week": 3}}, "Week 2"),
+    (0, {"requested_relative_target": {"weeks": 1}}, "explicit target"),
+    (1, {"resolved_from_week": {"season_index": False, "week": 2}}, "week type"),
+    (1, {"effective_target_week": {"season_index": 0, "week": 1}}, "Week 2"),
+    (0, {"applied_revision": True}, "applied revision type"),
+    (1, {"applied_revision": 2}, "target revision differs"),
+    (1, {"target_revision": 1.0}, "target revision type"),
+    (0, {"target_revision": 0, "applied_revision": 0}, "target revision differs"),
+    (1, {"target_revision": 2, "applied_revision": 2}, "target receipt changed"),
+    (1, {"original_final_week": {"season_index": True, "week": 61}}, "target receipt changed"),
+])
+def test_reviewed_target_and_retry_must_agree_before_the_ui(tmp_path, resume, index, changes, signal):
+    operations = []
+    replies = [_approval(False), _approval(True)]
+    replies[index].update(changes)
+    with pytest.raises(AssertionError, match=signal):
+        _reach_receipts(resume, tmp_path, replies, operations)
+    assert operations == READS + [("POST", TARGET)] * (index + 1)
+    assert not (tmp_path / "real-hybrid-original-task-terminal.json").exists()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("changes, signal", [
+    ({"revision": 3}, "terminal revision"),
+    ({"revision": 4.0}, "terminal revision"),
+    ({"error": "failed"}, "terminal task error"),
+    ({"needs_operator_action": 0}, "terminal operator flag"),
+    ({"current_week": {"season_index": False, "week": 2}}, "week type"),
+])
+def test_terminal_state_requires_real_progress_and_no_worker_error(changes, signal):
+    frozen, task, _ = data()
+    target = {"target_week": {"season_index": 0, "week": 2}}
+    task.update(state="target_reached", revision=4, current_week=target["target_week"], needs_operator_action=False)
+    observer = _observer()
+    observer._check_terminal(task, frozen, target)
+    with pytest.raises(AssertionError, match=signal):
+        observer._check_terminal(task | changes, frozen, target)

@@ -207,3 +207,38 @@ def test_unrelated_staged_changes_do_not_bypass_dependency_check(rt):
     rt.sink.pending[body] = u_text(submission(2))
     with pytest.raises(G2IntegrityError):
         read(rt, SUBS)
+
+
+@pytest.mark.parametrize("valid", (True, False))
+def test_new_frame_must_pass_full_inflation(rt, valid):
+    import zlib
+
+    body, _ = append(rt, SUBS, submission(1))
+    pristine = read(rt, SUBS)
+    changed = zlib.compress(u_text(submission(1 if valid else 2)).encode(), 0)
+    rt.store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (changed, body))
+    if valid:
+        assert read(rt, SUBS) == pristine
+    else:
+        with pytest.raises(G2IntegrityError, match="digest"):
+            read(rt, SUBS)
+
+
+def test_same_body_cannot_be_borrowed_from_a_different_position(rt):
+    first, _ = append(rt, SUBS, submission(1))
+    second, _ = append(rt, SUBS, submission(2))
+    read(rt, SUBS)
+    rt.store.db.execute("UPDATE l5_blobs SET body=(SELECT body FROM l5_blobs WHERE digest=?) WHERE digest=?",
+                        (second, first))
+    with pytest.raises(G2IntegrityError):
+        read(rt, SUBS)
+
+
+def test_staged_sequence_becomes_persisted_after_save(rt):
+    append(rt, SUBS, submission(0))
+    read(rt, SUBS)
+    append(rt, SUBS, submission(1), staged=True)
+    records = read(rt, SUBS)
+    rt.sink.flush()
+    assert [s.player_id for s in read(rt, SUBS)] == ["p0", "p1"]
+    assert records == read(rt, SUBS)

@@ -8,6 +8,7 @@ inputs never get a reusable read stamp.
 
 from __future__ import annotations
 
+import hashlib
 import heapq
 import json
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ class Projection:
     digests: tuple
     value: tuple
     dependencies: frozenset
+    packed: tuple
 
 
 def _stamp(rt, seq):
@@ -43,6 +45,7 @@ class _Reader:
     def __init__(self, sink):
         self.sink = sink
         self.dependencies = set()
+        self.packed = []
 
     def get_blobs(self, keys):
         self.dependencies.update(keys)
@@ -53,13 +56,34 @@ class _Reader:
         return bodies
 
 
-def _suffix(reader, keys, skip):
+def _suffix(reader, keys, prior):
+    """Match raw frame fingerprints only at previously verified ordered positions.
+
+    Each frame fingerprint comes from a successful full inflate + digest check.
+    Repacking forces that check again. A staged batch never supplies a frame proof.
+    """
+    store = reader.sink.store
+    previous = prior.packed if prior else ()
     for start in range(0, len(keys), 500):
         batch = keys[start:start + 500]
-        texts = reader.get_blobs(batch)
+        reader.dependencies.update(batch)
+        if any(key in reader.sink.pending for key in batch):
+            texts = reader.get_blobs(batch)
+            reader.packed.extend([None] * len(batch))
+            for index, key in enumerate(batch, start):
+                if index >= len(previous):
+                    yield texts[key]
+            continue
+        bodies = dict(store._packed_rows(sorted(set(batch))))
         for index, key in enumerate(batch, start):
-            if index >= skip:
-                yield texts[key]
+            if key not in bodies:
+                raise G2IntegrityError(f"Blob {key[:12]} is missing")
+            frame = hashlib.sha256(bodies[key]).digest()
+            if index >= len(previous) or frame != previous[index]:
+                text = store._inflate(key, bodies[key])
+                if index >= len(previous):
+                    yield text
+            reader.packed.append(frame)
 
 
 def _projection(rt, name, prior, context, extend):
@@ -75,14 +99,13 @@ def _projection(rt, name, prior, context, extend):
     keys = tuple(k27._directory_digests(seq, reader))
     if prior and (prior.context != context or keys[:len(prior.digests)] != prior.digests):
         prior = None
-    skip = len(prior.digests) if prior else 0
-    value = extend(prior.value if prior else (), _suffix(reader, keys, skip))
+    value = extend(prior.value if prior else (), _suffix(reader, keys, prior))
     if before != _stamp(rt, seq) or rt.closed[name] is not seq:
         raise G2ConflictError("Closed ranking inputs changed during projection")
     rt.store.counters.segments_loaded += 1
     dependencies = frozenset(reader.dependencies)
     clean = reusable and dependencies.isdisjoint(rt.sink.pending)
-    return Projection(before if clean else None, context, keys, value, dependencies)
+    return Projection(before if clean else None, context, keys, value, dependencies, tuple(reader.packed))
 
 
 def submissions(rt, prior):

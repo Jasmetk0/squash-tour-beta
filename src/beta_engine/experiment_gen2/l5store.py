@@ -227,13 +227,16 @@ class L5Store:
             raise G2IntegrityError(f"Blob {digest[:12]} is missing")
         return self._inflate(digest, row[0])
 
+    def _packed_rows(self, chunk):
+        """Raw, unverified frames. Callers must authenticate before use."""
+        marks = ",".join("?" * len(chunk))
+        return self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk)
+
     def get_blobs(self, digests) -> dict:
         out, wanted = {}, sorted(set(digests))
         for i in range(0, len(wanted), 500):
             chunk = wanted[i:i + 500]
-            marks = ",".join("?" * len(chunk))
-            rows = self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk)
-            for digest, body in rows:
+            for digest, body in self._packed_rows(chunk):
                 out[digest] = self._inflate(digest, body)
         missing = [d for d in wanted if d not in out]
         if missing:

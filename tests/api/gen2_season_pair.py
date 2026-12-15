@@ -19,6 +19,12 @@ from tests.api.gen2_season_awards import (
     check_first_publication_order,
     check_rallies,
 )
+from tests.api.gen2_season_ranking import (
+    check_confirmation,
+    check_publication,
+    check_saved_evidence,
+    check_unconfirmed,
+)
 from tests.api.test_calendar_global_slots import copy_database, ready
 from tests.api.test_calendar_tour_flow import command, inspect
 from tests.api.test_gen2_internal import TOUR, call, invoke, serve
@@ -193,6 +199,7 @@ def _save(url, draft, *, challenge):
     assert saved["draft_version"] == receipt["working_draft"]["draft_version"]
     for key in ("checkpoint_fingerprint", "tour_fingerprint", "state", "edition_evidence", "contributions"):
         assert saved[key] == draft[key], key
+    check_saved_evidence(draft, saved)
     return saved
 
 
@@ -271,6 +278,7 @@ def _play_slots(urls, start):
         steps = advance(
             urls, current, TourOperation("next-slot", f"parallel-a-slot-{index}"), previous=previous
         )
+        check_unconfirmed(current, steps)
         result = steps[0].result
         assert result["slot"] == current[0]["next_slot"]["number"]
         assert result["match_ids"] == steps[0].preview["impact"]["selected_match_ids"]
@@ -293,11 +301,14 @@ def _publish_results(urls, current):
     evidence = current[1]["edition_evidence"]
     for eid in EDITIONS:
         steps = advance(urls, current, TourOperation("confirm-result", eid + ":confirm", eid))
+        check_confirmation(current, steps, eid)
         current = tuple(step.saved for step in steps)
     _points(current[1], "awaiting_activation")
     assert current[1]["state"]["rankings"][-1]["rows"] == []
 
-    week5 = tuple(step.saved for step in advance(urls, current, TourOperation("transition", "s-0-w5")))
+    publication = advance(urls, current, TourOperation("transition", "s-0-w5"))
+    check_publication(current, publication, "s-0-w5", {"season_index": 0, "week": 5})
+    week5 = tuple(step.saved for step in publication)
     assert evidence == current[1]["edition_evidence"] == week5[1]["edition_evidence"]
     _points(week5[1], "counted")
     check_first_publication_order(current[1], week5[1])
@@ -315,11 +326,14 @@ def play_to_boundary(urls, initial):
     reject_preview(urls, start, "transition")
     week5 = _publish_results(urls, _play_slots(urls, start))
     reject_preview(urls, week5, "season-transition")
-    week6 = tuple(step.saved for step in advance(urls, week5, TourOperation("transition", "s-0-w6")))
+    following = advance(urls, week5, TourOperation("transition", "s-0-w6"))
+    check_publication(week5, following, "s-0-w6", {"season_index": 0, "week": 6})
+    week6 = tuple(step.saved for step in following)
     assert week6[1]["transition_blockers"] == ["season_transition_required"]
     assert week6[1]["state"]["week"]["week"] == 6
     reject_preview(urls, week6, "transition")
     boundary = advance(urls, week6, TourOperation("season-transition", "season-end-0"), previous=week5)
+    check_publication(week6, boundary, "season-end-0", {"season_index": 1, "week": 1})
     final = boundary[1].saved
     assert final["edition_evidence"] == week6[1]["edition_evidence"] == week5[1]["edition_evidence"]
     assert final["saved_completed_seasons"] == [0]
@@ -475,4 +489,6 @@ def reopen(urls, saved):
     assert saved[1]["draft_version"] > 0
     assert ledger["draft_version"] == 0
     assert ledger == {**saved[1], "draft_version": 0}
+    check_saved_evidence(saved[0], stock)
+    check_saved_evidence(saved[1], ledger)
     return stock, ledger

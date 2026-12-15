@@ -27,6 +27,11 @@ from tests.api.gen2_season_pair import (
     verify_history,
     views,
 )
+from tests.api.gen2_season_ranking import (
+    check_publication,
+    check_republished,
+    ranking_chain,
+)
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_gen2_internal import TOUR, call, invoke
 from tests.api.test_saved_v2_long_seasons import (
@@ -154,17 +159,19 @@ def _compare_restored(restored, target):
         assert actual["contributions"] == expected["contributions"]
 
 
-def _continue_from_week5(pair, target, stock, ledger):
+def _continue_from_week5(pair, target, new_heads, completed):
     with servers(pair) as urls:
         restored = views(urls)
-        assert heads(restored) == (stock, ledger)
+        assert heads(restored) == new_heads
         _compare_restored(restored, target)
         steps = advance(urls, restored, TourOperation("transition", "after-v2-restore"))
+        check_publication(restored, steps, "after-v2-restore", {"season_index": 0, "week": 6})
         final = tuple(step.saved for step in steps)
         assert final[1]["state"]["week"]["week"] == 6
         assert final[1]["edition_evidence"] == target[1]["edition_evidence"]
     with servers(pair) as urls:
-        reopen(urls, final)
+        reopened = reopen(urls, final)
+        check_republished(target, reopened, completed)
     return final
 
 
@@ -190,7 +197,7 @@ def test_saved_v2_and_l5_agree_through_rollover_restore_and_replay(tmp_path):
     assert proof["closed_seasons"] == [0] and proof["life_health_weeks"] == 7
 
     stock, ledger, versions = _restart_and_restore(pair, target, boundary, completed)
-    final = _continue_from_week5(pair, target, stock, ledger)
+    final = _continue_from_week5(pair, target, (stock, ledger), completed)
     revisions = _check_preserved_revisions(pair, preserved, stock, final)
     continued = verify_history(pair, final)
     assert continued["closed_seasons"] == [] and continued["life_health_weeks"] == 6
@@ -202,5 +209,6 @@ def test_saved_v2_and_l5_agree_through_rollover_restore_and_replay(tmp_path):
         "replay": report,
         "saved_v2_revisions": revisions,
         "draft_versions": versions,
+        "ranking_chain": ranking_chain(target, completed, final),
     }
     print("GEN2_SEASON_PARITY " + json.dumps(output, sort_keys=True))

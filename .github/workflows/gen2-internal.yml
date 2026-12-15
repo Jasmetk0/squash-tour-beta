@@ -56,6 +56,7 @@ on:
       - 'tests/api/test_native_season_archive_wide.py'
       - 'tests/api/gen2_season_awards.py'
       - 'tests/api/gen2_season_pair.py'
+      - 'tests/api/gen2_season_ranking.py'
       - 'tools/probe_gen2_completed_seasons.py'
       - 'tests/api/test_gen2_season_parity.py'
       - 'tests/api/test_gen2_internal.py'

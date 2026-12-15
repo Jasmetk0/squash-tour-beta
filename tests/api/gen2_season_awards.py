@@ -108,6 +108,12 @@ def _check_publication(rows, expected):
         assert row["counted_results"] == [item] and row["disciplinary_zeros"] == []
 
 
+def player_token(view, player):
+    identity = {"run": view["run_id"], "branch": view["branch_id"], "player": player}
+    encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode()).hexdigest()
+
+
 def check_first_publication_order(week4, week5):
     # Each player has one W4 result, no previous rank and no zeros. Equal points
     # therefore imply equal result and age profiles in this application-based fixture.
@@ -117,9 +123,7 @@ def check_first_publication_order(week4, week5):
         for entry in edition["submissions"]:
             player = entry["player_id"]
             assert player not in tokens
-            identity = {"run": week4["run_id"], "branch": week4["branch_id"], "player": player}
-            encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-            tokens[player] = hashlib.sha256(encoded.encode()).hexdigest()
+            tokens[player] = player_token(week4, player)
             assert tokens[player] == entry["nr_tie_break_token"]
     assert set(tokens) == set(week5["contributions"]) and len(set(tokens.values())) == 8
     ranking = week5["state"]["rankings"][-1]

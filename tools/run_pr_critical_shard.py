@@ -77,6 +77,38 @@ SHARED_SETUP_SECONDS = {
 }
 
 
+# The #2192 roster predates discovery of this second test root. A config
+# change or a collection hook could remove these cases from every shard
+# and the reference together. Additions and reordering are allowed.
+EARTH_AUDIT = "tools/tests/test_audit_earth_packages.py"
+REQUIRED_EARTH_CASES = frozenset({
+    "test_complete_fixture_is_read_only",
+    "test_population_value_must_be_nonnegative_integer[True]",
+    "test_population_value_must_be_nonnegative_integer[-1]",
+    "test_population_value_must_be_nonnegative_integer[1.5]",
+    "test_population_value_must_be_nonnegative_integer[100]",
+    "test_population_value_must_be_nonnegative_integer[None]",
+    "test_missing_population_year_map_never_counts_as_complete",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+    "test_missing_index_and_wrong_shape_are_explicit_errors",
+    "test_duplicate_ids_invalid_path_missing_history_and_years",
+    "test_duplicate_json_year_keys_are_rejected",
+    "test_cli_executes_with_current_python",
+})
+
+
+def require_earth_audit(cases: dict[str, list[str]]) -> None:
+    collected = {node.removeprefix(EARTH_AUDIT + "::") for node in cases.get(EARTH_AUDIT, [])}
+    lost = REQUIRED_EARTH_CASES - collected
+    if lost:
+        raise RuntimeError(f"Missing reviewed tool cases in {EARTH_AUDIT}: {sorted(lost)}")
+
+
 def shared_consumers(items) -> dict[str, set[str]]:
     """Use pytest's resolved dependencies, including transitive fixtures."""
     groups = {name: set() for name in SHARED_SETUP_SECONDS}
@@ -197,6 +229,8 @@ class CriticalPartition:
         cases = defaultdict(list)
         for item in session.items:
             cases[item.nodeid.split("::", 1)[0]].append(item.nodeid)
+        if self.audit:
+            require_earth_audit(cases)
         modules = Counter({module: len(nodes) for module, nodes in cases.items()})
         measured = self.measured
         if self.weights is not None:

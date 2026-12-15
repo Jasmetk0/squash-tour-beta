@@ -9,6 +9,8 @@ import pytest
 
 from tools import critical_costs as costs
 from tools.run_pr_critical_shard import (
+    EARTH_AUDIT,
+    REQUIRED_EARTH_CASES,
     SHARED_SETUP_SECONDS,
     CriticalPartition,
     matching_costs,
@@ -21,6 +23,26 @@ pytestmark = pytest.mark.pr_critical
 
 def test_default_collection_includes_tools_and_backend(pytestconfig):
     assert {"tests", "tools/tests"} <= set(pytestconfig.getini("testpaths"))
+
+
+def test_audit_rejects_a_missing_root_and_each_same_count_earth_case_replacement():
+    def audit(nodes):
+        plugin = CriticalPartition(partition=0, partitions=1, audit=True)
+        session = SimpleNamespace(items=[SimpleNamespace(nodeid=node) for node in nodes])
+        plugin.pytest_collection_finish(session)
+        return plugin.selection_size
+
+    cases = [EARTH_AUDIT + "::" + case for case in sorted(REQUIRED_EARTH_CASES)]
+    assert len(cases) == 17
+    extra = EARTH_AUDIT + "::test_new_case"
+    assert audit([extra, *reversed(cases)]) == 18
+    with pytest.raises(RuntimeError, match="Missing reviewed tool cases"):
+        audit(["tests/api/test_flow.py::test_restore"])
+    for index in range(len(cases)):
+        changed = cases.copy()
+        changed[index] = extra
+        with pytest.raises(RuntimeError, match="Missing reviewed tool cases"):
+            audit(changed)
 
 
 def test_reviewed_cost_hints_round_trip(tmp_path):

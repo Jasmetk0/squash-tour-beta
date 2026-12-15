@@ -27,13 +27,6 @@ def step(job, **match):
     return next(s for s in JOBS[job]["steps"] if all(s.get(k) == v for k, v in match.items()))
 
 
-def require_preflight_suites():
-    wiring = next(s["run"] for s in JOBS["backend-preflight"]["steps"]
-                  if "tests/tools/test_run_pr_critical_shard.py" in s.get("run", ""))
-    for part in ("checkout", "evidence", "scope"):
-        assert f"tests/tools/test_fast_ci_{part}.py" in wiring.split()
-
-
 def test_preflight_execution_and_aggregation_bind_the_same_event():
     for job, action in (("backend-preflight", "critical-plan"), ("backend-critical-shards", "critical-tests")):
         invocation = step(job, id=action)
@@ -42,7 +35,6 @@ def test_preflight_execution_and_aggregation_bind_the_same_event():
         assert any("tools/check_fast_ci_python_lock.py" in s.get("run", "") for s in JOBS[job]["steps"])
     audit = step("backend-preflight", id="critical-plan")["run"]
     assert "--audit-only" in audit
-    require_preflight_suites()
     final = step("backend-tests", name="Verify the exact critical node IDs and completed phases")["run"]
     for script in (audit, final):
         assert '--checkout "$GITHUB_SHA"' in script

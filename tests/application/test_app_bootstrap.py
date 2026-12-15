@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import sqlite3
 import sys
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, closing, contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
 import pytest
-from sqlalchemy import inspect, make_url
+from sqlalchemy import make_url
 
 import beta_engine
 from beta_engine.api.deps import build_runtime
@@ -53,8 +54,8 @@ def _observe_workers(patch):
     original = FullSimulationTaskWorker.__init__
 
     def start(worker, *args, **kwargs):
-        original(worker, *args, **kwargs)
         created.append(worker)
+        original(worker, *args, **kwargs)
 
     patch.setattr(FullSimulationTaskWorker, "__init__", start)
     try:
@@ -63,7 +64,8 @@ def _observe_workers(patch):
         assert created[0].stopping.is_set() and not created[0].thread.is_alive()
     finally:
         for worker in created:
-            if worker.thread.is_alive():
+            thread = getattr(worker, "thread", None)
+            if thread is not None and thread.is_alive():
                 worker.close()
 
 
@@ -91,6 +93,26 @@ def _observe_builder(patch, expected, target="beta_engine.main.build_runtime"):
                 runtime.repository._engine.dispose()
 
 
+def _verify_sqlite_file(engine, path):
+    assert path.is_file() and path.stat().st_size > 0
+    assert Path(engine.url.database).samefile(path)
+    with engine.connect() as connection:
+        databases = connection.exec_driver_sql("PRAGMA database_list")
+        [main] = [filename for _, name, filename in databases if name == "main"]
+        assert main and Path(main).samefile(path)
+    # Check the durable table through a fresh reader. A TEMP table or view
+    # visible on the application connection must not satisfy this assertion.
+    uri = path.resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as reader:
+        [kind] = reader.execute(
+            "SELECT type FROM main.sqlite_master WHERE name = 'branch_saved_revisions'"
+        )
+        assert kind == ("table",)
+        columns = reader.execute("PRAGMA main.table_info(branch_saved_revisions)")
+        required = {"revision_id", "run_id", "branch_id", "sequence", "content_hash", "payload_json"}
+        assert required <= {row[1] for row in columns}
+
+
 @asynccontextmanager
 async def _running(app, calls, path):
     assert not calls and not path.exists() and not path.is_symlink()
@@ -99,10 +121,7 @@ async def _running(app, calls, path):
     async with app.router.lifespan_context(app):
         [(_, runtime)] = calls
         assert app.state.runtime is runtime
-        assert path.is_file() and path.stat().st_size > 0
-        engine = runtime.repository._engine
-        assert Path(engine.url.database).samefile(path)
-        assert inspect(engine).has_table("branch_saved_revisions")
+        _verify_sqlite_file(runtime.repository._engine, path)
         worker = app.state.full_simulation_worker
         assert isinstance(worker, FullSimulationTaskWorker)
         assert worker.factory is runtime.repository._session_factory

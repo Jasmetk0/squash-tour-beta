@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Correlate existing SonarCloud report to the pinned buuk check
+      - name: Correlate existing SonarCloud report to the pinned PR check
         shell: bash
         run: |
           python3 - <<'PY'
@@ -20,7 +20,7 @@ jobs:
           from urllib.request import urlopen
 
           project = "Jasmetk0_squash-tour-beta"
-          head = "642e209574408af660c8c44713e6e6133812aad9"
+          head = "819d433d357fc3ce72f7c052ec1fb86c925a6eb8"
 
           def report(name, **params):
               url = "https://sonarcloud.io/api/" + name + "?" + urlencode(params)
@@ -41,20 +41,16 @@ jobs:
           def digest(x):
               return hashlib.sha256(x.encode("utf8")).hexdigest()
 
-          pr = "2197"
-          params = dict(projectKey=project, pullRequest=pr)
-          status = report("qualitygates/project_status", **params).get("projectStatus", {})
+          pr = "2218"
+          status = report("qualitygates/project_status", projectKey=project, pullRequest=pr).get("projectStatus", {})
           print("quality gate", slug(status.get("status")))
-          for item in status.get("conditions", []):
-              if item.get("metricKey") == "new_security_rating":
-                  print("security", slug(item.get("status")), slug(item.get("actualValue")))
-          params = dict(component=project, pullRequest=pr, metricKeys="new_security_rating,new_vulnerabilities")
-          measures = report("measures/component", **params).get("component", {}).get("measures", [])
-          for measure in measures:
-              value = measure.get("period", {}).get("value")
-              print("measure", slug(measure.get("metric")), slug(value))
-          result = report("issues/search", componentKeys=project, pullRequest=pr, types="VULNERABILITY", resolved="false", ps=1)
-          print("open vulnerabilities", result.get("total"))
-          baseline = report("project_analyses/search", project=project, branch="buuk", ps=1)
-          print("base still pinned", baseline.get("analyses", [{}])[0].get("revision") == head)
+          params = dict(componentKeys=project, pullRequest=pr, resolved="false", ps=100, additionalFields="rules")
+          result = report("issues/search", **params)
+          print("count", result.get("total"))
+          for rule in result.get("rules", []):
+              title = re.sub(r"[^a-zA-Z0-9 .-]", " ", rule.get("name", ""))
+              print("rule", slug(rule.get("key")), title[:180])
+          for issue in result.get("issues", []):
+              path = issue.get("component","").removeprefix(project + ":")
+              print("issue", slug(issue.get("rule")), slug(issue.get("severity")), slug(issue.get("key")), digest(path), issue.get("line"))
           PY

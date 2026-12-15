@@ -77,7 +77,11 @@ def test_review_does_not_assign_all_browser_scenarios_to_one_runtime(snapshot):
     assert "inline" in result["records"][driver]["contract"]
     assert "Saved v2" in result["records"][driver]["contract"]
     assert WORKFLOW not in result["records"]
-    assert "web/acceptance/saved_tour_calendar_browser_checks.py" not in result["records"]
+    helper = "scripts/saved_tour_calendar_browser_checks.py"
+    assert notes["records"][helper]["technology"] == "gen1"
+    assert "C" in notes["records"][helper]["roles"]
+    assert helper in review.report(query(role="C"), notes, data, LOCAL)["records"]
+    assert helper not in result["records"]
 
 
 def _original_parts(notes, cross):

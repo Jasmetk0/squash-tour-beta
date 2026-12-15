@@ -1,0 +1,474 @@
+name: Phase 8 · Verify all 26 changes through W61, recovery and replay
+on:
+  push:
+    branches: ['diagnostic/phase8-joint-full-reference-20261215']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 270
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.:tests/api
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Build both detached trees and verify exact inputs
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-14T22:32:00Z" GIT_COMMITTER_DATE="2026-12-14T22:32:00Z"
+          git init -q engine
+          cd engine
+          base=642e209574408af660c8c44713e6e6133812aad9
+          unified=60c378bf209b559c3809a7a6c0225aba5ee52089
+          original=43fb8b9019f3cdd877044fa1971e23da84304231
+          finals=0d03e4b8b432517d38436e838887ffdec8cdec4b
+          rank=5930010650a2b7ae5192f34dbc58e1e84027f3a3
+          boot=2b676f9aa73dd7faddd8913d08e78df44992b8f7
+          pr2196=8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          pr2199=da8e9fc46f86ef4dda902adf30bc416d9361572e
+          pr2200=007fcb8c23fb70b6dcddd2ee201cea4bd910d604
+          pr2201=05f599fa8f58d7370dfb031e5e7d1a90e6389582
+          pr2204=7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          pr2206=035ac929f3ef9250922310291663be6db131c1bf
+          pr2211=8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04
+          pr2212=8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b
+          pr2208=241f8bda435fbcc14e6ca7b215f2c65bbe35abdb
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$unified" "$original" "$finals" "$rank" "$boot" "$pr2196" "$pr2199" "$pr2200" "$pr2201" "$pr2204" "$pr2206" "$pr2211" "$pr2212" "$pr2208" 7d041fd47b5222b609b4a44e19b71bebaf8ba284 819d433d357fc3ce72f7c052ec1fb86c925a6eb8 0bfae841d59289550a29edc6058f0b4d830bad7f 6926b38db4e91406b55a102b03d08158c1b95186 ff84826ed881a7b401d427fcad280312e02c5330 c55f9b23071dc9417a2f8160ca363ea79d30b29d 87b6cf5370091f6290fb1f5240ed70cfd36c7d04 174781d2baf9b674802393a8b3c27f4b661f887f 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc af929bcb4a899af0e2e4933b860847d81f7e70fd a0c6df7ea378ea212d8561e53a326764fcb9b399 3226224eff237186dce135729e43902e2689b5b6
+          test "$(git rev-parse "$base^{tree}")" = 53382478a6d29c74a7f6ad8339449f47194ab633
+          git diff --exit-code "$original" "$base"
+          tree=$(git merge-tree --write-tree --merge-base="$original" "$base" "$unified")
+          test "$tree" = "$(git rev-parse "$unified^{tree}")"
+          echo "P8_UNIFIED $tree"
+          git diff --name-only "$base" "$unified" | wc -l
+          current=$unified
+          append_diff() {
+            local reference=$1 proposed=$2 label=$3
+            git merge-tree --write-tree --merge-base="$reference" "$current" "$proposed" | tee "$RUNNER_TEMP/combined"
+            tree=$(head -n1 "$RUNNER_TEMP/combined")
+            current=$(git commit-tree "$tree" -p "$current" -m "Private check only $label $proposed")
+            echo "P8_TREE $label $proposed $current $tree"
+          }
+          append_diff "$unified" "$finals" finals
+          append_diff "$base" "$rank" rank
+          append_diff "$unified" "$boot" boot
+          append_diff "$unified" "$pr2196" pr2196
+          append_diff "$unified" "$pr2199" pr2199
+          append_diff "$unified" "$pr2200" pr2200
+          append_diff "$unified" "$pr2201" pr2201
+          append_diff "$unified" "$pr2204" pr2204
+          append_diff "$unified" "$pr2206" pr2206
+          append_diff "$unified" "$pr2211" pr2211
+          append_diff "$unified" "$pr2212" pr2212
+          prior_to_slot=$current
+          # Resolve only the known adjacency between the Finals hook and the serial guard.
+          path=src/beta_engine/experiment_gen2/runtime_l5.py
+          git read-tree "$pr2208"
+          git restore --source="$unified" --staged -- "$path"
+          remainder=$(git commit-tree "$(git write-tree)" -p "$unified" -m 'Unrelated slot guard changes')
+          append_diff "$unified" "$remainder" pr2208_nonoverlap
+          git read-tree "$current"
+          python -I - "$unified" "$pr2208" "$current" "$path" <<'PY'
+          import sys, subprocess
+          source, guard, current, name = sys.argv[1:]
+          def code(ref):
+              return subprocess.check_output(["git","show",ref+":"+name]).decode()
+          def section(raw):
+              return raw.split("    def execute(self, request_json, *, journal=True):\n")[1].split("    def _preview_slot(")[0]
+          before, incoming, staged = map(code, (source,guard,current))
+          old, new = section(before), section(incoming)
+          assert incoming == before.replace(old,new) and staged.count(old) == 1
+          assert section(staged).endswith(old) and "with _STEP_LOCK, confirming(self):" in section(staged)
+          result = staged.replace(old,new)
+          blob = subprocess.check_output(["git","hash-object","-w","--stdin"], input=result.encode()).decode().strip()
+          subprocess.run(["git","update-index","--cacheinfo","100644,"+blob+","+name],check=True)
+          PY
+          current=$(git commit-tree "$(git write-tree)" -p "$current" -m "Isolated proof of $pr2208 with the exact Finals hook")
+          echo "P8_TREE pr2208 $pr2208 $current $(git rev-parse "$current^{tree}")"
+          echo "P8_CONTROL $current $(git rev-parse "$current^{tree}")"
+          git read-tree --empty
+          git worktree add -q --detach ../baseline "$current"
+          echo "CONTROL=$current" >> "$GITHUB_ENV"
+          current=$prior_to_slot
+          member=7d041fd47b5222b609b4a44e19b71bebaf8ba284
+          closed=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
+          history=0bfae841d59289550a29edc6058f0b4d830bad7f
+
+          append_diff "$finals" "$member" membership
+          append_diff "$history" "$closed" closed_ranking
+          # Resolve only the known adjacency between the Finals hook and the serial guard.
+          path=src/beta_engine/experiment_gen2/runtime_l5.py
+          git read-tree "$pr2208"
+          git restore --source="$unified" --staged -- "$path"
+          remainder=$(git commit-tree "$(git write-tree)" -p "$unified" -m 'Unrelated slot guard changes')
+          append_diff "$unified" "$remainder" pr2208_nonoverlap
+          git read-tree "$current"
+          python -I - "$unified" "$pr2208" "$current" "$path" <<'PY'
+          import sys, subprocess
+          source, guard, current, name = sys.argv[1:]
+          def code(ref):
+              return subprocess.check_output(["git","show",ref+":"+name]).decode()
+          def section(raw):
+              return raw.split("    def execute(self, request_json, *, journal=True):\n")[1].split("    def _preview_slot(")[0]
+          before, incoming, staged = map(code, (source,guard,current))
+          old, new = section(before), section(incoming)
+          assert incoming == before.replace(old,new) and staged.count(old) == 1
+          assert section(staged).endswith(old) and "with _STEP_LOCK, confirming(self):" in section(staged)
+          result = staged.replace(old,new)
+          blob = subprocess.check_output(["git","hash-object","-w","--stdin"], input=result.encode()).decode().strip()
+          subprocess.run(["git","update-index","--cacheinfo","100644,"+blob+","+name],check=True)
+          PY
+          current=$(git commit-tree "$(git write-tree)" -p "$current" -m "Isolated proof of $pr2208 with the exact Finals hook")
+          echo "P8_TREE pr2208 $pr2208 $current $(git rev-parse "$current^{tree}")"
+          git diff --check "$unified" "$current"
+          git read-tree --empty
+          git checkout -q --detach "$current"
+          git status --porcelain
+          git diff --stat "$unified" "$current"
+          echo "P8_COMBINED $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
+
+          echo "ENGINE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Check the fixed test revision and prove only that file changed
+        run: |
+          set -euo pipefail
+          cd engine
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-15T00:41:00Z" GIT_COMMITTER_DATE="2026-12-15T00:41:00Z"
+          old=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
+          fix=6926b38db4e91406b55a102b03d08158c1b95186
+
+          test "$(git diff --name-only "$old" "$fix")" = "tests/experiment_gen2/test_closed_ranking.py"
+          tree=$(git merge-tree --write-tree --merge-base="$old" "$ENGINE" "$fix")
+          new=$(git commit-tree "$tree" -p "$ENGINE" -m 'Verify changed precondition independently')
+          test "$(git diff --name-only "$ENGINE" "$new")" = "tests/experiment_gen2/test_closed_ranking.py"
+          git diff --exit-code "$ENGINE" "$new" -- src web tools config
+          git diff --check "$ENGINE" "$new"
+          echo "P8_RECHECK $new $tree"
+          git checkout -q --detach "$new"
+          test "$tree" = c20c823b13b4a260a783df3cc5087cf6cfbf95cc
+          git worktree add -q --detach ../control "$new"
+          admin=ff84826ed881a7b401d427fcad280312e02c5330
+          overlap=7e726802ab09f596d27d478dd8e96bfdfecf45ad
+
+          tree=$(git merge-tree --write-tree --merge-base="$overlap" "$new" "$admin")
+          fix=$(git commit-tree "$tree" -p "$new" -m 'Admin after direct Save only')
+          git diff --check "$new" "$fix"
+          git diff --exit-code "$new" "$fix" -- tools web config src/beta_engine/experiment_gen2/runtime_l5.py
+          git diff --name-status "$new" "$fix"
+          test "$(git diff --name-only "$new" "$fix" | wc -l)" = 4
+          echo "P8_TRANSFER $fix $tree"
+          echo "CONTROL=$new" >> "$GITHUB_ENV"
+          echo "ENGINE=$fix" >> "$GITHUB_ENV"
+          git checkout -q --detach "$fix"
+      - name: Add the reviewed receipt, page and tool changes without changing any branch
+        id: full
+        run: |
+          set -euo pipefail
+          cd engine
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-15T07:58:00Z" GIT_COMMITTER_DATE="2026-12-15T07:58:00Z"
+          base=c55f9b23071dc9417a2f8160ca363ea79d30b29d
+          subject=87b6cf5370091f6290fb1f5240ed70cfd36c7d04
+
+          tree=$(git merge-tree --write-tree --merge-base="$base" HEAD "$subject")
+          line=$(git commit-tree "$tree" -p HEAD -m 'Test confirmed FAX receipt linkage')
+          git diff --check HEAD "$line"
+          test "$(git diff --name-only HEAD "$line" | wc -l)" = 8
+          git checkout -q --detach "$line"
+          echo "P8_LINKED $line $tree"
+          echo "ENGINE=$line" >> "$GITHUB_ENV"
+          test "$tree" = 2afae0fc52e398caf10390124756d5fb79249435
+          add_review() {
+            local reference=$1 incoming=$2 label=$3
+
+            git merge-tree --write-tree --merge-base="$reference" HEAD "$incoming" | tee "$RUNNER_TEMP/review"
+            tree=$(head -n1 "$RUNNER_TEMP/review")
+            next=$(git commit-tree "$tree" -p HEAD -m "Review only $label $incoming")
+            diff -u <(git diff --name-only "$reference" "$incoming") <(git diff --name-only HEAD "$next")
+            git diff --check HEAD "$next"
+            git checkout -q --detach "$next"
+            echo "P8_REVIEW $label $incoming $next $tree"
+          }
+          add_review 642e209574408af660c8c44713e6e6133812aad9 174781d2baf9b674802393a8b3c27f4b661f887f pr2195
+          add_review 642e209574408af660c8c44713e6e6133812aad9 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f pr2197
+          add_review 642e209574408af660c8c44713e6e6133812aad9 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc pr2203
+          add_review 642e209574408af660c8c44713e6e6133812aad9 af929bcb4a899af0e2e4933b860847d81f7e70fd pr2209
+          add_review 60c378bf209b559c3809a7a6c0225aba5ee52089 a0c6df7ea378ea212d8561e53a326764fcb9b399 pr2215
+          test "$(git rev-parse HEAD^{tree})" = 24eda80c621086344e36d0f1d6c92c221c5ea0d4
+          add_review 8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04 3226224eff237186dce135729e43902e2689b5b6 w61
+          git diff --exit-code 60c378bf209b559c3809a7a6c0225aba5ee52089 HEAD -- .github/
+          git diff --stat 642e209574408af660c8c44713e6e6133812aad9 HEAD | tail -1
+          git status --porcelain
+          echo "P8_REVIEW_TREE $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
+          echo "ENGINE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - if: "!cancelled() && steps.full.outcome == 'success'"
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build opt-in Admin and check client scope
+        if: "!cancelled() && steps.full.outcome == 'success'"
+        env:
+          VITE_API_BASE_URL: ''
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          google-chrome --version
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web test -- src/pages/gen2
+          npm --prefix web run build
+      - name: Verify writer, private inputs and starting capacity
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -e "$RUNNER_TEMP/fax-phase5"
+          df -h "$RUNNER_TEMP"
+          nproc
+          lscpu | head -26
+          free -m
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          python -c "import tools.phase5_fax_chain, tools.phase6_reference"
+      - name: Native prestart, eleven announcements, independent SQLite backup and restore
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          for stage in create restart history check; do
+            /usr/bin/time -f "COST8 native-$stage %e %U %S %M %I %O" python -u tools/phase5_fax_inputs.py "$stage"
+          done
+          /usr/bin/time -f 'COST8 prestart %e %U %S %M %I %O' python -u tools/phase6_reference.py prestart
+      - name: Enter from the restored prestart database, play W1 and reopen
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          for stage in validate draw native joint play verify; do
+            /usr/bin/time -f "COST8 native-$stage %e %U %S %M %I %O" python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Verify source and migration, reopen an independent W2
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          /usr/bin/time -f 'COST8 migrate %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py migrate
+          /usr/bin/time -f 'COST8 W2-open %e %U %S %M %I %O' python -u tools/phase6_reference.py W2-open
+      - name: Verify Python and C++ on W2 to W5
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'verify'
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          python -u tools/phase5_fax_chain.py 2
+          python -u tools/phase5_fax_chain.py 5
+      - name: Check immutable prefix
+        run: |
+          cd engine
+          python -I - <<'PY'
+          import json,pathlib
+          seal=json.loads(pathlib.Path("fax-proof/seal.json").read_bytes())
+          gold=json.loads(pathlib.Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in seal["history"]]
+          assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
+          print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
+          PY
+      - name: Reach W13, verify every blob and resume on a separate restore
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W13 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 13
+          /usr/bin/time -f 'COST8 W13 %e %U %S %M %I %O' python -u tools/phase6_reference.py W13
+          df -h "$RUNNER_TEMP"
+      - name: Reach W26, verify every blob and resume on a separate restore
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W26 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 26
+          /usr/bin/time -f 'COST8 W26 %e %U %S %M %I %O' python -u tools/phase6_reference.py W26
+          df -h "$RUNNER_TEMP"
+      - name: Reach W39, verify every blob and resume on a separate restore
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W39 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 39
+          /usr/bin/time -f 'COST8 W39 %e %U %S %M %I %O' python -u tools/phase6_reference.py W39
+          df -h "$RUNNER_TEMP"
+      - name: Reach W52, verify every blob and resume on a separate restore
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W52 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 52
+          /usr/bin/time -f 'COST8 W52 %e %U %S %M %I %O' python -u tools/phase6_reference.py W52
+          df -h "$RUNNER_TEMP"
+      - name: Public Finals announcement in W60, then freeze a clean W61 before selection
+        id: late
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W59 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 59
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 to-W60 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 60
+          /usr/bin/time -f 'COST8 before-finals %e %U %S %M %I %O' python -u tools/phase6_reference.py before-finals
+      - name: Check all 722 reference commands and original 330 parent links before trials
+        id: confirmed
+        if: "!cancelled() && steps.late.outcome == 'success'"
+        run: |
+          cd engine
+          python -I - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          data=json.loads(Path("fax-proof/seal.json").read_bytes())
+          gold=json.loads(Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in data["history"]]
+          assert len(rows)==331 and rows==gold["ledger"][:331]
+          assert sum(r[2] for r in rows)==722
+          assert rows[-1][1]=="2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1"
+          print("P8_INPUT",len(rows),sum(r[2] for r in rows),rows[-1])
+          PY
+      - name: Select eight actual Finals participants from the S1 league
+        id: selected
+        if: "!cancelled() && steps.confirmed.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          /usr/bin/time -f 'COST8 select %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py select
+      - name: Reopen the Saved W61, compare the Draw and reject isolated receipt mutations
+        if: "!cancelled() && steps.selected.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          python -u - <<'PY'
+          from tools.phase5_fax_chain import open_clean, proof, read, canonical_hash
+          from beta_engine.application.native_canonical_draw_adoption import _announced_finals
+          from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
+          from beta_engine.experiment_gen2 import fax_finals_entry, saved_draw
+          from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+          assert __debug__
+          with open_clean() as rt:
+              before=proof(rt)
+              assert before==read("seal")["history"]
+              values, packages=saved_draw.eligible_sources(rt)
+              plan=saved_draw.plan_for(rt,FINALS_ID,values[FINALS_ID],packages)
+              state=rt.signed
+              row=fax_finals_entry.receipt(state)
+              transition,=[t for t in state.transitions if t.target_week.week==60]
+              args=(rt.cp,plan,transition.target_week,state.week)
+              assert _announced_finals(state,*args)
+              assert row.request["explicit_confirmation"] is True
+              raw=row.model_dump_json()
+              verified=canonical_hash(row.model_dump(mode="json"))
+              print("FIELD8_AUTHENTIC",verified,canonical_hash(row.result),row.result["entry"]["selection"],row.result["entry"]["race"])
+              for area,key,bad in (
+                  ("request","explicit_confirmation",None), ("request","explicit_confirmation",False),
+                  ("request","explicit_confirmation",1), ("request","explicit_confirmation","yes"),
+                  ("request","expected_preview_fingerprint","incomplete"), ("command","edition_id",FINALS_ID),
+                  ("command","command_id","other"), ("command","action","draw"),
+                  ("command","data",{"scope":"fax-regular-week.v1"}), ("result","command_id","other"),
+                  ("result","action","draw"), ("entry","draws",[FINALS_ID,FINALS_ID]),
+                  ("entry","schema_version","fax_regular_week.v1"), ("entry","week",{}),
+                  ("entry","race","0"*64), ("entry","publication","0"*64), ("entry","selection","0"*64),
+              ):
+                  test=CalendarTourReceipt.model_validate_json(raw)
+                  target={"request":test.request,"result":test.result,"command":test.request["command"],"entry":test.result["entry"]}[area]
+                  if bad is None:
+                      del target[key]
+                  else:
+                      target[key]=bad
+                  changed=state.model_copy(update={"receipts":tuple(test if r.command_id==row.command_id else r for r in state.receipts)})
+                  assert not _announced_finals(changed,*args), (area,key)
+                  try:
+                      fax_finals_entry.receipt(changed)
+                  except ValueError:
+                      rejected=True
+                  else:
+                      rejected=False
+                  assert rejected==(key not in {"race","publication","selection"})
+                  print("FIELD8_REJECT",area,key,type(bad).__name__,rejected)
+              assert proof(rt)==before and row.model_dump_json()==raw and _announced_finals(state,*args)
+              assert rt.store.db.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+              print("FIELD8_VERIFIED",verified)
+          PY
+      - name: Opt-in hybrid browser and continuation from the independent restore
+        if: "!cancelled() && steps.confirmed.outcome == 'success'"
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          /usr/bin/time -f 'COST8 browser %e %U %S %M %I %O' python -u tools/phase6_reference.py browser
+
+      - name: Adoption of the signed selection, seven matches and eight awards
+        id: finals
+        if: "!cancelled() && steps.selected.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          for stage in adopt play; do
+            /usr/bin/time -f "COST8 $stage %e %U %S %M %I %O" python -u tools/phase5_fax_chain.py "$stage"
+          done
+          /usr/bin/time -f 'COST8 after-finals %e %U %S %M %I %O' python -u tools/phase6_reference.py after-finals
+      - name: Resume after Finals, cross to S2 W2 and verify another restore
+        id: finish
+        if: "!cancelled() && steps.finals.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          for stage in transition continue reopen; do
+            python -u tools/phase5_fax_chain.py "$stage"
+          done
+          /usr/bin/time -f 'COST8 S2-W2 %e %U %S %M %I %O' python -u tools/phase6_reference.py S2-W2
+          python -u tools/phase5_fax_chain.py reopen
+      - name: Replay the restored career from its migration without anchors
+        if: "!cancelled() && steps.finish.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          /usr/bin/time -f 'COST8 audit %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py audit
+      - name: Strict native, ledger and command comparison
+        if: "!cancelled() && steps.finish.outcome == 'success'"
+        run: |
+          cd engine
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$ENGINE"
+          python -u tools/phase6_reference.py compare
+          python -I - <<'PY'
+          import json, pathlib
+          directory=pathlib.Path("fax-proof")
+          def read(name):
+              return json.loads((directory/f"{name}.json").read_bytes())
+          seal=read("seal")
+          assert len(seal["history"])==337 and seal["commands"]==730
+          fields=read("finals-select")
+          print("FIELD8_SUMMARY",json.dumps({k:fields[k] for k in ("best_n","eligible_awards","roster","direct","from_race","withdrawals","race","participants","draw","component")}))
+          print("S2_VERIFIED",len(seal["history"]),seal["commands"],seal["state"]["head"],seal["state"]["root"])
+          PY
+          git diff --exit-code

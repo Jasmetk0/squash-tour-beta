@@ -1,0 +1,178 @@
+{
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "scope": "Independent source review of tracked Python fixture decorators, autouse and parameter declarations, direct getfixturevalue sites and provider dependencies against the collected snapshot. Conditional cases use the branch logic and parameter IDs at this pin. No runtime execution implied.",
+  "source_declarations": 159,
+  "project_providers": 159,
+  "external_providers": 6,
+  "implicit_request_bindings": {
+    "@_pytest.python::get_direct_param_fixture_func": 3248
+  },
+  "inactive_declarations": [],
+  "dynamic_only_providers": [
+    "tests/api/test_save_committed_oversize_text.py::ready_slots_v2"
+  ],
+  "autouse": {
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::_clean_memo": 38,
+    "tests/api/test_tour_execute_saved_source_reuse.py::deterministic_ids": 10,
+    "tests/application/test_pre_alpha_fax_acceptance_profile.py::isolate_saved_authority_for_profile_decision_contracts": 10,
+    "tests/infrastructure/test_saved_v2_text_digest_reuse.py::_fresh_digest_index": 12
+  },
+  "parametrized": {
+    "tests/api/test_tour_execute_saved_source_reuse.py::prepared": 10,
+    "tests/api/test_tour_save_first_entry_proof.py::before_first_entry": 6,
+    "tests/infrastructure/test_text_regions.py::piece": 84,
+    "tests/tools/test_calendar_import_gap.py::actual_saved_shape": 26
+  },
+  "dynamic_sites_columns": [
+    "path",
+    "line",
+    "argument"
+  ],
+  "dynamic_sites": [
+    [
+      "tests/api/conftest.py",
+      46,
+      "'prepared_slots_w52'"
+    ],
+    [
+      "tests/api/test_native_full_simulation_prepared_step.py",
+      189,
+      "'native_source'"
+    ],
+    [
+      "tests/api/test_native_full_simulation_prepared_step.py",
+      191,
+      "'native_fork_source'"
+    ],
+    [
+      "tests/api/test_native_full_simulation_prepared_step.py",
+      193,
+      "'global_slot_source'"
+    ],
+    [
+      "tests/api/test_save_committed_oversize_text.py",
+      132,
+      "storage"
+    ]
+  ],
+  "shared_inputs": {
+    "prepared_slots": {
+      "resolved": {
+        "cases": 90,
+        "modules": 13,
+        "critical_cases": 5,
+        "critical_modules": 3
+      },
+      "conditional_direct": {
+        "cases": 2,
+        "modules": 1,
+        "critical_cases": 0,
+        "critical_modules": 0
+      }
+    },
+    "prepared_slots_w52": {
+      "resolved": {
+        "cases": 1,
+        "modules": 1,
+        "critical_cases": 0,
+        "critical_modules": 0
+      },
+      "conditional_direct": {
+        "cases": 90,
+        "modules": 13,
+        "critical_cases": 5,
+        "critical_modules": 3
+      }
+    },
+    "prepared_slots_v2": {
+      "resolved": {
+        "cases": 40,
+        "modules": 10,
+        "critical_cases": 0,
+        "critical_modules": 0
+      },
+      "conditional_direct": {
+        "cases": 0,
+        "modules": 0,
+        "critical_cases": 0,
+        "critical_modules": 0
+      }
+    },
+    "storage_fault_seed": {
+      "resolved": {
+        "cases": 18,
+        "modules": 4,
+        "critical_cases": 18,
+        "critical_modules": 4
+      },
+      "conditional_direct": {
+        "cases": 0,
+        "modules": 0,
+        "critical_cases": 0,
+        "critical_modules": 0
+      }
+    }
+  },
+  "conditional_smoke": [
+    {
+      "id": "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[original]",
+      "source_bindings": [
+        "tests/api/test_native_full_simulation_prepared_step.py::native_source"
+      ],
+      "conditional_w52": false
+    },
+    {
+      "id": "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[fork]",
+      "source_bindings": [
+        "tests/api/test_native_full_simulation_prepared_step.py::native_fork_source"
+      ],
+      "conditional_w52": false
+    },
+    {
+      "id": "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[global]",
+      "source_bindings": [
+        "tests/api/test_native_full_simulation_prepared_step.py::global_slot_source",
+        "tests/api/conftest.py::prepared_slots"
+      ],
+      "conditional_w52": true
+    },
+    {
+      "id": "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[1024-prepared_slots]",
+      "source_bindings": [
+        "tests/api/conftest.py::prepared_slots"
+      ],
+      "conditional_w52": true
+    },
+    {
+      "id": "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[1024-ready_slots_v2]",
+      "source_bindings": [
+        "tests/api/test_save_committed_oversize_text.py::ready_slots_v2"
+      ],
+      "conditional_w52": false
+    },
+    {
+      "id": "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[None-prepared_slots]",
+      "source_bindings": [
+        "tests/api/conftest.py::prepared_slots"
+      ],
+      "conditional_w52": true
+    },
+    {
+      "id": "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[None-ready_slots_v2]",
+      "source_bindings": [
+        "tests/api/test_save_committed_oversize_text.py::ready_slots_v2"
+      ],
+      "conditional_w52": false
+    }
+  ],
+  "interpretation": [
+    "The archive preserves direct possible fixture names on each test and required fixture names on each provider. A source walk was needed to identify the specific branch and the next conditional edge.",
+    "The global preparation variant selects global_slot_source, which requires prepared_slots. Two oversize cases request prepared_slots directly. All three are smoke cases outside default critical collection.",
+    "prepared_slots reaches prepared_slots_w52 only with no GLOBAL_SLOT_PREPARED_DATABASE and a width of 52. This can add three case paths beyond the 90 direct static consumers. With another width it calls ready(server, width). The migration seed always uses the real W52 path.",
+    "ready_slots_v2 in the oversize test and prepared_slots_v2 in conftest are separate preparations. One only calls ready(server, 52). The other can also play, confirm results, transition and Save, or consume its own supplied database.",
+    "The historical PR shard scheduler uses fixturenames for grouping prepared_slots and storage_fault_seed. Dynamic names are insufficient evidence of sharing, and no new exclusion is authorized."
+  ]
+}

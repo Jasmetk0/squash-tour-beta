@@ -149,6 +149,7 @@ from beta_engine.infrastructure.db.initial_world_state import (
 )
 from beta_engine.infrastructure.db.player_health_state import (
     PLAYER_HEALTH_COMPONENT_KEY,
+    bootstrap_health,
     capture_saved_health,
     get_health,
     load_saved_health,
@@ -156,6 +157,7 @@ from beta_engine.infrastructure.db.player_health_state import (
     remap_saved_health_component,
     replace_health_head,
     restore_saved_health,
+    transition_health,
 )
 from beta_engine.infrastructure.db.player_lifecycle_state import (
     get_lifecycle,
@@ -3768,6 +3770,35 @@ def test_tournament_close_fault_retry_is_exactly_once(tmp_path, fault):
         )
 
 
+def _bootstrap_second_branch_health(
+    session: Session,
+    world_a: InitialWorldState,
+    world_b: InitialWorldState,
+    week: RankingWeek,
+) -> None:
+    """Give the second fresh world its own Health history for these W1 and W2 fixtures."""
+    source = get_health(
+        session, run_id=world_a.run_id, branch_id=world_a.branch_id, week=week
+    )
+    assert source is not None
+    health = bootstrap_health(session, world_b)
+    if week != health.week:
+        health = transition_health(
+            session,
+            run_id=world_b.run_id,
+            branch_id=world_b.branch_id,
+            completed=health.week,
+            target=week,
+            target_player_ids=tuple(player.player_id for player in world_b.players),
+        )
+    assert (health.run_id, health.branch_id, health.week) == (
+        world_b.run_id, world_b.branch_id, week
+    )
+    assert health.source_initial_world_fingerprint == world_b.fingerprint
+    assert health.players == source.players
+    assert health.fingerprint != source.fingerprint
+
+
 def test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only(tmp_path):
     from test_season_point_awards_service import make_points_service
 
@@ -3811,6 +3842,7 @@ def test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only(tmp_
             }
         ),
     )
+    _bootstrap_second_branch_health(session, world_a, world_b, week)
     session.commit()
 
     owned_sources = []
@@ -4168,6 +4200,7 @@ def test_two_real_owned_branches_keep_independent_slot_histories(tmp_path):
             }
         ),
     )
+    _bootstrap_second_branch_health(session, world_a, world_b, WEEK)
     session.commit()
     executor = AuthoritativeSlotMatchExecutor(session)
     event = SimulationMatchEventPlan(

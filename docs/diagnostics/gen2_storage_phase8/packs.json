@@ -1,0 +1,600 @@
+{
+  "columns": {
+    "read_write": [
+      "wall_s",
+      "cpu_self_s",
+      "cpu_children_s",
+      "inblock",
+      "oublock"
+    ],
+    "peak_kib": [
+      "self_lifetime",
+      "largest_child_lifetime"
+    ],
+    "cap": "MiB",
+    "physical": "sum of file lengths through this stage, no cloud catalog",
+    "allocated": "allocated filesystem bytes",
+    "full": "Phase 6 restore plus replay for L5 only",
+    "count": "cumulative files incl. indices",
+    "transport_bytes": "this index + referenced packs, excludes catalog",
+    "repeated": "actual additional bytes on a repeat"
+  },
+  "rows": [
+    {
+      "database_bytes": 145711104,
+      "index_bytes": 106237,
+      "packs": 23,
+      "blocks": 2224,
+      "transport_bytes": 23490756,
+      "new_bytes": 23490756,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "prestart",
+      "cap": 1,
+      "write": [
+        1.54837,
+        1.5231,
+        0.01056,
+        0,
+        45928
+      ],
+      "read": [
+        0.59322,
+        0.60003,
+        0,
+        0,
+        284592
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 23490756,
+      "allocated": 23515136,
+      "count": 24,
+      "peak_kib": [
+        65580,
+        733792
+      ]
+    },
+    {
+      "database_bytes": 145711104,
+      "index_bytes": 105461,
+      "packs": 6,
+      "blocks": 2224,
+      "transport_bytes": 23489980,
+      "new_bytes": 23489980,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "prestart",
+      "cap": 4,
+      "write": [
+        1.6003,
+        1.51235,
+        0.01104,
+        0,
+        45912
+      ],
+      "read": [
+        6.60484,
+        0.5956,
+        5.33945,
+        0,
+        853904
+      ],
+      "full": true,
+      "exact": true,
+      "repeated": 0,
+      "physical": 23489980,
+      "allocated": 23506944,
+      "count": 7,
+      "peak_kib": [
+        65580,
+        733792
+      ]
+    },
+    {
+      "database_bytes": 145711104,
+      "index_bytes": 105342,
+      "packs": 3,
+      "blocks": 2224,
+      "transport_bytes": 23489861,
+      "new_bytes": 23489861,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "prestart",
+      "cap": 8,
+      "write": [
+        1.56378,
+        1.4609,
+        0.01064,
+        0,
+        45888
+      ],
+      "read": [
+        0.58345,
+        0.58946,
+        0,
+        0,
+        284592
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 23489861,
+      "allocated": 23494656,
+      "count": 4,
+      "peak_kib": [
+        82068,
+        733792
+      ]
+    },
+    {
+      "database_bytes": 145711104,
+      "index_bytes": 105334,
+      "packs": 2,
+      "blocks": 2224,
+      "transport_bytes": 23489853,
+      "new_bytes": 23489853,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "prestart",
+      "cap": 16,
+      "write": [
+        1.60833,
+        1.49862,
+        0.01117,
+        0,
+        45888
+      ],
+      "read": [
+        0.58946,
+        0.59324,
+        0,
+        0,
+        284592
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 23489853,
+      "allocated": 23494656,
+      "count": 3,
+      "peak_kib": [
+        114708,
+        733792
+      ]
+    },
+    {
+      "database_bytes": 366100480,
+      "index_bytes": 264505,
+      "packs": 60,
+      "blocks": 5587,
+      "transport_bytes": 61428036,
+      "new_bytes": 39090204,
+      "reused_block_bytes": 21299444,
+      "within_checkpoint_bytes": 0,
+      "label": "draw",
+      "cap": 1,
+      "write": [
+        3.97055,
+        3.93586,
+        0.0105,
+        0,
+        76496
+      ],
+      "read": [
+        1.43987,
+        1.46094,
+        0,
+        0,
+        715040
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 62580960,
+      "allocated": 62681088,
+      "count": 63,
+      "peak_kib": [
+        166244,
+        1566708
+      ]
+    },
+    {
+      "database_bytes": 366100480,
+      "index_bytes": 262515,
+      "packs": 16,
+      "blocks": 5587,
+      "transport_bytes": 62472733,
+      "new_bytes": 39088214,
+      "reused_block_bytes": 21299444,
+      "within_checkpoint_bytes": 0,
+      "label": "draw",
+      "cap": 4,
+      "write": [
+        4.00471,
+        3.87518,
+        0.01008,
+        0,
+        76392
+      ],
+      "read": [
+        14.92796,
+        1.51613,
+        11.93726,
+        0,
+        2145248
+      ],
+      "full": true,
+      "exact": true,
+      "repeated": 0,
+      "physical": 62578194,
+      "allocated": 62619648,
+      "count": 18,
+      "peak_kib": [
+        166244,
+        1566708
+      ]
+    },
+    {
+      "database_bytes": 366100480,
+      "index_bytes": 261844,
+      "packs": 8,
+      "blocks": 5587,
+      "transport_bytes": 62472062,
+      "new_bytes": 39087543,
+      "reused_block_bytes": 21299444,
+      "within_checkpoint_bytes": 0,
+      "label": "draw",
+      "cap": 8,
+      "write": [
+        3.92612,
+        3.83208,
+        0.01004,
+        0,
+        76360
+      ],
+      "read": [
+        1.45615,
+        1.47424,
+        0,
+        0,
+        715040
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 62577404,
+      "allocated": 62590976,
+      "count": 10,
+      "peak_kib": [
+        166244,
+        1566708
+      ]
+    },
+    {
+      "database_bytes": 366100480,
+      "index_bytes": 261802,
+      "packs": 5,
+      "blocks": 5587,
+      "transport_bytes": 62472020,
+      "new_bytes": 39087501,
+      "reused_block_bytes": 21299444,
+      "within_checkpoint_bytes": 0,
+      "label": "draw",
+      "cap": 16,
+      "write": [
+        4.11424,
+        3.97576,
+        0.01256,
+        0,
+        76360
+      ],
+      "read": [
+        1.4816,
+        1.50141,
+        0,
+        0,
+        715040
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 62577354,
+      "allocated": 62590976,
+      "count": 7,
+      "peak_kib": [
+        166244,
+        1566708
+      ]
+    },
+    {
+      "database_bytes": 15933440,
+      "index_bytes": 14838,
+      "packs": 16,
+      "blocks": 244,
+      "transport_bytes": 15732021,
+      "new_bytes": 15732021,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "W2-open",
+      "cap": 1,
+      "write": [
+        0.31622,
+        0.29492,
+        0.01048,
+        0,
+        30792
+      ],
+      "read": [
+        0.07242,
+        0.07661,
+        0,
+        0,
+        31120
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 15732021,
+      "allocated": 15765504,
+      "count": 17,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 15933440,
+      "index_bytes": 14383,
+      "packs": 4,
+      "blocks": 244,
+      "transport_bytes": 15731566,
+      "new_bytes": 15731566,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "W2-open",
+      "cap": 4,
+      "write": [
+        0.29347,
+        0.26687,
+        0.01015,
+        0,
+        30744
+      ],
+      "read": [
+        7.64546,
+        0.08252,
+        7.52597,
+        0,
+        93560
+      ],
+      "full": true,
+      "exact": true,
+      "repeated": 0,
+      "physical": 15731566,
+      "allocated": 15740928,
+      "count": 5,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 15933440,
+      "index_bytes": 14280,
+      "packs": 2,
+      "blocks": 244,
+      "transport_bytes": 15731463,
+      "new_bytes": 15731463,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "W2-open",
+      "cap": 8,
+      "write": [
+        0.3242,
+        0.27784,
+        0.01076,
+        0,
+        30736
+      ],
+      "read": [
+        0.07575,
+        0.081,
+        0,
+        0,
+        31120
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 15731463,
+      "allocated": 15736832,
+      "count": 3,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 15933440,
+      "index_bytes": 14247,
+      "packs": 1,
+      "blocks": 244,
+      "transport_bytes": 15731430,
+      "new_bytes": 15731430,
+      "reused_block_bytes": 0,
+      "within_checkpoint_bytes": 0,
+      "label": "W2-open",
+      "cap": 16,
+      "write": [
+        0.33662,
+        0.28245,
+        0.01035,
+        0,
+        30736
+      ],
+      "read": [
+        0.07879,
+        0.07883,
+        0,
+        0,
+        31120
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 15731430,
+      "allocated": 15736832,
+      "count": 2,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 50315264,
+      "index_bytes": 40517,
+      "packs": 49,
+      "blocks": 768,
+      "transport_bytes": 49855035,
+      "new_bytes": 34137852,
+      "reused_block_bytes": 15680132,
+      "within_checkpoint_bytes": 0,
+      "label": "W5",
+      "cap": 1,
+      "write": [
+        0.90052,
+        0.87259,
+        0.0114,
+        0,
+        66784
+      ],
+      "read": [
+        0.21845,
+        0.23266,
+        0,
+        0,
+        98272
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 49869873,
+      "allocated": 49958912,
+      "count": 51,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 50315264,
+      "index_bytes": 39084,
+      "packs": 13,
+      "blocks": 768,
+      "transport_bytes": 49853602,
+      "new_bytes": 34136419,
+      "reused_block_bytes": 15680132,
+      "within_checkpoint_bytes": 0,
+      "label": "W5",
+      "cap": 4,
+      "write": [
+        0.95948,
+        0.84399,
+        0.01033,
+        0,
+        66712
+      ],
+      "read": [
+        103.45906,
+        0.24361,
+        103.05013,
+        0,
+        478616
+      ],
+      "full": true,
+      "exact": true,
+      "repeated": 0,
+      "physical": 49867985,
+      "allocated": 49897472,
+      "count": 15,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 50315264,
+      "index_bytes": 38828,
+      "packs": 7,
+      "blocks": 768,
+      "transport_bytes": 49853346,
+      "new_bytes": 34136163,
+      "reused_block_bytes": 15680132,
+      "within_checkpoint_bytes": 0,
+      "label": "W5",
+      "cap": 8,
+      "write": [
+        0.94964,
+        0.85137,
+        0.01048,
+        0,
+        66688
+      ],
+      "read": [
+        0.21802,
+        0.23073,
+        0,
+        0,
+        98272
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 49867626,
+      "allocated": 49881088,
+      "count": 9,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    },
+    {
+      "database_bytes": 50315264,
+      "index_bytes": 38761,
+      "packs": 4,
+      "blocks": 768,
+      "transport_bytes": 49853279,
+      "new_bytes": 34136096,
+      "reused_block_bytes": 15680132,
+      "within_checkpoint_bytes": 0,
+      "label": "W5",
+      "cap": 16,
+      "write": [
+        1.01682,
+        0.87726,
+        0.01032,
+        0,
+        66688
+      ],
+      "read": [
+        0.22186,
+        0.23398,
+        0,
+        0,
+        98272
+      ],
+      "full": false,
+      "exact": true,
+      "repeated": 0,
+      "physical": 49867526,
+      "allocated": 49881088,
+      "count": 6,
+      "peak_kib": [
+        166244,
+        4748448
+      ]
+    }
+  ]
+}

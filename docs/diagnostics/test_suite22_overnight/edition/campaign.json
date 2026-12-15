@@ -1,0 +1,1218 @@
+{
+  "source_trees_at_2221": {
+    "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+    "tests": "d326b890bafc7191c7adaf3e1380b3fdc183c84c",
+    "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+    ".github/requirements": "405b3e31bb37aa43e3a4bf8bca7abd4b65c7d901"
+  },
+  "observations": {
+    "base": {
+      "capture": {
+        "checkout": "365ce9c6e6e77dc0132b4bc7eca26870fd049488",
+        "source": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+        "tree": "1c3f908400665c9b3884b757fe582f089f1fdb19",
+        "scripts": {
+          "edition_history.py": "3de540a347847cf47c09f3de9af226efc7e9e471d49cdf4f45c39c1fcdecd29c",
+          "edition_checks.py": "694f9edc77b440e8868906236fb508f7e3be23e69f5d280315277a2b7e31b438",
+          "edition_probe.py": "02ba1520a8febec9ba37e931cb42770b7c34ebb808e102561a339a5e02b2c2ca",
+          "edition_controls.py": "3145fce0aba5535bbab6040f8640bcfc823e52c2301eeae3dab3f878535ed24f"
+        },
+        "reference": {
+          "dry-boundary.json": "3d36b91a9e53027451e1c6aa77ea156ebf5b10c8a1c8c5c482f2de032a453c3d",
+          "source.json": "0f58a59802e255d549964be046306677f34186af510a665e2e7c9d0da7b489a5",
+          "seed.db": "f1d6cad51959b3c25ea975ef62880e725f0192eae5d8d1d4ffd32c4f2619aef7",
+          "seed.db-wal": null,
+          "seed.db-journal": null,
+          "seed.db-shm": null,
+          "dry-v2.db": "aa8cd84c0de059f9a51b44dc2129784cec46835e7a1932a6d5fab70b779a63c0",
+          "dry-v2.db-wal": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "dry-v2.db-journal": null,
+          "dry-v2.db-shm": {
+            "bytes": 32768,
+            "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+          },
+          "dry-l5.db": "4956ddf27b7aee28d61784c270e11359c5d8a8d4d2df4622623193b25bc99ecf",
+          "dry-l5.db-wal": null,
+          "dry-l5.db-journal": null,
+          "dry-l5.db-shm": null
+        },
+        "start": "2026-12-15T05:08:47.408772+00:00",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "affinity": [
+          1
+        ],
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "elapsed_s": 393.8726307600009,
+        "main": {
+          "utime": 9.145257,
+          "stime": 0.9946309999999999,
+          "maxrss": 221252,
+          "inblock": 42480,
+          "oublock": 114112
+        },
+        "waited_children": {
+          "utime": 288.81142,
+          "stime": 11.338718,
+          "maxrss": 867184,
+          "inblock": 3232,
+          "oublock": 433904
+        },
+        "external_source_unchanged": true
+      },
+      "head_chain_sha256": {
+        "stock": {
+          "plan": "1ed84c2f77d277cbdaff4038462bff569ece63714b15e48304d403acd50b2cf4",
+          "play": "5ed5c5a94c1ee87eab7c81812c6e5718f6c2cb85de5b522887281104e271b6dc"
+        },
+        "ledger": {
+          "plan": "d4c34f150722116847a9f100792d6661050e8859eb5d51255e1588ad77e09d28",
+          "play": "8addde3124baf6d02fa2a08b820da5730325a10bf835567ee0403a84080b594e"
+        },
+        "control": {
+          "play": "8074836f6b197148bc38e73a3a911e2ff80b1022104c34ae8bc1f21e4cbefe42"
+        }
+      },
+      "terminal_outcomes": {
+        "probe_exit": 0,
+        "controls_exit": 0,
+        "history_exit": 1,
+        "live_wrapper_exit": 0,
+        "terminal_marker": "EDITION_PARITY 67db649031f6a118db5410c501d6e7f2cf1242175bc59bb806333ba0f629b255 mismatch True",
+        "wall_s": 434.494,
+        "user_s": 323.737,
+        "system_s": 13.209,
+        "receipts_exit": 0,
+        "receipts_wall_s": 9.5,
+        "receipts_user_s": 7.079,
+        "receipts_system_s": 0.521,
+        "fields_exit": 0,
+        "fields_wall_s": 14.873,
+        "fields_user_s": 5.459,
+        "fields_system_s": 0.511
+      },
+      "migration": {
+        "head": "saved-revision-6bb53fef3e8448e1933694041da7537d",
+        "sha256": "5e4a3a8b290c88bd5af0d041c5a9b9de662e563014707028121472d581af7b08",
+        "exit": 0
+      },
+      "report_sha256": "258344b795a963214b89c4859e38ad15056866702c9e9c69449ef55492d4a372",
+      "observed_pretty_report_sha256": "dd30a5f073346cc57f357ae9077ca60e4a572dcdb1f46a34c27aa107d4f8640f",
+      "fields_sha256": "cb91a35d99b7c2554479c328e434aeec7597c8d32c25325a11341f6767b46a9d",
+      "controls": {
+        "stock": {
+          "decoded_sha256": "91f05fe329e2b6903464a33517defe055f53187fc23d283ddd83d4aba9ab74cc",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "ledger": {
+          "decoded_sha256": "1454e3b15a9a95d143c89a9e33eaad53bb30249777d36d747e830d4196c7bac6",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "control": {
+          "decoded_sha256": "c5527c451a1d9112580dab546e219e38e2733d863baca878c45f49447d806b04",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        }
+      },
+      "receipt_audit": {
+        "stock": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "sha256",
+          "saves": 12,
+          "save_digests_in_order_sha256": "4d586fae93f4c80a3143b0aa052d97b621810936820932ed3cc5504725507a5f",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "ledger": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 12,
+          "save_digests_in_order_sha256": "d8dee54f7f86d909bacba21a82b8347512e96a1c7d9c5cda8af5e08542426ad4",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "control": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 5,
+          "save_digests_in_order_sha256": "816366b0df697bb567a57739ec3d5e18a266a8d57b831f4ae1eac52dff550dad",
+          "rejected_kind_or_digest": 10,
+          "command_inputs_sha256": {
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        }
+      },
+      "log_sha256": {
+        "controls.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "history.log": "921fc5dd3c57f8514a9ab1219eb73dc46a1da6e7b2538ca954874721b0061aa8",
+        "probe.log": "1f1b3292d93f0d7a3964cac371130cb3b2fbf0063f1ee5dd925f8b7952185924"
+      }
+    },
+    "repeat": {
+      "capture": {
+        "checkout": "365ce9c6e6e77dc0132b4bc7eca26870fd049488",
+        "source": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+        "tree": "1c3f908400665c9b3884b757fe582f089f1fdb19",
+        "scripts": {
+          "edition_history.py": "3de540a347847cf47c09f3de9af226efc7e9e471d49cdf4f45c39c1fcdecd29c",
+          "edition_checks.py": "694f9edc77b440e8868906236fb508f7e3be23e69f5d280315277a2b7e31b438",
+          "edition_probe.py": "02ba1520a8febec9ba37e931cb42770b7c34ebb808e102561a339a5e02b2c2ca",
+          "edition_controls.py": "3145fce0aba5535bbab6040f8640bcfc823e52c2301eeae3dab3f878535ed24f"
+        },
+        "reference": {
+          "dry-boundary.json": "3d36b91a9e53027451e1c6aa77ea156ebf5b10c8a1c8c5c482f2de032a453c3d",
+          "source.json": "0f58a59802e255d549964be046306677f34186af510a665e2e7c9d0da7b489a5",
+          "seed.db": "f1d6cad51959b3c25ea975ef62880e725f0192eae5d8d1d4ffd32c4f2619aef7",
+          "seed.db-wal": null,
+          "seed.db-journal": null,
+          "seed.db-shm": null,
+          "dry-v2.db": "aa8cd84c0de059f9a51b44dc2129784cec46835e7a1932a6d5fab70b779a63c0",
+          "dry-v2.db-wal": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "dry-v2.db-journal": null,
+          "dry-v2.db-shm": {
+            "bytes": 32768,
+            "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+          },
+          "dry-l5.db": "4956ddf27b7aee28d61784c270e11359c5d8a8d4d2df4622623193b25bc99ecf",
+          "dry-l5.db-wal": null,
+          "dry-l5.db-journal": null,
+          "dry-l5.db-shm": null
+        },
+        "start": "2026-12-15T05:16:16.881657+00:00",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "affinity": [
+          1
+        ],
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "elapsed_s": 402.03534093800045,
+        "main": {
+          "utime": 8.391771,
+          "stime": 0.7122689999999999,
+          "maxrss": 220876,
+          "inblock": 4096,
+          "oublock": 114088
+        },
+        "waited_children": {
+          "utime": 292.446798,
+          "stime": 11.991311,
+          "maxrss": 871016,
+          "inblock": 1320,
+          "oublock": 439752
+        },
+        "external_source_unchanged": true
+      },
+      "head_chain_sha256": {
+        "stock": {
+          "plan": "b52d5e88b39e4412af56ec3c1ae751fe918c589e5f5377c87c791694e3d21622",
+          "play": "9829812c30575028b543478cdf3944cd8ab112602dbb77fe557538504a701681"
+        },
+        "ledger": {
+          "plan": "030e0e2aa914ed6af133bdb13e16674557dd58b04ebe600d0b570ff9bfad9c2b",
+          "play": "f5b0f58dbb0db2ec0cf84ce70dc68b65930109e8d5b03c01120a74e689afbc5b"
+        },
+        "control": {
+          "play": "bfff6d90577bb6c39d094c3ddaae2426d19707d03d6584c0156b768c2c10c230"
+        }
+      },
+      "terminal_outcomes": {
+        "probe_exit": 0,
+        "controls_exit": 0,
+        "history_exit": 1,
+        "live_wrapper_exit": 0,
+        "terminal_marker": "EDITION_PARITY 93d25388d5a711280bfc11d894f1f1eef9272323bd9b966b9b27966ef03ea002 mismatch True",
+        "wall_s": 450.117,
+        "user_s": 330.923,
+        "system_s": 14.052,
+        "receipts_exit": 0,
+        "receipts_wall_s": 13.201,
+        "receipts_user_s": 10.073,
+        "receipts_system_s": 0.684,
+        "fields_exit": 0,
+        "fields_wall_s": 10.452,
+        "fields_user_s": 7.514,
+        "fields_system_s": 0.836
+      },
+      "migration": {
+        "head": "saved-revision-c7a9841204f84271a78674205a8c4d5b",
+        "sha256": "b95a12b824c81751c6699fd3df08365ba64f25cd6b479b3138df431402bf9908",
+        "exit": 0
+      },
+      "report_sha256": "5dd1e6f9a3cb99c2928f94ef809a85ccb332fca4d1d0f2e5d9b70c6e976b3a10",
+      "observed_pretty_report_sha256": "0ff2c16aa9c4210c527ac4b89b87568d788f9a2026b10d4d5c3343ea7e9d3bf2",
+      "fields_sha256": "4617ac00da80c2d6326072905fecb5209cafdf131ab34361e56eef4b6e3ef44d",
+      "controls": {
+        "stock": {
+          "decoded_sha256": "0233bda8d2bf289582477466b2e6263b59c7b9a53e8f936f7089629686dc696a",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "ledger": {
+          "decoded_sha256": "9206aa396e7c1e464a435140bf43f281701f88e387482102d3c390267fa6a43e",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "control": {
+          "decoded_sha256": "77f3be1afb13b8a3e8a0c5fdb8cb4a926712e4093ec21c1b62ac5f443cbc50cb",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        }
+      },
+      "receipt_audit": {
+        "stock": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "sha256",
+          "saves": 12,
+          "save_digests_in_order_sha256": "53e8e6e3de1ee6d3897003035850d668c16f7fb85a442f11f6ba53ad9274b828",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "ledger": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 12,
+          "save_digests_in_order_sha256": "02c6a2ea2aae419b262deadbc673850c746d6a521d066ba813789f110ab2f8f1",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "control": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 5,
+          "save_digests_in_order_sha256": "2491cb5d7d7d58b980dde76c6d3293515f75dce242424124b8372a1b00f4fdc6",
+          "rejected_kind_or_digest": 10,
+          "command_inputs_sha256": {
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        }
+      },
+      "log_sha256": {
+        "controls.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "history.log": "f8f38ae3f783fda72bfad0f73aeb87050c6b6d09a4f6a4d6d40c5562569afdd4",
+        "probe.log": "b642a3e12000ee44e9225e89011bc2bcc8273dd4c7f15e877d90d9b0df2fd92b"
+      }
+    },
+    "fresh": {
+      "capture": {
+        "checkout": "365ce9c6e6e77dc0132b4bc7eca26870fd049488",
+        "source": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+        "tree": "1c3f908400665c9b3884b757fe582f089f1fdb19",
+        "scripts": {
+          "edition_history.py": "3de540a347847cf47c09f3de9af226efc7e9e471d49cdf4f45c39c1fcdecd29c",
+          "edition_checks.py": "694f9edc77b440e8868906236fb508f7e3be23e69f5d280315277a2b7e31b438",
+          "edition_probe.py": "02ba1520a8febec9ba37e931cb42770b7c34ebb808e102561a339a5e02b2c2ca",
+          "edition_controls.py": "3145fce0aba5535bbab6040f8640bcfc823e52c2301eeae3dab3f878535ed24f"
+        },
+        "reference": null,
+        "start": "2026-12-15T05:24:22.544103+00:00",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "affinity": [
+          1
+        ],
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "elapsed_s": 670.008235842999,
+        "main": {
+          "utime": 76.062519,
+          "stime": 1.7965689999999999,
+          "maxrss": 378960,
+          "inblock": 544,
+          "oublock": 116248
+        },
+        "waited_children": {
+          "utime": 434.266444,
+          "stime": 15.211824,
+          "maxrss": 859560,
+          "inblock": 1008,
+          "oublock": 428744
+        }
+      },
+      "head_chain_sha256": {
+        "stock": {
+          "plan": "1b66f4980ea0a6c67d95f53071303f259532ed0b3f684afd00629d3e65b6ab94",
+          "play": "e1b07e58db11aad3d5bef2568e3919a985612c7bebf55abfa6da788780bf4b48"
+        },
+        "ledger": {
+          "plan": "566998d4d72a06d0e0482df3234d6fe57a6020bdc2caa5911728912142438ec8",
+          "play": "a81e304c54e4dd268c76ff5dfc52e059404aa5b1863568dcdc4667ddbccace4f"
+        },
+        "control": {
+          "play": "f9c5c0daa2a177215ac00ebdebaa8dd93c23aac4b6aa36cfb939a5eeec3c0074"
+        }
+      },
+      "terminal_outcomes": {
+        "probe_exit": 0,
+        "controls_exit": 0,
+        "history_exit": 1,
+        "live_wrapper_exit": 0,
+        "terminal_marker": "EDITION_PARITY f1b437babe5e49eb74847b5eb82726a59f40a0fc98d524aa8fd3fdbe87a0488b mismatch True",
+        "wall_s": 718.27,
+        "user_s": 540.068,
+        "system_s": 18.618,
+        "receipts_exit": 0,
+        "receipts_wall_s": 13.404,
+        "receipts_user_s": 9.972,
+        "receipts_system_s": 0.789,
+        "fields_exit": 0,
+        "fields_wall_s": 8.896,
+        "fields_user_s": 6.85,
+        "fields_system_s": 0.573
+      },
+      "migration": {
+        "head": "saved-revision-4da67fcd7a694c4a9ccd7aa17f5b5bfa",
+        "sha256": "5230940ee7fb12f0188c2d846629873c9e4fc0ff585658f8a3694833def0d534",
+        "exit": 0
+      },
+      "report_sha256": "497b9eb680af3f439f450caf90d1e4d7c56b0652a1969082475e04369d109bd6",
+      "observed_pretty_report_sha256": "98a28a13c389c83ae0cd0c4a1d4eb3cab414fb979485b06c8a7ed473b4fa2e53",
+      "fields_sha256": "3d1659c602f10e0626239f65a41c4e5cae95e1d7f6aad1d56eb98a33fccdc513",
+      "controls": {
+        "stock": {
+          "decoded_sha256": "5f7f5769079ed4d40b289bdf28adb12cb2daab04dcb68f9b9657d75ec486ca2c",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "ledger": {
+          "decoded_sha256": "c961a93b462f5b1abc5b31b19f487d28fc7d6b06e8dcd39dd208a85831280896",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        },
+        "control": {
+          "decoded_sha256": "4e4c071348659f0a3e830c9aa602c212704ca13ccf98bff458cc060868135f61",
+          "rejected": [
+            "source_head",
+            "preview_digest",
+            "confirmation_integer",
+            "save_version_boolean",
+            "save_parent",
+            "same_count_route",
+            "readback_sporting",
+            "readback_revision",
+            "ranking",
+            "checkpoint"
+          ]
+        }
+      },
+      "receipt_audit": {
+        "stock": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "sha256",
+          "saves": 12,
+          "save_digests_in_order_sha256": "f1a7fcc351dc7d17cdaa03fe0401bab3ad1728eb1d32cde24325055acd04b364",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "ledger": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 12,
+          "save_digests_in_order_sha256": "2554321d4bbec2a29f154d2b6700c72a9280cc8985b6f02da4d21caa7009a310",
+          "rejected_kind_or_digest": 24,
+          "command_inputs_sha256": {
+            "plan": "53200d29fb7e7d28895cc80adc7849fedde735f0bc0bb60eeffadd40faecfb4a",
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        },
+        "control": {
+          "kind": "calendar_tour_authority",
+          "algorithm": "g2.l5",
+          "saves": 5,
+          "save_digests_in_order_sha256": "3f149331669b92b175e4d21f35cab6c6c3e891b7385ecf44c10a0caa046edd7a",
+          "rejected_kind_or_digest": 10,
+          "command_inputs_sha256": {
+            "play": "5144509b47c194f257c19481419c086a0db207822289e188535f0d03c9fded14"
+          },
+          "prior_rank": {
+            "P-2030-HUN-0001": 1,
+            "P-2030-GER-0001": 2,
+            "P-2030-GER-0002": 3,
+            "P-2030-GER-0004": 4,
+            "P-2030-POL-0001": 5,
+            "P-2030-BOG-0001": 6,
+            "P-2030-HUN-0002": 7,
+            "P-2030-GER-0003": 8
+          }
+        }
+      },
+      "log_sha256": {
+        "controls.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "history.log": "ed553cee2385e364531bf66e57ea8c1b84826d466f94354a4b6b482e19c6ba9e",
+        "probe.log": "a8abd9e9c28f9e9292e316079d1230c06d06430011dbd9ac3d4c426ea241d90b"
+      }
+    }
+  },
+  "supplements": {
+    "edition_receipts.py": "7915857f70db431bdf185df26d27c5fc76f36b515c633f22dfdc5cff978bf21c",
+    "edition_archive.py": "723b77113af5fb4e93cd36fd97d3d42895107ab56af55536822ddedbda951665",
+    "edition_restore.py": "98fa36df46491895706340cfc4128d1eb36609d01e46f19aab8ca7467bb429ca",
+    "edition_offline_faults.py": "508bd663ce866fa29d9a41d7119eedabfa53675652f606fcd0260af692f037d4",
+    "edition_creation.py": "4ee4b44e5183d26140fb3aa7adf9b9f8f2ae50839986126d1744e853090560ca",
+    "edition_fields.py": "5ce57e87ea8bc06bfa5989e6ef9e7135e4cd6e64e690f889c826cdb6b61074d2"
+  },
+  "method": "Scripts in the measured revision plus additional read-only receipt and field checks against each private store. No pytests or hosted actions credited. Timings are local measurements only. Parent and waited child CPU include interpreter startup. The inner elapsed value starts after initial imports. RSS is process high-water or maximum waited child, in KiB. I/O counts are OS block counters.",
+  "scope": "For repeated archived S2W1 starts the source files are identical. Subsequent Saved identities vary. The fresh source is an independent run.",
+  "same_source": {
+    "pair": [
+      "base",
+      "repeat"
+    ],
+    "comparison": {
+      "control": {
+        "development_differences": [
+          [
+            "P-2030-BOG-0001",
+            "Flair",
+            [
+              96,
+              96,
+              -1,
+              610,
+              7783
+            ],
+            [
+              96,
+              95,
+              -1,
+              610,
+              9
+            ]
+          ],
+          [
+            "P-2030-GER-0002",
+            "Blocking",
+            [
+              164,
+              164,
+              -1,
+              1586,
+              7155
+            ],
+            [
+              164,
+              163,
+              -1,
+              1586,
+              588
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Lob",
+            [
+              129,
+              129,
+              1,
+              1830,
+              19522
+            ],
+            [
+              129,
+              130,
+              1,
+              1830,
+              317
+            ]
+          ]
+        ],
+        "arm_fields_differing": [
+          "all_rankings",
+          "award_origins",
+          "checkpoint_before_each_slot_and_week",
+          "created_heads",
+          "developed_players",
+          "final_checkpoint",
+          "final_tour",
+          "first_played_head",
+          "http",
+          "matches",
+          "ranking",
+          "recovered_players",
+          "target_players"
+        ],
+        "visible_edition_authority_fields_differing": {
+          "s2-a": [],
+          "s2-b": [
+            "created_saved_head"
+          ]
+        },
+        "changed_match_fields": {
+          "s2-a:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ]
+        }
+      },
+      "ledger": {
+        "development_differences": [
+          [
+            "P-2030-GER-0002",
+            "Speed",
+            [
+              177,
+              176,
+              -1,
+              1586,
+              284
+            ],
+            [
+              177,
+              177,
+              -1,
+              1586,
+              49521
+            ]
+          ],
+          [
+            "P-2030-GER-0003",
+            "Aggressiveness",
+            [
+              112,
+              113,
+              1,
+              610,
+              600
+            ],
+            [
+              112,
+              112,
+              1,
+              610,
+              42535
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Drop Shot",
+            [
+              124,
+              125,
+              1,
+              1830,
+              946
+            ],
+            [
+              124,
+              124,
+              1,
+              1830,
+              48571
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Durability",
+            [
+              124,
+              125,
+              1,
+              1830,
+              36
+            ],
+            [
+              124,
+              124,
+              1,
+              1830,
+              50357
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Flair",
+            [
+              128,
+              128,
+              1,
+              1830,
+              12751
+            ],
+            [
+              128,
+              129,
+              1,
+              1830,
+              1115
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Toughness",
+            [
+              130,
+              130,
+              1,
+              1830,
+              23150
+            ],
+            [
+              130,
+              131,
+              1,
+              1830,
+              412
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Unpredictability",
+            [
+              124,
+              125,
+              1,
+              1830,
+              1131
+            ],
+            [
+              124,
+              124,
+              1,
+              1830,
+              13381
+            ]
+          ]
+        ],
+        "arm_fields_differing": [
+          "all_rankings",
+          "award_origins",
+          "checkpoint_before_each_slot_and_week",
+          "created_heads",
+          "developed_players",
+          "final_checkpoint",
+          "final_tour",
+          "first_played_head",
+          "http",
+          "matches",
+          "ranking",
+          "recovered_players",
+          "target_players"
+        ],
+        "visible_edition_authority_fields_differing": {
+          "s2-a": [],
+          "s2-b": [
+            "created_saved_head"
+          ]
+        },
+        "changed_match_fields": {
+          "s2-a:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ]
+        }
+      },
+      "stock": {
+        "development_differences": [
+          [
+            "P-2030-BOG-0001",
+            "Flair",
+            [
+              96,
+              96,
+              -1,
+              610,
+              7783
+            ],
+            [
+              96,
+              95,
+              -1,
+              610,
+              9
+            ]
+          ],
+          [
+            "P-2030-GER-0002",
+            "Blocking",
+            [
+              164,
+              164,
+              -1,
+              1586,
+              7155
+            ],
+            [
+              164,
+              163,
+              -1,
+              1586,
+              588
+            ]
+          ],
+          [
+            "P-2030-HUN-0001",
+            "Lob",
+            [
+              129,
+              129,
+              1,
+              1830,
+              19522
+            ],
+            [
+              129,
+              130,
+              1,
+              1830,
+              317
+            ]
+          ]
+        ],
+        "arm_fields_differing": [
+          "all_rankings",
+          "award_origins",
+          "checkpoint_before_each_slot_and_week",
+          "created_heads",
+          "developed_players",
+          "final_checkpoint",
+          "final_tour",
+          "first_played_head",
+          "http",
+          "matches",
+          "ranking",
+          "recovered_players",
+          "target_players"
+        ],
+        "visible_edition_authority_fields_differing": {
+          "s2-a": [],
+          "s2-b": [
+            "created_saved_head"
+          ]
+        },
+        "changed_match_fields": {
+          "s2-a:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-a:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:final": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf1": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ],
+          "s2-b:sf2": [
+            "anchor",
+            "command",
+            "complete_match",
+            "complete_result",
+            "effects",
+            "projection",
+            "slot_snapshot",
+            "source_HEAD"
+          ]
+        }
+      }
+    }
+  },
+  "restore": {
+    "exit": 1,
+    "wrapper_exit": 0,
+    "terminal_marker": "EDITION_RESTORE b40cf104febd232958d36bbf4742d86eaceb0a20658be9bec590c96a0d9a8292 development_mismatch True",
+    "wall_s": 214.85,
+    "user_s": 161.194,
+    "system_s": 10.957,
+    "checkout": "6481f3303a08fab2bae9590aa6351ccf3c9624a5",
+    "report_sha256": "131be307eab9b4215e49c490a5519eaf5a0c36fcbcf8565506a0530df48d73a6",
+    "log_sha256": "db58a62ed472530ae117fa612d0cb1bd62403468fdddc8c3576b1b3b95756a8f",
+    "initial_http_fields_differing": {
+      "A_B": {
+        "saved_head_revision_id": 1
+      },
+      "A_A": {}
+    }
+  },
+  "creation": {
+    "exit": 1,
+    "wrapper_exit": 0,
+    "terminal_marker": "EDITION_CREATION cfb2ef070cc44bf42e13abf852342ad91085950c116fb7f33d2ff01c6c0459c4 development_mismatch True",
+    "wall_s": 262.069,
+    "user_s": 195.772,
+    "system_s": 11.422,
+    "checkout": "6481f3303a08fab2bae9590aa6351ccf3c9624a5",
+    "report_sha256": "16c75d2f2dcb60c8e89381b9e1763601effd54744e48b7d5fe37fbf512a6fac1",
+    "log_sha256": "4721f3aba52c46fdac82822cfdb6df55b1ccfed4d0cbe0580e70b93391b14a09",
+    "initial_http_fields_differing": {
+      "A_B": {
+        "tour_fingerprint": 1,
+        "state.editions[].created_saved_head": 1,
+        "state.receipts[].request.command.expected_saved_head": 7,
+        "state.receipts[].request.command.expected_tour_fingerprint": 7,
+        "state.receipts[].request.expected_preview_fingerprint": 7
+      },
+      "A_A": {
+        "tour_fingerprint": 1,
+        "state.receipts[].request.command.expected_saved_head": 7,
+        "state.receipts[].request.command.expected_tour_fingerprint": 7,
+        "state.receipts[].request.expected_preview_fingerprint": 7
+      }
+    }
+  },
+  "recorded_counts_including_repeated_prefixes": {
+    "http": 951,
+    "client_trace_mutations_rejected": 150,
+    "save_digest_or_kind_mutations_rejected": 234,
+    "save_revisions_checked": 138,
+    "development_positions": 6840,
+    "s2_play_arms": 15,
+    "replayed_steps": 231,
+    "replayed_revisions": 204,
+    "full_l5_replays": 12,
+    "missing_ancestors_rejected": 9
+  },
+  "offline_review": {
+    "scope": "A supplementary test of temporary report copies with the outer SHA and terminal markers recomputed. The live evidence was unchanged.",
+    "first_uncommitted_draft_missed": [
+      "projection_start",
+      "unknown_source",
+      "wrong_algorithm",
+      "wrong_saved_head"
+    ],
+    "final_marker": "EDITION_OFFLINE_REJECTED 24 64c317044eb69186800804de938296bf96a5477a2aec1aabe9d74cb248fdc1e3",
+    "final_exit": 0
+  }
+}

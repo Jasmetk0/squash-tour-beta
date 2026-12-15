@@ -8,23 +8,27 @@ from pathlib import Path
 import pytest
 
 
-@pytest.fixture
-def perform():
-    scripts=Path(__file__).resolve().parents[2]/"scripts"
-    sys.path.insert(0,str(scripts))
-    spec=importlib.util.spec_from_file_location(
-        "week61_browser_contract", scripts/"real_hybrid_season_boundary_browser_checks.py"
-    )
+def _load(name):
+    scripts = Path(__file__).resolve().parents[2] / "scripts"
+    spec = importlib.util.spec_from_file_location(name, scripts / f"{name}.py")
     assert spec and spec.loader
-    mod=importlib.util.module_from_spec(spec)
+    mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.approve_real_week61_save_and_resume_same_full_task
+    return mod
+
+
+@pytest.fixture
+def perform(monkeypatch):
+    helper = "real_hybrid_full_simulation_task_browser_checks"
+    monkeypatch.setitem(sys.modules, helper, _load(helper))
+    boundary = _load("real_hybrid_season_boundary_browser_checks")
+    return boundary.approve_real_week61_save_and_resume_same_full_task
 
 
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("fault",[
     "wrong_previous_checkpoint","wrong_previous_week","bad_second_task",
-    "wrong_parent","failed_task","bad_checkpoint","terminal_first_lost",
+    "wrong_parent","failed_task","bad_checkpoint","terminal_first_lost","foreign_first_task",
     "wrong_week","wrong_saved_head","no_unsaved_changes",
     "save_blocked","duplicate_matches","missing_matches","viewer_changed",
 ])
@@ -47,33 +51,40 @@ def test_refuse_fake_week61_boundary_before_any_writes(perform,tmp_path,fault):
     matches={"matches":[{"match_id":key} for key in ("a","b","c")]}
     viewer={"week_ordinal":1}
     current=dict(viewer)
-    if fault=="wrong_previous_checkpoint":previous["checkpoint_after"]="foreign"
-    elif fault=="wrong_previous_week":previous["week_after"]["week"]=60
-    elif fault=="bad_second_task":continuing["task_id"]="foreign"
-    elif fault=="wrong_parent":continuing["parent_command_id"]="foreign"
-    elif fault=="failed_task":continuing["state"]="failed"
-    elif fault=="bad_checkpoint":continuing["checkpoint"]="season_transition_prerequisite"
-    elif fault=="terminal_first_lost":first_task["state"]="awaiting_operator"
-    elif fault=="wrong_week":position["current_week"]["week"]=60
-    elif fault=="wrong_saved_head":save["saved_head_revision_id"]="foreign"
-    elif fault=="no_unsaved_changes":save["has_unsaved_changes"]=False
-    elif fault=="save_blocked":save["can_save"]=False
-    elif fault=="duplicate_matches":matches["matches"][-1]["match_id"]="a"
-    elif fault=="missing_matches":matches["matches"].pop()
-    elif fault=="viewer_changed":current["week_ordinal"]=60
+    changes = {
+        "wrong_previous_checkpoint": (0, lambda: previous.update(checkpoint_after="foreign")),
+        "wrong_previous_week": (0, lambda: previous["week_after"].update(week=60)),
+        "bad_second_task": (1, lambda: continuing.update(task_id="foreign")),
+        "wrong_parent": (1, lambda: continuing.update(parent_command_id="foreign")),
+        "failed_task": (1, lambda: continuing.update(state="failed")),
+        "bad_checkpoint": (1, lambda: continuing.update(checkpoint="season_transition_prerequisite")),
+        "foreign_first_task": (2, lambda: first_task.update(task_id="foreign")),
+        "terminal_first_lost": (2, lambda: first_task.update(state="awaiting_operator")),
+        "wrong_week": (3, lambda: position["current_week"].update(week=60)),
+        "wrong_saved_head": (4, lambda: save.update(saved_head_revision_id="foreign")),
+        "no_unsaved_changes": (4, lambda: save.update(has_unsaved_changes=False)),
+        "save_blocked": (4, lambda: save.update(can_save=False)),
+        "duplicate_matches": (5, lambda: matches["matches"][-1].update(match_id="a")),
+        "missing_matches": (5, lambda: matches["matches"].pop()),
+        "viewer_changed": (6, lambda: current.update(week_ordinal=60)),
+    }
+    expected_reads, change = changes[fault]
+    change()
+    responses = {
+        "/scope/full-simulation/tasks/later": {"tasks": [continuing]},
+        "/scope/full-simulation/tasks/old": {"tasks": [first_task]},
+        "/scope/position": position,
+        "/scope/save/preview": save,
+        "/scope/match-replays?limit=50": matches,
+        "/viewer/runs/run/rankings/current": current,
+    }
+    calls = []
 
-    calls=[]
-    def request(method,path,body=None,status=200):
-        calls.append((method,path))
-        assert method=="GET","Never perform Save or Task Center action on invalid frozen evidence"
-        if path.endswith("/full-simulation/tasks/old"):return {"tasks":[first_task]}
-        if path.endswith("/full-simulation/tasks/later"):return {"tasks":[continuing]}
-        if path.endswith("/position"):return position
-        if path.endswith("/save/preview"):return save
-        if path.endswith("/match-replays?limit=50"):return matches
-        if path.endswith("/rankings/current"):return current
-        if path.endswith("/rankings/history/1") or path.endswith("/rankings/history/0"):return {}
-        raise AssertionError("unexpected request "+path)
+    def request(method, path, body=None, status=200):
+        calls.append((method, path))
+        if method != "GET" or path not in responses:
+            pytest.fail(f"Unexpected operation before guard {method} {path}")
+        return responses[path]
 
     with pytest.raises(AssertionError):
         perform(
@@ -81,5 +92,5 @@ def test_refuse_fake_week61_boundary_before_any_writes(perform,tmp_path,fault):
             simulation_scope="/scope",initial_parent=first,continuing=second,
             same_task_resume=previous,official_week_two=viewer,artifacts=tmp_path,
         )
-    assert all(method=="GET" for method,_ in calls)
+    assert calls == [("GET", path) for path in list(responses)[:expected_reads]]
     assert not (tmp_path/"hybrid-saved-week61-boundary-proof.json").exists()

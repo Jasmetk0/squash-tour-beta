@@ -36,33 +36,41 @@ def test_restarted_saved_run_requires_exact_original_terminal_and_immutable_inpu
     now=dict(viewer)
     replays={"matches":[{"match_id":"group-one"},{"match_id":"group-two"},{"match_id":"final"}]}
     save={"saved_head_revision_id":saved_id,"has_unsaved_changes":False,"can_save":False}
-    if wrong=="foreign_task":terminal["task_id"]="other-task"
-    elif wrong=="foreign_parent":terminal["parent_command_id"]="other-parent"
-    elif wrong=="still_pending":terminal["state"]="awaiting_operator"
-    elif wrong=="position_week1":week["current_week"]["week"]=1
-    elif wrong=="position_week3":week["current_week"]["week"]=3
-    elif wrong=="viewer_drift":now["week_ordinal"]=0
-    elif wrong=="missing_replay":replays["matches"].pop()
-    elif wrong=="duplicate_replay":replays["matches"][-1]["match_id"]="group-one"
-    elif wrong=="saved_head_drift":save["saved_head_revision_id"]="foreign"
-    elif wrong=="unsaved_draft":save["has_unsaved_changes"]=True
-    elif wrong=="missing_saved_revision":saved_id=None
+    inputs = {"saved_id": saved_id}
+    changes = {
+        "foreign_task": (1, lambda: terminal.update(task_id="other-task")),
+        "foreign_parent": (1, lambda: terminal.update(parent_command_id="other-parent")),
+        "still_pending": (1, lambda: terminal.update(state="awaiting_operator")),
+        "position_week1": (2, lambda: week["current_week"].update(week=1)),
+        "position_week3": (2, lambda: week["current_week"].update(week=3)),
+        "viewer_drift": (3, lambda: now.update(week_ordinal=0)),
+        "missing_replay": (4, lambda: replays["matches"].pop()),
+        "duplicate_replay": (4, lambda: replays["matches"][-1].update(match_id="group-one")),
+        "saved_head_drift": (5, lambda: save.update(saved_head_revision_id="foreign")),
+        "unsaved_draft": (5, lambda: save.update(has_unsaved_changes=True)),
+        "missing_saved_revision": (0, lambda: inputs.update(saved_id=None)),
+    }
+    expected_reads, change = changes[wrong]
+    change()
+    responses = {
+        "/scope/full-simulation/tasks/original-task": {"tasks": [terminal]},
+        "/scope/position": week,
+        "/viewer/runs/run/rankings/current": now,
+        "/scope/match-replays?limit=50": replays,
+        "/scope/save/preview": save,
+    }
+    operations = []
 
-    operations=[]
-    def request(method,path,body=None,status=200):
-        operations.append((method,path))
-        assert method=="GET", "Invalid source data must fail before any creation"
-        if "/full-simulation/tasks/" in path: return {"tasks":[terminal]}
-        if path.endswith("/position"):return week
-        if path.endswith("/match-replays?limit=50"):return replays
-        if path.endswith("/save/preview"):return save
-        if "/viewer/runs/" in path and path.endswith("/rankings/current"):return now
-        raise AssertionError("Unexpected read "+path)
+    def request(method, path, body=None, status=200):
+        operations.append((method, path))
+        if method != "GET" or path not in responses:
+            pytest.fail(f"Unexpected operation before guard {method} {path}")
+        return responses[path]
 
     with pytest.raises(AssertionError):
         next_week(request=request,page=None,run_url="http://host/admin/runs/run",
                   simulation_scope="/scope",frozen=frozen,
-                  official_week_two=viewer,saved_week_two_revision=saved_id,
+                  official_week_two=viewer,saved_week_two_revision=inputs["saved_id"],
                   artifacts=tmp_path)
-    assert all(method=="GET" for method,_ in operations)
+    assert operations == [("GET", path) for path in list(responses)[:expected_reads]]
     assert not (tmp_path/"hybrid-second-week-worker-after-restart.json").exists()

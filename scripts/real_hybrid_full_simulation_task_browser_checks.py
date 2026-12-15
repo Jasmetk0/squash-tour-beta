@@ -12,10 +12,75 @@ import json
 import time
 from urllib.parse import quote
 
+if not __debug__:
+    raise RuntimeError("Browser evidence requires active assertions")
+
+
+def _require_id(value, signal):
+    assert isinstance(value, str), signal
+    assert value.strip(), signal
+
+
 def _task(request, scope, task_id):
+    """Check every observation, including polls and both sides of a restart."""
+    _require_id(task_id, "missing task ID")
     result = request("GET", scope + "/full-simulation/tasks/" + quote(task_id, safe=""))
-    assert len(result["tasks"]) == 1
-    return result["tasks"][0]
+    rows = result["tasks"]
+    assert isinstance(rows, list), "expected exactly one task"
+    assert len(rows) == 1, "expected exactly one task"
+    task = rows[0]
+    assert task.get("task_id") == task_id, "task ID differs"
+    return task
+
+
+def _check_original_task(task, frozen):
+    scope = frozen["run_id"], frozen["branch_id"]
+    assert (task["run_id"], task["branch_id"]) == scope, "task scope differs"
+    assert task["parent_command_id"] == frozen["parent_command_id"], "parent command differs"
+    command = task["original_command"]
+    assert command["command_id"] == frozen["parent_command_id"], "original command differs"
+    assert (command["run_id"], command["branch_id"]) == scope, "command scope differs"
+
+
+def _pending_original(request, scope, frozen):
+    task = _task(request, scope, frozen["task_id"])
+    _check_original_task(task, frozen)
+    assert task["state"] == "awaiting_operator", "task state differs"
+    assert task["checkpoint"] == frozen["checkpoint"] == "group_phase_review_required", "checkpoint differs"
+    assert type(frozen["revision"]) is int, "frozen revision invalid"
+    assert type(task["revision"]) is int, "task revision differs"
+    assert task["revision"] == frozen["revision"] >= 0, "task revision differs"
+    assert task["needs_operator_action"] is True, "missing operator action"
+    assert task["error"] is None, "task error"
+    return task
+
+
+def _three_real_matches(request, scope):
+    replay = request("GET", scope + "/match-replays?limit=50")
+    ids = [row["match_id"] for row in replay["matches"]]
+    assert len(ids) == 3, "match count differs"
+    for match_id in ids:
+        _require_id(match_id, "missing match ID")
+    assert len(set(ids)) == 3, "duplicate match"
+    return replay
+
+
+def _save_identity(request, scope, frozen):
+    preview = request("GET", scope + "/save/preview")
+    expected = frozen["run_id"], frozen["branch_id"]
+    assert (preview["run_id"], preview["branch_id"]) == expected, "save scope differs"
+    head = preview["saved_head_revision_id"]
+    version = preview["draft_version"]
+    _require_id(head, "missing Saved HEAD")
+    assert type(version) is int, "invalid draft version"
+    assert version >= 0, "invalid draft version"
+    return head, version
+
+
+def _require_week_two(week):
+    assert type(week["season_index"]) is int, "week type differs"
+    assert type(week["week"]) is int, "week type differs"
+    assert week == {"season_index": 0, "week": 2}, "Week 2 not published"
 
 
 def start_real_group_handoff_task(
@@ -100,19 +165,10 @@ def start_real_group_handoff_task(
 
 
 def assert_handoff_task_still_pending(*, request, simulation_scope, frozen, artifacts):
-    task = _task(request, simulation_scope, frozen["task_id"])
-    assert task["task_id"] == frozen["task_id"]
-    assert task["parent_command_id"] == frozen["parent_command_id"]
-    assert task["state"] == "awaiting_operator", task
-    assert task["checkpoint"] == frozen["checkpoint"]
-    assert task["revision"] == frozen["revision"]
-    assert task["needs_operator_action"]
-    assert task["error"] is None
+    _pending_original(request, simulation_scope, frozen)
     # The human-authorized MatchEngine produced two real group and one
     # knockout receipts, not the idle Full Simulation worker.
-    replay = request("GET", simulation_scope + "/match-replays?limit=50")
-    assert len(replay["matches"]) == 3, replay
-    assert len({item["match_id"] for item in replay["matches"]}) == 3
+    replay = _three_real_matches(request, simulation_scope)
     evidence = {
         **frozen,
         "real_committed_match_count": len(replay["matches"]),
@@ -136,19 +192,11 @@ def resume_real_hybrid_task_at_explicit_week_two_target(
     tournament and Week Transition; this task continuation observes the
     *reached* target and preserves all match/revision evidence.
     """
-    waiting = _task(request, simulation_scope, frozen["task_id"])
-    assert waiting["state"] == "awaiting_operator", waiting
-    assert waiting["checkpoint"] == "group_phase_review_required", waiting
-    assert waiting["revision"] == frozen["revision"]
-    assert waiting["parent_command_id"] == frozen["parent_command_id"]
+    waiting = _pending_original(request, simulation_scope, frozen)
     position = request("GET", simulation_scope + "/position")
-    assert position["current_week"] == {"season_index": 0, "week": 2}, position
-    before_replays = request("GET", simulation_scope + "/match-replays?limit=50")
-    assert len(before_replays["matches"]) == 3
-    assert len({m["match_id"] for m in before_replays["matches"]}) == 3
-    before_save = request("GET", simulation_scope + "/save/preview")
-    saved_revision_before = before_save["saved_head_revision_id"]
-    draft_version_before = before_save["draft_version"]
+    _require_week_two(position["current_week"])
+    before_replays = _three_real_matches(request, simulation_scope)
+    saved_before = _save_identity(request, simulation_scope, frozen)
     viewer = "/viewer/runs/" + quote(frozen["run_id"],safe="") + "/rankings/current"
     published_before = request("GET", viewer)
     # Target audit updates the pending parent receipt and may deliberately
@@ -162,15 +210,16 @@ def resume_real_hybrid_task_at_explicit_week_two_target(
         "audit_reason": "Finish unchanged original server task at verified real Week 2",
     }
     approved = request("POST", simulation_scope + "/full-simulation/target", target)
+    _require_week_two(approved["effective_target_week"])
     assert approved["effective_target_week"] == target["target_week"]
+    assert type(approved["target_revision"]) is int
     assert approved["target_revision"] >= 1
     retry = request("POST", simulation_scope + "/full-simulation/target", target)
     assert retry["replayed"] is True
+    _require_week_two(retry["effective_target_week"])
     assert retry["effective_target_week"] == target["target_week"]
-    assert request("GET", simulation_scope + "/match-replays?limit=50") == before_replays
-    after_target = request("GET", simulation_scope + "/save/preview")
-    assert after_target["saved_head_revision_id"] == saved_revision_before
-    assert after_target["draft_version"] == draft_version_before
+    assert _three_real_matches(request, simulation_scope) == before_replays
+    assert _save_identity(request, simulation_scope, frozen) == saved_before
     assert request("GET", viewer) == published_before
 
     # Real UI, deliberate operator + reason, original Task ID. No API bypass
@@ -200,19 +249,19 @@ def resume_real_hybrid_task_at_explicit_week_two_target(
         else:
             raise AssertionError("Original hybrid Full Simulation did not settle at Week-2 target")
         assert finished["state"]=="target_reached", finished
-        assert finished["parent_command_id"]==frozen["parent_command_id"]
-        assert finished["original_command"]["command_id"]==frozen["parent_command_id"]
-        assert finished["current_week"]==target["target_week"]
+        _check_original_task(finished, frozen)
+        _require_week_two(finished["current_week"])
+        assert finished["current_week"] == target["target_week"]
         expect(card).to_contain_text("Target reached", timeout=30000)
         ui.screenshot(path=str(artifacts/"real-hybrid-original-task-target-reached.png"),full_page=True)
     finally:
         ui.close()
 
-    assert request("GET",simulation_scope+"/position")["current_week"]==target["target_week"]
-    assert request("GET",simulation_scope+"/match-replays?limit=50")==before_replays
-    final_preview = request("GET",simulation_scope+"/save/preview")
-    assert final_preview["saved_head_revision_id"] == saved_revision_before
-    assert final_preview["draft_version"] == draft_version_before
+    position_after = request("GET", simulation_scope + "/position")["current_week"]
+    _require_week_two(position_after)
+    assert position_after == target["target_week"]
+    assert _three_real_matches(request, simulation_scope) == before_replays
+    assert _save_identity(request, simulation_scope, frozen) == saved_before
     assert request("GET",viewer)==published_before
     history=request("GET",simulation_scope+"/full-simulation/history")
     assert any(item["command_id"]==frozen["parent_command_id"] and item["status"]=="target_reached"
@@ -489,7 +538,6 @@ def prove_same_full_task_survives_second_restart(
     viewer="/viewer/runs/"+quote(initial_parent["run_id"],safe="")+"/rankings"
     assert request("GET",viewer+"/current")==official_week_two
 
-    from playwright.sync_api import expect
     from playwright.sync_api import expect
     operator=page.context.new_page()
     try:

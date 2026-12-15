@@ -226,6 +226,7 @@ class CriticalPartition:
         self.planned_items = ()
         self.planned_ids = ()
         self.started = 0
+        self.finished = 0
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
@@ -290,13 +291,23 @@ class CriticalPartition:
             raise RuntimeError("Critical test execution differs from the planned IDs")
         self.started += 1
 
+    def pytest_runtest_logreport(self, report):
+        # A firstresult plugin can return success without running the usual
+        # protocol. Require one teardown for every item, including real skips.
+        if report.when != "teardown" or isinstance(report, getattr(pytest, "SubtestReport", ())):
+            return
+        if self.finished >= self.started or self.planned_ids[self.finished] != report.nodeid:
+            raise RuntimeError("Unexpected critical teardown order")
+        self.finished += 1
+
     def checked_result(self, status, telemetry_dir):
         if status not in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED):
             return int(status)
         self.verify_items()
         if not self.selection_size:
             raise RuntimeError("Empty original critical selection")
-        if self.started != (0 if self.audit else len(self.planned_items)):
+        expected = 0 if self.audit else len(self.planned_items)
+        if self.started != expected or self.finished != expected:
             raise RuntimeError("Incomplete critical execution")
         if telemetry_dir is not None:
             verify_recorded_ids(telemetry_dir, self.planned_ids)

@@ -4,52 +4,52 @@ Snapshot: `fa4cd02dc5227768f75b3d12d3501a40ded30a68` (buuk, 2026-12-15). This is
 
 ## Python
 
-Direct runtime constraints: fastapi >=0.115.0, pydantic >=2.7.0, sqlalchemy >=2.0.36, uvicorn[standard] >=0.30.0. Dev: httpx >=0.27.0, pytest >=8.2.0, ruff >=0.6.0. Build: setuptools, wheel (wheel version and license not verified). Source: [pyproject](../../pyproject.toml). Four lock profiles exist under [requirements](../../.github/requirements); they are CI/preview constraints, not a production resolution. 42 distinct exact name/version declarations across four files. Extras may resolve additional distributions. The indicative license column is an upstream-family hypothesis except where specifically verified; do not treat as verified exact-version licenses.
+Direct runtime constraints: fastapi >=0.115.0, pydantic >=2.7.0, sqlalchemy >=2.0.36, uvicorn[standard] >=0.30.0. Dev: httpx >=0.27.0, pytest >=8.2.0, ruff >=0.6.0. Build: setuptools, wheel (wheel version and license not verified). Source: [pyproject](../../pyproject.toml). Four lock profiles exist under [requirements](../../.github/requirements); they are CI/preview constraints, not a production resolution. 42 lock declaration keys across four files; after normalizing the uvicorn[standard] extra to uvicorn, 41 distinct distribution/version pairs. Extras may resolve additional distributions. The second review checked exact PyPI release-page metadata/description for 39 of 41 normalized distribution/version pairs. This is stronger evidence than a family hypothesis but still not verification of the actual wheel license files, third-party bundled code or final distributable. Two exact pages remained inaccessible; their candidate labels are unverified.
 
-| Package@version | Lock profile(s) | Initial license lead | Status |
+| Package@version | Lock profile(s) | License lead / release page | Status |
 | --- | --- | --- | --- |
-| altgraph@0.17.5 | windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| annotated-doc@0.0.5 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| annotated-types@0.8.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| anyio@4.15.1 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| certifi@2026.10.23 | saved-branch-browser | MPL-2.0 (candidate; cert bundle scope) | OPEN |
-| click@8.5.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| colorama@0.4.6 | windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| fastapi@0.162.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| greenlet@3.5.6 | saved-branch-browser, windows-preview-win-amd64 | MIT AND PSF-2.0 (candidate) | OPEN |
-| h11@0.16.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| httpcore@1.0.9 | saved-branch-browser | BSD-3-Clause (candidate) | OPEN |
-| httptools@0.9.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| httpx@0.28.1 | saved-branch-browser | BSD-3-Clause (candidate) | OPEN |
-| idna@3.20 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| iniconfig@2.3.1 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| opentelemetry-api@1.45.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 (candidate) | OPEN |
-| packaging@26.3 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 OR BSD-2-Clause (candidate) | OPEN |
-| pefile@2024.8.26 | windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| playwright@1.64.1 | saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 (candidate; browsers separate) | OPEN |
-| pluggy@1.7.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| pydantic-core@2.50.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| pydantic@2.14.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| pyee@13.0.1 | saved-branch-browser | MIT (candidate) | OPEN |
-| pyee@14.0.0 | windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| pygments@2.21.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-2-Clause (candidate) | OPEN |
-| pyinstaller-hooks-contrib@2026.9 | windows-preview-win-amd64 | verify exact hooks and exceptions | OPEN |
-| pyinstaller@6.22.3 | windows-preview-win-amd64 | GPL-2.0 with exception / selected Apache-2.0 files (upstream docs verified) | OPEN |
-| pytest@9.2.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| python-dotenv@1.2.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| pywin32-ctypes@0.2.3 | windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| pyyaml@6.0.3 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| ruff@0.17.3 | saved-branch-browser | MIT (candidate) | OPEN |
-| setuptools@84.2.1 | windows-preview-win-amd64 | MIT (candidate; vendoring separate) | OPEN |
-| sqlalchemy@2.1.6 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| starlette@1.10.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| typing-extensions@4.16.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | PSF-2.0 (candidate) | OPEN |
-| typing-inspection@0.4.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| uvicorn@0.54.0 | saved-branch-browser | BSD-3-Clause (candidate) | OPEN |
-| uvicorn[standard]@0.54.0 | fast-ci-linux, gen2-linux-arm64, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
-| uvloop@0.23.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser | MIT/Apache-2.0 upstream terms; verify | OPEN |
-| watchfiles@1.3.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) | OPEN |
-| websockets@17.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause (candidate) | OPEN |
+| altgraph@0.17.5 | windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/altgraph/0.17.5/) | OPEN |
+| annotated-doc@0.0.5 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/annotated-doc/0.0.5/) | OPEN |
+| annotated-types@0.8.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/annotated-types/0.8.0/) | OPEN |
+| anyio@4.15.1 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/anyio/4.15.1/) | OPEN |
+| certifi@2026.10.23 | saved-branch-browser | MPL-2.0 — [PyPI release](https://pypi.org/project/certifi/2026.10.23/) | OPEN |
+| click@8.5.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/click/8.5.0/) | OPEN |
+| colorama@0.4.6 | windows-preview-win-amd64 | BSD-3-Clause (description; metadata says BSD) — [PyPI release](https://pypi.org/project/colorama/0.4.6/) | OPEN |
+| fastapi@0.162.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/fastapi/0.162.0/) | OPEN |
+| greenlet@3.5.6 | saved-branch-browser, windows-preview-win-amd64 | MIT AND PSF-2.0 — [PyPI release](https://pypi.org/project/greenlet/3.5.6/) | OPEN |
+| h11@0.16.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/h11/0.16.0/) | OPEN |
+| httpcore@1.0.9 | saved-branch-browser | BSD-3-Clause — [PyPI release](https://pypi.org/project/httpcore/1.0.9/) | OPEN |
+| httptools@0.9.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/httptools/0.9.0/) | OPEN |
+| httpx@0.28.1 | saved-branch-browser | BSD-3-Clause — [PyPI release](https://pypi.org/project/httpx/0.28.1/) | OPEN |
+| idna@3.20 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/idna/3.20/) | OPEN |
+| iniconfig@2.3.1 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/iniconfig/2.3.1/) | OPEN |
+| opentelemetry-api@1.45.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 — [PyPI release](https://pypi.org/project/opentelemetry-api/1.45.2/) | OPEN |
+| packaging@26.3 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 OR BSD-2-Clause — [PyPI release](https://pypi.org/project/packaging/26.3/) | OPEN |
+| pefile@2024.8.26 | windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pefile/2024.8.26/) | OPEN |
+| playwright@1.64.1 | saved-branch-browser, windows-preview-win-amd64 | Apache-2.0 — [PyPI release](https://pypi.org/project/playwright/1.64.1/) | OPEN |
+| pluggy@1.7.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pluggy/1.7.0/) | OPEN |
+| pydantic-core@2.50.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) (exact page unavailable) — [PyPI release](https://pypi.org/project/pydantic-core/2.50.2/) | OPEN |
+| pydantic@2.14.2 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pydantic/2.14.2/) | OPEN |
+| pyee@13.0.1 | saved-branch-browser | MIT — [PyPI release](https://pypi.org/project/pyee/13.0.1/) | OPEN |
+| pyee@14.0.0 | windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pyee/14.0.0/) | OPEN |
+| pygments@2.21.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-2-Clause — [PyPI release](https://pypi.org/project/pygments/2.21.0/) | OPEN |
+| pyinstaller-hooks-contrib@2026.9 | windows-preview-win-amd64 | GPL-2.0-or-later standard hooks; Apache-2.0 runtime hooks (description) — [PyPI release](https://pypi.org/project/pyinstaller-hooks-contrib/2026.9/) | OPEN |
+| pyinstaller@6.22.3 | windows-preview-win-amd64 | GPLv2-or-later with bundling exception; selected Apache-2.0 files (upstream docs) — [PyPI release](https://pypi.org/project/pyinstaller/6.22.3/) | OPEN |
+| pytest@9.2.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pytest/9.2.0/) | OPEN |
+| python-dotenv@1.2.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/python-dotenv/1.2.4/) | OPEN |
+| pywin32-ctypes@0.2.3 | windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/pywin32-ctypes/0.2.3/) | OPEN |
+| pyyaml@6.0.3 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/pyyaml/6.0.3/) | OPEN |
+| ruff@0.17.3 | saved-branch-browser | MIT — [PyPI release](https://pypi.org/project/ruff/0.17.3/) | OPEN |
+| setuptools@84.2.1 | windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/setuptools/84.2.1/) | OPEN |
+| sqlalchemy@2.1.6 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/sqlalchemy/2.1.6/) | OPEN |
+| starlette@1.10.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/starlette/1.10.0/) | OPEN |
+| typing-extensions@4.16.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | PSF-2.0 — [PyPI release](https://pypi.org/project/typing-extensions/4.16.0/) | OPEN |
+| typing-inspection@0.4.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT — [PyPI release](https://pypi.org/project/typing-inspection/0.4.4/) | OPEN |
+| uvicorn@0.54.0 | saved-branch-browser | BSD-3-Clause — [PyPI release](https://pypi.org/project/uvicorn/0.54.0/) | OPEN |
+| uvicorn[standard]@0.54.0 | fast-ci-linux, gen2-linux-arm64, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/uvicorn/0.54.0/) | OPEN |
+| uvloop@0.23.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser | MIT and Apache 2.0 dual license (description; confirm exact expression) — [PyPI release](https://pypi.org/project/uvloop/0.23.0/) | OPEN |
+| watchfiles@1.3.0 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | MIT (candidate) (exact page unavailable) — [PyPI release](https://pypi.org/project/watchfiles/1.3.0/) | OPEN |
+| websockets@17.4 | fast-ci-linux, gen2-linux-arm64, saved-branch-browser, windows-preview-win-amd64 | BSD-3-Clause — [PyPI release](https://pypi.org/project/websockets/17.4/) | OPEN |
 
 Special checks: Python interpreter PSF and bundled components (SQLite, OpenSSL, Tcl/Tk if included, other native libraries), PyInstaller bootloader exception and hook contents, PyInstaller dependencies, Chromium/Playwright browser redistribution if bundled, C++17 native compilers/runtime and linked dynamic/static libraries, system redistributables. PyInstaller 6.22.3 [upstream exception](https://www.pyinstaller.org/en/stable/license.html) expressly permits commercial bundled applications subject to their own dependencies; this is NOT blanket clearance of the bundle. certifi/MPL candidate and any modified files merit separate review. Check actual wheels, .dist-info licenses, bundled Rust/C/C++ code, notices and Python runtime DLLs. No requirement or license is changed.
 
@@ -294,3 +294,8 @@ Direct runtime: @tanstack/react-query ^5.67.3, react ^18.3.1, react-dom ^18.3.1,
 ## Next gate
 
 Generate per-platform SBOM from locked actual install and final distributable, compare to this list, inspect exact licenses/NOTICE files; map runtime/dev/build components and copied upstream data. Identify missing metadata, multi-license expressions, attribution, source-offer, patent, share-alike and redistribution requirements. Verify public preview and release artifact separately. Retain evidence privately if contracts or personal identity are involved. No license clearance granted.
+
+## Follow-up verification (2026-12-15)
+
+- Exact metadata and descriptions were checked using the linked version-specific PyPI pages, not installed wheels. pydantic-core 2.50.2 and watchfiles 1.3.0 could not be opened; leave OPEN. The PyInstaller hooks package release description distinguishes GPL standard hooks from Apache-licensed runtime hooks; inspect which files ship. [PyInstaller license](https://www.pyinstaller.org/en/stable/license.html), [certifi upstream LICENSE](https://github.com/certifi/python-certifi/blob/master/LICENSE), [Mozilla MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/). MPL obligations apply at covered-file level; do not infer a requirement to open the entire engine. Runtime/chunk/wheel inventory remains mandatory.
+- The 231 npm entries are lock records, not necessarily every module included in emitted JS. No further full build needed for this planning patch. [Follow-up evidence](FOLLOWUP_EVIDENCE.md) records exposure and provenance checks.

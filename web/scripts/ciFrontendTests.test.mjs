@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { changes, coverage, eligibleForCredit, reviewedConfiguration, select, sourceFiles, verifyReport } from './ciFrontendTests.mjs'
+import { changes, coverage, eligibleForCredit, intact, reviewedConfiguration, select, sourceFiles, verifyReport } from './ciFrontendTests.mjs'
 
 const web = fileURLToPath(new URL('../', import.meta.url))
 const script = join(web, 'scripts/ciFrontendTests.mjs')
@@ -204,9 +204,11 @@ function repository(t, edit) {
 
 test('validate both parents and changed-file count against the actual checkout', t => {
   const { root, git, pins } = repository(t)
+  assert.ok(intact(root, pins))
+  assert.ok(intact(root, { ...pins, count: 'unavailable' }))
   assert.deepEqual(changes(root, pins), [changed])
   for (const delta of [
-    { count: '2' }, { count: '0' }, { count: '1x' }, { base: 'a'.repeat(40) }, { base: 'HEAD' },
+    { count: '3001' }, { count: 1 }, { count: true }, { count: '2' }, { count: '0' }, { count: '1x' }, { base: 'a'.repeat(40) }, { base: 'HEAD' },
     { head: pins.base }, { checkout: pins.head }, { head: undefined },
   ]) assert.equal(changes(root, { ...pins, ...delta }), null)
   git('checkout', '-q', '--detach', pins.head)
@@ -233,6 +235,7 @@ for (const flag of [null, '--assume-unchanged', '--skip-worktree']) {
     const { root, git, pins } = repository(t)
     if (flag) git('update-index', flag, changed)
     writeFileSync(join(root, changed), 'hidden')
+    assert.equal(intact(root, pins), false)
     assert.equal(changes(root, pins), null)
     unlinkSync(join(root, changed))
     assert.equal(changes(root, pins), null)
@@ -241,8 +244,16 @@ for (const flag of [null, '--assume-unchanged', '--skip-worktree']) {
 
 test('module resolution changes invalidate the reviewed configuration', t => {
   const root = scratch(t)
-  for (const file of ['package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts']) {
+  mkdirSync(join(root, 'src/test'), { recursive: true })
+  for (const file of ['package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
+    'src/test/nodeRuntime.d.ts', 'tsconfig.node.json']) {
     cpSync(join(web, file), join(root, file))
+  }
+  assert.equal(reviewedConfiguration(root), true)
+  for (const file of ['.env.test', 'vite.config.js', 'vitest.config.mts', 'tsconfig.app.json']) {
+    writeFileSync(join(root, file), '')
+    assert.equal(reviewedConfiguration(root), false)
+    unlinkSync(join(root, file))
   }
   writeFileSync(join(root, 'vite.config.ts'), 'export default {}')
   assert.equal(reviewedConfiguration(root), false)
@@ -257,6 +268,13 @@ test('only the existing node:test convention is excluded from discovery outside 
     ['scripts/new.test.ts', 'full'],
     ['other.spec.tsx', 'full'],
     ['vitest.config.cts', 'full'],
+    ['vite.config.js', 'full'],
+    ['vite.config.mts', 'full'],
+    ['.env.test', 'full'],
+    ['tsconfig.app.json', 'full'],
+    ['src/tsconfig.json', 'full'],
+    ['src/module.d.ts', 'full'],
+    ['src/package.json', 'full'],
   ]) {
     writeFileSync(join(dir, file), 'import "../src/a"')
     git('add', '--', 'web/' + file)

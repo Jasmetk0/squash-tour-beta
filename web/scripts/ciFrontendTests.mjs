@@ -1,7 +1,7 @@
 /** Additive Fast CI selection for Vitest. The browser selectors and release suite are independent. */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -13,19 +13,43 @@ const TEST = /\.(?:test|spec)\.tsx?$/
 const SOURCE = /^src\/[A-Za-z0-9_./-]+\.tsx?$/
 const full = reason => ({ mode: 'full', reason, files: [] })
 
-// Never interpret failing git, a truncated diff, a stale checkout or a rename as an empty test list.
-export function changes(root, { base, head, checkout, count }) {
-  if (![base, head, checkout].every(x => /^[0-9a-f]{40}$/.test(x)) || !/^[1-9]\d*$/.test(count)) return null
-  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
+function gitAt(root) {
+  return (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
     cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024, timeout: 30000,
   })
+}
+
+// Missing diff evidence can broaden the run. A mutated or incomplete checkout
+// still cannot certify this PR, even if a later full run succeeds.
+export function intact(root, { base, head, checkout }) {
+  const sha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value)
+  if (![base, head, checkout].every(sha)) return false
+  const git = gitAt(root)
   try {
-    if (git('rev-list', '--parents', '-1', 'HEAD').trim() !== [checkout, base, head].join(' ')) return null
+    if (git('rev-parse', '--verify', 'HEAD').trim() !== checkout) return false
+    const commit = git('cat-file', 'commit', checkout).split('\n\n', 1)[0]
+    const parents = commit.split('\n').filter(line => line.startsWith('parent '))
+    if (parents.join('\n') !== 'parent ' + base + '\nparent ' + head) return false
     const tracked = git('ls-files', '-v', '-z').split('\0')
-    // Reject sparse checkout, hidden edits with assume-unchanged and unmerged entries.
-    if (tracked.pop() !== '' || !tracked.length || tracked.some(row => !row.startsWith('H '))) return null
-    if (git('status', '--porcelain', '-z', '--untracked-files=normal')) return null
-    if (Number(count) > 3000) return null
+    if (tracked.pop() !== '' || !tracked.length || tracked.some(row => !row.startsWith('H '))) return false
+    return !git('status', '--porcelain', '-z', '--untracked-files=normal')
+  } catch {
+    return false
+  }
+}
+
+// Never interpret failing git, a truncated diff, a stale checkout or a rename as an empty test list.
+export function changes(root, pins) {
+  const { base, checkout, count } = pins
+  if (typeof count !== 'string' || !/^[1-9]\d*$/.test(count) || Number(count) > 3000) return null
+  if (!intact(root, pins)) return null
+  const git = gitAt(root)
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+      // A depth-two Actions checkout has both commit objects. Depth one cannot prove the input diff.
+      git('cat-file', '-e', base + '^{commit}')
+      git('cat-file', '-e', pins.head + '^{commit}')
+    }
     const raw = git('diff', '--no-ext-diff', '--no-renames', '--name-status', '-z', base, checkout, '--')
     const fields = raw.split('\0')
     if (fields.pop() !== '' || fields.length !== 2 * Number(count)) return null
@@ -200,6 +224,7 @@ export function select(changed, sources) {
   const active = new Set(qa ? [...paths, ...QA] : paths)
   const reverse = new Map()
   for (const [path, text] of sources) {
+    if (unreviewedInput(path)) return full('Unreviewed discovery, environment or module configuration')
     if (!SOURCE.test(path)) {
       if (!/\.(css|json)$/.test(path)) return full('Unrecognized source type')
       continue
@@ -232,12 +257,31 @@ function digest(value) {
   return createHash('sha256').update(value).digest('hex')
 }
 
+const CONFIG = new Map([
+  ['vite.config.ts', 'aec274cb5c9132c421e7abcd949753552208d8d13efc3384ce62232549073141'],
+  ['package-lock.json', '343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442'],
+  ['tsconfig.json', '3febb6a7bf00e3124da7badd9901f88c9513bc9ef1fcd9335a7c50c8fdc3506e'],
+  ['package.json', '8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12'],
+  ['tsconfig.node.json', '66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc'],
+  ['src/test/nodeRuntime.d.ts', '668082374ceb19ad9b0130a9c519e6e2d635de0aa0e52af5ae44e7d8740e62b3'],
+])
+
+function unreviewedInput(path) {
+  if (CONFIG.has(path)) return false
+  return /(?:^|\/)(?:vite(?:st)?\.(?:config|workspace)\.|[jt]sconfig(?:\.|$)|package\.json$|\.env(?:\.|$))|\.d\.[cm]?ts$/i.test(path)
+}
+
 // New aliases, plugins, test discovery conventions or setup files require review.
 export function reviewedConfiguration(root) {
-  return digest(readFileSync(join(root, 'vite.config.ts'))) === 'aec274cb5c9132c421e7abcd949753552208d8d13efc3384ce62232549073141'
-    && digest(readFileSync(join(root, 'package-lock.json'))) === '343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442'
-    && digest(readFileSync(join(root, 'tsconfig.json'))) === '3febb6a7bf00e3124da7badd9901f88c9513bc9ef1fcd9335a7c50c8fdc3506e'
-    && digest(readFileSync(join(root, 'package.json'))) === '8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12'
+  try {
+    if (readdirSync(root).some(unreviewedInput)) return false
+    for (const [path, sha] of CONFIG) {
+      if (digest(readFileSync(join(root, path))) !== sha) return false
+    }
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function sourceFiles(root) {
@@ -252,6 +296,7 @@ export function sourceFiles(root) {
       throw new Error('Unsupported tracked frontend entry')
     }
     if (path.startsWith('src/')) sources.set(path, readFileSync(join(root, path), 'utf8'))
+    else if (unreviewedInput(path)) sources.set(path, '')
     else if (!/^scripts\/.*\.test\.mjs$/.test(path) && /(?:\.(?:test|spec)\.[^.]+$|(?:^|\/)vitest\.config\.)/.test(path)) {
       // Unreviewed extra discovery roots and Vitest settings disable selective execution.
       sources.set(path, '')
@@ -330,14 +375,17 @@ function main() {
   const temp = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'frontend-ci-'))
   const pins = { base: process.env.BASE_SHA, head: process.env.HEAD_SHA,
     checkout: process.env.GITHUB_SHA, count: process.env.CHANGED_FILES }
-  const before = changes(resolve(root, '..'), pins)
+  const repo = resolve(root, '..')
+  const original = intact(repo, pins)
+  const before = changes(repo, pins)
   const results = []
   const baseline = JSON.parse(readFileSync(join(root, 'scripts/ciFrontendStable.json'), 'utf8'))
   const report = run(root, stable, stable, join(temp, 'stable.json'), results)
   const passed = eligibleForCredit(report, root, baseline.files)
-  const after = changes(resolve(root, '..'), pins)
+  const unchanged = intact(repo, pins)
+  const after = changes(repo, pins)
   const sources = sourceFiles(root)
-  const verified = before && after && JSON.stringify(before) === JSON.stringify(after)
+  const verified = original && unchanged && before && after && JSON.stringify(before) === JSON.stringify(after)
   const plan = reviewedConfiguration(root) ? select(verified ? after : null, sources)
     : full('Unreviewed module resolution, discovery or setup configuration')
   // Never reuse a previous job, attempt, checkout or report. Only credit the
@@ -356,7 +404,8 @@ function main() {
   } else if (remaining.length) {
     run(root, remaining, remaining, join(temp, 'affected.json'), results)
   }
-  if (verified && JSON.stringify(after) !== JSON.stringify(changes(resolve(root, '..'), pins))) {
+  if (!original || !unchanged || !intact(repo, pins)) throw new Error('Invalid PR checkout or parent evidence')
+  if (verified && JSON.stringify(after) !== JSON.stringify(changes(repo, pins))) {
     throw new Error('Checkout changed during frontend tests')
   }
   evidence.testsComplete = true

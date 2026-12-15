@@ -48,7 +48,7 @@ jobs:
           pr2211=8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04
           pr2212=8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b
           pr2208=241f8bda435fbcc14e6ca7b215f2c65bbe35abdb
-          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$unified" "$original" "$finals" "$rank" "$boot" "$pr2196" "$pr2199" "$pr2200" "$pr2201" "$pr2204" "$pr2206" "$pr2211" "$pr2212" "$pr2208"
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$unified" "$original" "$finals" "$rank" "$boot" "$pr2196" "$pr2199" "$pr2200" "$pr2201" "$pr2204" "$pr2206" "$pr2211" "$pr2212" "$pr2208" 7d041fd47b5222b609b4a44e19b71bebaf8ba284 819d433d357fc3ce72f7c052ec1fb86c925a6eb8 0bfae841d59289550a29edc6058f0b4d830bad7f 6926b38db4e91406b55a102b03d08158c1b95186 ff84826ed881a7b401d427fcad280312e02c5330 c55f9b23071dc9417a2f8160ca363ea79d30b29d 87b6cf5370091f6290fb1f5240ed70cfd36c7d04 174781d2baf9b674802393a8b3c27f4b661f887f 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc af929bcb4a899af0e2e4933b860847d81f7e70fd a0c6df7ea378ea212d8561e53a326764fcb9b399
           test "$(git rev-parse "$base^{tree}")" = 53382478a6d29c74a7f6ad8339449f47194ab633
           git diff --exit-code "$original" "$base"
           tree=$(git merge-tree --write-tree --merge-base="$original" "$base" "$unified")
@@ -107,7 +107,7 @@ jobs:
           member=7d041fd47b5222b609b4a44e19b71bebaf8ba284
           closed=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
           history=0bfae841d59289550a29edc6058f0b4d830bad7f
-          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$member" "$closed" "$history"
+
           append_diff "$finals" "$member" membership
           append_diff "$history" "$closed" closed_ranking
           # Resolve only the known adjacency between the Finals hook and the serial guard.
@@ -151,7 +151,7 @@ jobs:
           export GIT_AUTHOR_DATE="2026-12-15T00:41:00Z" GIT_COMMITTER_DATE="2026-12-15T00:41:00Z"
           old=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
           fix=6926b38db4e91406b55a102b03d08158c1b95186
-          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$fix"
+
           test "$(git diff --name-only "$old" "$fix")" = "tests/experiment_gen2/test_closed_ranking.py"
           tree=$(git merge-tree --write-tree --merge-base="$old" "$ENGINE" "$fix")
           new=$(git commit-tree "$tree" -p "$ENGINE" -m 'Verify changed precondition independently')
@@ -164,7 +164,7 @@ jobs:
           git worktree add -q --detach ../control "$new"
           admin=ff84826ed881a7b401d427fcad280312e02c5330
           overlap=7e726802ab09f596d27d478dd8e96bfdfecf45ad
-          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$admin"
+
           tree=$(git merge-tree --write-tree --merge-base="$overlap" "$new" "$admin")
           fix=$(git commit-tree "$tree" -p "$new" -m 'Admin after direct Save only')
           git diff --check "$new" "$fix"
@@ -175,7 +175,8 @@ jobs:
           echo "CONTROL=$new" >> "$GITHUB_ENV"
           echo "ENGINE=$fix" >> "$GITHUB_ENV"
           git checkout -q --detach "$fix"
-      - name: Add only the reviewed receipt changes and check both calendars
+      - name: Add the reviewed receipt, page and tool changes without changing any branch
+        id: full
         run: |
           set -euo pipefail
           cd engine
@@ -184,7 +185,7 @@ jobs:
           export GIT_AUTHOR_DATE="2026-12-15T07:58:00Z" GIT_COMMITTER_DATE="2026-12-15T07:58:00Z"
           base=c55f9b23071dc9417a2f8160ca363ea79d30b29d
           subject=87b6cf5370091f6290fb1f5240ed70cfd36c7d04
-          git fetch -q --depth=1 --no-tags https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$subject"
+
           tree=$(git merge-tree --write-tree --merge-base="$base" HEAD "$subject")
           line=$(git commit-tree "$tree" -p HEAD -m 'Test confirmed FAX receipt linkage')
           git diff --check HEAD "$line"
@@ -195,7 +196,7 @@ jobs:
           test "$tree" = 2afae0fc52e398caf10390124756d5fb79249435
           add_review() {
             local reference=$1 incoming=$2 label=$3
-            git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$incoming"
+
             git merge-tree --write-tree --merge-base="$reference" HEAD "$incoming" | tee "$RUNNER_TEMP/review"
             tree=$(head -n1 "$RUNNER_TEMP/review")
             next=$(git commit-tree "$tree" -p HEAD -m "Review only $label $incoming")
@@ -221,12 +222,12 @@ jobs:
           test "$GITHUB_SHA" = "$ENGINE"
           python -m pytest -o addopts="" --tb=short -q --durations=12 tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_closed_ranking.py tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_second_season.py tests/api/test_prestart_entry_retry.py tests/experiment_gen2/test_fax_w61_overlap.py tests/api/test_gen2_startup.py tests/api/test_gen2_branch_ownership.py tests/api/test_gen2_cooperative_history.py tests/api/test_gen2_history_restore.py tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_gen2_internal.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_integrity.py tests/api/test_phase6_host.py tests/api/test_prestart_public_evidence.py tests/api/test_fax_opening_ledger.py tests/domain/test_calendar_official_ranking.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py tests/infrastructure/test_gen2_history_directory.py tests/experiment_gen2/test_fax_entry_lineage.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py tests/api/test_gen2_inspection_transfer.py tests/api/test_phase8_contribution_batch.py tests/experiment_gen2/test_phase6_checkpoint.py tests/infrastructure/test_native_fork_source_projection.py tests/tools/test_diagnostic_arguments.py tests/tools/test_report_output.py tests/tools/test_native_signed_season_evidence.py tools/tests/test_desktop_preview.py
           git diff --exit-code
-      - if: "!cancelled()"
+      - if: "!cancelled() && steps.full.outcome == 'success'"
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Build opt-in Admin and check client scope
-        if: "!cancelled()"
+        if: "!cancelled() && steps.full.outcome == 'success'"
         env:
           VITE_API_BASE_URL: ''
         run: |

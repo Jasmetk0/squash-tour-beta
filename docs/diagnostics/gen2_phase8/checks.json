@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T08:07:23.849Z",
+  "at": "2026-12-15T08:39:49.797Z",
   "method": "Snapshot by PR head. Counts include workflow and app checks returned from this head. Stacked PRs can have different baselines, skipped jobs do not count as passes. A head may include evidence from earlier base refs. No implied merge approval.",
   "pulls": {
     "2169": {
@@ -1484,19 +1484,18 @@
         ]
       ],
       "jobs": {
-        "skipped": 4,
-        "in_progress": 13,
-        "success": 5
+        "success": 19,
+        "skipped": 4
       },
       "workflows": [
         [
-          "Fast CI",
-          49491509347,
-          "in_progress"
-        ],
-        [
           "Internal Gen II migration and fallback",
           49491509420,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49491509347,
           "success"
         ]
       ],
@@ -1520,10 +1519,8 @@
         ]
       ],
       "jobs": {
-        "skipped": 6,
-        "queued": 13,
-        "success": 4,
-        "in_progress": 1
+        "success": 19,
+        "skipped": 6
       },
       "workflows": [
         [
@@ -1534,12 +1531,73 @@
         [
           "Internal Gen II migration and fallback",
           49493077488,
-          "in_progress"
+          "success"
         ],
         [
           "Fast CI",
           49493077546,
-          "queued"
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2234": {
+      "title": "Gen II Phase 8 | Authenticate the W61 Finals selection again before Saved Draw adoption",
+      "head": "3226224eff237186dce135729e43902e2689b5b6",
+      "base": "work/phase8-fax-v6-window-20261214",
+      "base_sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152383150372,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 19,
+        "in_progress": 13,
+        "success": 6
+      },
+      "workflows": [
+        [
+          "Pre-alpha Native Groups Global Slots",
+          49498311142,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49498311470,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49498311268,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Global Slots",
+          49498311329,
+          "skipped"
+        ],
+        [
+          "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          49498311226,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49498311302,
+          "in_progress"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49498311333,
+          "success"
         ]
       ],
       "threads": 0

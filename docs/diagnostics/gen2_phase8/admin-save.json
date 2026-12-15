@@ -1,0 +1,1838 @@
+{
+  "phase": 8,
+  "control": {
+    "pr": 2204,
+    "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad"
+  },
+  "candidate": {
+    "pr": 2230,
+    "head": "ff84826ed881a7b401d427fcad280312e02c5330"
+  },
+  "run": 49496196971,
+  "job": 152374735747,
+  "driver": "86fe489af3cb1b2ff90273ee2870e98d8ae648fd",
+  "host": "Ubuntu GitHub Actions, CPython 3.11.16, three spawned workers at most, match workers off. Each sample has a new process and its own copy of the input.",
+  "scenario": "Synthetic W52 schedule, 256 players, two size-eight editions per week, ten weeks of steps, 18 closed editions and 37 events. Actual Gen II Admin route handlers, no HTTP or browser. Request a full history on a clean position, wait for dispatch, execute the prepared submit command and immediately Save using a controlled UUID. Require 409 on the obsolete response and an empty ordinary cache. Read active and complete history. Reopen SQLite, compare the ledger and check integrity. Start a fresh Admin in the same interpreter and require a new cold scan and matching projections.",
+  "observation": "One completed projection transferred per B, no stale response or stale cache installed. Different snapshots and roots across independently prepared runs are not compared. The original precise confirmation, sealed summaries, response and restart identities matched within the eight-trial run.",
+  "limits": "Two samples per arm per requested mode. The comparison isolates the change after #2204. It does not include #2196. The on/off labels record the requested writer setting, not a count of native calls. Cannot infer a native writer speedup. No cold restart gain. Parent RSS and parent CPU increase while total CPU falls. No simultaneous sum of RSS high-water marks.",
+  "order": "Default off ABBA, requested on BAAB. Metrics are arithmetic means [A, B, 100*(B/A-1)]. No percentage for zero denominator.",
+  "columns": [
+    "wall_s",
+    "owner_cpu_s",
+    "joined_children_cpu_s",
+    "read_bytes",
+    "write_bytes",
+    "rchar",
+    "wchar",
+    "syscr",
+    "syscw"
+  ],
+  "spans": {
+    "to_save": "Start of earlier request through return from Save including the submit.",
+    "through_drain": "Same start through rejection of superseded read.",
+    "verify": "New full verified handler only.",
+    "through_verify": "Initial request through completion of verified response, includes Save, drain, active request and new handler.",
+    "restart_full": "Create a fresh Admin, open the active view and get a verified response. Timed independently.",
+    "rss": "Maximum RSS KiB before fresh Admin, owner and largest joined child separately.",
+    "counters": "Store deltas of the parent only during verify. Logical decoded bodies differ from physical disk bytes. Dispatch includes the additional cold round."
+  },
+  "means": {
+    "off": {
+      "order": [
+        "A0",
+        "B1",
+        "B2",
+        "A3"
+      ],
+      "to_save": {
+        "wall_s": [
+          0.05426,
+          0.06134,
+          13.05486
+        ],
+        "parent_cpu_s": [
+          0.05611,
+          0.05776,
+          2.94225
+        ],
+        "child_cpu_s": [
+          0,
+          0,
+          null
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          143360,
+          106496,
+          -25.71429
+        ],
+        "rchar": [
+          221181.5,
+          202864.5,
+          -8.28143
+        ],
+        "wchar": [
+          135241.5,
+          108863,
+          -19.50474
+        ],
+        "syscr": [
+          64,
+          63,
+          -1.5625
+        ],
+        "syscw": [
+          79.5,
+          82,
+          3.14465
+        ],
+        "total_cpu_s": [
+          0.05611,
+          0.05776,
+          2.94225
+        ]
+      },
+      "through_drain": {
+        "wall_s": [
+          7.88029,
+          7.97942,
+          1.25799
+        ],
+        "parent_cpu_s": [
+          0.06256,
+          0.06442,
+          2.9755
+        ],
+        "child_cpu_s": [
+          22.83372,
+          23.35066,
+          2.26391
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          143360,
+          106496,
+          -25.71429
+        ],
+        "rchar": [
+          108617009.5,
+          108601394.5,
+          -0.01438
+        ],
+        "wchar": [
+          249229,
+          220829,
+          -11.39514
+        ],
+        "syscr": [
+          11843,
+          11838,
+          -0.04222
+        ],
+        "syscw": [
+          119.5,
+          117,
+          -2.09205
+        ],
+        "total_cpu_s": [
+          22.89629,
+          23.41508,
+          2.26585
+        ]
+      },
+      "verify": {
+        "wall_s": [
+          7.75168,
+          0.28908,
+          -96.27068
+        ],
+        "parent_cpu_s": [
+          0.02619,
+          0.28903,
+          1003.43024
+        ],
+        "child_cpu_s": [
+          22.68299,
+          0,
+          -100
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          0,
+          0,
+          null
+        ],
+        "rchar": [
+          108454877,
+          14820512,
+          -86.33486
+        ],
+        "wchar": [
+          126035,
+          0,
+          -100
+        ],
+        "syscr": [
+          11803,
+          3621,
+          -69.32136
+        ],
+        "syscw": [
+          71,
+          0,
+          -100
+        ],
+        "total_cpu_s": [
+          22.70918,
+          0.28903,
+          -98.72727
+        ]
+      },
+      "through_verify": {
+        "wall_s": [
+          15.63824,
+          8.27526,
+          -47.08316
+        ],
+        "parent_cpu_s": [
+          0.095,
+          0.3602,
+          279.16765
+        ],
+        "child_cpu_s": [
+          45.51671,
+          23.35066,
+          -48.69871
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          143360,
+          106496,
+          -25.71429
+        ],
+        "rchar": [
+          217073805.5,
+          123423825.5,
+          -43.142
+        ],
+        "wchar": [
+          375264,
+          220829,
+          -41.15369
+        ],
+        "syscr": [
+          23653,
+          15466,
+          -34.61295
+        ],
+        "syscw": [
+          190.5,
+          117,
+          -38.58268
+        ],
+        "total_cpu_s": [
+          45.61171,
+          23.71086,
+          -48.01586
+        ]
+      },
+      "restart_full": {
+        "wall_s": [
+          9.05709,
+          9.29929,
+          2.67418
+        ],
+        "parent_cpu_s": [
+          1.21721,
+          1.22918,
+          0.98348
+        ],
+        "child_cpu_s": [
+          23.00081,
+          23.72951,
+          3.16812
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          61440,
+          61440,
+          0
+        ],
+        "rchar": [
+          109570210,
+          109572928,
+          0.00248
+        ],
+        "wchar": [
+          126051,
+          126066,
+          0.0119
+        ],
+        "syscr": [
+          12080,
+          12080,
+          0
+        ],
+        "syscw": [
+          87,
+          87,
+          0
+        ],
+        "total_cpu_s": [
+          24.21802,
+          24.95868,
+          3.05832
+        ]
+      },
+      "parent_peak_KiB": [
+        290334,
+        298360,
+        2.7644
+      ],
+      "largest_child_peak_KiB": [
+        339514,
+        337922,
+        -0.46891
+      ]
+    },
+    "on": {
+      "order": [
+        "B4",
+        "A5",
+        "A6",
+        "B7"
+      ],
+      "to_save": {
+        "wall_s": [
+          0.05837,
+          0.05703,
+          -2.29407
+        ],
+        "parent_cpu_s": [
+          0.05563,
+          0.05708,
+          2.60911
+        ],
+        "child_cpu_s": [
+          0,
+          0,
+          null
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          106496,
+          106496,
+          0
+        ],
+        "rchar": [
+          202864,
+          202864,
+          0
+        ],
+        "wchar": [
+          108848,
+          108863,
+          0.01378
+        ],
+        "syscr": [
+          63,
+          63,
+          0
+        ],
+        "syscw": [
+          82,
+          82,
+          0
+        ],
+        "total_cpu_s": [
+          0.05563,
+          0.05708,
+          2.60911
+        ]
+      },
+      "through_drain": {
+        "wall_s": [
+          7.81671,
+          7.63005,
+          -2.38794
+        ],
+        "parent_cpu_s": [
+          0.06191,
+          0.06411,
+          3.55092
+        ],
+        "child_cpu_s": [
+          22.74504,
+          22.2059,
+          -2.37036
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          106496,
+          106496,
+          0
+        ],
+        "rchar": [
+          108598676,
+          108601394,
+          0.0025
+        ],
+        "wchar": [
+          220814,
+          220829,
+          0.00679
+        ],
+        "syscr": [
+          11838,
+          11838,
+          0
+        ],
+        "syscw": [
+          117,
+          117,
+          0
+        ],
+        "total_cpu_s": [
+          22.80695,
+          22.27001,
+          -2.35429
+        ]
+      },
+      "verify": {
+        "wall_s": [
+          7.78054,
+          0.28836,
+          -96.29384
+        ],
+        "parent_cpu_s": [
+          0.02666,
+          0.28834,
+          981.58749
+        ],
+        "child_cpu_s": [
+          22.77371,
+          0,
+          -100
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          0,
+          0,
+          null
+        ],
+        "rchar": [
+          108454877,
+          14820512,
+          -86.33486
+        ],
+        "wchar": [
+          126035,
+          0,
+          -100
+        ],
+        "syscr": [
+          11803,
+          3621,
+          -69.32136
+        ],
+        "syscw": [
+          71,
+          0,
+          -100
+        ],
+        "total_cpu_s": [
+          22.80036,
+          0.28834,
+          -98.73539
+        ]
+      },
+      "through_verify": {
+        "wall_s": [
+          15.60347,
+          7.92563,
+          -49.20597
+        ],
+        "parent_cpu_s": [
+          0.09479,
+          0.35966,
+          279.43991
+        ],
+        "child_cpu_s": [
+          45.51874,
+          22.2059,
+          -51.21593
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          106496,
+          106496,
+          0
+        ],
+        "rchar": [
+          217055472,
+          123423825,
+          -43.1372
+        ],
+        "wchar": [
+          346849,
+          220829,
+          -36.33281
+        ],
+        "syscr": [
+          23648,
+          15466,
+          -34.59912
+        ],
+        "syscw": [
+          188,
+          117,
+          -37.76596
+        ],
+        "total_cpu_s": [
+          45.61353,
+          22.56556,
+          -50.5288
+        ]
+      },
+      "restart_full": {
+        "wall_s": [
+          8.91038,
+          9.00475,
+          1.0591
+        ],
+        "parent_cpu_s": [
+          1.26576,
+          1.1783,
+          -6.90976
+        ],
+        "child_cpu_s": [
+          22.34432,
+          22.95449,
+          2.73076
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          61440,
+          61440,
+          0
+        ],
+        "rchar": [
+          109570210,
+          109572928,
+          0.00248
+        ],
+        "wchar": [
+          126051,
+          126066,
+          0.0119
+        ],
+        "syscr": [
+          12080,
+          12080,
+          0
+        ],
+        "syscw": [
+          87,
+          87,
+          0
+        ],
+        "total_cpu_s": [
+          23.61008,
+          24.13279,
+          2.21392
+        ]
+      },
+      "parent_peak_KiB": [
+        292082,
+        298122,
+        2.06791
+      ],
+      "largest_child_peak_KiB": [
+        338572,
+        336212,
+        -0.69705
+      ]
+    }
+  },
+  "samples": [
+    {
+      "label": "A0",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.048991,
+        0.051386,
+        0,
+        0,
+        180224,
+        239499,
+        161635,
+        65,
+        77
+      ],
+      "old_rejected": true,
+      "transferred": false,
+      "through_drain": [
+        7.711199,
+        0.058051,
+        22.475212,
+        0,
+        180224,
+        108635343,
+        277644,
+        11848,
+        122
+      ],
+      "verify": [
+        7.583349,
+        0.026116,
+        22.217864,
+        0,
+        0,
+        108454877,
+        126035,
+        11803,
+        71
+      ],
+      "through_verify": [
+        15.300156,
+        0.089717,
+        44.693076,
+        0,
+        180224,
+        217092139,
+        403679,
+        23658,
+        193
+      ],
+      "counters": {
+        "blobs_read": 49,
+        "bytes_read": 643793
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 290476,
+      "child_max_kib": 339472,
+      "mode": "off",
+      "restart_full": [
+        9.123116,
+        1.237851,
+        23.092652,
+        0,
+        61440,
+        109570210,
+        126051,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "B1",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.059798,
+        0.059702,
+        0,
+        0,
+        106496,
+        202865,
+        108863,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": true,
+      "through_drain": [
+        7.867858,
+        0.066208,
+        23.071083,
+        0,
+        106496,
+        108601395,
+        220829,
+        11838,
+        117
+      ],
+      "verify": [
+        0.286546,
+        0.286475,
+        0,
+        0,
+        0,
+        14820512,
+        0,
+        3621,
+        0
+      ],
+      "through_verify": [
+        8.161047,
+        0.359323,
+        23.071083,
+        0,
+        106496,
+        123423826,
+        220829,
+        15466,
+        117
+      ],
+      "counters": {
+        "blobs_read": 75,
+        "bytes_read": 122857307,
+        "headers_read": 2
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 300208,
+      "child_max_kib": 336896,
+      "mode": "off",
+      "restart_full": [
+        9.221832,
+        1.223085,
+        23.407143,
+        0,
+        61440,
+        109572928,
+        126066,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "B2",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.062888,
+        0.055827,
+        0,
+        0,
+        106496,
+        202864,
+        108863,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": true,
+      "through_drain": [
+        8.090985,
+        0.062637,
+        23.630236,
+        0,
+        106496,
+        108601394,
+        220829,
+        11838,
+        117
+      ],
+      "verify": [
+        0.291623,
+        0.291579,
+        0,
+        0,
+        0,
+        14820512,
+        0,
+        3621,
+        0
+      ],
+      "through_verify": [
+        8.389479,
+        0.361069,
+        23.630236,
+        0,
+        106496,
+        123423825,
+        220829,
+        15466,
+        117
+      ],
+      "counters": {
+        "blobs_read": 75,
+        "bytes_read": 122857307,
+        "headers_read": 2
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 296512,
+      "child_max_kib": 338948,
+      "mode": "off",
+      "restart_full": [
+        9.376756,
+        1.235269,
+        24.051868,
+        0,
+        61440,
+        109572928,
+        126066,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "A3",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.059528,
+        0.060841,
+        0,
+        0,
+        106496,
+        202864,
+        108848,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": false,
+      "through_drain": [
+        8.049377,
+        0.067071,
+        23.192237,
+        0,
+        106496,
+        108598676,
+        220814,
+        11838,
+        117
+      ],
+      "verify": [
+        7.920005,
+        0.026271,
+        23.148111,
+        0,
+        0,
+        108454877,
+        126035,
+        11803,
+        71
+      ],
+      "through_verify": [
+        15.976329,
+        0.100276,
+        46.340348,
+        0,
+        106496,
+        217055472,
+        346849,
+        23648,
+        188
+      ],
+      "counters": {
+        "blobs_read": 49,
+        "bytes_read": 643793
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 290192,
+      "child_max_kib": 339556,
+      "mode": "off",
+      "restart_full": [
+        8.991066,
+        1.196561,
+        22.908974,
+        0,
+        61440,
+        109570210,
+        126051,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "B4",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.060352,
+        0.059502,
+        0,
+        0,
+        106496,
+        202864,
+        108863,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": true,
+      "through_drain": [
+        7.760729,
+        0.065714,
+        22.539869,
+        0,
+        106496,
+        108601394,
+        220829,
+        11838,
+        117
+      ],
+      "verify": [
+        0.282794,
+        0.282777,
+        0,
+        0,
+        0,
+        14820512,
+        0,
+        3621,
+        0
+      ],
+      "through_verify": [
+        8.049687,
+        0.354652,
+        22.539869,
+        0,
+        106496,
+        123423825,
+        220829,
+        15466,
+        117
+      ],
+      "counters": {
+        "blobs_read": 75,
+        "bytes_read": 122857307,
+        "headers_read": 2
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 298072,
+      "child_max_kib": 335840,
+      "mode": "on",
+      "restart_full": [
+        9.297581,
+        1.190278,
+        23.759937,
+        0,
+        61440,
+        109572928,
+        126066,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "A5",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.058193,
+        0.054382,
+        0,
+        0,
+        106496,
+        202864,
+        108848,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": false,
+      "through_drain": [
+        7.840611,
+        0.060925,
+        22.851355,
+        0,
+        106496,
+        108598676,
+        220814,
+        11838,
+        117
+      ],
+      "verify": [
+        7.895009,
+        0.026434,
+        23.152763,
+        0,
+        0,
+        108454877,
+        126035,
+        11803,
+        71
+      ],
+      "through_verify": [
+        15.742093,
+        0.093829,
+        46.004118,
+        0,
+        106496,
+        217055472,
+        346849,
+        23648,
+        188
+      ],
+      "counters": {
+        "blobs_read": 49,
+        "bytes_read": 643793
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 292040,
+      "child_max_kib": 337404,
+      "mode": "on",
+      "restart_full": [
+        9.012973,
+        1.207259,
+        22.741796,
+        0,
+        61440,
+        109570210,
+        126051,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "A6",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.058543,
+        0.056882,
+        0,
+        0,
+        106496,
+        202864,
+        108848,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": false,
+      "through_drain": [
+        7.792808,
+        0.062902,
+        22.638721,
+        0,
+        106496,
+        108598676,
+        220814,
+        11838,
+        117
+      ],
+      "verify": [
+        7.666074,
+        0.026883,
+        22.39465,
+        0,
+        0,
+        108454877,
+        126035,
+        11803,
+        71
+      ],
+      "through_verify": [
+        15.464848,
+        0.095747,
+        45.033371,
+        0,
+        106496,
+        217055472,
+        346849,
+        23648,
+        188
+      ],
+      "counters": {
+        "blobs_read": 49,
+        "bytes_read": 643793
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 292124,
+      "child_max_kib": 339740,
+      "mode": "on",
+      "restart_full": [
+        8.807786,
+        1.32426,
+        21.946842,
+        0,
+        61440,
+        109570210,
+        126051,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    },
+    {
+      "label": "B7",
+      "source": "0310129578f55296692cfa2d3d1d7dd917ba51e89a86169b1d272052ecb2617a",
+      "bytes": 17940480,
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "events": 37,
+      "editions": 18,
+      "review": "942ae20fabc7a8eaf0c1997fc45bdd1b2a55cb9f4e601023c20174f881d939bb",
+      "to_save": [
+        0.053706,
+        0.054665,
+        0,
+        0,
+        106496,
+        202864,
+        108863,
+        63,
+        82
+      ],
+      "old_rejected": true,
+      "transferred": true,
+      "through_drain": [
+        7.499374,
+        0.06251,
+        21.871927,
+        0,
+        106496,
+        108601394,
+        220829,
+        11838,
+        117
+      ],
+      "verify": [
+        0.293925,
+        0.293893,
+        0,
+        0,
+        0,
+        14820512,
+        0,
+        3621,
+        0
+      ],
+      "through_verify": [
+        7.801575,
+        0.364675,
+        21.871927,
+        0,
+        106496,
+        123423825,
+        220829,
+        15466,
+        117
+      ],
+      "counters": {
+        "blobs_read": 75,
+        "bytes_read": 122857307,
+        "headers_read": 2
+      },
+      "response": "7bd4723dc4f6be11638bf1ec523709d7ec4b08c1af8ad6246883756f6e74cdcd",
+      "lineage": "429c0dbc7f629cc4eab5c26d28e35edb26c85270e19e942b1a5afeb680411a64",
+      "root": "ccab8295b99af2535845151de0d71b499f9630efe546a95f9bc2b112aa8a4dc3",
+      "dispatch": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "rss_kib": 298172,
+      "child_max_kib": 336584,
+      "mode": "on",
+      "restart_full": [
+        8.711918,
+        1.166319,
+        22.149039,
+        0,
+        61440,
+        109572928,
+        126066,
+        12080,
+        87
+      ],
+      "restart_proof": "6cc0f75d4310260f493debae77c7275fd7b24b17da80b357ac0d2dd950a61dbc"
+    }
+  ],
+  "earlier": {
+    "run": 49495236451,
+    "job": 152371469721,
+    "summary": "Earlier off ABBA, including reopen and lineage, without the separate cold Admin round. All four responses and reopening checks matched within this run. An unrelated public metadata lookup afterwards failed with HTTP 400, so this earlier workflow result is failure. Replaced by 49496196971.",
+    "means": {
+      "order": [
+        "A0",
+        "B1",
+        "B2",
+        "A3"
+      ],
+      "to_save": {
+        "wall_s": [
+          0.05815,
+          0.0674,
+          15.91927
+        ],
+        "parent_cpu_s": [
+          0.06056,
+          0.06677,
+          10.25512
+        ],
+        "child_cpu_s": [
+          0,
+          0,
+          null
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          139264,
+          102400,
+          -26.47059
+        ],
+        "rchar": [
+          221197.5,
+          202864.5,
+          -8.28807
+        ],
+        "wchar": [
+          133135,
+          104735,
+          -21.33173
+        ],
+        "syscr": [
+          68,
+          63,
+          -7.35294
+        ],
+        "syscw": [
+          82.5,
+          80,
+          -3.0303
+        ],
+        "total_cpu_s": [
+          0.06056,
+          0.06677,
+          10.25512
+        ]
+      },
+      "through_drain": {
+        "wall_s": [
+          7.04643,
+          7.02775,
+          -0.26513
+        ],
+        "parent_cpu_s": [
+          0.06588,
+          0.07272,
+          10.37987
+        ],
+        "child_cpu_s": [
+          20.50073,
+          20.4869,
+          -0.06744
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          139264,
+          102400,
+          -26.47059
+        ],
+        "rchar": [
+          108623500.5,
+          108607885.5,
+          -0.01438
+        ],
+        "wchar": [
+          245087,
+          216687,
+          -11.58772
+        ],
+        "syscr": [
+          11846,
+          11841,
+          -0.04221
+        ],
+        "syscw": [
+          117.5,
+          115,
+          -2.12766
+        ],
+        "total_cpu_s": [
+          20.5666,
+          20.55962,
+          -0.03397
+        ]
+      },
+      "verify": {
+        "wall_s": [
+          7.03383,
+          0.31514,
+          -95.5197
+        ],
+        "parent_cpu_s": [
+          0.02677,
+          0.31476,
+          1075.59432
+        ],
+        "child_cpu_s": [
+          20.52714,
+          0,
+          -100
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          0,
+          0,
+          null
+        ],
+        "rchar": [
+          108461368,
+          14825157,
+          -86.33139
+        ],
+        "wchar": [
+          126013,
+          0,
+          -100
+        ],
+        "syscr": [
+          11806,
+          3622,
+          -69.32068
+        ],
+        "syscw": [
+          71,
+          0,
+          -100
+        ],
+        "total_cpu_s": [
+          20.55392,
+          0.31476,
+          -98.46862
+        ]
+      },
+      "through_verify": {
+        "wall_s": [
+          14.08645,
+          7.34904,
+          -47.82901
+        ],
+        "parent_cpu_s": [
+          0.09884,
+          0.39363,
+          298.25471
+        ],
+        "child_cpu_s": [
+          41.02787,
+          20.4869,
+          -50.06589
+        ],
+        "physical_read_B": [
+          0,
+          0,
+          null
+        ],
+        "physical_write_B": [
+          139264,
+          102400,
+          -26.47059
+        ],
+        "rchar": [
+          217086787.5,
+          123434961.5,
+          -43.14027
+        ],
+        "wchar": [
+          371100,
+          216687,
+          -41.60954
+        ],
+        "syscr": [
+          23659,
+          15470,
+          -34.61262
+        ],
+        "syscw": [
+          188.5,
+          115,
+          -38.99204
+        ],
+        "total_cpu_s": [
+          41.12671,
+          20.88053,
+          -49.22879
+        ]
+      },
+      "parent_peak_KiB": [
+        292198,
+        300086,
+        2.69954
+      ],
+      "largest_child_peak_KiB": [
+        339592,
+        339660,
+        0.02002
+      ]
+    },
+    "samples": [
+      {
+        "label": "A0",
+        "source": "991f1c22f68dd75082139316048b2b37ad23b67b8fdd2494d85e433025baa856",
+        "bytes": 17940480,
+        "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+        "events": 37,
+        "editions": 18,
+        "review": "3d5ff93eb9743966b1e770f30964b1b062c2014f7e93298f4e5f80921c916151",
+        "to_save": [
+          0.058016,
+          0.060966,
+          0,
+          0,
+          176128,
+          239531,
+          161550,
+          73,
+          85
+        ],
+        "old_rejected": true,
+        "transferred": false,
+        "through_drain": [
+          7.138544,
+          0.066338,
+          20.761534,
+          0,
+          176128,
+          108641834,
+          273502,
+          11851,
+          120
+        ],
+        "verify": [
+          7.172384,
+          0.026741,
+          20.899011,
+          0,
+          0,
+          108461368,
+          126013,
+          11806,
+          71
+        ],
+        "through_verify": [
+          14.317232,
+          0.09938,
+          41.660545,
+          0,
+          176128,
+          217105121,
+          399515,
+          23664,
+          191
+        ],
+        "counters": {
+          "blobs_read": 49,
+          "bytes_read": 643793
+        },
+        "response": "5743586d489005e499e6108880d649080ee2bcf8f6460ae74a428a6ad1c38fd3",
+        "lineage": "59f0e39f539631c13a6d22da52f72a6f6e1fb66355525bf01e555d381e82a155",
+        "root": "b43098085458eb1867235cf00063bb1baacf12a19bbbb3f86178457575044a18",
+        "dispatch": [
+          [
+            11,
+            3
+          ],
+          [
+            11,
+            3
+          ]
+        ],
+        "rss_kib": 292348,
+        "child_max_kib": 340196
+      },
+      {
+        "label": "B1",
+        "source": "991f1c22f68dd75082139316048b2b37ad23b67b8fdd2494d85e433025baa856",
+        "bytes": 17940480,
+        "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+        "events": 37,
+        "editions": 18,
+        "review": "3d5ff93eb9743966b1e770f30964b1b062c2014f7e93298f4e5f80921c916151",
+        "to_save": [
+          0.069999,
+          0.068363,
+          0,
+          0,
+          102400,
+          202865,
+          104735,
+          63,
+          80
+        ],
+        "old_rejected": true,
+        "transferred": true,
+        "through_drain": [
+          7.059285,
+          0.074238,
+          20.573656,
+          0,
+          102400,
+          108607886,
+          216687,
+          11841,
+          115
+        ],
+        "verify": [
+          0.320645,
+          0.319921,
+          0,
+          0,
+          0,
+          14825157,
+          0,
+          3622,
+          0
+        ],
+        "through_verify": [
+          7.386017,
+          0.400245,
+          20.573656,
+          0,
+          102400,
+          123434962,
+          216687,
+          15470,
+          115
+        ],
+        "counters": {
+          "blobs_read": 75,
+          "bytes_read": 122884797,
+          "headers_read": 2
+        },
+        "response": "5743586d489005e499e6108880d649080ee2bcf8f6460ae74a428a6ad1c38fd3",
+        "lineage": "59f0e39f539631c13a6d22da52f72a6f6e1fb66355525bf01e555d381e82a155",
+        "root": "b43098085458eb1867235cf00063bb1baacf12a19bbbb3f86178457575044a18",
+        "dispatch": [
+          [
+            11,
+            3
+          ]
+        ],
+        "rss_kib": 302200,
+        "child_max_kib": 339296
+      },
+      {
+        "label": "B2",
+        "source": "991f1c22f68dd75082139316048b2b37ad23b67b8fdd2494d85e433025baa856",
+        "bytes": 17940480,
+        "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+        "events": 37,
+        "editions": 18,
+        "review": "3d5ff93eb9743966b1e770f30964b1b062c2014f7e93298f4e5f80921c916151",
+        "to_save": [
+          0.064807,
+          0.065178,
+          0,
+          0,
+          102400,
+          202864,
+          104735,
+          63,
+          80
+        ],
+        "old_rejected": true,
+        "transferred": true,
+        "through_drain": [
+          6.996216,
+          0.071193,
+          20.400148,
+          0,
+          102400,
+          108607885,
+          216687,
+          11841,
+          115
+        ],
+        "verify": [
+          0.309628,
+          0.309598,
+          0,
+          0,
+          0,
+          14825157,
+          0,
+          3622,
+          0
+        ],
+        "through_verify": [
+          7.312061,
+          0.387005,
+          20.400148,
+          0,
+          102400,
+          123434961,
+          216687,
+          15470,
+          115
+        ],
+        "counters": {
+          "blobs_read": 75,
+          "bytes_read": 122884797,
+          "headers_read": 2
+        },
+        "response": "5743586d489005e499e6108880d649080ee2bcf8f6460ae74a428a6ad1c38fd3",
+        "lineage": "59f0e39f539631c13a6d22da52f72a6f6e1fb66355525bf01e555d381e82a155",
+        "root": "b43098085458eb1867235cf00063bb1baacf12a19bbbb3f86178457575044a18",
+        "dispatch": [
+          [
+            11,
+            3
+          ]
+        ],
+        "rss_kib": 297972,
+        "child_max_kib": 340024
+      },
+      {
+        "label": "A3",
+        "source": "991f1c22f68dd75082139316048b2b37ad23b67b8fdd2494d85e433025baa856",
+        "bytes": 17940480,
+        "head": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+        "events": 37,
+        "editions": 18,
+        "review": "3d5ff93eb9743966b1e770f30964b1b062c2014f7e93298f4e5f80921c916151",
+        "to_save": [
+          0.058277,
+          0.060154,
+          0,
+          0,
+          102400,
+          202864,
+          104720,
+          63,
+          80
+        ],
+        "old_rejected": true,
+        "transferred": false,
+        "through_drain": [
+          6.954321,
+          0.065417,
+          20.23992,
+          0,
+          102400,
+          108605167,
+          216672,
+          11841,
+          115
+        ],
+        "verify": [
+          6.895267,
+          0.026808,
+          20.155277,
+          0,
+          0,
+          108461368,
+          126013,
+          11806,
+          71
+        ],
+        "through_verify": [
+          13.85566,
+          0.098295,
+          40.395197,
+          0,
+          102400,
+          217068454,
+          342685,
+          23654,
+          186
+        ],
+        "counters": {
+          "blobs_read": 49,
+          "bytes_read": 643793
+        },
+        "response": "5743586d489005e499e6108880d649080ee2bcf8f6460ae74a428a6ad1c38fd3",
+        "lineage": "59f0e39f539631c13a6d22da52f72a6f6e1fb66355525bf01e555d381e82a155",
+        "root": "b43098085458eb1867235cf00063bb1baacf12a19bbbb3f86178457575044a18",
+        "dispatch": [
+          [
+            11,
+            3
+          ],
+          [
+            11,
+            3
+          ]
+        ],
+        "rss_kib": 292048,
+        "child_max_kib": 338988
+      }
+    ]
+  }
+}

@@ -100,7 +100,7 @@
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
   ],
-  "as_of_utc": "2026-12-15T08:05:51.035Z",
+  "as_of_utc": "2026-12-15T08:39:49.796Z",
   "expanded": {
     "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
     "run": 49416803741,
@@ -253,6 +253,26 @@
         "run": 49491685286,
         "driver": "7c3cd7ee950702a283f2ec5ee24ed1e294344159",
         "status": "in_progress"
+      },
+      "fast": {
+        "run": 49491509347,
+        "job": 152369964829,
+        "passed": 5407,
+        "skipped": 5,
+        "overlap": 0
+      },
+      "sonar": {
+        "id": 152360041165,
+        "gate": "passed",
+        "open": "python:S9152",
+        "path": "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "line": 198,
+        "interpretation": "append_scope intentionally restores permission only after a successful yield. Interrupted writes must break the chain. observe clears the active scan in finally. No suppression."
+      },
+      "paired": {
+        "run": 49496196971,
+        "job": 152374735747,
+        "summary": "admin-save.json"
       }
     },
     "entry": {
@@ -262,15 +282,527 @@
       "early_trial": {
         "run": 49492977226,
         "driver": "2efa08cce0ff60d620134bdfbc3063f110ae81cc",
-        "status": "in_progress"
-      }
+        "status": "success",
+        "parent_control": {
+          "positive": 1,
+          "damage_rejected": 8,
+          "damage_tests_failed_as_expected": 23,
+          "excluded": 7,
+          "known_example": "changed_link",
+          "note": "Raw grep has 46 lines due to both traceback and pytest summary. Count cases once."
+        },
+        "isolated": {
+          "passed": 262,
+          "warnings": 255,
+          "seconds": 17.83
+        },
+        "joint": {
+          "tree": "2afae0fc52e398caf10390124756d5fb79249435",
+          "passed": 314,
+          "warnings": 711,
+          "seconds": 38.83
+        },
+        "job": 152363945944,
+        "result": "success",
+        "started": "2026-12-15T07:59:25Z",
+        "ended": "2026-12-15T08:33:22Z",
+        "notes": "Independent W8 lane on FAX v5. Includes #2230 and #2232, prior to #2234. W2 and W5 ran in native verification mode. W8 replay reopened the SQLite file from the beginning of the migrated history. Only the prefix of the 80-edition control is compared.",
+        "trees": [
+          "P8_RECHECK e5b0dd01f004916331419fd6d9b94f44c3b43087 c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+          "P8_TRANSFER f02cc544d64f0f6733b0544af9dc0bb02e3d4085 ea84c73ae81867f655c9121fc16dd20d32eb9ac3",
+          "P8_LINKED cc570c4cccfe977d9a30ca8eb898767712dc9e7c 2afae0fc52e398caf10390124756d5fb79249435"
+        ],
+        "failures": [],
+        "seconds_by_step": [
+          [
+            "Set up job",
+            2
+          ],
+          [
+            "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            7
+          ],
+          [
+            "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            5
+          ],
+          [
+            "Install locked dependencies",
+            5
+          ],
+          [
+            "Confirm the regression with a control and run the complete original input suite",
+            25
+          ],
+          [
+            "Build both detached trees and verify exact inputs",
+            9
+          ],
+          [
+            "Check the fixed test revision and prove only that file changed",
+            7
+          ],
+          [
+            "Add only the reviewed receipt changes and check both calendars",
+            44
+          ],
+          [
+            "Verify writer, private inputs and starting capacity",
+            6
+          ],
+          [
+            "Native prestart, eleven announcements, independent SQLite backup and restore",
+            93
+          ],
+          [
+            "Enter from the restored prestart database, play W1 and reopen",
+            1058
+          ],
+          [
+            "Verify source and migration, reopen an independent W2",
+            228
+          ],
+          [
+            "Verify Python and C++ on W2 to W5",
+            186
+          ],
+          [
+            "Check immutable prefix",
+            0
+          ],
+          [
+            "Confirm the early draws after restore and replay the recorded commands",
+            357
+          ],
+          [
+            "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            0
+          ],
+          [
+            "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            1
+          ],
+          [
+            "Complete job",
+            0
+          ]
+        ],
+        "restored": [
+          {
+            "point": "prestart",
+            "id": "saved-revision-82266873a5f054de92cd143398855100",
+            "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+            "database": {
+              "sha256": "9ab16acfba97a2187d659646926d05ab0879a2c864d125e89dda86dbee697c6a",
+              "size": 145711104
+            },
+            "manifest": "3b8e2aecf0cb5e6ae94029600fb34317e4570b627202aa680fd8b80a23747aa3"
+          },
+          {
+            "point": "W2-open",
+            "id": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+            "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+            "database": {
+              "sha256": "a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9",
+              "size": 15933440
+            },
+            "manifest": "50888a192d788e7bc141ad67d26eacf10fe26fe679f8386cb51c32e11e4d9dd2"
+          }
+        ],
+        "cost_columns": [
+          "stage",
+          "elapsed_s",
+          "user_s",
+          "system_s",
+          "max_rss_KiB",
+          "fs_inputs",
+          "fs_outputs"
+        ],
+        "costs": [
+          [
+            "prestart",
+            10.18,
+            9.35,
+            0.81,
+            354692,
+            0,
+            1143560
+          ],
+          [
+            "W2-open",
+            12.66,
+            11.93,
+            0.72,
+            433240,
+            0,
+            124848
+          ],
+          [
+            "W8",
+            153.02,
+            149.27,
+            3.58,
+            991896,
+            0,
+            263576
+          ],
+          [
+            "audit",
+            204.33,
+            200.63,
+            3.52,
+            916376,
+            0,
+            326544
+          ]
+        ],
+        "writer": [
+          {
+            "through": 2,
+            "mode": "verify",
+            "verified": 42838,
+            "calls": 42838,
+            "bytes": 145880785,
+            "composed_slots": 12,
+            "reused_results": 68
+          },
+          {
+            "through": 5,
+            "mode": "verify",
+            "verified": 168076,
+            "calls": 168076,
+            "bytes": 588582647,
+            "composed_slots": 42,
+            "reused_results": 340
+          },
+          {
+            "through": 8,
+            "mode": "on",
+            "calls": 171066,
+            "bytes": 597045113,
+            "composed_slots": 42,
+            "reused_results": 340
+          }
+        ],
+        "checkpoints": [
+          "MATCHED_PREFIX 23 48",
+          "P8_LINKED_PREFIX 40 85 ['gen2-saved-d962ebd921f455839becf016e3ba0912', '46389e96c5ddf8e1f5420d741d3625ff254e7ae4decc2754b7e0026dd4e3b2fa', 1]"
+        ],
+        "seal_columns": [
+          "through",
+          "revisions_after_migration",
+          "commands",
+          "terminal_saved_id",
+          "root"
+        ],
+        "seals": [
+          [
+            1,
+            0,
+            0,
+            "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+            "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014"
+          ],
+          [
+            2,
+            5,
+            11,
+            "gen2-saved-3f02e1d3b1df5e408ef982564fbc41a4",
+            "b2f1a5e05385ef24ae5929946879bb9cd85439e145e420b0e40a19d9ade49a2b"
+          ],
+          [
+            3,
+            11,
+            24,
+            "gen2-saved-266c8bbcd1aa5c358d6c6d4c3fdc5c42",
+            "5509d0124b47237218d461d1c796159011f1a6a25acf8caccd26930fedd61567"
+          ],
+          [
+            4,
+            17,
+            37,
+            "gen2-saved-f8a66a8b5b3655989eaead2ad2599400",
+            "e52c9f383cc6e9aba0cc240d0db793b0274ac44fe4bce0e6bf78d1439010a0f0"
+          ],
+          [
+            5,
+            22,
+            48,
+            "gen2-saved-ea89ac41582e5e2196e9d779273a6072",
+            "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182"
+          ],
+          [
+            6,
+            28,
+            61,
+            "gen2-saved-19ba83b1674259a398391839de09e647",
+            "d3140545d8591bdf44b43ae0b4ad070b54a6d5d988612fb6cc0ab127aa8e999f"
+          ],
+          [
+            7,
+            34,
+            74,
+            "gen2-saved-92f714519f975d9e804b38b51b97daeb",
+            "84392af2977536e1385c7da2a33c9394da5662b4c0bc3246b5c5658b91d3909d"
+          ],
+          [
+            8,
+            39,
+            85,
+            "gen2-saved-d962ebd921f455839becf016e3ba0912",
+            "46389e96c5ddf8e1f5420d741d3625ff254e7ae4decc2754b7e0026dd4e3b2fa"
+          ]
+        ],
+        "audit": {
+          "revisions": 39,
+          "steps": 85,
+          "head": "gen2-saved-d962ebd921f455839becf016e3ba0912",
+          "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+          "anchor": "not-used"
+        },
+        "comparison": null
+      },
+      "fast": {
+        "run": 49493077546,
+        "job": 152379376706,
+        "passed": 5404,
+        "skipped": 5,
+        "overlap": 0
+      },
+      "migration": 49493077488,
+      "migration_checks": [
+        11,
+        24
+      ]
     },
     "cold_validation_experiment": {
       "run": 49493691883,
       "driver": "e46e530657a3bd4cc84c1db35e3551232a60650f",
       "code": "a4353e1221c4cd50089c6acc84454886727eab67",
-      "status": "pending",
+      "status": "completed, excluded",
       "production": false
+    },
+    "windows": {
+      "run": 49494707242,
+      "job": 152369698438,
+      "driver": "4216f82dcb0752756e02e38684bff71871d61587",
+      "runner": "windows-2022",
+      "python": "3.12",
+      "admin_tree": "ea84c73ae81867f655c9121fc16dd20d32eb9ac3",
+      "joint_tree": "2afae0fc52e398caf10390124756d5fb79249435",
+      "fax": {
+        "passed": 314,
+        "seconds": 59.48,
+        "warnings": 711
+      },
+      "admin_and_history": {
+        "passed": 117,
+        "seconds": 119.9,
+        "warnings": 226
+      },
+      "note": "Temporary checkout including #2230 and #2232, not the full season, no desktop PC timings. No code change to buuk."
+    },
+    "prestart": {
+      "run": 49494571609,
+      "job": 152369245741,
+      "driver": "ad7fdc21f71b3caca9b2b3d98537c11412399cf5",
+      "subject": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "method": "Two fresh independent checkouts and private paths. Both restored files matched their own archive SHA-256. Compared PRAGMA integrity_check, schema, every row by primary key or rowid, all values including types, and page bytes. Only ISO date/time string differences in the logical comparison. No original overnight database was available.",
+      "changed": {
+        "branch_revision_audit_events": {
+          "differing_values": {
+            "created_at": 4
+          },
+          "not_two_timestamps": {},
+          "rows": 4
+        },
+        "branch_saved_revisions": {
+          "differing_values": {
+            "created_at": 5
+          },
+          "not_two_timestamps": {},
+          "rows": 5
+        },
+        "branch_working_drafts": {
+          "differing_values": {
+            "updated_at": 1
+          },
+          "not_two_timestamps": {},
+          "rows": 1
+        }
+      },
+      "different_pages": 27,
+      "equal_revisions": 5,
+      "free_pages": [
+        0,
+        0
+      ],
+      "non_datetime_differences": 0,
+      "page_size": 4096,
+      "pages": [
+        35574,
+        35574
+      ],
+      "retained": false,
+      "rows": 28,
+      "schema_equal": true,
+      "scope_equal": true,
+      "source_files": [
+        {
+          "sha256": "024820b5573691da04f7c4a9417e339b428fb56111575671c25a358694fb0806",
+          "size": 145711104
+        },
+        {
+          "sha256": "da5e7413bdf676ec4eda1abf56d85be6cb4f2d7590203e39ecaf7698fb2b3d17",
+          "size": 145711104
+        }
+      ],
+      "sqlite": "3.46.1",
+      "tables": 112,
+      "verification_equal": true
+    },
+    "review25": {
+      "run": 49496132054,
+      "job": 152374513584,
+      "driver": "5a8054d96c43b058a65c27f84efb5ce8bb5954d7",
+      "sha": "44a99a8d89a9b652b61e1e2a10342a5dcf94b4c3",
+      "tree": "24eda80c621086344e36d0f1d6c92c221c5ea0d4",
+      "ubuntu": true,
+      "vs_buuk": {
+        "files": 220,
+        "insertions": 28144,
+        "deletions": 592
+      },
+      "backend": {
+        "passed": 651,
+        "seconds": 304.22,
+        "warnings": 1210,
+        "modules": 45
+      },
+      "web": {
+        "suite": "src/pages/gen2",
+        "passed": 12,
+        "build": true
+      },
+      "precursor": {
+        "run": 49495865830,
+        "issue": "The original setup failed while fetching repositories. The verified driver fetches the complete pin list before building its temporary trees."
+      },
+      "excluded": [
+        "Storage",
+        "Test Suite 2.2",
+        "original serial-release experiment",
+        "validator-only trial",
+        "W61 selection guard"
+      ],
+      "targets": "integration-map.json"
+    },
+    "finals": {
+      "pr": 2234,
+      "base_pr": 2211,
+      "head": "3226224eff237186dce135729e43902e2689b5b6",
+      "control_pr": 2211,
+      "control": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "diagnostic": "6c58108b4ced6b124a73757c458638e3cc5b4166",
+      "run": 49498049776,
+      "job": 152381068118,
+      "status": "success",
+      "method": "Controlled nominations with actual field selection and draw logic in #2211. Adjusted original test fixture supplies a valid CalendarTourCommit. A separate injected test verified the same valid receipt, selection and native announcement on both codes. Compare only the 28 mutation assertions on the earlier code. The original authority still rejects 13 cases and 15 went through, including overlap between the reader and adoption tests. No claim of spontaneous physical corruption.",
+      "proof_columns": [
+        "receipt",
+        "entry",
+        "publication",
+        "race",
+        "selection"
+      ],
+      "valid_fingerprints": [
+        "73a77fce8ca0e3a48b8e9dc619314bbcbfe2d11c80de05643f89ca0c5be8d849",
+        "860c9290575c22cbd83abc8b9366e7e1369e8aa4f68cd973e82e26ee5ae88f89",
+        "7c45c6e6b948cff92cb3822b60db726a1a8cfa190cf73dd16eb49df4b6b54efa",
+        "cca7f007ae75d02f543804d04218a5bb3262ba0d8e118e5f63a30dc0df9bc58c",
+        "11b665503373254ee9fbb09bc409437be0663924ad2d4d5d42e8daff2e5727a7"
+      ],
+      "control_failures": [
+        "reader-request-explicit_confirmation-None",
+        "reader-request-explicit_confirmation-False",
+        "reader-request-explicit_confirmation-1",
+        "reader-request-explicit_confirmation-true",
+        "reader-request-expected_preview_fingerprint-incomplete",
+        "reader-command-edition_id-FAX-ACCEPT-WT-FINALS",
+        "adoption-request-explicit_confirmation-None",
+        "adoption-request-explicit_confirmation-False",
+        "adoption-request-explicit_confirmation-1",
+        "adoption-request-explicit_confirmation-true",
+        "adoption-request-expected_preview_fingerprint-incomplete",
+        "adoption-command-edition_id-FAX-ACCEPT-WT-FINALS",
+        "adoption-command-command_id-foreign",
+        "adoption-result-command_id-foreign",
+        "adoption-entry-draws-bad11"
+      ],
+      "control_rejected": 13,
+      "control_admitted": 15,
+      "isolated": {
+        "passed": 162,
+        "seconds": 28.5,
+        "warnings": 413
+      },
+      "migration": {
+        "run": 49498311333,
+        "job": 152381979617,
+        "passed": [
+          11,
+          24
+        ]
+      },
+      "qualification_geometry": {
+        "run": 49498311226,
+        "job": 152381980229,
+        "passed": [
+          24,
+          205
+        ],
+        "source_editions": 80,
+        "potential_matches": 3440,
+        "simulated": 0
+      }
+    },
+    "review26": {
+      "run": 49498049776,
+      "job": 152381068118,
+      "driver": "6c58108b4ced6b124a73757c458638e3cc5b4166",
+      "sha": "2e9fe50d957195e263ac2abec88691f296a2801f",
+      "tree": "c2e71cd8385af04333ff938f872b80f5f4f79861",
+      "ubuntu": true,
+      "vs_buuk": {
+        "files": 221,
+        "insertions": 28259,
+        "deletions": 592
+      },
+      "backend": {
+        "passed": 684,
+        "seconds": 293.17,
+        "warnings": 1210,
+        "modules": 45
+      },
+      "web": {
+        "suite": "src/pages/gen2",
+        "passed": 12,
+        "build": true
+      },
+      "excluded": [
+        "Storage",
+        "Test Suite 2.2",
+        "serial-release experiment",
+        "validator-only trial"
+      ],
+      "targets": "integration-map.json"
+    },
+    "joint_season": {
+      "run": 49498740815,
+      "job": 152383451892,
+      "driver": "384a36a88cbd071a2089c78c4324641ff8079f31",
+      "expected_tree": "c2e71cd8385af04333ff938f872b80f5f4f79861",
+      "status": "in_progress"
     }
   }
 }

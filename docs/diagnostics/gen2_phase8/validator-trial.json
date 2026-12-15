@@ -1,0 +1,409 @@
+{
+  "phase": 8,
+  "run": 49493691883,
+  "job": 152366302233,
+  "driver": "e46e530657a3bd4cc84c1db35e3551232a60650f",
+  "control_pr": 2196,
+  "control": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+  "trial": "a4353e1221c4cd50089c6acc84454886727eab67",
+  "decision": "Exclude. No improvement on this input. No PR or change to the integration tree.",
+  "provenance": "Synthetic controlled W52 prefix, width 52, 256 players, three weeks, eight editions scheduled per week of size 8. Serial closed history. New Python 3.11.16 process and an identical private SQLite clone on each pass. Each timing mode uses ABBA BAAB. One separate C++ verification. No browser, simulation throughput, or Windows inference.",
+  "pass": {
+    "orders": [
+      27,
+      27
+    ],
+    "golden_and_domain": 54,
+    "negative": [
+      "P8NEG changed-old-event G2IntegrityError",
+      "P8NEG missing-segment G2IntegrityError",
+      "P8NEG substitute-real-segment G2IntegrityError",
+      "P8NEG stale-index-ignored 62",
+      "P8NEG foreign-run G2IntegrityError",
+      "P8NEG foreign-branch G2IntegrityError",
+      "P8NEG altered-result-with-fresh-blob-hash ValidationError",
+      "P8NEG rollback-reverified 10"
+    ],
+    "parity": 17,
+    "writer": {
+      "verified": 17184,
+      "calls": 17184,
+      "bytes": 91034601
+    }
+  },
+  "columns": [
+    "arm",
+    "writer_mode",
+    "editions",
+    "events",
+    [
+      "wall_s",
+      "cpu_s",
+      "read_bytes",
+      "write_bytes",
+      "rchar",
+      "wchar"
+    ],
+    "parent_peak_kib",
+    "proof",
+    "writer_counts"
+  ],
+  "samples": [
+    [
+      "baseline",
+      "off",
+      10,
+      9,
+      [
+        4.20803,
+        4.20773,
+        0,
+        0,
+        6527469,
+        0
+      ],
+      499740,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "candidate",
+      "off",
+      10,
+      9,
+      [
+        4.25959,
+        4.2581,
+        0,
+        0,
+        6527472,
+        0
+      ],
+      503180,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "candidate",
+      "off",
+      10,
+      9,
+      [
+        4.20175,
+        4.2007,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      503568,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "baseline",
+      "off",
+      10,
+      9,
+      [
+        4.14157,
+        4.14131,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501352,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "candidate",
+      "off",
+      10,
+      9,
+      [
+        4.15236,
+        4.15179,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501252,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "baseline",
+      "off",
+      10,
+      9,
+      [
+        4.14156,
+        4.14119,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501408,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "baseline",
+      "off",
+      10,
+      9,
+      [
+        4.02962,
+        4.02937,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501332,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "candidate",
+      "off",
+      10,
+      9,
+      [
+        3.97161,
+        3.96774,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501736,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {}
+    ],
+    [
+      "baseline",
+      "on",
+      10,
+      9,
+      [
+        3.32442,
+        3.32419,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501872,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "candidate",
+      "on",
+      10,
+      9,
+      [
+        3.42868,
+        3.42848,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501988,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "candidate",
+      "on",
+      10,
+      9,
+      [
+        3.38516,
+        3.38492,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501556,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "baseline",
+      "on",
+      10,
+      9,
+      [
+        3.51418,
+        3.51391,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501340,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "candidate",
+      "on",
+      10,
+      9,
+      [
+        3.63584,
+        3.63559,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501760,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "baseline",
+      "on",
+      10,
+      9,
+      [
+        3.35586,
+        3.3556,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      500184,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "baseline",
+      "on",
+      10,
+      9,
+      [
+        3.52101,
+        3.51905,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      499756,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "candidate",
+      "on",
+      10,
+      9,
+      [
+        3.38025,
+        3.37996,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      500904,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ],
+    [
+      "candidate",
+      "verify",
+      10,
+      9,
+      [
+        4.56646,
+        4.56593,
+        0,
+        0,
+        6527467,
+        0
+      ],
+      501500,
+      "310e55e5804fd61302fb1e6f77f3f2f26bb96a9003d486731dba2878c491737c",
+      {
+        "verified": 17184,
+        "calls": 17184,
+        "bytes": 91034601
+      }
+    ]
+  ],
+  "metrics": {
+    "off": {
+      "wall_s": [
+        4.13019,
+        4.14633,
+        0.3906
+      ],
+      "cpu_s": [
+        4.1299,
+        4.14458,
+        0.35552
+      ],
+      "peak_kib": [
+        500958,
+        502434,
+        0.29464
+      ]
+    },
+    "on": {
+      "wall_s": [
+        3.42887,
+        3.45748,
+        0.83453
+      ],
+      "cpu_s": [
+        3.42819,
+        3.45724,
+        0.84739
+      ],
+      "peak_kib": [
+        500788,
+        501552,
+        0.15256
+      ]
+    }
+  },
+  "profiling": "Separate profiles, not part of timings.",
+  "sqlite_sha256": "cfe11fbb29234593b53a4158386c3e3b8c0c2da4bf9515bc299025a57186412b",
+  "sqlite_bytes": 8384512
+}

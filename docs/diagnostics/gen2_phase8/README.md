@@ -2,13 +2,19 @@
 
 Interní předání pro vlastníka projektu k 15. prosinci 2026. [Stav a přesná SHA](status.json) · [Základ a výstup kontrol](foundation.json) · [Revize #2189](integration.md) · [Phase 7](https://github.com/Jasmetk0/squash-tour-beta/blob/038348c85d13369fbbd9b2c5f1c0adb5c29e003b/docs/diagnostics/gen2_phase7/README.md)
 
-Základ `642e209574408af660c8c44713e6e6133812aad9` obsahuje devět základních změn z #2192. #2189 na `60c378bf209b559c3809a7a6c0225aba5ee52089` již obsahuje #2169. Žádnou z nich podruhé nepřidávat. GitHub u #2189 vrací i dřívější pomocný commit nad 43fb8b90. Jeho kontroly nedokládají akceptaci aktuální dvojice. Všechny nové PR jsou návrhy. Rozhodnutí o merge zůstává vlastníkovi.
+Základ `642e209574408af660c8c44713e6e6133812aad9` obsahuje samostatně začleněné #2171 a osm změn z #2192. #2189 na `60c378bf209b559c3809a7a6c0225aba5ee52089` již obsahuje #2169. Žádnou z nich podruhé nepřidávat. GitHub u #2189 vrací i dřívější pomocný commit nad 43fb8b90. Jeho kontroly nedokládají akceptaci aktuální dvojice. Všechny nové PR jsou návrhy. Rozhodnutí o merge zůstává vlastníkovi.
 
-## Výsledek společných testů
+## Aktuální výsledek
+
+[Společná sestava 26 návrhů](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49498049776/job/152381068118) prošla 684 testy backendu, 12 testy klienta a sestavením webu. [Přehled přesných vstupů a překryvů](integration-map.json) rozlišuje dřívější sestavu 25 návrhů a následné přidání #2234. Změny na sedmi ze 14 kritických cest potřebují nové posouzení. CodeScene na #2189 stále neprošel.
+
+[Nové kontroly, výkon a omezení](followup.md) pokrývají #2230, #2232 a [#2234](https://github.com/Jasmetk0/squash-tour-beta/pull/2234). Při překryvu se Save v kontrolovaném W52 klesl celkový čas o 47 až 49 %. V čerstvé instanci se přínos neopakoval. Na FAXu souhlasil do W8 po obnově i nezávislý replay s 85 příkazy přes 39 revizí. V řízené zkoušce Finals bylo odstraněno 15 selhání z 28 zkoušek poškozených vstupů.
+
+## Původní noční měření
 
 [Průběh sezony a nové pokusy](season.md) · [Párová měření, ověřené stromy a neúspěchy](acceptance.json) · [Sériový režim](serial-release.json) · [Aktuální kontroly jednotlivých PR](checks.json)
 
-V obou nočních sestavách se shodují uložené revize, kořeny všech devíti obnov a přehrání 730 příkazů přes 336 revizí bez kotvy. Druhá sestava má dvě chyby. Zkouška předpokládala neprázdný seznam a Chrome na výchozím profilu po uložení nedokončil historii ve 120 s. [#2230](https://github.com/Jasmetk0/squash-tour-beta/pull/2230) zkouší využít hotovou kontrolu po opětovném ověření dat. [#2232](https://github.com/Jasmetk0/squash-tour-beta/pull/2232) řeší návaznost původních přihlášek a historických uzávěrek. Ani jeden z nich nebyl v nočním měření.
+V obou nočních sestavách se shodují uložené revize, kořeny všech devíti obnov a přehrání 730 příkazů přes 336 revizí bez kotvy. Druhá sestava má dvě chyby. Zkouška předpokládala neprázdný seznam a Chrome na výchozím profilu po uložení nedokončil historii ve 120 s. [#2230](https://github.com/Jasmetk0/squash-tour-beta/pull/2230) zkouší využít hotovou kontrolu po opětovném ověření dat. [#2232](https://github.com/Jasmetk0/squash-tour-beta/pull/2232) řeší návaznost původních přihlášek a historických uzávěrek. Oba návrhy i následný #2234 vznikly po nočním měření.
 
 ## Pořadí technické revize
 

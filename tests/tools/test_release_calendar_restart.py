@@ -147,9 +147,23 @@ def fixture_knockout(kind):
     return event
 
 
+def _boundary(kind):
+    return "finish-original-run" if kind == "extension" else "move-to-next-season"
+
+
+def _closure():
+    return {"run_id": RID, "branch_id": ACTIVE, "completed_week": {"season_index": 0, "week": 80},
+            "parent_command_id": "finish-original-run", "fingerprint": "b" * 64,
+            "closing_ranking": {"rows": [{"player_id": "3", "points": 100}]}}
+
+
 def fixture_tour(kind):
     event = fixture_knockout(kind)
     return {"run_id": RID, "branch_id": ACTIVE, "week": {"season_index": 1, "week": 1},
+            "transitions": [{"command_id": "move-to-next-season",
+                             "completed_week": {"season_index": 0, "week": 80},
+                             "target_week": {"season_index": 1, "week": 1},
+                             "public_event": {"kind": "season_transition_completed"}}],
             "editions": [{"edition": {"edition_id": event["tournament_id"]}, "result_confirmed": True,
                           "tournament_fingerprint": sporting_hash(event)}]}
 
@@ -168,6 +182,8 @@ def fixture_saved_revision(revision, bid, clock, kind):
               "payload": {"run": {"run_calendar": old_clock if revision in {"initial", "source-before"} else clock},
                           "content": {"fixture": "guard-only"}}}
     if revision == "active-head":
+        if kind == "extension":
+            fields["payload"]["run"]["native_branch_closures"] = {ACTIVE: _closure()}
         fields["payload"]["content"]["native_fork_runtime"] = {
             "state": {"tour": fixture_tour(kind), "tournaments": [fixture_knockout(kind)]},
         }
@@ -221,8 +237,13 @@ def fixture_branch_tour(branch, clock, task_views):
 
 
 def fixture_signed_season(kind):
+    extra = {"next_season_index": 1}
+    if kind == "extension":
+        extra = {"next_season_index": None, "closure_marker_fingerprint": _closure()["fingerprint"],
+                 "closing_ranking": _closure()["closing_ranking"]}
     return {"run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
-            "selected": {"run_id": RID, "branch_id": ACTIVE, "boundary_command_id": "close",
+            "selected": {**extra, "season_label": "2100/2101",
+                         "run_id": RID, "branch_id": ACTIVE, "boundary_command_id": _boundary(kind),
                          "source_tour_fingerprint": sporting_hash(fixture_tour(kind)),
                          "season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
                          "editions": [{"edition_id": "worker-cup" if kind == "worker" else "terminal-cup",
@@ -250,7 +271,9 @@ def fixture_snapshot(identities, clock, task_views, kind):
     state["seasons"] = {
         "run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
         "source_tour_fingerprint": source,
-        "seasons": [{"season_index": 0, "boundary_command_id": "close", "leading_player": {"player_id": "3"},
+        "seasons": [{"season_index": 0, "boundary_command_id": _boundary(kind),
+                     "season_label": "2100/2101",
+                     "leading_player": {"player_id": "3", "awarded_points": 100, "titles": 1},
                      "source_tour_fingerprint": source}],
     }
     state["season"] = fixture_signed_season(kind)
@@ -262,6 +285,8 @@ def fixture_snapshot(identities, clock, task_views, kind):
 def fixture_report(root, database, identities, kind):
     database_hash = hashlib.sha256(database.read_bytes()).hexdigest()
     return {"schema_version": "prealpha_calendar_restart.v2", "tested_sha": SHA,
+            "started_at_utc": "2026-12-12T10:00:00+00:00",
+            "finished_at_utc": "2026-12-12T10:03:01+00:00", "elapsed_seconds": 181.0,
             "kind": kind, "status": "passed", "release_approved": False, "error": None,
             "source_before": SHA, "source_after": SHA,
             "configuration": {"calendar": fixture_clock(kind), "http_timeout_seconds": 120,
@@ -946,14 +971,27 @@ def test_same_main_and_later_wal_cannot_prove_a_read_only_reopen(tmp_path):
         record_retention(database, root.parent, {}, report["sqlite"])
 
 
+def _component_reader(root, kind, files):
+    command = {"id": "restart", "started_at_utc": "2026-12-12T09:59:59+00:00",
+               "finished_at_utc": "2026-12-12T10:03:02+00:00", "elapsed_seconds": 183.0}
+    path = persist(root.parent, {"evidence": {"restart": {"path": "restart/result.json"}}, "commands": [command]})
+    reader = CalendarEvidence(path, SHA)
+    reader.plan = {"restart_kind": kind}
+    reader.execution_root = root.parent
+    reader.files = {row["path"]: row for row in files.values()}
+    for item in root.rglob("*"):
+        if item.is_file():
+            relative = item.relative_to(root.parent).as_posix()
+            reader.files[relative] = {"path": relative, "sha256": hashlib.sha256(item.read_bytes()).hexdigest(),
+                                      "bytes": item.stat().st_size}
+    return reader
+
+
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("missing", ["", "-wal", "-shm"])
 def test_restart_entrypoint_must_use_component_manifest(tmp_path, missing):
     root, _, _, files = _with_wal(tmp_path)
-    path = persist(root.parent, {"evidence": {"restart": {"path": "restart/result.json"}}})
-    reader = CalendarEvidence(path, SHA)
-    reader.plan = {"restart_kind": "worker"}
-    reader.files = {row["path"]: row for row in files.values()}
+    reader = _component_reader(root, "worker", files)
     reader.restart()
     assert reader.observed["restart"]["status"] == "passed"
     del reader.files[files[missing]["path"]]
@@ -1069,3 +1107,100 @@ def test_internal_consistency_is_insufficient_for_another_edition(change, messag
     check_restart_cup(detail, tour, selected)
     with pytest.raises(ValueError, match=message):
         check_cup_source(detail, tour, selected, state["seasons"])
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("role, change, reason", [
+    ("seasons", lambda r: r["seasons"][0]["leading_player"].update(awarded_points=60), "champion points"),
+    ("seasons", lambda r: r["seasons"][0]["leading_player"].update(titles=True), "champion titles"),
+    ("season", lambda r: r["selected"].update(season_label="2099/2100"), "season label"),
+    ("season", lambda r: r["selected"].update(next_season_index=1), "became a transition"),
+    ("season", lambda r: r["selected"].update(closure_marker_fingerprint="e" * 64), "Closure fingerprint"),
+    ("season", lambda r: r["selected"]["closing_ranking"]["rows"][0].update(points=60), "Closed ranking"),
+])
+def test_original_terminal_closure_survives_extension_without_reinterpretation(tmp_path, role, change, reason):
+    root, report = fixture(tmp_path, "extension")
+    mutate_http(root, report, role, lambda c: change(c["response"]))
+    with pytest.raises(ValueError, match=reason):
+        validate_restart_report(root / "result.json", SHA, "extension")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind, wrong, reason", [
+    ("worker", None, "Signed W80 command"),
+    ("worker", "finish-original-run", "Signed W80 command"),
+    ("extension", None, "Original closure command"),
+    ("extension", "move-to-next-season", "Original closure command"),
+])
+def test_two_consistent_claims_must_identify_the_actual_season_boundary(tmp_path, kind, wrong, reason):
+    root, report = fixture(tmp_path, kind)
+    mutate_http(root, report, "season", lambda c: c["response"]["selected"].update(boundary_command_id=wrong))
+    mutate_http(root, report, "seasons", lambda c: c["response"]["seasons"][0].update(boundary_command_id=wrong))
+    with pytest.raises(ValueError, match=reason):
+        validate_restart_report(root / "result.json", SHA, kind)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("updates, reason", [
+    ({"next_season_index": True}, "target season"),
+    ({"closing_ranking": {}}, "Unexpected terminal closure"),
+])
+def test_worker_closes_by_transition_instead_of_the_extension_marker(tmp_path, updates, reason):
+    root, report = fixture(tmp_path)
+    mutate_http(root, report, "season", lambda c: c["response"]["selected"].update(updates))
+    with pytest.raises(ValueError, match=reason):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+def _foreign_root(report):
+    wrong = str(Path(report["database_path_at_execution"]).parent.parent.parent.parent /
+                "other" / report["database_source"]["path"])
+    report["database_path_at_execution"] = wrong
+    for process in report["processes"]:
+        process["database_path"] = wrong
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (_foreign_root, "execution root"),
+    (lambda r: r.update(started_at_utc="2026-12-11T10:00:00+00:00"), "outside command"),
+    (lambda r: r.update(finished_at_utc="2026-12-12T10:04:00+00:00"), "outside command"),
+    (lambda r: r.update(elapsed_seconds=1), "Restart clocks disagree"),
+    (lambda r: r.update(elapsed_seconds=190), "duration exceeds"),
+    (lambda r: r.update(elapsed_seconds=True), "elapsed time"),
+    (lambda r: r["processes"][0].update(started_at_utc="2026-12-12T09:59:59+00:00"), "probe interval"),
+    (lambda r: r["processes"][1].update(platform="win32", termination_method="TerminateProcess", returncode=1),
+     "platform"),
+    (lambda r: r["processes"][1].update(log=r["processes"][0]["log"]), "log role"),
+    (lambda r: r["processes"][1].update(source_files=r["processes"][0]["source_files"]), "input manifest role"),
+])
+def test_restart_is_bound_to_the_executed_component(tmp_path, change, message):
+    root, report, _, files = _with_wal(tmp_path)
+    change(report)
+    persist(root, report)
+    reader = _component_reader(root, "worker", files)
+    with pytest.raises(ValueError, match=message):
+        reader.restart()
+
+
+@pytest.mark.pr_critical
+def test_component_retains_the_original_execution_root_after_relocation(tmp_path):
+    root, _, _, files = _with_wal(tmp_path)
+    target = tmp_path / "moved"
+    shutil.copytree(root.parent, target)
+    reader = _component_reader(target / "restart", "worker", files)
+    reader.execution_root = root.parent
+    reader.restart()
+    assert reader.observed["restart"]["status"] == "passed"
+    del reader.files["restart/process-2/http-0001.json"]
+    with pytest.raises(ValueError, match="Unmanifested restart artifact"):
+        reader.restart()
+
+
+@pytest.mark.pr_critical
+def test_individually_plausible_get_times_must_fit_their_sequential_process(tmp_path):
+    root, report = fixture(tmp_path)
+    for role in ["run", "branches"]:
+        mutate_http(root, report, role, lambda c: c.update(elapsed_seconds=35))
+    with pytest.raises(ValueError, match="HTTP time exceeds"):
+        validate_restart_report(root / "result.json", SHA, "worker")

@@ -20,7 +20,7 @@ import traceback
 from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
-from tools.release_calendar_cup import check_cup_source, check_restart_cup
+from tools.release_calendar_cup import check_closed_boundary, check_cup_source, check_restart_cup
 from tools.release_calendar_retention import check_retention, record_retention, retained_copy
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
 from tools.release_w30_setup import copy_world_sources
@@ -337,6 +337,7 @@ def _check_signed_season(value, identity, kind):
     tour = value["tour:" + active]
     check_restart_cup(detail, tour, selected)
     check_cup_source(detail, tour, selected, value["seasons"])
+    check_closed_boundary(detail, selected, kind)
 
 
 def check_snapshot(value, identity, kind):
@@ -471,14 +472,16 @@ def _check_process_chronology(process, previous_stop):
 
 
 def _check_process_sources(root, process, index, source_manifest):
-    read_reference(root, process["log"], json_value=False)
+    log = read_reference(root, process["log"], json_value=False)
+    require(log.parent == root / f"process-{index + 1}" and log.suffix == ".log", "Wrong restart log role")
+    require(process["source_files"]["path"] == f"process-{index + 1}-sources.json", "Wrong input manifest role")
     manifest = read_reference(root, process["source_files"])
     require(manifest["source_directory"] == "config/world_packages/official_fax_world" and manifest["files"], "Missing World source copies")
     for item in manifest["files"]:
         require(item["path"].startswith(manifest["source_directory"] + "/"), "Foreign source copy")
         copied = safe_path(root, f"process-{index + 1}/" + item["path"])
         require(digest(copied) == item["sha256"] and copied.stat().st_size == item["bytes"], "Source copy bytes differ")
-    require(source_manifest is None or manifest == source_manifest, "Process source inputs changed")
+    require(source_manifest is None or _same_json(manifest, source_manifest), "Process source inputs changed")
     return manifest
 
 
@@ -497,16 +500,23 @@ def _read_process_snapshot(root, process, identity, kind):
     records = process["http"]
     require(isinstance(records, dict) and records, "Missing raw HTTP evidence")
     consumed = set()
+    elapsed = []
 
     def read(role, route):
         require(role not in consumed, "Repeated HTTP evidence role")
         consumed.add(role)
         capture = read_reference(root, records[role])
+        prefix = f"process-{process['index'] + 1}/http-"
+        require(re.fullmatch(prefix + r"[0-9]{4}\.json", records[role]["path"]), "Wrong HTTP evidence phase")
         _check_capture(capture, process, route)
+        elapsed.append(capture["elapsed_seconds"])
         return capture["response"]
 
     state = snapshot(read, identity)
     require(consumed == set(records), "Unexpected HTTP evidence roles")
+    opened = datetime.fromisoformat(process["started_at_utc"])
+    stopped = datetime.fromisoformat(process["stopped_at_utc"])
+    require(sum(elapsed) <= (stopped - opened).total_seconds() + 1, "HTTP time exceeds process duration")
     check_snapshot(state, identity, kind)
     require(fingerprint(state) == process["snapshot_sha256"], "Snapshot fingerprint differs")
     return state

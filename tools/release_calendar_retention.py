@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from pathlib import Path
 
-from tools.release_calendar_checks import sqlite_evidence_copy
+from tools.release_calendar_checks import seconds, sqlite_evidence_copy, timestamp
 from tools.release_evidence import artifact
 from tools.release_standalone import _json_bytes, require
 
@@ -64,3 +64,31 @@ def _same_copies(source, copied):
         return {key: (ref["bytes"], ref["sha256"]) if ref else None for key, ref in records.items()}
 
     return signatures(source) == signatures(copied)
+
+
+def check_execution(report, command, execution_root):
+    # Compare recorded paths, so the complete evidence tree can be relocated.
+    expected = execution_root / report["database_source"]["path"]
+    require(report["database_path_at_execution"] == str(expected), "Restart database execution root differs")
+    before = timestamp(command["started_at_utc"])
+    after = timestamp(command["finished_at_utc"])
+    start = timestamp(report.get("started_at_utc"))
+    finish = timestamp(report.get("finished_at_utc"))
+    require(before <= start < finish <= after, "Restart is outside command interval")
+    elapsed = seconds(report.get("elapsed_seconds"), "Invalid restart elapsed time")
+    require(0 < elapsed <= command["elapsed_seconds"] + 1, "Restart duration exceeds its command")
+    require(abs((finish - start).total_seconds() - elapsed) <= 1, "Restart clocks disagree")
+    for process in report["processes"]:
+        require(process["platform"] == "linux", "Unexpected process platform in Linux component")
+        opened = timestamp(process["started_at_utc"])
+        stopped = timestamp(process["stopped_at_utc"])
+        require(start <= opened < stopped <= finish, "Restart process outside probe interval")
+
+
+def check_manifest(root, files):
+    # CalendarEvidence.artifacts() already checks each listed hash. Ensure a
+    # fresh inventory cannot silently omit a capture, process log or input.
+    for path in (root / "restart").rglob("*"):
+        require(not path.is_symlink(), "Linked process evidence")
+        if path.is_file():
+            require(path.relative_to(root).as_posix() in files, "Unmanifested restart artifact")

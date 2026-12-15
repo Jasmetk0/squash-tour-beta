@@ -17,6 +17,7 @@ from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
 )
+from tools.release_calendar_retention import check_execution, check_manifest
 from tools.release_evidence import ROOT, artifact, json_digest, sha256_file, validate_sha
 
 SCHEMA = "prealpha_calendar_component.v1"
@@ -237,6 +238,8 @@ class CalendarEvidence:
         result = validate_restart_report(
             self.root / reference["path"], self.sha, self.plan["restart_kind"], manifest=self.files,
         )
+        check_manifest(self.root, self.files)
+        check_execution(result, self.report["commands"][-1], self.execution_root)
         self.observed["restart"] = {
             "status": result["status"], "kind": self.plan["restart_kind"],
             "basis": "separate_real_OS_process_probe_after_pytest",

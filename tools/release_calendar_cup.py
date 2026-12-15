@@ -104,8 +104,11 @@ def _check_archive(archive, selected, tour):
     require(archive["saved_head_revision_id"] == tour["saved_head_revision_id"], "Archive HEAD differs")
     record = archive["seasons"][0]
     require(record["boundary_command_id"] == selected["boundary_command_id"], "Season boundary differs")
-    leader = record["leading_player"]["player_id"]
-    require(leader == selected["editions"][0]["champion_player_id"], "Archive leader differs")
+    require(record["season_label"] == selected["season_label"] == "2100/2101", "Archive season label differs")
+    leader = record["leading_player"]
+    require(leader["player_id"] == selected["editions"][0]["champion_player_id"], "Archive leader differs")
+    require(_exact(leader["awarded_points"], POINTS["champion"]), "Archive champion points differ")
+    require(_exact(leader["titles"], 1), "Archive champion titles differ")
     # These are the fingerprints of the serialized state. The outer Tour
     # fingerprint includes other data, and the last ranking may predate the final.
     expected = canonical_hash(tour["state"])
@@ -159,3 +162,44 @@ def check_cup_source(detail, tour, selected, archive):
     _check_draw(event)
     _check_sources(event)
     _check_authority(tour, edition, event)
+
+
+def _position(row, season, week):
+    return _exact(row["season_index"], season) and _exact(row["week"], week)
+
+
+def _signed_boundary(row):
+    return (
+        _position(row["completed_week"], 0, 80)
+        and _position(row["target_week"], 1, 1)
+        and row["public_event"]["kind"] == "season_transition_completed"
+    )
+
+
+def _check_terminal_marker(marker, selected):
+    require(_scope(marker) == _scope(selected), "Closure scope differs")
+    require(_position(marker["completed_week"], 0, 80), "Closure position differs")
+    require(marker["parent_command_id"] == selected["boundary_command_id"] == "finish-original-run",
+            "Original closure command differs")
+    require(selected["next_season_index"] is None, "Original closure became a transition")
+    require(marker["fingerprint"] == selected["closure_marker_fingerprint"], "Closure fingerprint differs")
+    require(_json_bytes(marker["closing_ranking"]) == _json_bytes(selected["closing_ranking"]),
+            "Closed ranking differs from Saved marker")
+
+
+def check_closed_boundary(detail, selected, kind):
+    # The extension has since advanced to S2W1 as well. Only its earlier
+    # terminal marker can identify the original W80 closure and ranking.
+    if kind == "extension":
+        marker = detail["payload"]["run"]["native_branch_closures"][selected["branch_id"]]
+        _check_terminal_marker(marker, selected)
+        return
+    state = detail["payload"]["content"]["native_fork_runtime"]["state"]["tour"]
+    signed = [row for row in state["transitions"] if _signed_boundary(row)]
+    require(len(signed) == 1, "Missing or duplicate signed W80 boundary")
+    command = selected["boundary_command_id"]
+    require(isinstance(command, str) and command == signed[0]["command_id"] and command.strip(),
+            "Signed W80 command differs")
+    require(_exact(selected["next_season_index"], 1), "Signed W80 target season differs")
+    require("closure_marker_fingerprint" not in selected and "closing_ranking" not in selected,
+            "Unexpected terminal closure for worker")

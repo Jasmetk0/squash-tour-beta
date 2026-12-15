@@ -113,6 +113,13 @@ must agree with the retained lineage. The active Saved state binds the Tour,
 the confirmed four-player draw and the individual 100/60/30/30 awards. The
 closed-season archive and detail must agree with that same source. The last
 published weekly ranking may precede the final and is a distinct observation.
+The worker closes on a signed transition. The extension must retain its
+original terminal marker and closing ranking even after a later transition.
+The component verifier also compares the recorded database location with
+the execution root, checks Linux process provenance, checks probe and
+command times within one second for duration rounding and verifies that
+the component manifest accounts for every restart artifact. Byte snapshots
+cannot exclude a transient write restored between observations.
 These fixture-specific checks do not define a general points policy.
 
 ## What extension proves

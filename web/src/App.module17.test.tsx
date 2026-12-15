@@ -3487,12 +3487,15 @@ describe('Module 17 pages through routes', () => {
     expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('product-run-1')
     for (const reader of readers) expect(reader).not.toHaveBeenCalled()
     confirmBranch(context)
-    await waitFor(() => {
-      for (const reader of readers) {
-        expect(reader).toHaveBeenCalledTimes(1)
-        expect(reader).toHaveBeenCalledWith('product-run-1')
-      }
-    })
+    expect(await screen.findByLabelText('Active run summary fields')).toBeInTheDocument()
+    // The shell and Home may resolve the same Product Run independently.
+    for (const args of api.getViewerOfficialRunContext.mock.calls) {
+      expect(args).toEqual(['product-run-1'])
+    }
+    for (const reader of readers) {
+      expect(reader).toHaveBeenCalledTimes(1)
+      expect(reader).toHaveBeenCalledWith('product-run-1')
+    }
     for (const legacyReader of [api.getRun, api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots, api.getRunActivity, api.getFinalsSummary]) {
       expect(legacyReader).not.toHaveBeenCalled()
     }

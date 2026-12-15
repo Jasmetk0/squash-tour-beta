@@ -1,0 +1,348 @@
+{
+  "run": 49534010349,
+  "mode": "workflow_dispatch",
+  "pin": "6c159e0a024712df4a5b139189182a9cd3367b09",
+  "eligible_when_ready": {
+    "workflow": ".github/workflows/prealpha-native-full-simulation.yml",
+    "base_blob": "8a49f3445ea6feb42ff834055619671b8589d4e3",
+    "files": [
+      "docs/diagnostics/test_suite22_overnight/domain/README.md",
+      "docs/diagnostics/test_suite22_overnight/domain/contracts.json",
+      "docs/diagnostics/test_suite22_overnight/domain/observations.json.gz",
+      "docs/diagnostics/test_suite22_overnight/domain/prior-review.md",
+      "docs/diagnostics/test_suite22_overnight/domain/review-1b9.json",
+      "docs/diagnostics/test_suite22_overnight/domain/review-71d.json",
+      "tests/domain/test_calendar_postseason_knockout_version.py",
+      "tests/domain/test_calendar_season_closing.py",
+      "tests/domain/test_finals_engine.py",
+      "tests/domain/test_ranking_race_engine.py",
+      "tests/domain/test_world_tour_finals_race_replacement.py"
+    ],
+    "matches": [
+      {
+        "path": "tests/domain/test_calendar_season_closing.py",
+        "pattern": "tests/domain/test_calendar_season_closing.py",
+        "line": 55
+      }
+    ]
+  },
+  "summary": {
+    "id": 49534010349,
+    "status": "success",
+    "elapsed": 992,
+    "jobs_s": 4222,
+    "wait_s": 704,
+    "job_count": 12,
+    "shards_s": 0,
+    "max_shard_s": null,
+    "max_shard_q": null,
+    "active": []
+  },
+  "jobs": [
+    {
+      "job": 152505437169,
+      "name": "Native task Save / final closure / recovery / real SQLite",
+      "job_s": 329,
+      "wait_s": 2,
+      "reported": [
+        "56 passed, 4 deselected, 1942 warnings in 311.31s (0:05:11)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_full_simulation_tasks.py tests/api/test_native_full_simulation_prepared_step.py tests/infrastructure/test_native_dependency_read_snapshot.py tests/infrastructure/test_native_fork_source_projection.py -k 'not actual_match_points' --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 311.31,
+      "passed": 56,
+      "partial_names_in_warnings": [
+        "tests/api/test_native_full_simulation_tasks.py::test_native_task_real_transition_save_target_restart_and_original_replay",
+        "tests/api/test_native_full_simulation_tasks.py::test_native_task_reaches_real_final_closure_with_separate_approval_save_and_rollback",
+        "tests/api/test_native_full_simulation_tasks.py::test_native_child_rollback_commit_crash_exact_recovery_and_stale_concurrent_worker",
+        "tests/api/test_native_full_simulation_tasks.py::test_native_season_review_and_safe_pause_survive_restart_without_automatic_approval",
+        "tests/api/test_native_full_simulation_tasks.py::test_native_original_intent_survives_real_fork_horizon_save_and_independent_continuation",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[original]",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[fork]",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[global]",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_fork_progress_reuses_only_exact_authenticated_inputs",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_native_context_reuses_the_current_checkpoint_fingerprint",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_original_progress_reuses_only_exact_tour_and_receipt_inputs",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_task_calendar_rechecks_saved_v2_nodes_without_warm_materialization",
+        "tests/api/test_native_full_simulation_prepared_step.py::test_bounded_heartbeat_deferral_never_skips_renewal",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_small_actual_parent_reference_follows_snapshot_writes_and_rollback",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_physical_reads_reuse_one_snapshot_and_reread_after_external_commit",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_viewer_projection_and_its_physical_gate_share_one_read_snapshot",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_rehashed_actual_saved_bytes_invalidate_cached_rows_and_stale_orm",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_savepoint_rollback_invalidates_snapshot_even_without_total_changes_increment",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_direct_driver_write_invalidates_owner_reads_via_total_changes",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_current_head_proof_survives_history_walk_but_not_changed_actual_ancestor",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_completed_operation_proofs_follow_snapshot_writes_and_pending_orm",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_malformed_physical_json_fails_closed_without_caching",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_direct_driver_savepoint_rollback_and_transaction_restart_invalidate",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_stale_original_orm_cannot_reuse_completed_validation_after_sql_rehash",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_stale_loaded_owner_cannot_certify_changed_actual_origin",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_driver_rollback_from_another_context_invalidates_connection_snapshot",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_rows_loaded_in_the_same_snapshot_are_reused_but_older_loads_are_reread",
+        "tests/infrastructure/test_native_dependency_read_snapshot.py::test_in_memory_committed_value_does_not_replace_sqlite_snapshot"
+      ]
+    },
+    {
+      "job": 152505437337,
+      "name": "Native worker w61 / match / points / real Season Transition",
+      "job_s": 381,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 8 deselected, 1204 warnings in 360.03s (0:06:00)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_full_simulation_tasks.py -k 'w61' -vv -s --basetemp \"$RUNNER_TEMP/native-worker-w61\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 360.03,
+      "passed": 1,
+      "node": "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w61]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437374,
+      "name": "Native worker short / match / points / real Season Transition",
+      "job_s": 104,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 8 deselected, 341 warnings in 71.33s (0:01:11)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_full_simulation_tasks.py -k 'short' -vv -s --basetemp \"$RUNNER_TEMP/native-worker-short\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 71.33,
+      "passed": 1,
+      "node": "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[short]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437423,
+      "name": "Final-week Edition / Closing / restart / extension short-original",
+      "job_s": 201,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 5 deselected, 429 warnings in 181.66s (0:03:01)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'short-original' -vv -s --basetemp \"$RUNNER_TEMP/final-week-short-original\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 181.66,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-original]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437496,
+      "name": "Native worker w80 / match / points / real Season Transition",
+      "job_s": 609,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 8 deselected, 1538 warnings in 579.91s (0:09:39)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_full_simulation_tasks.py -k 'w80' -vv -s --basetemp \"$RUNNER_TEMP/native-worker-w80\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 579.91,
+      "passed": 1,
+      "node": "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437538,
+      "name": "Native Full Simulation / actual Admin Chromium",
+      "job_s": 103,
+      "wait_s": 107,
+      "reported": [],
+      "command": "python scripts/native_full_simulation_browser.py --root \"$RUNNER_TEMP/native-full-simulation\" --chromium \"$CHROME_BIN\"",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09"
+    },
+    {
+      "job": 152505437567,
+      "name": "Native worker w52 / match / points / real Season Transition",
+      "job_s": 347,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 8 deselected, 1059 warnings in 323.33s (0:05:23)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_full_simulation_tasks.py -k 'w52' -vv -s --basetemp \"$RUNNER_TEMP/native-worker-w52\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 323.33,
+      "passed": 1,
+      "node": "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w52]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437577,
+      "name": "Final-week Edition / Closing / restart / extension two_editions",
+      "job_s": 175,
+      "wait_s": 165,
+      "reported": [
+        "1 passed, 5 deselected, 358 warnings in 153.88s (0:02:33)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'two_editions' -vv -s --basetemp \"$RUNNER_TEMP/final-week-two_editions\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 153.88,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_two_editions_outgoing_best_one_counts_one_result_per_player",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437587,
+      "name": "Final-week Edition / Closing / restart / extension w61",
+      "job_s": 590,
+      "wait_s": 2,
+      "reported": [
+        "1 passed, 5 deselected, 1188 warnings in 565.78s (0:09:25)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'w61' -vv -s --basetemp \"$RUNNER_TEMP/final-week-w61\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 565.78,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w61]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437683,
+      "name": "Final-week Edition / Closing / restart / extension short-fork",
+      "job_s": 274,
+      "wait_s": 24,
+      "reported": [
+        "1 passed, 5 deselected, 437 warnings in 250.71s (0:04:10)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'short-fork' -vv -s --basetemp \"$RUNNER_TEMP/final-week-short-fork\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 250.71,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-fork]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437824,
+      "name": "Final-week Edition / Closing / restart / extension w80",
+      "job_s": 784,
+      "wait_s": 205,
+      "reported": [
+        "1 passed, 5 deselected, 1472 warnings in 762.77s (0:12:42)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'w80' -vv -s --basetemp \"$RUNNER_TEMP/final-week-w80\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 762.77,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w80]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    },
+    {
+      "job": 152505437836,
+      "name": "Final-week Edition / Closing / restart / extension w52",
+      "job_s": 325,
+      "wait_s": 189,
+      "reported": [
+        "1 passed, 5 deselected, 1141 warnings in 303.03s (0:05:03)"
+      ],
+      "command": "GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest tests/api/test_native_final_week_closing.py -k 'w52' -vv -s --basetemp \"$RUNNER_TEMP/final-week-w52\" --maxfail=1 --durations=10",
+      "checkout": "6c159e0a024712df4a5b139189182a9cd3367b09",
+      "pytest_s": 303.03,
+      "passed": 1,
+      "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w52]",
+      "platform": "Python 3.11.18, pytest-9.2.0, pluggy-1.7.0"
+    }
+  ],
+  "join": {
+    "other_head": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+    "other_run": 49533103052,
+    "matched_files": [
+      {
+        "path": "tests/api/test_native_full_simulation_tasks.py",
+        "blob": "2e91705663099850ea5b7e74832b6cdc3e2dc51d"
+      },
+      {
+        "path": "tests/api/test_native_final_week_closing.py",
+        "blob": "b3adac668d269c424af9488d62158a828c4987c2"
+      },
+      {
+        "path": ".github/workflows/prealpha-native-full-simulation.yml",
+        "blob": "8a49f3445ea6feb42ff834055619671b8589d4e3"
+      },
+      {
+        "path": "tests/api/conftest.py",
+        "blob": "e7443b2eca7171da0f49b61d37837b2a4ff052ee"
+      },
+      {
+        "path": "tests/conftest.py",
+        "blob": "5855edd80a6521cdf191ba12f68d57f225b5d5fd"
+      },
+      {
+        "path": "scripts/native_full_simulation_browser.py",
+        "blob": "37bb22e577b26882d1b6b300f47cd807400f617a"
+      }
+    ],
+    "observations": [
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-original]",
+        "native_job": 152505437423,
+        "calendar_job": 152502774334,
+        "calendar_component": "extension-final-short-original",
+        "native_job_s": 201,
+        "calendar_job_s": 236,
+        "calendar_second_processes": 0,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]",
+        "native_job": 152505437496,
+        "calendar_job": 152502774415,
+        "calendar_component": "w80-worker",
+        "native_job_s": 609,
+        "calendar_job_s": 647,
+        "calendar_second_processes": 2,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_two_editions_outgoing_best_one_counts_one_result_per_player",
+        "native_job": 152505437577,
+        "calendar_job": 152502774399,
+        "calendar_component": "extension-final-best-one",
+        "native_job_s": 175,
+        "calendar_job_s": 180,
+        "calendar_second_processes": 0,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w61]",
+        "native_job": 152505437587,
+        "calendar_job": 152502774426,
+        "calendar_component": "extension-final-w61",
+        "native_job_s": 590,
+        "calendar_job_s": 578,
+        "calendar_second_processes": 0,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-fork]",
+        "native_job": 152505437683,
+        "calendar_job": 152502774496,
+        "calendar_component": "extension-final-short-fork",
+        "native_job_s": 274,
+        "calendar_job_s": 285,
+        "calendar_second_processes": 0,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w80]",
+        "native_job": 152505437824,
+        "calendar_job": 152502774523,
+        "calendar_component": "extension-final-w80",
+        "native_job_s": 784,
+        "calendar_job_s": 1085,
+        "calendar_second_processes": 2,
+        "reusable": false
+      },
+      {
+        "node": "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w52]",
+        "native_job": 152505437836,
+        "calendar_job": 152502774416,
+        "calendar_component": "extension-final-w52",
+        "native_job_s": 325,
+        "calendar_job_s": 449,
+        "calendar_second_processes": 0,
+        "reusable": false
+      }
+    ],
+    "reuse": "Rejected. Different source SHA, floating pip install versus a locked environment, GITHUB_EVENT_NAME values and component verification. W80 calendar components require two additional process reopens. The group run has no full per-node report in its stdout. An unlisted ID in that group is not an exclusion proof."
+  }
+}

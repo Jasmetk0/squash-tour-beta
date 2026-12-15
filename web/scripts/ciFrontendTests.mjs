@@ -74,7 +74,7 @@ function resolveRelative(source, specifier, sources) {
 
 // Only bare specifiers with a known external owner are outside this source graph.
 const EXTERNAL = new Set([
-  'react', 'react-dom/client', 'react-router-dom', 'vitest', 'typescript', '@tanstack/react-query',
+  'react', 'react-dom/client', 'react-router-dom', 'vitest', '@tanstack/react-query',
   '@testing-library/react', '@testing-library/jest-dom', '@testing-library/user-event', 'path', 'node:path',
 ])
 const MODULE_METHODS = new Set(['mock', 'doMock', 'unmock', 'doUnmock', 'importActual', 'importMock'])
@@ -168,7 +168,8 @@ function dependencies(path, text, sources) {
       return
     }
     const value = specifier.text
-    if (['fs', 'node:fs', 'fs/promises', 'node:fs/promises'].includes(value)) always = true
+    // TypeScript exposes a filesystem through sys and compiler hosts too.
+    if (['fs', 'node:fs', 'fs/promises', 'node:fs/promises', 'typescript'].includes(value)) always = true
     else if (value.startsWith('.')) {
       const resolved = resolveRelative(path, value, sources)
       if (resolved) inputs.add(resolved)

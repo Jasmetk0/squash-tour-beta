@@ -40,6 +40,11 @@ test('changed sources, both matching extensions, re-exports, directory resolutio
 for (const snippet of [
   'const module = import("./a")', 'require("./a")', 'vi.mock("./a")', 'vi.doMock("./a")',
   'vi.importActual("./a")', 'type A = typeof import("./a")', 'import text from "./a.ts?raw"',
+  'import ts from "typescript"; ts.sys.readFile("src/a.ts")',
+  'import {sys as host} from "typescript"; host.readFile("src/a.ts")',
+  'export {sys as fileSystem} from "typescript"',
+  'const ts = require("typescript"); ts.createCompilerHost({}).readFile("src/a.ts")',
+  'const {sys} = await import("typescript"); sys.readFile("src/a.ts")',
   'const g = import.meta.glob("./*.tsx")', 'import {readFileSync} from "node:fs"',
   'import * as fs from "fs/promises"', 'new URL("./a.ts", import.meta.url)',
   'const meta = import.meta; new URL("./a.ts", meta.url)', 'vitest.importActual("./a")',

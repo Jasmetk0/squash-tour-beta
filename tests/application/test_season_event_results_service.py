@@ -6,7 +6,7 @@ import pytest
 
 from beta_engine.application.season_event_results_service import EventResultExtractRequest, SeasonEventResultsService
 from beta_engine.application.season_match_service import MatchPackageGenerateRequest, SeasonMatchRecord, SeasonMatchesRegistry
-from test_season_match_service import make_match_service
+from tests.application.test_season_match_service import make_match_service
 
 
 def _record(event_id: str, draw_type: str, round_number: int, pos: int, top: tuple[str, str, str] | None, bottom: tuple[str, str, str] | None, winner: str | None, loser: str | None, *, status: str = "completed", scoreline: str | None = "11-7, 11-8, 11-9") -> SeasonMatchRecord:

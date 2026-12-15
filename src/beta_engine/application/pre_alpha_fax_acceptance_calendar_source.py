@@ -9,12 +9,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from pydantic import BaseModel, ConfigDict
+
 from beta_engine.application.calendar_package_run_adapter import (
     CALENDAR_EVENT_ENTITY_KIND,
     CALENDAR_METADATA_ENTITY_ID,
     CALENDAR_METADATA_ENTITY_KIND,
     CALENDAR_SCOPE,
     CalendarPackageRunAdapter,
+)
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_KEY,
+    FaxReferenceFinalsPlan,
 )
 from beta_engine.application.season_calendar_service import (
     SeasonCalendarService,
@@ -24,11 +30,15 @@ from beta_engine.application.tournament_templates_service import (
     TournamentTemplatesConfigService,
 )
 from beta_engine.domain.calendar.season_weeks import season_week_to_calendar_position
+from beta_engine.domain.rankings.points import is_valid_ranking_point
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageEntity,
     PackageType,
     canonical_hash,
+)
+from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
+    build_fax_reference_bracket_topology,
 )
 from beta_engine.domain.tournaments.models import (
     SeasonCalendar,
@@ -41,6 +51,50 @@ PRE_ALPHA_FAX_ACCEPTANCE_CALENDAR_SCHEMA = "pre_alpha_fax_acceptance_calendar.v1
 PRE_ALPHA_FAX_ACCEPTANCE_EDITION_COUNT = 80
 PRE_ALPHA_FAX_ACCEPTANCE_SEASON = "2000/2001"
 PRE_ALPHA_FAX_ACCEPTANCE_SEASON_WEEKS = 61
+
+
+class FaxReferencePointBlocker(BaseModel):
+    """Separate physical Q/Main coverage from additional shared Calendar checks."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    event_id: str
+    season_week: int
+    category: str
+    missing_bracket_stages: tuple[str, ...]
+    invalid_bracket_stages: tuple[str, ...]
+    additional_calendar_gaps: tuple[str, ...]
+
+
+def fax_reference_point_blocker(event: SeasonCalendarEvent) -> FaxReferencePointBlocker | None:
+    """Check the captured Edition only. Neither fill awards nor relax Entry."""
+    required: tuple[str, ...] = ()
+    if (
+        event.ranking_status == "ranked"
+        and event.event_level_overrides.get("pre_alpha_release_fixture") is True
+        and event.qualification_draw_size > 0
+    ):
+        # The Saved Draw uses physical rounds. Gold admits 24 players, but its
+        # first Main round still needs the award for a 32-position bracket.
+        required = build_fax_reference_bracket_topology(event).ranked_point_stages
+    table = event.ranking_points_table
+    missing = tuple(stage for stage in required if stage not in table)
+    invalid = tuple(
+        stage for stage in required if stage in table and not is_valid_ranking_point(table[stage])
+    )
+    # Shared Entry currently asks for qualification_round even on Gold.
+    # Do not silently drop this separate precondition or invent a stage value.
+    additional = tuple(stage for stage in event.missing_required_point_stages if stage not in required)
+    if not (missing or invalid or additional):
+        return None
+    return FaxReferencePointBlocker(
+        event_id=event.event_id,
+        season_week=event.season_week,
+        category=event.category,
+        missing_bracket_stages=missing,
+        invalid_bracket_stages=invalid,
+        additional_calendar_gaps=additional,
+    )
 
 
 @dataclass(slots=True)
@@ -137,7 +191,8 @@ class PreAlphaFaxAcceptanceCalendarSource:
         )
 
     def build_calendar(
-        self, season: str = PRE_ALPHA_FAX_ACCEPTANCE_SEASON
+        self, season: str = PRE_ALPHA_FAX_ACCEPTANCE_SEASON, *,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> SeasonCalendar:
         if season != PRE_ALPHA_FAX_ACCEPTANCE_SEASON:
             raise ValueError(
@@ -164,8 +219,22 @@ class PreAlphaFaxAcceptanceCalendarSource:
                     templates[index % len(templates)].category, {}
                 ),
             )
-            for index in range(PRE_ALPHA_FAX_ACCEPTANCE_EDITION_COUNT)
+            for index in range(PRE_ALPHA_FAX_ACCEPTANCE_EDITION_COUNT - int(finals_plan is not None))
         ]
+        if finals_plan is not None:
+            template = finals_plan.template()
+            templates = (*templates, template)
+            final = self._event(
+                season=season, index=len(events), template=template,
+                ranking_points_table=finals_plan.ranking_points_table,
+            )
+            final.event_id = finals_plan.finals_event_id
+            final.event_level_overrides[FINALS_KEY] = finals_plan.model_dump(mode="json")
+            final.event_level_overrides["native_announcement_week"] = (
+                finals_plan.planned_announcement().model_dump(mode="json")
+            )
+            events.append(final)
+            finals_plan.validate_calendar(events)
         warnings, errors = self.calendar_validation_service.validate_calendar_events(
             events
         )
@@ -209,9 +278,10 @@ class PreAlphaFaxAcceptanceCalendarSource:
         )
 
     def build_document(
-        self, season: str, *, source_version: int = 1
+        self, season: str, *, source_version: int = 1,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> CanonicalPackageDocument:
-        calendar = self.build_calendar(season)
+        calendar = self.build_calendar(season, finals_plan=finals_plan)
         package_id = CalendarPackageRunAdapter.package_id_for_season(season)
         metadata_payload = {
             "season": season,
@@ -252,6 +322,7 @@ class PreAlphaFaxAcceptanceCalendarSource:
                     calendar.model_dump(mode="json")
                 ),
                 "non_canonical_release_fixture": True,
+                **({FINALS_KEY: finals_plan.model_dump(mode="json")} if finals_plan else {}),
             },
             explicit_scope=(CALENDAR_SCOPE,),
             entities=tuple(entities),

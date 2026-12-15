@@ -921,10 +921,66 @@ class L5Runtime(L2Runtime):
             # Reopen at a chosen Saved head. Do not recover another writer's in-memory draft.
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
+    def _require_entry(self):
+        if self.state.week.ordinal >= 1 and getattr(self.state, "opening_finals_race", None) is not None:
+            from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
+
+            require_resolved_entry(self)
+
+    def _general_service(self, command):
+        from beta_engine.experiment_gen2 import saved_draw
+
+        if command.action == "transition" and self.state.week.ordinal == 58:
+            from beta_engine.experiment_gen2.fax_finals_notice import FinalsPublisher
+
+            return FinalsPublisher(self)
+        if command.action == "resolve-live-entry" and self.state.week.ordinal == 60:
+            from beta_engine.experiment_gen2.fax_finals_entry import FinalsEntry
+
+            return FinalsEntry(self)
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 2:
+            from beta_engine.experiment_gen2.fax_regular_entry import RegularEntry
+
+            return RegularEntry(self)
+
+        if command.action == "resolve-live-entry" and self.state.week.ordinal == 1:
+            from beta_engine.experiment_gen2.fax_week_two import SecondWeekEntry
+
+            return SecondWeekEntry(self)
+
+        if command.action == "adopt-saved-draw" and saved_draw.has_saved_draw_sources(self):
+            return saved_draw.SavedDrawService(self, command)
+        return super()._general_service(command)
+
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        return super()._preview_general(command)
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 1:
+            self._check_head()
+            return self._general_service(command)._prepare_from_context(
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_tour,
+            )
+        self._require_entry()
+        if command.action != "adopt-saved-draw":
+            from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
+            require_signed_draws(self)
+        if command.action == "adopt-saved-draw":
+            from beta_engine.experiment_gen2 import saved_draw
+
+            if saved_draw.has_saved_draw_sources(self):
+                self._check_head()
+                return self._general_service(command)._prepare_from_context(
+                    None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                    _validate_planned=self._validate_tour,
+                )
+        prepared = super()._preview_general(command)
+        if command.action == "transition" and self.state.week.ordinal == 58:
+            from beta_engine.experiment_gen2.fax_finals_notice import include_preview
+
+            return include_preview(self, prepared)
+        return prepared
 
     def transition_blockers(self, *, season):
         if self.k27_enabled and self.source is not None:
@@ -977,6 +1033,10 @@ class L5Runtime(L2Runtime):
         return super()._apply_slot(command, preview, slot, observe_match=self._slot_encoding.capture)
 
     def _preview_slot(self, command):
+        from beta_engine.experiment_gen2.saved_draw import require_signed_draws
+
+        self._require_entry()
+        require_signed_draws(self)
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)
@@ -1128,6 +1188,11 @@ class L5Runtime(L2Runtime):
         transitions = state.transitions
         k = len(transitions) - 1 if transitions else 0
         for i, t in enumerate(transitions):
+            # Keep the W60 announcement in the window until the W61 Draw
+            # has been taken up and all seven matches and confirmations finish.
+            if t.target_week.ordinal + 1 == week and "fax_finals_announcement" in t.public_event:
+                k = min(k, i)
+                break
             if open_ids & set(t.public_event.get("announced_edition_ids", [])) and t.target_week.ordinal <= week:
                 k = min(k, i)
                 break
@@ -1678,8 +1743,8 @@ def l5_validate_state(self, runtime):
                 raise ValueError("Native transition kind disagrees with Run calendar")
     if self.schema_version == "calendar_tour_authority.v2":
         raise G2Unsupported("Tour v2 under L5")
-    if closed_r == 0 and (self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None):
-        raise ValueError("Native Tour must start with its empty initial ranking")
+    if closed_r == 0:
+        self._validate_initial_ranking()
     if self.rankings[-1].week != ranking_week(self.week):
         raise ValueError("Official ranking and global native clock differ")
     return self
@@ -1710,7 +1775,7 @@ def l5_unchanged_root(self, runtime):
 
 # ==================================================================== migration L4 -> L5
 
-def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True, saved_draw_events=()):
     """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
 
     The source HEAD is opened with the complete production verification
@@ -1723,21 +1788,28 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
 
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
+    if saved_draw_events and not semantic:
+        raise G2Unsupported("Saved Draw migration requires semantic verification")
     with contextlib.ExitStack() as stack:
         source_store = stack.enter_context(contextlib.closing(L2Store(l2_path)))
         src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
         stack.callback(src.close)
         if src.pending:
             raise G2Unsupported("Migrate a clean Saved HEAD only")
+        draw_plans = None
+        if saved_draw_events:
+            from beta_engine.experiment_gen2 import saved_draw
+
+            draw_plans = saved_draw.capture_migration_plans(src, saved_draw_events)
         store = stack.enter_context(contextlib.closing(L5Store(l5_path, create=True, run_id=run_id)))
         # Retain Run numbering across the migration boundary.
         count = source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]
         store.set_revision_offset(count - 1)
         rt = stack.enter_context(contextlib.closing(L5Runtime(store, run_id, branch_id)))
-        return _materialize_migration(src, rt, run_id, branch_id, semantic)
+        return _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans)
 
 
-def _materialize_migration(src, rt, run_id, branch_id, semantic):
+def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
     store = rt.store
     full_events = src.cp.events
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
@@ -1747,6 +1819,10 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic):
              "root_prefix_verified": bool(semantic), "migrated_from": {"revision_id": src.head_id,
                                                                     "root": src.head_root, "format": "g2.l2"},
              "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
+    if draw_plans is not None:
+        from beta_engine.experiment_gen2 import saved_draw
+
+        facts[saved_draw.KEY] = draw_plans
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None

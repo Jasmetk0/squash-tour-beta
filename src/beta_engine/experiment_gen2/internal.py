@@ -45,7 +45,7 @@ def check_store(path, run_id, branch_id):
         raise ValueError("Gen II database does not own the selected Run and Branch")
 
 
-def migrate(source, target, *, run_id, branch_id, expected_head):
+def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_events=()):
     """Copy one clean, named native Saved head and publish only verified output."""
     configure_internal_runtime()
     from beta_engine.api.deps import build_runtime
@@ -86,7 +86,8 @@ def migrate(source, target, *, run_id, branch_id, expected_head):
             imported = import_run_l2(snapshot, store, run_id=run_id)
         if imported["heads"].get(branch_id) != expected_head:
             raise ValueError("Gen II import did not reproduce the selected Saved head")
-        evidence = migrate_from_l2(l2, candidate, run_id=run_id, branch_id=branch_id, semantic=True)
+        evidence = migrate_from_l2(l2, candidate, run_id=run_id, branch_id=branch_id,
+                                   semantic=True, saved_draw_events=saved_draw_events)
         with closing(L5Store(candidate, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
                 if runtime.head_id != expected_head or runtime.pending:
@@ -109,6 +110,8 @@ def main():
     copy.add_argument("--run", required=True)
     copy.add_argument("--branch", required=True)
     copy.add_argument("--saved-head", required=True)
+    copy.add_argument("--saved-draw", action="append", nargs=2, metavar=("SEASON", "EVENT"),
+                      help="Authenticate an existing FAX Saved Draw at migration. Repeat for each due event.")
 
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
@@ -121,11 +124,13 @@ def main():
     serve.add_argument("--run")
     serve.add_argument("--branch")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     args = parser.parse_args()
     if args.action == "migrate":
         report = migrate(args.source, args.target, run_id=args.run,
-                         branch_id=args.branch, expected_head=args.saved_head)
+                         branch_id=args.branch, expected_head=args.saved_head,
+                         saved_draw_events=args.saved_draw or ())
         print(json.dumps(report, indent=2))
         return
 
@@ -140,6 +145,8 @@ def main():
             print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
         return
 
+    if args.web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") != "1"):
+        parser.error("--web requires the internal Gen II server and SQUASH_GEN2_READ_V2=1")
     os.environ["SQUASH_ENGINE_MODE"] = args.engine
     if args.engine == "gen2":
         if not args.run or not args.branch:
@@ -155,7 +162,14 @@ def main():
 
     import uvicorn
 
-    uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)
+    if args.web:
+        from beta_engine.main import app
+        from beta_engine.api.gen2_web import mount_web
+
+        mount_web(app, args.run, args.branch, args.port)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
+    else:
+        uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)
 
 
 if __name__ == "__main__":

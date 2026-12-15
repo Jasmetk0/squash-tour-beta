@@ -13,10 +13,11 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarEditionAuthority,
     CalendarTourEdition,
 )
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
     NativeCanonicalRoundSchedule,
-    canonical_announcement_week,
     saved_ranked_point_table,
     validate_ranked_publication_week,
 )
@@ -105,6 +106,44 @@ def require_ranked_draw_tour_entry(authority, state, lifecycle):
         )
 
 
+def _announced_finals(state, cp, plan, notice, week):
+    """Only take up a Saved Main-only field one full week after its signed public event."""
+    from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
+    from beta_engine.domain.run_packages import canonical_hash
+
+    source = plan.source
+    if (source.schema_version != "fax_reference_player_draw.v2" or source.source_event.event_id != FINALS_ID
+            or getattr(getattr(cp, "competition_root", None), "schema_version", None) != "fax_sporting_root.v1"
+            or cp.competition_root.package_fingerprint != source.run_package_state_fingerprint
+            or not state.opening_finals_race or state.slot_cursor or cp.week != week or state.week != week
+            or (week.season_index, week.week) != (0, 61) or notice.ordinal + 1 != week.ordinal):
+        return False
+    records = [t for t in state.transitions if t.target_week == notice]
+    entries = [r for r in state.receipts if r.command_id == "fax-finals-entry-w61"]
+    if len(records) != 1 or len(entries) != 1:
+        return False
+    transition, row = records[0], entries[0]
+    public = transition.public_event
+    event = source.source_event
+    entry = row.result.get("entry", {})
+    return (
+        public.get("kind") == "week_transition_completed"
+        and public.get("announced_edition_ids", []).count(FINALS_ID) == 1
+        and public.get("fax_finals_announcement") == dict(
+            event_id=FINALS_ID, name=event.event_name, category=event.category,
+            week=notice.model_dump(mode="json"), play_week=week.model_dump(mode="json"),
+            host_country=event.host_country,
+        )
+        and row.request["command"]["action"] == row.result.get("action") == "resolve-live-entry"
+        and row.request["command"]["data"] == {"scope": "fax-finals-week.v1"}
+        and entry.get("schema_version") == "fax_finals_week.v1"
+        and entry.get("week") == week.model_dump(mode="json")
+        and entry.get("publication") == canonical_hash(transition.model_dump(mode="json"))
+        and entry.get("selection") == source.draw_input.finals_participant_selection_fingerprint
+        and entry.get("race") == source.draw_input.finals_race_snapshot_fingerprint
+    )
+
+
 def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
     clock, _revision, _world, _health, cp, _saved, evidence = ctx
     if state.schema_version == "native_fork_tour.v1":
@@ -149,6 +188,18 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         data.source_plan_fingerprint,
     ):
         raise ValueError("Saved Draw adoption differs from its authenticated source")
+    if source.schema_version == "fax_reference_player_draw.v2":
+        from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
+
+        plan_data = FaxReferenceFinalsPlan.model_validate(source.source_event.event_level_overrides.get(FINALS_KEY))
+        cutoff = clock.ordinal(source.draw_input.finals_target_season_index, plan_data.cutoff_week)
+        if cp.week.ordinal < cutoff:
+            raise ValueError("Native Finals adoption cannot precede the Race cutoff publication")
+    if getattr(state, "opening_finals_race", None) is not None and state.week.ordinal == 0:
+        from beta_engine.application.fax_opening_play import opening_schedule
+
+        if data.schedule != opening_schedule(source):
+            raise ValueError("Opening pair requires the reviewed common Q/Main slots")
     binding = NativeCanonicalDrawBinding.from_plan(
         plan,
         data.schedule,
@@ -159,13 +210,24 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         season_index=int(str(event.season).split("/")[0]) - clock.start_year,
         week=event.season_week,
     )
+    notice = canonical_announcement_week(binding)
+    live = binding.live_qualification
+    if live is not None and (
+        replay_plan is None or state.opening_finals_race is None
+        or getattr(getattr(cp, "competition_root", None), "schema_version", None) != "fax_sporting_root.v1"
+        or state.slot_cursor or live.draw != cp.week or live.play != week
+    ):
+        raise ValueError("A live FAX Draw needs the authenticated Entry and exact signed Draw week")
     if (
         clock != plan.calendar
         or week.ordinal < cp.week.ordinal
-        or canonical_announcement_week(binding).ordinal <= cp.week.ordinal
+        or (
+            live is None and not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal
+            and not (replay_plan is not None and _announced_finals(state, cp, plan, notice, week))
+        )
         or (
             week.ordinal == cp.week.ordinal
-            and binding.schedule.qualification[0] <= state.slot_cursor
+            and binding.schedule.first_slot <= state.slot_cursor
         )
     ):
         raise ValueError(
@@ -176,7 +238,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
     ) or event.event_id in {t.tournament_id for t in cp.tournaments}:
         raise ValueError("Canonical Edition already exists in sporting history")
     # Opening exhibition evidence is separate from checkpoint.tournaments.
-    if event.event_id == getattr(evidence, "knockout", evidence).match_id:
+    if evidence is not None and event.event_id == getattr(evidence, "knockout", evidence).match_id:
         raise ValueError(
             "Existing exhibition cannot be promoted to a Canonical Edition"
         )
@@ -189,6 +251,14 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         raise ValueError(
             "Canonical Draw contains participants absent from the owned sporting checkpoint"
         )
+    return edition_from_saved_plan(plan, binding, week, notice, command.command_id)
+
+
+def edition_from_saved_plan(plan, binding, week, notice, command_id):
+    """Build the same checked native Edition for Tour and W1 opening adoption."""
+    source = plan.source
+    event = source.source_event
+    clock = plan.calendar
     ranked = event.ranking_status == "ranked"
     if ranked:
         validate_ranked_publication_week(week)
@@ -197,8 +267,8 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         edition_id=event.event_id,
         name=event.event_name,
         week=week,
-        announcement_week=canonical_announcement_week(binding),
-        start_slot=binding.schedule.qualification[0],
+        announcement_week=notice,
+        start_slot=binding.schedule.first_slot,
         main_entrant_count=event.main_draw_size,
         ranked=ranked,
         point_table=saved_ranked_point_table(event) if ranked else {},
@@ -208,7 +278,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
     return CalendarEditionAuthority(
         edition=edition,
         canonical_binding=binding,
-        created_command_id=command.command_id,
+        created_command_id=command_id,
         created_saved_head=plan.source_saved_revision_id,
         played_saved_head=plan.source_saved_revision_id,
         draw=source.draw,

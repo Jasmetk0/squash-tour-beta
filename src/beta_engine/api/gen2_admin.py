@@ -1,11 +1,12 @@
 """Dedicated, opt-in Admin API for a single migrated Gen II Run/Branch."""
 
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, nullcontext
 from pathlib import Path
+import os
 import re
 from uuid import uuid4
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 
 from beta_engine.api.routers.admin_calendar_tour import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
@@ -14,6 +15,38 @@ from beta_engine.application.calendar_tour_service import (
     CalendarTourCommit,
     CalendarTourService,
 )
+
+
+def _with_pending_entry(runtime, view):
+    """Expose the closed opening receipt to Admin only after its explicit Save."""
+    if not view["saved"] or "pending_opening_entry" in view:
+        return view
+    if runtime.state.week.ordinal < 1:
+        return view
+    from beta_engine.experiment_gen2.saved_draw import pending_entry, required_draws
+
+    entry = pending_entry(runtime)
+    if entry:
+        view.update(entry)
+        for key in ("transition_blockers", "season_transition_blockers"):
+            view[key] = list(dict.fromkeys([f"opening_entry_required:W{runtime.state.week.week}", *view[key]]))
+    elif draws := _due_draws(runtime, required_draws):
+        for key in ("transition_blockers", "season_transition_blockers"):
+            view[key] = list(dict.fromkeys([*view[key], *("saved_draw_required:" + eid for eid in draws)]))
+    return view
+
+
+def _due_draws(runtime, required_draws):
+    if runtime.state.week.ordinal != 1:
+        return required_draws(runtime)
+    if getattr(runtime.state, "opening_finals_race", None) is None or runtime.state.slot_cursor:
+        return ()
+    from beta_engine.domain.tournaments.opening_main import second_week_receipt
+    from beta_engine.experiment_gen2.saved_draw import adoption_inputs
+
+    if second_week_receipt(runtime.signed) is None:
+        return ()
+    return tuple(item["event_id"] for item in adoption_inputs(runtime))
 
 
 def _inspection_version(runtime):
@@ -50,6 +83,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
     if not all(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", value or "") for value in (run_id, branch_id)):
         raise ValueError("Gen II Admin needs an explicit Run and Branch identity")
+    experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     path = Path(database).resolve(strict=True)
     check_store(path, run_id, branch_id)
 
@@ -59,6 +93,9 @@ def create_gen2_admin_app(database, run_id, branch_id):
             with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
                 app.state.gen2 = runtime
                 app.state.edition_history = EditionInspection()
+                if experimental:
+                    from beta_engine.experiment_gen2.active_read import ActiveRead
+                    app.state.active_read = ActiveRead(runtime)
                 yield
 
     # The runtime and its SQLite connection belong to the event-loop thread.
@@ -70,52 +107,91 @@ def create_gen2_admin_app(database, run_id, branch_id):
     def inspection(runtime):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
-            return CalendarTourService(None)._inspection_from_context(
+            view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
             )
+
+        return _with_pending_entry(runtime, view)
+
+    def check_position(request):
+        token = request.headers.get("X-Gen2-Snapshot")
+        if token is None:
+            return  # Legacy clients retain their original command/receipt checks.
+        if not experimental:
+            raise ValueError("Active Admin reads are disabled")
+        from beta_engine.experiment_gen2.active_read import _require_same
+
+        _require_same(app.state.gen2, app.state.active_read.version, token)
+
+    if experimental:
+        from beta_engine.experiment_gen2.active_read import mount
+        mount(app, prefix, inspection, conflict)
 
     @app.get("/health")
     async def health():
         return {"status": "ok", "engine": "gen2"}
 
+    @app.get(branch_path + "/packages/fax-opening/adoptions")
+    async def opening_adoptions(expected_revision_id: str):
+        from beta_engine.experiment_gen2.saved_draw import adoption_inputs
+
+        try:
+            runtime = app.state.gen2
+            runtime._check_head()
+            if expected_revision_id != runtime.head_id:
+                raise ValueError("Saved Draw review requires the current Saved revision")
+            return adoption_inputs(runtime)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    def inspection_lock():
+        # A legacy reader and v2/verified share the same bounded worker budget.
+        return app.state.active_read.lock if experimental else nullcontext()
+
     @app.get(prefix)
     async def inspect():
         try:
             runtime = app.state.gen2
-            return _consistent_inspection(runtime, app.state.edition_history, inspection)
+            async with inspection_lock():
+                return _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
     @app.post(prefix + "/preview")
-    async def preview(payload: CalendarTourCommand):
+    async def preview(request: Request, payload: CalendarTourCommand):
         try:
             runtime = app.state.gen2
             runtime._check_head()
+            check_position(request)
             return runtime.preview(payload)[0]
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
     @app.post(prefix + "/execute", status_code=201)
-    async def execute(payload: CalendarTourCommit, include_inspection: bool = Query(False)):
+    async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
         try:
             runtime = app.state.gen2
-            result = runtime.execute(payload.model_dump(mode="json"))
             if not include_inspection:
-                return result
-            return {
-                "schema_version": "calendar_tour_execution_inspection.v1",
-                "result": result,
-                "inspection": _consistent_inspection(runtime, app.state.edition_history, inspection),
-            }
+                check_position(request)
+                return runtime.execute(payload.model_dump(mode="json"))
+            async with inspection_lock():
+                check_position(request)
+                result = runtime.execute(payload.model_dump(mode="json"))
+                return {
+                    "schema_version": "calendar_tour_execution_inspection.v1",
+                    "result": result,
+                    "inspection": _consistent_inspection(runtime, app.state.edition_history, inspection),
+                }
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
     @app.post(prefix + "/save", status_code=201)
-    async def save(payload: TourSaveRequest):
+    async def save(request: Request, payload: TourSaveRequest):
         try:
             runtime = app.state.gen2
             runtime._check_head()
+            check_position(request)
             if (
                 payload.expected_draft_version != runtime.draft_version
                 or payload.expected_calendar_tour_fingerprint != runtime.tour_fingerprint

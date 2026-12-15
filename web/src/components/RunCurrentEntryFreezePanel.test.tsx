@@ -140,6 +140,18 @@ describe('Production Run-owned Entry AI freeze', () => {
     expect(verifiedCurrentEntryApply({...applied,slot_fingerprint:sha('0')},preview)).toBe(false)
   })
 
+  it('blocks approval and another freeze for an already persisted populated slot', async () => {
+    api.previewRunCurrentEntryDecisions.mockResolvedValueOnce({ ...preview, persisted: true })
+    show()
+    const previewButton = await screen.findByRole('button', { name: 'Preview real Entry decisions' })
+    await waitFor(() => expect(previewButton).toBeEnabled())
+    await userEvent.click(previewButton)
+    expect(await screen.findByRole('alert')).toHaveTextContent('The Entry decision slot is already frozen')
+    expect(screen.queryByRole('checkbox', { name: 'Approve frozen Entry generation' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirm and freeze Entry decisions' })).not.toBeInTheDocument()
+    expect(api.applyRunCurrentEntryDecisions).not.toHaveBeenCalled()
+  })
+
   it('does not freeze empty proposals or existing frozen slots', async () => {
     api.previewRunCurrentEntryDecisions.mockResolvedValueOnce({...preview,decision_count:0})
     show()

@@ -1,0 +1,1835 @@
+{
+  "schema": "suite22_admin_vitest_controls.v1",
+  "scope": "Three existing Admin component suites in jsdom with mocked client calls, plus the unchanged package validator unit suite in support of its focused fault control.",
+  "purpose": "Check UI acceptance and refusal at the review boundary. Preserve every earlier case and test whether the same isolated faults can survive the earlier assertions.",
+  "pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "00749db8055a0f37d62f2ffab5aa906c2c959b20"
+  },
+  "source": {
+    "head_parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "numstat": [
+      "12\t0\tweb/src/components/RunCurrentEntryFreezePanel.test.tsx",
+      "26\t0\tweb/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx",
+      "26\t0\tweb/src/pages/admin/ATPReferenceApplyPage.test.tsx"
+    ],
+    "preservation": "Every line of each of the three base test files occurs in order in the candidate. Their 18 original IDs pass in each direction and the separate validator adds three unchanged controls.",
+    "export_verification": {
+      "base": {
+        "tracked_files": 889,
+        "sha256_of_sorted_path_NUL_content_digest_LF": "d2b889403332d738c1bf185c6e4545b1857e84da3a382378a04e22b7e52a4045"
+      },
+      "head": {
+        "tracked_files": 889,
+        "sha256_of_sorted_path_NUL_content_digest_LF": "c0d5c41b545ac1a602fd4f492a487fd7bd010c5539cbd5e4f3437a0f349f31cb"
+      }
+    },
+    "export_note": "Source export digests use git ls-tree order with the full repository path, one NUL byte, lowercase file SHA256 and LF per tracked file. Each exported file was checked against its Git blob after all isolated edits were restored.",
+    "unchanged_hashes": {
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/vite.config.ts": "aec274cb5c9132c421e7abcd949753552208d8d13efc3384ce62232549073141",
+      "web/tsconfig.json": "3febb6a7bf00e3124da7badd9901f88c9513bc9ef1fcd9335a7c50c8fdc3506e",
+      "web/tsconfig.node.json": "66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc",
+      "web/src/test/setup.ts": "27b9e0f69d156c680ff63560e58a12c01a4abec1bdb4756534c93e13c1f278ea"
+    }
+  },
+  "contract_map": [
+    {
+      "scope": "ATP Category and Series Setup",
+      "existing": "web/src/pages/admin/ATPReferenceApplyPage.test.tsx:147-152",
+      "head": "web/src/pages/admin/ATPReferenceApplyPage.test.tsx:147-178",
+      "gate": [
+        "web/src/api/atpReferencePackages.ts:82-99",
+        "web/src/pages/admin/ATPSourceApplyPage.tsx:94-113",
+        "web/src/pages/admin/ATPSourceApplyPage.tsx:333-346"
+      ],
+      "evidence": "The earlier validator unit at web/src/api/atpReferencePackages.test.ts:44-46 already exercises full digest drift. The new page pair distinguishes two valid Setup digests sharing 63 hexadecimal digits.",
+      "faults": [
+        "prefix-package",
+        "stale-head"
+      ]
+    },
+    {
+      "scope": "ATP Calendar Setup",
+      "existing": "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:252-257",
+      "head": "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:252-283",
+      "gate": [
+        "web/src/api/atpCalendarReferencePackages.ts:68-86",
+        "web/src/pages/admin/ATPSourceApplyPage.tsx:94-113",
+        "web/src/pages/admin/ATPSourceApplyPage.tsx:333-346"
+      ],
+      "evidence": "The Setup digest and the Calendar child digest serve separate purposes. The child response, Run, Branch, head and draft stay unchanged in the two synthetic cases.",
+      "faults": [
+        "prefix-calendar",
+        "stale-head"
+      ]
+    },
+    {
+      "scope": "Current Entry freeze",
+      "existing": "web/src/components/RunCurrentEntryFreezePanel.test.tsx:133-151",
+      "head": "web/src/components/RunCurrentEntryFreezePanel.test.tsx:143-153",
+      "gate": [
+        "web/src/api/runCurrentEntryFreeze.ts:50-78",
+        "web/src/components/RunCurrentEntryFreezePanel.tsx:74-104",
+        "web/src/components/RunCurrentEntryFreezePanel.tsx:141-155"
+      ],
+      "evidence": "The existing positive flow exercises 15 decisions after explicit approval and the empty case covers count zero. The new response retains all 15, with persisted true. The client helper in web/src/api/client.ts:1517-1533 is mocked and the test checks that the panel never invokes it.",
+      "faults": [
+        "frozen-proposal",
+        "frozen-write"
+      ]
+    }
+  ],
+  "environment": {
+    "platform": "Linux x86_64",
+    "node": "20.20.2",
+    "npm": "10.8.2",
+    "vitest": "4.1.12",
+    "cpu_affinity": [
+      0
+    ],
+    "workers": 1,
+    "isolated": true,
+    "cache": false,
+    "timing": "Local elapsed seconds surround the entire Vitest command including startup and test discovery. They exclude installation, exporting and mutation preparation. CPU is user plus system from wait4, RSS is the reported process maximum in KiB rather than concurrent tree memory. Input and output blocks are ru_inblock and ru_oublock.",
+    "limitations": "Shared Linux host with variable contention. No timeout or runner limit was relaxed. No GitHub queue, billing, runner minutes or speed gain was measured."
+  },
+  "reproduce": [
+    "Prepare isolated clean exports outside any checkout. At both pins export web/src, web/package.json, web/package-lock.json, web/vite.config.ts, web/tsconfig.json and web/tsconfig.node.json with git archive.",
+    "Use the same installed dependencies for both pins. In web run npm ci --offline --no-audit --no-fund against the populated cache and link the installed node_modules directory into each private export.",
+    "From each exported web directory run the argument template at the recorded priority using one process at a time. Substitute seed, output path and relative test paths in filter_order, removing the leading web/ from files. The file_order array comes from suite start times. File seeds 1 and 3 yielded opposite orders with declaration order inside each file.",
+    "For an isolated fault replace exactly one occurrence of before with after in the listed private source file. Check its altered digest, run one fresh Vitest process, restore original bytes in a finally block and verify the source digest again before the next fault.",
+    "Case aliases combine the test file and the original Vitest suite and case strings. Durations in test_ms_in_order align with case_order. A failed trial includes the first relevant Vitest message and test source references. SHA256 digests identify the local raw JSON and process profile receipts."
+  ],
+  "template": "taskset -c 0 nice -n <nice> node node_modules/vitest/vitest.mjs run --maxWorkers=1 --no-file-parallelism --isolate --no-cache --sequence.shuffle.files --sequence.seed=<seed> --reporter=json --outputFile=<private-json> <filters>",
+  "controls": {
+    "primary": "Compare base and head at normal priority with matched command options, dependencies and filters for each scenario. The main 18 versus 23 check compares preservation and added coverage only.",
+    "adverse_attempts": "Earlier a-* exploratory base trials ran at nice +8. Both clean orders passed. The prefix-calendar and stale-head trials also produced failures outside the changed contracts, including one missing date and three STACK_TRACE_ERROR reports on old happy paths lasting over five seconds. Their exact cause is unproven. All are retained and excluded from fault attribution. The complete comparison used normal priority with the same timeouts for both revisions.",
+    "candidate_new_cases": [
+      "A3",
+      "A4",
+      "K6",
+      "K7",
+      "F7"
+    ],
+    "review_notes": [
+      "Both ATP routes use a fixed current Saved head and a well formed digest. Each positive and negative pair differs in the final hexadecimal digit of the preview Setup fingerprint. The negative must block the approval control, refuse a disabled confirm click and make no confirm or Save call. The positive must require explicit approval before enabling confirm.",
+      "A disabled confirmation button alone can also mean the user has not approved a valid preview yet. The earlier stale-head tests now check the approval control directly. The paired head fault removes the two adjacent comparisons as a unit and does not establish independent sensitivity to each comparison.",
+      "A populated preview with persisted true is a valid response shape. The panel must report the frozen slot, withhold approval and confirmation and avoid apply. Omitting the early refusal exposes a stale review, while another guard would still disable submission. The separate injected apply fault tests the call prohibition itself.",
+      "Only frontend behavior at mocked boundaries was measured. No backend, physical persistence, browser, release gate, sports result, historical source or production implementation changed. The mutation comparison covers these selected suites and these five edits, without a claim about every other test."
+    ],
+    "paired_faults": {
+      "prefix-package": {
+        "base_case_count": 6,
+        "head_case_count": 8,
+        "detected_by": [
+          "A3"
+        ]
+      },
+      "prefix-calendar": {
+        "base_case_count": 8,
+        "head_case_count": 10,
+        "detected_by": [
+          "K6"
+        ]
+      },
+      "stale-head": {
+        "base_case_count": 11,
+        "head_case_count": 15,
+        "detected_by": [
+          "K5",
+          "A2"
+        ]
+      },
+      "frozen-proposal": {
+        "base_case_count": 7,
+        "head_case_count": 8,
+        "detected_by": [
+          "F7"
+        ]
+      },
+      "frozen-write": {
+        "base_case_count": 7,
+        "head_case_count": 8,
+        "detected_by": [
+          "F7"
+        ]
+      }
+    }
+  },
+  "trials": [
+    {
+      "label": "a-forward",
+      "pin": "base",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:32:13.481214+00:00",
+      "rc": 0,
+      "wall_s": 45.076185,
+      "user_s": 10.744325,
+      "sys_s": 1.609298,
+      "cpu_s": 12.353623,
+      "maxrss_kib": 151524,
+      "read_blocks": 7288,
+      "write_blocks": 2000,
+      "end": "2026-12-15T10:32:58.557476+00:00",
+      "file_order": [
+        "F",
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2005.7,
+        1.64,
+        570.91,
+        563.07,
+        86.82,
+        13.07,
+        213.35,
+        22.82,
+        0.84,
+        1857.22,
+        2834.79,
+        1304.95,
+        1682.39,
+        1.13,
+        1192.12,
+        1761.07,
+        579.31,
+        784.53
+      ],
+      "pass": 18,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "ad12f72a4d8b644697d5fddef12b5bb1b68e9dcbb59faa375866f31fd8f738f5",
+      "profile_sha256": "1a1d5a7f458e5012a3bcadc3970ec811c2eb31a80694c4411a456687c4c310c1",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "a-reverse",
+      "pin": "base",
+      "seed": 3,
+      "mutation": null,
+      "start": "2026-12-15T10:32:58.836314+00:00",
+      "rc": 0,
+      "wall_s": 53.448263,
+      "user_s": 12.667883,
+      "sys_s": 1.440063,
+      "cpu_s": 14.107946,
+      "maxrss_kib": 149076,
+      "read_blocks": 6752,
+      "write_blocks": 56,
+      "end": "2026-12-15T10:33:52.284697+00:00",
+      "file_order": [
+        "A",
+        "K",
+        "F"
+      ],
+      "case_order": [
+        "A1",
+        "A2",
+        "A5",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2479.37,
+        947.79,
+        853.56,
+        2.64,
+        41.44,
+        2734.19,
+        3203.02,
+        1602.31,
+        2557.88,
+        9.92,
+        2705.57,
+        2032.13,
+        33.6,
+        521.2,
+        147.25,
+        75.3,
+        0.62,
+        1100.71
+      ],
+      "pass": 18,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "6606c73b564bbcc6534fd7c20ae4546af30c013e46798173223ba960f4cfd23c",
+      "profile_sha256": "510271dca9cb0a9cb0c4009ae3acf14835d43b578166650f27e2d6966ea22e96",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "a-validator",
+      "pin": "base",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:34:03.583561+00:00",
+      "rc": 0,
+      "wall_s": 15.094948,
+      "user_s": 1.511492,
+      "sys_s": 0.389839,
+      "cpu_s": 1.901331,
+      "maxrss_kib": 123320,
+      "read_blocks": 712,
+      "write_blocks": 56,
+      "end": "2026-12-15T10:34:18.678545+00:00",
+      "file_order": [
+        "U"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        26.97,
+        0.71,
+        0.55
+      ],
+      "pass": 3,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "974d88253f2eedf5cc25062a550ab71611e8a1bc6cbb41bd5e0dda631d8dfac4",
+      "profile_sha256": "47161109e93501cb864e96bcf384bd52e415293211fb164013948a39ff39c002",
+      "filter_order": [
+        "U"
+      ]
+    },
+    {
+      "label": "a-prefix-package",
+      "pin": "base",
+      "seed": 1,
+      "mutation": "prefix-package",
+      "start": "2026-12-15T10:34:18.998600+00:00",
+      "rc": 0,
+      "wall_s": 35.167768,
+      "user_s": 4.503969,
+      "sys_s": 0.617969,
+      "cpu_s": 5.121938,
+      "maxrss_kib": 150188,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:34:54.166401+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "U",
+        "A"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        19.35,
+        0.68,
+        29.01,
+        4703.9,
+        1526.52,
+        2380.33
+      ],
+      "pass": 6,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "0b4e4c4ecfb1742ec47eb86ff95ea01daf45dbb54da9a318ffba42d3e1385fd8",
+      "profile_sha256": "b21fc0d2ea216adde56042823652cf7f31aa1970103ba7978db24bd147dd0483",
+      "filter_order": [
+        "A",
+        "U"
+      ]
+    },
+    {
+      "label": "a-prefix-calendar",
+      "pin": "base",
+      "seed": 1,
+      "mutation": "prefix-calendar",
+      "start": "2026-12-15T10:34:54.291401+00:00",
+      "rc": 1,
+      "wall_s": 45.191191,
+      "user_s": 4.946672,
+      "sys_s": 0.52233,
+      "cpu_s": 5.469002,
+      "maxrss_kib": 148328,
+      "read_blocks": 0,
+      "write_blocks": 72,
+      "end": "2026-12-15T10:35:39.482700+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10"
+      ],
+      "failures": [
+        {
+          "case": "K3",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:211:18"
+          ],
+          "detail": "Error: Unable to find an element with the text: 2026/W01. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+        },
+        {
+          "case": "K4",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:220:3"
+          ],
+          "detail": "Error: STACK_TRACE_ERROR"
+        }
+      ],
+      "test_ms_in_order": [
+        48.51,
+        33.8,
+        2508.31,
+        5160.85,
+        3605.81,
+        4717.21,
+        1.1,
+        3897.86
+      ],
+      "pass": 6,
+      "fail": 2,
+      "nice": 8,
+      "report_sha256": "43e68bbc5c65c25afb013bff511c3223307694066a8446bc519b1656b78a2fbd",
+      "profile_sha256": "f341e18c09242071b2698323a78f2e7678a62feb52b8d2da4029082ccad69874",
+      "filter_order": [
+        "K"
+      ]
+    },
+    {
+      "label": "a-stale-head",
+      "pin": "base",
+      "seed": 1,
+      "mutation": "stale-head",
+      "start": "2026-12-15T10:35:39.588754+00:00",
+      "rc": 1,
+      "wall_s": 92.9067,
+      "user_s": 8.685811,
+      "sys_s": 1.033198,
+      "cpu_s": 9.719009,
+      "maxrss_kib": 145612,
+      "read_blocks": 2352,
+      "write_blocks": 72,
+      "end": "2026-12-15T10:37:12.495576+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [
+        {
+          "case": "K4",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:220:3"
+          ],
+          "detail": "Error: STACK_TRACE_ERROR"
+        },
+        {
+          "case": "A1",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPReferenceApplyPage.test.tsx:117:3"
+          ],
+          "detail": "Error: STACK_TRACE_ERROR"
+        }
+      ],
+      "test_ms_in_order": [
+        81.18,
+        1.25,
+        3964.22,
+        5441.49,
+        4405.48,
+        4488.76,
+        1.15,
+        4802.97,
+        5171.8,
+        1587.64,
+        2714.23
+      ],
+      "pass": 9,
+      "fail": 2,
+      "nice": 8,
+      "report_sha256": "60bb6768383533979495a6f367b054be3c200647846c37078d50fef15b80fc07",
+      "profile_sha256": "dceaa914a9b764445f59b6cdeec73b855dc4176a0c9f71ebfefb0e1c76e79fee",
+      "filter_order": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "label": "a-frozen-proposal",
+      "pin": "base",
+      "seed": 1,
+      "mutation": "frozen-proposal",
+      "start": "2026-12-15T10:37:12.707779+00:00",
+      "rc": 0,
+      "wall_s": 27.443386,
+      "user_s": 3.422529,
+      "sys_s": 0.411364,
+      "cpu_s": 3.833893,
+      "maxrss_kib": 145584,
+      "read_blocks": 96,
+      "write_blocks": 24,
+      "end": "2026-12-15T10:37:40.151272+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        3618.17,
+        46.39,
+        1100.45,
+        391.65,
+        596.15,
+        0.78,
+        298.44
+      ],
+      "pass": 7,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "54306aa1036f5ff645d435cd051a22ba18df70aaf410c51d2219837dcf03c1b7",
+      "profile_sha256": "80098fac4a9a05f803481a001588945f9707b740e7018bbeba40b22a14c6029c",
+      "filter_order": [
+        "F"
+      ]
+    },
+    {
+      "label": "a-frozen-write",
+      "pin": "base",
+      "seed": 1,
+      "mutation": "frozen-write",
+      "start": "2026-12-15T10:37:40.348897+00:00",
+      "rc": 0,
+      "wall_s": 38.807431,
+      "user_s": 3.464597,
+      "sys_s": 0.636009,
+      "cpu_s": 4.100606,
+      "maxrss_kib": 146404,
+      "read_blocks": 0,
+      "write_blocks": 64,
+      "end": "2026-12-15T10:38:19.156356+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        3480.53,
+        53.5,
+        1425.49,
+        590.91,
+        200.73,
+        0.81,
+        615.49
+      ],
+      "pass": 7,
+      "fail": 0,
+      "nice": 8,
+      "report_sha256": "04435caf1bb99547b7a2d1c009d7187d673c6078bca6ac571747f590faeae6bf",
+      "profile_sha256": "71ab68c13acbd69859a4e202eef82f91d8f809a15be3edf0e2e57e641601c92c",
+      "filter_order": [
+        "F"
+      ]
+    },
+    {
+      "label": "base-forward",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:38:37.470844+00:00",
+      "rc": 0,
+      "wall_s": 30.432585,
+      "user_s": 10.20553,
+      "sys_s": 1.507231,
+      "cpu_s": 11.712761,
+      "maxrss_kib": 151860,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:39:07.903490+00:00",
+      "file_order": [
+        "F",
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        567.84,
+        0.9,
+        225.75,
+        84.6,
+        31.04,
+        9.53,
+        167.92,
+        4.57,
+        0.94,
+        760.32,
+        1738.07,
+        920.56,
+        1106.33,
+        0.89,
+        788.54,
+        1933.54,
+        474.55,
+        619.92
+      ],
+      "pass": 18,
+      "fail": 0,
+      "report_sha256": "d839838c917f8b0c080011a87e3ae723b23ad7c999ae459e2c67867f1dc007fc",
+      "profile_sha256": "c479006741942c3779f4a464971b19b9cb1ff91364f83fbe6b521f041fef3fd1",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "head-forward",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:39:08.000941+00:00",
+      "rc": 0,
+      "wall_s": 36.584603,
+      "user_s": 11.196921,
+      "sys_s": 1.656266,
+      "cpu_s": 12.853187,
+      "maxrss_kib": 156592,
+      "read_blocks": 24,
+      "write_blocks": 80,
+      "end": "2026-12-15T10:39:44.585574+00:00",
+      "file_order": [
+        "F",
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        926.97,
+        0.81,
+        338.98,
+        139.18,
+        57.93,
+        0.98,
+        786.18,
+        83.71,
+        7.87,
+        0.85,
+        939.13,
+        1556.02,
+        850.59,
+        1392.7,
+        850.77,
+        987.16,
+        12.94,
+        1052.36,
+        2072.51,
+        552.45,
+        646.71,
+        884.09,
+        927.15
+      ],
+      "pass": 23,
+      "fail": 0,
+      "report_sha256": "1ac803f89a764ac43b350d0b266a7f5c8ff97b696be9d2a385f642abb07d9272",
+      "profile_sha256": "3b9b0d35fad6d279422821b5a1fa8b41a0e6588e77f1b1b25014654e67e30b04",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "head-reverse",
+      "nice": 0,
+      "pin": "head",
+      "seed": 3,
+      "mutation": null,
+      "start": "2026-12-15T10:39:44.651432+00:00",
+      "rc": 0,
+      "wall_s": 42.401035,
+      "user_s": 12.231289,
+      "sys_s": 1.284237,
+      "cpu_s": 13.515526,
+      "maxrss_kib": 157284,
+      "read_blocks": 69152,
+      "write_blocks": 64,
+      "end": "2026-12-15T10:40:27.052599+00:00",
+      "file_order": [
+        "A",
+        "K",
+        "F"
+      ],
+      "case_order": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8",
+        "K9",
+        "K10",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2130.08,
+        688.14,
+        1108.33,
+        729.79,
+        1454.1,
+        32.59,
+        0.63,
+        1010.43,
+        2059.64,
+        1197.14,
+        960.51,
+        1136.78,
+        1091.34,
+        5.6,
+        1257.83,
+        1005.04,
+        11.96,
+        414.62,
+        160.04,
+        53.37,
+        41.83,
+        544.0,
+        108.15
+      ],
+      "pass": 23,
+      "fail": 0,
+      "report_sha256": "a2d9b883115b35d3c69fea4c3d130788307796af22e48b727b186252e18baf4b",
+      "profile_sha256": "770491114044d113fb6bf59dc18117d47682402da5d74e7f123156585d8a2ad9",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "base-reverse",
+      "nice": 0,
+      "pin": "base",
+      "seed": 3,
+      "mutation": null,
+      "start": "2026-12-15T10:40:27.147558+00:00",
+      "rc": 0,
+      "wall_s": 34.86638,
+      "user_s": 10.581061,
+      "sys_s": 1.295166,
+      "cpu_s": 11.876227,
+      "maxrss_kib": 150116,
+      "read_blocks": 9424,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:41:02.013972+00:00",
+      "file_order": [
+        "A",
+        "K",
+        "F"
+      ],
+      "case_order": [
+        "A1",
+        "A2",
+        "A5",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        1492.41,
+        852.64,
+        729.83,
+        15.83,
+        0.66,
+        1514.75,
+        1641.87,
+        1455.64,
+        1070.64,
+        1.21,
+        1667.92,
+        803.19,
+        1.14,
+        404.86,
+        145.76,
+        32.78,
+        0.82,
+        178.2
+      ],
+      "pass": 18,
+      "fail": 0,
+      "report_sha256": "dc3c9541b09bd274f3b4a21837a780279bfb1c7d0156a81e051992d7b07b3407",
+      "profile_sha256": "84d6f692e0e4e095bf1872f1ab2e73e01475c5856f7504326d980e2344feeb21",
+      "filter_order": [
+        "A",
+        "K",
+        "F"
+      ]
+    },
+    {
+      "label": "base-validator",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:41:02.083158+00:00",
+      "rc": 0,
+      "wall_s": 5.371987,
+      "user_s": 1.708193,
+      "sys_s": 0.263066,
+      "cpu_s": 1.971259,
+      "maxrss_kib": 122580,
+      "read_blocks": 0,
+      "write_blocks": 24,
+      "end": "2026-12-15T10:41:07.455172+00:00",
+      "file_order": [
+        "U"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2.59,
+        9.01,
+        0.61
+      ],
+      "pass": 3,
+      "fail": 0,
+      "report_sha256": "2c256665499d926decec25844070f3bb475f4ff099738180ebbc6936c13c27d0",
+      "profile_sha256": "c1331b6fb09b47f526677bff4ce238e590ce03fd448a97d52cda5b0844cde72e",
+      "filter_order": [
+        "U"
+      ]
+    },
+    {
+      "label": "head-validator",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": null,
+      "start": "2026-12-15T10:41:07.488902+00:00",
+      "rc": 0,
+      "wall_s": 6.479084,
+      "user_s": 1.671245,
+      "sys_s": 0.330044,
+      "cpu_s": 2.001289,
+      "maxrss_kib": 122228,
+      "read_blocks": 0,
+      "write_blocks": 24,
+      "end": "2026-12-15T10:41:13.968015+00:00",
+      "file_order": [
+        "U"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        6.97,
+        0.44,
+        0.5
+      ],
+      "pass": 3,
+      "fail": 0,
+      "report_sha256": "e853c973fb144f3053e67e3e02fd792e90607f5194e66633c5cb35584171bcf6",
+      "profile_sha256": "c5d8c3a6ca5105dddad91d531dc81768a9525265833ae4c7eaddb00ed651ec28",
+      "filter_order": [
+        "U"
+      ]
+    },
+    {
+      "label": "base-prefix-package",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": "prefix-package",
+      "start": "2026-12-15T10:41:14.064414+00:00",
+      "rc": 0,
+      "wall_s": 17.758682,
+      "user_s": 5.242663,
+      "sys_s": 0.733835,
+      "cpu_s": 5.976498,
+      "maxrss_kib": 148080,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:41:31.823126+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "U",
+        "A"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2.14,
+        0.4,
+        0.39,
+        2052.26,
+        583.58,
+        720.87
+      ],
+      "pass": 6,
+      "fail": 0,
+      "report_sha256": "a7200e0ac5b33d22d60c3bdf97c37e0192e842cbff9133aa4978e3e9bb2bd4a1",
+      "profile_sha256": "c4333675bbc080db5783de532abd02734adc0f2f9f3fc85ed3e2734a40c99b0d",
+      "filter_order": [
+        "A",
+        "U"
+      ]
+    },
+    {
+      "label": "head-prefix-package",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": "prefix-package",
+      "start": "2026-12-15T10:41:31.891442+00:00",
+      "rc": 1,
+      "wall_s": 17.56947,
+      "user_s": 6.11672,
+      "sys_s": 0.891176,
+      "cpu_s": 7.007896,
+      "maxrss_kib": 141940,
+      "read_blocks": 0,
+      "write_blocks": 48,
+      "end": "2026-12-15T10:41:49.460939+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "U",
+        "A"
+      ],
+      "case_order": [
+        "U1",
+        "U2",
+        "U3",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "failures": [
+        {
+          "case": "A3",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPReferenceApplyPage.test.tsx:168:22"
+          ],
+          "detail": "AssertionError: expected <input type=\"checkbox\"></input> to have property \"disabled\" with value true"
+        }
+      ],
+      "test_ms_in_order": [
+        25.91,
+        0.73,
+        0.34,
+        1649.8,
+        361.07,
+        394.72,
+        1285.43,
+        552.49
+      ],
+      "pass": 7,
+      "fail": 1,
+      "report_sha256": "75d64c80d8ff672c39ed68b65c08484289b197b707e1b8a91de9f6418db80b82",
+      "profile_sha256": "930583ed6a579d458915bf2ab408526ee5ad90bbc0ae12217eb44f96d2fe6056",
+      "filter_order": [
+        "A",
+        "U"
+      ]
+    },
+    {
+      "label": "head-prefix-calendar",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": "prefix-calendar",
+      "start": "2026-12-15T10:41:49.518299+00:00",
+      "rc": 1,
+      "wall_s": 14.766566,
+      "user_s": 5.932905,
+      "sys_s": 0.768114,
+      "cpu_s": 6.701019,
+      "maxrss_kib": 157768,
+      "read_blocks": 0,
+      "write_blocks": 72,
+      "end": "2026-12-15T10:42:04.284971+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8",
+        "K9",
+        "K10"
+      ],
+      "failures": [
+        {
+          "case": "K6",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:273:22"
+          ],
+          "detail": "AssertionError: expected <input type=\"checkbox\"></input> to have property \"disabled\" with value true"
+        }
+      ],
+      "test_ms_in_order": [
+        12.18,
+        0.52,
+        819.62,
+        1309.2,
+        776.1,
+        793.53,
+        1131.38,
+        772.74,
+        1.34,
+        1284.85
+      ],
+      "pass": 9,
+      "fail": 1,
+      "report_sha256": "e1a9a743c3bc8eec8e9151adfadec59bf8d199a16e89a47fdfb0b13ff2a9f54e",
+      "profile_sha256": "249d6704a75912b5eaa4385b65009b200484ece1f32df72b22352a397abe7d13",
+      "filter_order": [
+        "K"
+      ]
+    },
+    {
+      "label": "base-prefix-calendar",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": "prefix-calendar",
+      "start": "2026-12-15T10:42:04.344098+00:00",
+      "rc": 0,
+      "wall_s": 12.095144,
+      "user_s": 4.780953,
+      "sys_s": 0.5742,
+      "cpu_s": 5.355153,
+      "maxrss_kib": 152928,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:42:16.439269+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        3.82,
+        1.31,
+        755.56,
+        1149.5,
+        683.93,
+        802.12,
+        1.31,
+        1458.8
+      ],
+      "pass": 8,
+      "fail": 0,
+      "report_sha256": "334aad824bd5b8468ea2713f90e388476276bdd0cc32d1ba70f88dd657eb47e2",
+      "profile_sha256": "c26f618abb55f2147911f35e6674d8306fcce08e8826d4a0565a630c22147a13",
+      "filter_order": [
+        "K"
+      ]
+    },
+    {
+      "label": "base-stale-head",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": "stale-head",
+      "start": "2026-12-15T10:42:16.519776+00:00",
+      "rc": 0,
+      "wall_s": 21.747096,
+      "user_s": 7.9726,
+      "sys_s": 1.215572,
+      "cpu_s": 9.188172,
+      "maxrss_kib": 151740,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:42:38.266901+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A5"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        2.66,
+        13.11,
+        910.38,
+        1684.4,
+        1088.05,
+        1657.22,
+        0.99,
+        974.12,
+        1360.34,
+        394.13,
+        570.65
+      ],
+      "pass": 11,
+      "fail": 0,
+      "report_sha256": "ff9e83f64c5dfe49c27a4aaca129c99d546892ccce123b09f469f59ae748481a",
+      "profile_sha256": "bae347207e260a124d543cac6104f7bac435ee89e11a0a8a8251fabbb01b5839",
+      "filter_order": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "label": "head-stale-head",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": "stale-head",
+      "start": "2026-12-15T10:42:38.307221+00:00",
+      "rc": 1,
+      "wall_s": 19.898152,
+      "user_s": 7.787949,
+      "sys_s": 0.977735,
+      "cpu_s": 8.765684,
+      "maxrss_kib": 155904,
+      "read_blocks": 0,
+      "write_blocks": 40,
+      "end": "2026-12-15T10:42:58.205401+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "K",
+        "A"
+      ],
+      "case_order": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8",
+        "K9",
+        "K10",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "failures": [
+        {
+          "case": "K5",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx:255:42"
+          ],
+          "detail": "Error: expect(element).toBeDisabled() Received element is not disabled: <input type=\"checkbox\" />"
+        },
+        {
+          "case": "A2",
+          "status": "failed",
+          "source": [
+            "web/src/pages/admin/ATPReferenceApplyPage.test.tsx:150:42"
+          ],
+          "detail": "Error: expect(element).toBeDisabled() Received element is not disabled: <input type=\"checkbox\" />"
+        }
+      ],
+      "test_ms_in_order": [
+        3.08,
+        9.55,
+        830.5,
+        1309.69,
+        717.18,
+        710.88,
+        636.23,
+        766.21,
+        1.4,
+        751.79,
+        1632.46,
+        362.72,
+        361.34,
+        315.88,
+        351.26
+      ],
+      "pass": 13,
+      "fail": 2,
+      "report_sha256": "2e3d81f40065ddf9a6978bbee6f738263e869aaa6b83a2d8545f5dd501813dc9",
+      "profile_sha256": "cb6ab177477d282f683f6b454b25e365ff4f3c6632d6468bdaeb20afa00ed8f4",
+      "filter_order": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "label": "head-frozen-proposal",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": "frozen-proposal",
+      "start": "2026-12-15T10:42:58.264008+00:00",
+      "rc": 1,
+      "wall_s": 9.856226,
+      "user_s": 3.812178,
+      "sys_s": 0.536274,
+      "cpu_s": 4.348452,
+      "maxrss_kib": 143088,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:43:08.120259+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "failures": [
+        {
+          "case": "F7",
+          "status": "failed",
+          "source": [
+            "web/src/components/RunCurrentEntryFreezePanel.test.tsx:149:46"
+          ],
+          "detail": "Error: expect(element).toHaveTextContent() Expected element to have text content: The Entry decision slot is already frozen Received: The reviewed preview is stale. Generate a new one."
+        }
+      ],
+      "test_ms_in_order": [
+        903.76,
+        8.96,
+        265.57,
+        96.76,
+        39.71,
+        1.0,
+        226.31,
+        135.75
+      ],
+      "pass": 7,
+      "fail": 1,
+      "report_sha256": "344eba32fb32e11b0bde60af8edf4266e4ceb5ffd1fe0f8bf5bec0d89a6bd83a",
+      "profile_sha256": "1998bc90da98bdaeb861bb13071fdb822b0e3a7a9920b61e120f277f2d60ae4b",
+      "filter_order": [
+        "F"
+      ]
+    },
+    {
+      "label": "base-frozen-proposal",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": "frozen-proposal",
+      "start": "2026-12-15T10:43:08.160087+00:00",
+      "rc": 0,
+      "wall_s": 9.559756,
+      "user_s": 3.096945,
+      "sys_s": 0.952732,
+      "cpu_s": 4.049677,
+      "maxrss_kib": 145884,
+      "read_blocks": 0,
+      "write_blocks": 24,
+      "end": "2026-12-15T10:43:17.719872+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        643.0,
+        1.44,
+        272.53,
+        111.44,
+        36.75,
+        1.25,
+        161.53
+      ],
+      "pass": 7,
+      "fail": 0,
+      "report_sha256": "61fa9ca9c2d4a46273cc84f238577d09abbff572d94844baaa9f0ed51741b608",
+      "profile_sha256": "2e7dd427b537952ef917cd82cb6faac83094af64e444b0a60c61b5ea28d3be58",
+      "filter_order": [
+        "F"
+      ]
+    },
+    {
+      "label": "base-frozen-write",
+      "nice": 0,
+      "pin": "base",
+      "seed": 1,
+      "mutation": "frozen-write",
+      "start": "2026-12-15T10:43:17.759708+00:00",
+      "rc": 0,
+      "wall_s": 8.210547,
+      "user_s": 2.85525,
+      "sys_s": 0.583268,
+      "cpu_s": 3.438518,
+      "maxrss_kib": 145592,
+      "read_blocks": 0,
+      "write_blocks": 24,
+      "end": "2026-12-15T10:43:25.970397+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "failures": [],
+      "test_ms_in_order": [
+        657.73,
+        5.24,
+        288.58,
+        112.03,
+        29.62,
+        5.03,
+        122.44
+      ],
+      "pass": 7,
+      "fail": 0,
+      "report_sha256": "7716fef07a7e02c05ef6f9358090ea234b8d090a8f217cebf22b327d9e9b3863",
+      "profile_sha256": "853b03df1ef4bda6d5442b05b56e45c427cbda27b538d0ae900827dd81574126",
+      "filter_order": [
+        "F"
+      ]
+    },
+    {
+      "label": "head-frozen-write",
+      "nice": 0,
+      "pin": "head",
+      "seed": 1,
+      "mutation": "frozen-write",
+      "start": "2026-12-15T10:43:26.348863+00:00",
+      "rc": 1,
+      "wall_s": 8.187041,
+      "user_s": 2.91175,
+      "sys_s": 0.742602,
+      "cpu_s": 3.654352,
+      "maxrss_kib": 143976,
+      "read_blocks": 0,
+      "write_blocks": 32,
+      "end": "2026-12-15T10:43:34.535949+00:00",
+      "scratch_restored": true,
+      "file_order": [
+        "F"
+      ],
+      "case_order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "failures": [
+        {
+          "case": "F7",
+          "status": "failed",
+          "source": [
+            "web/src/components/RunCurrentEntryFreezePanel.test.tsx:152:51"
+          ],
+          "detail": "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times Received: 1st vi.fn() call: Array [ \"run-one\", \"branch-one\", Object { \"application_decisions_fingerprint\": \"cccccccccccccccccccccccc"
+        }
+      ],
+      "test_ms_in_order": [
+        487.12,
+        0.83,
+        258.07,
+        105.88,
+        26.27,
+        0.8,
+        152.84,
+        61.6
+      ],
+      "pass": 7,
+      "fail": 1,
+      "report_sha256": "d167e39cfd8ae8ba3d45283fe19d6be3bbf7d79266595054ea7615ee19124ff4",
+      "profile_sha256": "4e1a5b49e05b3073d68074479eb5519f09922f16488b738fce6d57f4d0b74f82",
+      "filter_order": [
+        "F"
+      ]
+    }
+  ],
+  "faults": {
+    "frozen-proposal": {
+      "path": "web/src/components/RunCurrentEntryFreezePanel.tsx",
+      "line": 81,
+      "before": "if (preview.persisted || preview.decision_count === 0)",
+      "after": "if (preview.decision_count === 0)",
+      "original_sha256": "393495b0d8205ffd9970a445251bc6252d4f672f399dcfa3d41cb2f6c287c2f3",
+      "altered_sha256": "414fcf5138ecedff3ad21d0675ebb1bc8dfad03df49029c577cf653792fab24b"
+    },
+    "frozen-write": {
+      "path": "web/src/components/RunCurrentEntryFreezePanel.tsx",
+      "line": 81,
+      "before": "if (preview.persisted || preview.decision_count === 0)",
+      "after": "if (preview.persisted) await applyRunCurrentEntryDecisions(runId, branchId, preview, 'unexpected-retry')\n      if (preview.persisted || preview.decision_count === 0)",
+      "original_sha256": "393495b0d8205ffd9970a445251bc6252d4f672f399dcfa3d41cb2f6c287c2f3",
+      "altered_sha256": "e93c44286be49d5b1f14174658ec07e20b3893c9a143fd759772d8948f50ca47"
+    },
+    "prefix-calendar": {
+      "path": "web/src/api/atpCalendarReferencePackages.ts",
+      "line": 81,
+      "before": "doc.source_fingerprint===catalog.source_fingerprint",
+      "after": "doc.source_fingerprint.slice(0,16)===catalog.source_fingerprint.slice(0,16)",
+      "original_sha256": "3b8f3e1c9e3346ac6a1e3994b7b316e5e6b66182fa5d9305c2fc35de57644d49",
+      "altered_sha256": "50691bf32062fbc92f1f39e0fe9a9f72aefaa0d622649b88db70b8b4b2a77207"
+    },
+    "prefix-package": {
+      "path": "web/src/api/atpReferencePackages.ts",
+      "line": 95,
+      "before": "doc.source_fingerprint===catalog.source_fingerprint",
+      "after": "doc.source_fingerprint.slice(0,16)===catalog.source_fingerprint.slice(0,16)",
+      "original_sha256": "cda1c35cd35e08cec9cf9702bc6e2f06cfb39198255a2b9922cf08ae47c2522e",
+      "altered_sha256": "896fe4324bb5d00470aaf50a2f867ed35f779ca591bb1461f4d09349466c4407"
+    },
+    "stale-head": {
+      "path": "web/src/pages/admin/ATPSourceApplyPage.tsx",
+      "line": 98,
+      "before": "    preview.saved_head_revision_id===branch.saved_head_revision_id &&\n    preview.saved_head_revision_id===draft.data.base_saved_revision_id &&",
+      "after": "    true &&",
+      "original_sha256": "571f0c9384932ab934a7b2a8b68f6f7aaf622a70f44d80272431e49a48358788",
+      "altered_sha256": "707c84ca860e2f91e96aac7ec7e689edb1468d76e77368f295e86306795135d1"
+    }
+  },
+  "tests": {
+    "A1": {
+      "file": "A",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "shows a non-playable source and keeps all writes behind confirm and Save",
+      "introduced": false
+    },
+    "A2": {
+      "file": "A",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "blocks stale Saved Head or mismatched source fingerprint",
+      "introduced": false
+    },
+    "A3": {
+      "file": "A",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "checks the entire Setup fingerprint at the same Saved Head (blocked=true)",
+      "introduced": true
+    },
+    "A4": {
+      "file": "A",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "checks the entire Setup fingerprint at the same Saved Head (blocked=false)",
+      "introduced": true
+    },
+    "A5": {
+      "file": "A",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "requires an explicit decision for locally diverged Category data",
+      "introduced": false
+    },
+    "K1": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "validates all 37 calendar years as one non-overlapping source partition",
+      "introduced": false
+    },
+    "K2": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "accepts version 2 only with its separate frozen sporting Category",
+      "introduced": false
+    },
+    "K3": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "renders sourced ISO year/week dates for earliest ATP 1990 source",
+      "introduced": false
+    },
+    "K4": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "shows a non-playable source and keeps all writes behind confirm and Save",
+      "introduced": false
+    },
+    "K5": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "blocks stale Saved Head or mismatched source fingerprint",
+      "introduced": false
+    },
+    "K6": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "checks the entire Setup fingerprint at the same Saved Head (blocked=true)",
+      "introduced": true
+    },
+    "K7": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "checks the entire Setup fingerprint at the same Saved Head (blocked=false)",
+      "introduced": true
+    },
+    "K8": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "reads projected weeks from the chosen Saved head and lists outside tournaments separately",
+      "introduced": false
+    },
+    "K9": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "rejects a different Saved head and invalid Run week in a preview response",
+      "introduced": false
+    },
+    "K10": {
+      "file": "K",
+      "suite": [
+        "ATP reference Apply UI — guarded, explicit Run Save"
+      ],
+      "case": "requires an explicit decision for locally diverged Category data",
+      "introduced": false
+    },
+    "F1": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "previews the first unmaterialized Entry slot without requiring it to exist already",
+      "introduced": false
+    },
+    "F2": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "does not use initial bootstrap for a later week or completed sporting state",
+      "introduced": false
+    },
+    "F3": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "reviews shared real events and requires distinct confirmation before freezing",
+      "introduced": false
+    },
+    "F4": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "rejects generated event list that excludes the requested tournament",
+      "introduced": false
+    },
+    "F5": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "refuses unsaved Working Draft before any Entry generator call",
+      "introduced": false
+    },
+    "F6": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "rejects stale Position, wrong Saved Revision or already persisted slot",
+      "introduced": false
+    },
+    "F7": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "blocks approval and another freeze for an already persisted populated slot",
+      "introduced": true
+    },
+    "F8": {
+      "file": "F",
+      "suite": [
+        "Production Run-owned Entry AI freeze"
+      ],
+      "case": "does not freeze empty proposals or existing frozen slots",
+      "introduced": false
+    },
+    "U1": {
+      "file": "U",
+      "suite": [
+        "ATP reference manifest and exact Run review boundaries"
+      ],
+      "case": "accepts the one fixed, server-sourced historical Setup",
+      "introduced": false
+    },
+    "U2": {
+      "file": "U",
+      "suite": [
+        "ATP reference manifest and exact Run review boundaries"
+      ],
+      "case": "rejects fabricated sources, swapped child types, non-historical spans and source drift",
+      "introduced": false
+    },
+    "U3": {
+      "file": "U",
+      "suite": [
+        "ATP reference manifest and exact Run review boundaries"
+      ],
+      "case": "rejects wrong Run/Branch, malformed preview and source-identity replay",
+      "introduced": false
+    }
+  },
+  "files": {
+    "A": "web/src/pages/admin/ATPReferenceApplyPage.test.tsx",
+    "K": "web/src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx",
+    "F": "web/src/components/RunCurrentEntryFreezePanel.test.tsx",
+    "U": "web/src/api/atpReferencePackages.test.ts"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "pin": "636ed1fb5839bab7e8b961935228d25c9e025ea3",
+  "label": "all-guards",
+  "node": "v20.20.2",
+  "tree": "a71ffb46e4f7c3390cf8f81f59db569df0cd0d1c",
+  "lock": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+  "affinity": [
+    0
+  ],
+  "start": "2026-12-15T11:11:41.614935+00:00",
+  "argv": [
+    "node",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=json",
+    "src/pages/admin/ATPReferenceApplyPage.test.tsx",
+    "src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx",
+    "src/components/RunCurrentEntryFreezePanel.test.tsx",
+    "src/api/atpReferencePackages.test.ts"
+  ],
+  "finish": "2026-12-15T11:12:00.874244+00:00",
+  "exit_code": 0,
+  "wall_s": 19.259099835006054,
+  "user_s": 11.789537,
+  "sys_s": 1.225738,
+  "peak_kib": 150612,
+  "inblock": 67008,
+  "oublock": 1128,
+  "stdout": "88a5e2a1915debe9d735cbdbbd3664444659b492de53a17eb38490ce546e59f4",
+  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "passed": 28,
+  "failed": 0,
+  "pending": 0,
+  "cases": {
+    "src/api/atpReferencePackages.test.ts": [
+      [
+        "ATP reference manifest and exact Run review boundaries accepts the one fixed, server-sourced historical Setup",
+        "passed",
+        2.7292280000001483
+      ],
+      [
+        "ATP reference manifest and exact Run review boundaries rejects fabricated sources, swapped child types, non-historical spans and source drift",
+        "passed",
+        0.5680270000000291
+      ],
+      [
+        "ATP reference manifest and exact Run review boundaries rejects wrong Run/Branch, malformed preview and source-identity replay",
+        "passed",
+        0.4600740000000769
+      ]
+    ],
+    "src/components/RunCurrentEntryFreezePanel.test.tsx": [
+      [
+        "Production Run-owned Entry AI freeze previews the first unmaterialized Entry slot without requiring it to exist already",
+        "passed",
+        308.3892499999997
+      ],
+      [
+        "Production Run-owned Entry AI freeze does not use initial bootstrap for a later week or completed sporting state",
+        "passed",
+        1.2656999999999243
+      ],
+      [
+        "Production Run-owned Entry AI freeze reviews shared real events and requires distinct confirmation before freezing",
+        "passed",
+        133.9490840000003
+      ],
+      [
+        "Production Run-owned Entry AI freeze rejects generated event list that excludes the requested tournament",
+        "passed",
+        58.18209200000001
+      ],
+      [
+        "Production Run-owned Entry AI freeze refuses unsaved Working Draft before any Entry generator call",
+        "passed",
+        17.509828000000198
+      ],
+      [
+        "Production Run-owned Entry AI freeze rejects stale Position, wrong Saved Revision or already persisted slot",
+        "passed",
+        0.8713740000002872
+      ],
+      [
+        "Production Run-owned Entry AI freeze blocks approval and another freeze for an already persisted populated slot",
+        "passed",
+        96.664401
+      ],
+      [
+        "Production Run-owned Entry AI freeze does not freeze empty proposals or existing frozen slots",
+        "passed",
+        52.34666900000002
+      ]
+    ],
+    "src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx": [
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save validates all 37 calendar years as one non-overlapping source partition",
+        "passed",
+        3.552631999999903
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save accepts version 2 only with its separate frozen sporting Category",
+        "passed",
+        0.6340669999999591
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save renders sourced ISO year/week dates for earliest ATP 1990 source",
+        "passed",
+        362.625505
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save shows a non-playable source and keeps all writes behind confirm and Save",
+        "passed",
+        617.432581
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save blocks stale Saved Head or mismatched source fingerprint",
+        "passed",
+        390.4923719999997
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save checks the entire Setup fingerprint at the same Saved Head (blocked=true)",
+        "passed",
+        674.6029829999998
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save checks the entire Setup fingerprint at the same Saved Head (blocked=false)",
+        "passed",
+        704.6243760000007
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save reads projected weeks from the chosen Saved head and lists outside tournaments separately",
+        "passed",
+        482.3915699999998
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save rejects a different Saved head and invalid Run week in a preview response",
+        "passed",
+        1.0108450000006997
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save requires an explicit decision for locally diverged Category data",
+        "passed",
+        341.10184500000014
+      ]
+    ],
+    "src/pages/admin/ATPReferenceApplyPage.test.tsx": [
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save shows a non-playable source and keeps all writes behind confirm and Save",
+        "passed",
+        565.9454209999999
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save blocks stale Saved Head or mismatched source fingerprint",
+        "passed",
+        704.3145730000001
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save checks the entire Setup fingerprint at the same Saved Head (blocked=true)",
+        "passed",
+        230.42680500000006
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save checks the entire Setup fingerprint at the same Saved Head (blocked=false)",
+        "passed",
+        284.88862900000004
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save blocks approval when the preview disagrees only with the 'Branch Saved Head'",
+        "passed",
+        193.1137490000001
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save blocks approval when the preview disagrees only with the 'Working Draft base'",
+        "passed",
+        127.09851900000012
+      ],
+      [
+        "ATP reference Apply UI — guarded, explicit Run Save requires an explicit decision for locally diverged Category data",
+        "passed",
+        153.56447000000026
+      ]
+    ]
+  }
+}

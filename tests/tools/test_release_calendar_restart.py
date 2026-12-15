@@ -9,6 +9,7 @@ import sqlite3
 import pytest
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
+from tools.release_calendar_cup import check_restart_cup
 from tools.release_calendar_restart import (
     discover_database, validate_restart_report,
 )
@@ -85,6 +86,7 @@ def seed_fixture_tasks(db, clock, identities, kind):
             "parent_command_id": name, "original_command": command, "state": state,
             "payload_sha256": hashlib.sha256(payload.encode()).hexdigest()})
         task_views.append({"task_id": task_id, "run_id": RID, "branch_id": ACTIVE,
+                           "parent_command_id": name, "error": None,
                            "state": state, "original_command": command,
                            "execution_calendar": {**clock, "season_count": horizon},
                            "current_week": {"season_index": season, "week": week},
@@ -99,13 +101,34 @@ def seed_fixture_database(database, clock, identities, kind):
         db.execute("CREATE TABLE run_branches (run_id TEXT, branch_id TEXT, saved_head_revision_id TEXT, forked_from_branch_id TEXT)")
         db.execute("CREATE TABLE full_simulation_tasks (run_id TEXT, task_id TEXT, branch_id TEXT, parent_command_id TEXT, payload_json TEXT)")
         db.execute("CREATE TABLE branch_saved_revisions (run_id TEXT, revision_id TEXT PRIMARY KEY, "
-                   "content_hash TEXT, branch_id TEXT, sequence INTEGER, parent_revision_id TEXT)")
+                   "content_hash TEXT, branch_id TEXT, sequence INTEGER, parent_revision_id TEXT, "
+                   "kind TEXT, payload_schema_version TEXT, change_summary_json TEXT, created_at TEXT, "
+                   "content_hash_algorithm TEXT)")
         db.execute("INSERT INTO runs VALUES (?,?)", (RID, json.dumps({"run_calendar": clock})))
         for branch in identities["branches"]:
             bid = branch["branch_id"]
             db.execute("INSERT INTO run_branches VALUES (?,?,?,?)",
                        (RID, bid, branch["saved_head_revision_id"], "branch" if bid == ACTIVE else None))
         return seed_fixture_tasks(db, clock, identities, kind)
+
+
+def fixture_knockout(kind):
+    edition = "worker-cup" if kind == "worker" else "terminal-cup"
+    matches = []
+    for label, winner, loser in (("sf1", "3", "0"), ("sf2", "2", "1"), ("final", "3", "2")):
+        name = f"{edition}:{label}"
+        matches.append({"match_id": name, "result": {
+            "match_id": name, "player_a_id": loser, "player_b_id": winner,
+            "winner_player_id": winner, "loser_player_id": loser,
+        }})
+    return {"tournament_id": edition, "entrant_ids": ["1", "3", "2", "0"], "matches": matches,
+            "prepared_policy": {"champion": 100, "finalist": 60, "semifinal": 30},
+            "prepared_awards": [
+                {"player_id": "2", "reached_stage": "finalist", "main_points": 60},
+                {"player_id": "1", "reached_stage": "semifinal", "main_points": 30},
+                {"player_id": "0", "reached_stage": "semifinal", "main_points": 30},
+                {"player_id": "3", "reached_stage": "champion", "main_points": 100},
+            ]}
 
 
 def fixture_saved_revision(revision, bid, clock, kind):
@@ -121,8 +144,11 @@ def fixture_saved_revision(revision, bid, clock, kind):
               "payload_schema_version": "fixture_saved.v1", "change_summary": {},
               "payload": {"run": {"run_calendar": old_clock if revision in {"initial", "source-before"} else clock},
                           "content": {"fixture": "guard-only"}}}
+    if revision == "active-head":
+        fields["payload"]["content"]["native_fork_runtime"] = {"state": {"tournaments": [fixture_knockout(kind)]}}
     content_hash = saved_revision_content_hash(**fields)
-    return {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash}
+    return {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash,
+            "created_at": "2026-12-12 09:00:00"}
 
 
 def _history_entry(detail):
@@ -171,8 +197,11 @@ def fixture_signed_season(kind):
     return {"run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
             "selected": {"season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
                          "editions": [{"edition_id": "worker-cup" if kind == "worker" else "terminal-cup",
-                                       "week": 79 if kind == "worker" else 80}],
-                         "players": [{"awarded_points": n} for n in (30, 30, 60, 100)]}}
+                                       "week": 79 if kind == "worker" else 80,
+                                       "champion_player_id": "3", "finalist_player_id": "2"}],
+                         "players": [{"awarded_points": n, "player_id": str(i),
+                                      "titles": int(i == 3), "finals": int(i == 2)}
+                                     for i, n in enumerate((30, 30, 60, 100))]}}
 
 
 def fixture_snapshot(identities, clock, task_views, kind):
@@ -246,9 +275,11 @@ def fixture(tmp_path, kind="worker"):
     state, routes = fixture_snapshot(identities, clock, task_views, kind)
     with sqlite3.connect(database) as db:
         saved = {v["revision_id"]: v for k, v in state.items() if k.startswith("revision:")}
-        db.executemany("INSERT INTO branch_saved_revisions VALUES (?,?,?,?,?,?)",
+        db.executemany("INSERT INTO branch_saved_revisions VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                        [(RID, revision, row["content_hash"], row["revision_branch_id"],
-                         row["sequence"], row["parent_revision_id"]) for revision, row in saved.items()])
+                         row["sequence"], row["parent_revision_id"], row["kind"], row["payload_schema_version"],
+                         json.dumps(row["change_summary"]), row["created_at"], row["content_hash_algorithm"])
+                        for revision, row in saved.items()])
     report = fixture_report(root, database, identities, kind)
     for index in range(2):
         process = fixture_process(root, database, index, state)
@@ -606,3 +637,129 @@ def test_ambiguous_raw_capture_is_rejected_after_rehash(tmp_path, extra, message
     refs[role] = artifact(root, path, raw.replace(marker, marker + extra))
     with pytest.raises(ValueError, match=message):
         validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("role, change, reason", [
+    ("run", lambda c: c.update(process_index=bool(c["process_index"])), "phase/status"),
+    ("run", lambda c: c.update(status_code=200.0), "phase/status"),
+    ("run", lambda c: c.update(error="connection interrupted"), "capture reports an error"),
+    ("run", lambda c: c.update(elapsed_seconds=False), "elapsed time"),
+    ("run", lambda c: c.update(elapsed_seconds=-1), "elapsed time"),
+    ("history:branch-alt", lambda c: c["response"]["saved_revisions"][1].update(kind="other"), "kind differs"),
+    ("history:branch", lambda c: c["response"]["saved_revisions"][0].update(created_at="now"), "created_at"),
+    ("history:branch-alt", lambda c: c["response"]["saved_revisions"][0].update(change_summary={"x": 1}),
+     "change summary"),
+    ("history:branch", lambda c: c["response"]["saved_revisions"][1].update(payload_schema_version="future"),
+     "payload_schema_version"),
+    ("revision:branch-alt:initial", lambda c: c["response"].update(created_at="then"), "created_at"),
+    ("tasks:branch-alt", lambda c: c["response"]["tasks"][0].update(parent_command_id="another"), "task parent"),
+    ("tasks:branch-alt", lambda c: c["response"]["tasks"][0].update(error="interrupted"), "task reports"),
+    ("tasks:branch-alt", lambda c: c["response"]["tasks"][0]["current_week"].update(week=True), "Frozen task"),
+    ("tasks:branch-alt", lambda c: c["response"]["tasks"][0]["original_command"].update(seed=231.0), "Original"),
+    ("tour:branch", lambda c: c["response"]["state"]["week"].update(season_index=False), "sporting position"),
+    ("tour:branch-alt", lambda c: c["response"].update(saved_completed_seasons=[False]), "Closed-season"),
+    ("seasons", lambda c: c["response"]["seasons"][0].update(season_index=False), "Closed-season"),
+])
+def test_matching_bad_responses_in_both_processes_are_insufficient(tmp_path, role, change, reason):
+    root, report = fixture(tmp_path)
+    mutate_http(root, report, role, change)
+    with pytest.raises(ValueError, match=reason):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (lambda report: report["processes"][1].update(index=True), "process index"),
+    (lambda report: report["configuration"].update(http_timeout_seconds=120.0), "configuration"),
+    (lambda report: report["identities"]["tasks"][0]["original_command"].update(seed=231.0), "identity"),
+])
+def test_equal_numeric_values_cannot_change_report_types(tmp_path, change, message):
+    root, report = fixture(tmp_path)
+    change(report)
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+def _swap_finalist_and_semifinalist(selected):
+    # The total, multiset, champion and internal agreement between the
+    # published individual rows and edition summary all remain unchanged.
+    selected["editions"][0]["finalist_player_id"] = "1"
+    by_player = {row["player_id"]: row for row in selected["players"]}
+    by_player["1"].update(awarded_points=60, finals=1)
+    by_player["2"].update(awarded_points=30, finals=0)
+    assert sorted(row["awarded_points"] for row in by_player.values()) == [30, 30, 60, 100]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind", ["worker", "extension"])
+@pytest.mark.parametrize("change, message", [
+    (_swap_finalist_and_semifinalist, "Season finalist"),
+    (lambda s: s["editions"][0].update(champion_player_id="2"), "Season champion"),
+    (lambda s: s["players"][1].update(player_id="0"), "population"),
+    (lambda s: s["players"][2].update(awarded_points=60.0), "Season points"),
+    (lambda s: s["players"][2].update(finals=True), "Season finals"),
+    (lambda s: s["players"][0].update(titles=1), "Season titles"),
+    (lambda s: s.update(completed_edition_count=True), "Actual closed season"),
+])
+def test_season_must_identify_the_saved_final_even_when_totals_agree(tmp_path, kind, change, message):
+    root, report = fixture(tmp_path, kind)
+    mutate_http(root, report, "season", lambda c: change(c["response"]["selected"]))
+    with pytest.raises(ValueError, match=message):
+        validate_restart_report(root / "result.json", SHA, kind)
+
+
+def _cup_case():
+    tournament = fixture_knockout("worker")
+    detail = {"payload": {"content": {"native_fork_runtime": {"state": {"tournaments": [tournament]}}}}}
+    tour = {"players": [{"player_id": str(i)} for i in range(4)]}
+    selected = fixture_signed_season("worker")["selected"]
+    return tournament, detail, tour, selected
+
+
+@pytest.mark.pr_critical
+def test_match_order_entrants_and_side_are_independent():
+    tournament, detail, tour, season = _cup_case()
+    tournament["matches"].reverse()
+    tournament["prepared_awards"].reverse()
+    tournament["entrant_ids"].reverse()
+    season["players"].reverse()
+    for match in tournament["matches"]:
+        result = match["result"]
+        result["player_a_id"], result["player_b_id"] = result["player_b_id"], result["player_a_id"]
+    check_restart_cup(detail, tour, season)
+
+
+def _foreign_final(tournament):
+    final = tournament["matches"][-1]["result"]
+    final.update(player_a_id="1", loser_player_id="1")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (lambda t: t["matches"].pop(), "Saved draw"),
+    (lambda t: t["matches"][0].update(match_id=t["matches"][1]["match_id"]), "Saved draw"),
+    (lambda t: t["matches"][1]["result"].update(match_id="other"), "match identity"),
+    (lambda t: t["matches"][0]["result"].update(winner_player_id="0"), "match opponents"),
+    (lambda t: t["matches"][0]["result"].update(player_a_id="1", loser_player_id="1"), "semifinals"),
+    (lambda t: t["entrant_ids"].append("0"), "entrants"),
+    (_foreign_final, "finalists"),
+    (lambda t: t["prepared_policy"].update(semifinal=30.0), "points policy"),
+    (lambda t: t["prepared_awards"][0].update(player_id="1"), "population"),
+    (lambda t: t["prepared_awards"][0].update(reached_stage="semifinal"), "Saved stage"),
+    (lambda t: t["prepared_awards"][0].update(main_points=30), "Saved points"),
+])
+def test_saved_draw_substitutions(change, message):
+    tournament, detail, tour, season = _cup_case()
+    change(tournament)
+    with pytest.raises(ValueError, match=message):
+        check_restart_cup(detail, tour, season)
+
+
+@pytest.mark.pr_critical
+def test_same_cup_twice_is_ambiguous():
+    tournament, detail, tour, season = _cup_case()
+    state = detail["payload"]["content"]["native_fork_runtime"]["state"]
+    state["tournaments"].append(deepcopy(tournament))
+    with pytest.raises(ValueError, match="repeated Saved cup"):
+        check_restart_cup(detail, tour, season)

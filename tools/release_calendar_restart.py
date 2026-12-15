@@ -20,6 +20,7 @@ import traceback
 from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
+from tools.release_calendar_cup import check_restart_cup
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
 from tools.release_w30_setup import copy_world_sources
 
@@ -79,9 +80,17 @@ def _finite(value):
     return number
 
 
+def _parse_document(text):
+    return json.loads(text, object_pairs_hook=_unique_fields, parse_float=_finite, parse_constant=_finite)
+
+
 def _load_evidence(path):
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields,
-                      parse_float=_finite, parse_constant=_finite)
+    return _parse_document(path.read_text(encoding="utf-8"))
+
+
+def _same_json(left, right):
+    # Plain Python equality aliases false with zero and true with one.
+    return _json_bytes(left) == _json_bytes(right)
 
 
 def read_reference(root, ref, *, json_value=True):
@@ -100,11 +109,11 @@ def calendar(kind, seasons=2):
 
 def _read_run_identity(connection, kind):
     runs = connection.execute("SELECT run_id, metadata_json FROM runs").fetchall()
-    found = [(rid, json.loads(metadata).get("run_calendar")) for rid, metadata in runs]
+    found = [(rid, _parse_document(metadata).get("run_calendar")) for rid, metadata in runs]
     matching = [(rid, clock) for rid, clock in found if clock and clock.get("weeks_per_year") == 80]
     require(len(matching) == 1, "Expected exactly one retained W80 Run")
     rid, clock = matching[0]
-    require(rid == "run" and clock == calendar(kind), "Retained Run has another calendar")
+    require(rid == "run" and _same_json(clock, calendar(kind)), "Retained Run has another calendar")
     return rid
 
 
@@ -122,15 +131,15 @@ def _read_branch_identity(connection, rid):
 
 def _read_task_identity(row, rid, active, kind):
     task_id, bid, parent, payload = row
-    value = json.loads(payload)
+    value = _parse_document(payload)
     require(bid == active and parent in CONTRACTS[kind]["tasks"], "Unexpected retained task")
     expected_state, horizon, season, week = CONTRACTS[kind]["tasks"][parent]
     command = value["command"]
     require((command["run_id"], command["branch_id"], command["command_id"]) == (rid, bid, parent), "Task scope mismatch")
     require(value["state"] == expected_state, "Retained task is not terminal")
-    require(command["execution_calendar"] == calendar(kind, horizon), "Task's frozen calendar changed")
+    require(_same_json(command["execution_calendar"], calendar(kind, horizon)), "Task's frozen calendar changed")
     target = None if parent == "finish-original-run" else {"season_index": season, "week": week}
-    require(command["target_week"] == target, "Task's original target changed")
+    require(_same_json(command["target_week"], target), "Task's original target changed")
     return {"task_id": task_id, "branch_id": bid, "parent_command_id": parent,
             "original_command": command, "state": value["state"],
             "payload_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest()}
@@ -214,7 +223,7 @@ def snapshot(read, identity):
 def _check_run_snapshot(value, identity, kind):
     rid = identity["run_id"]
     require(value["run"]["run_id"] == rid, "HTTP Run identity differs")
-    require(value["run"]["metadata_json"]["run_calendar"] == calendar(kind), "HTTP Run calendar differs")
+    require(_same_json(value["run"]["metadata_json"]["run_calendar"], calendar(kind)), "HTTP Run calendar differs")
     branches = value["branches"]["run_branches"]
     require({b["branch_id"]: b["saved_head_revision_id"] for b in branches} ==
             {b["branch_id"]: b["saved_head_revision_id"] for b in identity["branches"]}, "HTTP Branch HEADs differ")
@@ -227,10 +236,11 @@ def _check_branch_tour(value, branch, identity, kind):
     bid, head = branch["branch_id"], branch["saved_head_revision_id"]
     view = value["tour:" + bid]
     require((view["run_id"], view["branch_id"], view["saved_head_revision_id"]) == (rid, bid, head), "Tour scope differs")
-    require(view["saved"] is True and view["run_calendar"] == calendar(kind), "Tour must be Saved on extended calendar")
+    require(view["saved"] is True and _same_json(view["run_calendar"], calendar(kind)), "Tour must be Saved on extended calendar")
     week = view["state"]["week"]
-    require((week["season_index"], week["week"]) == ((1, 1) if bid == active else (0, 2)), "Unexpected sporting position")
-    require(view["saved_completed_seasons"] == ([0] if bid == active else []), "Closed-season state differs")
+    position = (1, 1) if bid == active else (0, 2)
+    require(_same_json((week["season_index"], week["week"]), position), "Unexpected sporting position")
+    require(_same_json(view["saved_completed_seasons"], [0] if bid == active else []), "Closed-season state differs")
     require(len(view["players"]) == 4, "Fixture population differs")
 
 
@@ -264,41 +274,53 @@ def _check_branch_history(value, branch, identity, kind):
         detail = value["revision:" + bid + ":" + requested]
         _check_saved_detail(detail, identity, branch, requested)
     current = value["revision:" + bid + ":" + head]
-    require(current["payload"]["run"]["run_calendar"] == calendar(kind), "Saved HEAD horizon differs")
+    require(_same_json(current["payload"]["run"]["run_calendar"], calendar(kind)), "Saved HEAD horizon differs")
+
+
+def _check_terminal_task(task, stored, identity, kind):
+    rid, bid = identity["run_id"], stored["branch_id"]
+    parent = stored["parent_command_id"]
+    state, horizon, season, week_number = CONTRACTS[kind]["tasks"][parent]
+    require((task["run_id"], task["branch_id"], task["state"]) == (rid, bid, state), "Terminal task scope/state changed")
+    require(task["parent_command_id"] == parent, "Terminal task parent differs")
+    require(task["error"] is None, "Terminal task reports an error")
+    require(_same_json(task["original_command"], stored["original_command"]), "Original task command changed")
+    require(_same_json(task["execution_calendar"], calendar(kind, horizon)), "Terminal task calendar changed")
+    require(_same_json(task["current_week"], {"season_index": season, "week": week_number}), "Frozen task position changed")
+    require(task["progress_evidence"]["kind"] == "terminal_frozen", "Terminal evidence is not frozen")
+    require(task["lease_expires_at_unix"] is None and task["needs_operator_action"] is False, "Terminal task became active")
+    return horizon
 
 
 def _check_branch_tasks(value, branch, identity, kind):
-    rid, bid = identity["run_id"], branch["branch_id"]
+    bid = branch["branch_id"]
     tasks_by_id = {t["task_id"]: t for t in identity["tasks"]}
     tasks = value["tasks:" + bid]["tasks"]
     expected = [t for t in identity["tasks"] if t["branch_id"] == bid]
     require({t["task_id"] for t in tasks} == {t["task_id"] for t in expected} and len(tasks) == len(expected), "HTTP task inventory differs")
     for task in tasks:
         stored = tasks_by_id[task["task_id"]]
-        parent = stored["parent_command_id"]
-        state, horizon, season, week_number = CONTRACTS[kind]["tasks"][parent]
-        require((task["run_id"], task["branch_id"], task["state"]) == (rid, bid, state), "Terminal task scope/state changed")
-        require(task["original_command"] == stored["original_command"], "Original task command changed")
-        require(task["execution_calendar"] == calendar(kind, horizon), "Terminal task calendar changed")
-        require(task["current_week"] == {"season_index": season, "week": week_number}, "Frozen task position changed")
-        require(task["progress_evidence"]["kind"] == "terminal_frozen", "Terminal evidence is not frozen")
-        require(task["lease_expires_at_unix"] is None and task["needs_operator_action"] is False, "Terminal task became active")
+        horizon = _check_terminal_task(task, stored, identity, kind)
         source = value["revision:" + bid + ":" + stored["original_command"]["expected_revision_id"]]
-        require(source["payload"]["run"]["run_calendar"] == calendar(kind, horizon), "Task source clock was rewritten")
+        require(_same_json(source["payload"]["run"]["run_calendar"], calendar(kind, horizon)), "Task source clock was rewritten")
 
 
 def _check_signed_season(value, identity, kind):
     rid, active = identity["run_id"], identity["active_branch_id"]
-    require([s["season_index"] for s in value["seasons"]["seasons"]] == [0], "Closed-season inventory differs")
+    require(_same_json([s["season_index"] for s in value["seasons"]["seasons"]], [0]), "Closed-season inventory differs")
     season = value["season"]
     head = next(b["saved_head_revision_id"] for b in identity["branches"] if b["branch_id"] == active)
     require((season["run_id"], season["branch_id"], season["saved_head_revision_id"]) == (rid, active, head), "Season scope differs")
     selected = season["selected"]
-    require((selected["season_index"], selected["weeks_per_season"], selected["completed_edition_count"]) == (0, 80, 1), "Actual closed season missing")
+    clock = selected["season_index"], selected["weeks_per_season"], selected["completed_edition_count"]
+    require(_same_json(clock, (0, 80, 1)), "Actual closed season missing")
     editions = selected["editions"]
-    require(len(editions) == 1 and (editions[0]["edition_id"], editions[0]["week"]) ==
-            (CONTRACTS[kind]["edition"], CONTRACTS[kind]["edition_week"]), "Wrong played Edition")
+    require(len(editions) == 1, "Wrong played Edition")
+    expected = CONTRACTS[kind]["edition"], CONTRACTS[kind]["edition_week"]
+    require(_same_json((editions[0]["edition_id"], editions[0]["week"]), expected), "Wrong played Edition")
     require(sum(p["awarded_points"] for p in selected["players"]) == 220, "Closed season points differ")
+    detail = value["revision:" + active + ":" + head]
+    check_restart_cup(detail, value["tour:" + active], selected)
 
 
 def check_snapshot(value, identity, kind):
@@ -342,32 +364,43 @@ def _read_report(path, expected_sha, kind):
             (SCHEMA, expected_sha, kind, "passed"), "Restart report identity/status differs")
     require(report["release_approved"] is False and report["error"] is None, "Invalid release or error claim")
     require(report["source_before"] == report["source_after"] == expected_sha, "Source pin changed")
-    require(report["configuration"] == {"calendar": calendar(kind), "http_timeout_seconds": 120,
-            "scope": "post_pytest_read_only_process_reopening"}, "Restart configuration differs")
+    expected = {"calendar": calendar(kind), "http_timeout_seconds": 120,
+                "scope": "post_pytest_read_only_process_reopening"}
+    require(_same_json(report["configuration"], expected), "Restart configuration differs")
     return root, report
 
 
 def _retained_lineage(database, run_id):
     # Reconstruct the parent chain independently of the reported identities.
-    # Read only structural columns, including unselected interior revisions.
+    # Cover metadata for interior revisions even when no detail GET was requested.
     with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("PRAGMA query_only=ON")
+        db.row_factory = sqlite3.Row
         rows = db.execute(
-            "SELECT revision_id, branch_id, sequence, parent_revision_id "
+            "SELECT revision_id, branch_id, sequence, parent_revision_id, kind, payload_schema_version, "
+            "change_summary_json, created_at, content_hash_algorithm "
             "FROM branch_saved_revisions WHERE run_id=?", (run_id,)
         )
-        return {rid: (origin, sequence, parent) for rid, origin, sequence, parent in rows}
+        return {row["revision_id"]: row for row in rows}
+
+
+def _verify_metadata(item, record):
+    for name in ("kind", "payload_schema_version", "created_at"):
+        require(item[name] == record[name], f"Saved {name} differs")
+    expected = _parse_document(record["change_summary_json"])
+    require(_same_json(item["change_summary"], expected), "Saved change summary differs")
+    require(item["content_hash_algorithm"] == record["content_hash_algorithm"] == "sha256", "Saved hash algorithm differs")
 
 
 def _verify_entry(item, branch, record):
-    origin, sequence, parent = record
+    origin, parent = record["branch_id"], record["parent_revision_id"]
     require((item["revision_branch_id"], item["parent_revision_id"]) == (origin, parent),
             "Saved origin or parent differs")
-    require(type(item["sequence"]) is int and item["sequence"] == sequence, "Saved sequence differs")
+    require(type(item["sequence"]) is int and item["sequence"] == record["sequence"], "Saved sequence differs")
     require(item["is_branch_head"] is (item["revision_id"] == branch["saved_head_revision_id"]),
             "Saved HEAD flag differs")
     require(item["is_shared_revision"] is (origin != branch["branch_id"]), "Saved shared flag differs")
-    require(item["content_hash_algorithm"] == "sha256", "Saved hash algorithm differs")
+    _verify_metadata(item, record)
 
 
 def _verify_lineage(state, identity, lineage):
@@ -378,7 +411,7 @@ def _verify_lineage(state, identity, lineage):
         for item in history["saved_revisions"]:
             rid = item["revision_id"]
             record = lineage[rid]
-            require(record[2] == previous, "Saved history is not the complete retained parent chain")
+            require(record["parent_revision_id"] == previous, "Saved history is not the complete retained parent chain")
             _verify_entry(item, branch, record)
             previous = rid
         for rid in _selected_revisions(history, branch, identity):
@@ -397,12 +430,13 @@ def _check_retained_database(root, report, kind):
     require(discover_database(root.parent / "pytest", kind) == database, "Ambiguous database provenance")
     require(report["database_before_sha256"] == report["database_after_sha256"] == dbref["sha256"], "Probe modified SQLite bytes")
     identity = database_identity(database, kind)
-    require(report["identities"] == identity, "Retained database identity differs")
+    require(_same_json(report["identities"], identity), "Retained database identity differs")
     return identity, executed_database, _retained_lineage(database, identity["run_id"])
 
 
 def _check_process_identity(process, index, executed_database):
-    require(type(process["pid"]) is int and process["pid"] > 0 and process["index"] == index, "Invalid process identity")
+    require(type(process["pid"]) is int and process["pid"] > 0, "Invalid process identity")
+    require(type(process["index"]) is int and process["index"] == index, "Invalid process index")
     require(process["database_path"] == str(executed_database) and process["wait_succeeded"] is True, "Process database/stop differs")
     require(type(process["returncode"]) is int, "Missing process completion")
     expected_codes = (1,) if process["platform"] == "win32" else (0, -15)
@@ -431,6 +465,17 @@ def _check_process_sources(root, process, index, source_manifest):
     return manifest
 
 
+def _check_capture(capture, process, route):
+    require(capture["method"] == "GET" and capture["request"] is None, "Restart probe must be GET-only")
+    require(capture["path"] == route and capture["url"] == process["base_url"] + route, "HTTP route/process differs")
+    index, status = capture["process_index"], capture["status_code"]
+    require(type(index) is int and index == process["index"], "HTTP phase/status differs")
+    require(type(status) is int and status == 200, "HTTP phase/status differs")
+    require(capture.get("error") is None, "HTTP capture reports an error")
+    elapsed = capture["elapsed_seconds"]
+    require(type(elapsed) in (float, int) and elapsed >= 0, "Invalid HTTP elapsed time")
+
+
 def _read_process_snapshot(root, process, identity, kind):
     records = process["http"]
     require(isinstance(records, dict) and records, "Missing raw HTTP evidence")
@@ -440,9 +485,7 @@ def _read_process_snapshot(root, process, identity, kind):
         require(role not in consumed, "Repeated HTTP evidence role")
         consumed.add(role)
         capture = read_reference(root, records[role])
-        require(capture["method"] == "GET" and capture["request"] is None, "Restart probe must be GET-only")
-        require(capture["path"] == route and capture["url"] == process["base_url"] + route, "HTTP route/process differs")
-        require(capture["process_index"] == process["index"] and capture["status_code"] == 200, "HTTP phase/status differs")
+        _check_capture(capture, process, route)
         return capture["response"]
 
     state = snapshot(read, identity)

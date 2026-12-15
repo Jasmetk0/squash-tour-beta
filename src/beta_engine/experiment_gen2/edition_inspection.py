@@ -10,8 +10,8 @@ status, decides which results count today.
 from __future__ import annotations
 
 import gc
-import threading
 import json
+import threading
 from contextlib import contextmanager
 
 from pydantic import BaseModel, StrictStr, ValidationError
@@ -21,7 +21,9 @@ from beta_engine.application.calendar_tour_evidence import (
     counted_sources,
     project_edition,
 )
-from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+    CalendarNativeSportingWeek,
+)
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalSlot,
     completed_tournaments,
@@ -30,9 +32,14 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.experiment_gen2.l5store import digest_text
-from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.ledger import (
+    GENESIS,
+    G2ConflictError,
+    G2IntegrityError,
+)
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
+from beta_engine.experiment_gen2.saved_seasons import SavedSeasons
 
 
 def _directory(runtime, name):
@@ -196,6 +203,7 @@ class EditionInspection:
     """One cache per Admin lifetime, invalidated on restore or external SQLite writes."""
 
     def __init__(self):
+        self.saved_seasons = SavedSeasons()
         self.source = self.version = self.local_writes = None
         self.scanning = None
         self.editions = self.events = ()
@@ -253,14 +261,22 @@ class EditionInspection:
         self.install(runtime, version, editions, events, rows)
 
     def attach(self, runtime, view):
-        if not runtime.closed["tour.editions"].base:
+        has_editions = runtime.closed["tour.editions"].base
+        if not has_editions and "saved_completed_seasons" not in view:
             return view
         db = runtime.store.db
         if db.in_transaction:
             raise G2ConflictError("Cannot publish uncommitted Edition evidence")
         version = db.execute("PRAGMA data_version").fetchone()[0]
-        self._refresh(runtime, version)
-        result = self._combine(runtime, view)
+        if has_editions:
+            self._refresh(runtime, version)
+            result = self._combine(runtime, view)
+        else:
+            result = dict(view)
+        if "saved_completed_seasons" in view:
+            result["saved_completed_seasons"] = self.saved_seasons.project(
+                runtime, view["saved_completed_seasons"]
+            )
         if db.execute("PRAGMA data_version").fetchone()[0] != version:
             self.source = None
             raise G2ConflictError("Saved history changed while reading Edition evidence")

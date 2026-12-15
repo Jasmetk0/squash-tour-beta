@@ -1,0 +1,81 @@
+{
+  "schema": "phase8.fax.ci.v1",
+  "checked_at": "2026-12-15T00:41:31.214Z",
+  "evidence": "f86cd0124e66ccac0c9a0a155764868278e2dbba",
+  "repository": "Jasmetk0/squash-tour-beta",
+  "checks": [
+    {
+      "pr": 2205,
+      "sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "draft": true,
+      "open_threads": 0,
+      "critical": {
+        "run": 49412649508,
+        "job": 152128898996,
+        "distinct": 5409,
+        "passed": 5404,
+        "skipped": 5,
+        "overlaps": 0,
+        "conclusion": "success"
+      },
+      "migration_fallback": {
+        "run": 49412649419,
+        "job": 152091819909,
+        "tests": [
+          11,
+          24
+        ],
+        "conclusion": "success"
+      },
+      "qualification_geometry": {
+        "run": 49412649499,
+        "job": 152091820847,
+        "passed": 205,
+        "conclusion": "success"
+      },
+      "legacy_v2_gap_audit": {
+        "run": 49412649456,
+        "job": 152091820469,
+        "passed": 8,
+        "structurally_blocked_editions": 80,
+        "conclusion": "success"
+      },
+      "fax_reference_preparation": {
+        "run": 49412649428,
+        "conclusion": "skipped",
+        "reason": "Draft"
+      }
+    },
+    {
+      "pr": 2211,
+      "sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "base": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "draft": true,
+      "open_threads": 0,
+      "critical": {
+        "run": 49415601615,
+        "job": 152153092424,
+        "distinct": 5423,
+        "passed": 5418,
+        "skipped": 5,
+        "overlaps": 0,
+        "conclusion": "success"
+      },
+      "migration_fallback": {
+        "run": 49415601695,
+        "job": 152102198484,
+        "tests": [
+          11,
+          24
+        ],
+        "pytest_s": [
+          0.74,
+          104.85
+        ],
+        "conclusion": "success"
+      }
+    }
+  ],
+  "scope": "Pull-request GitHub Actions only. Combined status records were empty. No assertion about external services, retargeting to buuk, live S2 play or release readiness."
+}

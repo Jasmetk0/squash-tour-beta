@@ -20,7 +20,7 @@ import traceback
 from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
-from tools.release_calendar_cup import check_restart_cup
+from tools.release_calendar_cup import check_cup_source, check_restart_cup
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
 from tools.release_w30_setup import copy_world_sources
 
@@ -137,6 +137,7 @@ def _read_task_identity(row, rid, active, kind):
     command = value["command"]
     require((command["run_id"], command["branch_id"], command["command_id"]) == (rid, bid, parent), "Task scope mismatch")
     require(value["state"] == expected_state, "Retained task is not terminal")
+    require(value.get("error") is None, "Retained terminal task reports an error")
     require(_same_json(command["execution_calendar"], calendar(kind, horizon)), "Task's frozen calendar changed")
     target = None if parent == "finish-original-run" else {"season_index": season, "week": week}
     require(_same_json(command["target_week"], target), "Task's original target changed")
@@ -284,6 +285,8 @@ def _check_terminal_task(task, stored, identity, kind):
     require((task["run_id"], task["branch_id"], task["state"]) == (rid, bid, state), "Terminal task scope/state changed")
     require(task["parent_command_id"] == parent, "Terminal task parent differs")
     require(task["error"] is None, "Terminal task reports an error")
+    require(task["calendar_revision_id"] == stored["original_command"]["expected_revision_id"],
+            "Terminal task calendar revision differs")
     require(_same_json(task["original_command"], stored["original_command"]), "Original task command changed")
     require(_same_json(task["execution_calendar"], calendar(kind, horizon)), "Terminal task calendar changed")
     require(_same_json(task["current_week"], {"season_index": season, "week": week_number}), "Frozen task position changed")
@@ -320,7 +323,9 @@ def _check_signed_season(value, identity, kind):
     require(_same_json((editions[0]["edition_id"], editions[0]["week"]), expected), "Wrong played Edition")
     require(sum(p["awarded_points"] for p in selected["players"]) == 220, "Closed season points differ")
     detail = value["revision:" + active + ":" + head]
-    check_restart_cup(detail, value["tour:" + active], selected)
+    tour = value["tour:" + active]
+    check_restart_cup(detail, tour, selected)
+    check_cup_source(detail, tour, selected, value["seasons"])
 
 
 def check_snapshot(value, identity, kind):

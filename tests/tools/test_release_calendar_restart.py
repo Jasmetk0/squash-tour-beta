@@ -9,7 +9,7 @@ import sqlite3
 import pytest
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
-from tools.release_calendar_cup import check_restart_cup
+from tools.release_calendar_cup import check_cup_source, check_restart_cup
 from tools.release_calendar_restart import (
     discover_database, validate_restart_report,
 )
@@ -86,7 +86,7 @@ def seed_fixture_tasks(db, clock, identities, kind):
             "parent_command_id": name, "original_command": command, "state": state,
             "payload_sha256": hashlib.sha256(payload.encode()).hexdigest()})
         task_views.append({"task_id": task_id, "run_id": RID, "branch_id": ACTIVE,
-                           "parent_command_id": name, "error": None,
+                           "parent_command_id": name, "error": None, "calendar_revision_id": source,
                            "state": state, "original_command": command,
                            "execution_calendar": {**clock, "season_count": horizon},
                            "current_week": {"season_index": season, "week": week},
@@ -112,23 +112,43 @@ def seed_fixture_database(database, clock, identities, kind):
         return seed_fixture_tasks(db, clock, identities, kind)
 
 
+def sporting_hash(value):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
 def fixture_knockout(kind):
     edition = "worker-cup" if kind == "worker" else "terminal-cup"
+    week = {"season_index": 0, "week": 79 if kind == "worker" else 80}
     matches = []
     for label, winner, loser in (("sf1", "3", "0"), ("sf2", "2", "1"), ("final", "3", "2")):
         name = f"{edition}:{label}"
-        matches.append({"match_id": name, "result": {
-            "match_id": name, "player_a_id": loser, "player_b_id": winner,
+        a, b = (winner, loser) if label == "final" else (loser, winner)
+        matches.append({"run_id": RID, "branch_id": ACTIVE, "week": dict(week), "match_id": name, "result": {
+            "match_id": name, "player_a_id": a, "player_b_id": b,
             "winner_player_id": winner, "loser_player_id": loser,
         }})
-    return {"tournament_id": edition, "entrant_ids": ["1", "3", "2", "0"], "matches": matches,
-            "prepared_policy": {"champion": 100, "finalist": 60, "semifinal": 30},
+    event = {"run_id": RID, "branch_id": ACTIVE, "scope": "configured_tour_knockout", "week": week,
+             "tournament_id": edition, "entrant_ids": ["0", "3", "1", "2"], "matches": matches,
+             "prepared_policy": {"champion": 100, "finalist": 60, "semifinal": 30, "validity_weeks": 80},
             "prepared_awards": [
                 {"player_id": "2", "reached_stage": "finalist", "main_points": 60},
                 {"player_id": "1", "reached_stage": "semifinal", "main_points": 30},
                 {"player_id": "0", "reached_stage": "semifinal", "main_points": 30},
                 {"player_id": "3", "reached_stage": "champion", "main_points": 100},
             ]}
+    source = sporting_hash({k: v for k, v in event.items() if k != "prepared_awards"})
+    for award in event["prepared_awards"]:
+        award["source_tournament_fingerprint"] = source
+        award["source_policy_fingerprint"] = sporting_hash(event["prepared_policy"])
+    return event
+
+
+def fixture_tour(kind):
+    event = fixture_knockout(kind)
+    return {"run_id": RID, "branch_id": ACTIVE, "week": {"season_index": 1, "week": 1},
+            "editions": [{"edition": {"edition_id": event["tournament_id"]}, "result_confirmed": True,
+                          "tournament_fingerprint": sporting_hash(event)}]}
 
 
 def fixture_saved_revision(revision, bid, clock, kind):
@@ -145,7 +165,9 @@ def fixture_saved_revision(revision, bid, clock, kind):
               "payload": {"run": {"run_calendar": old_clock if revision in {"initial", "source-before"} else clock},
                           "content": {"fixture": "guard-only"}}}
     if revision == "active-head":
-        fields["payload"]["content"]["native_fork_runtime"] = {"state": {"tournaments": [fixture_knockout(kind)]}}
+        fields["payload"]["content"]["native_fork_runtime"] = {
+            "state": {"tour": fixture_tour(kind), "tournaments": [fixture_knockout(kind)]},
+        }
     content_hash = saved_revision_content_hash(**fields)
     return {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash,
             "created_at": "2026-12-12 09:00:00"}
@@ -188,6 +210,8 @@ def fixture_branch_tour(branch, clock, task_views):
              "saved_completed_seasons": [0] if bid == ACTIVE else [],
              "players": [{"player_id": str(i)} for i in range(4)]},
              "tasks:" + bid: {"tasks": task_views if bid == ACTIVE else []}}
+    if bid == ACTIVE:
+        state["tour:" + bid]["state"] = fixture_tour("worker" if clock["season_start_year_week"] == 80 else "extension")
     routes = {"tour:" + bid: route + "/calendar-tour",
               "tasks:" + bid: route + "/authoritative-simulation/full-simulation/tasks"}
     return state, routes
@@ -195,12 +219,15 @@ def fixture_branch_tour(branch, clock, task_views):
 
 def fixture_signed_season(kind):
     return {"run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
-            "selected": {"season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
+            "selected": {"run_id": RID, "branch_id": ACTIVE, "boundary_command_id": "close",
+                         "source_tour_fingerprint": sporting_hash(fixture_tour(kind)),
+                         "season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
                          "editions": [{"edition_id": "worker-cup" if kind == "worker" else "terminal-cup",
                                        "week": 79 if kind == "worker" else 80,
+                                       "source_tournament_fingerprint": sporting_hash(fixture_knockout(kind)),
                                        "champion_player_id": "3", "finalist_player_id": "2"}],
                          "players": [{"awarded_points": n, "player_id": str(i),
-                                      "titles": int(i == 3), "finals": int(i == 2)}
+                                      "edition_appearances": 1, "titles": int(i == 3), "finals": int(i == 2)}
                                      for i, n in enumerate((30, 30, 60, 100))]}}
 
 
@@ -216,7 +243,13 @@ def fixture_snapshot(identities, clock, task_views, kind):
         routes.update(tour_routes)
         routes.update(history_routes)
         identities["saved_revision_hashes"].update(hashes)
-    state["seasons"] = {"seasons": [{"season_index": 0}]}
+    source = sporting_hash(fixture_tour(kind))
+    state["seasons"] = {
+        "run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
+        "source_tour_fingerprint": source,
+        "seasons": [{"season_index": 0, "boundary_command_id": "close", "leading_player": {"player_id": "3"},
+                     "source_tour_fingerprint": source}],
+    }
     state["season"] = fixture_signed_season(kind)
     routes["seasons"] = f"/admin/runs/run/branches/{ACTIVE}/calendar-tour/seasons"
     routes["season"] = routes["seasons"] + "/0"
@@ -732,7 +765,7 @@ def test_match_order_entrants_and_side_are_independent():
 
 def _foreign_final(tournament):
     final = tournament["matches"][-1]["result"]
-    final.update(player_a_id="1", loser_player_id="1")
+    final.update(player_b_id="1", loser_player_id="1")
 
 
 @pytest.mark.pr_critical
@@ -763,3 +796,81 @@ def test_same_cup_twice_is_ambiguous():
     state["tournaments"].append(deepcopy(tournament))
     with pytest.raises(ValueError, match="repeated Saved cup"):
         check_restart_cup(detail, tour, season)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("role, change, reason", [
+    ("tasks:branch-alt", lambda r: r["tasks"][0].update(calendar_revision_id="active-head"), "calendar revision"),
+    ("season", lambda r: r["selected"].update(run_id="other"), "season scope"),
+    ("season", lambda r: r["selected"]["players"][0].update(edition_appearances=True), "appearances"),
+    ("season", lambda r: r["selected"].update(source_tour_fingerprint="e" * 64), "Tour fingerprint"),
+    ("season", lambda r: r["selected"]["editions"][0].update(source_tournament_fingerprint="e" * 64),
+     "Tournament fingerprint"),
+    ("seasons", lambda r: r.update(branch_id="branch"), "season scope"),
+    ("seasons", lambda r: r.update(saved_head_revision_id="source-before"), "Archive HEAD"),
+    ("seasons", lambda r: r["seasons"][0].update(boundary_command_id="another"), "Season boundary"),
+    ("seasons", lambda r: r["seasons"][0]["leading_player"].update(player_id="2"), "Archive leader"),
+    ("seasons", lambda r: r.update(source_tour_fingerprint="e" * 64), "Tour fingerprint"),
+    ("seasons", lambda r: r["seasons"][0].update(source_tour_fingerprint="e" * 64), "Tour fingerprint"),
+    ("tour:branch-alt", lambda r: r["state"]["editions"][0].update(result_confirmed=1), "Tour state"),
+])
+def test_archive_and_tour_must_match_saved_source(tmp_path, role, change, reason):
+    root, report = fixture(tmp_path, "extension")
+    mutate_http(root, report, role, lambda c: change(c["response"]))
+    with pytest.raises(ValueError, match=reason):
+        validate_restart_report(root / "result.json", SHA, "extension")
+
+
+@pytest.mark.pr_critical
+def test_retained_task_error_cannot_disappear_in_clean_http(tmp_path):
+    root, report = fixture(tmp_path)
+    database = root.parent / report["database_source"]["path"]
+    with sqlite3.connect(database) as db:
+        payload = json.loads(db.execute("SELECT payload_json FROM full_simulation_tasks").fetchone()[0])
+        updated = json.dumps({**payload, "error": "failed"})
+        db.execute("UPDATE full_simulation_tasks SET payload_json=?", (updated,))
+    changed = hashlib.sha256(database.read_bytes()).hexdigest()
+    report["database_source"]["sha256"] = changed
+    report["database_before_sha256"] = report["database_after_sha256"] = changed
+    report["identities"]["tasks"][0]["payload_sha256"] = hashlib.sha256(updated.encode()).hexdigest()
+    with pytest.raises(ValueError, match="Retained terminal task reports an error"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+def _different_round(event):
+    match = event["matches"][0]
+    match["match_id"] = match["result"]["match_id"] = "worker-cup:round"
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (_different_round, "round IDs"),
+    (lambda t: t.update(entrant_ids=dict.fromkeys(t["entrant_ids"])), "Saved entrants"),
+    (lambda t: t["prepared_policy"].update(validity_weeks=52), "validity"),
+])
+def test_cup_requires_reviewed_rounds_validity_and_entrants(change, message):
+    event, detail, tour, season = _cup_case()
+    change(event)
+    with pytest.raises(ValueError, match=message):
+        check_restart_cup(detail, tour, season)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (lambda t: t["matches"].reverse(), "match order"),
+    (lambda t: t["entrant_ids"].reverse(), "match sides"),
+    (lambda t: t["matches"][2].update(branch_id="branch"), "match scope"),
+    (lambda t: t["matches"][0]["week"].update(season_index=False), "match week"),
+    (lambda t: t["prepared_awards"][0].update(source_policy_fingerprint="a" * 64), "policy source"),
+    (lambda t: t["prepared_awards"][3].update(source_tournament_fingerprint="a" * 64), "sporting source"),
+    (lambda t: t.update(tournament_label="extra"), "sporting source"),
+])
+def test_frozen_sources_are_separate_from_order_independent_role_derivation(change, message):
+    state, _ = fixture_snapshot(fixture_identities(), fixture_clock("worker"), [], "worker")
+    detail = state["revision:branch-alt:active-head"]
+    tour = state["tour:branch-alt"]
+    selected = state["season"]["selected"]
+    change(detail["payload"]["content"]["native_fork_runtime"]["state"]["tournaments"][0])
+    check_restart_cup(detail, tour, selected)
+    with pytest.raises(ValueError, match=message):
+        check_cup_source(detail, tour, selected, state["seasons"])

@@ -13,6 +13,8 @@ import pytest
 
 from tests.api.gen2_season_pair import (
     IDENTITY,
+    ReplayCounts,
+    TourOperation,
     advance,
     assert_parity,
     audit_replay,
@@ -157,7 +159,7 @@ def _continue_from_week5(pair, target, stock, ledger):
         restored = views(urls)
         assert heads(restored) == (stock, ledger)
         _compare_restored(restored, target)
-        steps = advance(urls, restored, "transition", "after-v2-restore")
+        steps = advance(urls, restored, TourOperation("transition", "after-v2-restore"))
         final = tuple(step.saved for step in steps)
         assert final[1]["state"]["week"]["week"] == 6
         assert final[1]["edition_evidence"] == target[1]["edition_evidence"]
@@ -192,7 +194,7 @@ def test_saved_v2_and_l5_agree_through_rollover_restore_and_replay(tmp_path):
     revisions = _check_preserved_revisions(pair, preserved, stock, final)
     continued = verify_history(pair, final)
     assert continued["closed_seasons"] == [] and continued["life_health_weeks"] == 6
-    report = audit_replay(pair, root, heads(final)[1], steps=8, revisions=9)
+    report = audit_replay(pair, root, heads(final)[1], ReplayCounts(steps=8, revisions=9))
     output = {
         "seed_sha256": pair.seed_sha256,
         "rollover": proof,

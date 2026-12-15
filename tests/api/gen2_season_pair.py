@@ -35,6 +35,17 @@ class Databases(NamedTuple):
     seed_sha256: str
 
 
+class TourOperation(NamedTuple):
+    action: str
+    name: str
+    edition: str | None = None
+
+
+class ReplayCounts(NamedTuple):
+    steps: int
+    revisions: int
+
+
 class Step(NamedTuple):
     preview: dict
     request: dict
@@ -195,7 +206,8 @@ def _reject_stale_head(url, request, before, stale_head):
     assert reject(url, "execute", dict(request, command=stale), before) == reason
 
 
-def commit(url, before, action, name, edition=None, *, stale_head=None):
+def commit(url, before, operation: TourOperation, *, stale_head=None):
+    action, name, edition = operation
     cmd = command(before, action, name=name, edition_id=edition)
     preview = call("POST", url + "/preview", 200, cmd)
     assert preview["command"] == cmd
@@ -224,10 +236,10 @@ def commit(url, before, action, name, edition=None, *, stale_head=None):
     return Step(preview, request, result, _save(url, draft, challenge=challenge))
 
 
-def advance(urls, current, action, name, edition=None, *, previous=None):
+def advance(urls, current, operation: TourOperation, *, previous=None):
     prior = heads(previous) if previous is not None else (None, None)
     left, right = (
-        commit(url, view, action, name, edition, stale_head=stale)
+        commit(url, view, operation, stale_head=stale)
         for url, view, stale in zip(urls, current, prior, strict=True)
     )
     for key in ("schema_version", "run_id", "branch_id", "week", "edition", "impact"):
@@ -256,7 +268,9 @@ def _play_slots(urls, start):
     current = start
     for index, count in ((1, 4), (2, 2)):
         previous = start if index == 2 else None
-        steps = advance(urls, current, "next-slot", f"parallel-a-slot-{index}", previous=previous)
+        steps = advance(
+            urls, current, TourOperation("next-slot", f"parallel-a-slot-{index}"), previous=previous
+        )
         result = steps[0].result
         assert result["slot"] == current[0]["next_slot"]["number"]
         assert result["match_ids"] == steps[0].preview["impact"]["selected_match_ids"]
@@ -278,12 +292,12 @@ def _play_slots(urls, start):
 def _publish_results(urls, current):
     evidence = current[1]["edition_evidence"]
     for eid in EDITIONS:
-        steps = advance(urls, current, "confirm-result", eid + ":confirm", eid)
+        steps = advance(urls, current, TourOperation("confirm-result", eid + ":confirm", eid))
         current = tuple(step.saved for step in steps)
     _points(current[1], "awaiting_activation")
     assert current[1]["state"]["rankings"][-1]["rows"] == []
 
-    week5 = tuple(step.saved for step in advance(urls, current, "transition", "s-0-w5"))
+    week5 = tuple(step.saved for step in advance(urls, current, TourOperation("transition", "s-0-w5")))
     assert evidence == current[1]["edition_evidence"] == week5[1]["edition_evidence"]
     _points(week5[1], "counted")
     check_first_publication_order(current[1], week5[1])
@@ -301,11 +315,11 @@ def play_to_boundary(urls, initial):
     reject_preview(urls, start, "transition")
     week5 = _publish_results(urls, _play_slots(urls, start))
     reject_preview(urls, week5, "season-transition")
-    week6 = tuple(step.saved for step in advance(urls, week5, "transition", "s-0-w6"))
+    week6 = tuple(step.saved for step in advance(urls, week5, TourOperation("transition", "s-0-w6")))
     assert week6[1]["transition_blockers"] == ["season_transition_required"]
     assert week6[1]["state"]["week"]["week"] == 6
     reject_preview(urls, week6, "transition")
-    boundary = advance(urls, week6, "season-transition", "season-end-0", previous=week5)
+    boundary = advance(urls, week6, TourOperation("season-transition", "season-end-0"), previous=week5)
     final = boundary[1].saved
     assert final["edition_evidence"] == week6[1]["edition_evidence"] == week5[1]["edition_evidence"]
     assert final["saved_completed_seasons"] == [0]
@@ -437,7 +451,8 @@ def verify_history(pair, expected):
     return proof
 
 
-def audit_replay(pair, root, head, *, steps, revisions):
+def audit_replay(pair, root, head, expected: ReplayCounts):
+    steps, revisions = expected
     replay = subprocess.run(
         invoke("audit", pair.ledger, *IDENTITY),
         check=True,

@@ -9,6 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tests.api.gen2_season_pair import (
+    ReplayCounts,
+    TourOperation,
     audit_replay,
     commit,
     heads,
@@ -31,7 +33,8 @@ def probe(directory):
         _, boundary = play_to_boundary(urls, initial)
         rollover = tuple(step.saved for step in boundary)
         stock, ledger = (
-            commit(url, view, "transition", "s2-week-2") for url, view in zip(urls, rollover, strict=True)
+            commit(url, view, TourOperation("transition", "s2-week-2"))
+            for url, view in zip(urls, rollover, strict=True)
         )
         assert stock.preview["impact"] == ledger.preview["impact"]
         assert stock.result == ledger.result
@@ -42,7 +45,9 @@ def probe(directory):
         restarted = reopen(urls, saved)
     records = verify_history(pair, saved)
     assert records["closed_seasons"] == [0] and records["life_health_weeks"] == 8
-    audit = audit_replay(pair, initial["saved_head_revision_id"], heads(saved)[1], steps=8, revisions=8)
+    audit = audit_replay(
+        pair, initial["saved_head_revision_id"], heads(saved)[1], ReplayCounts(steps=8, revisions=8)
+    )
     return {
         "seed_sha256": pair.seed_sha256,
         "s2w1": season_indices(rollover),

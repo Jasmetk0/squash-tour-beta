@@ -1,0 +1,285 @@
+{
+  "gen2-pair-6dbc56b0.json": {
+    "sha256": "c68f7852989ee556dc01dcee9f5b554f28a3a12bef206977c6bd9f05cd1caeb5",
+    "contents": {
+      "schema": "squash.test_suite22.gen2_pair_review.v1",
+      "candidate": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+      "parent_2221": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+      "decision": "Earlier source clock, type, Restore comparison and award source gaps closed for this six-week fixture. Retain the prior HTTP, history and replay coverage.",
+      "scope": "Independent review of pinned Git blobs. Offline controls use two historical response sets and read-only copies of real stored checkpoints. No new HTTP server, live Restore, full replay, production edits or CI run. A helper result cannot stand in for the actual candidate run.",
+      "diff": {
+        "files_sha256": {
+          "tests/api/gen2_season_awards.py": "b2da26f929b8eaad0ef3e98ce84e80a09cdec8a5b2e9a602347bb37f1759c1e2",
+          "tests/api/gen2_season_pair.py": "583cf75a13eb339abbf31634f5d331ba30b7516fc8001c335ec2dee8e1592f94",
+          "tests/api/gen2_season_ranking.py": "635fd045fe8849c71d39b6f5a1dab30dd48b093a4734891550a55189e0be5d80",
+          "tests/api/test_gen2_season_parity.py": "aa24d3aad8c73c17dc15aac4befe73db57ad0b439fdb3f17b60d802dc31db309"
+        },
+        "findings": "git diff --check passed. All 208 previous assertion statements remain by AST text. The ranking helper adds 12. Only test helpers and the paired test changed. The actual calls and all original negative paths remain in place.",
+        "safeguard": "The complete source check runs in _verify_checkpoint at rollover and after continuation. It reconstructs tournaments with production GlobalSlot and completed_tournaments. The subsequent binding to edition, field, draw, tournament and award is checked separately. Keep the independent score and award checks."
+      },
+      "method": {
+        "inputs": "Two retained exploratory response sets. Names identify their source directories. The responses lack checkout attestations. Each manifest is SHA-256 of compact sorted JSON {basename:file_sha256} over 0-initial.json and 1..7-{preview,result,draft,views}.json.",
+        "manifests": {
+          "gen2-tmp/probe": "d22b9d787d0181976edc43ce1897d89c4d7a6b715aff0d8aad6d82f1b957e066",
+          "gen2-tmp/2189/probe": "1f06651c3e90cb6b272ffba59fe35bcbda44a98a13956037c3d1a7ba457aa81f"
+        },
+        "execution": "Python -IB, CPU0 nice +8. Loaded pinned pure helpers and pinned assert_parity, _compare_restored and _points via AST. As in the previous review, used captured W5 and original W6 for synthetic restoration and S2W1 as the original boundary. Used actual stored slot events and authorities for the source checks. In-memory perturbations only.",
+        "baseline": "Both sets passed slot checks, confirmations, W5, W6, S2W1, award and order checks and synthetic republication. Both arms yielded W6 digest f8178a350f91f2511f00316b873b17c061e78c9bc859e94539f3fec702a6c067 in these captures only.",
+        "counts": "62 repeated controls and 6 additional controls across two traces with shared sporting inputs. Count one per trace and perturbation, never per affected arm. No claim of independent random seeds or a mutation score for all CI."
+      },
+      "limits": "Observed ranking identity fields are ASCII. calendar_official._hash uses ensure_ascii=True and the current combined helper uses False for canonical event hashes. Separate them before extending to non-ASCII ranking inputs. This test assumes two inherited four-player draws and no retirement. No extrapolation to new post-migration editions, UUID-dependent development, S2W2 saved_completed_seasons, actual expiry, cache authority or full runtime parity.",
+      "prior": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+      "shared_src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "controls": [
+        {
+          "cases": 18,
+          "detail": "Wrong Preview.week, shared wrong Preview+Execute impact.completed_week, or wrong draft+Saved transition.completed_week. Rejected at W5, W6 and S2W1 by the new source clock checks."
+        },
+        {
+          "cases": 18,
+          "detail": "Boolean target season_index, boolean rank 1 and wrong previous_fingerprint. Rejected at all three publications."
+        },
+        {
+          "cases": 12,
+          "detail": "Restored W5 ranked=1 in contributions or edition evidence, bool season index in state or completed transition, bool rank, reopened W6 bool season index. All rejected by strict Saved comparison."
+        },
+        {
+          "cases": 4,
+          "detail": "Wrong W6 predecessor at rollover and changed republished W6 input digest both rejected."
+        },
+        {
+          "cases": 8,
+          "detail": "One player altered consistently from W4 across recomputed public ranking chains. ranked=1, qualification_points=false, main_points and aggregate points 30.0, or completed_week.season_index=false. All rejected by strict W4 source validation."
+        },
+        {
+          "cases": 2,
+          "detail": "Consistent all-zero source_fingerprint and rebuilt ranking links passed the public comparison alone, then failed check_award_sources on actual Saved slot events and authorities at sequence 20."
+        },
+        {
+          "cases": 6,
+          "additional": true,
+          "detail": "Two valid participant source fingerprints swapped, reversed sporting event order, or parallel-b draw substituted for parallel-a. All rejected by check_award_sources."
+        }
+      ],
+      "archived_restore": {
+        "source": "Existing, cleanly closed stores from two earlier paired runs. These files supply actual persisted state, not executions at the reviewed candidate pin. No old result is reused as a gate.",
+        "handling": "Copied data and any WAL to a disposable private directory. Read copies via mode=ro and PRAGMA query_only=ON with L5Store.inspection_reader for L5. Compared original database, WAL and SHM SHA-256 sets before and after each run.",
+        "validation": "Read Saved v2 with saved_v2_store.read_payload. From L5 lineage joined ClosedSeq element digests to each manifest window for cp.events, tour.editions and tour.rankings. Compared canonical data to corresponding stock states at S2W1, Restore W5 and continued W6. audit_checkpoint rederived the complete L5 checkpoint digest at each of these steps. Checked prior W5 and W6 ranking digests against the restored W5 and continued W6.",
+        "award_evidence": "For each continued W6 read the opposite store's official ranking rows, require one counted result per player and equal points. Decorate each result with the fixture placement for 100/60/30 and sort by player ID within edition. Apply the pinned check_award_sources to L5 events and authorities against stock ranked results, and vice versa. This cross-check uses actual persisted sporting data. It does not reconstruct the complete public HTTP view.",
+        "sequence_map": {
+          "18": "original W5",
+          "19": "original W6",
+          "20": "S2W1",
+          "21": "branch_restore / branch_restore_saved_revision to W5",
+          "22": "continued W6"
+        },
+        "expected_shape": "Two closed editions plus no open edition at 20, 21 and 22. Respectively 6+1, 4+1 and 5+1 closed and window checkpoint events. The two played slots [4,5], both edition authorities and all eight counted award sources must remain identical through Restore within each run.",
+        "digest_format": "SHA-256 over compact sorted UTF-8 JSON with ensure_ascii=False and allow_nan=False. Database files use raw SHA-256.",
+        "measurement": "Per-call process_time for the direct check plus decorating eight stored results, in an already running process at low priority. No benchmark or runner-minute estimate.",
+        "interpretation": "The two archived pairs have distinct slot, edition, award, ranking and checkpoint digests. Equality is required within a run at corresponding points, with restored ranking W5 equal to that run's original W5 and continued ranking W6 equal to its original W6. Never promote these hashes to cross-run golden values.",
+        "pairs": {
+          "cont": {
+            "files_sha256": {
+              "../gen2-tmp/cont-v2.db": "b417d0b0c170c680de9b4ec5e32558cebb07d211fd26c9e92b7a53440cb61d80",
+              "../gen2-tmp/cont-l5.db": "f9a7bafc9a943edcc0aa196175b77518f00151b3dee1d809b0a327ddcb70b021"
+            },
+            "ranking_sha256": {
+              "18": "0897be23d5f9003171cbacaef6d07bc640a3309c3cebc21b34debd703bbd0977",
+              "19": "f8178a350f91f2511f00316b873b17c061e78c9bc859e94539f3fec702a6c067",
+              "20": "9b076aa7eec67790dd8b3118585e79ffaf26b2132f2041a8a799a4f2e8219454",
+              "21": "0897be23d5f9003171cbacaef6d07bc640a3309c3cebc21b34debd703bbd0977",
+              "22": "f8178a350f91f2511f00316b873b17c061e78c9bc859e94539f3fec702a6c067"
+            },
+            "checkpoint_sha256": {
+              "20": "8b56a6d431dde648da92d06865611168d1c0b834f6150fdc50fbbe3a904392f0",
+              "21": "d9c71257449315d52248af2efa9b5d9a5ab9cf1a3dd8bc500b8921db4a3d29e9",
+              "22": "af3c68721b4647c1a1aa7e52e81eb9d08d4123259e15ae526a27f7dda66df139"
+            },
+            "slots_sha256": "37d11584fa47f9afd2b287968a6b0eb28ebb5a59f0740370cad188bcf23b5c6e",
+            "edition_authorities_sha256": "7670bac8b1b5fffc5c75f89c5caaffe09602ecad4c4fcee98802336db253c8a8",
+            "counted_awards_sha256": "8a3340b29782913a512dbb62e27b1ca85f29383a3ecf18bd78e34d3feeba9a7b",
+            "ledger_slots_vs_saved_ranking": {
+              "accepted": true,
+              "direct_check_cpu_seconds": 2.0215245
+            },
+            "saved_slots_vs_ledger_ranking": {
+              "accepted": true,
+              "direct_check_cpu_seconds": 1.6807078
+            }
+          },
+          "pytest31": {
+            "files_sha256": {
+              "../gen2-tmp/pytest-of-agent/pytest-31/test_saved_v2_and_l5_agree_thr0/saved-v2.db": "ffa09b112a6ae6fdbd450b4d76c5a69bb3a3830bae6b69b1fb54e583c98e3630",
+              "../gen2-tmp/pytest-of-agent/pytest-31/test_saved_v2_and_l5_agree_thr0/l5.db": "585adf121a91d41d3ca6e5587b435f5402c22447806fc20f2bc2b27aaf07fbf9"
+            },
+            "ranking_sha256": {
+              "18": "b5db6e53a91f33ad5ddadfa622d028322ca8cedcfefb127952757857f03ba2e4",
+              "19": "5a3c5895f99edd58a98b26e8e15c0c31538b49b6191cce4de250cd5239c99230",
+              "20": "653824c9a03665c97977241e3400b0d1c25a041e01bceca559c39906d55f7422",
+              "21": "b5db6e53a91f33ad5ddadfa622d028322ca8cedcfefb127952757857f03ba2e4",
+              "22": "5a3c5895f99edd58a98b26e8e15c0c31538b49b6191cce4de250cd5239c99230"
+            },
+            "checkpoint_sha256": {
+              "20": "deb0ba7deb3a7090f0d4e91d63a059b74882f51149a5f47ecf2a9d1148f12a81",
+              "21": "595301c8ae85bb02bf68617094d643e6d146bf9346578d3843f52e4e5685a489",
+              "22": "76c41e003e06ab55fa1127a91d60cc3418f07fe462627d82a47da994182acdc5"
+            },
+            "slots_sha256": "5f5de3657e5e861501f7db75b4e6a12c881a33c81955e0ab8ae7b91ab3f8a0dc",
+            "edition_authorities_sha256": "37cf1b76f988861873fe72a2b16b328774703dab3db0e92694e03869bfcd7a9a",
+            "counted_awards_sha256": "44e7174abab09ff54bf13e0f8beef572b7714037b0f00a36e13a6d0a37c74953",
+            "ledger_slots_vs_saved_ranking": {
+              "accepted": true,
+              "direct_check_cpu_seconds": 1.9981981
+            },
+            "saved_slots_vs_ledger_ranking": {
+              "accepted": true,
+              "direct_check_cpu_seconds": 1.7428884
+            }
+          }
+        }
+      },
+      "outcome": {
+        "repeated_rejected": 62,
+        "additional_rejected": 6,
+        "synthetic_clean_traces_accepted": 2,
+        "cross_checked_restored_projections": 4
+      }
+    }
+  },
+  "gen2-pair-dfeb49a4.json": {
+    "sha256": "e6070b0a762d8261470a75dcfa400cd62b27d3e883b8a9e354c737869ad5d535",
+    "contents": {
+      "schema": "squash.test_suite22.gen2_pair_review.v1",
+      "candidate": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+      "parent_2221": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+      "decision": "Preserve all old checks. Tighten source clocks, W4 source types and the restored response before claiming type-safe public ranking continuity. The W6-to-Restore digest link is sound for the inherited draws.",
+      "scope": "Independent review of pinned Git blobs. Offline response perturbations outside the active checkout. No DB, server, real Restore, replay or new CI run. A helper accepting a perturbation does not establish a production defect or a passing end-to-end gate.",
+      "diff": {
+        "files_sha256": {
+          "tests/api/gen2_season_awards.py": "b2da26f929b8eaad0ef3e98ce84e80a09cdec8a5b2e9a602347bb37f1759c1e2",
+          "tests/api/gen2_season_pair.py": "213b8c4e33b4b72439ddf5875ad61e329c576cc7365a1f0a355e0b62b3e319cc",
+          "tests/api/gen2_season_ranking.py": "5f749c87fafcb7d2856cfef9c3afa685649e0129b124a3f6c074c96f533bf75d",
+          "tests/api/test_gen2_season_parity.py": "ddab32c25e44b0762449c9f3920a53e0c84a949b4122815426c22ac7fde695a3"
+        },
+        "findings": "git diff --check passed. Of 180 original Python assert statements, 179 retain the same AST text. The remaining restored HEAD tuple now arrives as new_heads from the same caller in the same stock/ledger order. The new ranking module adds 28 asserts. Manual inspection confirms no slot, confirmation, Save, conflict, retry, Restore, restart, history or replay removed. The only workflow edit adds gen2_season_ranking.py to pull_request.paths.",
+        "safeguard": "The original _points, check_first_publication_order and independent match/rally checks remain necessary. The new oracle derives ranks and hashes but consumes the original four results per edition."
+      },
+      "method": {
+        "inputs": "Two retained exploratory response sets. Names identify their source directories. The responses lack checkout attestations. Each manifest is SHA-256 of compact sorted JSON {basename:file_sha256} over 0-initial.json and 1..7-{preview,result,draft,views}.json.",
+        "manifests": {
+          "gen2-tmp/probe": "d22b9d787d0181976edc43ce1897d89c4d7a6b715aff0d8aad6d82f1b957e066",
+          "gen2-tmp/2189/probe": "1f06651c3e90cb6b272ffba59fe35bcbda44a98a13956037c3d1a7ba457aa81f"
+        },
+        "execution": "Python -IS, CPU4 nice +8. Loaded both pure modules and extracted assert_parity, _compare_restored and _points directly from the candidate AST. Tested both arms. Used captured W5 and original W6 responses as a synthetic restored/continued pair and S2W1 as the earlier boundary. Used captured command IDs. All perturbations were local to memory.",
+        "baseline": "Both sets passed slot checks, confirmations, W5, W6, S2W1, award and order checks and synthetic republication. Both arms yielded W6 digest f8178a350f91f2511f00316b873b17c061e78c9bc859e94539f3fec702a6c067 in these captures only.",
+        "counts": "Each set used 31 separate perturbations. Counts concern only the specified helpers. The two sets share sporting inputs."
+      },
+      "rejected": [
+        {
+          "cases": 18,
+          "detail": "Both arms at W5, W6, S2W1 on both sets. Preview target season_index as bool, draft+Saved rank 1 as true, or wrong previous_fingerprint. check_publication rejects each."
+        },
+        {
+          "cases": 4,
+          "detail": "L5 restored W5 rank 1 as true or edition result.ranked as 1. The next check_publication detects both via the source digest or results."
+        },
+        {
+          "cases": 4,
+          "detail": "check_republished rejects S2W1.previous_fingerprint pointing to W5 instead of W6 and a changed republished W6 input digest. Original W6 was bound earlier by check_publication."
+        }
+      ],
+      "gaps": [
+        {
+          "cases": 18,
+          "ref": "tests/api/gen2_season_ranking.py:152-188",
+          "detail": "At each of three transitions a common wrong Preview.week.week, Preview+Execute impact.completed_week.week, or draft+Saved transition.completed_week.week passed the targeted checks. Replaced that field with the destination week number on both arms.",
+          "recommendation": "For each explicit destination require the correct source (0,4), (0,5), (0,6) respectively, with its exact calendar. Strictly compare source state.week, prior ranking.week without calendar, Preview.week, both completed_week impacts and transition.completed_week. Preserve target checks."
+        },
+        {
+          "cases": 8,
+          "ref": "tests/api/test_gen2_season_parity.py:152-174 and gen2_season_ranking.py:191-202",
+          "detail": "L5 restored W5 contribution.ranked=1, state.week.season_index=false or transition.completed_week.season_index=false passed _compare_restored and subsequent synthetic publication. Reopened W6 state.week.season_index=false passed ordinary equality, check_saved_evidence and check_republished.",
+          "recommendation": "Add state.week to check_saved_evidence. Inside _compare_restored(restored, target), call check_saved_evidence(expected, actual) for each pair, in addition to the existing full state, checkpoint, Tour and edition checks."
+        },
+        {
+          "cases": 8,
+          "ref": "tests/api/gen2_season_ranking.py:28-32,104-138 and gen2_season_awards.py:89-97",
+          "detail": "For one player in both arms beginning at W4, independently substituted ranked=1, qualification_points=false, main_points and aggregate points 30.0, or completed_week.season_index=false. Rebuilt input, previous and ranking digests plus public event links. The expected rows inherit the same type from _results, so the public checks accepted each. A float only in main_points without changing aggregate points was rejected.",
+          "recommendation": "Validate W4 award types before copying them into expected rows. Require ranked is True, exact int for points and validity, strict JSON for completed/first-publication week objects. Preserve independently derived placements and point values."
+        },
+        {
+          "cases": 2,
+          "ref": "src/beta_engine/domain/tournaments/calendar_tour.py:693-734",
+          "detail": "A consistently substituted all-zero source_fingerprint with rebuilt ranking links passed the same isolated response checks. No sporting event, protected receipt chain, signed authority or database was changed.",
+          "recommendation": "Bound the claim to public propagation of the W4 result source. Separate signed event and tamper checks must remain. Reconstructing source authority requires the real played event and prepared award, beyond a single ranking snapshot."
+        }
+      ],
+      "limits": "No extension to new post-migration editions, UUID-dependent development, S2W2 saved_completed_seasons, actual expiry, cache authority, branch identity reuse or production equivalence. The new oracle assumes exactly two inherited four-player draws, run/branch, no retirement, Best 15 and the six-week fixture. Do not copy observed digests across runs."
+    }
+  },
+  "gen2-pair-next.json": {
+    "sha256": "a2c75565229999b91e9cb51ba6e47e6b3dae364c974acbadf7349e686b7b8698",
+    "contents": {
+      "schema": "squash.test_suite22.gen2_pair_next.v1",
+      "review": "Read-only source review and local response checks. No new HTTP run, runtime edit, PR or selection change.",
+      "pins": {
+        "pair_2221": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+        "local_buuk": "642e209574408af660c8c44713e6e6133812aad9",
+        "shared_src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "phase_2189_reference": "60c378bf209b559c3809a7a6c0225aba5ee52089"
+      },
+      "decision": "Add a separate, fixture-specific oracle for official ranking publication and continuity to the existing pair. Keep every legacy test and every real operation.",
+      "existing_node": "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+      "gap": [
+        "tests/api/gen2_season_pair.py:292-330 checks contributions after both confirmations and the first publication. A transient publication of the second edition after just the first confirmation would disappear before _points.",
+        "tests/api/gen2_season_pair.py:114-162,239-249 compares arms. Shared ranking mistakes can agree. Ordinary Python equality also equates true with 1.",
+        "tests/api/test_gen2_season_parity.py:147-168 checks the W5 Restore and continued W6 week and editions. It has no independent link from the continued W6 ranking to the original W6 ranking."
+      ],
+      "original_controls": [
+        "tests/domain/test_calendar_official_ranking.py:72-95,152-158,194-254 covers retention, adjacent previous week, Best N, invalid publication and ineligible facts. W6 exercises only ages 0,1,2 of 6.",
+        "tests/api/test_native_official_ranking_reuse.py:74-88 checks both parallel editions in the full and reused transition. Keep the cache, forged authority and different-clock controls at lines 91-207.",
+        "tests/api/test_calendar_knockout_awards_flow.py:67-193 tests prepared_not_official review/apply, Restore, foreign HEAD, bad policy and tamper. Those endpoints and negative paths remain distinct."
+      ],
+      "oracle": [
+        "Before confirmations take the two W4 editions after the second slot. Require unchanged W4 ranking with no rows. After each slot and each confirmation expect 0,0,4,8 contributors respectively. Compare each confirm Preview and Execute results to the four awards for only that edition without stage. Bind each player's sole contribution to that result plus awaiting_activation. Preserve existing independent rally, winner, points and token checks.",
+        "From W4 submissions derive eight distinct player records with player_id, tie_break_token as in gen2_season_awards.py:111-129, tour_entry_week {season_index 0, week 4}, retired false. Verify the entered roster, entry week and eligibility against transition lifecycle. Never assume a fixed random identity.",
+        "Hash {players sorted by player_id, results without stage sorted by (edition_id, player_id), run_calendar} for input_fingerprint. Use SHA-256 of UTF-8 json.dumps(sort_keys=True,separators=(',',':'),allow_nan=False), default ensure_ascii for ranking. Token hashing uses ensure_ascii=False. Compare canonical bytes for strict JSON kinds.",
+        "Build each calendar_official_ranking_candidate.v1 with own scope, run_calendar, exact week, input_fingerprint, previous_fingerprint from prior snapshot and fixed policy native-tour.initial.v1 / 15 / result_profile_age_previous_token.v1. Eight ranks follow independently checked W5 points then token. Identical results, ages and prior order keep that order at W6 and S2W1. Each row has one counted W4 result, no zeros. Also require counted contributions.",
+        "Check both arms separately for W5, W6 and S2W1. Match the expected ranking and hash to Preview.impact, Execute.impact, Saved state.rankings[-1], transition and public_event fingerprints. Bind target week, target policy and event source command. Keep the W4 snapshot as the initial anchor. Do not equate complete ranking objects across different weeks.",
+        "Pass the checked S2W1 ranking.previous_fingerprint per arm to _continue_from_week5. Bind restored W6 to that original W6 digest and actual restored W5 predecessor. Recheck on reopen. No change to play_to_boundary return shape. Preserve replay, checkpoint, closed history and storage-specific IDs."
+      ],
+      "authority": [
+        "src/beta_engine/domain/rankings/calendar_official.py:23-26,95-151,198-213,258-304",
+        "src/beta_engine/domain/players/calendar_native_ranking_bridge.py:70-100,135-171",
+        "src/beta_engine/domain/tournaments/calendar_native_tour_week.py:322-347"
+      ],
+      "offline_check": {
+        "provenance": "Existing exploratory probe captures labelled buuk and #2189. Individual JSON files do not attest a Git checkout. Commands differ from #2221. This establishes feasibility only.",
+        "capture_sha256": "Hash the sorted compact JSON map {basename: file SHA-256} over 1..7-views and 3..7-preview/result, 17 files per directory.",
+        "manifests": {
+          "gen2-tmp/probe": "5e0d15211e8ccbb713d4df910404da96ca85f3cce04f060e360cc9aba7300779",
+          "gen2-tmp/2189/probe": "dca8c35569e2ed78ff89f0c76f590feb75af24eaad9dbcfb55f5f8986fcf9772"
+        },
+        "result": "2 capture sets x 2 arms x 3 transitions. All 12 reconstructed snapshots matched Preview, Execute, Saved and event bindings. All four arm traces matched 0/0/4/8 and per-edition confirmations. Recompute locally in each run. These digests are observations only.",
+        "observed_input_sha256": "24e472b3f11b4f83884432a65ac1c911a05c0e628da2e3f32404cbe680b4d180",
+        "observed_ranking_sha256": {
+          "W4": "3d3969a294d62e26a457f4b5fb666c1324ed6bae1c42ed36fbd00b615ecb375c",
+          "W5": "0897be23d5f9003171cbacaef6d07bc640a3309c3cebc21b34debd703bbd0977",
+          "W6": "f8178a350f91f2511f00316b873b17c061e78c9bc859e94539f3fec702a6c067",
+          "S2W1": "9b076aa7eec67790dd8b3118585e79ffaf26b2132f2041a8a799a4f2e8219454"
+        },
+        "controls": "In-memory copies only. Tested pinned assert_parity for all four mutations and _points at W5. Those isolated checks accepted each. Independent response comparison rejected all 8 mutated pairs across two sets, including all 14 modified arms. No claim that full end-to-end replay accepts these faults.",
+        "mutations": [
+          "W4 first confirmation exposes both editions on both arms",
+          "W5 rank 1 becomes true in L5 only",
+          "W6 swap equal-point champions, renumber ranks in both arms",
+          "S2W1 previous_fingerprint points to W5 in both arms"
+        ]
+      },
+      "pending": [
+        "Run the real updated pair including Restore and continuation in an isolated checkout. Check stale Preview, coherent rehashed wrong rows, wrong result owner, stale Restore and wrong event command.",
+        "Keep S2W2 saved_completed_seasons discrepancy visible. This oracle covers inherited draws through S2W1 only. It cannot certify fresh post-migration editions, UUID-dependent development, adoption proof reconstruction or exact expiry."
+      ]
+    }
+  }
+}

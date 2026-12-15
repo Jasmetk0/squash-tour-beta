@@ -1,5 +1,8 @@
 # Saved v2 and L5 across the first W6 season boundary
 
+See the [subsequent ranking and Restore checks](ranking/README.md) for the latest test code, the 58 proposed path filters and the limits of the comparison. Earlier measurements below retain their original scope.
+
+
 **Preserve the full season, compatibility and recovery gates.** The added smoke test establishes a shared sporting contract through a saved S2W1, followed by Restore and independent continuation from S1W5. A separate diagnostic exposes an Admin projection error after the next ordinary Save at S2W2. Both the reviewed source and the pinned #2189 production tree reproduce it.
 
 [Evidence and exact node IDs](evidence.json) include the contract map, workflow triggers, fixture dependencies, measurements, fault outcomes, code hashes and commands. The records cover a specific W6 fixture. They carry no approval to merge or remove a gate.

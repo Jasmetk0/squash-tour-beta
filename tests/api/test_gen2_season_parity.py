@@ -129,6 +129,52 @@ def _retry_after_restart(urls, target, boundary, reopened):
         assert "different payload" in reject(url, "execute", forged, current)
 
 
+def _restart_and_restore(pair, target, boundary, completed):
+    with servers(pair) as urls:
+        reopened = reopen(urls, completed)
+        _retry_after_restart(urls, target, boundary, reopened)
+        stock = _restore_v2(urls[0], heads(completed)[0], heads(target)[0])
+    ledger = _in_fresh_process(_restore_l5, pair.ledger, heads(completed)[1], heads(target)[1])
+    versions = {
+        "rollover": [view["draft_version"] for view in completed],
+        "restarted": [view["draft_version"] for view in reopened],
+    }
+    return stock, ledger, versions
+
+
+def _compare_restored(restored, target):
+    assert_parity(*restored)
+    for actual, expected in zip(restored, target, strict=True):
+        assert actual["saved"] and actual["saved_completed_seasons"] == []
+        for key in ("checkpoint_fingerprint", "tour_fingerprint", "state"):
+            assert actual[key] == expected[key], key
+        assert actual["edition_evidence"] == expected["edition_evidence"]
+        assert actual["contributions"] == expected["contributions"]
+
+
+def _continue_from_week5(pair, target, stock, ledger):
+    with servers(pair) as urls:
+        restored = views(urls)
+        assert heads(restored) == (stock, ledger)
+        _compare_restored(restored, target)
+        steps = advance(urls, restored, "transition", "after-v2-restore")
+        final = tuple(step.saved for step in steps)
+        assert final[1]["state"]["week"]["week"] == 6
+        assert final[1]["edition_evidence"] == target[1]["edition_evidence"]
+    with servers(pair) as urls:
+        reopen(urls, final)
+    return final
+
+
+def _check_preserved_revisions(pair, preserved, stock, final):
+    lineage = _lineage(pair.stock)
+    revisions, _ = _assert_v2_storage(pair.stock)
+    assert revisions == len(lineage) == len(preserved) + 2
+    assert lineage[:-2] == preserved
+    assert [row[0] for row in lineage[-2:]] == [stock, heads(final)[0]]
+    return revisions
+
+
 def test_saved_v2_and_l5_agree_through_rollover_restore_and_replay(tmp_path):
     pair, initial = prepare_pair(tmp_path)
     root = initial["saved_head_revision_id"]
@@ -141,50 +187,18 @@ def test_saved_v2_and_l5_agree_through_rollover_restore_and_replay(tmp_path):
     proof = verify_history(pair, completed)
     assert proof["closed_seasons"] == [0] and proof["life_health_weeks"] == 7
 
-    with servers(pair) as urls:
-        reopened = reopen(urls, completed)
-        _retry_after_restart(urls, target, boundary, reopened)
-        stock = _restore_v2(urls[0], heads(completed)[0], heads(target)[0])
-    ledger = _in_fresh_process(_restore_l5, pair.ledger, heads(completed)[1], heads(target)[1])
-
-    with servers(pair) as urls:
-        restored = views(urls)
-        assert heads(restored) == (stock, ledger)
-        assert_parity(*restored)
-        for actual, expected in zip(restored, target, strict=True):
-            assert actual["saved"] and actual["saved_completed_seasons"] == []
-            for key in ("checkpoint_fingerprint", "tour_fingerprint", "state"):
-                assert actual[key] == expected[key], key
-            assert actual["edition_evidence"] == expected["edition_evidence"]
-            assert actual["contributions"] == expected["contributions"]
-        steps = advance(urls, restored, "transition", "after-v2-restore")
-        final = tuple(step.saved for step in steps)
-        assert final[1]["state"]["week"]["week"] == 6
-    with servers(pair) as urls:
-        reopen(urls, final)
-
-    lineage = _lineage(pair.stock)
-    revisions, _ = _assert_v2_storage(pair.stock)
-    assert revisions == len(lineage) == len(preserved) + 2
-    assert lineage[:-2] == preserved
-    assert [row[0] for row in lineage[-2:]] == [stock, heads(final)[0]]
+    stock, ledger, versions = _restart_and_restore(pair, target, boundary, completed)
+    final = _continue_from_week5(pair, target, stock, ledger)
+    revisions = _check_preserved_revisions(pair, preserved, stock, final)
     continued = verify_history(pair, final)
     assert continued["closed_seasons"] == [] and continued["life_health_weeks"] == 6
     report = audit_replay(pair, root, heads(final)[1], steps=8, revisions=9)
-    print(
-        "GEN2_SEASON_PARITY "
-        + json.dumps(
-            {
-                "seed_sha256": pair.seed_sha256,
-                "rollover": proof,
-                "continued": continued,
-                "replay": report,
-                "saved_v2_revisions": revisions,
-                "draft_versions": {
-                    "rollover": [view["draft_version"] for view in completed],
-                    "restarted": [view["draft_version"] for view in reopened],
-                },
-            },
-            sort_keys=True,
-        )
-    )
+    output = {
+        "seed_sha256": pair.seed_sha256,
+        "rollover": proof,
+        "continued": continued,
+        "replay": report,
+        "saved_v2_revisions": revisions,
+        "draft_versions": versions,
+    }
+    print("GEN2_SEASON_PARITY " + json.dumps(output, sort_keys=True))

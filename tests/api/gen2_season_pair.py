@@ -13,6 +13,7 @@ import pytest
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db import saved_v2_store
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
+from tests.api.gen2_season_awards import EDITIONS, check_awards, check_rallies
 from tests.api.test_calendar_global_slots import copy_database, ready
 from tests.api.test_calendar_tour_flow import command, inspect
 from tests.api.test_gen2_internal import TOUR, call, invoke, serve
@@ -20,7 +21,6 @@ from tests.api.test_saved_revision_history_api import ApiServer
 from tests.api.test_saved_v2_long_seasons import _in_fresh_process
 
 IDENTITY = ("--run", "run", "--branch", "branch")
-EDITIONS = ("parallel-a", "parallel-b")
 
 
 class Databases(NamedTuple):
@@ -180,7 +180,17 @@ def _save(url, draft, *, challenge):
     return saved
 
 
-def commit(url, before, action, name, edition=None):
+def _reject_stale_head(url, request, before, stale_head):
+    # Keep the valid preview token, command ID and both current fingerprints.
+    command = request["command"]
+    assert stale_head and stale_head != command["expected_saved_head"] == before["saved_head_revision_id"]
+    stale = dict(command, expected_saved_head=stale_head)
+    reason = "Source HEAD or sporting/Tour input changed; Save and review again"
+    assert reject(url, "preview", stale, before) == reason
+    assert reject(url, "execute", dict(request, command=stale), before) == reason
+
+
+def commit(url, before, action, name, edition=None, *, stale_head=None):
     cmd = command(before, action, name=name, edition_id=edition)
     preview = call("POST", url + "/preview", 200, cmd)
     assert preview["command"] == cmd
@@ -189,6 +199,8 @@ def commit(url, before, action, name, edition=None):
         "expected_preview_fingerprint": preview["preview_fingerprint"],
         "explicit_confirmation": True,
     }
+    if stale_head is not None:
+        _reject_stale_head(url, request, before, stale_head)
     challenge = action == "season-transition"
     if challenge:
         reject(url, "execute", dict(request, expected_preview_fingerprint="0" * 64), before)
@@ -207,8 +219,12 @@ def commit(url, before, action, name, edition=None):
     return Step(preview, request, result, _save(url, draft, challenge=challenge))
 
 
-def advance(urls, current, action, name, edition=None):
-    left, right = (commit(url, view, action, name, edition) for url, view in zip(urls, current, strict=True))
+def advance(urls, current, action, name, edition=None, *, previous=None):
+    prior = heads(previous) if previous is not None else (None, None)
+    left, right = (
+        commit(url, view, action, name, edition, stale_head=stale)
+        for url, view, stale in zip(urls, current, prior, strict=True)
+    )
     for key in ("schema_version", "run_id", "branch_id", "week", "edition", "impact"):
         assert left.preview[key] == right.preview[key], key
     assert left.result == right.result
@@ -228,17 +244,14 @@ def _points(view, status):
     assert (
         sorted(rows[0]["main_points"] for rows in contributions.values()) == [30] * 4 + [60] * 2 + [100] * 2
     )
+    check_awards(view, status)
 
 
-def play_to_boundary(urls, initial):
-    start = views(urls)
-    assert start[0] == initial
-    assert start[1]["saved_head_revision_id"] == initial["saved_head_revision_id"]
-    assert_parity(*start)
-    reject_preview(urls, start, "transition")
+def _play_slots(urls, start):
     current = start
     for index, count in ((1, 4), (2, 2)):
-        steps = advance(urls, current, "next-slot", f"parallel-a-slot-{index}")
+        previous = start if index == 2 else None
+        steps = advance(urls, current, "next-slot", f"parallel-a-slot-{index}", previous=previous)
         result = steps[0].result
         assert result["slot"] == current[0]["next_slot"]["number"]
         assert result["match_ids"] == steps[0].preview["impact"]["selected_match_ids"]
@@ -254,6 +267,11 @@ def play_to_boundary(urls, initial):
         for row in current[1]["edition_evidence"].values()
         for match in row["matches"]
     )
+    return current
+
+
+def _publish_results(urls, current):
+    evidence = current[1]["edition_evidence"]
     for eid in EDITIONS:
         steps = advance(urls, current, "confirm-result", eid + ":confirm", eid)
         current = tuple(step.saved for step in steps)
@@ -261,17 +279,29 @@ def play_to_boundary(urls, initial):
     assert current[1]["state"]["rankings"][-1]["rows"] == []
 
     week5 = tuple(step.saved for step in advance(urls, current, "transition", "s-0-w5"))
+    assert evidence == current[1]["edition_evidence"] == week5[1]["edition_evidence"]
     _points(week5[1], "counted")
     assert week5[1]["state"]["week"]["week"] == 5
     rows = week5[1]["state"]["rankings"][-1]["rows"]
     assert sorted(row["points"] for row in rows) == [30] * 4 + [60] * 2 + [100] * 2
+    return week5
+
+
+def play_to_boundary(urls, initial):
+    start = views(urls)
+    assert start[0] == initial
+    assert start[1]["saved_head_revision_id"] == initial["saved_head_revision_id"]
+    assert_parity(*start)
+    reject_preview(urls, start, "transition")
+    week5 = _publish_results(urls, _play_slots(urls, start))
     reject_preview(urls, week5, "season-transition")
     week6 = tuple(step.saved for step in advance(urls, week5, "transition", "s-0-w6"))
     assert week6[1]["transition_blockers"] == ["season_transition_required"]
     assert week6[1]["state"]["week"]["week"] == 6
     reject_preview(urls, week6, "transition")
-    boundary = advance(urls, week6, "season-transition", "season-end-0")
+    boundary = advance(urls, week6, "season-transition", "season-end-0", previous=week5)
     final = boundary[1].saved
+    assert final["edition_evidence"] == week6[1]["edition_evidence"] == week5[1]["edition_evidence"]
     assert final["saved_completed_seasons"] == [0]
     assert boundary[1].preview["impact"]["target_week"] == final["state"]["week"]
     assert final["state"]["rankings"][-1]["policy"]["best_n"] == 15
@@ -291,7 +321,7 @@ def _v2_content(database, head):
         return json.loads(saved_v2_store.read_payload(db, "run", raw))["content"]
 
 
-def _verify_records(runtime, content):
+def _verify_checkpoint(runtime, content, edition_evidence):
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 
     cp = content["calendar_player_sporting_checkpoint"]
@@ -304,15 +334,21 @@ def _verify_records(runtime, content):
     for match in matches:
         # Full replay inputs, rallies, results and provenance, beyond UI evidence.
         assert runtime.match_detail(match["match_id"]).model_dump(mode="json") == match
+    check_rallies(matches, edition_evidence)
+    return report, len(matches)
 
+
+def _verify_life_and_health(runtime, content):
     life = content["player_lifecycle"]["states"]
     health = content["player_health_state"]["states"]
     assert len(life) == len(health) == runtime.cp.week.ordinal + 1
     for ordinal, expected in enumerate(zip(life, health, strict=True)):
         pair = runtime.history_at(ordinal)
         assert tuple(state.model_dump(mode="json") for state in pair) == expected, ordinal
+    return len(life)
 
-    state = content["calendar_tour_authority"]["state"]
+
+def _verify_indexed_records(runtime, state):
     assert len(state["editions"]) == 2
     for edition in state["editions"]:
         assert runtime.history_edition(edition["edition"]["edition_id"]).model_dump(mode="json") == edition
@@ -321,28 +357,40 @@ def _verify_records(runtime, content):
         ordinal = runtime.clock.ordinal(week["season_index"], week["week"])
         assert runtime.ranking_at(ordinal).model_dump(mode="json") == expected, ordinal
 
-    def complete(key):
-        closed = runtime.closed["tour." + key].element_digests(runtime.store)
-        return [runtime.store.get_json(digest) for digest in closed] + [
-            row.model_dump(mode="json") for row in getattr(runtime.state, key)
-        ]
 
+def _complete(runtime, key):
+    closed = runtime.closed["tour." + key].element_digests(runtime.store)
+    return [runtime.store.get_json(digest) for digest in closed] + [
+        row.model_dump(mode="json") for row in getattr(runtime.state, key)
+    ]
+
+
+def _verify_lineage(runtime, state):
     for key in ("editions", "rankings"):
-        assert complete(key) == state[key], key
+        assert _complete(runtime, key) == state[key], key
     # Each receipt contains storage-specific Save identities and request
     # fingerprints. Check the full result and ordering of every command.
-    receipts = complete("receipts")
+    receipts = _complete(runtime, "receipts")
     for stock, ledger in zip(state["receipts"], receipts, strict=True):
         assert stock["command_id"] == ledger["command_id"]
         assert stock["result"] == ledger["result"], stock["command_id"]
-    transitions = complete("transitions")
+    transitions = _complete(runtime, "transitions")
     assert transitions == state["transitions"]
+    return len(receipts), transitions
+
+
+def _verify_records(runtime, content, edition_evidence):
+    report, matches = _verify_checkpoint(runtime, content, edition_evidence)
+    weeks = _verify_life_and_health(runtime, content)
+    state = content["calendar_tour_authority"]["state"]
+    _verify_indexed_records(runtime, state)
+    receipts, transitions = _verify_lineage(runtime, state)
     return {
         "checkpoint": report["fingerprint"],
         "events": report["events"],
-        "receipts": len(receipts),
-        "matches": len(matches),
-        "life_health_weeks": len(life),
+        "receipts": receipts,
+        "matches": matches,
+        "life_health_weeks": weeks,
         "rankings": len(state["rankings"]),
         "closed_seasons": [
             t["completed_week"]["season_index"]
@@ -352,7 +400,7 @@ def _verify_records(runtime, content):
     }
 
 
-def _persisted_history(pair, expected):
+def _persisted_history(pair, expected, edition_evidence):
     """Run in a fresh interpreter, with the production K-27 profile loaded first."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -366,7 +414,7 @@ def _persisted_history(pair, expected):
         assert dict(store.db.execute("SELECT key, value FROM l5_meta"))["format"] == "g2.ledger.l5.v1"
         assert runtime.head_id == expected[1] and not runtime.pending
         assert runtime.summary["closing_policy"] == "g2.l5.closing.k27.v1"
-        return _verify_records(runtime, _v2_content(pair.stock, expected[0]))
+        return _verify_records(runtime, _v2_content(pair.stock, expected[0]), edition_evidence)
 
 
 def heads(current):
@@ -375,7 +423,8 @@ def heads(current):
 
 def verify_history(pair, expected):
     assert _digest(pair.seed) == pair.seed_sha256
-    proof = _in_fresh_process(_persisted_history, pair, heads(expected))
+    assert expected[0]["edition_evidence"] == expected[1]["edition_evidence"]
+    proof = _in_fresh_process(_persisted_history, pair, heads(expected), expected[0]["edition_evidence"])
     assert (
         proof["checkpoint"] == expected[0]["checkpoint_fingerprint"] == expected[1]["checkpoint_fingerprint"]
     )

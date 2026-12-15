@@ -1,0 +1,4127 @@
+{
+  "pins": {
+    "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+    "local_reviewed": "618a03c6816a942c348f7145e0d8f4d11199274a",
+    "recovered_source": "57186b0e21f3a6490db45bb807e7461f4b6b5cb0",
+    "draft": "944c7439a5705a848cdde7b443e202aa556470a7",
+    "candidate": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "candidate_root_without_docs_sha256": "5d81bfaaa46b6a982a1a2bfa971f227c6ca20f0a66b77613e88cf58698879661",
+    "candidate_files_sha256": {
+      ".github/workflows/gen2-internal.yml": "9648ee3ad7a8c3731ba3691e4ce458bef5df582d20287d5a7c47347969f6aa45",
+      "tests/api/gen2_season_awards.py": "f87def79b34a550b70b9bebf83968c3c6344206991a1547e1dfdf36ffc30e3b0",
+      "tests/api/gen2_season_pair.py": "7acfead805cc6411b4dc063206df837ae5b9a170c96fc97194ecd4ae57abd595",
+      "tests/api/test_gen2_season_parity.py": "4b939d95009ea3ebb1236cc5417cd3b546b7bd5ea5d831645fcce5f90b0f3f37",
+      "tools/probe_gen2_completed_seasons.py": "163115223af061f0f6a695c0d63261b55891b1288af055634f224e02bcb05c8f"
+    }
+  },
+  "hosted_pilot": {
+    "source": "GitHub Actions API records plus the checkout, pytest summaries and output markers from the job log.",
+    "run": {
+      "id": 49432802764,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "head_sha": "944c7439a5705a848cdde7b443e202aa556470a7",
+      "created_at": "2026-12-15T00:50:31Z",
+      "updated_at": "2026-12-15T00:58:46Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49432802764"
+    },
+    "job": {
+      "id": 152161956754,
+      "created_at": "2026-12-15T00:50:32Z",
+      "started_at": "2026-12-15T00:51:56Z",
+      "completed_at": "2026-12-15T00:58:46Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49432802764/job/152161956754"
+    },
+    "checkout": {
+      "parents": [
+        "642e209574408af660c8c44713e6e6133812aad9",
+        "944c7439a5705a848cdde7b443e202aa556470a7"
+      ],
+      "sha": "d3773cca99131a1033a2678a25e56a579e541e1d",
+      "tree": "969b4fc9cc9b1afc01488c246419539a772c6882"
+    },
+    "job_log_sha256": "dc156eb86d28fa4d8511cbeeefc85d9cbcf44adfcd7400b309a0d36e97af674d",
+    "checkout_rows": [
+      [
+        95,
+        "2026-12-15T00:51:59.0313182Z",
+        "[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d3773cca99131a1033a2678a25e56a579e541e1d:refs/remotes/pull/2221/merge"
+      ],
+      [
+        97,
+        "2026-12-15T00:52:01.9354779Z",
+        " * [new ref]         d3773cca99131a1033a2678a25e56a579e541e1d -> pull/2221/merge"
+      ],
+      [
+        122,
+        "2026-12-15T00:52:02.7809465Z",
+        "HEAD is now at d3773cc Merge 944c7439a5705a848cdde7b443e202aa556470a7 into 642e209574408af660c8c44713e6e6133812aad9"
+      ],
+      [
+        125,
+        "2026-12-15T00:52:02.7926049Z",
+        "d3773cca99131a1033a2678a25e56a579e541e1d"
+      ]
+    ],
+    "seconds": {
+      "workflow_created_to_updated": 495,
+      "job_created_to_started": 84,
+      "job_execution": 410,
+      "pytest_total": 380.63,
+      "billed": null,
+      "cpu": null
+    },
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "started_at": "2026-12-15T00:51:57Z",
+        "completed_at": "2026-12-15T00:51:58Z",
+        "seconds": 1
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": "2026-12-15T00:51:58Z",
+        "completed_at": "2026-12-15T00:52:02Z",
+        "seconds": 4
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+        "started_at": "2026-12-15T00:52:02Z",
+        "completed_at": "2026-12-15T00:52:10Z",
+        "seconds": 8
+      },
+      {
+        "number": 4,
+        "name": "Install locked dependencies",
+        "started_at": "2026-12-15T00:52:10Z",
+        "completed_at": "2026-12-15T00:52:16Z",
+        "seconds": 6
+      },
+      {
+        "number": 5,
+        "name": "Verify K-27 directory reads and measure the paired reference",
+        "started_at": "2026-12-15T00:52:16Z",
+        "completed_at": "2026-12-15T00:52:20Z",
+        "seconds": 4
+      },
+      {
+        "number": 6,
+        "name": "Verify the native Admin and both storage paths",
+        "started_at": "2026-12-15T00:52:20Z",
+        "completed_at": "2026-12-15T00:54:41Z",
+        "seconds": 141
+      },
+      {
+        "number": 7,
+        "name": "Compare Saved v2 with L5 through a real W6 rollover, Restore and replay",
+        "started_at": "2026-12-15T00:54:41Z",
+        "completed_at": "2026-12-15T00:58:41Z",
+        "seconds": 240
+      },
+      {
+        "number": 8,
+        "name": "Reject writes to tracked inputs",
+        "started_at": "2026-12-15T00:58:41Z",
+        "completed_at": "2026-12-15T00:58:42Z",
+        "seconds": 1
+      },
+      {
+        "number": 15,
+        "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+        "started_at": "2026-12-15T00:58:42Z",
+        "completed_at": "2026-12-15T00:58:42Z",
+        "seconds": 0
+      },
+      {
+        "number": 16,
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": "2026-12-15T00:58:42Z",
+        "completed_at": "2026-12-15T00:58:43Z",
+        "seconds": 1
+      },
+      {
+        "number": 17,
+        "name": "Complete job",
+        "started_at": "2026-12-15T00:58:43Z",
+        "completed_at": "2026-12-15T00:58:43Z",
+        "seconds": 0
+      }
+    ],
+    "pytest": [
+      {
+        "step": 5,
+        "passed": 11,
+        "warnings": 0,
+        "pytest_seconds": 2.68
+      },
+      {
+        "step": 6,
+        "passed": 24,
+        "warnings": 255,
+        "pytest_seconds": 139.58
+      },
+      {
+        "step": 7,
+        "passed": 1,
+        "warnings": 196,
+        "pytest_seconds": 238.37
+      }
+    ],
+    "parity_duration": "234.64s call     tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+    "parity": {
+      "continued": {
+        "checkpoint": "ff99be68fad2c062800bcb1cb8e8c8642ef674ed70bd399555933f9f20ceda31",
+        "closed_seasons": [],
+        "events": 6,
+        "life_health_weeks": 6,
+        "matches": 6,
+        "rankings": 5,
+        "receipts": 17
+      },
+      "draft_versions": {
+        "restarted": [
+          21,
+          0
+        ],
+        "rollover": [
+          21,
+          7
+        ]
+      },
+      "replay": {
+        "anchor": "not-used",
+        "head": "gen2-saved-750e934591a147c38088204c4598d89b",
+        "revisions": 9,
+        "started_at": "saved-revision-ea0dc946ef734c96bf0c9cef5fe14213",
+        "steps": 8
+      },
+      "rollover": {
+        "checkpoint": "4b903ae54742dd438c8cebf7a4e8c94788908e8263af65b7321c37c6a042d4b4",
+        "closed_seasons": [
+          0
+        ],
+        "events": 7,
+        "life_health_weeks": 7,
+        "matches": 6,
+        "rankings": 6,
+        "receipts": 18
+      },
+      "saved_v2_revisions": 22,
+      "seed_sha256": "a44fd3f3345b1883fedbea263efac41ad771872fb188deac6abbb22903ba5ab0"
+    },
+    "k27": [
+      {
+        "weeks": 61,
+        "queries": {
+          "original": 122,
+          "batch": 2
+        },
+        "median_ms": {
+          "original": 1.2004694999632193,
+          "batch": 0.959664500044255
+        },
+        "ordered_digest": "0185cd9ebedb842ab503c6d017ea61d838e3b4b3e32c7834f6b640f7aebead16"
+      },
+      {
+        "weeks": 305,
+        "queries": {
+          "original": 626,
+          "batch": 4
+        },
+        "median_ms": {
+          "original": 7.207548500048233,
+          "batch": 5.5973854999820105
+        },
+        "ordered_digest": "dd00e318fdb86a4d98a21fa7feb19c2d08589ee6d0c51e434d3affd8e77f1bf0"
+      },
+      {
+        "weeks": 1525,
+        "queries": {
+          "original": 3142,
+          "batch": 10
+        },
+        "median_ms": {
+          "original": 36.823240500041265,
+          "batch": 28.38220600006025
+        },
+        "ordered_digest": "02886623deb2c675ac5af6f30817545ffb139b2f228e42b57bb6abd8ab1c88fd"
+      }
+    ]
+  },
+  "pilot_faults": {
+    "pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+    "scope": "Each fault used an independent detached checkout state. An earlier interrupted history run receives no result or timing credit. Each row orders its three commands as directory, existing, parity. The first fault affects only the new fixture.",
+    "totals": {
+      "invocations": 18,
+      "sum_wall_s": 2797.980035,
+      "sum_cpu_s": 2184.64236,
+      "maxrss_kib": 797180
+    },
+    "cases": [
+      {
+        "case": "fixture",
+        "source": "tests/api/gen2_season_pair.py",
+        "source_line": 50,
+        "source_function": "prepare_pair",
+        "source_sha256": "ef444d5668c9ee45369e00f65df4ec9b49eb8570c24995ee092a292acdb9edfb",
+        "mutated_sha256": "7e042a35819b45fa560d712e80981d94a4e02bde6fe5656a615b6e5d2260af6c",
+        "patch_sha256": "dee47f87e4416b4ae28efadb334335332b85bd997c206c1536f1f1ee14d1db6c",
+        "expected_failure": "SELECT run_id, storage_format FROM run_saved_storage_formats",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-14T23:53:53.075090+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 2.798982,
+            "cpu_total_s": 2.088827,
+            "maxrss_kib": 63084,
+            "inblock": 816,
+            "oublock": 13448,
+            "returncode": 0,
+            "log_sha256": "6b8cccf7d67cd5c4e197a12f365ee8224644d9fa20cbad369c14e1145c13e09a",
+            "pytest_s": 1.71,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-14T23:53:56.022377+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 265.045703,
+            "cpu_total_s": 207.432347,
+            "maxrss_kib": 716976,
+            "inblock": 3528,
+            "oublock": 631416,
+            "returncode": 0,
+            "log_sha256": "665d503ada17e63d0cd4a187400eee81bfde5202609d1e32ffa36a9cf8555af4",
+            "pytest_s": 260.44,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-14T23:58:21.496256+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 88.164782,
+            "cpu_total_s": 69.388105,
+            "maxrss_kib": 383916,
+            "inblock": 136,
+            "oublock": 160896,
+            "returncode": 1,
+            "log_sha256": "b71dc69e60b2f3ef4a0b6cd0490a5f31abd4591db00568819c4ceb4e62869b9d",
+            "pytest_s": 83.52,
+            "pytest_collected": 1
+          }
+        ]
+      },
+      {
+        "case": "parent",
+        "source": "src/beta_engine/api/gen2_admin.py",
+        "source_line": 133,
+        "source_function": "save",
+        "source_sha256": "3f782cd7000fb64216b7b0f62119253014f22bb266510a2c98bf66d951e2b155",
+        "mutated_sha256": "b434853a291907b8c6fae4fd318ee10cfb2084413cbd3167b59f6dbaddbedff1",
+        "patch_sha256": "1c75ac9e6bf9f4d5945ec1c29be39c60b7176a07b62b896581a117bcdd5ca5b4",
+        "expected_failure": "Save returned the wrong parent",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-14T23:59:50.466255+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 2.347312,
+            "cpu_total_s": 1.808571,
+            "maxrss_kib": 60196,
+            "inblock": 0,
+            "oublock": 12088,
+            "returncode": 0,
+            "log_sha256": "5d0c1f06061984bb1f1d6fcceb98a2d866e8e951b593040f01c486b5d432bbe5",
+            "pytest_s": 1.05,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-14T23:59:52.982442+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 266.68421,
+            "cpu_total_s": 208.71148,
+            "maxrss_kib": 733188,
+            "inblock": 168,
+            "oublock": 626496,
+            "returncode": 0,
+            "log_sha256": "aee0a8e834d0b1ca0ce785b8836862ae9b15d31a0c25bde38b20c45106ae3022",
+            "pytest_s": 261.68,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-15T00:04:19.829608+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 143.808196,
+            "cpu_total_s": 113.063702,
+            "maxrss_kib": 385816,
+            "inblock": 120,
+            "oublock": 145832,
+            "returncode": 1,
+            "log_sha256": "132b52df82cfd6207d543c787434ac4ad720d0da7eb8296810822222c7099693",
+            "pytest_s": 139.01,
+            "pytest_collected": 1
+          }
+        ]
+      },
+      {
+        "case": "ranking",
+        "source": "src/beta_engine/api/gen2_admin.py",
+        "source_line": 41,
+        "source_function": "_consistent_inspection",
+        "source_sha256": "3f782cd7000fb64216b7b0f62119253014f22bb266510a2c98bf66d951e2b155",
+        "mutated_sha256": "27f80d8640f262d72d31dd5c1f9d61f810075494d91b6905fdef66e8bad86071",
+        "patch_sha256": "01a535b5267ba15b05eb0a2853ddef1ca78f6abbc661381c2bd3481a890c9bbb",
+        "expected_failure": "AssertionError: rankings",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-15T00:06:44.131636+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 2.650374,
+            "cpu_total_s": 2.01553,
+            "maxrss_kib": 60108,
+            "inblock": 0,
+            "oublock": 12040,
+            "returncode": 0,
+            "log_sha256": "8b609440c648da475683573eef1de769601ca73f761dbd70a14725fc06cc7c4d",
+            "pytest_s": 1.18,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-15T00:06:46.931297+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 269.502066,
+            "cpu_total_s": 207.102617,
+            "maxrss_kib": 741128,
+            "inblock": 3240,
+            "oublock": 626560,
+            "returncode": 0,
+            "log_sha256": "0243e41e61f59110d409bbe4d80ff3bfb8daa7c0f2683e8c7a61cd74f32b1935",
+            "pytest_s": 264.79,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-15T00:11:16.596832+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 209.208983,
+            "cpu_total_s": 163.924776,
+            "maxrss_kib": 577936,
+            "inblock": 856,
+            "oublock": 202896,
+            "returncode": 1,
+            "log_sha256": "b503058cef1b989ccabf7107bb831d922ad5bcb44276a6dfddbd863f6988e7ef",
+            "pytest_s": 204.41,
+            "pytest_collected": 1
+          }
+        ]
+      },
+      {
+        "case": "stale",
+        "source": "src/beta_engine/api/gen2_admin.py",
+        "source_line": 120,
+        "source_function": "save",
+        "source_sha256": "3f782cd7000fb64216b7b0f62119253014f22bb266510a2c98bf66d951e2b155",
+        "mutated_sha256": "7f2f662fc36cd6ebe47a6c444c9c1c5bb30af0342ad3253f9e250df2cff59166",
+        "patch_sha256": "ea2d7a49d91bd524bfdb202fd058f3bb4f306ead4d04f2d93de7739d0059d7f2",
+        "expected_failure": "expected_draft_version=draft[\"draft_version\"] - 1",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-15T00:14:46.180684+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 3.615568,
+            "cpu_total_s": 2.767898,
+            "maxrss_kib": 60284,
+            "inblock": 0,
+            "oublock": 11840,
+            "returncode": 0,
+            "log_sha256": "5ebb11dafa2a43c94ad7b4fb23f9e207d23b4c7a327296765c14ca1262948420",
+            "pytest_s": 1.23,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-15T00:14:49.988706+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 253.226031,
+            "cpu_total_s": 196.891207,
+            "maxrss_kib": 745960,
+            "inblock": 184,
+            "oublock": 627064,
+            "returncode": 0,
+            "log_sha256": "08dd9df27da576f23b3a1d49c7f2ae773fbf66b960cc7fcde4794011aeef78f8",
+            "pytest_s": 248.14,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-15T00:19:03.338650+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 223.493924,
+            "cpu_total_s": 177.156301,
+            "maxrss_kib": 637308,
+            "inblock": 168,
+            "oublock": 248656,
+            "returncode": 1,
+            "log_sha256": "cd72d43dbb2b1c4bcb0aa1fd08dc9c2706219fcfdeb8f63df483e51451b9b91c",
+            "pytest_s": 218.32,
+            "pytest_collected": 1
+          }
+        ]
+      },
+      {
+        "case": "restore",
+        "source": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "source_line": 1450,
+        "source_function": "restore",
+        "source_sha256": "e1a168330c6c47c654b277f0020646b5064be0a86e7d57fd2e2f304d633390f6",
+        "mutated_sha256": "d5c5c930254793c0cb64b507c6abbef1ffd8d61f4bb9c4989c22f1be0ae045dd",
+        "patch_sha256": "ead22cbb718856e8cf5abb6b0145da5958f59e88168872956a0efd35a54bd7d5",
+        "expected_failure": "AssertionError: checkpoint_fingerprint",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-15T00:22:47.363535+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 2.658214,
+            "cpu_total_s": 2.05366,
+            "maxrss_kib": 62692,
+            "inblock": 0,
+            "oublock": 12184,
+            "returncode": 0,
+            "log_sha256": "860ad7389794031fc65c66a7449c809ad88344d4e49fcfa5a76f42b32a506e74",
+            "pytest_s": 1.67,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-15T00:22:50.163667+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 238.303017,
+            "cpu_total_s": 191.496186,
+            "maxrss_kib": 744712,
+            "inblock": 288,
+            "oublock": 626648,
+            "returncode": 0,
+            "log_sha256": "001d5420baf009761b445762cd66612a395fef4633588b7886c850b8f044b280",
+            "pytest_s": 233.64,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-15T00:26:48.611891+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 338.687136,
+            "cpu_total_s": 264.107404,
+            "maxrss_kib": 797180,
+            "inblock": 1904,
+            "oublock": 280376,
+            "returncode": 1,
+            "log_sha256": "2aff15fdeaa69f61eec1b9b93df84fe1ea1b3202e63f3a935607a90ba275e057",
+            "pytest_s": 334.08,
+            "pytest_collected": 1
+          }
+        ]
+      },
+      {
+        "case": "history",
+        "source": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "source_line": 1482,
+        "source_function": "history_at",
+        "source_sha256": "e1a168330c6c47c654b277f0020646b5064be0a86e7d57fd2e2f304d633390f6",
+        "mutated_sha256": "b959238fea1ffc65358cfa65cb66037aca061c9af8b44c1ffb2d6a0124e9c40a",
+        "patch_sha256": "abc4e248edefe4d57af593cb8f0041c3987e72bc5a0e9bd1d69031857b915dc6",
+        "expected_failure": "AssertionError: 0",
+        "expected_signature_observed": true,
+        "restored": true,
+        "runs": [
+          {
+            "start": "2026-12-15T01:04:03.884745+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 3.415654,
+            "cpu_total_s": 1.695229,
+            "maxrss_kib": 62260,
+            "inblock": 3784,
+            "oublock": 12520,
+            "returncode": 0,
+            "log_sha256": "d953d49c15f37d0d1229cb9bf7a45330c463ab9c0b64097affc4d253a5d82845",
+            "pytest_s": 2.09,
+            "pytest_collected": 11
+          },
+          {
+            "start": "2026-12-15T01:04:07.507323+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 238.241557,
+            "cpu_total_s": 179.007599,
+            "maxrss_kib": 749524,
+            "inblock": 30480,
+            "oublock": 626904,
+            "returncode": 0,
+            "log_sha256": "96437ff9f5a38f9c5035efd630d14932590d6befd753b9445324152448dde362",
+            "pytest_s": 233.73,
+            "pytest_collected": 24
+          },
+          {
+            "start": "2026-12-15T01:08:05.906794+00:00",
+            "affinity": [
+              1
+            ],
+            "wall_s": 246.128326,
+            "cpu_total_s": 193.930921,
+            "maxrss_kib": 619948,
+            "inblock": 2456,
+            "oublock": 249816,
+            "returncode": 1,
+            "log_sha256": "bda15c58177d0601e0b64df566983efd920c872ae068e8463c1d176f621a2062",
+            "pytest_s": 241.21,
+            "pytest_collected": 1
+          }
+        ]
+      }
+    ]
+  },
+  "second_season": {
+    "scope": "Original plan_second_season on separate online backups of the same stock and migrated S2W1 stores. Each run validates HTTP status, parent, child, draft and Save expectations within each store. Paired inspection uses assert_parity. Only the first differing field is counted in each pair. A differing edition on Preview stops comparison before impact.",
+    "observed_on": [
+      {
+        "tree": "618a03c6816a942c348f7145e0d8f4d11199274a",
+        "start": "2026-12-15T00:58:00.878047+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 175.20096,
+        "cpu_total_s": 140.644321,
+        "maxrss_kib": 635544,
+        "inblock": 91144,
+        "oublock": 125424,
+        "returncode": 1,
+        "log_sha256": "19ef4b63cb71244431f571f91f017ccc248daa3bd2bf6bed8c999d7bb060024d",
+        "heads_after": [
+          "saved-revision-6038eb984fde4d599e18400867d79e3e",
+          "gen2-saved-c13feaff6f1f4f579473a9d16e04fa76"
+        ]
+      },
+      {
+        "tree": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "start": "2026-12-15T01:00:56.944257+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 186.516093,
+        "cpu_total_s": 144.102828,
+        "maxrss_kib": 640128,
+        "inblock": 27240,
+        "oublock": 125408,
+        "returncode": 1,
+        "log_sha256": "cc11b939f983760e8cba313bc256ed4938345fbc782a41d91398afb44c05fdce",
+        "heads_after": [
+          "saved-revision-c351e23473b444558912f299225b5793",
+          "gen2-saved-88c1d14361b644ab83d4d005195e1d0a"
+        ]
+      }
+    ],
+    "helper_sha256": "63a098d5c13d01b1168aafb32d421dd35030f30ae074d772b617da4e11ed83f7",
+    "seed_sha256": "f1d6cad51959b3c25ea975ef62880e725f0192eae5d8d1d4ffd32c4f2619aef7",
+    "source_sha256_order_saved_v2_l5": [
+      "aa8cd84c0de059f9a51b44dc2129784cec46835e7a1932a6d5fab70b779a63c0",
+      "4956ddf27b7aee28d61784c270e11359c5d8a8d4d2df4622623193b25bc99ecf"
+    ],
+    "commands": [
+      "s2-a:create",
+      "s2-b:create",
+      "s2-week-2",
+      "s2-week-3",
+      "s2-week-4",
+      "s2-a:submit",
+      "s2-a:approve",
+      "s2-a:draw",
+      "s2-b:submit",
+      "s2-b:approve",
+      "s2-b:draw"
+    ],
+    "methods": {
+      "GET /": 29,
+      "POST /execute": 14,
+      "POST /preview": 11,
+      "POST /save": 7
+    },
+    "pairs": 61,
+    "first_fields": {
+      "preview.edition": 6,
+      "saved_completed_seasons": 21,
+      "state.editions": 7
+    },
+    "first_pair": {
+      "checkpoint": [
+        "8b56a6d431dde648da92d06865611168d1c0b834f6150fdc50fbbe3a904392f0",
+        "8b56a6d431dde648da92d06865611168d1c0b834f6150fdc50fbbe3a904392f0"
+      ],
+      "clock": {
+        "season_index": 1,
+        "week": 1
+      },
+      "command_id": "s2-a:create",
+      "endpoint": "/admin/runs/run/branches/branch/calendar-tour",
+      "field": "state.editions",
+      "heads": [
+        "saved-revision-63bfd84c0c9a4ebeb0fed2be3544c664",
+        "gen2-saved-dcac6e961d524841ad2c574893db4d62"
+      ],
+      "http_statuses": [
+        200,
+        200
+      ],
+      "l5": {
+        "sha256": "a281f0a996b6b0998367aaca75fa52746fc7c15efe00e4f6c9ad0491478fbda4"
+      },
+      "method": "GET",
+      "ordinal": 4,
+      "prior_request": "POST /execute",
+      "saved": [
+        false,
+        false
+      ],
+      "saved_v2": {
+        "sha256": "607e4473cbbaadec298c82e6402b719135b2cc0dfc36f724b7aec39146784e92"
+      }
+    },
+    "first_pair_check": {
+      "method": "Rebuild the S2W1 edition lists by appending CalendarEditionAuthority from the actual creation payload, command and local HEAD. Both compact, sorted UTF-8 JSON SHA-256 values exactly matched the recorded lists on both pins.",
+      "existing_counts": [
+        2,
+        0
+      ],
+      "new_edition_different_fields": [
+        "created_saved_head"
+      ]
+    },
+    "per_runtime": {
+      "saved_v2": {
+        "complete": true,
+        "requests": 61,
+        "saves": 7,
+        "saved_clocks": {
+          "1:1": [
+            0
+          ],
+          "1:2": [
+            0
+          ],
+          "1:3": [
+            0
+          ],
+          "1:4": [
+            0
+          ]
+        },
+        "visits": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "l5": {
+        "complete": true,
+        "requests": 61,
+        "saves": 7,
+        "saved_clocks": {
+          "1:1": [
+            0
+          ],
+          "1:2": [],
+          "1:3": [],
+          "1:4": []
+        },
+        "visits": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    "after_restart": [
+      [
+        0
+      ],
+      []
+    ],
+    "checkpoint_after_restart": "27f2dd5854077e1ac28f4da52475a7303b8ec3a825b4f51f7adb58202220dcdf",
+    "saved_v2_revisions": 27,
+    "l5_replay": {
+      "anchor": "not-used",
+      "started_at": "saved-revision-59bf006c38d044c098a34a339466ee48",
+      "revisions": 14,
+      "steps": 18
+    }
+  },
+  "phase8": {
+    "scope": "Static review at these exact head and base pins. Excludes later commits. Comparison target is #2189. No runtime verdict inferred from matching functions.",
+    "reference": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "heads": {
+      "2220": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "2218": "6926b38db4e91406b55a102b03d08158c1b95186",
+      "2215": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "2214": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "2213": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "2212": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "2211": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "2210": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "2209": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "2208": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+      "2206": "035ac929f3ef9250922310291663be6db131c1bf",
+      "2205": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "2204": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "2203": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "2202": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "2201": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "2200": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "2199": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "2198": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "2197": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "2196": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a"
+    },
+    "comparisons": {
+      "src/beta_engine/experiment_gen2/runtime_l5.py": {
+        "_close_history": {
+          "base": [
+            1146,
+            1215,
+            "cff0bdccc12d89542ff752fded9b77ed089e7bc734c69a44cf7e849f489d0a0c"
+          ],
+          "same": [
+            2220,
+            2218,
+            2208,
+            2206,
+            2202,
+            2198
+          ],
+          "different": []
+        },
+        "_load_head": {
+          "base": [
+            360,
+            372,
+            "39128e8f22b9c93ae7cb5b796519e891ea939e55cd9073fb8414e4850e2036d8"
+          ],
+          "same": [
+            2220,
+            2218,
+            2208,
+            2206,
+            2202,
+            2198
+          ],
+          "different": []
+        },
+        "_decode": {
+          "base": [
+            373,
+            478,
+            "cef027410129edcee48406a97c327c14f2871e91036ec71f9721c231e4728cf7"
+          ],
+          "same": [
+            2208,
+            2206
+          ],
+          "different": [
+            2220,
+            2218,
+            2202,
+            2198
+          ]
+        },
+        "save": {
+          "base": [
+            1372,
+            1439,
+            "0fb12a907a26e2e46bd8b01552d5f0972f488401dabe805a2f96ede9119ca40d"
+          ],
+          "same": [
+            2220,
+            2218,
+            2208,
+            2206,
+            2202,
+            2198
+          ],
+          "different": []
+        },
+        "restore": {
+          "base": [
+            1506,
+            1541,
+            "5d44b3e64571a450a8b301295c6ccac6b87169b5e578c268a9942f5a864be004"
+          ],
+          "same": [
+            2220,
+            2218,
+            2208,
+            2202,
+            2198
+          ],
+          "different": [
+            2206
+          ]
+        }
+      },
+      "src/beta_engine/api/gen2_admin.py": {
+        "inspection": {
+          "base": [
+            107,
+            116,
+            "8f1357ee926fbe118eb6608ee61d4ea4a910355fc23f35e19620299ac04ad364"
+          ],
+          "same": [
+            2213,
+            2204
+          ],
+          "different": []
+        },
+        "_consistent_inspection": {
+          "base": [
+            69,
+            79,
+            "cae8e59731b685c9aac10958fb5eaba0cc4aaaed14250e545aacabe2fc9fa0c7"
+          ],
+          "same": [
+            2213,
+            2204
+          ],
+          "different": []
+        },
+        "inspect": {
+          "base": [
+            153,
+            160,
+            "97170add460e618d109a5362c1cc46b704aeb06d97149adc2c51da4f64bdc2a4"
+          ],
+          "same": [
+            2213,
+            2204
+          ],
+          "different": []
+        },
+        "_with_pending_entry": {
+          "base": [
+            20,
+            38,
+            "47cafc9096605057187fb9104df9f301dd4cef77b10a58b28f3480b0cb35c65a"
+          ],
+          "same": [
+            2213,
+            2204
+          ],
+          "different": []
+        }
+      },
+      "src/beta_engine/experiment_gen2/edition_inspection.py": {
+        "_combine": {
+          "base": [
+            216,
+            228,
+            "04e5f7f04eb6d5bae60ef1bb0451d11236f96c8afac7bf9bef2f9303a955508a"
+          ],
+          "same": [
+            2204,
+            2196
+          ],
+          "different": []
+        },
+        "attach": {
+          "base": [
+            203,
+            215,
+            "e61cf0a8fe28d87b0fb211b52939b2b8cb4c2b31870d9071a691da227f1570fe"
+          ],
+          "same": [
+            2196
+          ],
+          "different": [
+            2204
+          ]
+        }
+      },
+      "src/beta_engine/experiment_gen2/active_read.py": {
+        "_active": {
+          "base": [
+            55,
+            74,
+            "4e6b5f72172c6bb55fb3b0170aa7b4b1ea9eb215369f09dc67363b6bc4793353"
+          ],
+          "same": [
+            2215,
+            2204
+          ],
+          "different": []
+        },
+        "full": {
+          "base": [
+            211,
+            219,
+            "ba0c38731c903e286589e2f58eee164d1a4ca7662bf74e2bd2f669cd22d04b01"
+          ],
+          "same": [
+            2215,
+            2204
+          ],
+          "different": []
+        },
+        "verified": {
+          "base": [
+            314,
+            321,
+            "5e9f22f1a8fb1da309a18005fdbbd890503fbf004780238d92efdcac760556fc"
+          ],
+          "same": [
+            2215,
+            2204
+          ],
+          "different": []
+        }
+      },
+      "src/beta_engine/application/calendar_tour_service.py": {
+        "_inspection_from_context": {
+          "base": [
+            615,
+            745,
+            "b4a16e54c2003b00ae1f8d1422e349848c81474f4c4d8c6bc1c4d0137be930df"
+          ],
+          "same": [],
+          "different": []
+        }
+      },
+      "src/beta_engine/application/calendar_tour_season_summary.py": {
+        "completed_season_indices": {
+          "base": [
+            37,
+            54,
+            "4691548b84acccb491ab6468e9df800159812991d98f29cc932eed11a07bae14"
+          ],
+          "same": [],
+          "different": []
+        }
+      }
+    },
+    "digest_method": "Reference lists use 1-based inclusive first and last lines and the SHA-256 of those LF-separated source lines with trailing whitespace removed. Each function comparison covers only PRs whose diff changed that file."
+  },
+  "workflow_scope": {
+    "first_parent_exclusive": "4e6302193bfb4e8f941a710c7697f3d24f164e0e",
+    "workflow": ".github/workflows/gen2-internal.yml",
+    "workflow_sha256": {
+      "buuk": "66cbdb21db321db161cc447f2dae5584c1492849c4494e38a1941e36134621e2",
+      "pilot": "e4bb0b9ef76f91a3e4e7c00d43c2f00d6e101db86b0e8479c7ac98a9cc1c063f",
+      "proposed": "9648ee3ad7a8c3731ba3691e4ce458bef5df582d20287d5a7c47347969f6aa45"
+    },
+    "paths": {
+      "buuk": [
+        "src/beta_engine/experiment_gen2/**",
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/main.py",
+        "src/beta_engine/application/calendar_tour_service.py",
+        "tests/api/test_gen2_internal.py",
+        "tests/api/test_gen2_closed_editions.py",
+        "tests/api/test_gen2_inspection_workers.py",
+        "tests/api/test_gen2_inspection_integrity.py",
+        "src/beta_engine/domain/tournaments/inspection_inputs.py",
+        "src/beta_engine/application/calendar_tour_evidence.py",
+        "tests/infrastructure/test_gen2_history_directory.py",
+        ".github/workflows/gen2-internal.yml"
+      ],
+      "pilot_only": [
+        ".github/requirements/fast-ci-linux.lock.txt",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/routers/run_containers.py",
+        "src/beta_engine/application/calendar_global_slot_service.py",
+        "src/beta_engine/application/calendar_tour_season_summary.py",
+        "src/beta_engine/application/run_saved_revision_restore_service.py",
+        "src/beta_engine/application/run_working_draft_service.py",
+        "src/beta_engine/infrastructure/db/repositories.py",
+        "src/beta_engine/infrastructure/db/saved_revision_restore_coverage.py",
+        "src/beta_engine/infrastructure/db/saved_v2_*.py",
+        "tests/api/conftest.py",
+        "tests/api/gen2_season_pair.py",
+        "tests/api/test_calendar_global_slots.py",
+        "tests/api/test_calendar_tour_flow.py",
+        "tests/api/test_gen2_season_parity.py",
+        "tests/api/test_saved_revision_history_api.py",
+        "tests/api/test_saved_v2_long_seasons.py",
+        "tools/probe_gen2_completed_seasons.py"
+      ],
+      "executed": [
+        "tests/api/test_admin_player_health_api.py",
+        "tests/api/test_calendar_continuation_flow.py",
+        "tests/api/test_calendar_health_edit.py",
+        "tests/api/test_calendar_initial_health.py",
+        "tests/api/test_calendar_initial_world_adoption.py",
+        "tests/api/test_calendar_opening_knockout_flow.py",
+        "tests/api/test_calendar_population_sporting_checkpoint.py",
+        "tests/api/test_calendar_sporting_week_flow.py",
+        "tests/api/test_player_generation_calendar_gate.py",
+        "tests/application/test_run_package_review_acceptance.py"
+      ],
+      "world": [
+        "config/world_packages/official_fax_world/**"
+      ],
+      "settings": [
+        "pyproject.toml"
+      ],
+      "imported": [
+        "tests/api/test_calendar_knockout_awards_flow.py",
+        "tests/api/test_calendar_signed_knockout_standings_flow.py",
+        "tests/api/test_calendar_sporting_horizon_extension.py",
+        "tests/api/test_calendar_standalone_match_flow.py",
+        "tests/api/test_native_season_archive_wide.py",
+        "tests/conftest.py",
+        "tests/support/fax_reference.py"
+      ],
+      "packages": [
+        "tests/__init__.py",
+        "tests/support/__init__.py"
+      ],
+      "new_module": [
+        "tests/api/gen2_season_awards.py"
+      ],
+      "ranking_sources": [
+        "src/beta_engine/domain/rankings/calendar_official.py",
+        "src/beta_engine/domain/tournaments/calendar_tour.py"
+      ],
+      "digest_source": [
+        "src/beta_engine/domain/run_packages.py"
+      ],
+      "match_calculation": [
+        "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+      ],
+      "checkpoint": [
+        "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+      ]
+    },
+    "counts": {
+      "buuk": {
+        "matches": 11,
+        "additional": 11,
+        "cumulative": 11,
+        "added_prs": [
+          1827,
+          1878,
+          1901,
+          1938,
+          1949,
+          2040,
+          2145,
+          2166,
+          2167,
+          2171,
+          2192
+        ]
+      },
+      "pilot_only": {
+        "matches": 20,
+        "additional": 16,
+        "cumulative": 27,
+        "added_prs": [
+          1834,
+          1836,
+          1841,
+          1861,
+          1943,
+          1945,
+          1970,
+          2016,
+          2037,
+          2013,
+          2034,
+          2038,
+          2041,
+          2043,
+          2047,
+          2049
+        ]
+      },
+      "executed": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "world": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "settings": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "imported": {
+        "matches": 2,
+        "additional": 1,
+        "cumulative": 28,
+        "added_prs": [
+          2156
+        ]
+      },
+      "packages": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 28,
+        "added_prs": []
+      },
+      "new_module": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 28,
+        "added_prs": []
+      },
+      "ranking_sources": {
+        "matches": 1,
+        "additional": 1,
+        "cumulative": 29,
+        "added_prs": [
+          1889
+        ]
+      },
+      "digest_source": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 29,
+        "added_prs": []
+      },
+      "match_calculation": {
+        "matches": 9,
+        "additional": 3,
+        "cumulative": 32,
+        "added_prs": [
+          1883,
+          2025,
+          2039
+        ]
+      },
+      "checkpoint": {
+        "matches": 7,
+        "additional": 2,
+        "cumulative": 34,
+        "added_prs": [
+          1921,
+          1957
+        ]
+      }
+    },
+    "above300": 0,
+    "integrations": 118,
+    "method": "git log --first-parent --reverse from exclusive start to buuk. Use every raw git diff --no-renames --name-status -z SHA^1 SHA --. Match both deleted and added paths case-sensitively with slash-delimited shell wildcards and recursive directory prefixes. Matches count one integration once within each category. Additional counts exclude all earlier categories in the listed order.",
+    "diff_sequence_sha256": "25d8f7f66c107f251a0a9b6d8139c159cb5c3f1f24dcfa0971dfb3136f3c1862",
+    "matching_integrations": [
+      {
+        "pr": 1827,
+        "sha": "e5531ecfec4e88a42d3b4a4745f9dd6e91e86396",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/main.py"
+          ],
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py",
+            "src/beta_engine/infrastructure/db/saved_v2_hooks.py",
+            "src/beta_engine/infrastructure/db/saved_v2_store.py",
+            "tests/api/test_saved_v2_long_seasons.py"
+          ],
+          "imported": [
+            "tests/api/test_native_season_archive_wide.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 1834,
+        "sha": "a318992edb90585ebf65868457e50986842e081b",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ],
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 1836,
+        "sha": "71f03fb9242427d3dbc46d9106d58d21442df98c",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py",
+            "src/beta_engine/infrastructure/db/saved_v2_store.py"
+          ]
+        }
+      },
+      {
+        "pr": 1841,
+        "sha": "06bcb815e43df68669be72341384c38d4a766973",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py",
+            "src/beta_engine/infrastructure/db/saved_v2_store.py",
+            "tests/api/conftest.py",
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 1861,
+        "sha": "8af660dc84e038ca1c6bc24539509993af376b90",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py",
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 1878,
+        "sha": "fcbb25f605a70f16f8f8135ce6ae9f89a41f4626",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/application/calendar_tour_service.py"
+          ]
+        }
+      },
+      {
+        "pr": 1883,
+        "sha": "e3ad2956e0a95f9e508563514b2eed72c4159fb7",
+        "relevant": {
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 1889,
+        "sha": "45724437c208f2cf8a1f78cbfbe29eae0c7729d7",
+        "relevant": {
+          "ranking_sources": [
+            "src/beta_engine/domain/rankings/calendar_official.py",
+            "src/beta_engine/domain/tournaments/calendar_tour.py"
+          ]
+        }
+      },
+      {
+        "pr": 1901,
+        "sha": "29784d51d01d9d747705be8abae30f0c82706c1e",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/application/calendar_tour_service.py"
+          ]
+        }
+      },
+      {
+        "pr": 1938,
+        "sha": "cccb70fb179aa96a95a02c968c0b1ba57ea29fee",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/application/calendar_tour_service.py"
+          ]
+        }
+      },
+      {
+        "pr": 1943,
+        "sha": "73223668fa2699da5e44b58f62eefd7269c0a498",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 1945,
+        "sha": "5beb0929b0ae9baa66f0a0ff4c10e7f6946ad224",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 1949,
+        "sha": "aef979142295f350e2ac824eb26cdabf1beaea68",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/application/calendar_tour_service.py"
+          ]
+        }
+      },
+      {
+        "pr": 1921,
+        "sha": "15720cdff31c248fabef5c85e19bda3c70c4696a",
+        "relevant": {
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 1957,
+        "sha": "4394afc6da0307b7889eb69c4553b49971ae43bf",
+        "relevant": {
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 1970,
+        "sha": "25c92bfc24655d2ed87cf5f41182b47811946200",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2016,
+        "sha": "da1a2668dbfd97383da01877b2b245ab7da9613a",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/api/routers/run_containers.py"
+          ],
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 2025,
+        "sha": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+        "relevant": {
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ],
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 2037,
+        "sha": "95d11fd93b5ce8115700ee1312bc76504b91c12c",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2013,
+        "sha": "f9f5d8d33d99c9ab4b00860c14e9662fcf2f5b19",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2034,
+        "sha": "5a15b08c30cfee19250989bfdaf4d6b5c432d473",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2038,
+        "sha": "a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2039,
+        "sha": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+        "relevant": {
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 2040,
+        "sha": "575bf08e4296c05c5798b75f74175e7a8ff867f2",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/main.py"
+          ],
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py",
+            "src/beta_engine/infrastructure/db/saved_v2_store.py"
+          ]
+        }
+      },
+      {
+        "pr": 2041,
+        "sha": "98a29697830b7cb3fed01af093d4c298c20f90c4",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/api/routers/admin_calendar_tour.py"
+          ]
+        }
+      },
+      {
+        "pr": 2043,
+        "sha": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 2047,
+        "sha": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+        "relevant": {
+          "pilot_only": [
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "checkpoint": [
+            "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+          ]
+        }
+      },
+      {
+        "pr": 2049,
+        "sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5",
+        "relevant": {
+          "pilot_only": [
+            "src/beta_engine/infrastructure/db/repositories.py"
+          ]
+        }
+      },
+      {
+        "pr": 2145,
+        "sha": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+        "relevant": {
+          "buuk": [
+            ".github/workflows/gen2-internal.yml",
+            "src/beta_engine/api/gen2_admin.py",
+            "src/beta_engine/application/calendar_tour_service.py",
+            "src/beta_engine/experiment_gen2/__init__.py",
+            "src/beta_engine/experiment_gen2/attest.py",
+            "src/beta_engine/experiment_gen2/intern.py",
+            "src/beta_engine/experiment_gen2/internal.py",
+            "src/beta_engine/experiment_gen2/k27.py",
+            "src/beta_engine/experiment_gen2/l2.py",
+            "src/beta_engine/experiment_gen2/l5audit.py",
+            "src/beta_engine/experiment_gen2/l5hash.py",
+            "src/beta_engine/experiment_gen2/l5store.py",
+            "src/beta_engine/experiment_gen2/ledger.py",
+            "src/beta_engine/experiment_gen2/migrate.py",
+            "src/beta_engine/experiment_gen2/restore_rules.py",
+            "src/beta_engine/experiment_gen2/runtime_l2.py",
+            "src/beta_engine/experiment_gen2/runtime_l5.py",
+            "src/beta_engine/main.py",
+            "tests/api/test_gen2_internal.py"
+          ]
+        }
+      },
+      {
+        "pr": 2156,
+        "sha": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+        "relevant": {
+          "imported": [
+            "tests/conftest.py"
+          ]
+        }
+      },
+      {
+        "pr": 2166,
+        "sha": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+        "relevant": {
+          "buuk": [
+            ".github/workflows/gen2-internal.yml",
+            "src/beta_engine/experiment_gen2/k27.py",
+            "tests/infrastructure/test_gen2_history_directory.py"
+          ],
+          "pilot_only": [
+            "tests/api/conftest.py"
+          ]
+        }
+      },
+      {
+        "pr": 2167,
+        "sha": "b10869d4f5f84e6c36836f3c8a4a56770b4cc814",
+        "relevant": {
+          "buuk": [
+            "src/beta_engine/experiment_gen2/internal.py",
+            "src/beta_engine/experiment_gen2/l5store.py",
+            "src/beta_engine/experiment_gen2/runtime_l2.py",
+            "src/beta_engine/experiment_gen2/runtime_l5.py",
+            "src/beta_engine/experiment_gen2/slot_encoding.py",
+            "tests/api/test_gen2_internal.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      },
+      {
+        "pr": 2171,
+        "sha": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "relevant": {
+          "buuk": [
+            ".github/workflows/gen2-internal.yml",
+            "src/beta_engine/api/gen2_admin.py",
+            "src/beta_engine/application/calendar_tour_evidence.py",
+            "src/beta_engine/application/calendar_tour_service.py",
+            "src/beta_engine/experiment_gen2/edition_inspection.py",
+            "tests/api/test_gen2_closed_editions.py"
+          ]
+        }
+      },
+      {
+        "pr": 2192,
+        "sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "relevant": {
+          "buuk": [
+            ".github/workflows/gen2-internal.yml",
+            "src/beta_engine/api/gen2_admin.py",
+            "src/beta_engine/domain/tournaments/inspection_inputs.py",
+            "src/beta_engine/experiment_gen2/canonical_fields.hpp",
+            "src/beta_engine/experiment_gen2/canonical_writer.cpp",
+            "src/beta_engine/experiment_gen2/edition_inspection.py",
+            "src/beta_engine/experiment_gen2/inspection_budget.py",
+            "src/beta_engine/experiment_gen2/inspection_workers.py",
+            "src/beta_engine/experiment_gen2/internal.py",
+            "src/beta_engine/experiment_gen2/l5hash.py",
+            "src/beta_engine/experiment_gen2/l5store.py",
+            "src/beta_engine/experiment_gen2/native_encoding.py",
+            "src/beta_engine/experiment_gen2/native_target.py",
+            "src/beta_engine/experiment_gen2/runtime_l5.py",
+            "tests/api/test_gen2_inspection_integrity.py",
+            "tests/api/test_gen2_inspection_workers.py",
+            "tests/api/test_gen2_internal.py"
+          ],
+          "pilot_only": [
+            "tests/api/conftest.py"
+          ],
+          "match_calculation": [
+            "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+          ]
+        }
+      }
+    ],
+    "imports": {
+      "roots": [
+        "tests/api/test_gen2_season_parity.py",
+        "tests/conftest.py",
+        "tests/api/conftest.py",
+        "tools/probe_gen2_completed_seasons.py"
+      ],
+      "nodes": 27,
+      "missing": [],
+      "direct_edges": {
+        "tests/api/test_gen2_season_parity.py": [
+          "tests/api/gen2_season_pair.py",
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_gen2_internal.py",
+          "tests/api/test_saved_v2_long_seasons.py"
+        ],
+        "tests/conftest.py": [
+          "tests/support/fax_reference.py"
+        ],
+        "tools/probe_gen2_completed_seasons.py": [
+          "tests/api/gen2_season_pair.py"
+        ],
+        "tests/api/gen2_season_pair.py": [
+          "tests/api/gen2_season_awards.py",
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_calendar_tour_flow.py",
+          "tests/api/test_gen2_internal.py",
+          "tests/api/test_saved_revision_history_api.py",
+          "tests/api/test_saved_v2_long_seasons.py"
+        ],
+        "tests/api/test_calendar_global_slots.py": [
+          "tests/api/test_calendar_tour_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_gen2_internal.py": [
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_calendar_tour_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_saved_v2_long_seasons.py": [
+          "tests/api/test_native_season_archive_wide.py",
+          "tests/api/test_calendar_population_sporting_checkpoint.py",
+          "tests/api/test_calendar_tour_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_tour_flow.py": [
+          "tests/api/test_calendar_continuation_flow.py",
+          "tests/api/test_calendar_health_edit.py",
+          "tests/api/test_calendar_initial_health.py",
+          "tests/api/test_calendar_population_sporting_checkpoint.py",
+          "tests/api/test_calendar_sporting_week_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_native_season_archive_wide.py": [
+          "tests/api/test_calendar_global_slots.py",
+          "tests/api/test_calendar_sporting_horizon_extension.py",
+          "tests/api/test_calendar_tour_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_population_sporting_checkpoint.py": [
+          "tests/api/test_calendar_initial_world_adoption.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_player_generation_calendar_gate.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_continuation_flow.py": [
+          "tests/api/test_calendar_population_sporting_checkpoint.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_saved_revision_history_api.py",
+          "tests/api/test_player_generation_calendar_gate.py"
+        ],
+        "tests/api/test_calendar_health_edit.py": [
+          "tests/api/test_admin_player_health_api.py",
+          "tests/api/test_calendar_initial_health.py",
+          "tests/api/test_player_generation_calendar_gate.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_initial_health.py": [
+          "tests/api/test_calendar_initial_world_adoption.py",
+          "tests/api/test_player_generation_calendar_gate.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_sporting_week_flow.py": [
+          "tests/api/test_calendar_continuation_flow.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_calendar_population_sporting_checkpoint.py",
+          "tests/api/test_player_generation_calendar_gate.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_sporting_horizon_extension.py": [
+          "tests/api/test_calendar_knockout_awards_flow.py",
+          "tests/api/test_calendar_standalone_match_flow.py",
+          "tests/api/test_calendar_signed_knockout_standings_flow.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_initial_world_adoption.py": [
+          "tests/api/test_player_generation_calendar_gate.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_opening_knockout_flow.py": [
+          "tests/api/test_calendar_standalone_match_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_player_generation_calendar_gate.py": [
+          "tests/api/test_saved_revision_history_api.py",
+          "tests/application/test_run_package_review_acceptance.py"
+        ],
+        "tests/api/test_calendar_knockout_awards_flow.py": [
+          "tests/api/test_calendar_standalone_match_flow.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ],
+        "tests/api/test_calendar_standalone_match_flow.py": [
+          "tests/api/test_calendar_initial_world_adoption.py",
+          "tests/api/test_saved_revision_history_api.py",
+          "tests/api/test_player_generation_calendar_gate.py"
+        ],
+        "tests/api/test_calendar_signed_knockout_standings_flow.py": [
+          "tests/api/test_calendar_knockout_awards_flow.py",
+          "tests/api/test_calendar_opening_knockout_flow.py",
+          "tests/api/test_calendar_standalone_match_flow.py",
+          "tests/api/test_saved_revision_history_api.py"
+        ]
+      },
+      "extra_workflow_modules": [
+        "tests/api/test_gen2_closed_editions.py",
+        "tests/api/test_gen2_inspection_integrity.py",
+        "tests/api/test_gen2_inspection_workers.py",
+        "tests/infrastructure/test_gen2_history_directory.py"
+      ],
+      "workflow_count_including_package_initializers": 33,
+      "method": "Top-level tests.* imports from four stated roots. Additional whole-job review adds the four other workflow roots and both package initializer files. No omitted paths in this bounded set."
+    },
+    "in_memory_controls": {
+      "scope": "Local in-memory changes to the pilot-based workflow specification. Original job, event and command values are compared after removing only the path arrays. Deliberate mistakes in the resulting paths must fail the audit. No simulated GitHub dispatches or selector changes.",
+      "deleted_path_count": 57,
+      "same_count_typo_count": 57,
+      "structural": {
+        "draft_gated": "changed event, job or command",
+        "type_filter": "changed event, job or command",
+        "lost_dispatch": "changed event, job or command",
+        "step_removed": "changed event, job or command",
+        "ignored_failure": "changed event, job or command",
+        "changed_lock": "changed event, job or command",
+        "duplicate": "unexpected or duplicate filter",
+        "shrink": "unexpected or duplicate filter"
+      }
+    }
+  },
+  "candidate_checks": {
+    "prior_assertions": 124,
+    "retained_matching_ast": 123,
+    "candidate_assertions": 180,
+    "extraction": "assert complete(key) == state[key], key moved to assert _complete(runtime, key) == state[key], key",
+    "controls": {
+      "method": "In-memory changes to recorded synthetic pairs and a projection of the six persisted results. Each critical fault is identical on both affected sides and preserves the sorted W5 points and contribution distributions. Positive captures use both production pins and both runtimes. Recorded rally inputs come from the original synthetic W6 seed run.",
+      "positive": [
+        {
+          "pin": "642e209574408af660c8c44713e6e6133812aad9",
+          "week": 4,
+          "pair_sha256": "9d039cae1c1ff48b4766572e501faf806e75a9737989c99bd04fc10130f780f1"
+        },
+        {
+          "pin": "642e209574408af660c8c44713e6e6133812aad9",
+          "week": 5,
+          "pair_sha256": "3ac251bff2d0420613780cfdb370cba3ded3e876d22808098d353e9512954738"
+        },
+        {
+          "pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "week": 4,
+          "pair_sha256": "4c5fac3ff1febe2cc19de3073f804893316130b1d5eb467fb23c82dc589fd7ef"
+        },
+        {
+          "pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "week": 5,
+          "pair_sha256": "917d9d0a7652a1261047b5b2ec98ad4e724de7243b7866fcda0fab519391cfec"
+        }
+      ],
+      "projected_matches_sha256": "de1a761220afbacd8707321aafc929427bfc56e76ad438e376667b566b5ebf0b",
+      "negative": {
+        "ranking_ids": {
+          "function": "_check_publication",
+          "kind": "AssertionError",
+          "line": 107
+        },
+        "counted_source": {
+          "function": "_check_publication",
+          "kind": "AssertionError",
+          "line": 108
+        },
+        "disciplinary_zero": {
+          "function": "_check_publication",
+          "kind": "AssertionError",
+          "line": 108
+        },
+        "duplicate_rank": {
+          "function": "_check_publication",
+          "kind": "AssertionError",
+          "line": 102
+        },
+        "swapped_points": {
+          "function": "_contribution",
+          "kind": "AssertionError",
+          "line": 91
+        },
+        "swapped_stage": {
+          "function": "_contribution",
+          "kind": "AssertionError",
+          "line": 91
+        },
+        "wrong_contribution": {
+          "function": "check_awards",
+          "kind": "AssertionError",
+          "line": 143
+        },
+        "wrong_qualification": {
+          "function": "check_awards",
+          "kind": "AssertionError",
+          "line": 143
+        },
+        "wrong_award_time": {
+          "function": "check_awards",
+          "kind": "AssertionError",
+          "line": 143
+        },
+        "wrong_winner": {
+          "function": "_contribution",
+          "kind": "AssertionError",
+          "line": 91
+        },
+        "duplicate_match": {
+          "function": "_awards",
+          "kind": "AssertionError",
+          "line": 75
+        },
+        "wrong_slot": {
+          "function": "_finishers",
+          "kind": "AssertionError",
+          "line": 65
+        },
+        "phantom_rally": {
+          "function": "_match_winner",
+          "kind": "AssertionError",
+          "line": 43
+        },
+        "wrong_replayed_rally": {
+          "function": "_check_score",
+          "kind": "AssertionError",
+          "line": 14
+        },
+        "wrong_terminal_set": {
+          "function": "_set_winner",
+          "kind": "AssertionError",
+          "line": 32
+        },
+        "wrong_signed_winner": {
+          "function": "_match_winner",
+          "kind": "AssertionError",
+          "line": 52
+        },
+        "wrong_set_distribution": {
+          "function": "_match_winner",
+          "kind": "AssertionError",
+          "line": 51
+        },
+        "unknown_scorer": {
+          "function": "_set_winner",
+          "kind": "AssertionError",
+          "line": 25
+        },
+        "incomplete_set": {
+          "function": "_match_winner",
+          "kind": "ValueError",
+          "line": 46
+        },
+        "duplicate_finalist": {
+          "function": "_finishers",
+          "kind": "AssertionError",
+          "line": 68
+        },
+        "bad_score_before": {
+          "function": "_check_score",
+          "kind": "AssertionError",
+          "line": 14
+        },
+        "bad_score_after": {
+          "function": "_check_score",
+          "kind": "AssertionError",
+          "line": 14
+        },
+        "tied_rows": {
+          "function": "check_first_publication_order",
+          "kind": "AssertionError",
+          "line": 129
+        },
+        "stale_token": {
+          "function": "check_first_publication_order",
+          "kind": "AssertionError",
+          "line": 123
+        }
+      }
+    }
+  },
+  "production_import_review": {
+    "method": "Resolve absolute Python beta_engine imports, including function-local imports, from the six modules in the job, two new test helpers and the standalone diagnostic. Match complete paths against the reviewed workflow. This excludes string imports, package initializers, transitive helpers and dynamic registration. The final path in the history screen covers a separate indirect checkpoint dependency.",
+    "source": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "previous_paths_pin": "61a3664553f2bc01d981f61e7db2a49a81870678",
+    "roots": [
+      "tests/api/gen2_season_awards.py",
+      "tests/api/gen2_season_pair.py",
+      "tests/api/test_gen2_closed_editions.py",
+      "tests/api/test_gen2_inspection_integrity.py",
+      "tests/api/test_gen2_inspection_workers.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_gen2_season_parity.py",
+      "tests/infrastructure/test_gen2_history_directory.py",
+      "tools/probe_gen2_completed_seasons.py"
+    ],
+    "direct_imports_and_lines": {
+      "src/beta_engine/application/calendar_global_slot_service.py": [
+        [
+          "tests/api/test_gen2_internal.py",
+          243
+        ]
+      ],
+      "src/beta_engine/application/calendar_tour_service.py": [
+        [
+          "tests/api/test_gen2_internal.py",
+          161
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          244
+        ]
+      ],
+      "src/beta_engine/domain/run_packages.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          13
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          89
+        ]
+      ],
+      "src/beta_engine/domain/tournaments/calendar_global_slots.py": [
+        [
+          "tests/api/test_gen2_internal.py",
+          263
+        ]
+      ],
+      "src/beta_engine/domain/tournaments/inspection_inputs.py": [
+        [
+          "tests/api/test_gen2_inspection_integrity.py",
+          10
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          9
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          90
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/edition_inspection.py": [
+        [
+          "tests/api/test_gen2_closed_editions.py",
+          99
+        ],
+        [
+          "tests/api/test_gen2_inspection_integrity.py",
+          11
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          10
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/inspection_budget.py": [
+        [
+          "tests/api/test_gen2_inspection_integrity.py",
+          12
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/inspection_workers.py": [
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          11
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/internal.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          425
+        ],
+        [
+          "tests/api/test_gen2_season_parity.py",
+          75
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/k27.py": [
+        [
+          "tests/infrastructure/test_gen2_history_directory.py",
+          12
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/l5audit.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          345
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/l5store.py": [
+        [
+          "tests/api/test_gen2_closed_editions.py",
+          59
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          12
+        ],
+        [
+          "tests/infrastructure/test_gen2_history_directory.py",
+          13
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/ledger.py": [
+        [
+          "tests/api/test_gen2_closed_editions.py",
+          100
+        ],
+        [
+          "tests/api/test_gen2_inspection_integrity.py",
+          13
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          13
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          216
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          264
+        ],
+        [
+          "tests/infrastructure/test_gen2_history_directory.py",
+          14
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/runtime_l2.py": [
+        [
+          "tests/api/test_gen2_internal.py",
+          162
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          320
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/runtime_l5.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          428
+        ],
+        [
+          "tests/api/test_gen2_inspection_workers.py",
+          14
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          163
+        ],
+        [
+          "tests/api/test_gen2_internal.py",
+          321
+        ],
+        [
+          "tests/api/test_gen2_season_parity.py",
+          78
+        ],
+        [
+          "tests/infrastructure/test_gen2_history_directory.py",
+          15
+        ]
+      ],
+      "src/beta_engine/experiment_gen2/slot_encoding.py": [
+        [
+          "tests/api/test_gen2_internal.py",
+          265
+        ]
+      ],
+      "src/beta_engine/infrastructure/db/saved_v2_hooks.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          15
+        ]
+      ],
+      "src/beta_engine/infrastructure/db/saved_v2_store.py": [
+        [
+          "tests/api/gen2_season_pair.py",
+          14
+        ]
+      ]
+    },
+    "missing_before": [
+      "src/beta_engine/domain/run_packages.py",
+      "src/beta_engine/domain/tournaments/calendar_global_slots.py"
+    ],
+    "missing_selected": [],
+    "history_in_order": [
+      {
+        "path": "src/beta_engine/domain/run_packages.py",
+        "selected": true,
+        "all": [],
+        "additional_in_order": [],
+        "cumulative": 29
+      },
+      {
+        "path": "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+        "selected": true,
+        "all": [
+          1827,
+          1834,
+          1841,
+          1883,
+          2025,
+          2039,
+          2043,
+          2167,
+          2192
+        ],
+        "additional_in_order": [
+          1883,
+          2025,
+          2039
+        ],
+        "cumulative": 32
+      },
+      {
+        "path": "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py",
+        "selected": true,
+        "all": [
+          1834,
+          1861,
+          1921,
+          1957,
+          2016,
+          2025,
+          2047
+        ],
+        "additional_in_order": [
+          1921,
+          1957
+        ],
+        "cumulative": 34
+      }
+    ],
+    "mixed_cases": {
+      "2016": {
+        "integration": "da1a2668dbfd97383da01877b2b245ab7da9613a",
+        "pilot_observation": "src/beta_engine/api/routers/run_containers.py",
+        "changed_module_level_functions": [
+          "get_global_full_simulation_tasks"
+        ],
+        "path_patch_sha256": "2c4ee177ff581232960d1565ec842be74fb01c86144a3653077bbe88ae721039",
+        "other_production_files": [
+          "src/beta_engine/api/routers/admin_authoritative_simulation.py",
+          "src/beta_engine/application/calendar_tour_appended_slot_verification.py",
+          "src/beta_engine/application/full_simulation_tasks.py",
+          "src/beta_engine/application/native_full_simulation.py",
+          "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py",
+          "src/beta_engine/infrastructure/db/native_fork_source_projection.py"
+        ]
+      },
+      "2041": {
+        "integration": "98a29697830b7cb3fed01af093d4c298c20f90c4",
+        "pilot_observation": "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "changed_module_level_functions": [
+          "save_status"
+        ],
+        "path_patch_sha256": "d7c2e5fc87703661a6dab283c97642a15693ba8971162a744a09afd6690932b2",
+        "other_production_files": [
+          "src/beta_engine/api/routers/admin_storage_health.py",
+          "src/beta_engine/api/storage_fault_handlers.py",
+          "src/beta_engine/application/calendar_tour_save_status.py",
+          "src/beta_engine/application/full_simulation_tasks.py",
+          "src/beta_engine/application/operational_preflight.py",
+          "src/beta_engine/infrastructure/db/commit_tracking.py",
+          "src/beta_engine/infrastructure/db/engine.py",
+          "src/beta_engine/infrastructure/db/full_simulation_invocation_lease.py",
+          "src/beta_engine/infrastructure/db/storage_faults.py",
+          "src/beta_engine/infrastructure/db/storage_health.py",
+          "src/beta_engine/infrastructure/world_package_storage.py"
+        ]
+      },
+      "2047": {
+        "integration": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+        "pilot_observation": "tests/api/test_calendar_global_slots.py",
+        "changed_module_level_functions": [
+          "test_save_reuses_only_an_unchanged_authenticated_sporting_component"
+        ],
+        "path_patch_sha256": "1a5924354a48d39b2ac0c9380530e4b40f511f9216f39db0828eb88d3b595d70",
+        "other_production_files": [
+          "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+        ]
+      }
+    },
+    "transitive_example": {
+      "call_site": "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+      "lines": [
+        1300,
+        1310
+      ],
+      "dependency": "src/beta_engine/domain/matches/match_engine.py",
+      "selected_on_this_path_alone": false,
+      "integration": {
+        "sha": "6318244048a8655e4a853a6ef6a80268085634ee",
+        "pr": 1882,
+        "files": 11,
+        "diff_sha256": "9b6d8ee6a20de5ac6a86a8c66d354e26032b1dfbc803beb80d848b6f9ebc9bf1"
+      },
+      "integration_matched_internal_paths": false,
+      "scope": "Only the fixed internal workflow paths. Other jobs can cover the match engine independently."
+    }
+  },
+  "repository_context": {
+    "scope": "Static context for the ten integrations that only gained a path match because of repositories.py. Each nonblank, noncomment edited line in a zero-context first-parent diff is attributed to its enclosing module-level definition or class method using each version’s Python AST, including decorators. The labels are a review aid and cannot prove execution or safe omission.",
+    "source": "src/beta_engine/infrastructure/db/repositories.py",
+    "hits": [
+      {
+        "integration": "a318992edb90585ebf65868457e50986842e081b",
+        "pr": 1834,
+        "context": [
+          "SimulationPersistenceRepository._prevalidate_cold_global_lineage",
+          "SimulationPersistenceRepository._prevalidate_oldest_first",
+          "SimulationPersistenceRepository._prevalidate_oldest_first_in_scope",
+          "SimulationPersistenceRepository._prevalidate_unproven_oldest_first",
+          "SimulationPersistenceRepository._to_branch_saved_revision",
+          "SimulationPersistenceRepository._validated_branch_revision_lineage_core_in_session",
+          "SimulationPersistenceRepository._validated_saved_revision_core_in_session",
+          "_saved_revision_model_content_hash"
+        ],
+        "removed": 11,
+        "added": 66,
+        "patch_sha256": "406751f4f8b16f842acd0bbebe5fa5c80d60d375696073893ef2ad59c635e550"
+      },
+      {
+        "integration": "73223668fa2699da5e44b58f62eefd7269c0a498",
+        "pr": 1943,
+        "context": [
+          "(module)",
+          "SimulationPersistenceRepository.create_branch_from_saved_revision_atomically"
+        ],
+        "removed": 11,
+        "added": 38,
+        "patch_sha256": "03a4c5ab0e9251d9126d8b87c3fd388fc127d20551850c68cb68551eb96990a5"
+      },
+      {
+        "integration": "5beb0929b0ae9baa66f0a0ff4c10e7f6946ad224",
+        "pr": 1945,
+        "context": [
+          "SimulationPersistenceRepository.save_viewer_branch_selection_atomically"
+        ],
+        "removed": 0,
+        "added": 4,
+        "patch_sha256": "7b35a131cc554a6720440ee94e50b8b0352052eaf8cffa988a49b933943d5ac8"
+      },
+      {
+        "integration": "25c92bfc24655d2ed87cf5f41182b47811946200",
+        "pr": 1970,
+        "context": [
+          "SimulationPersistenceRepository._validated_branch_revision_lineage_core_in_session"
+        ],
+        "removed": 0,
+        "added": 7,
+        "patch_sha256": "dfc25e9dca901d8dba34a37ebab271cf6f8192ffea14b465dce92f1db1201217"
+      },
+      {
+        "integration": "95d11fd93b5ce8115700ee1312bc76504b91c12c",
+        "pr": 2037,
+        "context": [
+          "SimulationPersistenceRepository.get_branch_saved_revision"
+        ],
+        "removed": 4,
+        "added": 13,
+        "patch_sha256": "d05d3fac865c51ab539caf2a10a36e5f9b78341c48ef442870427b3646721d74"
+      },
+      {
+        "integration": "f9f5d8d33d99c9ab4b00860c14e9662fcf2f5b19",
+        "pr": 2013,
+        "context": [
+          "SimulationPersistenceRepository._prevalidate_cold_global_lineage",
+          "SimulationPersistenceRepository._prevalidate_unproven_oldest_first"
+        ],
+        "removed": 0,
+        "added": 11,
+        "patch_sha256": "92c6f4cb972db246d069081bd89625c7d89279bc9d6e47c781412a45ead009a5"
+      },
+      {
+        "integration": "5a15b08c30cfee19250989bfdaf4d6b5c432d473",
+        "pr": 2034,
+        "context": [
+          "SimulationPersistenceRepository.restore_branch_saved_revision_atomically"
+        ],
+        "removed": 19,
+        "added": 55,
+        "patch_sha256": "6cd49641d70b79a98252611cd9c14f48e36a9c39db4405f56745e7f445cab329"
+      },
+      {
+        "integration": "a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe",
+        "pr": 2038,
+        "context": [
+          "SimulationPersistenceRepository._prevalidate_cold_global_lineage",
+          "SimulationPersistenceRepository._prevalidate_unproven_oldest_first",
+          "SimulationPersistenceRepository._prove_cold_lineage_text",
+          "SimulationPersistenceRepository._prove_cold_lineage_texts"
+        ],
+        "removed": 28,
+        "added": 84,
+        "patch_sha256": "025ea637f9aa3e185eb6519aaaf19beb235b8d80529146049f9cbe4fbd80a554"
+      },
+      {
+        "integration": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+        "pr": 2043,
+        "context": [
+          "(module)",
+          "SimulationPersistenceRepository._prevalidate_cold_global_lineage",
+          "SimulationPersistenceRepository._prove_cold_lineage_text",
+          "_content_hash_frame",
+          "_declared_content_hash_frame",
+          "_saved_revision_model_content_hash"
+        ],
+        "removed": 15,
+        "added": 69,
+        "patch_sha256": "a673df27e177f2c664677f9ffc0461b22131ea746a24d86339146a95a25d22b7"
+      },
+      {
+        "integration": "b23afeb8f98c57fa02907094b2f16fa046cfddc5",
+        "pr": 2049,
+        "context": [
+          "SimulationPersistenceRepository.save_viewer_branch_selection_atomically",
+          "_working_proof_and_saved_json"
+        ],
+        "removed": 3,
+        "added": 18,
+        "patch_sha256": "c649c5b5cf0151b7e4ed9d2f7a83c9519bc15f28b26dc297a0cacf19e5bb6e4a"
+      }
+    ]
+  },
+  "independent_static_review": {
+    "report_sha256": "d027e6108f387d4d41aa3adedf3fdc2bf36db6ed34a611060766e77b2ce70b61",
+    "report": {
+      "scope": "Read-only source inspection of Git objects. Test input names and import edges are static identities. This does not imply execution of every edge, CI event delivery, or duration at this commit.",
+      "source_commit": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+      "reviewed_parent": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+      "prior_report_sha256": "1c20ba97446ac444f1b4caefb198c8e440043e7271ab373f89129b6d27a7444b",
+      "initial": "57186b0e21f3a6490db45bb807e7461f4b6b5cb0",
+      "delta_from_reviewed_parent": [
+        ".github/workflows/gen2-internal.yml",
+        "tests/api/gen2_season_pair.py",
+        "tests/api/test_gen2_season_parity.py",
+        "tools/probe_gen2_completed_seasons.py"
+      ],
+      "input_sha256": {
+        ".github/workflows/gen2-internal.yml": "9648ee3ad7a8c3731ba3691e4ce458bef5df582d20287d5a7c47347969f6aa45",
+        "tests/api/gen2_season_awards.py": "f87def79b34a550b70b9bebf83968c3c6344206991a1547e1dfdf36ffc30e3b0",
+        "tests/api/gen2_season_pair.py": "7acfead805cc6411b4dc063206df837ae5b9a170c96fc97194ecd4ae57abd595",
+        "tests/api/test_gen2_season_parity.py": "4b939d95009ea3ebb1236cc5417cd3b546b7bd5ea5d831645fcce5f90b0f3f37",
+        "tools/probe_gen2_completed_seasons.py": "163115223af061f0f6a695c0d63261b55891b1288af055634f224e02bcb05c8f"
+      },
+      "normalized_ast": {
+        "method": "Check the two exact NamedTuple schemas, signature changes, unpack statements, tuple forwarding and imported names. Reverse only those changes and expand each constructor at the caller. Compare complete ASTs for all four Python modules and compare assertions separately without normalizing them.",
+        "tallies": {
+          "tuple_forwarded": 1,
+          "TourOperation": 7,
+          "ReplayCounts": 2
+        },
+        "modules": {
+          "tests/api/gen2_season_pair.py": {
+            "assertions_same": 95,
+            "functions_adjusted": [
+              "_play_slots",
+              "_publish_results",
+              "advance",
+              "audit_replay",
+              "commit",
+              "play_to_boundary"
+            ],
+            "normalized_module_equals_prior": true
+          },
+          "tests/api/test_gen2_season_parity.py": {
+            "assertions_same": 36,
+            "functions_adjusted": [
+              "_continue_from_week5",
+              "test_saved_v2_and_l5_agree_through_rollover_restore_and_replay"
+            ],
+            "normalized_module_equals_prior": true
+          },
+          "tools/probe_gen2_completed_seasons.py": {
+            "assertions_same": 4,
+            "functions_adjusted": [
+              "probe"
+            ],
+            "normalized_module_equals_prior": true
+          },
+          "tests/api/gen2_season_awards.py": {
+            "assertions_same": 49,
+            "functions_adjusted": [],
+            "normalized_module_equals_prior": true
+          }
+        },
+        "replay_expectations": {
+          "tests/api/test_gen2_season_parity.py": {
+            "steps": 8,
+            "revisions": 9
+          },
+          "tools/probe_gen2_completed_seasons.py": {
+            "steps": 8,
+            "revisions": 8
+          }
+        },
+        "only_python_importers": [
+          "tests/api/test_gen2_season_parity.py",
+          "tools/probe_gen2_completed_seasons.py"
+        ]
+      },
+      "workflow": {
+        "new_paths": [
+          "src/beta_engine/domain/run_packages.py",
+          "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+          "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py"
+        ],
+        "new_path_count_since_initial": 27,
+        "all_earlier_lines_identical": true,
+        "jobs_unchanged": true,
+        "timeout_minutes": 18,
+        "manual_dispatch_and_historical_push_unchanged": true,
+        "top_level_test_tool_import_closure": 33,
+        "missing_in_this_closure": [],
+        "production_anchors": {
+          "src/beta_engine/domain/run_packages.py": [
+            20
+          ],
+          "src/beta_engine/domain/tournaments/calendar_global_slots.py": [
+            24,
+            1236,
+            1282,
+            1300
+          ],
+          "src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py": [
+            107,
+            269,
+            275,
+            296
+          ]
+        }
+      },
+      "retained_checks": [
+        "The W6 seed remains a real Saved v2 start on the standard HTTP route. Stock Gen I and a separate migrated L5/K-27 ledger carry the same initial saved HEAD.",
+        "The two stale challenges use the first slot input HEAD on the second next-slot and the W5 HEAD at rollover after W6. Each lane retains its own command ID, current inputs and current preview token, requires the exact source-changed error for Preview and Execute, reads the unchanged view and then runs the valid request.",
+        "The winner check replays each logged rally scorer against both score snapshots. Replays award no point. The first valid 11-point win with a two-point margin closes a set and the first player to three sets must be the reported winner. The two semifinal winners must be the finalists. The champion earns 100, the runner-up 60 and each semifinal loser 30.",
+        "All eight entrants have one result, W4 has no prior rank and W5 has no zeros. Therefore equal points share a result and age profile. The final ordering is by descending points followed by the ascending canonical submission token. The check computes that token independently from Run, Branch and player.",
+        "Both stored histories are compared against the HTTP evidence. The Gen I Restore remains HTTP. L5 Restore runs directly against the runtime in a fresh process. Previously checked restart, retry and historical receipt refusal helpers are AST-identical.",
+        "Both stale migration and damaged Saved v2 ancestor require the expected diagnostic and no published target. Rollover rejects a nonmatching preview token, stale draft and bad Tour fingerprint. Both lanes retain replay and historical payload substitution checks after restart.",
+        "The Saved v2 HTTP Restore still verifies a safety checkpoint and a repeated stale restore conflict. Missing L5 ancestor refusal, unchanged lineage on refusal, append-only restore, continuation and a second cold inspection remain intact."
+      ],
+      "limits": [
+        "Changes in the shared match engine, calendars, ranking sources and storage layers are not completely covered by these PR paths.",
+        "The exact stale-head message plus unchanged HTTP GET and successful current retry are stronger than status-only checks. They do not prove a byte-for-byte unchanged database for each rejected command.",
+        "Nested negative replay, Restore and stale migration boundaries are unchanged. L5 Restore still uses the runtime directly. S2W2 remains a separate diagnostic and hosted timing is unverified.",
+        "Rally reconstruction takes each event scorer as input. It checks score accumulation, winner and award attribution, without independently simulating shots or recalculating individual rally decisions.",
+        "The top-level test and tool import closure excludes nested imports in unrelated functions. The package adapter, wider sporting model and future configuration changes can require a full manual run.",
+        "The slot calculation trigger reaches the call to MatchEngine. Edits to the underlying matches/match_engine.py by themselves are outside these PR paths.",
+        "The S2W2 diagnostic is compiled by CI. It runs separately and its mismatch exit remains nonzero. Its replay expects eight revisions while the cross-runtime Restore test expects nine. No full season or release parity is inferred."
+      ]
+    }
+  },
+  "before_final_paths": {
+    "pin": "61a3664553f2bc01d981f61e7db2a49a81870678",
+    "counts": {
+      "buuk": {
+        "matches": 11,
+        "additional": 11,
+        "cumulative": 11,
+        "added_prs": [
+          1827,
+          1878,
+          1901,
+          1938,
+          1949,
+          2040,
+          2145,
+          2166,
+          2167,
+          2171,
+          2192
+        ]
+      },
+      "pilot_only": {
+        "matches": 20,
+        "additional": 16,
+        "cumulative": 27,
+        "added_prs": [
+          1834,
+          1836,
+          1841,
+          1861,
+          1943,
+          1945,
+          1970,
+          2016,
+          2037,
+          2013,
+          2034,
+          2038,
+          2041,
+          2043,
+          2047,
+          2049
+        ]
+      },
+      "executed": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "world": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "settings": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 27,
+        "added_prs": []
+      },
+      "imported": {
+        "matches": 2,
+        "additional": 1,
+        "cumulative": 28,
+        "added_prs": [
+          2156
+        ]
+      },
+      "packages": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 28,
+        "added_prs": []
+      },
+      "new_module": {
+        "matches": 0,
+        "additional": 0,
+        "cumulative": 28,
+        "added_prs": []
+      },
+      "ranking_sources": {
+        "matches": 1,
+        "additional": 1,
+        "cumulative": 29,
+        "added_prs": [
+          1889
+        ]
+      }
+    },
+    "workflow_sha256": "e2b9abcb5ff319f2b79b62119dfc331ead7212be012488b63648c44fedf718aa",
+    "in_memory_controls": {
+      "scope": "Local in-memory changes to the pilot-based workflow specification. Original job, event and command values are compared after removing only the path arrays. Deliberate mistakes in the resulting paths must fail the audit. No simulated GitHub dispatches or selector changes.",
+      "deleted_path_count": 54,
+      "same_count_typo_count": 54,
+      "structural": {
+        "draft_gated": "changed event, job or command",
+        "type_filter": "changed event, job or command",
+        "lost_dispatch": "changed event, job or command",
+        "step_removed": "changed event, job or command",
+        "ignored_failure": "changed event, job or command",
+        "changed_lock": "changed event, job or command",
+        "duplicate": "unexpected or duplicate filter",
+        "shrink": "unexpected or duplicate filter"
+      }
+    },
+    "candidate_root_without_docs_sha256": "9acf87f74c6ccefa25296bfd433534feac5732c704a7b6b1de46da31f32f57b1"
+  },
+  "trigger_cost_scenario": {
+    "method": "One hypothetical internal job per additionally matched integration at 410 seconds from the sole hosted pilot. Excludes ongoing workload on the 11 original matches, repeated updates, manual events, platform variability, queuing and billing. No cost reduction is claimed.",
+    "reference_job": 152161956754,
+    "reference_seconds": 410,
+    "original": 11,
+    "hosted_pilot_scope": 27,
+    "after_test_and_ranking_review": 29,
+    "after_production_review": 34,
+    "extra_job_seconds_against_original": 9430,
+    "extra_job_seconds_against_pilot": 2870,
+    "extra_job_seconds_against_intermediate": 2050
+  },
+  "critical_overlap": {
+    "scope": "Measured only on the two hosted Fast CI checkouts. Setup, call and teardown reports were compared with every selected ID. The results archive matches all reported phases. Overlap fields use the 36 internal workflow IDs separately collected on the pilot source. Fixture durations nest within setup time. Job counts or matching test names confer no evidence reuse.",
+    "method": "Hashes use SHA-256 over compact sorted-key UTF-8 JSON with Unicode preserved. Collection uses its original order, assignment maps each ID to the shard and results map IDs to outcomes. Both runs reported identical hashes, 13 disjoint shards and the same five skipped IDs.",
+    "runs": [
+      {
+        "run": 49381009552,
+        "attempt": 1,
+        "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+        "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "sum_phases_s": 51.2736,
+        "phases_s": {
+          "setup": 49.442165,
+          "call": 1.814528,
+          "teardown": 0.016907
+        },
+        "shard_8_nested_fixture_s": {
+          "tests/api/conftest.py:10::prepared_slots_w52": 46.060591,
+          "tests/api/conftest.py:33::prepared_slots": 46.060842,
+          "tests/api/test_gen2_internal.py:239::native_slot": 3.283272
+        }
+      },
+      {
+        "run": 49432802783,
+        "attempt": 1,
+        "head": "944c7439a5705a848cdde7b443e202aa556470a7",
+        "checkout": "d3773cca99131a1033a2678a25e56a579e541e1d",
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "sum_phases_s": 38.600164,
+        "phases_s": {
+          "setup": 37.260204,
+          "call": 1.330042,
+          "teardown": 0.009918
+        },
+        "shard_8_nested_fixture_s": {
+          "tests/api/conftest.py:10::prepared_slots_w52": 34.757627,
+          "tests/api/conftest.py:33::prepared_slots": 34.757819,
+          "tests/api/test_gen2_internal.py:239::native_slot": 2.459577
+        }
+      }
+    ],
+    "collection_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4",
+    "assignment_sha256": "7f5cb9addcc157f5e3cef0b5769e2528eb30577b34de388a491bc5adb829cd02",
+    "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+    "passed": 5154,
+    "skipped": [
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause"
+    ],
+    "duplicates": 0,
+    "shards": [
+      2,
+      530,
+      474,
+      266,
+      271,
+      394,
+      353,
+      472,
+      276,
+      445,
+      378,
+      965,
+      333
+    ],
+    "shared_node_ids": {
+      "directory": [
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[page-segments-value1]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[page-seq-health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-elements-value4]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-seq-health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-0]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-True]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[lifecycle.states]"
+      ],
+      "existing": [
+        "tests/api/test_gen2_closed_editions.py::test_closed_prefix_checks_order_and_skips_payloads_on_a_warm_hit",
+        "tests/api/test_gen2_inspection_integrity.py::test_foreign_commit_during_combination_discards_cache",
+        "tests/api/test_gen2_inspection_integrity.py::test_frozen_parent_cannot_hide_mutation_or_revive_copied_context",
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[False]",
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[True]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds0]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds1]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds2]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds3]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds4]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds5]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds6]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds7]",
+        "tests/api/test_gen2_inspection_integrity.py::test_nested_plan_is_rebuilt_after_mutating_return_value",
+        "tests/api/test_gen2_inspection_integrity.py::test_process_quota_takes_precedence_over_host_size",
+        "tests/api/test_gen2_inspection_workers.py::test_changed_plan_inputs_and_week_failure_do_not_share_success",
+        "tests/api/test_gen2_inspection_workers.py::test_no_worker_rows_survive_duplicate_or_split_week",
+        "tests/api/test_gen2_inspection_workers.py::test_tournament_and_award_hash_exact_original_bytes_and_owner",
+        "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+        "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+        "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped"
+      ],
+      "parity": []
+    },
+    "internal_pytest_environment_rows": [
+      [
+        265,
+        "platform linux -- Python 3.11.16, pytest-9.2.0, pluggy-1.7.0"
+      ],
+      [
+        292,
+        "platform linux -- Python 3.11.16, pytest-9.2.0, pluggy-1.7.0"
+      ],
+      [
+        597,
+        "platform linux -- Python 3.11.16, pytest-9.2.0, pluggy-1.7.0"
+      ]
+    ]
+  },
+  "pool_control": {
+    "file_trial": {
+      "altered_child_rejected": "SavedV2IntegrityError",
+      "raw_warnings": 2,
+      "returned_cache_empty": true,
+      "rolled_back_on_return": true,
+      "same_driver_connection": true,
+      "state_epochs": [
+        0,
+        2,
+        4
+      ],
+      "text_sha256": "7d7501845742355235772ddcc0cba1576a13d5033fe2f079796fa3ef61806ee9",
+      "within_transaction_reuse": true
+    },
+    "message": "The argument signature for the \"PoolEvents.reset\" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is \"def reset(dbapi_connection, connection_record, reset_state)\"",
+    "paths_sha256": {
+      "src/beta_engine/infrastructure/db/saved_v2_hooks.py": "62114697d0ed356b9e51ad1a40232b850ce6c6ed1cadacc3b6d59bb17d1a92ed",
+      "src/beta_engine/infrastructure/db/saved_v2_store.py": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2",
+      "tests/infrastructure/test_saved_v2_store.py": "2cb37529b757eeb109fc914fa467bdcaf91b5877979a2928ce0449769f780160"
+    },
+    "pin": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+    "python": "3.11.16",
+    "simple_raw_closes": {
+      "after_import": 2,
+      "without_hooks": 0
+    },
+    "sqlalchemy": "2.1.6",
+    "sqlite": "3.53.1",
+    "verified_against": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "metrics": {
+      "start": "2026-12-15T02:13:40.855372+00:00",
+      "affinity": [
+        0
+      ],
+      "returncode": 0,
+      "wall_s": 195.679454,
+      "cpu_user_s": 3.47348,
+      "cpu_system_s": 0.36277699999999996,
+      "maxrss_kib": 106496,
+      "inblock": 168,
+      "oublock": 984,
+      "log_sha256": "67abf2293735e15813042da365054300be05e3654ef67ec32eacf62b46064467"
+    },
+    "method": "Standalone, low priority local control on CPU 0 with nice 19. Two raw connections in a plain in-memory SQLite engine before importing saved_v2_hooks, then a fresh engine with the same two closes after import. Separately use the real temporary _sqlite_store fixture and one pooled SQLite connection. Begin and authenticate the same payload twice, return the connection, change one referenced child through another connection, then request the payload again on the same pooled driver connection. Changes were confined to disposable synthetic SQLite data. Wall time is dominated by deliberate scheduling priority.",
+    "workflow_warnings": {
+      "existing": {
+        "summary_groups": 28,
+        "count": 255
+      },
+      "parity": {
+        "summary_groups": 24,
+        "count": 196
+      }
+    }
+  },
+  "collection_check": {
+    "source": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "previous_archive_sha256": "a7378a30a969dbb1435793f5250087d1cc00901578753a0c22d7be772defa467",
+    "workflow_ids_in": "evidence.json / collection / nodes",
+    "legacy_ids": [
+      "tests/api/test_calendar_global_slots.py::test_real_overlapping_slots_save_restart_and_points",
+      "tests/api/test_calendar_global_slots.py::test_retry_concurrent_stale_rollback_and_rehashed_slot",
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+      "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart",
+      "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+      "tests/api/test_native_calendar_season_transition.py::test_real_native_last_week_to_new_season_save_restart_restore_and_retry[False]",
+      "tests/api/test_native_calendar_season_transition.py::test_real_native_last_week_to_new_season_save_restart_restore_and_retry[True]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w52]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w61]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w80]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]"
+    ],
+    "intersection": [
+      "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart",
+      "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback"
+    ],
+    "workflow_id_sha256": "62a3e72e9b9fa4887bd0a9e5837694b73575aef2975002918bed217eddec479d",
+    "legacy_id_sha256": "b73bad2d074e29081e40872283a7f1e80071734933b2f57e27c62599bf695bd3",
+    "method": "Distinct, sorted pytest node IDs joined by LF without a final newline, UTF-8 SHA-256. Two legacy references belong to the workflow collection. The other fourteen are checked for collection only."
+  },
+  "added_contracts": [
+    {
+      "node": "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+      "scenario": "W4 and W5 points, individual rank and activation",
+      "source": "tests/api/gen2_season_awards.py",
+      "category": [
+        "B Shared Engine",
+        "A Gen II Core",
+        "C Legacy Compatibility"
+      ],
+      "proof": "Independent scoring on six stored matches and full L5 match equality on both verification paths. W4 and W5 snapshots are tied to the same edition evidence."
+    },
+    {
+      "node": "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+      "scenario": "Saved HEAD validation before slot two and season transition",
+      "source": "tests/api/gen2_season_pair.py",
+      "category": [
+        "A Gen II Core",
+        "C Legacy Compatibility",
+        "D Migration & Recovery"
+      ],
+      "proof": "Each negative request changes only expected_saved_head. Both paths must reject Preview and Execute independently and retain the prior inspection, then save the valid request."
+    },
+    {
+      "node": "tools/probe_gen2_completed_seasons.py",
+      "scenario": "S2W2 completion list",
+      "category": [
+        "F Diagnostics"
+      ],
+      "proof": "Separate manual command, no green test or removal credit on mismatch."
+    }
+  ],
+  "candidate_measurements": {
+    "pin": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "environment": {
+      "python": "3.11.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "workers": "0"
+    },
+    "method": "Linux os.wait4 reports process and waited-child CPU, maximum process RSS in KiB and raw block-operation counts. Wall is monotonic. Each command runs on CPU 1 on a shared host. No hosted timings or billing are inferred.",
+    "pytest_runs": [
+      {
+        "name": "follow-ddf28690-directory",
+        "start": "2026-12-15T01:59:43.668537+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 1.739027,
+        "maxrss_kib": 59864,
+        "inblock": 32,
+        "oublock": 12232,
+        "returncode": 0,
+        "log_sha256": "f590eba88d45c22a1635a90a82f667e8686db13f4e433cf97da5957f1862e209",
+        "command": "python -m pytest -sv --maxfail=1 tests/infrastructure/test_gen2_history_directory.py",
+        "cpu_total_s": 1.370641,
+        "pytest_summary": "11 passed in 0.95s",
+        "pytest_collected": 11,
+        "pytest_s": 0.95
+      },
+      {
+        "name": "follow-ddf28690-existing",
+        "start": "2026-12-15T01:59:45.783834+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 239.350954,
+        "maxrss_kib": 733644,
+        "inblock": 952,
+        "oublock": 627184,
+        "returncode": 0,
+        "log_sha256": "9d089ece78bbfd504fcfe5ac78a7c29b73db2c12019128a2fe769b1e9921e8b8",
+        "command": "python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py",
+        "cpu_total_s": 188.436748,
+        "pytest_summary": "24 passed, 255 warnings in 234.75s (0:03:54)",
+        "pytest_collected": 24,
+        "pytest_s": 234.75
+      },
+      {
+        "name": "follow-ddf28690-parity",
+        "start": "2026-12-15T02:03:45.544038+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 438.955094,
+        "maxrss_kib": 812452,
+        "inblock": 704,
+        "oublock": 317960,
+        "returncode": 0,
+        "log_sha256": "d1874359f2b92a09d0c4aad26cf9a980191c658ada98918f8d1bdf32698612c3",
+        "command": "python -m pytest -sv --maxfail=1 --durations=3 tests/api/test_gen2_season_parity.py",
+        "cpu_total_s": 350.445194,
+        "pytest_summary": "1 passed, 196 warnings in 434.56s (0:07:14)",
+        "pytest_collected": 1,
+        "pytest_s": 434.56
+      }
+    ],
+    "totals": {
+      "wall_s": 680.045075,
+      "cpu_total_s": 540.252583,
+      "pytest_s": 670.26
+    },
+    "timeout_s": 1080,
+    "remaining_before_setup_s": 399.954925,
+    "collected_node_ids_equal_to_pilot": true,
+    "workflow_ids_sha256": "62a3e72e9b9fa4887bd0a9e5837694b73575aef2975002918bed217eddec479d",
+    "retained_legacy_ids": 16,
+    "legacy_ids_sha256": "b73bad2d074e29081e40872283a7f1e80071734933b2f57e27c62599bf695bd3",
+    "paired_output": {
+      "continued": {
+        "checkpoint": "76c41e003e06ab55fa1127a91d60cc3418f07fe462627d82a47da994182acdc5",
+        "closed_seasons": [],
+        "events": 6,
+        "life_health_weeks": 6,
+        "matches": 6,
+        "rankings": 5,
+        "receipts": 17
+      },
+      "draft_versions": {
+        "restarted": [
+          21,
+          0
+        ],
+        "rollover": [
+          21,
+          7
+        ]
+      },
+      "replay": {
+        "anchor": "not-used",
+        "head": "gen2-saved-1c0384c1180949478cbd6e0db7faa10e",
+        "revisions": 9,
+        "started_at": "saved-revision-af916157d97940b0b9c5b67b088ad525",
+        "steps": 8
+      },
+      "rollover": {
+        "checkpoint": "deb0ba7deb3a7090f0d4e91d63a059b74882f51149a5f47ecf2a9d1148f12a81",
+        "closed_seasons": [
+          0
+        ],
+        "events": 7,
+        "life_health_weeks": 7,
+        "matches": 6,
+        "rankings": 6,
+        "receipts": 18
+      },
+      "saved_v2_revisions": 22,
+      "seed_sha256": "6fbbed9ae867af854937f79341eeae6623fecec633f6df49bd255a85ce36c166"
+    },
+    "tour_routes": {
+      "GET / 200": 64,
+      "POST /preview 409": 10,
+      "POST /preview 200": 16,
+      "POST /execute?include_inspection=true 201": 16,
+      "POST /save 201": 16,
+      "POST /execute 409": 8,
+      "POST /execute 201": 10,
+      "POST /save 409": 4
+    },
+    "route_delta_against_pilot": {
+      "GET / 200": 8,
+      "POST /execute 201": 0,
+      "POST /execute 409": 4,
+      "POST /execute?include_inspection=true 201": 0,
+      "POST /preview 200": 0,
+      "POST /preview 409": 4,
+      "POST /save 201": 0,
+      "POST /save 409": 0
+    },
+    "separate_policy_tests": {
+      "name": "follow-ddf28690-policy",
+      "tree": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+      "start": "2026-12-15T02:11:05.003890+00:00",
+      "affinity": [
+        1
+      ],
+      "wall_s": 10.827916,
+      "cpu_user_s": 8.121784,
+      "cpu_system_s": 0.590247,
+      "maxrss_kib": 197940,
+      "inblock": 0,
+      "oublock": 40,
+      "returncode": 0,
+      "log_sha256": "b150fa96287e6d0e0d98b8ed41241215206c7cd240bd5135510ec8800ec32d6c",
+      "command": "python -m pytest -sv --maxfail=1 tests/application/test_ci_acceptance_phase_policy.py tests/tools/test_fast_ci_preflight_wiring.py",
+      "cpu_total_s": 8.712031,
+      "pytest_summary": "51 passed in 7.11s",
+      "pytest_collected": 51,
+      "modules": [
+        "tests/application/test_ci_acceptance_phase_policy.py",
+        "tests/tools/test_fast_ci_preflight_wiring.py"
+      ],
+      "pytest_s": 7.11
+    },
+    "standalone_probes": [
+      {
+        "name": "follow-ddf28690-probe",
+        "tree": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+        "start": "2026-12-15T02:11:16.654284+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 290.842244,
+        "cpu_user_s": 219.052828,
+        "cpu_system_s": 9.10796,
+        "maxrss_kib": 617672,
+        "inblock": 448,
+        "oublock": 231912,
+        "returncode": 1,
+        "log_sha256": "e7dcd84994fea9dd82e6bc7fbc48d0e454223f64485c6fa643fee97012c7f724",
+        "command": "python tools/probe_gen2_completed_seasons.py",
+        "cpu_total_s": 228.160788,
+        "report": {
+          "draft_versions": {
+            "before_restart": [
+              22,
+              8
+            ],
+            "restarted": [
+              22,
+              0
+            ]
+          },
+          "mismatch": true,
+          "persisted": {
+            "checkpoint": "199431287541ff190addb3d0b7f091a6fceb16b83e4f8412b19402ec436d84a6",
+            "closed_seasons": [
+              0
+            ],
+            "events": 8,
+            "life_health_weeks": 8,
+            "matches": 6,
+            "rankings": 7,
+            "receipts": 19
+          },
+          "replay": {
+            "anchor": "not-used",
+            "head": "gen2-saved-c170818fc2ea487daddf2251939bd620",
+            "revisions": 8,
+            "started_at": "saved-revision-355459d1525641adb3f1163e1829a0c3",
+            "steps": 8
+          },
+          "s2w1": {
+            "l5": [
+              0
+            ],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2_restarted": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "seed_sha256": "c72294cd9dd4077c51ffba1ba9c8b749d3a68941a6fd0bb212912b3c4b2b82e3"
+        }
+      },
+      {
+        "name": "follow-ddf28690-probe-2189",
+        "tree": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "start": "2026-12-15T02:16:07.987708+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 277.491887,
+        "cpu_user_s": 212.517986,
+        "cpu_system_s": 6.283401,
+        "maxrss_kib": 626312,
+        "inblock": 2360,
+        "oublock": 231520,
+        "returncode": 1,
+        "log_sha256": "6cc742058cd011b623c0a74550faa28db586b98fdb3c6e7edd136cdd71ce9ddd",
+        "command": "python $CANDIDATE/tools/probe_gen2_completed_seasons.py",
+        "cpu_total_s": 218.801387,
+        "report": {
+          "draft_versions": {
+            "before_restart": [
+              22,
+              8
+            ],
+            "restarted": [
+              22,
+              0
+            ]
+          },
+          "mismatch": true,
+          "persisted": {
+            "checkpoint": "7ccd8a60c372e4f94e7d6b8654ae7d13e0a7065193d5c0ac20c69db3e64b3d5b",
+            "closed_seasons": [
+              0
+            ],
+            "events": 8,
+            "life_health_weeks": 8,
+            "matches": 6,
+            "rankings": 7,
+            "receipts": 19
+          },
+          "replay": {
+            "anchor": "not-used",
+            "head": "gen2-saved-24e3a51b8d5f4397951243a99ada7628",
+            "revisions": 8,
+            "started_at": "saved-revision-1f47b4659aca435ba54aca2d146b3f0b",
+            "steps": 8
+          },
+          "s2w1": {
+            "l5": [
+              0
+            ],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2_restarted": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "seed_sha256": "4e8d77892336cf50d2ca0a183d45d482dddb3d9b7bb9c63737e933b2eec3adc5"
+        }
+      }
+    ],
+    "exact_route_comparison": {
+      "pilot_tour_requests": 128,
+      "candidate_tour_requests": 144,
+      "pilot_routes_sha256": "f7e1e7e17058c449ab2958079c03a5aabc38b189001e239e3f0f0c5e2bb62a4a",
+      "candidate_routes_sha256": "396f41fb71cb2f61aacaba899d501cadd6670a6d02b1fa06d751c0f65592a54d",
+      "insert_after_pilot_request": [
+        17,
+        22,
+        79,
+        90
+      ],
+      "added_sequence": [
+        "POST /preview 409",
+        "GET / 200",
+        "POST /execute 409",
+        "GET / 200"
+      ]
+    }
+  },
+  "before_named_inputs": {
+    "pin": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+    "environment": {
+      "python": "3.11.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "workers": "0"
+    },
+    "method": "Linux os.wait4 reports process and waited-child CPU, maximum process RSS in KiB and raw block-operation counts. Wall is monotonic. Each command runs on CPU 1 on a shared host. No hosted timings or billing are inferred.",
+    "pytest_runs": [
+      {
+        "name": "follow-8778d325-directory",
+        "start": "2026-12-15T01:25:55.486606+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 2.575659,
+        "maxrss_kib": 59808,
+        "inblock": 96,
+        "oublock": 12264,
+        "returncode": 0,
+        "log_sha256": "9355af41efd6609d8ee7480ce5057868cfbe7e2fc26b474ec7044cc3f1deab73",
+        "command": "python -m pytest -sv --maxfail=1 tests/infrastructure/test_gen2_history_directory.py",
+        "cpu_total_s": 2.019598,
+        "pytest_summary": "11 passed in 1.54s",
+        "pytest_collected": 11,
+        "pytest_s": 1.54
+      },
+      {
+        "name": "follow-8778d325-existing",
+        "start": "2026-12-15T01:25:58.493023+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 226.547088,
+        "maxrss_kib": 748548,
+        "inblock": 272,
+        "oublock": 627976,
+        "returncode": 0,
+        "log_sha256": "0bbdac8c8ef88f5bda9543e13cb7b3144fe26055c8cc8822236fe0e1441cf60b",
+        "command": "python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py",
+        "cpu_total_s": 176.05273,
+        "pytest_summary": "24 passed, 255 warnings in 221.66s (0:03:41)",
+        "pytest_collected": 24,
+        "pytest_s": 221.66
+      },
+      {
+        "name": "follow-8778d325-parity",
+        "start": "2026-12-15T01:29:45.482487+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 414.510419,
+        "maxrss_kib": 810780,
+        "inblock": 512,
+        "oublock": 319328,
+        "returncode": 0,
+        "log_sha256": "d7841999570f5dd2425f53b11e90600d7bb1f13129e384af5b0f8d509ead06d3",
+        "command": "python -m pytest -sv --maxfail=1 --durations=3 tests/api/test_gen2_season_parity.py",
+        "cpu_total_s": 324.837476,
+        "pytest_summary": "1 passed, 196 warnings in 409.20s (0:06:49)",
+        "pytest_collected": 1,
+        "pytest_s": 409.2
+      }
+    ],
+    "totals": {
+      "wall_s": 643.633166,
+      "cpu_total_s": 502.909804,
+      "pytest_s": 632.4
+    },
+    "timeout_s": 1080,
+    "remaining_before_setup_s": 436.366834,
+    "collected_node_ids_equal_to_pilot": true,
+    "workflow_ids_sha256": "62a3e72e9b9fa4887bd0a9e5837694b73575aef2975002918bed217eddec479d",
+    "retained_legacy_ids": 16,
+    "legacy_ids_sha256": "b73bad2d074e29081e40872283a7f1e80071734933b2f57e27c62599bf695bd3",
+    "paired_output": {
+      "continued": {
+        "checkpoint": "1886b263cb544503ef32eef7c04075bd59d8444f22bab5b6723c7535e4cf518a",
+        "closed_seasons": [],
+        "events": 6,
+        "life_health_weeks": 6,
+        "matches": 6,
+        "rankings": 5,
+        "receipts": 17
+      },
+      "draft_versions": {
+        "restarted": [
+          21,
+          0
+        ],
+        "rollover": [
+          21,
+          7
+        ]
+      },
+      "replay": {
+        "anchor": "not-used",
+        "head": "gen2-saved-a112f6a4bfbb47abaa558955aeb2b9ae",
+        "revisions": 9,
+        "started_at": "saved-revision-a37ee4e1db5344e28eb71769f1e2217b",
+        "steps": 8
+      },
+      "rollover": {
+        "checkpoint": "61434f03676a3f36a967310558bdff7caf2ee904277e0054639ab2803626a904",
+        "closed_seasons": [
+          0
+        ],
+        "events": 7,
+        "life_health_weeks": 7,
+        "matches": 6,
+        "rankings": 6,
+        "receipts": 18
+      },
+      "saved_v2_revisions": 22,
+      "seed_sha256": "5a1a62b18701617138b76f38a180e27213b45c839762b7c62e3c1597f1293a9e"
+    },
+    "tour_routes": {
+      "GET / 200": 64,
+      "POST /preview 409": 10,
+      "POST /preview 200": 16,
+      "POST /execute?include_inspection=true 201": 16,
+      "POST /save 201": 16,
+      "POST /execute 409": 8,
+      "POST /execute 201": 10,
+      "POST /save 409": 4
+    },
+    "route_delta_against_pilot": {
+      "GET / 200": 8,
+      "POST /execute 201": 0,
+      "POST /execute 409": 4,
+      "POST /execute?include_inspection=true 201": 0,
+      "POST /preview 200": 0,
+      "POST /preview 409": 4,
+      "POST /save 201": 0,
+      "POST /save 409": 0
+    },
+    "separate_policy_tests": {
+      "name": "follow-8778d325-policy",
+      "tree": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+      "start": "2026-12-15T01:36:40.475582+00:00",
+      "affinity": [
+        1
+      ],
+      "wall_s": 11.874164,
+      "cpu_user_s": 8.887326999999999,
+      "cpu_system_s": 0.491649,
+      "maxrss_kib": 198080,
+      "inblock": 104,
+      "oublock": 376,
+      "returncode": 0,
+      "log_sha256": "5791cfe9ad75e4c85bcb70d430051e1b0b67f725d96b37724fb4c4899ff616e3",
+      "command": "python -m pytest -sv --maxfail=1 tests/application/test_ci_acceptance_phase_policy.py tests/tools/test_fast_ci_preflight_wiring.py",
+      "cpu_total_s": 9.378976,
+      "pytest_summary": "51 passed in 8.24s",
+      "pytest_collected": 51,
+      "modules": [
+        "tests/application/test_ci_acceptance_phase_policy.py",
+        "tests/tools/test_fast_ci_preflight_wiring.py"
+      ],
+      "pytest_s": 8.24
+    },
+    "standalone_probes": [
+      {
+        "name": "follow-8778d325-probe",
+        "tree": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+        "start": "2026-12-15T01:36:52.853320+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 265.741727,
+        "cpu_user_s": 204.553382,
+        "cpu_system_s": 6.808386,
+        "maxrss_kib": 625980,
+        "inblock": 17672,
+        "oublock": 231544,
+        "returncode": 1,
+        "log_sha256": "73535728b1a4ee6026b7ee1292a237bbe2905f6c1918da02a8c46746e7d3bb9f",
+        "command": "python tools/probe_gen2_completed_seasons.py",
+        "cpu_total_s": 211.361768,
+        "report": {
+          "draft_versions": {
+            "before_restart": [
+              22,
+              8
+            ],
+            "restarted": [
+              22,
+              0
+            ]
+          },
+          "mismatch": true,
+          "persisted": {
+            "checkpoint": "5a72161f6e466fa5d87e3090264553841f551c56cdb76fa92370dca52e064615",
+            "closed_seasons": [
+              0
+            ],
+            "events": 8,
+            "life_health_weeks": 8,
+            "matches": 6,
+            "rankings": 7,
+            "receipts": 19
+          },
+          "replay": {
+            "anchor": "not-used",
+            "head": "gen2-saved-38a0b1eb1651457198e893dd2041069a",
+            "revisions": 8,
+            "started_at": "saved-revision-ee9a63d14c1540a79394c3f376df0398",
+            "steps": 8
+          },
+          "s2w1": {
+            "l5": [
+              0
+            ],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2_restarted": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "seed_sha256": "9306d89b116bb18aad62f7fa69a5192fe2faa97579b684d2bccb986a77ce6b04"
+        }
+      },
+      {
+        "name": "follow-8778d325-probe-2189",
+        "tree": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "start": "2026-12-15T01:41:19.369690+00:00",
+        "affinity": [
+          1
+        ],
+        "wall_s": 299.465419,
+        "cpu_user_s": 227.509689,
+        "cpu_system_s": 8.799418,
+        "maxrss_kib": 635764,
+        "inblock": 3296,
+        "oublock": 231384,
+        "returncode": 1,
+        "log_sha256": "b9b01354aa2960501793e6cd2a7efc0d1d137f02a7856086fbf88f5d8fb4f09d",
+        "command": "python $CANDIDATE/tools/probe_gen2_completed_seasons.py",
+        "cpu_total_s": 236.309107,
+        "report": {
+          "draft_versions": {
+            "before_restart": [
+              22,
+              8
+            ],
+            "restarted": [
+              22,
+              0
+            ]
+          },
+          "mismatch": true,
+          "persisted": {
+            "checkpoint": "3fa768e69425ad2e7fb4d0d7297f2dae59fece42681c6646e7b4529ff4f703b1",
+            "closed_seasons": [
+              0
+            ],
+            "events": 8,
+            "life_health_weeks": 8,
+            "matches": 6,
+            "rankings": 7,
+            "receipts": 19
+          },
+          "replay": {
+            "anchor": "not-used",
+            "head": "gen2-saved-16c43e4e99d34e67a8024c9495ae161a",
+            "revisions": 8,
+            "started_at": "saved-revision-0cd33b8bf7184d3d9bc1e077c0d63a30",
+            "steps": 8
+          },
+          "s2w1": {
+            "l5": [
+              0
+            ],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "s2w2_restarted": {
+            "l5": [],
+            "saved_v2": [
+              0
+            ]
+          },
+          "seed_sha256": "d7904e79cc7e9e12fdaaff2a3b9b88004914a2846fb0feb84a2cf7819621db1d"
+        }
+      }
+    ],
+    "exact_route_comparison": {
+      "pilot_tour_requests": 128,
+      "candidate_tour_requests": 144,
+      "pilot_routes_sha256": "f7e1e7e17058c449ab2958079c03a5aabc38b189001e239e3f0f0c5e2bb62a4a",
+      "candidate_routes_sha256": "396f41fb71cb2f61aacaba899d501cadd6670a6d02b1fa06d751c0f65592a54d",
+      "insert_after_pilot_request": [
+        17,
+        22,
+        79,
+        90
+      ],
+      "added_sequence": [
+        "POST /preview 409",
+        "GET / 200",
+        "POST /execute 409",
+        "GET / 200"
+      ]
+    }
+  },
+  "argument_refactor": {
+    "source": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+    "files": {
+      "tests/api/gen2_season_pair.py": {
+        "before": "d5f381f42103b38be37b2b987856a52f554785e0fb235add76878012886cbfd2",
+        "after": "7acfead805cc6411b4dc063206df837ae5b9a170c96fc97194ecd4ae57abd595",
+        "normalized_ast_sha256": "f5730435128f7b54eadba8f1eaf0019d766f4bc2810c35cb7ff45f992754809e",
+        "assertions": 95,
+        "max_args": 4,
+        "call_sites": [
+          "commit(url, view, operation, stale_head=stale)",
+          "advance(urls, current, TourOperation('next-slot', f'parallel-a-slot-{index}'), previous=previous)",
+          "advance(urls, current, TourOperation('confirm-result', eid + ':confirm', eid))",
+          "advance(urls, current, TourOperation('transition', 's-0-w5'))",
+          "advance(urls, week5, TourOperation('transition', 's-0-w6'))",
+          "advance(urls, week6, TourOperation('season-transition', 'season-end-0'), previous=week5)"
+        ]
+      },
+      "tests/api/test_gen2_season_parity.py": {
+        "before": "abc63eb9308147be9f096e312ada547c2b4f088fbc66a69ebf63daf499497988",
+        "after": "4b939d95009ea3ebb1236cc5417cd3b546b7bd5ea5d831645fcce5f90b0f3f37",
+        "normalized_ast_sha256": "21521a443b7af59b84210658bd482f7c1f28a5069dd64c5865e28c204c33a713",
+        "assertions": 36,
+        "max_args": 4,
+        "call_sites": [
+          "advance(urls, restored, TourOperation('transition', 'after-v2-restore'))",
+          "audit_replay(pair, root, heads(final)[1], ReplayCounts(steps=8, revisions=9))"
+        ]
+      },
+      "tools/probe_gen2_completed_seasons.py": {
+        "before": "edc4a4a3405532d74f7e269a9a22caf0ebed7c23db59fa7bf18663585dd747fe",
+        "after": "163115223af061f0f6a695c0d63261b55891b1288af055634f224e02bcb05c8f",
+        "normalized_ast_sha256": "f2e44305c2bd6b7323cb36452949155a96fe5ef3f746b67a33ac9ca52e4e2f49",
+        "assertions": 4,
+        "max_args": 1,
+        "call_sites": [
+          "commit(url, view, TourOperation('transition', 's2-week-2'))",
+          "audit_replay(pair, initial['saved_head_revision_id'], heads(saved)[1], ReplayCounts(steps=8, revisions=8))"
+        ]
+      },
+      "tests/api/gen2_season_awards.py": {
+        "before": "f87def79b34a550b70b9bebf83968c3c6344206991a1547e1dfdf36ffc30e3b0",
+        "after": "f87def79b34a550b70b9bebf83968c3c6344206991a1547e1dfdf36ffc30e3b0",
+        "normalized_ast_sha256": "46cc82f6bc88cbf88093dc1452a1351e14f8e976a4e7996f99a21e653431ff4a",
+        "assertions": 49,
+        "max_args": 3,
+        "call_sites": []
+      }
+    },
+    "method": "Check both NamedTuple bodies, field order, defaults, function arguments, unpacking and the ten corresponding expressions. Re-expand each operation and count pair into its earlier arguments, remove the two record classes and their imports, then restore the original signatures. Require identical ast.dump output on each module under Python 3.11.16. Count and compare all assertion syntax trees before normalization."
+  },
+  "focused_heads": {
+    "method": "On a private copy of the real migrated W4 database, commit the first global slot and back up the saved L5 store. Open a separate copy of that saved state in a new real L5 Admin process for each trial. Compare the earlier and added commit helper for the second slot on both clean and separately mutated L2Runtime code inherited by L5. Each fault is confined to a detached checkout. Capture the HTTP status, unchanged stored HEAD and assertion. Exit 1 requires the specific unexpected acceptance.",
+    "scope": "Focused second-slot HTTP controls. Separate from both the full workflow and the earlier six-fault campaign.",
+    "source": "src/beta_engine/experiment_gen2/runtime_l2.py",
+    "preparation": {
+      "report": {
+        "after": "gen2-saved-843f3316d2ec413999c192ec35e4b7b4",
+        "before": "saved-revision-59bf006c38d044c098a34a339466ee48",
+        "checkpoint": "4100f0ad39a375390cb3461ad8cf04a39bbe0d887a054f33306135c2ef4d21d8",
+        "clock": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 3,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 6
+          },
+          "season_index": 0,
+          "week": 4
+        },
+        "cold_inspection": "ce80ad9b918bd8355175767b787839a66388b2b8e95b1dedf74985d4112d1c27",
+        "result": "aacc5f2eee30ef72aed4965dae6c1996157a25d6d8bce5bc1b85a21ea30d29be",
+        "source": "0c895bf0e83138b3931f09d9b696ccada30fbbabe545d55ec8395d8234081ac2",
+        "stage": "3a674fac41d63ebd545f0081c81108914de2c7b23e37c7c52a2958d20c46ffa5"
+      },
+      "metrics": {
+        "start": "2026-12-15T01:46:19.887398+00:00",
+        "wall_s": 15.36618,
+        "cpu_user_s": 10.791869,
+        "cpu_system_s": 1.01197,
+        "maxrss_kib": 243688,
+        "inblock": 7336,
+        "oublock": 3688,
+        "returncode": 0,
+        "affinity": [
+          1
+        ],
+        "log_sha256": "2034774409057508ec626db930709beb32bf53bd5582262209a779b5dbcaf14f"
+      }
+    },
+    "cases": [
+      {
+        "name": "clean",
+        "pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "metrics": {
+          "start": "2026-12-15T01:46:35.476107+00:00",
+          "wall_s": 16.687026,
+          "cpu_user_s": 12.297913,
+          "cpu_system_s": 0.867799,
+          "maxrss_kib": 265280,
+          "inblock": 0,
+          "oublock": 2792,
+          "returncode": 0,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "18392fb80b4c14243dc2b0189e751262eac7ecb5c075a00e0adf4004c6603d2c"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /execute?include_inspection=true 201",
+          "GET / 200",
+          "POST /save 201",
+          "GET / 200"
+        ],
+        "detected": false,
+        "stored_head_unchanged": false,
+        "final_saved": true,
+        "stale_requests": 0,
+        "result_sha256": "f694eac4f5f475882d6316a433bf68ceb8da9c52bd291b9486f72e296979f731",
+        "checkpoint": "137572d4f4bdbdbb17847f58a49f2e4ae1c688e858108604025326b9ab6ba622"
+      },
+      {
+        "name": "clean",
+        "pin": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "metrics": {
+          "start": "2026-12-15T01:46:52.607706+00:00",
+          "wall_s": 17.048663,
+          "cpu_user_s": 12.431439,
+          "cpu_system_s": 1.205682,
+          "maxrss_kib": 265224,
+          "inblock": 0,
+          "oublock": 2792,
+          "returncode": 0,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "1b0c5d1479267f75264eead377310bd508aa5db8bd36246e2bbfb508809d4049"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 409",
+          "GET / 200",
+          "POST /execute 409",
+          "GET / 200",
+          "POST /execute?include_inspection=true 201",
+          "GET / 200",
+          "POST /save 201",
+          "GET / 200"
+        ],
+        "detected": false,
+        "stored_head_unchanged": false,
+        "final_saved": true,
+        "stale_requests": 2,
+        "result_sha256": "f694eac4f5f475882d6316a433bf68ceb8da9c52bd291b9486f72e296979f731",
+        "checkpoint": "137572d4f4bdbdbb17847f58a49f2e4ae1c688e858108604025326b9ab6ba622"
+      },
+      {
+        "name": "preview",
+        "pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 942,
+        "mutated_sha256": "c1b26bc31ff21c9628a3f5fbb0dbe4512c3f9b3fa8af4964a24af0e2e2d4d605",
+        "patch_sha256": "dd842298e2c059cbf353fe3cd827762ca7cda5bff34cfa03247943d856c458ed",
+        "metrics": {
+          "start": "2026-12-15T01:47:10.091174+00:00",
+          "wall_s": 14.769498,
+          "cpu_user_s": 10.725922,
+          "cpu_system_s": 1.117925,
+          "maxrss_kib": 265252,
+          "inblock": 0,
+          "oublock": 2784,
+          "returncode": 0,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "fa68168b225b60e0cd49d9018281a3f9fe6600098ddc2ba59c701720f70441b0"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /execute?include_inspection=true 201",
+          "GET / 200",
+          "POST /save 201",
+          "GET / 200"
+        ],
+        "detected": false,
+        "stored_head_unchanged": false,
+        "final_saved": true,
+        "stale_requests": 0,
+        "result_sha256": "f694eac4f5f475882d6316a433bf68ceb8da9c52bd291b9486f72e296979f731",
+        "checkpoint": "137572d4f4bdbdbb17847f58a49f2e4ae1c688e858108604025326b9ab6ba622"
+      },
+      {
+        "name": "preview",
+        "pin": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 942,
+        "mutated_sha256": "c1b26bc31ff21c9628a3f5fbb0dbe4512c3f9b3fa8af4964a24af0e2e2d4d605",
+        "patch_sha256": "dd842298e2c059cbf353fe3cd827762ca7cda5bff34cfa03247943d856c458ed",
+        "metrics": {
+          "start": "2026-12-15T01:47:25.252364+00:00",
+          "wall_s": 16.905216,
+          "cpu_user_s": 12.514708,
+          "cpu_system_s": 1.034681,
+          "maxrss_kib": 251160,
+          "inblock": 0,
+          "oublock": 1504,
+          "returncode": 1,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "c65f05951f1ac2bfe5f59172ef976874a3ed4e1a4298921b4df7615246e6608b"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 200"
+        ],
+        "detected": true,
+        "stored_head_unchanged": true,
+        "final_saved": true,
+        "stale_requests": 1
+      },
+      {
+        "name": "execute",
+        "pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 974,
+        "mutated_sha256": "273cfc8c2fd72e1f56398f20eacb654a7ff12a7a4221166384e497ee1555c8ad",
+        "patch_sha256": "fed00ce5b164716cab6f14c81c85609063598d202c1ad20c24e631245825917a",
+        "metrics": {
+          "start": "2026-12-15T01:47:42.610874+00:00",
+          "wall_s": 14.476746,
+          "cpu_user_s": 10.7605,
+          "cpu_system_s": 0.7809419999999999,
+          "maxrss_kib": 265372,
+          "inblock": 288,
+          "oublock": 2800,
+          "returncode": 0,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "7875f3e703d4c3ab64b2ae2ede824d0a6ac571d358c1dba3aade665fd6a760b3"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /execute?include_inspection=true 201",
+          "GET / 200",
+          "POST /save 201",
+          "GET / 200"
+        ],
+        "detected": false,
+        "stored_head_unchanged": false,
+        "final_saved": true,
+        "stale_requests": 0,
+        "result_sha256": "f694eac4f5f475882d6316a433bf68ceb8da9c52bd291b9486f72e296979f731",
+        "checkpoint": "137572d4f4bdbdbb17847f58a49f2e4ae1c688e858108604025326b9ab6ba622"
+      },
+      {
+        "name": "execute",
+        "pin": "8778d32553057ed8c6c3767a40e1ff46b2e3c9d7",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 974,
+        "mutated_sha256": "273cfc8c2fd72e1f56398f20eacb654a7ff12a7a4221166384e497ee1555c8ad",
+        "patch_sha256": "fed00ce5b164716cab6f14c81c85609063598d202c1ad20c24e631245825917a",
+        "metrics": {
+          "start": "2026-12-15T01:47:57.475511+00:00",
+          "wall_s": 18.392298,
+          "cpu_user_s": 13.827742,
+          "cpu_system_s": 0.935406,
+          "maxrss_kib": 265200,
+          "inblock": 0,
+          "oublock": 1536,
+          "returncode": 1,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "73a3a294416e67829eec775807ce6b70e7248788fad60a7d69db56520a780084"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 409",
+          "GET / 200",
+          "POST /execute 201"
+        ],
+        "detected": true,
+        "stored_head_unchanged": true,
+        "final_saved": false,
+        "stale_requests": 2
+      }
+    ]
+  },
+  "focused_heads_final": {
+    "method": "Three fresh runs on isolated copies of the same saved L5 backup. Reuse earlier comparison records only for the prior helper. Compare all statuses, routes, rejection and Save outcomes, source hashes and applicable result and checkpoint hashes with the three reviewed cases. Each measured process starts with its own clean or singly mutated checkout.",
+    "cases": [
+      {
+        "name": "clean",
+        "pin": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "metrics": {
+          "start": "2026-12-15T02:20:46.486034+00:00",
+          "wall_s": 20.245788,
+          "cpu_user_s": 15.08862,
+          "cpu_system_s": 0.9181429999999999,
+          "maxrss_kib": 266208,
+          "inblock": 1960,
+          "oublock": 2936,
+          "returncode": 0,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "5b84829eb7ddab4fcf0ce26a5a60e397c04da6e3d016de9c6a7d0501b7144b53"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 409",
+          "GET / 200",
+          "POST /execute 409",
+          "GET / 200",
+          "POST /execute?include_inspection=true 201",
+          "GET / 200",
+          "POST /save 201",
+          "GET / 200"
+        ],
+        "detected": false,
+        "stored_head_unchanged": false,
+        "final_saved": true,
+        "stale_requests": 2,
+        "result_sha256": "f694eac4f5f475882d6316a433bf68ceb8da9c52bd291b9486f72e296979f731",
+        "checkpoint": "137572d4f4bdbdbb17847f58a49f2e4ae1c688e858108604025326b9ab6ba622"
+      },
+      {
+        "name": "preview",
+        "pin": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 942,
+        "mutated_sha256": "c1b26bc31ff21c9628a3f5fbb0dbe4512c3f9b3fa8af4964a24af0e2e2d4d605",
+        "patch_sha256": "dd842298e2c059cbf353fe3cd827762ca7cda5bff34cfa03247943d856c458ed",
+        "metrics": {
+          "start": "2026-12-15T02:21:07.437414+00:00",
+          "wall_s": 18.616046,
+          "cpu_user_s": 14.172878,
+          "cpu_system_s": 0.7395079999999999,
+          "maxrss_kib": 251088,
+          "inblock": 0,
+          "oublock": 1448,
+          "returncode": 1,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "ef44606de74b8c660bcd2e5e11a2cc03fdf84dafded301aabcee4bb6ddcb5fe4"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 200"
+        ],
+        "detected": true,
+        "stored_head_unchanged": true,
+        "final_saved": true,
+        "stale_requests": 1
+      },
+      {
+        "name": "execute",
+        "pin": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+        "source_sha256": "eb337d2de68300ecad5f823e82b410bdadcac92ea36b82a1f2bfd6cd6581e2d7",
+        "line": 974,
+        "mutated_sha256": "273cfc8c2fd72e1f56398f20eacb654a7ff12a7a4221166384e497ee1555c8ad",
+        "patch_sha256": "fed00ce5b164716cab6f14c81c85609063598d202c1ad20c24e631245825917a",
+        "metrics": {
+          "start": "2026-12-15T02:21:26.488540+00:00",
+          "wall_s": 19.810487,
+          "cpu_user_s": 14.960967,
+          "cpu_system_s": 0.876211,
+          "maxrss_kib": 265296,
+          "inblock": 0,
+          "oublock": 1496,
+          "returncode": 1,
+          "affinity": [
+            1
+          ],
+          "log_sha256": "e2d91cba60f723078532a9397375e77f61463d6e84b3a923951ac94821e67601"
+        },
+        "restored": true,
+        "http": [
+          "POST /preview 200",
+          "POST /preview 409",
+          "GET / 200",
+          "POST /execute 201"
+        ],
+        "detected": true,
+        "stored_head_unchanged": true,
+        "final_saved": false,
+        "stale_requests": 2
+      }
+    ],
+    "wall_s": 58.672321,
+    "cpu_total_s": 46.756327,
+    "maxrss_kib": 266208
+  },
+  "equal_point_permutations": {
+    "earlier": "618a03c6816a942c348f7145e0d8f4d11199274a",
+    "later": "ddf2869057c80dc197577abdf4dc5ee458473a87",
+    "method": "For the two 100-point, two 60-point and four 30-point players, enumerate the Cartesian product of lexicographic permutations of zero-based ranges [0,2), [2,4), [4,8). Move whole rows on both sides, then assign sequential ranks. Preserve player identities, contributions, counted results and points. Compare paired assertions, distributions and individual winner and award checks, then the W4 token-based order on each side.",
+    "scope": "Offline check of the W5 ranking predicates on identical in-memory changes in the two saved inspections. It does not rerun HTTP, signatures, persisted history, replay or any complete node. The same test seed underlies the two production captures.",
+    "sets": [
+      {
+        "captures_sha256": [
+          "f09d55aecc8f2ff31386f741f084377a270047a533c43012c6d0c5cb33e13bef",
+          "7bb640424c9587922849e470bdc48a2b664dbd35f86650e5a4efe0f95d0f7ed6"
+        ],
+        "clean_pair_sha256": "09e9f87cb82ef23dedac8ac941ea33adf300836012d386109df9a5c5df086778",
+        "earlier_pair_and_points_accepted": 96,
+        "later_pair_and_points_before_tie_check_accepted": 96,
+        "ordered_verdicts_sha256": "667a6ba3ab927c5a41dc605316e115732791b929dfd99f55ab640e0a74bedc3e",
+        "production_pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "rejected_order_line": 129,
+        "tie_check_both": {
+          "accepted": 1,
+          "rejected": 95
+        }
+      },
+      {
+        "captures_sha256": [
+          "1fd9e15befbd4bf2acfab869ff6b562f9989e1f76e4356d83dfef61778d0dc32",
+          "3127bc3831449958d487dd6157c066043ae30988a34f56de39d01120acb95284"
+        ],
+        "clean_pair_sha256": "94ea41e3265f863534bfe6d8bb4a73c8e3cb248c4395d084f3db32a0807120ed",
+        "earlier_pair_and_points_accepted": 96,
+        "later_pair_and_points_before_tie_check_accepted": 96,
+        "ordered_verdicts_sha256": "667a6ba3ab927c5a41dc605316e115732791b929dfd99f55ab640e0a74bedc3e",
+        "production_pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "rejected_order_line": 129,
+        "tie_check_both": {
+          "accepted": 1,
+          "rejected": 95
+        }
+      }
+    ],
+    "source_sha256": {
+      "618a03c6816a942c348f7145e0d8f4d11199274a": {
+        "tests/api/gen2_season_pair.py": "ef444d5668c9ee45369e00f65df4ec9b49eb8570c24995ee092a292acdb9edfb"
+      },
+      "ddf2869057c80dc197577abdf4dc5ee458473a87": {
+        "tests/api/gen2_season_awards.py": "f87def79b34a550b70b9bebf83968c3c6344206991a1547e1dfdf36ffc30e3b0",
+        "tests/api/gen2_season_pair.py": "7acfead805cc6411b4dc063206df837ae5b9a170c96fc97194ecd4ae57abd595"
+      }
+    },
+    "verdict_hash": "SHA-256 of compact UTF-8 JSON with sorted keys and unescaped Unicode. Each entry is [permutation, digest of standard W5 ranking rows, [accepted or rejected, line number or null]].",
+    "verified_sources": {
+      "61a3664553f2bc01d981f61e7db2a49a81870678": "Same award module bytes and same _points and assert_parity function bodies as the later helper.",
+      "944c7439a5705a848cdde7b443e202aa556470a7": "Same earlier helper bytes."
+    },
+    "metrics": {
+      "start": "2026-12-15T02:21:47.186668+00:00",
+      "affinity": [
+        1
+      ],
+      "returncode": 0,
+      "wall_s": 12.011289,
+      "cpu_user_s": 9.135131,
+      "cpu_system_s": 0.455408,
+      "maxrss_kib": 199736,
+      "inblock": 1040,
+      "oublock": 8,
+      "log_sha256": "b41950e04df54149fabe9ed3ba421576679ecd21ad628a7c9dc54e59d9b1e383"
+    }
+  },
+  "record_controls": {
+    "scope": "Local check of the public verification snippet, redirecting only the archived record path to a private temporary directory. Uses real Git objects and candidate tree. Clean records passed before and after the altered copies. These checks detect inconsistent records and are not an authenticity guarantee.",
+    "snippet_sha256": "f70613fd6bb30854bc80eff96ab5266225cbe1d5cacacbf2bd85c9c3ea0b0910",
+    "rejections": [
+      [
+        "stale final commit",
+        1,
+        "Wrong source commit"
+      ],
+      [
+        "missing source hash",
+        1,
+        "Different reviewed source list"
+      ],
+      [
+        "wrong reviewed file",
+        1,
+        "Different reviewed source list"
+      ],
+      [
+        "removed W80",
+        1,
+        "Unexpected collection"
+      ],
+      [
+        "duplicate legacy node",
+        1,
+        "Unexpected collection"
+      ],
+      [
+        "same count replaced node",
+        1,
+        "Wrong legacy collection"
+      ],
+      [
+        "changed overlap",
+        1,
+        "Changed overlap"
+      ],
+      [
+        "wrong candidate source",
+        1,
+        "Wrong workflow identity"
+      ],
+      [
+        "wrong earlier source",
+        1,
+        "Wrong workflow identity"
+      ],
+      [
+        "swapped workflow collection",
+        1,
+        "Wrong workflow identity"
+      ],
+      [
+        "wrong legacy hash",
+        1,
+        "Wrong legacy collection"
+      ],
+      [
+        "changed root outside docs",
+        1,
+        "Different Git tree outside docs"
+      ],
+      [
+        "same altered source hash in both records",
+        1,
+        "Different source in tests/api/gen2_season_pair.py"
+      ],
+      [
+        "edited pilot bytes",
+        1,
+        "Different pilot record"
+      ]
+    ]
+  }
+}

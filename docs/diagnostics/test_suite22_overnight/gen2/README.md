@@ -14,9 +14,11 @@
 | `60c378bf209b559c3809a7a6c0225aba5ee52089` | Separate detached #2189 production comparison |
 | `57186b0e21f3a6490db45bb807e7461f4b6b5cb0` | Recovered GitHub code before documentation, tree `50cf39a00f11894eeccb7b2e73fc0f1845098f02` |
 
+> **Historical snapshot.** See the [subsequent verification and exact reproduction](FOLLOWUP.md) for the completed history fault, second-season plan, hosted pilot, additional checks and current test pins.
+
 The execution host disconnected during the last planned fault check. This handoff was recovered from retained command output. SHA-256 confirmed byte-for-byte recovery of the four tested code and workflow files. The archive documents are new. A reconstructed branch has a separate commit identity and requires checks on its actual final SHA. GitHub results for that new commit are outside this archive.
 
-These commands check the recovered code files against the hashes observed on the tested pin, and compare the Git root outside `docs` with that original snapshot. They check committed files at `HEAD`. Neither check runs pytest or verifies a live deployment.
+These commands check the recovered code files against the hashes observed on the tested pin, and compare the Git root outside `docs` with that original snapshot. They check the archived pilot commit in a repository that contains its Git objects. Neither check runs pytest or verifies a live deployment.
 
 ```sh
 python - <<'PYTHON'
@@ -26,11 +28,12 @@ import subprocess
 from pathlib import Path
 
 record = json.loads(Path("docs/diagnostics/test_suite22_overnight/gen2/evidence.json").read_text())
+pilot = "944c7439a5705a848cdde7b443e202aa556470a7"
 for path, digest in record["files_sha256"].items():
-    content = subprocess.check_output(["git", "show", "HEAD:" + path])
+    content = subprocess.check_output(["git", "show", pilot + ":" + path])
     if hashlib.sha256(content).hexdigest() != digest:
         raise SystemExit("Different source in " + path)
-entries = subprocess.check_output(["git", "ls-tree", "-z", "HEAD"]).split(b"\0")
+entries = subprocess.check_output(["git", "ls-tree", "-z", pilot]).split(b"\0")
 selected = [entry for entry in entries if entry and entry.split(b"\t", 1)[1] != b"docs"]
 actual = hashlib.sha256(b"\0".join(selected)).hexdigest()
 if actual != record["tested_git_root_excluding_docs_sha256"]:
@@ -79,7 +82,7 @@ PYTHONPATH="$PWD/src:$CANDIDATE:." BETA_ENGINE_MATCH_WORKERS=0 \
   python "$CANDIDATE/tools/probe_gen2_completed_seasons.py"
 ```
 
-The original `plan_second_season` path with two newly scheduled editions remained unverified at disconnection. The minimal reproduction establishes the issue only for the tested ordinary transition.
+The original `plan_second_season` path with two newly scheduled editions remained unverified at disconnection. The [completed plan and the shorter probe](FOLLOWUP.md) now cover both variants.
 
 ## Compatibility decisions
 
@@ -101,7 +104,7 @@ In a separate detached checkout, each completed mutation was tested with both ea
 | Allow an older draft version on Save | 35 passed | HTTP 201 instead of 409 |
 | Restore the former HEAD instead of the selected ancestor | 35 passed | Checkpoint after reopening |
 
-These findings apply to that internal workflow only. The connection was lost during a sixth isolated history-read mutation. Its outcome and final cleanup require verification. The reviewed code includes no production mutation.
+These findings apply to that internal workflow only. The connection was lost during a sixth isolated history-read mutation. The [subsequent run](FOLLOWUP.md) verifies detection and cleanup. The reviewed code includes no production mutation.
 
 Additional offline checks accepted eight original inspection pairs and rejected the observed S2W2 discrepancy plus 17 altered projection and award cases. Independently deriving each player's awards from semifinal and final winners caught a common identity swap in both rankings. This extra check used recorded responses. The live test checks paired equality and the fixed distribution. Two private SQLite copy orders, two concurrent backups, rollback, confined corruption, interruption after one page and rebuilding from the same seed also passed.
 

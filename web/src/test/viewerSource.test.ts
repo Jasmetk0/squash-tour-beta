@@ -146,6 +146,22 @@ const readers: [string, string, () => Promise<unknown>][] = [
   ['getViewerOfficialRankingHistoryDetail', prefix + '/rankings/history/6', () => getViewerOfficialRankingHistoryDetail(run, 6)],
 ]
 
+async function expectBodylessRead(path: string, read: () => Promise<unknown>, reply: () => Response) {
+  const request = vi.spyOn(globalThis, 'fetch')
+  try {
+    request.mockResolvedValue(reply())
+    await read()
+    expect(request).toHaveBeenCalledTimes(1)
+    const [url, options] = request.mock.calls[0]
+    const sent = new Request(url, options)
+    expect(sent.url).toBe('http://127.0.0.1:8000' + path)
+    expect(sent.method).toBe('GET')
+    expect(sent.body).toBeNull()
+  } finally {
+    request.mockRestore()
+  }
+}
+
 describe('Viewer local action transport', () => {
   it('exercises every approved client binding', () => {
     const bindings = Object.values(localActions).flatMap(page => {
@@ -156,17 +172,22 @@ describe('Viewer local action transport', () => {
   })
 
   it.each(readers)('%s sends one bodyless GET', async (_, path, read) => {
-    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
-    try {
-      await read()
-      expect(request).toHaveBeenCalledTimes(1)
-      const [url, options] = request.mock.calls[0]
-      const sent = new Request(url, options)
-      expect(sent.url).toBe('http://127.0.0.1:8000' + path)
-      expect(sent.method).toBe('GET')
-      expect(sent.body).toBeNull()
-    } finally {
-      request.mockRestore()
-    }
+    await expectBodylessRead(path, read, () => new Response('{}', { status: 200 }))
+  })
+
+  it('restores fetch even when preparing the response fails', async () => {
+    const before = globalThis.fetch
+    const failure = new Error('Interrupted response setup')
+    const read = vi.fn(async () => null)
+    await expect(expectBodylessRead('/run-containers', read, () => { throw failure })).rejects.toBe(failure)
+    expect(read).not.toHaveBeenCalled()
+    expect(globalThis.fetch).toBe(before)
+  })
+
+  it('restores fetch when the client rejects a response', async () => {
+    const before = globalThis.fetch
+    await expect(expectBodylessRead('/run-containers', listRunContainers,
+      () => new Response('Rejected read', { status: 503 }))).rejects.toThrow('Rejected read')
+    expect(globalThis.fetch).toBe(before)
   })
 })

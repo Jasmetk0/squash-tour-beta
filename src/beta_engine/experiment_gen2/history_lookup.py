@@ -80,3 +80,58 @@ def decode_event(text, select_model):
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event
+
+
+def _position(rt):
+    rt.store.assert_same_file()
+    db = rt.store.db
+    return (db, db.total_changes, db.execute("PRAGMA data_version").fetchone()[0],
+            rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
+            rt.draft_version, rt.closed["cp.events"].root, db.in_transaction,
+            bool(rt.pending), bool(rt.sink.pending))
+
+
+def _events(rt, match_id, select_model, known_absent):
+    segment = rt._segment_element("cp.events", "match:" + match_id)
+    if segment is None:
+        raise KeyError(match_id)
+    absent = []
+    for digest in segment["elements"]:
+        # Even a repeated negative answer requires the original authenticated
+        # bytes. The event containing the match is always decoded from scratch.
+        text = read(rt.sink, digest)
+        if digest not in known_absent:
+            event = decode_event(text, select_model)
+            owned(rt, getattr(event, "advance", event))
+            for match in getattr(event, "accepted", ()) or ():
+                if match.match_id == match_id:
+                    return owned(rt, match), frozenset(absent)
+        if len(absent) < 64:
+            absent.append(digest)
+    raise KeyError(match_id)
+
+
+def closed_match(rt, match_id, select_model):
+    """Reuse only prior negative membership checks in the same clean Saved view.
+
+    Reopen, Restore, journal replay, unsaved edits and active transactions have
+    no access to the prior proof. Keep at most two queries and 64 digests each.
+    Nothing from the caller or a stored locator can supply this evidence.
+    """
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    prior, rt._absent_matches = rt._absent_matches, ()
+    if rt._replay:
+        return _events(rt, match_id, select_model, ())[0]
+    reuse = not (rt.pending or rt.sink.pending or rt.store.db.in_transaction)
+    before = _position(rt)
+    rt._check_head()
+    current = dict(prior[1]) if reuse and prior and prior[0] == before else {}
+    match, absent = _events(rt, match_id, select_model, current.pop(match_id, ()))
+    rt._check_head()
+    if before != _position(rt):
+        raise G2ConflictError("Saved history changed during match lookup")
+    if reuse:
+        current[match_id] = absent
+        rt._absent_matches = (before, tuple(current.items())[-2:])
+    return match

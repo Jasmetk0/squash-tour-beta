@@ -384,6 +384,7 @@ class L5Runtime(L2Runtime):
 
         store = self.store
         self.sink = _Sink(store)
+        self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
         self._digests = {}
@@ -998,7 +999,10 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.finals_execution import confirming
 
             with _STEP_LOCK, confirming(self):
-                return super().execute(request_json, journal=True)
+                try:
+                    return super().execute(request_json, journal=True)
+                finally:
+                    self._absent_matches = ()
         if not self.reuse_result_bytes:
             return super().execute(request_json, journal=journal)
 
@@ -1353,6 +1357,7 @@ class L5Runtime(L2Runtime):
         return {"status": "recovered", "entries": len(rows)}
 
     _replay = False
+    _absent_matches = ()
     _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
 
     def _save_parts(self):
@@ -1611,18 +1616,7 @@ class L5Runtime(L2Runtime):
             for m in getattr(event, "accepted", ()) or ():
                 if m.match_id == match_id:
                     return history_lookup.owned(self, m)
-        segment = self._segment_element("cp.events", "match:" + match_id)
-        if segment is None:
-            raise KeyError(match_id)
-
-        for digest in segment["elements"]:
-            text = history_lookup.read(self.sink, digest)
-            event = history_lookup.decode_event(text, _event_model)
-            history_lookup.owned(self, getattr(event, "advance", event))
-            for m in getattr(event, "accepted", ()) or ():
-                if m.match_id == match_id:
-                    return history_lookup.owned(self, m)
-        raise KeyError(match_id)
+        return history_lookup.closed_match(self, match_id, _event_model)
 
     # ================================================================ misc
     def events_total(self):

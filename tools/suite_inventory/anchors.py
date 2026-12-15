@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import subprocess
@@ -69,26 +70,49 @@ def _batch(root: Path, objects: list[str]):
 
 
 def _citations(reviews: dict) -> list:
-    return [
-        row[field]
-        for group in ("records", "nodes")
-        for row in reviews[group].values()
-        for field in ("evidence", "component")
-    ]
+    sites = []
+    for row in reviews["records"].values():
+        sites.extend([row["evidence"], row["component"]])
+    for node, row in reviews["nodes"].items():
+        symbol = node.partition("::")[2].partition("[")[0]
+        require_evidence(symbol.isidentifier(), "Expected a module-level Gen II test")
+        sites.extend([row["evidence"] | {"owner": symbol}, row["component"]])
+    return sites
+
+
+def _definitions(content: bytes):
+    return [n for n in ast.parse(content).body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+def _check_owner(content: bytes, sites: list[dict]) -> None:
+    owners = {(s["owner"], s["line"]) for s in sites if "owner" in s}
+    if not owners:
+        return
+    definitions = _definitions(content)
+    for symbol, number in owners:
+        matches = [f for f in definitions if f.name == symbol]
+        require_evidence(len(matches) == 1, f"Missing or ambiguous source for {symbol}")
+        [owner] = matches
+        require_evidence(owner.lineno <= number <= owner.end_lineno, f"Line outside {symbol}")
+
+
+def _line(lines: list[bytes], site: dict) -> bytes:
+    number = site["line"]
+    require_evidence(type(number) is int and 1 <= number <= len(lines), "Invalid source line")
+    raw = lines[number - 1].removesuffix(b"\r")
+    require_evidence(bool(raw.strip()), "Empty source line")
+    return raw
 
 
 def _check_lines(content: bytes, sites: list[dict]) -> None:
     # GitHub and Python AST use physical lines. U+2028 inside a string is data.
     lines = content.split(b"\n")
     for site in sites:
-        number = site["line"]
-        require_evidence(type(number) is int and 1 <= number <= len(lines), "Invalid source line")
-        raw = lines[number - 1].removesuffix(b"\r")
-        require_evidence(bool(raw.strip()), "Empty source line")
         require_evidence(
-            sha256(raw).hexdigest() == site["line_sha256"],
-            f"Source line differs in {site['path']} at {number}",
+            sha256(_line(lines, site)).hexdigest() == site["line_sha256"],
+            f"Source line differs in {site['path']} at {site['line']}",
         )
+    _check_owner(content, sites)
 
 
 def _group(sites: list[dict], index: dict[str, str]) -> dict[str, list[dict]]:

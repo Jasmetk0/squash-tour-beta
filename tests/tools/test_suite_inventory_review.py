@@ -45,6 +45,7 @@ def test_same_fixed_identity_links_case_fixtures_and_role_evidence(monkeypatch, 
     assert result["inventory"]["case"]["id"] == PAIR
     assert "pr_critical" not in result["inventory"]["case"]["marks"]
     assert result["source_review"]["technology"] == "mixed"
+    assert result["baseline_role_differences"] == {"modules": 792, "workflows": 34}
     assert result["node_reviews"][PAIR]["mechanism"] == "migration-runtime"
     assert result["node_reviews"][PAIR]["component"]["path"] == "src/beta_engine/experiment_gen2/runtime_l5.py"
     assert "dirty copy" in result["node_reviews"][PAIR]["contract"]
@@ -174,3 +175,11 @@ def test_ambiguous_and_unknown_queries_fail(snapshot):
     for args in (query(identity="missing"), query(identity=PAIR, role="A"), query(identity=TEST, mechanism="component")):
         with pytest.raises(ValueError):
             review.report(args, notes, data, LOCAL)
+
+
+def test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference(snapshot):
+    data, notes = snapshot
+    records = _alter(notes["records"], TEST, {"roles": "BCD"})
+    remaining = {k: v for k, v in notes["nodes"].items() if not k.startswith(TEST + "::")}
+    with pytest.raises(ValueError, match="module roster"):
+        review.validate(notes | {"records": records, "nodes": remaining}, data)

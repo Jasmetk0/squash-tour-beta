@@ -32,13 +32,16 @@ def _validate_contract(name: str, record: dict) -> None:
     require_evidence(bool(record["keep"].strip()), f"Missing boundary for {name}")
 
 
+def _gen2_modules(modules: dict, rows: dict) -> set[str]:
+    return {p for p, module in modules.items() if module["kind"] == "pytest" and "A" in rows[p]["roles"]}
+
+
 def _node_ids(data: dict, records: dict) -> set[str]:
-    return {
-        case["id"]
-        for path, module in data["modules"].items()
-        if module["kind"] == "pytest" and "A" in records[path]["roles"]
-        for case in module["cases"]
-    }
+    modules = data["modules"]
+    audited = _gen2_modules(modules, records)
+    original = _gen2_modules(modules, modules)
+    require_evidence(audited == original, "Gen II module roster differs from the fixed inventory")
+    return {case["id"] for path in original for case in modules[path]["cases"]}
 
 
 def validate(review: dict, data: dict) -> None:
@@ -115,10 +118,24 @@ def _mechanisms(args, review: dict) -> dict:
     }
 
 
+def _differences(data: dict, records: dict) -> dict:
+    modules = data["modules"]
+    workflows = data["workflows"]
+    return {
+        "modules": sum(set(row["roles"]) != set(records[p]["roles"]) for p, row in modules.items()),
+        "workflows": sum(row["review"]["roles"] != records[p]["roles"] for p, row in workflows.items()),
+    }
+
+
 def report(args, review: dict, data: dict, workspace: Workspace) -> dict:
     result = {
         "revision": review["revision"],
-        "scope": "Static evidence on a fixed baseline. No execution, retirement or selection credit.",
+        "scope": (
+            "Static evidence on a fixed baseline. Role and technology filters apply to the reviewed "
+            "module or workflow. The nested inventory preserves the earlier classification. Only "
+            "node_reviews describes an individual Gen II case. No execution, retirement or selection credit."
+        ),
+        "baseline_role_differences": _differences(data, review["records"]),
     }
     if args.verify_source:
         result["checked_source"] = verify_sources(workspace.repository, review)

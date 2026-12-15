@@ -11,14 +11,14 @@ pytestmark = pytest.mark.pr_critical
 OID = "1" * 40
 NAME = "a file.py"
 TREE = f"100644 blob {OID}\t{NAME}\0".encode()
-TEXT = 'note = "a\u2028b"\r\nline two\r\n'.encode()
+TEXT = 'note = "a\u2028b"\r\ndef test_node(): pass\r\n'.encode()
 BATCH = f"{OID} blob {len(TEXT)}\n".encode() + TEXT + b"\n"
-SITE = {"path": NAME, "blob": OID, "line": 2, "line_sha256": sha256(b"line two").hexdigest()}
+SITE = {"path": NAME, "blob": OID, "line": 2, "line_sha256": sha256(b"def test_node(): pass").hexdigest()}
 
 
 def _review(site):
     row = {"evidence": SITE, "component": site}
-    return {"revision": {"sha": anchors.SOURCE}, "records": {"test": row}, "nodes": {"case": row}}
+    return {"revision": {"sha": anchors.SOURCE}, "records": {"test": row}, "nodes": {NAME + "::test_node[param]": row}}
 
 
 def test_frozen_git_tree_ignores_links_and_reads_each_blob_once(monkeypatch, tmp_path):
@@ -80,3 +80,15 @@ def test_wrong_lines_and_foreign_components_are_rejected(monkeypatch, tmp_path):
     for change in changes:
         with pytest.raises(ValueError):
             anchors.verify_sources(tmp_path, _review(SITE | change))
+
+
+def test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient():
+    first = b"def test_first(): pass"
+    second = b"def test_second(): pass"
+    text = first + b"\n" + second + b"\n"
+    owned = SITE | {"owner": "test_second", "line_sha256": sha256(second).hexdigest()}
+    anchors._check_lines(text, [owned])
+    with pytest.raises(ValueError, match="outside test_first"):
+        anchors._check_lines(text, [owned | {"owner": "test_first"}])
+    with pytest.raises(ValueError, match="ambiguous"):
+        anchors._check_lines(text + second + b"\n", [owned])

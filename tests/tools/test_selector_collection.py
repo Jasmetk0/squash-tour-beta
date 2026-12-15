@@ -134,16 +134,20 @@ def _reviewed_cases(*paths):
             if not paths or node.partition("::")[0] in paths]
 
 
-def test_linux_default_rejects_same_count_replacement_and_marker_demotion_in_both_runs():
-    reviewed = _reviewed_cases()
-    require_default([*reviewed, TEST])
-    require_default(tuple(reviewed))
+def _reject_non_reusable(reviewed):
     # A one-shot iterator previously exhausted itself during ID validation.
     unmarked = (case._replace(markers=()) for case in reviewed)
     unbound = (case._replace(fixtures=()) for case in reviewed)
     for invalid in (unmarked, unbound, set(reviewed)):
         with pytest.raises(ValueError, match="ordered, reusable"):
             require_default(invalid)
+
+
+def test_linux_default_rejects_same_count_replacement_and_marker_demotion_in_both_runs():
+    reviewed = _reviewed_cases()
+    require_default([*reviewed, TEST])
+    require_default(tuple(reviewed))
+    _reject_non_reusable(reviewed)
     target = next(case for case in reviewed if case.node_id.startswith(CONSUMERS[-1] + "::"))
     others = [case for case in reviewed if case != target]
     for replacement in (TEST, target._replace(markers=("smoke",))):

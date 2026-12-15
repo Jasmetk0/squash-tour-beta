@@ -90,8 +90,16 @@ def commit_parents():
             if line.startswith(b"parent ")]
 
 
+def valid_sha(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{40}", value) is not None
+
+
+def valid_attempt(value):
+    return type(value) is int and value > 0
+
+
 def checkout_proof(head, base, checkout, attempt):
-    if attempt < 1 or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (head, base, checkout)):
+    if not valid_attempt(attempt) or not all(map(valid_sha, (head, base, checkout))):
         raise ValueError("Missing or invalid PR identity")
     actual = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
     if actual != checkout:
@@ -256,7 +264,12 @@ def record_report(row, phases, strict):
         raise ValueError(f"Non-contiguous reports for {node}")
     if row["kind"] == "phase":
         phases[node].append((row["phase"], row["outcome"]))
-    elif phases.get(node) != [("setup", "passed")]:
+    else:
+        require_active_parent(phases.get(node))
+
+
+def require_active_parent(reports):
+    if reports != [("setup", "passed")]:
         raise ValueError("Subtest outside parent call")
 
 
@@ -268,8 +281,12 @@ def nonempty_strings(values):
     return all(isinstance(value, str) and value for value in values)
 
 
+def valid_node_list(nodes):
+    return valid_list(nodes) and nonempty_strings(nodes)
+
+
 def selected_nodes(path, nodes, expected_count):
-    if not valid_list(nodes) or not nonempty_strings(nodes):
+    if not valid_node_list(nodes):
         raise ValueError(f"Invalid selection in {path.name}")
     selected = set(nodes)
     if len(selected) != len(nodes):
@@ -372,11 +389,16 @@ def check_plan(summary, partition, selected):
     if not valid_list(counts) or not all(map(valid_count, counts)):
         raise ValueError("Invalid critical partition counts")
     check_fields(summary, {"partitions": len(counts)})
-    if partition is not None and not 0 <= partition < len(counts):
-        raise ValueError("Shard outside its reported partition plan")
-    expected = sum(counts) if partition is None else counts[partition]
-    if selected != expected:
+    if selected != planned_count(counts, partition):
         raise ValueError("Selection and critical partition counts disagree")
+
+
+def planned_count(counts, partition):
+    if partition is None:
+        return sum(counts)
+    if not valid_count(partition) or partition >= len(counts):
+        raise ValueError("Shard outside its reported partition plan")
+    return counts[partition]
 
 
 def outcome(node, phases):
@@ -397,10 +419,12 @@ def add_partition(results, nodes, phases):
         results[node] = outcome(node, phases[node])
 
 
+def valid_partition_plan(count, partitions):
+    return valid_count(count) and count > 0 and valid_list(partitions)
+
+
 def check_partition_indices(partitions, count):
-    if not valid_count(count) or count == 0:
-        raise ValueError("Invalid partition plan")
-    if not valid_list(partitions):
+    if not valid_partition_plan(count, partitions):
         raise ValueError("Invalid partition plan")
     if not all(map(valid_count, partitions)) or max(partitions) >= count:
         raise ValueError("Invalid partition index")
@@ -412,10 +436,14 @@ def check_artifact_plan(directory, partitions, summary):
     active = [i for i, count in enumerate(summary["partition_counts"]) if count]
     if partitions != active:
         raise ValueError("Requested partitions differ from the audited plan")
+    require_known_artifacts(directory, partitions)
+
+
+def require_known_artifacts(directory, partitions):
     expected = {"pytest-collection", *(f"pytest-shard-{i}" for i in partitions)}
-    for path in directory.glob("pytest-*-attempt-*"):
-        if path.name.rpartition("-attempt-")[0] not in expected:
-            raise ValueError("Unexpected critical artifact outside the audited plan")
+    present = {path.name.rpartition("-attempt-")[0] for path in directory.glob("pytest-*-attempt-*")}
+    if not present <= expected:
+        raise ValueError("Unexpected critical artifact outside the audited plan")
 
 
 def ordered_subset(raw, audit, path):

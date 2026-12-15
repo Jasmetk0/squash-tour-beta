@@ -280,7 +280,9 @@ jobs:
             tests/tools/test_run_pr_critical_shard.py \
             tests/tools/test_pytest_telemetry.py \
             tests/tools/test_verify_critical_matrix.py \
+            tests/tools/test_fast_ci_checkout.py \
             tests/tools/test_fast_ci_evidence.py \
+            tests/tools/test_fast_ci_scope.py \
             tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan

@@ -58,11 +58,7 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
         for line in (tmp_path / "out" / "events.jsonl").read_text().splitlines()
     ]
     assert summary["events_sha256"] == hashlib.sha256((tmp_path / "out" / "events.jsonl").read_bytes()).hexdigest()
-    if sys.platform.startswith("linux"):
-        usage = summary["linux_rusage"]
-        assert set(usage) == {"process", "waited_children"}
-        assert usage["process"]["ru_maxrss"] > 0
-        assert all(value >= 0 for group in usage.values() for value in group.values())
+    check_linux_usage(summary)
     assert summary["exit_code"] == result.returncode
     assert summary["selected_cases"] == 3
     assert 0 < summary["collection_seconds"] <= summary["test_process_wall_seconds"]
@@ -83,6 +79,10 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
     assert summary["partition"] == 1
     assert summary["cases_with_teardown_report"] == 3
     assert 0 < summary["time_to_first_failure_seconds"] <= summary["test_process_wall_seconds"]
+    check_failed_execution(events)
+
+
+def check_failed_execution(events):
     phases = {(row["node_id"], row["phase"]): row for row in events if row["kind"] == "phase"}
     assert phases["test_sample.py::test_value[0]", "call"]["outcome"] == "failed"
     assert phases["test_sample.py::test_setup_error", "setup"]["outcome"] == "failed"
@@ -92,3 +92,11 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
     shared = [row for row in events if row.get("fixture", "").endswith("::shared")]
     assert len(shared) == 1
     assert shared[0]["scope"] == "module"
+
+
+def check_linux_usage(summary):
+    if sys.platform.startswith("linux"):
+        usage = summary["linux_rusage"]
+        assert set(usage) == {"process", "waited_children"}
+        assert usage["process"]["ru_maxrss"] > 0
+        assert all(value >= 0 for group in usage.values() for value in group.values())

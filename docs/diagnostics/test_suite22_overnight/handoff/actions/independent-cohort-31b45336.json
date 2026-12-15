@@ -1,0 +1,25 @@
+{
+  "review": "Independent static source review, no browser, API or pytest execution.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "pin": "31b4533667b50dbb515a651adb026189692c85e0",
+  "changed_sha256": {
+    "scripts/admin_large_cohort_browser.py": "1462249cca0fc6e27dfbf11c21561b34133fb2706fb272ec374a6fe24cf4c684",
+    "scripts/admin_world_country_checks.py": "5aceb526167e19a580b93d0c2ffe141f3fbb7cd4d403eeee6eae3b0d0f69038a",
+    "tests/application/test_country_roster_browser_links.py": "8b74e0e3d34eb0242957d31324375818d65e8cce608126301208c6d024d7f2fa"
+  },
+  "retained": [
+    "Three original country verification calls.",
+    "Authoritative Saved revision and branch, no prepared prospects by default, exact pagination order and page size, all unique expected player IDs.",
+    "Negative missing identity check, immutable Saved HEAD and World fingerprint."
+  ],
+  "strengthened": [
+    "One scoped href per row with matching API player ID, Run, country, Branch, Saved HEAD, filters and page.",
+    "Exact last profile URL, rendered Overview player ID and Saved revision, matching return target.",
+    "Caller compares initial roster HEAD with the canonical InitialWorld Save. Do not require that old HEAD after two subsequent ranking saves."
+  ],
+  "limits": [
+    "Run URL extraction presumes the generated plain ASCII ID.",
+    "The small ID labels are checked as a flattened ordered sequence. A display_name-only swap or a label moved between rows can escape.",
+    "The checked-in script verifies the return href. The separately reported component replay of the return click is distinct."
+  ]
+}

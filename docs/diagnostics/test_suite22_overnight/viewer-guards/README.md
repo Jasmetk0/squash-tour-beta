@@ -1,5 +1,7 @@
 # Viewer guard qualification
 
+The [subsequent CodeScene refactor and replay](quality.md) cover the later test pin in PR #2227. The evidence below describes the initial qualification.
+
 The five affected Viewer suites keep all 30 original cases, in the same files and order. The candidate adds 67 focused checks. Only test files and evidence change. The scope is the frontend source contract and the client request boundary. No backend, browser, release or billing result is inferred.
 
 | Evidence | Exact identity |

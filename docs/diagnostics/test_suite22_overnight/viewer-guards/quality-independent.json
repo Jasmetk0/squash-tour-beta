@@ -1,0 +1,17 @@
+{
+  "scope": "Independent static comparison only. No checkout changes, runtime tests or workflow claims.",
+  "base": "a5a00f02cfb2e5773c163f8629372ab68e87a40f",
+  "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+  "source_files_changed": 5,
+  "method": "Read complete diff and trace all changed function signatures across web/src. Compare the previous and new parameter data, callers, assertions and direct scope.",
+  "reference_sets_unchanged": {"controls":15,"mutation_rows":37,"get_readers":8},
+  "preserved": [
+    "The three ranking raw sources and Tour dispatcher keep their original parser filenames. The parser checks canonical paths and completeness before consumers use file.text.",
+    "Published No1 and countries still resolve the player branch. Titles and tournaments still resolve the tournament branch.",
+    "Prediction, records stats, published readers, dispatchers and Tour readers require exports. Inner ranking and stats components and ResultMatches keep the former optional export behavior.",
+    "Product Run direct variables, scoped deferred call count, exact query identifiers, keys, callbacks, enabled state, retry and focus settings all agree.",
+    "The browser and roster forms still pair exact opening text with submit and submitJump respectively. Input type, spread, click, onSubmit, required form ancestor and first preventDefault checks remain."
+  ],
+  "limits": "An optional export assertion does not forbid exporting the function. Source shape tests cannot establish reader runtime behavior on their own.",
+  "omissions_found": []
+}

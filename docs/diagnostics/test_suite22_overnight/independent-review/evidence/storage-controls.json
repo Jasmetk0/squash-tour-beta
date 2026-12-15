@@ -1,0 +1,171 @@
+{
+  "lineage": {
+    "cases": [
+      {
+        "case": "self",
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "outcome": "diagnostic_cap"
+      },
+      {
+        "case": "self",
+        "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "outcome": "diagnostic_cap"
+      },
+      {
+        "case": "self",
+        "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+        "outcome": "repeated_revision_rejected"
+      },
+      {
+        "case": "loop",
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "outcome": "diagnostic_cap"
+      },
+      {
+        "case": "loop",
+        "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "outcome": "diagnostic_cap"
+      },
+      {
+        "case": "loop",
+        "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+        "outcome": "repeated_revision_rejected"
+      },
+      {
+        "case": "control",
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "outcome": "passed"
+      },
+      {
+        "case": "control",
+        "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "outcome": "passed"
+      },
+      {
+        "case": "control",
+        "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+        "outcome": "passed"
+      }
+    ],
+    "scope": "Artificial SQLite, exact _lineage AST. Trace stops observed iteration no later than first longer-than-table lineage."
+  },
+  "synthetic_sqlite": {
+    "cases": [
+      {
+        "case": "control",
+        "outcomes": {
+          "2193": [
+            22,
+            16899
+          ],
+          "base": [
+            22,
+            16899
+          ],
+          "guard2193": [
+            22,
+            16899
+          ]
+        }
+      },
+      {
+        "case": "wrong format",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "twenty only",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "bad last prefix",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "empty node set",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "wrong first node",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "wrong middle node",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "wrong last node",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "bad last hash",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "missing parent",
+        "outcomes": {
+          "2193": "KeyError",
+          "base": "KeyError",
+          "guard2193": "AssertionError"
+        }
+      },
+      {
+        "case": "unreferenced under inspected head",
+        "outcomes": {
+          "2193": "AssertionError",
+          "base": "AssertionError",
+          "guard2193": "AssertionError"
+        }
+      }
+    ],
+    "nature": "synthetic SQLite rows, exact selected function AST, no HTTP execution or full envelope authentication",
+    "pins": {
+      "2193": {
+        "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2",
+        "test_sha": "d009b920e85c4ae42aaf9bc3053a385a77a4f47c64c977e61ca8b415b438dc9a"
+      },
+      "base": {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2",
+        "test_sha": "e6e800ccc607b643ca8627ee9f3b559b8f27f65003398f993de515d2a283e4be"
+      },
+      "guard2193": {
+        "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+        "db_sha": "729501763409d7dd9833500e23699ddd01530292c5c1a8d41dd8bab1bd62e2b2",
+        "test_sha": "a7b3cd830196c52a4e8bf54eab5049fd5b89bf8a8fc643dd010272000143dd43"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "label": "changed-marker",
+    "files": [
+      "tests/api/test_saved_v2_digest_reuse_http.py"
+    ],
+    "tree": "6286b89df9f92d2b0f3888e8192d5b7482d95a63",
+    "actual_head": "7b2e89c7a7f05aac0234e17618078acf15aaacad",
+    "live_base": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+    "report": {
+      "BASE_SHA": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+      "HEAD_SHA": "28bc0cd04376e3a2ec0db01ba7d0ec384389b66d",
+      "GITHUB_SHA": "7b2e89c7a7f05aac0234e17618078acf15aaacad",
+      "reason": "test, marker, fixture wiring or assertion changed",
+      "isolated": false,
+      "inputs": "",
+      "before": "",
+      "after": ""
+    }
+  },
+  {
+    "label": "mixed",
+    "files": [
+      "src/beta_engine/application/calendar_tour_service.py",
+      "tests/api/test_saved_v2_digest_reuse_http.py"
+    ],
+    "tree": "12c467805bec94186cc23df902597c281914990d",
+    "actual_head": "38fc4a4e22310fe4bca46f848e14bb3e0b2dae46",
+    "live_base": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+    "report": {
+      "BASE_SHA": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+      "HEAD_SHA": "cfba4501bf4a76f7c1787cb3d65f486da1cc4b5d",
+      "GITHUB_SHA": "38fc4a4e22310fe4bca46f848e14bb3e0b2dae46",
+      "reason": "not exactly one modified digest fixture module",
+      "isolated": false,
+      "inputs": "",
+      "before": "",
+      "after": ""
+    }
+  },
+  {
+    "label": "stale-ref",
+    "files": [
+      "tests/api/test_saved_v2_digest_reuse_http.py"
+    ],
+    "tree": "c91f6163d07ae7158d403ed591d335b09e69ca15",
+    "actual_head": "c786a9e3a221c1cd176fcae9caf3014d87713b37",
+    "live_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "report": {
+      "BASE_SHA": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+      "HEAD_SHA": "250253936fd8d423552f0c5fb0abe1d6ee0a597a",
+      "GITHUB_SHA": "c786a9e3a221c1cd176fcae9caf3014d87713b37",
+      "reason": "live PR base, head or changed file count unavailable or different",
+      "isolated": false,
+      "inputs": "",
+      "before": "",
+      "after": ""
+    }
+  },
+  {
+    "label": "private-fixture",
+    "files": [
+      "tests/api/test_saved_v2_digest_reuse_http.py"
+    ],
+    "tree": "c91f6163d07ae7158d403ed591d335b09e69ca15",
+    "actual_head": "fe0a1cb905bf7f809e1759864ba345c5cbf1c19e",
+    "live_base": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+    "report": {
+      "BASE_SHA": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+      "HEAD_SHA": "c36fff28e815aaf9ea9fc2eec987fe04ea402c1b",
+      "GITHUB_SHA": "fe0a1cb905bf7f809e1759864ba345c5cbf1c19e",
+      "reason": "isolated digest preparation or trivia",
+      "isolated": true,
+      "inputs": "ad078a8d374a49a1399d399df3031879d2d71b1c51b3c23a3a30951eb41fe6d9",
+      "before": "2803d16b922e994b007b4f2eef7ae3ef52e68b11",
+      "after": "9195b228d029f2990a4f064df014a35136db017a"
+    }
+  }
+]

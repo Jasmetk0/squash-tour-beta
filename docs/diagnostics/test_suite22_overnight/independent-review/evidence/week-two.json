@@ -1,0 +1,171 @@
+{
+  "first": {
+    "commit": "3bb106e5b532c523732a19bfd5595958f058288e",
+    "open_writer": {
+      "clone": 122,
+      "live_seed": 122,
+      "revisions_match": true,
+      "seed_sha256": "e58308dacf81216c5ac027a1cc5385bf78c32564dbc6a9442bc4180b97ba8bba",
+      "wal_bytes": 4152
+    },
+    "private_clone_isolation": {
+      "before": 0,
+      "first_modified": 121,
+      "revisions_match": true,
+      "second_after_first_write": 0
+    },
+    "retry": {
+      "error_type": "RunIdentityConflictError",
+      "ok": false
+    },
+    "seed_before_write": {
+      "journal_mode": "wal",
+      "sha256": "e58308dacf81216c5ac027a1cc5385bf78c32564dbc6a9442bc4180b97ba8bba"
+    },
+    "teardown_rejected": false,
+    "wall_s": 254.962
+  },
+  "guarded_read": {
+    "aliases": {
+      "-journal": false,
+      "-shm": false,
+      "-wal": false,
+      "dangling": false,
+      "hardlink": false,
+      "parent_alias": false,
+      "same": false,
+      "symlink": false
+    },
+    "faults": {
+      "control": {
+        "accepted": true,
+        "altered": 1,
+        "clone_quick_check": true,
+        "same_bytes": true,
+        "version": 0
+      },
+      "different_valid_pragma": {
+        "accepted": false,
+        "altered": 1
+      },
+      "header_damage": {
+        "accepted": false,
+        "altered": 1
+      },
+      "interrupted": {
+        "accepted": false,
+        "altered": 1
+      },
+      "truncated": {
+        "accepted": false,
+        "altered": 1
+      }
+    },
+    "implementation": "ad76825b53c9f52774a1510b6a6e7d5f5e2973f788043f5f144353fadb9a60fa",
+    "sqlite": "3.53.1"
+  },
+  "initial_read": {
+    "aliases": {
+      "-journal": false,
+      "-shm": false,
+      "-wal": false,
+      "dangling": false,
+      "hardlink": false,
+      "parent_alias": false,
+      "same": false,
+      "symlink": false
+    },
+    "faults": {
+      "control": {
+        "accepted": true,
+        "altered": 1,
+        "clone_quick_check": true,
+        "same_bytes": true,
+        "version": 0
+      },
+      "different_valid_pragma": {
+        "accepted": true,
+        "altered": 1,
+        "clone_quick_check": true,
+        "same_bytes": false,
+        "version": 122
+      },
+      "header_damage": {
+        "accepted": true,
+        "altered": 1,
+        "clone_quick_check": false,
+        "same_bytes": false,
+        "version": null
+      },
+      "interrupted": {
+        "accepted": false,
+        "altered": 1
+      },
+      "truncated": {
+        "accepted": true,
+        "altered": 1,
+        "clone_quick_check": false,
+        "same_bytes": false,
+        "version": null
+      }
+    },
+    "implementation": "4b695f33508dcac06da10661142bf6297abccb28b2a85b4b2de581e986d3dced",
+    "sqlite": "3.53.1"
+  },
+  "receipt": {
+    "after": {
+      "case": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+      "commit": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "comparison_line": 87,
+      "cpu_s": 242.289,
+      "detected_at_comparison": false,
+      "fault": true,
+      "maxrss_kib": 898460,
+      "observed": 1,
+      "outcome": "Inconclusive complete test, reached Week 3 after the earlier comparison. Original 120s HTTP timeout fired on continuation Save under shared CPU load.",
+      "phases": [
+        [
+          "setup",
+          "passed"
+        ],
+        [
+          "call",
+          "failed"
+        ],
+        [
+          "teardown",
+          "passed"
+        ]
+      ],
+      "pytest_status": 1,
+      "subsequent_failure_line": 115,
+      "wall_s": 882.207
+    },
+    "before": {
+      "assertion_line": 90,
+      "case": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+      "commit": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "cpu_s": 97.5,
+      "detected": true,
+      "fault": true,
+      "maxrss_kib": 703316,
+      "observed": 1,
+      "phases": [
+        [
+          "setup",
+          "passed"
+        ],
+        [
+          "call",
+          "failed"
+        ],
+        [
+          "teardown",
+          "passed"
+        ]
+      ],
+      "pytest_status": 1,
+      "wall_s": 194.933
+    }
+  }
+}

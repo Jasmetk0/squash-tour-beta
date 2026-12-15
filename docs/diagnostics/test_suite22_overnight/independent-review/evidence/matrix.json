@@ -1,0 +1,446 @@
+{
+  "checkout": {
+    "earlier": {
+      "control": true,
+      "hidden_assume-unchanged": true,
+      "hidden_skip-worktree": true,
+      "incomplete_assume-unchanged": true,
+      "incomplete_skip-worktree": true,
+      "restored": true,
+      "visible": false
+    },
+    "later": {
+      "control": true,
+      "hidden_assume-unchanged": false,
+      "hidden_skip-worktree": false,
+      "incomplete_assume-unchanged": false,
+      "incomplete_skip-worktree": false,
+      "restored": true,
+      "visible": false
+    }
+  },
+  "controls": [
+    {
+      "case": "targets",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "case": "reviewed baseline",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "count": 5159,
+      "digest": "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5",
+      "run": 49381009552
+    },
+    {
+      "accepted": false,
+      "case": "byte change",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "same-count replacement in witness",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "removed witness line",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "duplicate witness line",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "CRLF",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "total": 5159
+    },
+    {
+      "accepted": false,
+      "case": "empty witness",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "missing witness",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "historical-49327686198",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "historical-49352475009",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "historical-49381009552",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "historical-49399212682",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "historical-49400903818",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "historical-49401722908",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": true,
+      "case": "control",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "skipped": 5,
+      "total": 5159
+    },
+    {
+      "accepted": false,
+      "case": "replaced non-sentinel",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "replaced sentinel",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "dropped non-sentinel",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "stale checkout",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "different settings",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "unexpected skip",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "missing phase",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "xfail",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "failed subtest",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "contradictory fixture",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "accepted": false,
+      "case": "unexpected collection",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    },
+    {
+      "case": "mixed",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "unknown",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "true",
+        "earth_realism": "true",
+        "fifa_calibration": "true",
+        "frontend": "true",
+        "python_environment": "true",
+        "world_package_security": "true"
+      }
+    },
+    {
+      "case": "partial",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "true",
+        "earth_realism": "true",
+        "fifa_calibration": "true",
+        "frontend": "true",
+        "python_environment": "true",
+        "world_package_security": "true"
+      }
+    },
+    {
+      "case": "unknown mixed",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "true",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "docs-only",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "false",
+        "backend_core": "false",
+        "docs_only": "true",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "web-only",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "false",
+        "backend_core": "false",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "true",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "critical warm read",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "component smoke app",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "renamed path",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "true",
+        "earth_realism": "true",
+        "fifa_calibration": "true",
+        "frontend": "true",
+        "python_environment": "true",
+        "world_package_security": "true"
+      }
+    },
+    {
+      "case": "observed workflow",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "Earth",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "true",
+        "earth_realism": "true",
+        "fifa_calibration": "true",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "gitignore",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "false",
+        "fifa_calibration": "false",
+        "frontend": "false",
+        "python_environment": "false",
+        "world_package_security": "false"
+      }
+    },
+    {
+      "case": "oversize",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "true",
+        "earth_realism": "true",
+        "fifa_calibration": "true",
+        "frontend": "true",
+        "python_environment": "true",
+        "world_package_security": "true"
+      }
+    },
+    {
+      "case": "workflow",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": {
+        "backend": "true",
+        "backend_core": "true",
+        "docs_only": "false",
+        "earth_data": "false",
+        "earth_realism": "true",
+        "fifa_calibration": "false",
+        "frontend": "true",
+        "python_environment": "true",
+        "world_package_security": "true"
+      }
+    },
+    {
+      "case": "TEST",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": true
+    },
+    {
+      "case": "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": false
+    },
+    {
+      "case": "SQUASH_GEN2_CPP_CANONICAL",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": false
+    },
+    {
+      "case": "SQUASH_GEN2_SERIAL_RESULT_BYTES",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": false
+    },
+    {
+      "case": "G2_L5",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": false
+    },
+    {
+      "case": "PYTHONPATH",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "settings_match": false
+    },
+    {
+      "accepted": false,
+      "case": "untracked pytest.ini",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    }
+  ],
+  "nested": {
+    "accepted": 35,
+    "captured_inputs_sha256": "f41dd57f626d2c45e0025cea90f2d6a0bd4e5269bb60e6e44c8530f4aa0fb583",
+    "cases": 172,
+    "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+    "denied": 137,
+    "events_sha256": "f18890a82628a427bed70617d105e42ca7c5ab9927ebf24788508ab17d087cfb",
+    "origin": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "parent_input_counts": {
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": 2,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": 8,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": 7
+    },
+    "scope": "Previous real phase and subtest reports plus external fixed-name capture, linked in the original order by parent. Strict checks use a rehashed private event stream. No execution proof for this candidate.",
+    "suppressed_unreviewed_examples": 30
+  },
+  "settings": {
+    "commit": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "post_check_exit": null,
+    "post_check_phases": {
+      "call:passed": 1,
+      "setup:passed": 1,
+      "teardown:passed": 1
+    },
+    "settings": {
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": "distinguished",
+      "G2_ATTEST_KEY": "rejected",
+      "G2_ATTEST_MANIFEST_OVERRIDE": "rejected",
+      "GLOBAL_SLOT_CALENDAR": "rejected",
+      "GLOBAL_SLOT_PREPARED_DATABASE": "rejected",
+      "GLOBAL_SLOT_PREPARED_V2_DATABASE": "rejected",
+      "NATIVE_GROUP_CALENDAR": "rejected",
+      "PYTEST_ADDOPTS": "distinguished",
+      "SAVED_V2_RESTORE_FIXTURE_DIR": "rejected",
+      "SQUASH_GEN1_DATABASE_URL": "rejected",
+      "SQUASH_LAB_FIXTURE_ROOT": "rejected"
+    }
+  }
+}

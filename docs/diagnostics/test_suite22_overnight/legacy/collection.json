@@ -1,0 +1,92 @@
+{
+  "head": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "pr_base": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+  "pr_head": "71b859334d787f19433ae9d0016e545d54909a3d",
+  "changed_count": 82,
+  "matching_paths": [
+    "tests/api/test_saved_v2_digest_reuse_http.py"
+  ],
+  "nodes": [
+    {
+      "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      "markers": [
+        "parametrize",
+        "long_season",
+        "smoke"
+      ]
+    },
+    {
+      "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      "markers": [
+        "parametrize",
+        "long_season",
+        "smoke"
+      ]
+    },
+    {
+      "node_id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      "markers": [
+        "parametrize",
+        "long_season",
+        "smoke"
+      ]
+    }
+  ],
+  "loaded_test_modules": [
+    "tests/__init__.py",
+    "tests/api/conftest.py",
+    "tests/api/test_admin_player_health_api.py",
+    "tests/api/test_calendar_continuation_flow.py",
+    "tests/api/test_calendar_global_slots.py",
+    "tests/api/test_calendar_health_edit.py",
+    "tests/api/test_calendar_initial_health.py",
+    "tests/api/test_calendar_initial_world_adoption.py",
+    "tests/api/test_calendar_knockout_awards_flow.py",
+    "tests/api/test_calendar_opening_knockout_flow.py",
+    "tests/api/test_calendar_population_sporting_checkpoint.py",
+    "tests/api/test_calendar_signed_knockout_standings_flow.py",
+    "tests/api/test_calendar_sporting_horizon_extension.py",
+    "tests/api/test_calendar_sporting_week_flow.py",
+    "tests/api/test_calendar_standalone_match_flow.py",
+    "tests/api/test_calendar_tour_flow.py",
+    "tests/api/test_native_season_archive_wide.py",
+    "tests/api/test_player_generation_calendar_gate.py",
+    "tests/api/test_saved_revision_history_api.py",
+    "tests/api/test_saved_v2_long_seasons.py",
+    "tests/application/test_run_package_review_acceptance.py",
+    "tests/conftest.py",
+    "tests/support/__init__.py",
+    "tests/support/fax_reference.py"
+  ],
+  "watched_module_opens": [],
+  "loaded_changes": [
+    "src/beta_engine/api/routers/world_talent_preview.py",
+    "src/beta_engine/application/world_talent_preview_service.py",
+    "src/beta_engine/domain/canonical_records.py",
+    "src/beta_engine/domain/matches/content_hash.py",
+    "src/beta_engine/domain/players/calendar_continuation_match.py",
+    "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+    "src/beta_engine/domain/tournaments/native_canonical_knockout.py",
+    "tests/api/conftest.py"
+  ],
+  "scope": "selection of the three exact pytests only, in-process collection, cannot prove absence at execution"
+}

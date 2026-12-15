@@ -1,0 +1,26 @@
+{
+  "archive": {
+    "inventory.json.gz": "d942b6bfe7a5734f44d41589dfd580e86b17bf8b04a6c927010f669c38dec6dd",
+    "summary.json": "3d01f86e63a9289798c7eec05b9b258ea1a68fd0d775a55c28e5b64c351bbe36"
+  },
+  "metrics": {
+    "input_blocks": 29712,
+    "max_rss_kib_largest_process": 186480,
+    "output_blocks": 2384,
+    "system_seconds": 1.4377199999999999,
+    "user_seconds": 25.503657,
+    "wall_seconds": 230.331350509
+  },
+  "pinned": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "raw_json_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+  "retained_inputs": {
+    "critical.txt": "9deb8cd4127f945ae5ff2ebf06d56e3534ea971846633db8223aeaf3b1358c00",
+    "graph-final.json": "66f606ab0dce701d41c314366ae11230e3f5264bcacee68340cd39da09eedcc3",
+    "pytest2.json": "088f72bf2e01ba44c55757f92ce808baaf6dad12b51c2bf818e5eb32a199d749",
+    "verified-observed.json": "86eaefe1d457ce6365efd6c4fa4344bdedf94b4098e148c23a2a68b5e3d16609",
+    "vitest.json": "36f4ef7af9c69bc326e268d738089a698d33efd1b2660a4849c5a54c0515dfda"
+  }
+}

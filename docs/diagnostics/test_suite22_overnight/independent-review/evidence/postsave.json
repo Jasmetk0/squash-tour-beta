@@ -1,0 +1,505 @@
+{
+  "counts": {
+    "2193": {
+      "actual_injections": 3,
+      "detected": 3,
+      "off_route": 3,
+      "undetected": 0
+    },
+    "base": {
+      "actual_injections": 6,
+      "detected": 4,
+      "off_route": 0,
+      "undetected": 2
+    },
+    "guard2193": {
+      "actual_injections": 6,
+      "detected": 6,
+      "off_route": 0,
+      "undetected": 0
+    }
+  },
+  "limits": "Partial W6 diagnostic. No full-season acceptance or timing comparison. Shared CPU, wall includes setup, CPU uses process_time, maxrss_kib is process cumulative including earlier cases. Missing target reads are reported separately.",
+  "method": "Faulty responses changed after real GETs. Rival path executes and saves a second legitimate transition after the first W5 GET. The stale-input probe changes only the command HEAD to the immediate parent revision.",
+  "ordered_visits": [
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "pins": {
+    "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "guard2193": "451e0a21614993859cff9f39b21d26692554fbdd"
+  },
+  "results": {
+    "boundary-head": {
+      "2193": {
+        "boundary_gets": 2,
+        "cpu_s": 48.57,
+        "injected": 1,
+        "maxrss_kib": 902528,
+        "other_commits": 0,
+        "outcome": "boundary GET mismatch",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 171.631
+      },
+      "base": {
+        "boundary_gets": 2,
+        "cpu_s": 60.833,
+        "injected": 1,
+        "maxrss_kib": 951300,
+        "other_commits": 0,
+        "outcome": "injected, passed",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 269.956
+      },
+      "guard2193": {
+        "boundary_gets": 2,
+        "cpu_s": 54.852,
+        "injected": 1,
+        "maxrss_kib": 891284,
+        "other_commits": 0,
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 152.892
+      }
+    },
+    "control": {
+      "2193": {
+        "boundary_gets": 2,
+        "cpu_s": 41.644,
+        "injected": 0,
+        "maxrss_kib": 620376,
+        "other_commits": 0,
+        "outcome": "control passed",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 142.75
+      },
+      "base": {
+        "boundary_gets": 2,
+        "cpu_s": 53.363,
+        "injected": 0,
+        "maxrss_kib": 611500,
+        "other_commits": 0,
+        "outcome": "control passed",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 370.613
+      },
+      "guard2193": {
+        "boundary_gets": 2,
+        "cpu_s": 50.936,
+        "injected": 0,
+        "maxrss_kib": 631876,
+        "other_commits": 0,
+        "outcome": "control passed",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 174.274
+      }
+    },
+    "first-head": {
+      "2193": {
+        "boundary_gets": 0,
+        "cpu_s": 19.318,
+        "injected": 1,
+        "maxrss_kib": 507852,
+        "other_commits": 0,
+        "outcome": "receipt mismatch",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 1,
+        "wall_s": 73.083
+      },
+      "base": {
+        "boundary_gets": 2,
+        "cpu_s": 49.927,
+        "injected": 1,
+        "maxrss_kib": 618192,
+        "other_commits": 0,
+        "outcome": "injected, passed",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 221.856
+      },
+      "guard2193": {
+        "boundary_gets": 0,
+        "cpu_s": 21.809,
+        "injected": 1,
+        "maxrss_kib": 526256,
+        "other_commits": 0,
+        "outcome": "receipt mismatch",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 1,
+        "wall_s": 87.39
+      }
+    },
+    "rival-save": {
+      "2193": {
+        "boundary_gets": 0,
+        "cpu_s": 37.657,
+        "injected": 1,
+        "maxrss_kib": 828848,
+        "other_commits": 1,
+        "outcome": "stale input 409",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 223.995
+      },
+      "base": {
+        "boundary_gets": 0,
+        "cpu_s": 38.68,
+        "injected": 1,
+        "maxrss_kib": 741920,
+        "other_commits": 1,
+        "outcome": "season transition required 409",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            6
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 91.857
+      },
+      "guard2193": {
+        "boundary_gets": 0,
+        "cpu_s": 37.499,
+        "injected": 1,
+        "maxrss_kib": 838948,
+        "other_commits": 1,
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 1,
+        "wall_s": 136.331
+      }
+    },
+    "second-clock": {
+      "2193": {
+        "boundary_gets": 2,
+        "cpu_s": 45.258,
+        "injected": 0,
+        "maxrss_kib": 764232,
+        "other_commits": 0,
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 166.79
+      },
+      "base": {
+        "boundary_gets": 2,
+        "cpu_s": 55.136,
+        "injected": 1,
+        "maxrss_kib": 758592,
+        "other_commits": 0,
+        "outcome": "external prefix clock assertion",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 318.27
+      },
+      "guard2193": {
+        "boundary_gets": 0,
+        "cpu_s": 23.782,
+        "injected": 1,
+        "maxrss_kib": 662156,
+        "other_commits": 0,
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 2,
+        "wall_s": 113.283
+      }
+    },
+    "second-flag": {
+      "2193": {
+        "boundary_gets": 2,
+        "cpu_s": 48.591,
+        "injected": 0,
+        "maxrss_kib": 662072,
+        "other_commits": 0,
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 203.975
+      },
+      "base": {
+        "boundary_gets": 0,
+        "cpu_s": 24.351,
+        "injected": 1,
+        "maxrss_kib": 712600,
+        "other_commits": 0,
+        "outcome": "clock GET lost Saved flag",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 2,
+        "wall_s": 92.845
+      },
+      "guard2193": {
+        "boundary_gets": 0,
+        "cpu_s": 26.381,
+        "injected": 1,
+        "maxrss_kib": 688336,
+        "other_commits": 0,
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "visits": [],
+        "w5_saved_gets": 2,
+        "wall_s": 94.247
+      }
+    },
+    "third-head": {
+      "2193": {
+        "boundary_gets": 2,
+        "cpu_s": 51.108,
+        "injected": 0,
+        "maxrss_kib": 768960,
+        "other_commits": 0,
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "w5_saved_gets": 1,
+        "wall_s": 216.18
+      },
+      "base": {
+        "boundary_gets": 0,
+        "cpu_s": 28.421,
+        "injected": 1,
+        "maxrss_kib": 864288,
+        "other_commits": 0,
+        "outcome": "stale input 409",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 166.64
+      },
+      "guard2193": {
+        "boundary_gets": 0,
+        "cpu_s": 31.79,
+        "injected": 1,
+        "maxrss_kib": 770032,
+        "other_commits": 0,
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "w5_saved_gets": 3,
+        "wall_s": 116.977
+      }
+    }
+  },
+  "scope": "Real HTTP and SQLite run_to_season_end from a W4 snapshot through W5 and W6 to S2W1. External prefix assertion stands in for the full two-season visited-week assertion. Fresh SQLite backup per case.",
+  "seed": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "format": "saved_v2.rope.1",
+    "revisions": 17,
+    "sha256": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+    "width": 6
+  },
+  "stale_only": {
+    "changed_fields": [
+      "expected_saved_head"
+    ],
+    "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+    "cpu_s": 14.42,
+    "endpoints": {
+      "execute": {
+        "code": "calendar_tour_conflict",
+        "status": 409,
+        "unchanged_dump": true,
+        "unchanged_get": true
+      },
+      "preview": {
+        "code": "calendar_tour_conflict",
+        "status": 409,
+        "unchanged_dump": true,
+        "unchanged_get": true
+      }
+    },
+    "initial_dump_sha256": "abc38143769f195783e691474d1b0f7692104b705cba9bec47cb1c75151c91ad",
+    "maxrss_kib": 465452,
+    "same_valid_retry": true,
+    "seed": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+    "valid_preview": 200,
+    "wall_s": 53.233
+  }
+}

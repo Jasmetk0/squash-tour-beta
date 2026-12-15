@@ -150,6 +150,20 @@ The original inventory commit `caa881e713cb48a8d0298aafc7ee1c9ab1002bcf` passed 
 
 The quality review follow-up retains those 13 test identities and adds four diagnostics covering CLI arguments, committed versus scratch input, nonregular files and workflow syntax. The historical totals above apply to their stated revisions.
 
+The [quality follow-up](qa-identity.json) collected 7,916 cases across both
+pytest roots and 5,176 by default under the critical marker. The candidate
+adds 17 diagnostic cases to the baseline. Its default critical count happens
+to equal the number of originally marked cases across both roots. Those
+are different sets. The extra Earth cases still need their own discovery fix.
+All original ordered bindings and markers survived filtering the additions.
+The [CLI probes](qa-cli.json) and [archive check](qa-archive-check.json)
+record the exact pins. The [last replay](replay-qa2.json) at generator
+`20aca466b80c8af3e293ecb8db6028b36e35d93f` rebuilt the archive and
+manifest byte for byte from the retained collections. The delivery commit
+`8313ebf038f6e255e5e0ccdd96ec06efb32d3ac4` has the same tree,
+`7610a9932e7993a3b96ad2ed519afa6212cd95ca`. Its 17 focused tests passed.
+No earlier archived pass is transferred to a later revision.
+
 ## Reproduction on a trusted Linux checkout
 
 Use an isolated, complete Git checkout. Collection imports project code and frontend setup, so run only with trusted sources. The version manifest records CPython, pytest, PyYAML, Node, TypeScript, Vitest and lock hashes. The local Node version differs from the hosted Node 20 job. This inventory makes no hosted frontend pass claim.

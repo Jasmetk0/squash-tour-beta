@@ -155,3 +155,15 @@ authenticated environment receipt. Retain all three invocations. Before
 consolidation, compare exact ordered outcomes and real fault detection on
 the actual width-specific job inputs, including the independent Saved v2
 digest path. Keep the full manual matrix.
+
+## Inventory pilot
+
+[Run 49425682271](49425682271.json) tested the first #2217 draft
+`e276d4d82d52b9d33035219471c52c5db9589f9f` as
+`af71238e1b65a85b03bfeb0448fc2f88492e6f48`. All original cases and
+outcomes were present along with 13 passing diagnostics. The workflow
+completed in 3,475 s with 11,914 s of job execution. The last-finishing
+shard waited 1,512 s and ran for 1,034 s. These results belong to the
+initial revision. Consult [the input PR snapshot](input-checks.json)
+for historical checks on the source references. For any later review,
+refresh the live base and verify the actual parents of the tested commit.

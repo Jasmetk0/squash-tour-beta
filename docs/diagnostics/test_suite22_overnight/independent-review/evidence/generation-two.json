@@ -1,0 +1,24 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "618a03c6816a942c348f7145e0d8f4d11199274a",
+  "changes": {
+    ".github/workflows/gen2-internal.yml": "M",
+    "tests/api/gen2_season_pair.py": "A",
+    "tests/api/test_gen2_season_parity.py": "A",
+    "tools/probe_gen2_completed_seasons.py": "A"
+  },
+  "preserved_workflow_lines": 48,
+  "review": [
+    "Real W6 Saved v2 source, stock branch and L5 migration share an initial HEAD. Both HTTP servers execute positive and refused operations through the first rollover.",
+    "There is an actual historical receipt retry, altered seed refusal, stale HEAD refusal, damaged ancestor and unchanged-state checks. Gen I restore is HTTP, L5 restore is a direct runtime call in a fresh process.",
+    "Cold L5 restarts check draft_version 0 and retain all other fields. The next-season W2 completed-season discrepancy remains a separate diagnostic and is outside the green contract.",
+    "The source adds a manual trigger and an extra pytest invocation. Existing acceptance steps are retained. The 18-minute hosted budget requires measurement."
+  ],
+  "scope": "Source locations, preserved workflow lines and lack of pre-existing test or production edits only. Execution results belong to the separate parity campaign.",
+  "sha256": {
+    ".github/workflows/gen2-internal.yml": "e4bb0b9ef76f91a3e4e7c00d43c2f00d6e101db86b0e8479c7ac98a9cc1c063f",
+    "tests/api/gen2_season_pair.py": "ef444d5668c9ee45369e00f65df4ec9b49eb8570c24995ee092a292acdb9edfb",
+    "tests/api/test_gen2_season_parity.py": "7fb4c5325e7a945b57cd7fddcdb16fdd30f12774a0b81d2c92a974c4c479aaaf",
+    "tools/probe_gen2_completed_seasons.py": "edc4a4a3405532d74f7e269a9a22caf0ebed7c23db59fa7bf18663585dd747fe"
+  }
+}

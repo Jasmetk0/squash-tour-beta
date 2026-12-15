@@ -1,0 +1,212 @@
+{
+  "assessment": [
+    "Real stock Gen I HTTP, independent tmp_path with fresh run and branch per width. The calendar starts at the last year-week and the score policy uses that width for award validity. Local world data uses official_fax_world and the visible planning sequence extends through week three.",
+    "Both cases enforce nonpublication, seven played results and eight awards, multiple refusals, idempotent retry, unchanged collision dump, five forged payloads, exact replay and four Restore targets. Neither case migrates to L5.",
+    "No direct shared mutable fixture was found. Consecutive 52 then 80 execution currently shares interpreter state. Separate processes could hide cross-width contamination keyed only by reused run, branch or command names. That behavior has not been exercised under a split.",
+    "Preserve the whole-module guard. A future narrow exception would require own and reversed order, isolated and parallel checks with deterministic result comparisons, fault equivalence and exact ID, fixture and marker contracts.",
+    "Both scheduler and strict verifier, legacy archive loader, cost calibration and setup attribution must agree on any future exception. Every extra, renamed, missing or substituted ID and every unrelated module split must still fail closed or revert to the complete module without weakening the baseline witness."
+  ],
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "collection": [
+    [
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+      [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      [
+        "parametrize",
+        "pr_critical"
+      ]
+    ],
+    [
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+      [
+        "tmp_path_factory",
+        "tmp_path",
+        "request",
+        "width"
+      ],
+      [
+        "parametrize",
+        "pr_critical"
+      ]
+    ]
+  ],
+  "contract_counts": {
+    "api_servers_same_interpreter": 2,
+    "assertion_sites": 52,
+    "direct_request_sites": 31,
+    "negative_payloads": [
+      "award",
+      "wins",
+      "wrong-origin",
+      "unplayed-event",
+      "downgrade"
+    ],
+    "restore_calls": 4,
+    "save_continuation_calls": 5
+  },
+  "matrix": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+  "observations": [
+    {
+      "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "events_sha256": "a137268864469c67b1d6bb75cd3cb2b53cd95a8c63c8a87e8ad3325e80b5acd8",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 550.918254048,
+          "setup": 0.003130473,
+          "teardown": 0.00018627
+        },
+        "80": {
+          "call": 599.907893246,
+          "setup": 0.000933597,
+          "teardown": 0.000217187
+        }
+      },
+      "pr": 2190,
+      "run": 49327686198,
+      "shard": 0,
+      "total": 1150.830615
+    },
+    {
+      "checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "events_sha256": "208918b8ad59490c2eea092c5d296defa0694cbbfc30603ae6af79d4d4ff55d8",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 492.121034449,
+          "setup": 0.005449797,
+          "teardown": 0.000171177
+        },
+        "80": {
+          "call": 540.766652979,
+          "setup": 0.000893455,
+          "teardown": 0.000183827
+        }
+      },
+      "pr": 2189,
+      "run": 49352475009,
+      "shard": 0,
+      "total": 1032.894386
+    },
+    {
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "events_sha256": "f9bfbb3677d91ed1fabfc0b64a4e685f44b074171728fa5f40094857efccb686",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 460.81858381,
+          "setup": 0.002606955,
+          "teardown": 0.000170919
+        },
+        "80": {
+          "call": 519.668150277,
+          "setup": 0.000885647,
+          "teardown": 0.000203977
+        }
+      },
+      "pr": 2192,
+      "run": 49381009552,
+      "shard": 0,
+      "total": 980.490602
+    },
+    {
+      "checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "events_sha256": "3e1c5b5d095d477cde644a3f11aeecfe99d61cf7e1afa5ae66681a52a2484e67",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 443.823577052,
+          "setup": 0.002496274,
+          "teardown": 0.000162583
+        },
+        "80": {
+          "call": 491.769929082,
+          "setup": 0.00071487,
+          "teardown": 0.000185799
+        }
+      },
+      "pr": 2193,
+      "run": 49399212682,
+      "shard": 0,
+      "total": 935.597066
+    },
+    {
+      "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "events_sha256": "561b66d76fa7bf7d3ca7ab64f3bfb28cf3c2ef1bbf8ca634057621c384ab58cc",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 495.680188202,
+          "setup": 0.005513509,
+          "teardown": 0.000174157
+        },
+        "80": {
+          "call": 525.343044177,
+          "setup": 0.000877282,
+          "teardown": 0.000181207
+        }
+      },
+      "pr": 2194,
+      "run": 49400903818,
+      "shard": 0,
+      "total": 1021.029979
+    },
+    {
+      "checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "events_sha256": "e6aca6aa100bd975ef7e076abb0d6850c9ffb2330e45179e3fc6001a479a7d37",
+      "only_two_on_shard": true,
+      "order": [
+        52,
+        80
+      ],
+      "phases_seconds": {
+        "52": {
+          "call": 514.273988254,
+          "setup": 0.002965987,
+          "teardown": 0.000181843
+        },
+        "80": {
+          "call": 562.737721082,
+          "setup": 0.000984789,
+          "teardown": 0.000217933
+        }
+      },
+      "pr": 2195,
+      "run": 49401722908,
+      "shard": 0,
+      "total": 1077.01606
+    }
+  ],
+  "ordered_sha256": "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+  "proposed": "c827548a1d7ebf9b60070289402df972a00acf34",
+  "scheduler_guard": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7",
+  "scope": "Static review and existing logged executions only. No split activation or timing claim for a split.",
+  "source_sha256": "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
+  "w2": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+  "whole_module_hint_seconds": 958.044
+}

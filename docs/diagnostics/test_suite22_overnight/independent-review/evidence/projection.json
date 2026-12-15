@@ -1,0 +1,82 @@
+{
+  "2195": {
+    "actual": [
+      {
+        "alias_paths": 0,
+        "commit": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "equal": true,
+        "graph": {
+          "dataclass": 69,
+          "dict": 42963,
+          "list": 127,
+          "pydantic": 42664,
+          "set": 42664
+        },
+        "hints": 92,
+        "mutable_alias_paths_equal": true,
+        "seed": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+        "shared_mutables_new": 0,
+        "shared_mutables_old": 0,
+        "shared_tuples_new": 5337,
+        "shared_tuples_old": 9739,
+        "unknown": []
+      },
+      {
+        "commit": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "fresh_http_equal": true,
+        "maxrss_kib": 729180,
+        "next_hit_equal": true,
+        "wall_s": 31.569
+      }
+    ],
+    "alias_models": {
+      "commit": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "cyclic_tuple": true,
+      "fields_first": true,
+      "fields_last": true,
+      "immutable_tuple_equal": true,
+      "private_extra_and_custom_hooks": true,
+      "shared_immutable_tuple_alias_in_copy": false
+    }
+  },
+  "base": {
+    "actual": [
+      {
+        "alias_paths": 0,
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "equal": true,
+        "graph": {
+          "dataclass": 69,
+          "dict": 42963,
+          "list": 127,
+          "pydantic": 42664,
+          "set": 42664
+        },
+        "hints": 92,
+        "mutable_alias_paths_equal": true,
+        "seed": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+        "shared_mutables_new": 0,
+        "shared_mutables_old": 0,
+        "shared_tuples_new": 9739,
+        "shared_tuples_old": 9739,
+        "unknown": []
+      },
+      {
+        "commit": "642e209574408af660c8c44713e6e6133812aad9",
+        "fresh_http_equal": true,
+        "maxrss_kib": 717948,
+        "next_hit_equal": true,
+        "wall_s": 22.594
+      }
+    ],
+    "alias_models": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "cyclic_tuple": true,
+      "fields_first": true,
+      "fields_last": true,
+      "immutable_tuple_equal": true,
+      "private_extra_and_custom_hooks": true,
+      "shared_immutable_tuple_alias_in_copy": true
+    }
+  }
+}

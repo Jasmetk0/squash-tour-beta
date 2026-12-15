@@ -1,0 +1,228 @@
+{
+  "copies": [
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 49.145,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "34d82b1edef9dfb7064747bbe4fd157d19801b173dfe869a6ce86250a0aaff42",
+      "module": "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "6313773fc635154058cca16d983dfb8e6fe0dd337bc9d3361fa91135db8a2378",
+        "identities": 50,
+        "kinds": {
+          "builtins.NoneType": 4,
+          "builtins.bool": 15,
+          "builtins.dict": 19,
+          "builtins.float": 13,
+          "builtins.int": 26,
+          "builtins.list": 31,
+          "builtins.str": 244
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 26.431,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "62d97614ffeed1e516b4312e9efd423b3122a687a2e66583d578edb27391ac06",
+      "module": "tests/application/test_fifa_country_calibration_signals.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {
+          "builtins.dict": 1750
+        },
+        "graph": "919befbd239353fedc7798d6c4fcbaaf8ffcbd56b01cbac55a2485dbe073a5b0",
+        "identities": 5533,
+        "kinds": {
+          "builtins.NoneType": 4022,
+          "builtins.bool": 1,
+          "builtins.dict": 2018,
+          "builtins.float": 3240,
+          "builtins.int": 5666,
+          "builtins.list": 3515,
+          "builtins.str": 45686
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 25.148,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "e02b8740e09f9b0338b69e0c13b227741712f8de0e421eb0502ad413f621a34b",
+      "module": "tests/application/test_fifa_dimension_evidence_scores.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "bdb8d837809ceeb37d832191ccdaeab91834194acc6b25c2b9782d495130b985",
+        "identities": 7533,
+        "kinds": {
+          "builtins.NoneType": 2627,
+          "builtins.bool": 1504,
+          "builtins.dict": 3528,
+          "builtins.float": 5643,
+          "builtins.int": 767,
+          "builtins.list": 4005,
+          "builtins.str": 34142
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 24.097,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "1e8b88f3237a0bd6ff46ad2f1862fbead63667be1d3cb8d295521b4059fea5f4",
+      "module": "tests/application/test_fifa_dimension_score_prototype_audit.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "b3ba2091fa365f19e7a8267c87ce10183e55a1ae742bdb3c9b594be35b487895",
+        "identities": 229,
+        "kinds": {
+          "builtins.bool": 22,
+          "builtins.dict": 92,
+          "builtins.float": 292,
+          "builtins.int": 62,
+          "builtins.list": 137,
+          "builtins.str": 925
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 16.363,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "bedd65ee54dbdd00e16284e5e4a23a4eb85128cdc5befea0230e2688b6eedcb0",
+      "module": "tests/application/test_fifa_observation_identity_resolutions.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "b5f1d3b2238b0e1f1df95857766723f26481197457228456db84dc648d8c2d49",
+        "identities": 5151,
+        "kinds": {
+          "beta_engine.application.earth_research_identity.EarthObservationIdentityResolution": 1285,
+          "beta_engine.application.earth_research_identity.EarthObservationIdentityResolutionSet": 2,
+          "builtins.NoneType": 3634,
+          "builtins.dict": 1290,
+          "builtins.int": 247,
+          "builtins.list": 1287,
+          "builtins.set": 1287,
+          "builtins.str": 36024
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 25.124,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "eac7f55ac97d8c9ac7f6f7f42cdc93459231702d60a457c5206700564f627e36",
+      "module": "tests/application/test_fifa_prototype_signal_audit.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "ebdcc16ae220da2f874a234328aa06ac5019489096e19ce30a44afb5f8a8dc20",
+        "identities": 311,
+        "kinds": {
+          "builtins.bool": 1,
+          "builtins.dict": 121,
+          "builtins.float": 393,
+          "builtins.int": 162,
+          "builtins.list": 190,
+          "builtins.str": 1538
+        }
+      }
+    },
+    {
+      "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+      "cpu_seconds": 25.236,
+      "equal": [
+        true,
+        true
+      ],
+      "fingerprint": "cec58625cce5a37efc52bd5471f0bcb9515ac4ca136bd45cdc3d4b0fe9ccc0ac",
+      "module": "tests/application/test_fifa_structural_feature_hypotheses.py",
+      "mutable_shared_counts": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "aliases": {},
+        "graph": "33ffc23e2c929d6ee726529cf810472a38596fa1f4c0bfc95a27763f8c2ecee6",
+        "identities": 49,
+        "kinds": {
+          "builtins.bool": 3,
+          "builtins.dict": 42,
+          "builtins.float": 80,
+          "builtins.int": 40,
+          "builtins.list": 7,
+          "builtins.str": 252
+        }
+      }
+    }
+  ],
+  "earth": {
+    "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+    "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+    "identical_assert_ast": 69,
+    "identical_request_and_driver_call_site_ast": 30,
+    "new_sha256": "7c3739ecb5062f70409fc908a626238170083e64e19b469a6cff744033daee7c",
+    "old_sha256": "69c85c92d00731091c4d74c0945e3caf9e7ed6364f0b1dfc3da7247f100536f9",
+    "source": "tests/application/test_earth_world_package_run_integration.py",
+    "unchanged_test_functions": [
+      "test_earth_package_survives_real_run_generation_weeks_reopen_and_forks",
+      "test_fifa_earth_small_run_can_fork_and_continue_independently"
+    ]
+  },
+  "structural": {
+    "assertions": 246,
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "commit": "4f3cdc29642c312c64b47eb37a04880184b11782",
+    "raises": 3,
+    "total": 36,
+    "uses_fixture": 27
+  }
+}

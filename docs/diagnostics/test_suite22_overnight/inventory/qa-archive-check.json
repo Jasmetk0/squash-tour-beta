@@ -1,0 +1,27 @@
+{
+  "verified_against": [
+    "e276d4d82d52b9d33035219471c52c5db9589f9f",
+    "23141c31171b9385ec4447fd2a967f19d750ace3",
+    "8ceedd47e3752858cddf77ef4b22163e95adae32"
+  ],
+  "archive": {
+    "git_blob": "6eadd334b5201e75f291e9df92a8317b11641f6f",
+    "length": 1190823,
+    "sha256": "d942b6bfe7a5734f44d41589dfd580e86b17bf8b04a6c927010f669c38dec6dd",
+    "expanded_length": 9976466,
+    "expanded_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2"
+  },
+  "summary": {
+    "length": 2662,
+    "sha256": "3d01f86e63a9289798c7eec05b9b258ea1a68fd0d775a55c28e5b64c351bbe36"
+  },
+  "replay": "Stable local generator during final validation. Actual source graph and both baseline Python collections, same independent pinned Vitest list, 573 verified timing modules, four matching read queries. Output restrictions and frontend entry checks verified separately.",
+  "cost": {
+    "wall_seconds": 209.190024992,
+    "user_seconds": 43.712581,
+    "system_seconds": 2.896137,
+    "max_rss_kib_largest_process": 303872,
+    "input_blocks": 251736,
+    "output_blocks": 2544
+  }
+}

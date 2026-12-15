@@ -1,0 +1,1956 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "context": {
+    "151979349580": {
+      "calendar": 61,
+      "command": 28,
+      "event": "native_global_slots_acceptance",
+      "name": "Global slots W61 / order / Save / retry / native fork / worker",
+      "run": 49381009065,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11 editable install with pytest",
+      "type": "global",
+      "visible": 28
+    },
+    "151979349820": {
+      "calendar": 80,
+      "command": 28,
+      "event": "native_global_slots_acceptance",
+      "name": "Global slots W80 / order / Save / retry / native fork / worker",
+      "run": 49381009065,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11 editable install with pytest",
+      "type": "global",
+      "visible": 28
+    },
+    "151979349926": {
+      "calendar": 52,
+      "command": 28,
+      "event": "native_global_slots_acceptance",
+      "name": "Global slots W52 / order / Save / retry / native fork / worker",
+      "run": 49381009065,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11 editable install with pytest",
+      "type": "global",
+      "visible": 28
+    },
+    "151979350808": {
+      "canonical": "verify",
+      "command": 4,
+      "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+      "run": 49381009431,
+      "runner": [
+        "ubuntu-24.04-arm"
+      ],
+      "setup": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+      "type": "hybrid",
+      "visible": 4,
+      "workers": 0
+    },
+    "151979351418": {
+      "canonical": "verify",
+      "command": 4,
+      "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+      "run": 49381009431,
+      "runner": [
+        "windows-2022"
+      ],
+      "setup": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+      "type": "hybrid",
+      "visible": 4,
+      "workers": 0
+    },
+    "151979351591": {
+      "canonical": "verify",
+      "command": 4,
+      "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+      "run": 49381009431,
+      "runner": [
+        "ubuntu-24.04"
+      ],
+      "setup": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+      "type": "hybrid",
+      "visible": 4,
+      "workers": 0
+    },
+    "151979353643": {
+      "command": 4,
+      "event": "pull_request",
+      "name": "integration",
+      "run": 49381009744,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11.16 fast-ci-linux",
+      "type": "internal",
+      "visible": 2,
+      "workers": 0
+    },
+    "151979997855": {
+      "command": 33,
+      "environment_baseline": "skipped",
+      "event": "tournament_config_acceptance or browser_authority_structure_acceptance",
+      "name": "Backend preflight",
+      "run": 49381009552,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11 fast-ci-linux isolated venv",
+      "type": "preflight",
+      "visible": 6
+    },
+    "151979998046": {
+      "command": 32,
+      "event": "test_suite_preflight",
+      "name": "Focused backend preflight / Focused native and deterministic contracts",
+      "run": 49381009552,
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "setup": "Python 3.11.16 fast-ci-linux",
+      "type": "focused",
+      "visible": 6,
+      "workers": 0
+    }
+  },
+  "critical_checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+  "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+  "limits": "Direct IDs visible in available log fragments are separated from expected IDs reconstructed from successful whole-module commands. Quiet pytest reports do not establish exhaustive outcomes. Repeated node names do not establish identical inputs, environments or gate roles. Phase totals cover critical-side observed time only, including fixture costs, and are not savings.",
+  "nodes": {
+    "tests/api/test_calendar_global_slots.py::test_batch_matches_reverse_order_save_and_engine_free_reads": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_cached_native_final_replay_keeps_actual_sources_engine_and_read_only_boundary": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_confirmed_save_projection_binds_the_entire_actual_payload[False]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "changed_metadata"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_confirmed_save_projection_binds_the_entire_actual_payload[True]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "changed_metadata"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_execution_inspection_uses_independent_postwrite_context_and_atomic_retry[coupled-write]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "failure"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_execution_inspection_uses_independent_postwrite_context_and_atomic_retry[projection]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "failure"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_first_global_edition_after_birth_keeps_the_actual_native_root": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_full_simulation_uses_slot_children_and_frozen_target": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_global_draft_read_projects_only_verified_run_and_falls_back_on_changed_bytes": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_global_save_verifies_actual_append_before_install_and_rejects_changed_ancestor": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_incremental_checkpoint_hash_is_the_original_full_canonical_hash": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_metadata_only_global_history_keeps_payload_until_physical_gates_finish": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[canonical]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "mode"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[noncanonical-encoding]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "mode"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[private-mutation]": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "mode"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_partial_source_public_fork_is_independent": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_real_overlapping_slots_save_restart_and_points": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_replayed_tour_value_is_private_and_bound_to_complete_actual_state": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_restore_partial_slot_retains_accepted_result_and_exact_retry": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_retry_concurrent_stale_rollback_and_rehashed_slot": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_same_player_collision_blocks_only_affected_matches": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_save_projection_declines_external_sources_calendar_and_completed_seasons": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component": {
+      "critical": {
+        "phase_seconds": 40.409508984,
+        "seconds": {
+          "call": 7.343724325000039,
+          "setup": 33.065641528000015,
+          "teardown": 0.00014313099995888479
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]": {
+      "critical": {
+        "phase_seconds": 16.498211712,
+        "seconds": {
+          "call": 16.497282606,
+          "setup": 0.0007843829999956142,
+          "teardown": 0.0001447229999484989
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "limited_budget"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]": {
+      "critical": {
+        "phase_seconds": 7.704096832,
+        "seconds": {
+          "call": 7.70317547500008,
+          "setup": 0.0007604900000615089,
+          "teardown": 0.00016086699997686082
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch",
+        "limited_budget"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "parametrize",
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_tournament_result_hash_reuses_only_identical_match_encodings": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots_v2",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_verified_working_health_reuses_only_the_complete_unchanged_history": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request",
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_calendar_global_slots.py::test_version_directed_global_decode_preserves_strict_union_validation": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979349580",
+        "151979349820",
+        "151979349926"
+      ]
+    },
+    "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback": {
+      "fixtures": [
+        "tmp_path_factory",
+        "prepared_slots_w52",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ],
+      "markers": [
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ]
+    },
+    "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback": {
+      "critical": {
+        "phase_seconds": 0.099700786,
+        "seconds": {
+          "call": 0.09932281900000817,
+          "setup": 8.765000006860646e-05,
+          "teardown": 0.00029031700000814453
+        },
+        "shard": 8
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979350808",
+        "151979351418",
+        "151979351591"
+      ],
+      "markers": [
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ]
+    },
+    "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution": {
+      "critical": {
+        "phase_seconds": 0.00113387,
+        "seconds": {
+          "call": 0.0007122109999500026,
+          "setup": 0.0003198050000037256,
+          "teardown": 0.00010185400003592804
+        },
+        "shard": 8
+      },
+      "fixtures": [
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [
+        "151979350808",
+        "151979351418",
+        "151979351591"
+      ],
+      "markers": [
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ]
+    },
+    "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped": {
+      "critical": {
+        "phase_seconds": 50.973095653,
+        "seconds": {
+          "call": 1.62825674599992,
+          "setup": 49.34470430800002,
+          "teardown": 0.0001345989999208541
+        },
+        "shard": 8
+      },
+      "fixtures": [
+        "prepared_slots",
+        "tmp_path_factory",
+        "native_slot",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ],
+      "markers": [
+        "pr_critical",
+        "smoke"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979350808",
+        "151979351418",
+        "151979351591",
+        "151979353643",
+        "151979998046"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_browser_setup_authorities_are_confirmed_by_admin_controls[False]": {
+      "critical": {
+        "phase_seconds": 0.011452576,
+        "seconds": {
+          "call": 0.01099021699997138,
+          "setup": 0.0003488460000653504,
+          "teardown": 0.00011351299997386377
+        },
+        "shard": 10
+      },
+      "fixtures": [
+        "hybrid_preparation"
+      ],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_browser_setup_authorities_are_confirmed_by_admin_controls[True]": {
+      "critical": {
+        "phase_seconds": 0.009840899,
+        "seconds": {
+          "call": 0.0093912239999554,
+          "setup": 0.0003390969999372828,
+          "teardown": 0.00011057799997615803
+        },
+        "shard": 10
+      },
+      "fixtures": [
+        "hybrid_preparation"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_click_guard_distinguishes_modes_and_ignores_unclicked_strings[False]": {
+      "critical": {
+        "phase_seconds": 0.00074016,
+        "seconds": {
+          "call": 0.0003034699999489021,
+          "setup": 0.00034184200001163845,
+          "teardown": 9.48480000033669e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [
+        "hybrid_preparation"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_click_guard_distinguishes_modes_and_ignores_unclicked_strings[True]": {
+      "critical": {
+        "phase_seconds": 0.000625984,
+        "seconds": {
+          "call": 0.00021334999996724946,
+          "setup": 0.0003211130000408957,
+          "teardown": 9.152099994480523e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [
+        "hybrid_preparation"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_group_match_days_final_table_and_save_are_exercised_through_real_ui": {
+      "critical": {
+        "phase_seconds": 0.010635461,
+        "seconds": {
+          "call": 0.010450934000004963,
+          "setup": 9.908599997743295e-05,
+          "teardown": 8.544100001017796e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_group_setup_authorities_have_no_direct_http_post_bypass": {
+      "critical": {
+        "phase_seconds": 0.009593253,
+        "seconds": {
+          "call": 0.009390252000002874,
+          "setup": 0.00011776099995586264,
+          "teardown": 8.523999997578358e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_completed_group_browser_saves_and_restarts_before_final_table": {
+      "critical": {
+        "phase_seconds": 0.012274167,
+        "seconds": {
+          "call": 0.012061759000062011,
+          "setup": 0.00012674800007062004,
+          "teardown": 8.565999996790197e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_group_browser_reads_the_frozen_table_in_admin_after_sporting_save": {
+      "critical": {
+        "phase_seconds": 0.009559389,
+        "seconds": {
+          "call": 0.009371485999963625,
+          "setup": 0.0001028729999461575,
+          "teardown": 8.50300000365678e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_group_browser_reconstruction_commits_authentic_match_and_replays_after_restart": {
+      "critical": {
+        "phase_seconds": 0.008924807,
+        "seconds": {
+          "call": 0.008711046000030365,
+          "setup": 0.00012695800000983581,
+          "teardown": 8.680300004471064e-05
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855"
+      ]
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_cached_seed_text_derivation_equals_the_reference_function": {
+      "critical": {
+        "phase_seconds": 0.012206167,
+        "seconds": {
+          "call": 0.01209051000000727,
+          "setup": 5.470700000387296e-05,
+          "teardown": 6.0950000033699325e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_deferred_check_applies_once_and_only_to_the_created_type": {
+      "critical": {
+        "phase_seconds": 0.000199284,
+        "seconds": {
+          "call": 8.846699995501695e-05,
+          "setup": 6.0584000038943486e-05,
+          "teardown": 5.023300002449105e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_each_restart_is_sampled_once_and_reused_by_the_timeline": {
+      "critical": {
+        "phase_seconds": 0.083071708,
+        "seconds": {
+          "call": 0.08274520200006918,
+          "setup": 0.00018641499991645105,
+          "teardown": 0.00014009100004841457
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_edge_case_corpus_is_byte_identical_to_the_pre_change_engine": {
+      "critical": {
+        "phase_seconds": 1.863280795,
+        "seconds": {
+          "call": 0.06868747099997563,
+          "setup": 1.794496165000055,
+          "teardown": 9.715900000628608e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "edge_outputs"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_edge_case_corpus_really_contains_the_abnormal_states": {
+      "critical": {
+        "phase_seconds": 0.000760282,
+        "seconds": {
+          "call": 0.0006068940000432121,
+          "setup": 9.325500002432818e-05,
+          "teardown": 6.0133000033602e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "edge_outputs"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_event_encoder_matches_historical_json_bytes": {
+      "critical": {
+        "phase_seconds": 0.000208204,
+        "seconds": {
+          "call": 0.0001070430000709166,
+          "setup": 5.749499996454688e-05,
+          "teardown": 4.366600001048937e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_every_created_event_hash_equals_the_full_original_computation": {
+      "critical": {
+        "phase_seconds": 0.124368784,
+        "seconds": {
+          "call": 0.1242098889999852,
+          "setup": 5.176000001938519e-05,
+          "teardown": 0.00010713500000747445
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_exact_scalar_never_merges_values_that_serialize_differently": {
+      "critical": {
+        "phase_seconds": 0.000207211,
+        "seconds": {
+          "call": 9.21350000453458e-05,
+          "setup": 6.503600002361054e-05,
+          "teardown": 5.00400000191803e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_lazy_generator_draws_the_identical_sequence": {
+      "critical": {
+        "phase_seconds": 0.000322705,
+        "seconds": {
+          "call": 0.00019892500006335467,
+          "setup": 5.800700000690995e-05,
+          "teardown": 6.577300007393205e-05
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979998046"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_public_event_factories_keep_historical_pre_validation_hash_checks": {
+      "critical": {
+        "phase_seconds": 0.086336771,
+        "seconds": {
+          "call": 0.08617306400003599,
+          "setup": 5.9445000033520046e-05,
+          "teardown": 0.00010426200003621489
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "filterwarnings",
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_real_match_is_byte_identical_to_the_pre_change_engine": {
+      "critical": {
+        "phase_seconds": 0.11374082,
+        "seconds": {
+          "call": 0.11352512300004491,
+          "setup": 8.111699992241483e-05,
+          "teardown": 0.0001345800000080999
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_stamina_rebuild_with_live_memo_is_identical_and_misses_recompute": {
+      "critical": {
+        "phase_seconds": 0.120018852,
+        "seconds": {
+          "call": 0.1139599809999936,
+          "setup": 6.055800008653023e-05,
+          "teardown": 0.005998312999963673
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_tampered_stored_events_are_still_rejected": {
+      "critical": {
+        "phase_seconds": 0.046360997,
+        "seconds": {
+          "call": 0.04620017399997778,
+          "setup": 5.954300002031232e-05,
+          "teardown": 0.00010127999996711878
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_timeline_ignores_a_stale_sample_and_recomputes_identically": {
+      "critical": {
+        "phase_seconds": 0.080819238,
+        "seconds": {
+          "call": 0.08047680899994702,
+          "setup": 0.00020160099995791825,
+          "teardown": 0.00014082800009873608
+        },
+        "shard": 4
+      },
+      "fixtures": [
+        "monkeypatch"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py::test_varied_matches_are_byte_identical_to_the_pre_change_engine": {
+      "critical": {
+        "phase_seconds": 0.657233683,
+        "seconds": {
+          "call": 0.6570700880000686,
+          "setup": 5.981699996482348e-05,
+          "teardown": 0.00010377799992511427
+        },
+        "shard": 4
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": false,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": []
+    },
+    "tests/domain/test_match_result_outcome_integrity.py::test_completed_match_winner_cannot_be_relabelled_without_changing_rallies": {
+      "critical": {
+        "phase_seconds": 0.306583816,
+        "seconds": {
+          "call": 0.3063348190000852,
+          "setup": 0.00012277999985599308,
+          "teardown": 0.00012621700011550274
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979998046"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_match_result_outcome_integrity.py::test_logged_match_rejects_wrong_set_winner_even_with_same_set_tallies": {
+      "critical": {
+        "phase_seconds": 0.233184479,
+        "seconds": {
+          "call": 0.23291300999994746,
+          "setup": 0.00014574300007552665,
+          "teardown": 0.00012572600007842993
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979998046"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_match_result_outcome_integrity.py::test_retirement_winner_must_be_opponent_not_retired_player": {
+      "critical": {
+        "phase_seconds": 0.16757707,
+        "seconds": {
+          "call": 0.16731044099992687,
+          "setup": 0.00012942200010002125,
+          "teardown": 0.00013720700007979758
+        },
+        "shard": 10
+      },
+      "fixtures": [],
+      "jobs_with_visible_id": [
+        "151979998046"
+      ],
+      "markers": [
+        "pr_critical"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": true,
+      "scheduled_from_command": [
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_calendar_season_cannot_be_untrusted_path_component[-1]": {
+      "fixtures": [
+        "season"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_calendar_season_cannot_be_untrusted_path_component[../../private]": {
+      "fixtures": [
+        "season"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_calendar_season_cannot_be_untrusted_path_component[0]": {
+      "fixtures": [
+        "season"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_calendar_season_cannot_be_untrusted_path_component[10000]": {
+      "fixtures": [
+        "season"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_calendar_season_cannot_be_untrusted_path_component[True]": {
+      "fixtures": [
+        "season"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_config_loader_rejects_missing_file_inside_trusted_root": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_config_loader_rejects_symlink_source": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_config_loader_rejects_symlinked_nested_directory": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_configuration_loader_rejects_non_regular_directory": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_configuration_loader_rejects_symlinked_parent": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_configuration_loader_rejects_traversal_even_to_json": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_custom_config_path_cannot_escape_explicit_trusted_root": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_custom_config_path_needs_explicit_trusted_root": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_custom_trusted_root_does_not_override_symlink_checks": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_multiple_tournaments_can_exist_in_same_week": {
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_required_tournament_fields_are_validated": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_season_calendar_loads_correctly": {
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_template_reuse_across_multiple_events": {
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_templates_load_correctly": {
+      "fixtures": [],
+      "jobs_with_visible_id": [],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_tournament_template_config_rejects_duplicate_template_ids": {
+      "fixtures": [
+        "tmp_path_factory",
+        "tmp_path",
+        "request"
+      ],
+      "jobs_with_visible_id": [
+        "151979997855"
+      ],
+      "markers": [],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_untrusted_string_config_paths_rejected_before_filesystem_access[../../secrets.json]": {
+      "fixtures": [
+        "path"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_untrusted_string_config_paths_rejected_before_filesystem_access[/etc/passwd]": {
+      "fixtures": [
+        "path"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_untrusted_string_config_paths_rejected_before_filesystem_access[config/calendar/other.json]": {
+      "fixtures": [
+        "path"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    },
+    "tests/domain/test_tournament_config.py::test_untrusted_string_config_paths_rejected_before_filesystem_access[config/tournament_templates/../../private.json]": {
+      "fixtures": [
+        "path"
+      ],
+      "jobs_with_visible_id": [],
+      "markers": [
+        "parametrize"
+      ],
+      "multiple_command_occurrences": true,
+      "multiple_visible_occurrences": false,
+      "scheduled_from_command": [
+        "151979997855",
+        "151979998046"
+      ]
+    }
+  },
+  "run": 49381009552,
+  "scope": "Six named modules. Independent cross-check of nine direct job-ID excerpts against the 7,859-item baseline, job metadata and 13 successful sharded execution logs. Each abbreviated direct checkout shows the same 46ae97f merge line. ANSI color reset removed from one direct ID.",
+  "sha256": {
+    "baseline-collected.json": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "jobs49381009065.json": "b6a12553c1b2b4b0bb88b9d6c3e0d9e2519aa0850ff6726ce3114b5aeb7765dc",
+    "jobs49381009431.json": "9c97dd9ec7fe61cf62c4b0fff9babab8d797e8114871e533318951a806cc4a83",
+    "jobs49381009552.json": "36b71fc92a42125d318e9700190cfe27fe38df2658a972f702b3de99d2cd9a39",
+    "jobs49381009744.json": "e955fdec015287d81fe5d54f9074dbd5c08fa0e4ce257d3fe115cb8648e5e135",
+    "overlap_direct.json": "a3a2c42caeefbf8f6da93e0b3a99fd8a0ef750e0f47e1c499d4d122bc82a94dd"
+  },
+  "summary": {
+    "test_admin_group_browser_ui_contract.py": {
+      "cases": 9,
+      "critical": 9,
+      "critical_and_command": 9,
+      "critical_and_visible": 5,
+      "multiple_command": 9,
+      "multiple_visible": 5,
+      "phase_seconds_of_critical_and_command": 0.073647,
+      "phase_seconds_of_critical_and_visible": 0.053515
+    },
+    "test_calendar_global_slots.py": {
+      "cases": 28,
+      "critical": 3,
+      "critical_and_command": 3,
+      "critical_and_visible": 3,
+      "multiple_command": 28,
+      "multiple_visible": 28,
+      "phase_seconds_of_critical_and_command": 64.611818,
+      "phase_seconds_of_critical_and_visible": 64.611818
+    },
+    "test_gen2_internal.py": {
+      "cases": 4,
+      "critical": 3,
+      "critical_and_command": 3,
+      "critical_and_visible": 3,
+      "multiple_command": 4,
+      "multiple_visible": 4,
+      "phase_seconds_of_critical_and_command": 51.07393,
+      "phase_seconds_of_critical_and_visible": 51.07393
+    },
+    "test_match_engine_performance_equivalence.py": {
+      "cases": 15,
+      "critical": 15,
+      "critical_and_command": 1,
+      "critical_and_visible": 1,
+      "multiple_command": 1,
+      "multiple_visible": 1,
+      "phase_seconds_of_critical_and_command": 0.000323,
+      "phase_seconds_of_critical_and_visible": 0.000323
+    },
+    "test_match_result_outcome_integrity.py": {
+      "cases": 3,
+      "critical": 3,
+      "critical_and_command": 3,
+      "critical_and_visible": 3,
+      "multiple_command": 3,
+      "multiple_visible": 3,
+      "phase_seconds_of_critical_and_command": 0.707345,
+      "phase_seconds_of_critical_and_visible": 0.707345
+    },
+    "test_tournament_config.py": {
+      "cases": 24,
+      "critical": 0,
+      "critical_and_command": 0,
+      "critical_and_visible": 0,
+      "multiple_command": 24,
+      "multiple_visible": 0,
+      "phase_seconds_of_critical_and_command": 0,
+      "phase_seconds_of_critical_and_visible": 0
+    }
+  }
+}

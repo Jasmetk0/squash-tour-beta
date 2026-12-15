@@ -1,0 +1,436 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "checks": {
+    "backend_evidence": {
+      "source_record_count": 6,
+      "source_record_map_sha256": "34859177826d30d78c974ac40c423481eb93ce3eb54333b8473423f2fcdfd236",
+      "subjects": {
+        "checkout": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+        "matrix": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+        "nested_source": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+      },
+      "summary": {
+        "approved_nested": 17,
+        "baseline_ids": 5159,
+        "nested_accepted": 35,
+        "nested_checks": 172,
+        "nested_rejected": 137,
+        "planned_skips": 5,
+        "records": 48,
+        "scope": "Full 5,159-ID synthetic matrix replay plus real pre-fix parent event data reconstructed with separate input capture. Environment and Git hidden-index probes run in isolated checkouts."
+      }
+    },
+    "critical_scheduling": {
+      "source_record_count": 3,
+      "source_record_map_sha256": "8edb691640c1dbc09543a0e097034dc67a1693cfb9951296b2eaeb5da9a87cf8",
+      "subjects": {
+        "candidate": "c827548a1d7ebf9b60070289402df972a00acf34",
+        "source_pins": {
+          "critical_costs.py": "67225c26b4ba831007ca0c8761ae93d43be13b53612743d18b5d05a17f3fa407",
+          "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+          "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+          "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+          "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+          "run_pr_critical_shard.py": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+          "study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+          "w2_planner.py": "3b7c051c6087ed220fe22d8b93c4c2516c5953da5caea9e5209b9c63aefcbcfc"
+        }
+      },
+      "summary": {
+        "captures": [
+          "49327686198",
+          "49352475009",
+          "49381009552",
+          "49399212682",
+          "49400903818",
+          "49401722908"
+        ],
+        "hints": 573,
+        "maximum_phase_change_seconds_at_13": {
+          "49327686198": 0.0,
+          "49352475009": 0.0,
+          "49381009552": -44.659,
+          "49399212682": -83.417,
+          "49400903818": 0.0,
+          "49401722908": -35.483
+        },
+        "plans": 42,
+        "samples": 3471,
+        "scope": "Direct source events and simulated placement. The optional W2 offset keeps the pair together in each 13-part replay. These are modeled phase times, with no queue, runner-minute, billing or workflow gain established."
+      }
+    },
+    "earth_guard": {
+      "source_record_count": 3,
+      "source_record_map_sha256": "2083d289b8a593da0436acb770bda3c0a841cfeecb39e25962603fe2bd090038",
+      "subjects": {
+        "candidate": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7",
+        "initial": "c827548a1d7ebf9b60070289402df972a00acf34"
+      },
+      "summary": {
+        "fixed_ids": 17,
+        "negative_item_controls": 51,
+        "same_input_test_count": 5213,
+        "scope": "Review of exact inputs on a recorded collection plus a miniature collect-only CLI. Ordinary omissions failed. A later hook can still replace an Earth item before telemetry without changing counts. This is a CLI finding, separate from verification of real hosted jobs.",
+        "unchanged_allocations": 13
+      }
+    },
+    "earth_guard_followup": {
+      "source_record_count": 4,
+      "source_record_map_sha256": "a71e7fa000a7b08345bb24422cda51662e8ba0d0b5049ae52b220b0792ced5a1",
+      "subjects": {
+        "candidate": "0fbdde534c32ec972c73d190931ac8fa79360c0e",
+        "initial": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7"
+      },
+      "summary": {
+        "cli_invocations": 32,
+        "cli_outcomes": {
+          "accepted": 11,
+          "refused": 21
+        },
+        "direct_negative_controls": 51,
+        "fixed_ids": 17,
+        "limits": [
+          "The deliberate write to _nodeid in renamed_item left the real pytest 9 node ID unchanged. The separate actual_rename changed the active ID and failed.",
+          "A pre-plan omission fails in the unpartitioned audit, while a standalone shard can execute its reduced selection. The complete matrix must be verified.",
+          "Object and ID checks require trusted test and plugin logic. In-place callable changes and a short-circuited Python body can still emit all normal-looking phases.",
+          "A plugin suppressing the entire test protocol omitted one call. The CLI alone passed. The strict phase verifier is required.",
+          "No defective hosted run is claimed. The body sentinel belongs only to the extra test used here."
+        ],
+        "recorded_roster_size": 5213,
+        "scope": "Isolated one-shard CLI on the real Earth test module and one additional source with a sentinel file. No production writes, Actions or full strict aggregate. Synthetic fixture does not include the two full Earth packages. All six repository input hashes matched the exact commit twice.",
+        "unchanged_ordered_allocations": 13
+      }
+    },
+    "fifa": {
+      "source_record_count": 3,
+      "source_record_map_sha256": "62acaa78b72f9d3bb76fd842c232db2e87d81ca9e99f6c11220535cc334a3789",
+      "subjects": {
+        "earth": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+        "reports": "4f3cdc29642c312c64b47eb37a04880184b11782"
+      },
+      "summary": {
+        "mutable_identities": 18856,
+        "real_reports": 7,
+        "repeated_dictionary_refs": 1750,
+        "scope": "Real typed graph comparison of original reports and two copies each. Earth endpoint review used ASTs only.",
+        "shared_mutable_overlap": 0
+      }
+    },
+    "frontend": {
+      "source_record_count": 9,
+      "source_record_map_sha256": "db4e9a7a5e2c06f49f67b808f0c03e1a3a140e29701d164661779d2b6ec2cf40",
+      "subjects": {
+        "candidate": "a10433ba08ac39c54a64a492e28c50a74549fb78",
+        "source_sha256": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+        "stable_names_sha256": "fd638def0ced29f36c99f4f6d0c6cf8a699da29032de7094c742e5e504669128"
+      },
+      "summary": {
+        "aliases": 9,
+        "closures": [
+          {
+            "actual": 72,
+            "added": [],
+            "expected": 72,
+            "expected_cases": 1064,
+            "expected_overlap_cases": 101,
+            "label": "shared_ordering",
+            "missing": []
+          },
+          {
+            "actual": 22,
+            "added": [],
+            "expected": 22,
+            "expected_cases": 379,
+            "expected_overlap_cases": 19,
+            "label": "route_and_stable",
+            "missing": []
+          }
+        ],
+        "credit_controls": 98,
+        "credit_files": 14,
+        "names": 254,
+        "scope": "Static source closure and synthetic report controls. Separate seven-case disposable Vitest project demonstrated loader dependence before the fix. No green frontend job is inferred."
+      }
+    },
+    "generation_two": {
+      "source_record_count": 1,
+      "source_record_map_sha256": "e10e49e173a75ec32bfbfe6d7b4be91a5b69a6fb078a4f5419b9224c882cf2df",
+      "subjects": {
+        "candidate": "618a03c6816a942c348f7145e0d8f4d11199274a"
+      },
+      "summary": {
+        "notes": [
+          "Real W6 Saved v2 source, stock branch and L5 migration share an initial HEAD. Both HTTP servers execute positive and refused operations through the first rollover.",
+          "There is an actual historical receipt retry, altered seed refusal, stale HEAD refusal, damaged ancestor and unchanged-state checks. Gen I restore is HTTP, L5 restore is a direct runtime call in a fresh process.",
+          "Cold L5 restarts check draft_version 0 and retain all other fields. The next-season W2 completed-season discrepancy remains a separate diagnostic and is outside the green contract.",
+          "The source adds a manual trigger and an extra pytest invocation. Existing acceptance steps are retained. The 18-minute hosted budget requires measurement."
+        ],
+        "original_lines_preserved": 48,
+        "scope": "Source locations, preserved workflow lines and lack of pre-existing test or production edits only. Execution results belong to the separate parity campaign."
+      }
+    },
+    "generation_two_followup": {
+      "source_record_count": 1,
+      "source_record_map_sha256": "0301aa6480ce2d072215c49d0085e282bbd354e601bd97299f18bfdaba4f6e6b",
+      "subjects": {
+        "candidate": "57186b0e21f3a6490db45bb807e7461f4b6b5cb0",
+        "original": "618a03c6816a942c348f7145e0d8f4d11199274a"
+      },
+      "summary": {
+        "limits": [
+          "All 48 original workflow lines survive the additional smoke path. Existing Saved v2 jobs and release gates are unchanged.",
+          "The prior saved HEAD refusal tests migration. The rollout does not independently challenge expected_saved_head on the L5 slot HTTP path.",
+          "The new HTTP negative checks generally require a conflict code and unchanged GET. That does not prove a full database dump is unchanged.",
+          "Cross-engine point and ranking agreement is strong. The standalone expected points check accepts the same sorted totals under both runtimes, so it cannot independently exclude a shared wrong beneficiary.",
+          "L5 Restore runs directly in a fresh interpreter. The separate completed seasons S2W2 diagnostic is only compiled by this workflow.",
+          "The five explicitly executed setup helper modules are absent as literal PR path triggers. This is a coverage limitation of the additional job, not de-selection of previous jobs."
+        ],
+        "missing_direct_setup_triggers": 5,
+        "reviewed_blobs": 4,
+        "scope": "GitHub read-only code review. No execution of the remote tree. Earlier local checks apply to their separately identified pins."
+      }
+    },
+    "http_inputs": {
+      "source_record_count": 2,
+      "source_record_map_sha256": "9f3670f635aa60b6152970c3220073c5446aa77404f1400f5fe47581969fb1f4",
+      "subjects": {
+        "2190": "3bb106e5b532c523732a19bfd5595958f058288e",
+        "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "2195": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "before2190": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+        "guard2193": "451e0a21614993859cff9f39b21d26692554fbdd"
+      },
+      "summary": {
+        "linux_lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.11.16",
+        "scope": "Each pin matches the application files under src, tests and config plus pyproject.toml. The bounded exports read config from the baseline tree when identical. The GitHub lock was compared independently with every commit and installed versions.",
+        "sqlite": "3.53.1",
+        "versions_verified": 26
+      }
+    },
+    "inventory": {
+      "source_record_count": 7,
+      "source_record_map_sha256": "ba3fc82fbc40e484633103bb4cafba15cc3227d3c68f393766752d9aa5cab090",
+      "subjects": {
+        "generator": "709cdc636300f9d74b0e486b2bd00d923ea8e6b3",
+        "payload_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+        "snapshot": "5ba2e69ce9c3631316f6f01a7010c9e72f262bb2"
+      },
+      "summary": {
+        "default_pytest": 7859,
+        "python": 7899,
+        "reviewed_modules": 191,
+        "reviewed_phase_fraction": 0.870468626684409,
+        "scope": "Compared against the baseline collection and an earlier Vitest list. A second annotation pass changed no case, provider, source definition, duration or workflow. Static role evidence is insufficient to exclude tests.",
+        "vitest": 4171,
+        "workflows": 60
+      }
+    },
+    "observed_overlap": {
+      "source_record_count": 1,
+      "source_record_map_sha256": "dfafd7a8e99b36610bc061217e0fa8b2cbcd7adc90da96c1adb4bf672dbdc658",
+      "subjects": {
+        "critical_checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+        "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+        "jobs": [
+          "151979349580",
+          "151979349820",
+          "151979349926",
+          "151979350808",
+          "151979351418",
+          "151979351591",
+          "151979353643",
+          "151979997855",
+          "151979998046"
+        ]
+      },
+      "summary": {
+        "aggregate": {
+          "cases": 83,
+          "critical": 33,
+          "critical_and_command": 19,
+          "critical_and_visible": 15,
+          "multiple_command": 69,
+          "multiple_visible": 41,
+          "phase_seconds_of_critical_and_command": 116.467063,
+          "phase_seconds_of_critical_and_visible": 116.446931
+        },
+        "scope": "Six named modules. Independent cross-check of nine direct job-ID excerpts against the 7,859-item baseline, job metadata and 13 successful sharded execution logs. Each abbreviated direct checkout shows the same 46ae97f merge line. ANSI color reset removed from one direct ID. Direct IDs visible in available log fragments are separated from expected IDs reconstructed from successful whole-module commands. Quiet pytest reports do not establish exhaustive outcomes. Repeated node names do not establish identical inputs, environments or gate roles. Phase totals cover critical-side observed time only, including fixture costs, and are not savings."
+      }
+    },
+    "projection_2195": {
+      "source_record_count": 4,
+      "source_record_map_sha256": "e0b7b9bd636f39ce42dc7a175ff4316ea1ebb44f150b66a7a29fca52f5b3923e",
+      "subjects": {
+        "candidate": "174781d2baf9b674802393a8b3c27f4b661f887f"
+      },
+      "summary": {
+        "fresh_http_unchanged": true,
+        "scope": "Real W4 checkpoint and Tour graph, plus controlled alias examples. Synthetic parent-object and field aliases demonstrate immutable tuple identity changes. All observed mutable identities remained private."
+      }
+    },
+    "result_closure": {
+      "source_record_count": 1,
+      "source_record_map_sha256": "ab84b3caf64ab92d32f70cfbdebbaaec121ea598d0ad85d59b3e30718b2f4b99",
+      "subjects": {
+        "matrix": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+        "ordered_sha256": "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+        "proposed": "c827548a1d7ebf9b60070289402df972a00acf34"
+      },
+      "summary": {
+        "captures": 6,
+        "recommendation": "Retain the complete module. Every capture ran the same two IDs in order, never separated. Cross-width contamination is not excluded by independent SQLite files.",
+        "scope": "Static review and existing logged executions only. No split activation or timing claim for a split."
+      }
+    },
+    "saved_http": {
+      "source_record_count": 7,
+      "source_record_map_sha256": "59b858e6f4b99433d721d45960e310505193f702ad734147803f3bea6ae22fe8",
+      "subjects": {
+        "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "guard2193": "451e0a21614993859cff9f39b21d26692554fbdd"
+      },
+      "summary": {
+        "outcomes": {
+          "2193": {
+            "actual_injections": 3,
+            "detected": 3,
+            "off_route": 3,
+            "undetected": 0
+          },
+          "base": {
+            "actual_injections": 6,
+            "detected": 4,
+            "off_route": 0,
+            "undetected": 2
+          },
+          "guard2193": {
+            "actual_injections": 6,
+            "detected": 6,
+            "off_route": 0,
+            "undetected": 0
+          }
+        },
+        "scope": "Real HTTP and SQLite run_to_season_end from a W4 snapshot through W5 and W6 to S2W1. External prefix assertion stands in for the full two-season visited-week assertion. Fresh SQLite backup per case. Partial W6 diagnostic. No full-season acceptance or timing comparison. Shared CPU, wall includes setup, CPU uses process_time, maxrss_kib is process cumulative including earlier cases. Missing target reads are reported separately.",
+        "stale_get_and_dump": {
+          "execute": {
+            "code": "calendar_tour_conflict",
+            "status": 409,
+            "unchanged_dump": true,
+            "unchanged_get": true
+          },
+          "preview": {
+            "code": "calendar_tour_conflict",
+            "status": 409,
+            "unchanged_dump": true,
+            "unchanged_get": true
+          }
+        }
+      }
+    },
+    "saved_v2_selection": {
+      "source_record_count": 6,
+      "source_record_map_sha256": "ca021a9078c53b4bc5e932ae4e4fe0a5ac3cd90e61fce33d669157d191144071",
+      "subjects": {
+        "commit": "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+        "interpreter_sha256": "e9d9003d70f8731af5e2a757ba67780ffc615a2804cfc807f578b0d9611411e4",
+        "workflow_sha256": "3a55196199260af3823d829d2dae7896783b278dcfee220c6484a3025d676c31"
+      },
+      "summary": {
+        "all_clocks": 46,
+        "cases": 51,
+        "current_matched": 2,
+        "current_step_cases": 20,
+        "narrow": [
+          "local comment",
+          "private distinct db rename",
+          "copy 4096",
+          "copy 1048576",
+          "depth two"
+        ],
+        "scope": "Disposable synthetic PR trees and local selector step. The current-step diagnostics used local gh response fixtures. Only a comment, two distinct private DB basenames, and two copy-buffer sizes qualified. Depth-two repeated the comment. The actual Actions event filters and job expressions were not dispatched. The historical #2192 PR affected production paths.",
+        "shell": 41
+      }
+    },
+    "selector_collection": {
+      "source_record_count": 2,
+      "source_record_map_sha256": "5e39d496a90b94aa44f9d68964dce92e2c7e51f92f4423cab52e6c218adff7a9",
+      "subjects": {
+        "candidate": "61c917ebae162e41c35bbbb30064e48aa8977860",
+        "combined_source": "157816cf69cdbabd7a37df6c800f9b60d42c5c0a",
+        "initial": "d4486e6fd052d321b4c5e8a9527c3173bfba999a"
+      },
+      "summary": {
+        "corrected_exit": 1,
+        "dropped_tools_cases": 17,
+        "previous_exit": 0,
+        "scope": "Exact workflow shell and actual Earth test, selector and pyproject files. Six lightweight generated critical consumers and no runtime. Fresh Git fixture only, no Actions dispatch."
+      }
+    },
+    "teardown_followup": {
+      "source_record_count": 2,
+      "source_record_map_sha256": "29c10a8babf6c161f08c75d8d46dbf1d2f44cf06a2129b0aa2fd73d9f106424c",
+      "subjects": {
+        "candidate": "75ef9cdd55bd21c10528678e05d6a541a048ead2",
+        "only_changed_own_unit_test": "08e5bd11e9a07468e3d1f65413012d7fd7d82015",
+        "runner_sha256": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3"
+      },
+      "summary": {
+        "cli_invocations": 12,
+        "direct_negative_controls": 51,
+        "fixed_ids": 17,
+        "limits": [
+          "The synthetic skip has a real teardown and is accepted by the standalone CLI. Only the independent aggregate may authorize specific skipped cases.",
+          "Changing the executed callable in place and replacing pytest_pyfunc_call can still emit all normal-looking phases without invoking the original body. Review of code and plugins remains mandatory."
+        ],
+        "nested_examples": 3,
+        "recorded_roster_size": 5213,
+        "rejected_duplicate_teardown": true,
+        "rejected_first_and_last_short_circuit": true,
+        "scope": "Real tiny CLI audit and execution on a synthetic checkout with the original 17 Earth test bodies and a sentinel. Additional nested-control file for the subtest run only. Git diff to the following pin changes only tests/tools/test_critical_costs.py. All six CLI files match exactly. No hosted Actions or rollout inferred.",
+        "unchanged_ordered_allocations": 13
+      }
+    },
+    "week_fifty_two": {
+      "source_record_count": 12,
+      "source_record_map_sha256": "42a94be6cee4ee9c26aec322dcb9e5fb9f102adf3a9d63651893d4e832c3dbea",
+      "subjects": {
+        "candidate": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+        "initial": "3c65b579805439102c724915baccea75bec336e7",
+        "source_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+      },
+      "summary": {
+        "critical": 5,
+        "denied_aliases": 8,
+        "generator_controls": 14,
+        "impacted_default": 94,
+        "modules": 14,
+        "prior_read_mutations_now_rejected": [
+          "truncated",
+          "header_damage",
+          "different_valid_pragma"
+        ],
+        "retained_collection": 139,
+        "scope": "B1 was copied as bytes before SQLite opened private inputs. Initial clone fidelity passed but a changed post-validation read could be sealed undetected. The second version denies all three read faults and retains the original backup bytes. Collection of existing items at the first pin, followed by AST checks at both. No claim of 94-case execution.",
+        "workflow_supersets": 4
+      }
+    },
+    "week_two": {
+      "source_record_count": 4,
+      "source_record_map_sha256": "57b928a475c4852a2072f4dac01c40e94db1382db985c1c48422453d4d965205",
+      "subjects": {
+        "guard": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+        "initial": "3bb106e5b532c523732a19bfd5595958f058288e",
+        "readback_fix": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906"
+      },
+      "summary": {
+        "scope": "Initial real W2 setup, WAL and receipt fault probes. Exact #2190 reached an unrelated HTTP timeout after a missed assertion. The later guard copy checks use private SQLite and are separate from implementation timing."
+      }
+    }
+  },
+  "disclosure": "The aggregate source hash covers the internal filename and SHA-256 map for each review. Raw inputs are omitted. Only the derived structured records listed in the manifest are packaged.",
+  "scope": "Independent local review with isolated fault probes, fixture comparisons and selected code inspection. No Actions dispatch, integration, billing claim or full-season pass."
+}

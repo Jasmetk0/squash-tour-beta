@@ -1,0 +1,26 @@
+{
+  "blob_ids": {
+    ".github/workflows/gen2-internal.yml": "89d1ece580487095671c125b13a842c808c73878",
+    "tests/api/gen2_season_pair.py": "20855f9a502e037759e7260d8ee65ad725082ac4",
+    "tests/api/test_gen2_season_parity.py": "defa303d1fa9d427ae330097d2f2050853618088",
+    "tools/probe_gen2_completed_seasons.py": "8e12f491583281378a36d4156713ced1736fb1fb"
+  },
+  "github_commit": "57186b0e21f3a6490db45bb807e7461f4b6b5cb0",
+  "limits": [
+    "All 48 original workflow lines survive the additional smoke path. Existing Saved v2 jobs and release gates are unchanged.",
+    "The prior saved HEAD refusal tests migration. The rollout does not independently challenge expected_saved_head on the L5 slot HTTP path.",
+    "The new HTTP negative checks generally require a conflict code and unchanged GET. That does not prove a full database dump is unchanged.",
+    "Cross-engine point and ranking agreement is strong. The standalone expected points check accepts the same sorted totals under both runtimes, so it cannot independently exclude a shared wrong beneficiary.",
+    "L5 Restore runs directly in a fresh interpreter. The separate completed seasons S2W2 diagnostic is only compiled by this workflow.",
+    "The five explicitly executed setup helper modules are absent as literal PR path triggers. This is a coverage limitation of the additional job, not de-selection of previous jobs."
+  ],
+  "local_pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+  "scope": "GitHub read-only code review. No execution of the remote tree. Earlier local checks apply to their separately identified pins.",
+  "setup_helpers_not_literal_triggers": [
+    "tests/api/test_calendar_continuation_flow.py",
+    "tests/api/test_calendar_health_edit.py",
+    "tests/api/test_calendar_initial_health.py",
+    "tests/api/test_calendar_population_sporting_checkpoint.py",
+    "tests/api/test_calendar_sporting_week_flow.py"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "workflow_sha256": "3a55196199260af3823d829d2dae7896783b278dcfee220c6484a3025d676c31",
+  "shell_sha256": "19b1b7a02391795652e796d1cbb5a518a97ac549daff94c1e94edd06aa4539e9",
+  "method": "Exact current step using isolated gh fixtures with validated arguments. Gate acceptance requires the event pair and one file. No network, GitHub paths filter or dispatch simulated.",
+  "cases": {
+    "valid": {
+      "current_returned_pair": true,
+      "matches_event": true
+    },
+    "branch_slash": {
+      "current_returned_pair": true,
+      "matches_event": true
+    },
+    "two_files": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "old_pull_base": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "branch_and_pull_advanced": {
+      "current_returned_pair": true,
+      "matches_event": false
+    },
+    "lagging_git_ref": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "moved_head": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "moved_base_name": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "closed": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "pull_lookup_failed": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "ref_lookup_failed": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "missing_base_sha": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "bad_base_sha": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "bad_head_sha": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "missing_head_sha": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "changed_count_unavailable": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "ambiguous_count": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "unexpected_field": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "partial_response": {
+      "current_returned_pair": false,
+      "matches_event": false
+    },
+    "empty_response": {
+      "current_returned_pair": false,
+      "matches_event": false
+    }
+  }
+}

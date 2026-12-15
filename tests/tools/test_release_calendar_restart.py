@@ -3,6 +3,7 @@ from contextlib import closing
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -13,10 +14,11 @@ import pytest
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_calendar_cup import check_cup_source, check_restart_cup
 from tools.release_calendar_evidence import CalendarEvidence
-from tools.release_calendar_retention import check_pinned_world, record_retention
+from tools.release_calendar_retention import record_retention
 from tools.release_calendar_restart import (
     discover_database, validate_restart_report,
 )
+from tools.release_calendar_world import check_pinned_world
 
 SHA = "a" * 40
 RID, ACTIVE = "run", "branch-alt"
@@ -1300,23 +1302,27 @@ def test_retained_database_cannot_share_a_file_outside_the_bundle(tmp_path, suff
         validate_restart_report(root / "result.json", SHA, "worker")
 
 
-def _world_commits(checkout, name):
-    def git(*args):
-        return subprocess.check_output(
-            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-             *args], cwd=checkout, timeout=10,
-        ).decode().strip()
+def _fixture_git(checkout, *args):
+    # The caller may be running a Git hook with another index and worktree.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["HOME"] = env["XDG_CONFIG_HOME"] = str(checkout.parent)
+    return subprocess.check_output(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+        cwd=checkout, env=env, timeout=10,
+    ).decode().strip()
 
+
+def _world_commits(checkout, name):
     checkout.mkdir()
-    git("init", "--quiet")
+    _fixture_git(checkout, "init", "--quiet", "--object-format=sha1")
     source = checkout / name
     source.parent.mkdir(parents=True)
     commits = []
     for value in (b"source", b"changed"):
         source.write_bytes(value)
-        git("add", "--", name)
-        git("commit", "--quiet", "-m", "Record synthetic input")
-        commits.append(git("rev-parse", "HEAD"))
+        _fixture_git(checkout, "add", "--", name)
+        _fixture_git(checkout, "commit", "--quiet", "-m", "Record synthetic input")
+        commits.append(_fixture_git(checkout, "rev-parse", "HEAD"))
     return commits
 
 
@@ -1345,3 +1351,40 @@ def test_same_rewritten_world_in_both_processes_does_not_prove_the_source_commit
         check_pinned_world(files, "0" * 40, checkout=checkout)
     with pytest.raises(ValueError, match="full commit SHA"):
         check_pinned_world(files, "HEAD", checkout=checkout)
+
+
+@pytest.mark.pr_critical
+def test_tree_oid_cannot_stand_in_for_the_commit_even_with_identical_files(tmp_path):
+    name = "config/world_packages/official_fax_world/guard.txt"
+    checkout = tmp_path / "source"
+    _, commit = _world_commits(checkout, name)
+    tree = _fixture_git(checkout, "rev-parse", "HEAD^{tree}")
+    inputs = [f"restart/process-{index}/{name}" for index in (1, 2)]
+    files = {path: artifact(tmp_path, path, b"changed") for path in inputs}
+    check_pinned_world(files, commit, checkout=checkout)
+    with pytest.raises(ValueError, match="identify a commit"):
+        check_pinned_world(files, tree, checkout=checkout)
+
+
+@pytest.mark.pr_critical
+def test_export_attributes_cannot_hide_or_expand_real_world_inputs(tmp_path):
+    package = "config/world_packages/official_fax_world/"
+    checkout = tmp_path / "source"
+    _world_commits(checkout, package + "guard.txt")
+    rules = package + "guard.txt export-ignore\n" + package + "version.txt export-subst\n"
+    entries = {"guard.txt": b"changed", "version.txt": b"$Format:%H$"}
+    (checkout / ".gitattributes").write_bytes(rules.encode())
+    (checkout / package / "version.txt").write_bytes(entries["version.txt"])
+    _fixture_git(checkout, "add", ".gitattributes", package)
+    _fixture_git(checkout, "commit", "--quiet", "-m", "Record export attributes")
+    commit = _fixture_git(checkout, "rev-parse", "HEAD")
+    files = {}
+    for index in (1, 2):
+        for filename, data in entries.items():
+            path = f"restart/process-{index}/" + package + filename
+            files[path] = artifact(tmp_path, path, data)
+    check_pinned_world(files, commit, checkout=checkout)
+    for index in (1, 2):
+        del files[f"restart/process-{index}/" + package + "guard.txt"]
+    with pytest.raises(ValueError, match="tested commit"):
+        check_pinned_world(files, commit, checkout=checkout)

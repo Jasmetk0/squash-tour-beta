@@ -123,8 +123,8 @@ must have its own port-specific log, sequential captures and separate
 source copies. Extra files, duplicate source paths and hard links invalidate
 the restart bundle. The retained SQLite files must also have one link each.
 Full component validation compares both World copies to the tracked files
-from the exact commit via an in-memory Git archive. The Git object must be
-available locally. The standalone restart reader checks the copies against
+from the exact commit via Git tree and blob reads. Export attributes cannot
+substitute or exclude files. The commit and blobs must be available locally. The standalone restart reader checks the copies against
 each other and the included manifests. The recorded timers cover the restart command and its
 probe, with each process and its sequential GETs nested inside. Byte snapshots
 cannot exclude a transient write restored between observations.

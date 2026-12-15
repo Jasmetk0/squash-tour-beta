@@ -71,16 +71,35 @@ def check_environment():
             "W52 cannot inherit pytest overrides")
 
 
+def run_identity():
+    keys = ("run_id", "run_attempt", "workflow", "job", "event_name", "sha")
+    ci = {key: os.environ.get("GITHUB_" + key.upper()) for key in keys}
+    return {"ci": ci, "pr_head_sha": os.environ.get("TEST_TELEMETRY_PR_HEAD")}
+
+
+def check_summary(summary, expected, count):
+    require(run_identity() == expected, "W52 execution identity changed during pytest")
+    require({key: summary[key] for key in expected} == expected, "Unexpected W52 telemetry identity")
+    require(summary["exit_code"] == 0, "Unsuccessful W52 telemetry summary")
+    require(summary["selected_cases"] == summary["cases_with_teardown_report"] == count,
+            "Incomplete W52 telemetry counts")
+    totals = {phase + ":passed": count for phase in ("setup", "call", "teardown")}
+    require(summary["phase_outcomes"] == totals, "Incomplete W52 telemetry phases")
+
+
 class CheckInputs:
-    @staticmethod
-    def pytest_fixture_setup(fixturedef):
+    def __init__(self, root):
+        self.root = root
+
+    def pytest_fixture_setup(self, fixturedef):
         if fixturedef.argname in INPUTS:
             check_environment()
+            require_runner_root(self.root, os.environ)
 
-    @staticmethod
-    def pytest_collection_finish(session):
+    def pytest_collection_finish(self, session):
         check_environment()
         require(not session.config.getoption("runxfail"), "W52 cannot suppress xfail results")
+        require_runner_root(self.root, os.environ)
         validate_collection(session.items, read_roster())
 
 
@@ -136,17 +155,22 @@ def run(output):
     if not __debug__:
         raise RuntimeError("W52 requires Python assertions")
     check_environment()
+    require_runner_root(output.parent, os.environ)
     output.mkdir(mode=0o700)
+    identity = run_identity()
+    roster = read_roster()
     telemetry = PytestTelemetry(output, partition=0, partitions=1, audit=False)
     result = telemetry.run(
         ["-o", "addopts=", "-vv", "--maxfail=1", "--durations=10", *MODULES],
-        plugins=[CheckInputs()],
+        plugins=[CheckInputs(output.parent)],
     )
     if result:
         return int(result)
     check_environment()
+    require_runner_root(output.parent, os.environ)
+    check_summary(json.loads((output / "summary.json").read_bytes()), identity, len(roster))
     with (output / "events.jsonl").open(encoding="utf-8") as stream:
-        verify_run(map(json.loads, stream), read_roster())
+        verify_run(map(json.loads, stream), roster)
     return 0
 
 

@@ -205,9 +205,9 @@ def test_inherited_overrides_cannot_mask_pytest_results(tmp_path, monkeypatch, n
 def test_an_override_during_import_cannot_reach_the_input(monkeypatch, name):
     monkeypatch.setenv("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
     with pytest.raises(ValueError, match="prepare its own input"):
-        w52.CheckInputs.pytest_collection_finish(None)
+        w52.CheckInputs(ROOT).pytest_collection_finish(None)
     with pytest.raises(ValueError, match="prepare its own input"):
-        w52.CheckInputs.pytest_fixture_setup(SimpleNamespace(argname=name))
+        w52.CheckInputs(ROOT).pytest_fixture_setup(SimpleNamespace(argname=name))
 
 
 def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
@@ -215,7 +215,52 @@ def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
         monkeypatch.delenv(key, raising=False)
     config = SimpleNamespace(getoption=lambda key: key == "runxfail")
     with pytest.raises(ValueError, match="suppress xfail"):
-        w52.CheckInputs.pytest_collection_finish(SimpleNamespace(config=config))
+        w52.CheckInputs(ROOT).pytest_collection_finish(SimpleNamespace(config=config))
+
+
+def test_changed_cache_stops_collection_and_fixture_setup(tmp_path, monkeypatch):
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DEBUG_TEMPROOT"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    plugin = w52.CheckInputs(tmp_path)
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path.parent))
+    with pytest.raises(ValueError, match="cache differs"):
+        plugin.pytest_collection_finish(SimpleNamespace(config=SimpleNamespace(getoption=lambda key: False)))
+    with pytest.raises(ValueError, match="cache differs"):
+        plugin.pytest_fixture_setup(SimpleNamespace(argname="prepared_slots_w52"))
+
+
+def complete_summary():
+    return {
+        **w52.run_identity(), "exit_code": 0, "selected_cases": 46, "cases_with_teardown_report": 46,
+        "phase_outcomes": {"setup:passed": 46, "call:passed": 46, "teardown:passed": 46},
+    }
+
+
+@pytest.mark.parametrize("key", [
+    "GITHUB_SHA", "TEST_TELEMETRY_PR_HEAD", "GITHUB_RUN_ATTEMPT",
+    "GITHUB_JOB", "GITHUB_EVENT_NAME", "GITHUB_WORKFLOW", "GITHUB_RUN_ID",
+])
+def test_execution_and_summary_both_match_the_original_identity(monkeypatch, key):
+    identity = w52.run_identity()
+    w52.check_summary(complete_summary(), identity, 46)
+    with monkeypatch.context() as changes:
+        changes.setenv(key, "changed-in-pytest")
+        altered = complete_summary()
+        with pytest.raises(ValueError, match="changed during pytest"):
+            w52.check_summary(altered, identity, 46)
+    with pytest.raises(ValueError, match="telemetry identity"):
+        w52.check_summary(altered, identity, 46)
+
+
+@pytest.mark.parametrize("change", [
+    {"selected_cases": 45}, {"cases_with_teardown_report": 45}, {"exit_code": 1},
+    {"phase_outcomes": {"setup:passed": 46, "call:passed": 46, "teardown:failed": 46}},
+])
+def test_summary_must_corroborate_execution(change):
+    with pytest.raises(ValueError, match="telemetry"):
+        w52.check_summary({**complete_summary(), **change}, w52.run_identity(), 46)
 
 
 def start_launcher(directory, *args, options=()):

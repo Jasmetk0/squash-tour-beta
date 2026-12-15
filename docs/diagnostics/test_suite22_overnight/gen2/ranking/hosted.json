@@ -1,0 +1,281 @@
+{
+  "workflow": {
+    "id": 49511570938,
+    "name": "Internal Gen II migration and fallback",
+    "path": ".github/workflows/gen2-internal.yml",
+    "attempt": 1,
+    "created": "2026-12-15T09:48:10Z",
+    "run_started": "2026-12-15T09:48:10Z",
+    "updated": "2026-12-15T09:54:19Z",
+    "head": "5628ae06e4fd58eec3b6f40b3df26711cc5922ce",
+    "status": "success",
+    "count": 1,
+    "jobs": [
+      {
+        "id": 152427384548,
+        "name": "integration",
+        "created": "2026-12-15T09:48:11Z",
+        "started": "2026-12-15T09:48:13Z",
+        "completed": "2026-12-15T09:54:19Z",
+        "status": "success",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "steps": [
+          [
+            "Set up job",
+            "2026-12-15T09:48:13Z",
+            "2026-12-15T09:48:14Z",
+            "success"
+          ],
+          [
+            "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "2026-12-15T09:48:14Z",
+            "2026-12-15T09:48:18Z",
+            "success"
+          ],
+          [
+            "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "2026-12-15T09:48:18Z",
+            "2026-12-15T09:48:24Z",
+            "success"
+          ],
+          [
+            "Install locked dependencies",
+            "2026-12-15T09:48:24Z",
+            "2026-12-15T09:48:30Z",
+            "success"
+          ],
+          [
+            "Verify K-27 directory reads and measure the paired reference",
+            "2026-12-15T09:48:30Z",
+            "2026-12-15T09:48:31Z",
+            "success"
+          ],
+          [
+            "Verify the native Admin and both storage paths",
+            "2026-12-15T09:48:31Z",
+            "2026-12-15T09:50:35Z",
+            "success"
+          ],
+          [
+            "Compare Saved v2 with L5 through a real W6 rollover, Restore and replay",
+            "2026-12-15T09:50:35Z",
+            "2026-12-15T09:54:14Z",
+            "success"
+          ],
+          [
+            "Reject writes to tracked inputs",
+            "2026-12-15T09:54:14Z",
+            "2026-12-15T09:54:15Z",
+            "success"
+          ],
+          [
+            "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "2026-12-15T09:54:15Z",
+            "2026-12-15T09:54:15Z",
+            "success"
+          ],
+          [
+            "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "2026-12-15T09:54:15Z",
+            "2026-12-15T09:54:15Z",
+            "success"
+          ],
+          [
+            "Complete job",
+            "2026-12-15T09:54:15Z",
+            "2026-12-15T09:54:15Z",
+            "success"
+          ]
+        ]
+      }
+    ]
+  },
+  "checkout": "0812a0a4d47cfeb2e28bde6cf3a431588a71b8fc",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "log_results": [
+    "2026-12-15T09:48:31.8163165Z ============================== 11 passed in 0.85s ==============================",
+    "2026-12-15T09:50:34.1250406Z ================= 24 passed, 255 warnings in 121.32s (0:02:01) =================",
+    "2026-12-15T09:54:14.0312995Z ================= 1 passed, 196 warnings in 218.01s (0:03:38) =================="
+  ],
+  "observation": {
+    "continued": {
+      "checkpoint": "8fb8cde1940027a0e1aab441b565deb2e0403b291ddd2e5c837cf4d18a548cce",
+      "closed_seasons": [],
+      "events": 6,
+      "life_health_weeks": 6,
+      "matches": 6,
+      "rankings": 5,
+      "receipts": 17
+    },
+    "draft_versions": {
+      "restarted": [
+        21,
+        0
+      ],
+      "rollover": [
+        21,
+        7
+      ]
+    },
+    "ranking_chain": [
+      {
+        "republished_week6": "7641e1ee780ef887248582351b678d8a67d5737876ae8dffc388ef35e74dc0b1",
+        "rollover": "e3c574eeaa8819ab3b1066f0ecfa0a572b578909b89f2709d97271ba70b7786b",
+        "week5": "3bd8e9d1a82734d9900e0df11a0ac0d4064ef39cb82d05716db77fab501e43d8",
+        "week6": "7641e1ee780ef887248582351b678d8a67d5737876ae8dffc388ef35e74dc0b1"
+      },
+      {
+        "republished_week6": "7641e1ee780ef887248582351b678d8a67d5737876ae8dffc388ef35e74dc0b1",
+        "rollover": "e3c574eeaa8819ab3b1066f0ecfa0a572b578909b89f2709d97271ba70b7786b",
+        "week5": "3bd8e9d1a82734d9900e0df11a0ac0d4064ef39cb82d05716db77fab501e43d8",
+        "week6": "7641e1ee780ef887248582351b678d8a67d5737876ae8dffc388ef35e74dc0b1"
+      }
+    ],
+    "replay": {
+      "anchor": "not-used",
+      "revisions": 9,
+      "steps": 8,
+      "started_at_sha256": "0dd6bb5936a63e71d2f898994c0ddf82eacb472b7f21ec49a5c729403167e3b4",
+      "head_sha256": "4cb1ab137fbae8d4681587bb79e69575844f9ad0d0f84440dda41ae8a40c9fc8"
+    },
+    "rollover": {
+      "checkpoint": "560d08a317919dd217ab8ebcf4e30e059bc246d91e20217e2ac6ed0cbecb785a",
+      "closed_seasons": [
+        0
+      ],
+      "events": 7,
+      "life_health_weeks": 7,
+      "matches": 6,
+      "rankings": 6,
+      "receipts": 18
+    },
+    "saved_v2_revisions": 22,
+    "seed_sha256": "0a7184ad861e0f676583af6f78805615968192e9f5dffdc962df29ef71f4c846"
+  },
+  "offline_checks": {
+    "previous": {
+      "sha256": "2964524d214c3754f37b7cc94e088e65472d9fc6eabe4fadeb507b533a8bc6f9",
+      "rows": [
+        {
+          "name": "healthy",
+          "rejected": false
+        },
+        {
+          "name": "wrong-pin",
+          "rejected": true
+        },
+        {
+          "name": "different-seed-arm-chain",
+          "rejected": true
+        },
+        {
+          "name": "incomplete-replay",
+          "rejected": true
+        },
+        {
+          "name": "failed-real-process",
+          "rejected": true
+        },
+        {
+          "name": "dropped-integration",
+          "rejected": true
+        },
+        {
+          "name": "missing-path",
+          "rejected": true
+        },
+        {
+          "name": "absent-rejection",
+          "rejected": true
+        },
+        {
+          "name": "duplicated-case",
+          "rejected": true
+        },
+        {
+          "name": "remove-http",
+          "rejected": true
+        },
+        {
+          "name": "tamper-cpu",
+          "rejected": true
+        },
+        {
+          "name": "alter-encoding",
+          "rejected": true
+        },
+        {
+          "name": "delete-encoding",
+          "rejected": false
+        },
+        {
+          "name": "extra-document",
+          "rejected": false
+        }
+      ]
+    },
+    "current": {
+      "sha256": "e89a8089703d7a7aedc30146e4fcbcf405079043ae54b9cb7423887e17f02bbd",
+      "rows": [
+        {
+          "name": "healthy",
+          "rejected": false
+        },
+        {
+          "name": "wrong-pin",
+          "rejected": true
+        },
+        {
+          "name": "different-seed-arm-chain",
+          "rejected": true
+        },
+        {
+          "name": "incomplete-replay",
+          "rejected": true
+        },
+        {
+          "name": "failed-real-process",
+          "rejected": true
+        },
+        {
+          "name": "dropped-integration",
+          "rejected": true
+        },
+        {
+          "name": "missing-path",
+          "rejected": true
+        },
+        {
+          "name": "absent-rejection",
+          "rejected": true
+        },
+        {
+          "name": "duplicated-case",
+          "rejected": true
+        },
+        {
+          "name": "remove-http",
+          "rejected": true
+        },
+        {
+          "name": "tamper-cpu",
+          "rejected": true
+        },
+        {
+          "name": "alter-encoding",
+          "rejected": true
+        },
+        {
+          "name": "delete-encoding",
+          "rejected": true
+        },
+        {
+          "name": "extra-document",
+          "rejected": true
+        }
+      ]
+    }
+  }
+}

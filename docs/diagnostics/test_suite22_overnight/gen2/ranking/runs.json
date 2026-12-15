@@ -1,0 +1,993 @@
+{
+  "schema": "suite22.ranking.v1",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "earlier": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+  "measured": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+  "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "paths": {
+    ".github/workflows/gen2-internal.yml": "8a11347bab03f034c9b646858f3326f97db308f6edb61fd2737160fe1efb2bc5",
+    "tests/api/gen2_season_awards.py": "b2da26f929b8eaad0ef3e98ce84e80a09cdec8a5b2e9a602347bb37f1759c1e2",
+    "tests/api/gen2_season_pair.py": "583cf75a13eb339abbf31634f5d331ba30b7516fc8001c335ec2dee8e1592f94",
+    "tests/api/gen2_season_ranking.py": "276ec4c784772e27a57d8d1de2bc0e863345b00d0a8131f59d09df22f4a95e50",
+    "tests/api/test_gen2_season_parity.py": "aa24d3aad8c73c17dc15aac4befe73db57ad0b439fdb3f17b60d802dc31db309"
+  },
+  "drivers": {
+    "ranking-log.py": "2ad156b71c6785bf296940c50432f3dbda40b9e7e2c42a76c4dffc1727e7e396",
+    "ranking-qa.py": "7ac90c11311e5f8f7851e82733d575d73bdeebe1018b74e3c16cf6f56748fb13",
+    "ranking-perturb.py": "30368e56e90181ebdbc9dbda9747fbf5c81266a0f142795e281d84e5e27fba2c",
+    "ranking-unicode.py": "b229e99585a2d08e654b4b96ab7137c113b904aaa2f4dfd876336fbd6a34a11a"
+  },
+  "coverage": {
+    "original_paths": 12,
+    "previous_paths": 57,
+    "current_paths": 58,
+    "integrations": 118,
+    "baseline_matches": 11,
+    "paired_matches": 34
+  },
+  "measurements": {
+    "dfeb49a418337156c9ba9d71e7c2590444dfa9f0": {
+      "directory": {
+        "sha": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+        "tree": "1d28cf5bd273f80395449f630005aae9470e13ce",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          1
+        ],
+        "label": "directory",
+        "start": "2026-12-15T08:42:56.604637+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/infrastructure/test_gen2_history_directory.py"
+        ],
+        "wall_s": 2.6448313379987667,
+        "finish": "2026-12-15T08:42:59.249765+00:00",
+        "returncode": 0,
+        "user_s": 1.8508719999999999,
+        "sys_s": 0.1374,
+        "peak_kib": 59980,
+        "inblock": 0,
+        "oublock": 11976,
+        "log_sha256": "86297c4136fee41871dc47653a8d87e7576b20e97f8d03f07ca7a1a65992f938",
+        "summary": "============================== 11 passed in 1.58s =============================="
+      },
+      "admin": {
+        "sha": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+        "tree": "1d28cf5bd273f80395449f630005aae9470e13ce",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          1
+        ],
+        "label": "admin",
+        "start": "2026-12-15T08:42:59.545695+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/api/test_gen2_internal.py",
+          "tests/api/test_gen2_closed_editions.py",
+          "tests/api/test_gen2_inspection_workers.py",
+          "tests/api/test_gen2_inspection_integrity.py"
+        ],
+        "wall_s": 261.9932526750017,
+        "finish": "2026-12-15T08:47:21.539168+00:00",
+        "returncode": 0,
+        "user_s": 188.029404,
+        "sys_s": 12.774017,
+        "peak_kib": 744084,
+        "inblock": 64,
+        "oublock": 626552,
+        "log_sha256": "8dc943da0d16157aa8814f2bc37ed57ff27b386f06f4e676715308fb923b91a6",
+        "summary": "================= 24 passed, 255 warnings in 257.38s (0:04:17) ================="
+      },
+      "pair": {
+        "sha": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+        "tree": "1d28cf5bd273f80395449f630005aae9470e13ce",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          1
+        ],
+        "label": "pair",
+        "start": "2026-12-15T08:35:08.888213+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "--durations=3",
+          "tests/api/test_gen2_season_parity.py"
+        ],
+        "wall_s": 454.6451903289999,
+        "finish": "2026-12-15T08:42:43.534025+00:00",
+        "returncode": 0,
+        "user_s": 337.289841,
+        "sys_s": 19.330208,
+        "peak_kib": 799332,
+        "inblock": 4896,
+        "oublock": 349816,
+        "log_sha256": "1d9ddd6ecffa9163d192ba7c5d5917306288c81161c0960b7f132abece82f0a4",
+        "observations": {
+          "continued": {
+            "checkpoint": "a3f862d01854e0898e770f75c33e65c6b8df7c77d214e9f69af3fd8a951382e8",
+            "closed_seasons": [],
+            "events": 6,
+            "life_health_weeks": 6,
+            "matches": 6,
+            "rankings": 5,
+            "receipts": 17
+          },
+          "draft_versions": {
+            "restarted": [
+              21,
+              0
+            ],
+            "rollover": [
+              21,
+              7
+            ]
+          },
+          "ranking_chain": [
+            {
+              "republished_week6": "6dbe5f1b7cf0b860ec42c5538d2b03698bcce6ec58a541a72584ac809ee3f143",
+              "rollover": "56da4aa7d9f1f57ad905420ad38560380e162ef4e18a75033dc2a2929b682776",
+              "week5": "a2f7d4b961d50046a9079ad065a57b48764d5d47935c1d6a2101c25fcb434599",
+              "week6": "6dbe5f1b7cf0b860ec42c5538d2b03698bcce6ec58a541a72584ac809ee3f143"
+            },
+            {
+              "republished_week6": "6dbe5f1b7cf0b860ec42c5538d2b03698bcce6ec58a541a72584ac809ee3f143",
+              "rollover": "56da4aa7d9f1f57ad905420ad38560380e162ef4e18a75033dc2a2929b682776",
+              "week5": "a2f7d4b961d50046a9079ad065a57b48764d5d47935c1d6a2101c25fcb434599",
+              "week6": "6dbe5f1b7cf0b860ec42c5538d2b03698bcce6ec58a541a72584ac809ee3f143"
+            }
+          ],
+          "replay": {
+            "anchor": "not-used",
+            "revisions": 9,
+            "steps": 8,
+            "started_at_sha256": "26ff2543a086b9f59570ce675abe257006f254de2e4a5f3900e53b4970d18929",
+            "head_sha256": "7806a45ef33064e14a7efcc5be4ba1088bb2bc518e5a3b5341534e70910526c9"
+          },
+          "rollover": {
+            "checkpoint": "bf0908f55be943b481d6fd388940b567422f8d4298b8c8f7dd13d25410274f76",
+            "closed_seasons": [
+              0
+            ],
+            "events": 7,
+            "life_health_weeks": 7,
+            "matches": 6,
+            "rankings": 6,
+            "receipts": 18
+          },
+          "saved_v2_revisions": 22,
+          "seed_sha256": "bdd6bfca7f69a76d8b6eed4668ff285ce46b4f81bc9e4ccc664b931d519e95f5"
+        },
+        "summary": "================= 1 passed, 196 warnings in 449.34s (0:07:29) =================="
+      },
+      "policy": {
+        "sha": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+        "tree": "1d28cf5bd273f80395449f630005aae9470e13ce",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          1
+        ],
+        "label": "policy",
+        "start": "2026-12-15T08:42:44.068996+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/application/test_ci_acceptance_phase_policy.py",
+          "tests/domain/test_calendar_official_ranking.py"
+        ],
+        "wall_s": 12.223325553000905,
+        "finish": "2026-12-15T08:42:56.292542+00:00",
+        "returncode": 0,
+        "user_s": 9.263747,
+        "sys_s": 0.5584439999999999,
+        "peak_kib": 198264,
+        "inblock": 456,
+        "oublock": 376,
+        "log_sha256": "0cb84a6b0e2e0bd3ac40bd4ee6db5461554499e1fdd0845ffdba23209de5fed4",
+        "summary": "============================== 68 passed in 7.83s =============================="
+      },
+      "integration": {
+        "sha": "dfeb49a418337156c9ba9d71e7c2590444dfa9f0",
+        "tree": "1d28cf5bd273f80395449f630005aae9470e13ce",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          1
+        ],
+        "label": "integration",
+        "start": "2026-12-15T08:42:43.837471+00:00",
+        "argv": [
+          "-m",
+          "py_compile",
+          "tools/probe_gen2_completed_seasons.py"
+        ],
+        "wall_s": 0.0304782189996331,
+        "finish": "2026-12-15T08:42:43.868222+00:00",
+        "returncode": 0,
+        "user_s": 0.018927,
+        "sys_s": 0.011335,
+        "peak_kib": 20156,
+        "inblock": 0,
+        "oublock": 56,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "6dbc56b06f028ddd3c401db9abf51b339ad0baee": {
+      "directory": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "directory",
+        "start": "2026-12-15T09:12:25.532418+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/infrastructure/test_gen2_history_directory.py"
+        ],
+        "wall_s": 3.8195345580024878,
+        "finish": "2026-12-15T09:12:29.354308+00:00",
+        "returncode": 0,
+        "user_s": 2.360565,
+        "sys_s": 0.14623899999999998,
+        "peak_kib": 59692,
+        "inblock": 8,
+        "oublock": 11904,
+        "log_sha256": "d8c25b504bf40488203ecca2b0dde8f290e2314ffc860b29e13d826d2a1205e1",
+        "summary": "============================== 11 passed in 1.11s =============================="
+      },
+      "admin": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "admin",
+        "start": "2026-12-15T09:12:29.691579+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/api/test_gen2_internal.py",
+          "tests/api/test_gen2_closed_editions.py",
+          "tests/api/test_gen2_inspection_workers.py",
+          "tests/api/test_gen2_inspection_integrity.py"
+        ],
+        "wall_s": 273.8633411530027,
+        "finish": "2026-12-15T09:17:03.555139+00:00",
+        "returncode": 0,
+        "user_s": 197.905491,
+        "sys_s": 10.014092,
+        "peak_kib": 745368,
+        "inblock": 264,
+        "oublock": 626128,
+        "log_sha256": "256358888da955dc667009df343b25e4273c2c8524ff51925aac37e5de9c32ef",
+        "summary": "================= 24 passed, 255 warnings in 267.71s (0:04:27) ================="
+      },
+      "pair": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "pair",
+        "start": "2026-12-15T08:56:53.635104+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "--durations=3",
+          "tests/api/test_gen2_season_parity.py"
+        ],
+        "wall_s": 495.49959055100044,
+        "finish": "2026-12-15T09:05:09.135131+00:00",
+        "returncode": 0,
+        "user_s": 358.695468,
+        "sys_s": 17.271072,
+        "peak_kib": 824436,
+        "inblock": 7960,
+        "oublock": 318688,
+        "log_sha256": "4e46a21e1327a0e793a8a9b61db1dde0d6013544c623e7ce0157440b8690f8ef",
+        "observations": {
+          "continued": {
+            "checkpoint": "f6907600470e13ab5a89e782d4c5a1c0278fa09fd677e52811c1dbd9470d697b",
+            "closed_seasons": [],
+            "events": 6,
+            "life_health_weeks": 6,
+            "matches": 6,
+            "rankings": 5,
+            "receipts": 17
+          },
+          "draft_versions": {
+            "restarted": [
+              21,
+              0
+            ],
+            "rollover": [
+              21,
+              7
+            ]
+          },
+          "ranking_chain": [
+            {
+              "republished_week6": "37d5a8034d9df0c4744a73121d75fbda009c08f700b8a0cb5f34a19c637d6078",
+              "rollover": "bc743253ac0f59a644f9b6f0bbb071e002ce11f85eb78403979ac9c119188633",
+              "week5": "21c73ac68ddc280403ba233cca316b68d0a1698b41e90016a302f9a248ce863f",
+              "week6": "37d5a8034d9df0c4744a73121d75fbda009c08f700b8a0cb5f34a19c637d6078"
+            },
+            {
+              "republished_week6": "37d5a8034d9df0c4744a73121d75fbda009c08f700b8a0cb5f34a19c637d6078",
+              "rollover": "bc743253ac0f59a644f9b6f0bbb071e002ce11f85eb78403979ac9c119188633",
+              "week5": "21c73ac68ddc280403ba233cca316b68d0a1698b41e90016a302f9a248ce863f",
+              "week6": "37d5a8034d9df0c4744a73121d75fbda009c08f700b8a0cb5f34a19c637d6078"
+            }
+          ],
+          "replay": {
+            "anchor": "not-used",
+            "revisions": 9,
+            "steps": 8,
+            "started_at_sha256": "9f65c3bceada578bc734b93d56c1dc0d3640a9d4c15ed31486d927fb43df16f3",
+            "head_sha256": "e0b5fb2a1c610c0ba195794de682bd16bdf63e24bf9c505100d5c85177b3354f"
+          },
+          "rollover": {
+            "checkpoint": "1d976287a232c5680ddf3f27300fbbe71c4df24aa3562cad4ff54f2778552137",
+            "closed_seasons": [
+              0
+            ],
+            "events": 7,
+            "life_health_weeks": 7,
+            "matches": 6,
+            "rankings": 6,
+            "receipts": 18
+          },
+          "saved_v2_revisions": 22,
+          "seed_sha256": "a4bfda0ffbab4ac6cba767ff68e0f9cd5f20ae2ee6fc88c23fdd8991d3cb1a80"
+        },
+        "summary": "================= 1 passed, 196 warnings in 490.43s (0:08:10) =================="
+      },
+      "policy": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "policy",
+        "start": "2026-12-15T09:12:11.752268+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/application/test_ci_acceptance_phase_policy.py",
+          "tests/domain/test_calendar_official_ranking.py"
+        ],
+        "wall_s": 13.458212248999189,
+        "finish": "2026-12-15T09:12:25.210920+00:00",
+        "returncode": 0,
+        "user_s": 10.044151,
+        "sys_s": 0.58702,
+        "peak_kib": 198444,
+        "inblock": 752,
+        "oublock": 56,
+        "log_sha256": "62274b8d5c3eb730706cfe9b47825ba6ab1fb3835dd234d45756ca961b50abf7",
+        "summary": "============================== 68 passed in 9.70s =============================="
+      },
+      "integration": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "integration",
+        "start": "2026-12-15T09:12:11.538376+00:00",
+        "argv": [
+          "-m",
+          "py_compile",
+          "tools/probe_gen2_completed_seasons.py"
+        ],
+        "wall_s": 0.02944853000008152,
+        "finish": "2026-12-15T09:12:11.568063+00:00",
+        "returncode": 0,
+        "user_s": 0.01558,
+        "sys_s": 0.011422999999999999,
+        "peak_kib": 20180,
+        "inblock": 0,
+        "oublock": 64,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trace": {
+        "sha": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+        "tree": "606c62a7f38faedf55b67e111350092d3620c9a1",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "trace",
+        "start": "2026-12-15T09:05:09.455149+00:00",
+        "argv": [
+          "ranking-log.py"
+        ],
+        "trace_sha256": "2ad156b71c6785bf296940c50432f3dbda40b9e7e2c42a76c4dffc1727e7e396",
+        "wall_s": 421.9000196529996,
+        "finish": "2026-12-15T09:12:11.355440+00:00",
+        "returncode": 0,
+        "user_s": 348.199472,
+        "sys_s": 15.899101,
+        "peak_kib": 810684,
+        "inblock": 5072,
+        "oublock": 319784,
+        "log_sha256": "978b4a08575fbe121ccd576517f12d31e30a4c47d025f3c9f4f7c88eda4500b4",
+        "observations": {
+          "continued": {
+            "checkpoint": "d7db51327bf9574d431430854e3dde7561597cd13e862a7e8c6ba33879f135a6",
+            "closed_seasons": [],
+            "events": 6,
+            "life_health_weeks": 6,
+            "matches": 6,
+            "rankings": 5,
+            "receipts": 17
+          },
+          "draft_versions": {
+            "restarted": [
+              21,
+              0
+            ],
+            "rollover": [
+              21,
+              7
+            ]
+          },
+          "ranking_chain": [
+            {
+              "republished_week6": "739a6e13f8f10a454509ca50f7e87a98605e38c45d1e52be2880eebab9b5236d",
+              "rollover": "fca799f3f7f2700679b3ee94a3b263e52649ccfbd5cccd3c71100e3cbc187ab8",
+              "week5": "374d43c043fe1b0edc009af28c090c36bdadacf22c342590c4c9b54629f9cd98",
+              "week6": "739a6e13f8f10a454509ca50f7e87a98605e38c45d1e52be2880eebab9b5236d"
+            },
+            {
+              "republished_week6": "739a6e13f8f10a454509ca50f7e87a98605e38c45d1e52be2880eebab9b5236d",
+              "rollover": "fca799f3f7f2700679b3ee94a3b263e52649ccfbd5cccd3c71100e3cbc187ab8",
+              "week5": "374d43c043fe1b0edc009af28c090c36bdadacf22c342590c4c9b54629f9cd98",
+              "week6": "739a6e13f8f10a454509ca50f7e87a98605e38c45d1e52be2880eebab9b5236d"
+            }
+          ],
+          "replay": {
+            "anchor": "not-used",
+            "revisions": 9,
+            "steps": 8,
+            "started_at_sha256": "3927f15d6d9a57fcc73a06c702d687ac2c1f31abb832453d7b7dfa6e2726c8c0",
+            "head_sha256": "af23e6a76f26d3f0b17fc0923f2f1f4e491c799c9fda88335005d96393448cbf"
+          },
+          "rollover": {
+            "checkpoint": "95d9843476ecc7d2745786f38bade6b8d6d7711a7228db6ba319b78d33c1bba7",
+            "closed_seasons": [
+              0
+            ],
+            "events": 7,
+            "life_health_weeks": 7,
+            "matches": 6,
+            "rankings": 6,
+            "receipts": 18
+          },
+          "saved_v2_revisions": 22,
+          "seed_sha256": "de07cafd80d8b71a490a2bf5aa3c9a9c182ab2adf1a7bfdd1d88c9855250b31c"
+        },
+        "summary": "================= 1 passed, 196 warnings in 418.21s (0:06:58) =================="
+      }
+    },
+    "0f21148fcaa67be2e121b5e1f47c695d38ed09bb": {
+      "directory": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "directory",
+        "start": "2026-12-15T09:33:00.700612+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/infrastructure/test_gen2_history_directory.py"
+        ],
+        "wall_s": 3.1715756049998163,
+        "finish": "2026-12-15T09:33:03.872666+00:00",
+        "returncode": 0,
+        "user_s": 2.11025,
+        "sys_s": 0.190668,
+        "peak_kib": 59804,
+        "inblock": 56,
+        "oublock": 11912,
+        "log_sha256": "e3ff8b6ff909bb349e566685f1713587224628a3c9e7bbc08e9296d86a4ab265",
+        "summary": "============================== 11 passed in 1.26s =============================="
+      },
+      "admin": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "admin",
+        "start": "2026-12-15T09:33:04.262007+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/api/test_gen2_internal.py",
+          "tests/api/test_gen2_closed_editions.py",
+          "tests/api/test_gen2_inspection_workers.py",
+          "tests/api/test_gen2_inspection_integrity.py"
+        ],
+        "wall_s": 285.6024112180021,
+        "finish": "2026-12-15T09:37:49.864644+00:00",
+        "returncode": 0,
+        "user_s": 202.20269,
+        "sys_s": 11.326211,
+        "peak_kib": 740416,
+        "inblock": 9080,
+        "oublock": 626344,
+        "log_sha256": "1a769d66b0dc1ec051d44a343ad81533511ad6dcfe7a3016e245a937f6e55b70",
+        "summary": "================= 24 passed, 255 warnings in 280.70s (0:04:40) ================="
+      },
+      "pair": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "pair",
+        "start": "2026-12-15T09:25:01.948552+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "--durations=3",
+          "tests/api/test_gen2_season_parity.py"
+        ],
+        "wall_s": 466.58975351499976,
+        "finish": "2026-12-15T09:32:48.538932+00:00",
+        "returncode": 0,
+        "user_s": 366.537616,
+        "sys_s": 19.388916,
+        "peak_kib": 801740,
+        "inblock": 6816,
+        "oublock": 318168,
+        "log_sha256": "7173dad8209fdae5281160ad899ce6b11abf11252537e603bab98fc1c1e312d8",
+        "observations": {
+          "continued": {
+            "checkpoint": "2a2f1cd67a575c9b723f9d71460f4798e97e226f8e80c294f97dbdf881b47d34",
+            "closed_seasons": [],
+            "events": 6,
+            "life_health_weeks": 6,
+            "matches": 6,
+            "rankings": 5,
+            "receipts": 17
+          },
+          "draft_versions": {
+            "restarted": [
+              21,
+              0
+            ],
+            "rollover": [
+              21,
+              7
+            ]
+          },
+          "ranking_chain": [
+            {
+              "republished_week6": "965f13dbffc0292b2190b3bde2b80f2badf6f16583f9867b15dedc99a2a1b0c0",
+              "rollover": "c7b4cf384a8636d5cc37450aaeb7aa8e718906785690c751758bed338e66286c",
+              "week5": "589300126c653ac62466173d9785ac29ec23f9332f4548bfa0fd39d267ff303b",
+              "week6": "965f13dbffc0292b2190b3bde2b80f2badf6f16583f9867b15dedc99a2a1b0c0"
+            },
+            {
+              "republished_week6": "965f13dbffc0292b2190b3bde2b80f2badf6f16583f9867b15dedc99a2a1b0c0",
+              "rollover": "c7b4cf384a8636d5cc37450aaeb7aa8e718906785690c751758bed338e66286c",
+              "week5": "589300126c653ac62466173d9785ac29ec23f9332f4548bfa0fd39d267ff303b",
+              "week6": "965f13dbffc0292b2190b3bde2b80f2badf6f16583f9867b15dedc99a2a1b0c0"
+            }
+          ],
+          "replay": {
+            "anchor": "not-used",
+            "revisions": 9,
+            "steps": 8,
+            "started_at_sha256": "6dbb8910d867e876fceadc33ad4925cd332e97751c7ff268d6f890c36b6342f7",
+            "head_sha256": "d440ad00a2b33dd60b9a7718fa8998573725e84e9e45fa60f140f234dd31bcb3"
+          },
+          "rollover": {
+            "checkpoint": "e526e80c232329ab1f2a942596552d3c66329ce4d4dc6881f39b459f8f753bc6",
+            "closed_seasons": [
+              0
+            ],
+            "events": 7,
+            "life_health_weeks": 7,
+            "matches": 6,
+            "rankings": 6,
+            "receipts": 18
+          },
+          "saved_v2_revisions": 22,
+          "seed_sha256": "c811241369e41b143606cf9a1f3e9ec6cfaaa4480a2bc7e3f0978403e43e7354"
+        },
+        "summary": "================= 1 passed, 196 warnings in 460.86s (0:07:40) =================="
+      },
+      "policy": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "policy",
+        "start": "2026-12-15T09:32:49.173110+00:00",
+        "argv": [
+          "-m",
+          "pytest",
+          "-sv",
+          "--maxfail=1",
+          "tests/application/test_ci_acceptance_phase_policy.py",
+          "tests/domain/test_calendar_official_ranking.py"
+        ],
+        "wall_s": 11.294118904999777,
+        "finish": "2026-12-15T09:33:00.467481+00:00",
+        "returncode": 0,
+        "user_s": 8.017857,
+        "sys_s": 0.569054,
+        "peak_kib": 198344,
+        "inblock": 1080,
+        "oublock": 40,
+        "log_sha256": "3b74db1f22bec26a7d658a548a84be5fe5b38631df4e38f2cee4c529ced65464",
+        "summary": "============================== 68 passed in 7.61s =============================="
+      },
+      "integration": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "integration",
+        "start": "2026-12-15T09:32:48.859569+00:00",
+        "argv": [
+          "-m",
+          "py_compile",
+          "tools/probe_gen2_completed_seasons.py"
+        ],
+        "wall_s": 0.04017578500133823,
+        "finish": "2026-12-15T09:32:48.900005+00:00",
+        "returncode": 0,
+        "user_s": 0.031612999999999995,
+        "sys_s": 0.007918,
+        "peak_kib": 20180,
+        "inblock": 224,
+        "oublock": 48,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trace": {
+        "sha": "0f21148fcaa67be2e121b5e1f47c695d38ed09bb",
+        "tree": "eae8bcb8a30062c370649c0f7141e62ad8eafd9a",
+        "env": {
+          "LANG": "C.UTF-8",
+          "PYTHONPATH": "src:.",
+          "BETA_ENGINE_MATCH_WORKERS": "0"
+        },
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "sqlite": "3.53.1",
+        "nice": 0,
+        "cpus": [
+          4
+        ],
+        "label": "trace",
+        "start": "2026-12-15T09:17:45.659888+00:00",
+        "argv": [
+          "ranking-log.py"
+        ],
+        "trace_sha256": "2ad156b71c6785bf296940c50432f3dbda40b9e7e2c42a76c4dffc1727e7e396",
+        "wall_s": 436.0127473499997,
+        "finish": "2026-12-15T09:25:01.673173+00:00",
+        "returncode": 0,
+        "user_s": 354.211263,
+        "sys_s": 17.458416,
+        "peak_kib": 794268,
+        "inblock": 5272,
+        "oublock": 320368,
+        "log_sha256": "901c6423435038d3699be3451882c61352dd2f19114cffcc88e38482c6b3f8ce",
+        "observations": {
+          "continued": {
+            "checkpoint": "a15c057130c5e37b9f97ea1091f50d711e382de3689b9efb4bbca8c18ca005d3",
+            "closed_seasons": [],
+            "events": 6,
+            "life_health_weeks": 6,
+            "matches": 6,
+            "rankings": 5,
+            "receipts": 17
+          },
+          "draft_versions": {
+            "restarted": [
+              21,
+              0
+            ],
+            "rollover": [
+              21,
+              7
+            ]
+          },
+          "ranking_chain": [
+            {
+              "republished_week6": "38a39744a59d0ae2c1edeb86a269defc712d69d91a2ba0f8a113a33bd3dffb3e",
+              "rollover": "5c7fa89b6ec0faa50893fe9269759156780a0fdd5f5f527ea252b4500a004a23",
+              "week5": "4e9d90e5ec2b35805338891b40b26ccb33438900a7e670791e9bedbbc88c3406",
+              "week6": "38a39744a59d0ae2c1edeb86a269defc712d69d91a2ba0f8a113a33bd3dffb3e"
+            },
+            {
+              "republished_week6": "38a39744a59d0ae2c1edeb86a269defc712d69d91a2ba0f8a113a33bd3dffb3e",
+              "rollover": "5c7fa89b6ec0faa50893fe9269759156780a0fdd5f5f527ea252b4500a004a23",
+              "week5": "4e9d90e5ec2b35805338891b40b26ccb33438900a7e670791e9bedbbc88c3406",
+              "week6": "38a39744a59d0ae2c1edeb86a269defc712d69d91a2ba0f8a113a33bd3dffb3e"
+            }
+          ],
+          "replay": {
+            "anchor": "not-used",
+            "revisions": 9,
+            "steps": 8,
+            "started_at_sha256": "edfca8787bd0611543d430ddac4bac3a9a46bf8f2eb4d4ce263741114e731017",
+            "head_sha256": "910f125fca24398cdafa86ecb2d432bfb530ad4377f398396e482a91017fa0be"
+          },
+          "rollover": {
+            "checkpoint": "97608c0f0c3ee7778c8506da19563874420a846dd712b4076dde0df6a7398753",
+            "closed_seasons": [
+              0
+            ],
+            "events": 7,
+            "life_health_weeks": 7,
+            "matches": 6,
+            "rankings": 6,
+            "receipts": 18
+          },
+          "saved_v2_revisions": 22,
+          "seed_sha256": "c2fac03c3cda23a1e4aab13a609633bdd562207f6aa8b9d7de6b995bbed1305b"
+        },
+        "summary": "================= 1 passed, 196 warnings in 431.39s (0:07:11) =================="
+      }
+    }
+  },
+  "summary": {
+    "dfeb49a418337156c9ba9d71e7c2590444dfa9f0": {
+      "wall_s": 719.283,
+      "cpu_s": 559.412,
+      "peak_kib": 799332
+    },
+    "6dbc56b06f028ddd3c401db9abf51b339ad0baee": {
+      "wall_s": 773.182,
+      "cpu_s": 586.393,
+      "peak_kib": 824436
+    },
+    "0f21148fcaa67be2e121b5e1f47c695d38ed09bb": {
+      "wall_s": 755.364,
+      "cpu_s": 601.756,
+      "peak_kib": 801740
+    }
+  },
+  "encoding_probes": [
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "P-2030-BOG-0001",
+        "pts": 30
+      },
+      "ranking": "6ec85e0872f48b3b4392e3b9ddbca5991589bed15ff4addc560d7c5c9f81a7a4",
+      "sport": "6ec85e0872f48b3b4392e3b9ddbca5991589bed15ff4addc560d7c5c9f81a7a4"
+    },
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "Věra Čížková",
+        "pts": 30
+      },
+      "ranking": "b716f6b8f594c38b0ac26873eea52e79ce90cdd1e462129f93b15fa2cda6be06",
+      "sport": "6da3fcccdf0c7408604c4a4810ddd00b2b982062bcb5f3c07b733087177cd883"
+    },
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "Łódź",
+        "pts": 30
+      },
+      "ranking": "6886e85b7d8c2544af2125c253793abc930265674feb85fd3641b97bde1a0d0e",
+      "sport": "89f656d326ac409a408c6d3a56c45e3e8d1bd15e1cae320655f41878f6143129"
+    },
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "東京",
+        "pts": 30
+      },
+      "ranking": "455f7cebc753537808ee8c917f860b92655e34070cefb32dd8774c88be7ea1a7",
+      "sport": "3e05f2bcea95f6f9af062bd7eb642819666bf29a1dd9afe25669c29b549bcad7"
+    },
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "Česká republika",
+        "pts": 30
+      },
+      "ranking": "2b2f36a5ef0fb41dcd3191f4347ec9e437fea4708ad2da8c1eaa07d6e2a2f672",
+      "sport": "4e8e0c4a043a5e03542ef75c2dba82499079a972488ab3879f24bde24b052a38"
+    },
+    {
+      "value": {
+        "branch_id": "branch",
+        "player_id": "Žaneta 🏆",
+        "pts": 30
+      },
+      "ranking": "38164ca805c8beea3aa802aa51c185f1b98e5c86f4438fa031881a91de2f21d9",
+      "sport": "378685990e467ef3e8e484247bec5f7c77b4113846ac045b129d76cf34572ccb"
+    }
+  ],
+  "hosted_reference": {
+    "head": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+    "run_id": 49446443661,
+    "job_id": 152208722254,
+    "results": {
+      "directory": 11,
+      "admin": 24,
+      "pair": 1
+    },
+    "pair_pytest_s": 236.78,
+    "job_s": 399,
+    "elapsed_s": 402,
+    "queue_s": 2
+  }
+}

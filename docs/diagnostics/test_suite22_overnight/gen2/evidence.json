@@ -1,0 +1,799 @@
+{
+  "title": "Test Suite 2.2 W6 cross-runtime acceptance",
+  "archive_scope": "This recovery record comes from actual command output retained after the original execution environment disconnected. Each of the four code and workflow files matches its measured SHA-256. A reconstructed commit needs independent CI on its own SHA.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "phase8": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "original_test_commit": "77c2d8f802e85ab1abf9390e04fae84da6495f24",
+  "code": "618a03c6816a942c348f7145e0d8f4d11199274a",
+  "files_sha256": {
+    ".github/workflows/gen2-internal.yml": "e4bb0b9ef76f91a3e4e7c00d43c2f00d6e101db86b0e8479c7ac98a9cc1c063f",
+    "tests/api/gen2_season_pair.py": "ef444d5668c9ee45369e00f65df4ec9b49eb8570c24995ee092a292acdb9edfb",
+    "tests/api/test_gen2_season_parity.py": "7fb4c5325e7a945b57cd7fddcdb16fdd30f12774a0b81d2c92a974c4c479aaaf",
+    "tools/probe_gen2_completed_seasons.py": "edc4a4a3405532d74f7e269a9a22caf0ebed7c23db59fa7bf18663585dd747fe"
+  },
+  "node": "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+  "label": "smoke",
+  "source": "Real ready(admin, 6, seasons=3) using Saved v2. Two independently opened stores. L5 via L2 import, K-27 on.",
+  "mechanisms": [
+    "Two overlapping editions, slots 4+2, six actual matches, 100/60/30 awards",
+    "Explicit Save, GET, historical retry, wrong parent, stale draft and wrong fingerprint",
+    "Migration rejects prior actual revision and broken v2 ancestor",
+    "S1W5 publication, S1W6 boundary, S2W1 closure",
+    "Stock HTTP Restore, fresh L5Runtime.restore and continued S1W6",
+    "Every match and rally, checkpoint, all ranking/health/lifecycle rows, command results, transitions",
+    "Replay of 8 commands and 9 revisions from same migration root"
+  ],
+  "workflow": "Internal Gen II migration and fallback",
+  "change": "Add one smoke invocation after existing commands, manual dispatch, 18 additional path patterns, tracked file write check. Keep existing preflight, release gates, Draft triggers, previous 35 nodes and 18-minute timeout.",
+  "local_profile": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "env": {
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0"
+    },
+    "cpu": [
+      1
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "accounting": "Monotonic wall with os.wait4 process-tree CPU and max RSS.",
+    "plugins": [
+      "pluggy-1.7.0",
+      "anyio-4.15.1"
+    ],
+    "requirements": ".github/requirements/fast-ci-linux.lock.txt",
+    "timing_limits": "Single-CPU tests on a shared host. Local wall excludes checkout, dependency installation, py_compile and Git checks. Actual GitHub queue, billing, candidate job timing, complete block counters and raw logs are unavailable in this recovery record."
+  },
+  "runs": [
+    {
+      "role": "directory",
+      "passed": 11,
+      "wall_s": 2.410109,
+      "pytest_s": 1.3,
+      "modules": [
+        "tests/infrastructure/test_gen2_history_directory.py"
+      ]
+    },
+    {
+      "role": "existing",
+      "passed": 24,
+      "wall_s": 261.128557,
+      "pytest_s": 255.94,
+      "modules": [
+        "tests/api/test_gen2_internal.py",
+        "tests/api/test_gen2_closed_editions.py",
+        "tests/api/test_gen2_inspection_workers.py",
+        "tests/api/test_gen2_inspection_integrity.py"
+      ]
+    },
+    {
+      "role": "W6",
+      "passed": 1,
+      "wall_s": 435.238914,
+      "pytest_s": 430.21,
+      "cpu_s": 337.126376,
+      "maxrss_kib": 801260,
+      "modules": [
+        "tests/api/test_gen2_season_parity.py"
+      ],
+      "warnings": 196,
+      "warning_example": "SADeprecationWarning for the PoolEvents.reset callback signature."
+    }
+  ],
+  "total_wall_s": 698.77758,
+  "total_cpu_s": 543.816807,
+  "remaining_before_other_ci_steps_s": 381.22242,
+  "other_policy_checks": {
+    "passed": 51,
+    "pytest_s": 7.53,
+    "modules": [
+      "tests/application/test_ci_acceptance_phase_policy.py",
+      "tests/tools/test_fast_ci_preflight_wiring.py"
+    ]
+  },
+  "historical_reference": {
+    "run_id": 49381009744,
+    "job_id": 151979353643,
+    "workflow_elapsed_s": 242,
+    "job_created_to_start_s": 108,
+    "job_runtime_s": 132,
+    "job_minutes": 2.2,
+    "reported_head": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "attempt": 1,
+    "steps_s": [
+      1,
+      108
+    ],
+    "pytest_s": null,
+    "billed_minutes": null,
+    "url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49381009744/job/151979353643",
+    "scope": "Original integration job on #2192 only."
+  },
+  "observed_savings": null,
+  "same_physical_seed": {
+    "sha256": "f1d6cad51959b3c25ea975ef62880e725f0192eae5d8d1d4ffd32c4f2619aef7",
+    "root": "saved-revision-59bf006c38d044c098a34a339466ee48",
+    "final_checkpoint": "c6a66420bd743de0f904ff4136c279a7abf6c020bd204857470d2ca12937cb4d",
+    "matched_commands": 8,
+    "awards_digest": "e700394d9395eda630ace7299ed47e78d9672734627234e1f201204cb87252dd",
+    "logical_dump_sha256": "fe70043343687abd2a53e33b37da54814c7d4785ee3fa207d01b73696b3bc298",
+    "scope": "Earlier screen with common byte-identical backup on both pinned production sources. The standalone reruns each built a fresh backup with independent synthetic IDs."
+  },
+  "issue": "saved_completed_seasons is [0] on both S2W1 GET and S2W2 draft. S2W2 after Save and after restart shows stock [0], L5 []. Both pins preserve the actual boundary in authenticated storage and replay. L5 closes 4 to 5 transitions, signed window retains one. #2189 optional same-snapshot /v2/verified also returns [].",
+  "independent_detections": [
+    {
+      "pin": "618a03c6816a942c348f7145e0d8f4d11199274a",
+      "rc": 1,
+      "wall_s": 288.005221,
+      "cpu_user_s": 215.599955,
+      "cpu_system_s": 8.631407,
+      "maxrss_kib": 632816,
+      "checkpoint": "cc7ea880df41fb2fee583d5a1a887639cc165d4f6b990ed2f5183213c6122c78"
+    },
+    {
+      "pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "rc": 1,
+      "wall_s": 278.78933,
+      "cpu_user_s": 211.154324,
+      "cpu_system_s": 8.313452,
+      "maxrss_kib": 692644,
+      "checkpoint": "c62af173cde29bb37416bb8bd0ab6ebc7785969dfac4848f93be51be44c75e19"
+    }
+  ],
+  "supported_routes": {
+    "order": [
+      "saved_v2",
+      "l5"
+    ],
+    "season_zero": [
+      200,
+      404
+    ],
+    "unfinished_season": [
+      409,
+      404
+    ],
+    "records": [
+      200,
+      404
+    ],
+    "viewer": [
+      200,
+      404
+    ],
+    "restore_preflight": [
+      200,
+      404
+    ],
+    "incoming_best12": [
+      409,
+      409
+    ],
+    "incoming_best12_reason": [
+      "Native competition keeps policy edits and extra transition inputs unsupported",
+      "Gen II-L2 does not implement policy"
+    ],
+    "scope": "Additional read-only HTTP probes at the reviewed pin on S2W1 copies, plus a policy Preview on a continued S1W6 copy. Both use v13/v5."
+  },
+  "retained": "All original W6/52/61/80 acceptance, stock archive and physical store, extension, Restore, v8 result closure, v10/v2 override, fallback and competing journal guards.",
+  "mutation_scope": "Individual detached mutations of the reviewed code. The same three pytest commands ran in order. The first fault affects only the new fixture. The remaining four affect production behavior in that disposable checkout. All prior checks passed there, then the new smoke failed at the recorded assertion. Wall seconds are rounded to centiseconds. No conclusions apply to sensitivity of unrelated suites.",
+  "mutations": [
+    {
+      "fault": "v1 seed",
+      "source": "tests/api/gen2_season_pair.py",
+      "line": 50,
+      "directory": {
+        "passed": 11,
+        "wall_s": 2.8
+      },
+      "existing": {
+        "passed": 24,
+        "wall_s": 265.05
+      },
+      "parity": {
+        "failed": 1,
+        "wall_s": 88.16,
+        "assertion": "run_saved_storage_formats"
+      },
+      "restored": true
+    },
+    {
+      "fault": "self-parent",
+      "source": "src/beta_engine/api/gen2_admin.py",
+      "line": 133,
+      "directory": {
+        "passed": 11,
+        "wall_s": 2.35
+      },
+      "existing": {
+        "passed": 24,
+        "wall_s": 266.68
+      },
+      "parity": {
+        "failed": 1,
+        "wall_s": 143.81,
+        "assertion": "Save returned the wrong parent"
+      },
+      "restored": true
+    },
+    {
+      "fault": "ranking +1",
+      "source": "src/beta_engine/api/gen2_admin.py",
+      "line": 41,
+      "directory": {
+        "passed": 11,
+        "wall_s": 2.65
+      },
+      "existing": {
+        "passed": 24,
+        "wall_s": 269.5
+      },
+      "parity": {
+        "failed": 1,
+        "wall_s": 209.21,
+        "assertion": "rankings"
+      },
+      "restored": true
+    },
+    {
+      "fault": "stale draft",
+      "source": "src/beta_engine/api/gen2_admin.py",
+      "line": 120,
+      "directory": {
+        "passed": 11,
+        "wall_s": 3.62
+      },
+      "existing": {
+        "passed": 24,
+        "wall_s": 253.23
+      },
+      "parity": {
+        "failed": 1,
+        "wall_s": 223.49,
+        "assertion": "201 instead of 409"
+      },
+      "restored": true
+    },
+    {
+      "fault": "restore wrong head",
+      "source": "src/beta_engine/experiment_gen2/runtime_l5.py",
+      "line": 1450,
+      "directory": {
+        "passed": 11,
+        "wall_s": 2.66
+      },
+      "existing": {
+        "passed": 24,
+        "wall_s": 238.3
+      },
+      "parity": {
+        "failed": 1,
+        "wall_s": 338.69,
+        "assertion": "checkpoint_fingerprint"
+      },
+      "restored": true
+    }
+  ],
+  "captures": "Eight matching saved snapshots and 18 successful negative checks including the real S2W2 discrepancy. Independent player-level check derived 8 awards from match winners, rejected an identical swap in both rankings. Two copy orders, concurrent SQLite copies, rollback, private corruption, one-page backup interruption and valid rebuild all verified.",
+  "pending_at_disconnect": [
+    "Check the sixth history fault outcome and restore the isolated copy if interrupted",
+    "Re-run original plan_second_season after paired S2W1",
+    "Check actual final checkout and hosted acceptance"
+  ],
+  "owner": "Generation II runtime owner should recover the view from authenticated signed history and retain the saved value while a new transition is a draft. Storage owner should review SQLAlchemy PoolEvents.reset callback deprecation.",
+  "git_blob_sha1": {
+    ".github/workflows/gen2-internal.yml": "89d1ece580487095671c125b13a842c808c73878",
+    "tools/probe_gen2_completed_seasons.py": "8e12f491583281378a36d4156713ced1736fb1fb",
+    "tests/api/test_gen2_season_parity.py": "defa303d1fa9d427ae330097d2f2050853618088",
+    "tests/api/gen2_season_pair.py": "20855f9a502e037759e7260d8ee65ad725082ac4"
+  },
+  "tested_git_root_excluding_docs_sha256": "7b272f6de53c30c6bf74a941b5be9b0402c5e995e18f6d791a1e5840ec353209",
+  "root_encoding": "SHA-256 of non-empty git ls-tree -z HEAD entries excluding the top-level docs entry, joined with a single NUL and no trailing NUL. See README for the exact command.",
+  "workflow_path": ".github/workflows/gen2-internal.yml",
+  "wiring": {
+    "previous_paths": [
+      "src/beta_engine/experiment_gen2/**",
+      "src/beta_engine/api/gen2_admin.py",
+      "src/beta_engine/main.py",
+      "src/beta_engine/application/calendar_tour_service.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_gen2_closed_editions.py",
+      "tests/api/test_gen2_inspection_workers.py",
+      "tests/api/test_gen2_inspection_integrity.py",
+      "src/beta_engine/domain/tournaments/inspection_inputs.py",
+      "src/beta_engine/application/calendar_tour_evidence.py",
+      "tests/infrastructure/test_gen2_history_directory.py",
+      ".github/workflows/gen2-internal.yml"
+    ],
+    "additional_paths": [
+      "src/beta_engine/application/calendar_tour_season_summary.py",
+      "src/beta_engine/application/calendar_global_slot_service.py",
+      "src/beta_engine/api/routers/admin_calendar_tour.py",
+      "src/beta_engine/api/routers/run_containers.py",
+      "src/beta_engine/application/run_saved_revision_restore_service.py",
+      "src/beta_engine/application/run_working_draft_service.py",
+      "src/beta_engine/infrastructure/db/saved_revision_restore_coverage.py",
+      "src/beta_engine/infrastructure/db/repositories.py",
+      "src/beta_engine/infrastructure/db/saved_v2_*.py",
+      "tests/api/conftest.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_saved_v2_long_seasons.py",
+      "tests/api/gen2_season_pair.py",
+      "tools/probe_gen2_completed_seasons.py",
+      "tests/api/test_gen2_season_parity.py",
+      ".github/requirements/fast-ci-linux.lock.txt"
+    ],
+    "unchanged_push_branch": "work/gen2-internal-integration-20261213",
+    "unchanged_pr_events": [
+      "opened",
+      "synchronize",
+      "reopened"
+    ],
+    "manual_dispatch_added": true,
+    "minutes": 18,
+    "unchanged_initial_steps": 5,
+    "coverage": "Explicit direct triggers only. Transitive selection remains outside this change."
+  },
+  "collection": {
+    "description": "Separate pytest collection on the code pin. Module-level test logs provide counts for actual invocations.",
+    "nodes": {
+      "directory": [
+        "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[lifecycle.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[page-seq-health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[page-segments-value1]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-seq-health.states]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-0]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-elements-value4]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-True]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[61]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[305]",
+        "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[1525]"
+      ],
+      "existing": [
+        "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart",
+        "tests/api/test_gen2_closed_editions.py::test_closed_prefix_checks_order_and_skips_payloads_on_a_warm_hit",
+        "tests/api/test_gen2_inspection_integrity.py::test_frozen_parent_cannot_hide_mutation_or_revive_copied_context",
+        "tests/api/test_gen2_inspection_integrity.py::test_nested_plan_is_rebuilt_after_mutating_return_value",
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[True]",
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[False]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds0]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds1]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds2]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds3]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds4]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds5]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds6]",
+        "tests/api/test_gen2_inspection_integrity.py::test_memory_cpu_and_explicit_limits_only_reduce_readers[bounds7]",
+        "tests/api/test_gen2_inspection_integrity.py::test_process_quota_takes_precedence_over_host_size",
+        "tests/api/test_gen2_inspection_integrity.py::test_foreign_commit_during_combination_discards_cache",
+        "tests/api/test_gen2_inspection_workers.py::test_changed_plan_inputs_and_week_failure_do_not_share_success",
+        "tests/api/test_gen2_inspection_workers.py::test_no_worker_rows_survive_duplicate_or_split_week",
+        "tests/api/test_gen2_inspection_workers.py::test_spawned_readers_authenticate_payloads_and_never_see_drafts",
+        "tests/api/test_gen2_inspection_workers.py::test_tournament_and_award_hash_exact_original_bytes_and_owner",
+        "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+        "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+        "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+        "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback"
+      ],
+      "parity": [
+        "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay"
+      ]
+    },
+    "sha256_of_sorted_ids_joined_by_lf": "62a3e72e9b9fa4887bd0a9e5837694b73575aef2975002918bed217eddec479d",
+    "command": "python -m pytest -o addopts= -q --collect-only tests/api/test_calendar_global_slots.py tests/api/test_calendar_native_tournament_result_closure_flow.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_integrity.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_internal.py tests/api/test_gen2_season_parity.py tests/api/test_native_calendar_season_transition.py tests/api/test_native_season_archive_wide.py tests/api/test_saved_v2_long_seasons.py tests/infrastructure/test_gen2_history_directory.py"
+  },
+  "classes": [
+    "A Gen II Core",
+    "B Shared Engine",
+    "C Legacy Compatibility",
+    "D Migration & Recovery"
+  ],
+  "diagnostic_class": "F Diagnostics",
+  "input": {
+    "factory": "tests.api.test_calendar_global_slots.ready(admin, 6, seasons=3)",
+    "package": "official_fax_world",
+    "players": 8,
+    "calendar_weeks": 6,
+    "season_count": 3,
+    "season_start_week": 1,
+    "start_year": 2030,
+    "generation_seed": 802,
+    "opening_seed": 833,
+    "sporting_week_seed": 431,
+    "edition_seed": 891,
+    "command_seed": 231,
+    "source_format": "saved_v2.rope.1",
+    "target_format": "g2.ledger.l5.v1",
+    "close": "g2.l5.closing.k27.v1",
+    "checkpoint": "calendar_sporting_checkpoint.v13",
+    "tour": "calendar_tour_authority.v5",
+    "fixture": "tmp_path",
+    "private_stores": true
+  },
+  "paths": {
+    "source": [
+      "internal serve --engine gen1",
+      "admin_calendar_tour",
+      "CalendarTourService",
+      "RunWorkingDraftService",
+      "saved_v2_hooks",
+      "saved_v2_store"
+    ],
+    "migration": [
+      "experiment_gen2.internal.migrate",
+      "l2.import_run_l2",
+      "runtime_l5.migrate_from_l2"
+    ],
+    "target": [
+      "internal serve",
+      "api.gen2_admin",
+      "runtime_l5.L5Runtime",
+      "runtime_l2.L2Runtime",
+      "EditionInspection",
+      "k27",
+      "l5audit"
+    ]
+  },
+  "direct_helper_sha256": {
+    "tests/api/test_calendar_global_slots.py": "4e0b219dbb961ef4963cec616e74580e665397006ee510e8afb25768f636ea1a",
+    "tests/api/test_calendar_tour_flow.py": "2ebfc9b9ad0b56ab3e6595529a0b17437f8235add4f203a1a7c3475e5b381332",
+    "tests/api/test_gen2_internal.py": "8038f755d3bb35f14e99686db986759c8b66249adc1b8cf1548185de317873e8",
+    "tests/api/test_saved_revision_history_api.py": "0778886909dee434ef72149f44dbdb718002e2b80ddcee6e4d7ce0a1e41b80f7",
+    "tests/api/test_saved_v2_long_seasons.py": "e6e800ccc607b643ca8627ee9f3b559b8f27f65003398f993de515d2a283e4be"
+  },
+  "setup_chain": [
+    "test_calendar_global_slots.ready",
+    "test_calendar_tour_flow.setup",
+    "test_calendar_population_sporting_checkpoint.prepare",
+    "test_calendar_initial_world_adoption.request, review, confirm",
+    "test_player_generation_calendar_gate._world, _generation",
+    "test_calendar_initial_health.health_root, preview",
+    "test_calendar_health_edit.save",
+    "test_calendar_population_sporting_checkpoint.play, save",
+    "test_calendar_sporting_week_flow.advance, weekly_command",
+    "test_calendar_continuation_flow.root, save_continuation",
+    "test_calendar_tour_flow.execute, save_tour"
+  ],
+  "legacy_nodes": {
+    "internal": [
+      "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback"
+    ],
+    "closed": [
+      "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart"
+    ],
+    "wide": [
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w52]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w61]",
+      "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w80]"
+    ],
+    "saved_v2": [
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]"
+    ],
+    "slots": [
+      "tests/api/test_calendar_global_slots.py::test_real_overlapping_slots_save_restart_and_points",
+      "tests/api/test_calendar_global_slots.py::test_retry_concurrent_stale_rollback_and_rehashed_slot"
+    ],
+    "rollover": [
+      "tests/api/test_native_calendar_season_transition.py::test_real_native_last_week_to_new_season_save_restart_restore_and_retry[False]",
+      "tests/api/test_native_calendar_season_transition.py::test_real_native_last_week_to_new_season_save_restart_restore_and_retry[True]"
+    ],
+    "closure": [
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+      "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]"
+    ]
+  },
+  "legacy_scope": "16 distinct IDs present at collection. Only the original internal and closed IDs are part of the 35 executed workflow controls. Every original node remains.",
+  "contracts": [
+    {
+      "original": [
+        "internal",
+        "saved_v2"
+      ],
+      "new": [
+        "prepare_pair",
+        "_check_bad_source"
+      ],
+      "comparison": "Same clean source HEAD, source hash and initial saved projections. v2 envelopes confirmed. L2 import to L5.",
+      "negative": "Real prior HEAD and bad ancestor envelope length both refuse migration before publishing.",
+      "retain": "Dirty drafts, competition, stock fallback and foreign store."
+    },
+    {
+      "original": [
+        "wide",
+        "slots",
+        "saved_v2",
+        "closed"
+      ],
+      "new": [
+        "play_to_boundary",
+        "advance",
+        "commit",
+        "_points"
+      ],
+      "comparison": "Slots 4+2, actual match and rally records, two confirmations, eight contributions, W4 unpublished and W5 points activation.",
+      "negative": "Unresolved play blocks a transition and leaves the view unchanged.",
+      "retain": "Partial-slot recovery, changed tables, reverse-order and cold corruption tests."
+    },
+    {
+      "original": [
+        "wide",
+        "saved_v2",
+        "rollover"
+      ],
+      "new": [
+        "play_to_boundary",
+        "commit",
+        "_save"
+      ],
+      "comparison": "W6 rollover under inherited best 15, one public event, saved S2W1 closure [0].",
+      "negative": "Early season transition, late ordinary transition, invalid Preview fingerprint, stale draft and wrong Tour fingerprint, with explicit conflict codes and unchanged GET after each.",
+      "retain": "Stock v10/v2 override, archive extension and rollback."
+    },
+    {
+      "original": [
+        "internal",
+        "slots",
+        "rollover"
+      ],
+      "new": [
+        "_save",
+        "_retry_after_restart",
+        "reopen",
+        "audit_replay"
+      ],
+      "comparison": "Independent checks of Save parent, fresh child and clean draft. Cold retry of current and closed W5 command results. Replay from root.",
+      "negative": "Changed seed reusing historical ID conflicts.",
+      "retain": "Concurrent journal changes."
+    },
+    {
+      "original": [
+        "saved_v2",
+        "slots",
+        "closed"
+      ],
+      "new": [
+        "verify_history",
+        "_verify_records"
+      ],
+      "comparison": "Complete checkpoint hash, actual match data including rallies, lifecycle, health, ranking order, edition records, transitions and command results across active and closed segments.",
+      "negative": "Full sequences and digests reject missing, extra or altered evidence.",
+      "retain": "Signed archive projections, comparison and policy variants."
+    },
+    {
+      "original": [
+        "saved_v2",
+        "rollover"
+      ],
+      "new": [
+        "_restore_v2",
+        "_restore_l5"
+      ],
+      "comparison": "Stock HTTP Restore and fresh-process L5Runtime.restore return to original S1W5. Independent W6 continuation and cold reopen preserve the original lineage.",
+      "negative": "Repeated stale stock Restore and missing L5 ancestor.",
+      "retain": "Stock safety checkpoint, preflight and Viewer."
+    }
+  ],
+  "retirement_candidates": [],
+  "review": {
+    "changes": [
+      "Explicit Tour conflict code and unchanged GET after each rejection",
+      "Direct Save and Restore trigger paths",
+      "Forged closed historical retry with changed seed"
+    ],
+    "independent_second_static_review": "No blocking concern for the additive scope."
+  },
+  "first_local_smoke": {
+    "pin": "77c2d8f802e85ab1abf9390e04fae84da6495f24",
+    "passed": 1,
+    "wall_s": 452.545025,
+    "pytest_s": 447.92,
+    "cpu_s": 336.906108,
+    "maxrss_kib": 800380,
+    "scope": "Before review additions. Distinct test implementations and input revisions preclude a performance comparison."
+  },
+  "known_difference": {
+    "route": "/admin/runs/run/branches/branch/calendar-tour",
+    "field": "saved_completed_seasons",
+    "schema_order": [
+      "saved_v2",
+      "l5"
+    ],
+    "saved_s2w1": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "draft_s2w2": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "saved_s2w2": [
+      [
+        0
+      ],
+      []
+    ],
+    "restarted_s2w2": [
+      [
+        0
+      ],
+      []
+    ],
+    "stored_boundary": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "trace": {
+      "prefix_transitions": [
+        4,
+        5
+      ],
+      "live_transitions": [
+        1,
+        1
+      ],
+      "closed_boundary_moves_from_window_to_prefix": true
+    },
+    "cause": [
+      "api/gen2_admin.py:70-76",
+      "experiment_gen2/runtime_l5.py:1127-1147",
+      "application/calendar_tour_service.py:673-674",
+      "application/calendar_tour_season_summary.py:37",
+      "experiment_gen2/edition_inspection.py:216-227"
+    ],
+    "active_reader_2189": {
+      "flag": "SQUASH_GEN2_READ_V2=1",
+      "same_snapshot": true,
+      "regular": [],
+      "verified": [],
+      "active_exposes_field": false,
+      "verified_edition_scope": "all_edition_evidence",
+      "full_replay_performed": false
+    },
+    "repro": "PYTHONPATH=src:. BETA_ENGINE_MATCH_WORKERS=0 python tools/probe_gen2_completed_seasons.py",
+    "expected_exit_on_discrepancy": 1,
+    "report_key": "GEN2_COMPLETED_SEASONS",
+    "steps": 8,
+    "revisions": 8,
+    "events": 8,
+    "life_health_weeks": 8,
+    "matches": 6,
+    "rankings": 7,
+    "receipts": 19,
+    "anchor": "not-used",
+    "schedule": "One ordinary transition and Save from S2W1 without scheduling second-season editions. Original second-season planning remains unverified.",
+    "verified_route_scope": "The optional #2189 /v2/verified request reported all_edition_evidence on the same HEAD and snapshot. Its response explicitly states no full replay was performed. The separate CLI audit completed."
+  },
+  "cold_reopen": {
+    "rollover_counters": [
+      21,
+      7
+    ],
+    "after_restart": [
+      21,
+      0
+    ],
+    "store_order": [
+      "saved_v2",
+      "l5"
+    ],
+    "reason": "L5Runtime._load_head delegates to _decode, setting the process-local counter to zero. The test checks that value and every other field."
+  },
+  "total_tests": 36,
+  "status_at_disconnect": "Five completed, individually restored faults were verified. The last planned history fault ran only in an isolated detached checkout. Its final state and cleanup were unavailable after disconnection. The reviewed source branch was clean at its last check.",
+  "local_branch_at_measurement": "suite22/overnight-gen2",
+  "coverage": {
+    "signed_windows": "Compare live state to stock suffix, independently read closed history at rollover and after continuation, and require complete checkpoint hashes.",
+    "s2w1": {
+      "matches": 6,
+      "life_health_weeks": 7,
+      "rankings": 6,
+      "closed_seasons": [
+        0
+      ]
+    },
+    "continued": {
+      "matches": 6,
+      "life_health_weeks": 6,
+      "rankings": 5,
+      "closed_seasons": []
+    },
+    "l5_replay": {
+      "steps": 8,
+      "revisions": 9,
+      "anchor": "not-used"
+    },
+    "scope": "Through S2W1 plus returning to S1W5, both stores genuinely continue to S1W6. No shared writable database across independent tests."
+  },
+  "supplementary_controls": {
+    "scope": "Captured HTTP observations and private synthetic SQLite files. Low-priority local exercise separated from workflow cost. Started on CPU 4 and resumed on CPU 1.",
+    "clean_pairs": 8,
+    "rejection_count": 18,
+    "declined": [
+      "Actual S2W2 saved_completed_seasons mismatch",
+      "Missing live edition",
+      "Missing next slot",
+      "Deleted season index",
+      "Modified checkpoint",
+      "Deleted contributions",
+      "Changed rally count",
+      "Changed points",
+      "Changed inherited ranking policy",
+      "Deleted latest transition",
+      "Changed week",
+      "Changed saved flag",
+      "Awaiting contribution status",
+      "Awaiting contribution points",
+      "Duplicate awaiting contribution",
+      "Counted contribution status",
+      "Counted contribution points",
+      "Duplicate counted contribution"
+    ],
+    "copies": {
+      "orders": 2,
+      "in_parallel": 2,
+      "checks": [
+        "rollback leaves both copies intact",
+        "corruption confined to consumer",
+        "interrupted SQLite backup after one page leaves no partial Run schema",
+        "rebuild matches the seed",
+        "source hash retained"
+      ]
+    },
+    "time": {
+      "wall_s": 1464.956178,
+      "cpu_user_s": 10.488123,
+      "cpu_system_s": 1.184494,
+      "maxrss_kib": 259192,
+      "inblock": 16888,
+      "oublock": 151768
+    },
+    "captured_pairs_sha256": "dd0082f9153755e355cab22de5cf7745591ad8d0c271db14152677b462a02b20",
+    "award_identity": "An offline check derived eight player awards from semifinal and final winners, checked their W4 status and W5 points, and detected a common swap of two ranking identities on both sides. The live test checks full paired equality and expected point distribution."
+  },
+  "excluded_scope": [
+    "Production runtime changes",
+    "Test retirement or selection narrowing",
+    "Approval to merge",
+    "Hosted runtime or billing estimates",
+    "Full S2W2 archive equivalence"
+  ],
+  "reproduction_commands": [
+    "export PYTHONPATH=src:.",
+    "export BETA_ENGINE_MATCH_WORKERS=0",
+    "python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt",
+    "python -m pip check",
+    "python -m pytest -sv --maxfail=1 tests/infrastructure/test_gen2_history_directory.py",
+    "python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py",
+    "python -m py_compile tools/probe_gen2_completed_seasons.py",
+    "python -m pytest -sv --maxfail=1 --durations=3 tests/api/test_gen2_season_parity.py",
+    "git diff --exit-code HEAD -- ."
+  ],
+  "selection_safety": "Keep every previous workflow gate. Additional push, review or manual evidence must be verified on the actual candidate and is never inferred from a historical run.",
+  "recovered_source": {
+    "commit": "57186b0e21f3a6490db45bb807e7461f4b6b5cb0",
+    "tree": "50cf39a00f11894eeccb7b2e73fc0f1845098f02",
+    "purpose": "Recovery of the tested file bytes on GitHub, before this documentation. The local run belongs to the original tested SHA.",
+    "verification": "All four content SHA-256 values match those recorded before disconnection. GitHub returned the independently calculated blob IDs. The recovered commit lists exactly these four changed paths.",
+    "checks_on_recovered_commit": "Pending independent execution."
+  }
+}

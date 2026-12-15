@@ -177,6 +177,28 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 
+  it.each([
+    {previewHead:'old-revision',mismatch:'Branch Saved Head'},
+    {previewHead:'r0',mismatch:'Working Draft base'}
+  ])('blocks approval when the preview disagrees only with the $mismatch',async({previewHead})=>{
+    ctx.previewHead=previewHead
+    api.getBranchWorkingDraft.mockResolvedValue({
+      run_id:'run/1',branch_id:'branch/1',status:'clean',
+      draft_version:ctx.draftVersion,base_saved_revision_id:'old-revision'
+    })
+    mount();await selectTarget()
+    await screen.findByText(/Working Draft: clean \(v0\)/)
+    const approval=screen.getByRole('checkbox')
+    const confirm=screen.getByRole('button',{name:'Potvrdit do Working Draftu'})
+    expect(approval).toBeDisabled()
+    await userEvent.click(approval)
+    expect(confirm).toBeDisabled()
+    await userEvent.click(confirm)
+    expect(screen.getByRole('alert')).toHaveTextContent('Náhled neodpovídá')
+    expect(api.confirmATPReference).not.toHaveBeenCalled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
   it('requires an explicit decision for locally diverged Category data',async()=>{
     ctx.previewConflicts=['atp_tour_1990_2026_category/atp_250:local_divergence']
     mount();await selectTarget()

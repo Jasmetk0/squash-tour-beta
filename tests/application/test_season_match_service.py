@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from test_season_entry_list_service import first_event_id, make_service
+from tests.application.test_season_entry_list_service import first_event_id, make_service
 
 from beta_engine.application.season_draw_service import (
     DrawGenerateRequest,

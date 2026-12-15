@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from test_season_event_results_service import _persist_synthetic_package
+from tests.application.test_season_event_results_service import _persist_synthetic_package
 
 from beta_engine.application.season_event_results_service import (
     EventResultExtractRequest,

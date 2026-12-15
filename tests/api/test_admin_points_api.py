@@ -1,17 +1,14 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from urllib.error import HTTPError
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "application"))
-
 from test_admin_results_api import Server as ResultsServer
 from test_admin_results_api import call
-from test_season_event_results_service import _persist_synthetic_package
+from tests.application.test_season_event_results_service import _persist_synthetic_package
 
 from beta_engine.application.season_event_results_service import (
     EventResultExtractRequest,

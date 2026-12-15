@@ -1,12 +1,12 @@
-name: Phase 8 paired W61 Admin after Save and closed input coverage
+name: Phase 8 · Verify FAX receipt provenance on isolated and shared inputs
 on:
   push:
-    branches: ['diagnostic/phase8-saved-history-20261215']
+    branches: ['diagnostic/phase8-fax-lineage-20261215']
 permissions: {}
 jobs:
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 285
+    timeout-minutes: 95
     permissions:
       contents: read
     env:
@@ -24,6 +24,30 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
+      - name: Confirm the regression with a control and run the complete original input suite
+        run: |
+          set -euo pipefail
+          base=c55f9b23071dc9417a2f8160ca363ea79d30b29d
+          subject=87b6cf5370091f6290fb1f5240ed70cfd36c7d04
+          git fetch -q --depth=1 --no-tags https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$subject"
+          git diff --check "$base" "$subject"
+          git worktree add -q --detach original "$base"
+          git worktree add -q --detach review "$subject"
+          suite=tests/experiment_gen2/test_fax_entry_lineage.py
+          cp review/"$suite" original/"$suite"
+          (
+            cd original
+            python -m pytest -o addopts="" -q "$suite" -k closed_second_week
+            code=0
+            python -m pytest -o addopts="" --tb=short -q "$suite" -k 'test_second_week_refuses_detached_history or test_confirmation_is_required_before_publication' > "$RUNNER_TEMP/precedent.log" || code=$?
+            test "$code" = 1
+            grep 'DID NOT RAISE' "$RUNNER_TEMP/precedent.log" | wc -l
+            grep '^FAILED .*changed_link' "$RUNNER_TEMP/precedent.log"
+            tail -1 "$RUNNER_TEMP/precedent.log"
+          )
+          cd review
+          python -m pytest -o addopts="" --tb=short -q --durations=6 tests/experiment_gen2/test_fax_entry_lineage.py tests/experiment_gen2/test_fax_second_season.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/experiment_gen2/test_fax_finals_publication.py tests/application/test_fax_saved_authorities.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py
+          git diff --exit-code
       - name: Build both detached trees and verify exact inputs
         run: |
           set -euo pipefail
@@ -175,26 +199,25 @@ jobs:
           echo "CONTROL=$new" >> "$GITHUB_ENV"
           echo "ENGINE=$fix" >> "$GITHUB_ENV"
           git checkout -q --detach "$fix"
-      - name: Exercise new contracts with the exact integration
+      - name: Add only the reviewed receipt changes and check both calendars
         run: |
+          set -euo pipefail
           cd engine
-          test "$(git rev-parse HEAD)" = "$ENGINE"
-          python -m pytest -ra --tb=short -m 'smoke or not smoke' tests/api/test_gen2_inspection_transfer.py tests/api/test_gen2_cooperative_history.py tests/api/test_phase5_overlap.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-15T07:58:00Z" GIT_COMMITTER_DATE="2026-12-15T07:58:00Z"
+          base=c55f9b23071dc9417a2f8160ca363ea79d30b29d
+          subject=87b6cf5370091f6290fb1f5240ed70cfd36c7d04
+          git fetch -q --depth=1 --no-tags https://github.com/Jasmetk0/squash-tour-beta.git "$base" "$subject"
+          tree=$(git merge-tree --write-tree --merge-base="$base" HEAD "$subject")
+          line=$(git commit-tree "$tree" -p HEAD -m 'Test confirmed FAX receipt linkage')
+          git diff --check HEAD "$line"
+          test "$(git diff --name-only HEAD "$line" | wc -l)" = 8
+          git checkout -q --detach "$line"
+          echo "P8_LINKED $line $tree"
+          echo "ENGINE=$line" >> "$GITHUB_ENV"
+          python -m pytest -o addopts="" --tb=short -q --durations=6 tests/experiment_gen2/test_fax_entry_lineage.py tests/experiment_gen2/test_fax_second_season.py tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_opening_main.py tests/experiment_gen2/test_fax_regular_cutoffs.py tests/experiment_gen2/test_fax_finals_publication.py tests/application/test_fax_saved_authorities.py tests/application/test_native_entry_qualification.py tests/application/test_saved_fax_finals_replacements.py tests/infrastructure/test_finals_entry_field_authority_bridge.py tests/infrastructure/test_fax_reference_player_draw.py tests/application/test_fax_opening_receipt_boundary.py tests/application/test_fax_opening_windows.py tests/experiment_gen2/test_fax_w61_overlap.py tests/api/test_fax_opening_ledger.py tests/api/test_prestart_entry_retry.py tests/api/test_prestart_public_evidence.py
           git diff --exit-code
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22'
-      - name: Build opt-in Admin and check client scope
-        env:
-          VITE_API_BASE_URL: ''
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          google-chrome --version
-          npm --prefix web ci --ignore-scripts
-          npm --prefix web test -- src/pages/gen2
-          npm --prefix web run build
       - name: Verify writer, private inputs and starting capacity
         run: |
           cd engine
@@ -253,119 +276,21 @@ jobs:
           assert seal["through"]==5 and rows==gold["ledger"][:len(rows)]
           print("MATCHED_PREFIX",len(rows),sum(x[2] for x in rows))
           PY
-      - name: Build baseline for paired same-host browser measurement
+      - name: Confirm the early draws after restore and replay the recorded commands
         run: |
-          cd control
-          test "$(git rev-parse HEAD)" = "$CONTROL"
-          nproc
-          free -m
-          lscpu | head -26
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          npm --prefix web ci --ignore-scripts
-          VITE_API_BASE_URL='' npm --prefix web run build
-      - name: Reach W13, verify every blob and resume on a separate restore
-        run: |
+          set -euo pipefail
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
           test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 13
-          /usr/bin/time -f 'COST8 W13 %e %U %S %M %I %O' python -u tools/phase6_reference.py W13
-          df -h "$RUNNER_TEMP"
-      - name: Reach W26, verify every blob and resume on a separate restore
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 26
-          /usr/bin/time -f 'COST8 W26 %e %U %S %M %I %O' python -u tools/phase6_reference.py W26
-          df -h "$RUNNER_TEMP"
-      - name: Reach W39, verify every blob and resume on a separate restore
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 39
-          /usr/bin/time -f 'COST8 W39 %e %U %S %M %I %O' python -u tools/phase6_reference.py W39
-          df -h "$RUNNER_TEMP"
-      - name: Reach W52, verify every blob and resume on a separate restore
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 52
-          /usr/bin/time -f 'COST8 W52 %e %U %S %M %I %O' python -u tools/phase6_reference.py W52
-          df -h "$RUNNER_TEMP"
-      - name: Public Finals announcement in W60, then freeze a clean W61 before selection
-        id: late
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 59
-          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 60
-          /usr/bin/time -f 'COST8 before-finals %e %U %S %M %I %O' python -u tools/phase6_reference.py before-finals
-      - name: Check all 722 reference commands and original 330 parent links before trials
-        id: confirmed
-        if: "!cancelled() && steps.late.outcome == 'success'"
-        run: |
-          cd engine
+          SQUASH_GEN2_CPP_CANONICAL=on /usr/bin/time -f 'COST8 W8 %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py 8
           python -I - <<'PY'
           from pathlib import Path
-          import json,hashlib
-          data=json.loads(Path("fax-proof/seal.json").read_bytes())
+          import json
+          proof=json.loads(Path("fax-proof/seal.json").read_bytes())
           gold=json.loads(Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
-          rows=[[x["id"],x["root"],len(x["commands"])] for x in data["history"]]
-          assert len(rows)==331 and rows==gold["ledger"][:331]
-          assert sum(r[2] for r in rows)==722
-          assert rows[-1][1]=="2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1"
-          print("P8_INPUT",len(rows),sum(r[2] for r in rows),rows[-1])
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in proof["history"]]
+          assert proof["through"] == 8 and rows==gold["ledger"][:len(rows)]
+          print("P8_LINKED_PREFIX",len(rows),sum(x[2] for x in rows),rows[-1])
           PY
-      - name: Verify live W61 ranking and submission projections after older data changes
-        if: "!cancelled() && steps.confirmed.outcome == 'success'"
-        run: |
-          set -euo pipefail
-          for tag in A0 B1 B2 A3; do
-           (
-            case "$tag" in A*) cd baseline;; B*) cd engine;; esac
-            export GITHUB_SHA="$(git rev-parse HEAD)"
-            python -u ../tools/phase8_projection.py "$tag"
-           )
-          done
-          python -I - <<'PY'
-          from pathlib import Path
-          import json,os
-          root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
-          rows=[json.loads((root/f"summary-{x}{i}.json").read_bytes()) for i,x in enumerate("ABBA")]
-          assert len({r["copy"] for r in rows})==1
-          for key in ["tour.results","tour.submissions"]:
-              assert len({r[key]["evidence"] for r in rows})==1
-              print("CLOSED8_PARITY",key,rows[0][key]["entries"],rows[0][key]["evidence"])
-          PY
-
-      - name: Hybrid Chrome and full concurrent history in ABBA order
-        if: "!cancelled() && steps.confirmed.outcome == 'success'"
-        run: |
-          set -euo pipefail
-          problem=0
-          for tag in A0 B1 B2 A3; do
-            if [[ "$tag" == B* ]]; then variant=engine; else variant=control; fi
-            (cd "$variant" && GITHUB_SHA="$(git rev-parse HEAD)" SQUASH_GEN2_CPP_CANONICAL=on python -u ../tools/phase8_web.py "$tag") || problem=1
-          done
-          test "$problem" = 0
-          python -I - <<'PY'
-          from pathlib import Path
-          import json,os
-          root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
-          rows=[json.loads((root/f"report-{tag}.json").read_bytes()) for tag in ("A0","B1","B2","A3")]
-          for key in ("copy","receipt","field","race"):
-              assert len({r[key] for r in rows})==1,key
-          print("WEB8_ALL",rows[0]["receipt"])
-          PY
-      - name: Actual default profile browser and continuation from the independent restore
-        if: "!cancelled() && steps.confirmed.outcome == 'success'"
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          /usr/bin/time -f 'COST8 browser %e %U %S %M %I %O' python -u tools/phase6_reference.py browser
+          /usr/bin/time -f 'COST8 audit %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py audit
+          git diff --exit-code

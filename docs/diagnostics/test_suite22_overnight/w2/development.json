@@ -1,0 +1,87 @@
+{
+  "finding": "Different persistence identities enter the sporting development draw. Real control cases can therefore exercise different player updates despite equal numerical seed and identical opening player records. This is not a replay of the same Saved snapshot.",
+  "evidence": "A2 completed in one original unmodified control process. W52, two independent histories. Synthetic fixture players and IDs. Both developed and recovered player digests reproduced from the database.",
+  "commit": "642e209574408af660c8c44713e6e6133812aad9",
+  "source_blobs_equal_at": {
+    "control": "642e209574408af660c8c44713e6e6133812aad9",
+    "replay": "9de931740fd814fa214ecda4016be149153db558",
+    "guarded": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+    "final": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+    "original_2190": "3bb106e5b532c523732a19bfd5595958f058288e"
+  },
+  "code_path": {
+    "src/beta_engine/api/deps.py": {
+      "blob": "e3c6af1bc957cb594657a5fcf4df92e4d8264a9d",
+      "dependency": "_new_product_entity_id → uuid4().hex"
+    },
+    "src/beta_engine/application/run_working_draft_service.py": {
+      "blob": "41655a0bf151aa471d2cdc255f81bf9124c6d067",
+      "dependency": "save_initial_world → self.id_factory(\"saved-revision\")"
+    },
+    "src/beta_engine/application/calendar_opening_knockout_service.py": {
+      "blob": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12",
+      "dependency": "simulate → source_saved_head=revision.saved_head_revision_id"
+    },
+    "src/beta_engine/domain/players/calendar_sporting_checkpoint.py": {
+      "blob": "645740de9b8a8e8260a1f3f9cb6f70b849b2d6bd",
+      "dependency": "build_calendar_sporting_checkpoint → source_saved_head and source_knockout_fingerprint. fingerprint uses canonical_hash of full state"
+    },
+    "src/beta_engine/domain/players/calendar_sporting_week.py": {
+      "blob": "2789afd40adfeeb83184b94e410794c53eb54038",
+      "dependency": "develop_and_recover → source = checkpoint.fingerprint. prefix = policy.policy_id, source, seed, player.player_id"
+    },
+    "src/beta_engine/domain/players/sporting.py": {
+      "blob": "d1f551486005d8573a7a4c704ec63cdbb3399d56",
+      "dependency": "_roll → BLAKE2b-64 of pipe-separated fields interpreted big-endian modulo width × 10000"
+    },
+    "src/beta_engine/domain/run_packages.py": {
+      "blob": "2e878b8129caa0b238f673b9037566186ddfa6db",
+      "dependency": "canonical_hash → SHA-256 of sorted compact UTF-8 JSON with ensure_ascii=False"
+    }
+  },
+  "observations": {
+    "scored": {
+      "case": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+      "opening_state_except_two_source_fields_sha256": "b1cf994a0b7693e30a6ed180ef1d5e250b618821bb2d6a5d29e61530405bdf1a",
+      "opening_players_sha256": "790111c741b5c3776d36a6288547503c33d962ab129a4dbcb80a4ef0927e0bbe",
+      "opening_source_saved_head": "saved-revision-b8262e1ea35347ceb86ec5f4f958f4e0",
+      "opening_source_knockout_fingerprint": "6ab9c9a94ba991c6304deaf984faa81ae57c97f5d33cbb0f316cdece5cb67431",
+      "opening_checkpoint_sha256": "6f9cb9bc0d9af069de6740d718698f0305e851ad4647a20654e2252aeb2ac736",
+      "policy_sha256": "566a0040ad537c4babfd22effb4ff840a59c20e785e47553605179f4faac0437",
+      "player": "P-2030-GER-0004",
+      "attribute": "Flair",
+      "seed": 431,
+      "week_1": 88,
+      "hash_input": "calendar-annual-development.provisional.v1|6f9cb9bc0d9af069de6740d718698f0305e851ad4647a20654e2252aeb2ac736|431|P-2030-GER-0004|Flair",
+      "modulus": 520000,
+      "roll": 116294,
+      "threshold": 1098,
+      "week_2": 88,
+      "W2_developed_players_sha256": "790111c741b5c3776d36a6288547503c33d962ab129a4dbcb80a4ef0927e0bbe",
+      "W2_recovered_players_sha256": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+      "W2_attribute_changes": 0
+    },
+    "unscored": {
+      "case": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+      "opening_state_except_two_source_fields_sha256": "b1cf994a0b7693e30a6ed180ef1d5e250b618821bb2d6a5d29e61530405bdf1a",
+      "opening_players_sha256": "790111c741b5c3776d36a6288547503c33d962ab129a4dbcb80a4ef0927e0bbe",
+      "opening_source_saved_head": "saved-revision-b6ff661a6b6d425cb01495500411b996",
+      "opening_source_knockout_fingerprint": "7e563bab47321a7dec680f4bc8709547b2d0b6227e13c7d031d1178cad12c392",
+      "opening_checkpoint_sha256": "b1e362f7e0a1e62c5a63186faba996807c7ed3c642566b8cf66880ad3200ff61",
+      "policy_sha256": "566a0040ad537c4babfd22effb4ff840a59c20e785e47553605179f4faac0437",
+      "player": "P-2030-GER-0004",
+      "attribute": "Flair",
+      "seed": 431,
+      "week_1": 88,
+      "hash_input": "calendar-annual-development.provisional.v1|b1e362f7e0a1e62c5a63186faba996807c7ed3c642566b8cf66880ad3200ff61|431|P-2030-GER-0004|Flair",
+      "modulus": 520000,
+      "roll": 443,
+      "threshold": 1098,
+      "week_2": 89,
+      "W2_developed_players_sha256": "fa3bccbfdd69b2675e3e61b60397445db3df889091455ddbd1afb22f03d25875",
+      "W2_recovered_players_sha256": "d11816e4d9021ee1b0fd9c37c79a9f53e807cd43614f2b1bba0296fe842da465",
+      "W2_attribute_changes": 1
+    }
+  },
+  "recommendation": "Keep independent setups. Preserve recorded simulation semantics. Main Work can assess the intended influence of storage identity on future inputs."
+}

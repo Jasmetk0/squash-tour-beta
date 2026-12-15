@@ -1,0 +1,367 @@
+{
+  "source": "GitHub Actions Phase 6 W2 comparison, original measurement for PR #2190. PAIR rows from the job log. This predated the guarded variants.",
+  "workflow": {
+    "id": 49314765833,
+    "attempt": 1,
+    "event": "push",
+    "path": ".github/workflows/phase6-w2-pair.yml",
+    "result": "success",
+    "elapsed_s": 2742
+  },
+  "job": {
+    "id": 151741646810,
+    "result": "success",
+    "runtime_s": 2737,
+    "created_to_start_s": 2,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "install": "pip --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt and pip check",
+    "env": {
+      "PYTHONPATH": "src:.",
+      "PYTHONHASHSEED": "0",
+      "BETA_ENGINE_MATCH_WORKERS": "0"
+    }
+  },
+  "pins": {
+    "control": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+    "prior_trial": "d533558ade77d9cb5ca2bee7f0c7ac1fbc593a71",
+    "original_pr": "3bb106e5b532c523732a19bfd5595958f058288e",
+    "integration_control": "642e209574408af660c8c44713e6e6133812aad9",
+    "integration_replay": "9de931740fd814fa214ecda4016be149153db558"
+  },
+  "prior_trial_blobs": {
+    ".github/workflows/phase6-w2-pair.yml": "6c43de193de06cb0cb084b9e35753e0c41116b91",
+    "tests/api/conftest.py": "49cc069901996e9996a9b9e8301667dc1feb6ea2",
+    "tests/api/test_calendar_followup_eight_knockout_flow.py": "ba16ca39bdf51bb1e814f71e636a78cda2cefde9",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py": "9d323a27f33f27648666c0ca657e2c66f014441b"
+  },
+  "method": "Monotonic time around pytest.main on both modules, after imports. Fresh process per leg, one runner. Twelve phase records per leg. Production src trees compared in workflow. The clock, fixtures and setup are independent from the new measurements.",
+  "rows": [
+    {
+      "label": "A1",
+      "origin": "control",
+      "pytest_seconds": 690.621830952,
+      "phase_s": [
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "setup",
+          "passed",
+          0.004942849999963528
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "call",
+          "passed",
+          226.92618681699997
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "teardown",
+          "passed",
+          0.00016232400002991199
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "setup",
+          "passed",
+          0.0007165920000034021
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "call",
+          "passed",
+          204.00918132899994
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "teardown",
+          "passed",
+          0.00019009599998298654
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "setup",
+          "passed",
+          0.000799627999981567
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "call",
+          "passed",
+          126.27910548499995
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "teardown",
+          "passed",
+          0.00016000000005078618
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "setup",
+          "passed",
+          0.0006851729999652889
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "call",
+          "passed",
+          125.51833532600006
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "teardown",
+          "passed",
+          0.0002003249999233958
+        ]
+      ]
+    },
+    {
+      "label": "B1",
+      "origin": "prior_trial",
+      "pytest_seconds": 668.4818283180001,
+      "phase_s": [
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "setup",
+          "passed",
+          0.0023014800000282776
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "call",
+          "passed",
+          232.76439834999996
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "teardown",
+          "passed",
+          0.00016230400001404632
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "setup",
+          "passed",
+          0.0007081260000632028
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "call",
+          "passed",
+          205.56505247099994
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "teardown",
+          "passed",
+          0.00020423199998731434
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "setup",
+          "passed",
+          0.0006564699999671575
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "call",
+          "passed",
+          110.418635387
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "teardown",
+          "passed",
+          0.00017199199987771863
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "setup",
+          "passed",
+          0.0007444740001574246
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "call",
+          "passed",
+          112.09031785799993
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "teardown",
+          "passed",
+          0.015010289999963788
+        ]
+      ]
+    },
+    {
+      "label": "B2",
+      "origin": "prior_trial",
+      "pytest_seconds": 668.2577817430001,
+      "phase_s": [
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "setup",
+          "passed",
+          0.0022997170001417544
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "call",
+          "passed",
+          234.66970760899994
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "teardown",
+          "passed",
+          0.00016056100002970197
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "setup",
+          "passed",
+          0.0007823060000191617
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "call",
+          "passed",
+          207.68564996700024
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "teardown",
+          "passed",
+          0.00016031200038923998
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "setup",
+          "passed",
+          0.0007312899997486966
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "call",
+          "passed",
+          109.66580490800015
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "teardown",
+          "passed",
+          0.00015419800001836848
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "setup",
+          "passed",
+          0.0007434520002789213
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "call",
+          "passed",
+          110.48465310600022
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "teardown",
+          "passed",
+          0.014681247000225994
+        ]
+      ]
+    },
+    {
+      "label": "A2",
+      "origin": "control",
+      "pytest_seconds": 679.3906222429996,
+      "phase_s": [
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "setup",
+          "passed",
+          0.001970411000002059
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "call",
+          "passed",
+          225.2026164849999
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "teardown",
+          "passed",
+          0.00016256400022029993
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "setup",
+          "passed",
+          0.0006992699995862495
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "call",
+          "passed",
+          200.17766946099982
+        ],
+        [
+          "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+          "teardown",
+          "passed",
+          0.00016310500041072373
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "setup",
+          "passed",
+          0.000690071999997599
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "call",
+          "passed",
+          122.1906376930001
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+          "teardown",
+          "passed",
+          0.0001607710000826046
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "setup",
+          "passed",
+          0.0007523989997935132
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "call",
+          "passed",
+          125.93564742300032
+        ],
+        [
+          "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+          "teardown",
+          "passed",
+          0.00020072500001333538
+        ]
+      ]
+    }
+  ],
+  "mean_control_pytest_s": 685.0062265974998,
+  "mean_trial_pytest_s": 668.3698050305002,
+  "control_minus_trial_pytest_s": 16.636421566999616,
+  "control_minus_trial_pct": 2.428652605047771,
+  "job_saving": null,
+  "billed_minutes": null,
+  "verified_files": "The three fixture and test blobs at prior_trial match original_pr and integration_replay. No other tree equivalence is inferred."
+}

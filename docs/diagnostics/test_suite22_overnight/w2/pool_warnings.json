@@ -1,0 +1,156 @@
+{
+  "scope": "Default Gen I inline-v1 cases. SQLAlchemy 2.1.6 and pytest 9.2.0. One ordinary four-case process per row.",
+  "method": "Count each individual listed node, or each grouped module summary by its warning multiplicity. All diagnostic groups name the deprecated PoolEvents.reset signature. Warnings are not failures or extra tests.",
+  "source": "src/beta_engine/infrastructure/db/saved_v2_hooks.py",
+  "blob": "7c0e1ca0eb3a34f975347838238f9a4fe3ed5927",
+  "lines": [
+    92,
+    100,
+    101
+  ],
+  "risk": "A single variadic callback is registered for six pool events. Keep snapshot invalidation on every boundary. Review a dedicated reset adapter with the current three-argument signature and a pooled reconnect test. No production change or time claim.",
+  "rows": [
+    {
+      "label": "A3",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "log_sha256": "2dd8b0c73eebf666c4f72e344cea93aba6ccf0706d723f9e77ff7aae86461bb1",
+      "group_count": 22,
+      "warning_count": 462,
+      "modules": {
+        "tests/api/test_calendar_followup_eight_knockout_flow.py": 256,
+        "tests/api/test_calendar_followup_scored_knockout_flow.py": 206
+      },
+      "callers": {
+        "stdlib/contextlib.py:144": 110,
+        "beta_engine/infrastructure/db/repositories.py:12383": 16,
+        "beta_engine/infrastructure/db/repositories.py:9918": 8,
+        "beta_engine/infrastructure/db/repositories.py:2504": 4,
+        "beta_engine/application/run_package_service.py:339": 4,
+        "beta_engine/infrastructure/db/repositories.py:5024": 32,
+        "beta_engine/infrastructure/db/repositories.py:4729": 42,
+        "beta_engine/application/run_working_draft_service.py:92": 4,
+        "beta_engine/application/native_fork_runtime_service.py:49": 74,
+        "beta_engine/infrastructure/db/repositories.py:5147": 24,
+        "beta_engine/application/run_package_service.py:195": 4,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:141": 8,
+        "beta_engine/application/run_calendar_initial_pool_preview_service.py:96": 8,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:329": 4,
+        "beta_engine/application/calendar_opening_knockout_service.py:174": 12,
+        "beta_engine/application/calendar_continuation_service.py:115": 40,
+        "beta_engine/application/calendar_sporting_week_service.py:168": 8,
+        "beta_engine/api/routers/admin_authoritative_simulation.py:2730": 12,
+        "stdlib/contextlib.py:158": 6,
+        "beta_engine/application/calendar_continuation_service.py:275": 34,
+        "beta_engine/infrastructure/db/repositories.py:2642": 4,
+        "beta_engine/infrastructure/db/repositories.py:10012": 4
+      }
+    },
+    {
+      "label": "F1",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "log_sha256": "dc1d511f58597c584f835f6828a6277e5de422d3103d042ba5f7976d30835146",
+      "group_count": 23,
+      "warning_count": 402,
+      "modules": {
+        "tests/api/test_calendar_followup_eight_knockout_flow.py": 282,
+        "tests/api/test_calendar_followup_scored_knockout_flow.py": 120
+      },
+      "callers": {
+        "stdlib/contextlib.py:144": 96,
+        "beta_engine/infrastructure/db/repositories.py:12383": 20,
+        "beta_engine/infrastructure/db/repositories.py:9918": 10,
+        "beta_engine/infrastructure/db/repositories.py:2504": 2,
+        "beta_engine/application/run_package_service.py:339": 2,
+        "beta_engine/infrastructure/db/repositories.py:5024": 20,
+        "beta_engine/infrastructure/db/repositories.py:4729": 38,
+        "beta_engine/application/run_working_draft_service.py:92": 2,
+        "beta_engine/application/native_fork_runtime_service.py:49": 66,
+        "beta_engine/infrastructure/db/repositories.py:5147": 16,
+        "beta_engine/application/run_package_service.py:195": 2,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:141": 4,
+        "beta_engine/application/run_calendar_initial_pool_preview_service.py:96": 4,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:329": 2,
+        "beta_engine/application/calendar_opening_knockout_service.py:174": 6,
+        "beta_engine/application/calendar_continuation_service.py:115": 38,
+        "beta_engine/application/calendar_sporting_week_service.py:168": 6,
+        "beta_engine/api/routers/admin_authoritative_simulation.py:2730": 10,
+        "stdlib/conftest.py:159": 2,
+        "beta_engine/infrastructure/db/repositories.py:2642": 8,
+        "beta_engine/infrastructure/db/repositories.py:10012": 8,
+        "stdlib/contextlib.py:158": 6,
+        "beta_engine/application/calendar_continuation_service.py:275": 34
+      }
+    },
+    {
+      "label": "F2",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "log_sha256": "ff797f6577bc3bf9d3de967e85ae9d38740da2221053b9bb37416f8cbdcf5a15",
+      "group_count": 23,
+      "warning_count": 402,
+      "modules": {
+        "tests/api/test_calendar_followup_eight_knockout_flow.py": 282,
+        "tests/api/test_calendar_followup_scored_knockout_flow.py": 120
+      },
+      "callers": {
+        "stdlib/contextlib.py:144": 96,
+        "beta_engine/infrastructure/db/repositories.py:12383": 20,
+        "beta_engine/infrastructure/db/repositories.py:9918": 10,
+        "beta_engine/infrastructure/db/repositories.py:2504": 2,
+        "beta_engine/application/run_package_service.py:339": 2,
+        "beta_engine/infrastructure/db/repositories.py:5024": 20,
+        "beta_engine/infrastructure/db/repositories.py:4729": 38,
+        "beta_engine/application/run_working_draft_service.py:92": 2,
+        "beta_engine/application/native_fork_runtime_service.py:49": 66,
+        "beta_engine/infrastructure/db/repositories.py:5147": 16,
+        "beta_engine/application/run_package_service.py:195": 2,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:141": 4,
+        "beta_engine/application/run_calendar_initial_pool_preview_service.py:96": 4,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:329": 2,
+        "beta_engine/application/calendar_opening_knockout_service.py:174": 6,
+        "beta_engine/application/calendar_continuation_service.py:115": 38,
+        "beta_engine/application/calendar_sporting_week_service.py:168": 6,
+        "beta_engine/api/routers/admin_authoritative_simulation.py:2730": 10,
+        "stdlib/conftest.py:159": 2,
+        "beta_engine/infrastructure/db/repositories.py:2642": 8,
+        "beta_engine/infrastructure/db/repositories.py:10012": 8,
+        "stdlib/contextlib.py:158": 6,
+        "beta_engine/application/calendar_continuation_service.py:275": 34
+      }
+    },
+    {
+      "label": "A4",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "log_sha256": "1d2ae44bef0709201626551b021769c1fff5c0befc0bd2ae1a80b29475f20292",
+      "group_count": 22,
+      "warning_count": 462,
+      "modules": {
+        "tests/api/test_calendar_followup_eight_knockout_flow.py": 256,
+        "tests/api/test_calendar_followup_scored_knockout_flow.py": 206
+      },
+      "callers": {
+        "stdlib/contextlib.py:144": 110,
+        "beta_engine/infrastructure/db/repositories.py:12383": 16,
+        "beta_engine/infrastructure/db/repositories.py:9918": 8,
+        "beta_engine/infrastructure/db/repositories.py:2504": 4,
+        "beta_engine/application/run_package_service.py:339": 4,
+        "beta_engine/infrastructure/db/repositories.py:5024": 32,
+        "beta_engine/infrastructure/db/repositories.py:4729": 42,
+        "beta_engine/application/run_working_draft_service.py:92": 4,
+        "beta_engine/application/native_fork_runtime_service.py:49": 74,
+        "beta_engine/infrastructure/db/repositories.py:5147": 24,
+        "beta_engine/application/run_package_service.py:195": 4,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:141": 8,
+        "beta_engine/application/run_calendar_initial_pool_preview_service.py:96": 8,
+        "beta_engine/application/calendar_initial_world_adoption_service.py:329": 4,
+        "beta_engine/application/calendar_opening_knockout_service.py:174": 12,
+        "beta_engine/application/calendar_continuation_service.py:115": 40,
+        "beta_engine/application/calendar_sporting_week_service.py:168": 8,
+        "beta_engine/api/routers/admin_authoritative_simulation.py:2730": 12,
+        "stdlib/contextlib.py:158": 6,
+        "beta_engine/application/calendar_continuation_service.py:275": 34,
+        "beta_engine/infrastructure/db/repositories.py:2642": 4,
+        "beta_engine/infrastructure/db/repositories.py:10012": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+[
+  {
+    "run_id": 49327686198,
+    "attempt": 1,
+    "start": "2026-12-14T15:54:05Z",
+    "pr_head_sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+    "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+    "tree": "dd2203ca19dd2dad760645b6275d954c2f2da75a",
+    "workflow_elapsed_s": 1367,
+    "successful_jobs_runner_s": 12806,
+    "shards_in_scope": [
+      {
+        "part": 4,
+        "job_id": 151789654525,
+        "artifact_sha256": "7beab9c3c83af05e4c7d3941e8921c331e2ba332c37b2bd6eeac38555c194d41",
+        "job_created_to_start_s": 2,
+        "job_runtime_s": 994,
+        "pytest_wall_s": 968.611046,
+        "pytest_collection_s": 31.205238,
+        "all_shard_nodes": 370,
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "arch": "x86_64",
+        "image": "20261129.15.1",
+        "w2_session_setups": 1,
+        "w2_cases": [
+          {
+            "node": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+            "passed_s": {
+              "setup": 0.000913,
+              "call": 236.976299,
+              "teardown": 0.000155
+            }
+          },
+          {
+            "node": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+            "passed_s": {
+              "setup": 0.000794,
+              "call": 212.802327,
+              "teardown": 0.000154
+            }
+          },
+          {
+            "node": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+            "passed_s": {
+              "setup": 0.000775,
+              "call": 114.874321,
+              "teardown": 0.000152
+            }
+          },
+          {
+            "node": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+            "passed_s": {
+              "setup": 0.000726,
+              "call": 118.087152,
+              "teardown": 0.000156
+            }
+          }
+        ]
+      }
+    ],
+    "w2_phase_seconds": 682.743924
+  },
+  {
+    "run_id": 49381009552,
+    "attempt": 1,
+    "start": "2026-12-14T20:08:02Z",
+    "pr_head_sha": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "workflow_elapsed_s": 1513,
+    "successful_jobs_runner_s": 12292,
+    "shards_in_scope": [
+      {
+        "part": 5,
+        "job_id": 151982312680,
+        "artifact_sha256": "d674fa22598ee5d706152576c3d2aac9db2b058d0d816804e13616e5d074189f",
+        "job_created_to_start_s": 205,
+        "job_runtime_s": 913,
+        "pytest_wall_s": 884.321285,
+        "pytest_collection_s": 29.642818,
+        "all_shard_nodes": 394,
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "arch": "x86_64",
+        "image": "20261129.15.1",
+        "w2_session_setups": 0,
+        "w2_cases": [
+          {
+            "node": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+            "passed_s": {
+              "setup": 0.00068,
+              "call": 222.576769,
+              "teardown": 0.000174
+            }
+          },
+          {
+            "node": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+            "passed_s": {
+              "setup": 0.00103,
+              "call": 204.801686,
+              "teardown": 0.000154
+            }
+          }
+        ]
+      },
+      {
+        "part": 8,
+        "job_id": 151982313044,
+        "artifact_sha256": "f907d02f3b8ca0da29f2e2330f261907871d145c9aa6b751e721f13f7c312c0b",
+        "job_created_to_start_s": 219,
+        "job_runtime_s": 987,
+        "pytest_wall_s": 961.528168,
+        "pytest_collection_s": 29.65973,
+        "all_shard_nodes": 276,
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "arch": "x86_64",
+        "image": "20261129.15.1",
+        "w2_session_setups": 0,
+        "w2_cases": [
+          {
+            "node": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+            "passed_s": {
+              "setup": 0.000888,
+              "call": 116.428488,
+              "teardown": 0.000161
+            }
+          },
+          {
+            "node": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+            "passed_s": {
+              "setup": 0.000793,
+              "call": 117.807778,
+              "teardown": 0.000155
+            }
+          }
+        ]
+      }
+    ],
+    "w2_phase_seconds": 661.618756
+  }
+]

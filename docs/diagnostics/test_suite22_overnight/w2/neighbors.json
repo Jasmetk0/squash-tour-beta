@@ -1,0 +1,441 @@
+{
+  "all_api_cases": 1438,
+  "consumers": {
+    "storage_fault_seed": {
+      "count": 18,
+      "modules": {
+        "tests/api/test_crash_phase_recovery_http.py": 7,
+        "tests/api/test_resilience_v2_commit_boundary_http.py": 6,
+        "tests/api/test_resilience_v2_crash_operations_http.py": 2,
+        "tests/api/test_storage_fault_resilience_http.py": 3
+      },
+      "markers": {
+        "parametrize": 12,
+        "pr_critical": 18,
+        "smoke": 18
+      },
+      "nodes": [
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-before_commit]",
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-after_commit]",
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-first_write]",
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-before_commit]",
+        "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-after_commit]",
+        "tests/api/test_crash_phase_recovery_http.py::test_two_engine_instances_on_one_database_apply_each_command_exactly_once",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[memory]",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[busy]",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[sqlite_busy]",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[memory]",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_failed_commit_itself_is_not_counted_as_committed",
+        "tests/api/test_resilience_v2_commit_boundary_http.py::test_online_integrity_checks_run_one_at_a_time_and_are_bounded",
+        "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[before_commit]",
+        "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[after_commit]",
+        "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+        "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control",
+        "tests/api/test_storage_fault_resilience_http.py::test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once"
+      ]
+    },
+    "prepared_slots_v2": {
+      "count": 40,
+      "modules": {
+        "tests/api/test_calendar_global_slots.py": 1,
+        "tests/api/test_calendar_tour_inspection_decode.py": 3,
+        "tests/api/test_canonical_record_composition.py": 7,
+        "tests/api/test_cold_lineage_exact_layout_reuse.py": 8,
+        "tests/api/test_native_official_ranking_reuse.py": 3,
+        "tests/api/test_saved_v2_bounded_cold_lineage.py": 10,
+        "tests/api/test_saved_v2_cold_direct_text_reads.py": 5,
+        "tests/api/test_tour_compact_played_origin.py": 1,
+        "tests/api/test_tour_save_deferred_origin_rows.py": 1,
+        "tests/api/test_tour_saved_checkpoint_admission_bound.py": 1
+      },
+      "markers": {
+        "smoke": 40,
+        "parametrize": 10
+      },
+      "nodes": [
+        "tests/api/test_calendar_global_slots.py::test_tournament_result_hash_reuses_only_identical_match_encodings",
+        "tests/api/test_calendar_tour_inspection_decode.py::test_every_read_state_matches_the_original_round_trip",
+        "tests/api/test_calendar_tour_inspection_decode.py::test_a_changed_decoded_body_still_fails_the_unchanged_hash_check",
+        "tests/api/test_calendar_tour_inspection_decode.py::test_an_unusual_top_level_body_keeps_the_original_round_trip",
+        "tests/api/test_canonical_record_composition.py::test_composed_encodings_equal_the_original_on_a_real_checkpoint",
+        "tests/api/test_canonical_record_composition.py::test_changed_records_never_reuse_an_earlier_encoding",
+        "tests/api/test_canonical_record_composition.py::test_subclasses_custom_serializers_and_excluded_fields_take_the_original_path",
+        "tests/api/test_canonical_record_composition.py::test_unencodable_text_and_non_finite_values_fail_or_encode_exactly_as_before",
+        "tests/api/test_canonical_record_composition.py::test_record_memo_is_bounded_and_eviction_keeps_results_exact",
+        "tests/api/test_canonical_record_composition.py::test_validated_slot_text_is_shared_only_for_identical_text_inside_a_replay",
+        "tests/api/test_canonical_record_composition.py::test_terminal_players_and_tournaments_are_memoized_per_object_only",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_cold_walk_equals_the_unshared_read_and_verifies_fewer_texts",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[cold-oldest]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[cold-middle]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[cold-newest_ancestor]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[after_successful_read-oldest]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[after_successful_read-middle]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_damaged_ancestor_still_fails_closed_with_layout_reuse[after_successful_read-newest_ancestor]",
+        "tests/api/test_cold_lineage_exact_layout_reuse.py::test_background_digest_failure_fails_the_read_closed",
+        "tests/api/test_native_official_ranking_reuse.py::test_transition_candidate_is_identical_with_the_full_path",
+        "tests/api/test_native_official_ranking_reuse.py::test_a_replay_rebuilds_each_earlier_edition_once_and_rejects_changes",
+        "tests/api/test_native_official_ranking_reuse.py::test_next_request_reuses_only_identical_verified_inputs",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_saved_v2_fixture_is_a_long_native_lineage",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_cold_v2_read_holds_one_historical_text_at_a_time_and_is_unchanged",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_released_text_is_read_again_from_the_same_snapshot",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_cold_single_saved_target_releases_older_text_and_preserves_history",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_cold_single_saved_target_rejects_a_damaged_ancestor",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_damaged_v2_ancestor_fails_closed[oldest-cold]",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_damaged_v2_ancestor_fails_closed[oldest-after_successful_read]",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_damaged_v2_ancestor_fails_closed[middle-cold]",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_damaged_v2_ancestor_fails_closed[middle-after_successful_read]",
+        "tests/api/test_saved_v2_bounded_cold_lineage.py::test_cold_v2_restore_save_and_fork_keep_history_and_bounded_reads",
+        "tests/api/test_saved_v2_cold_direct_text_reads.py::test_cold_walk_reads_each_historical_v2_text_directly_with_identical_results",
+        "tests/api/test_saved_v2_cold_direct_text_reads.py::test_direct_text_is_the_actual_stored_text_and_binds_like_a_refresh",
+        "tests/api/test_saved_v2_cold_direct_text_reads.py::test_direct_text_declines_and_leaves_the_ordinary_read",
+        "tests/api/test_saved_v2_cold_direct_text_reads.py::test_direct_text_fails_closed_on_changed_nodes_and_follows_savepoint_rollback",
+        "tests/api/test_saved_v2_cold_direct_text_reads.py::test_cold_v2_read_after_horizon_extension_is_unchanged_and_rejects_damage",
+        "tests/api/test_tour_compact_played_origin.py::test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corruption",
+        "tests/api/test_tour_save_deferred_origin_rows.py::test_deferred_origin_rows_keep_save_bytes_rollback_retry_and_restart",
+        "tests/api/test_tour_saved_checkpoint_admission_bound.py::test_authenticated_oversize_reads_match_original_and_reject_corrupt_head"
+      ]
+    }
+  },
+  "selection_source": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "whole_collection_size": 7859,
+    "whole_collection_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "method": "Reuse the baseline pytest node, resolved fixturenames, markers list. Counts include transitive resolved dependencies and count each marker name once per node."
+  },
+  "historical_critical": {
+    "run_id": 49381009552,
+    "attempt": 1,
+    "pr_head_sha": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "shards_scanned": 13,
+    "selected": 5159,
+    "consumer_shards": [
+      {
+        "shard": 3,
+        "job": 151982312749,
+        "archive_sha256": "7d2f88e0bd16542a7fde97e3caa425999d3d5eab8257b8a9e766f66ee2fe4bca"
+      }
+    ],
+    "session_setup_nested_in_phases": [
+      {
+        "shard": 3,
+        "kind": "fixture_setup",
+        "fixture": "tests/api/conftest.py:99::storage_fault_seed",
+        "scope": "session",
+        "owner_node_id": "",
+        "seconds": 33.49260176200001
+      }
+    ],
+    "storage_fault_seed_passed_phase_seconds_in_setup_call_teardown_order": {
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]": [
+        33.493869,
+        12.957003,
+        0.000187
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-before_commit]": [
+        0.000721,
+        13.914008,
+        0.000187
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-after_commit]": [
+        0.000736,
+        13.674855,
+        0.000185
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-first_write]": [
+        0.003476,
+        16.939875,
+        0.000157
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-before_commit]": [
+        0.000771,
+        17.816982,
+        0.000158
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-after_commit]": [
+        0.000863,
+        16.235693,
+        0.000163
+      ],
+      "tests/api/test_crash_phase_recovery_http.py::test_two_engine_instances_on_one_database_apply_each_command_exactly_once": [
+        0.00063,
+        20.275536,
+        0.000164
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[memory]": [
+        0.000714,
+        8.462751,
+        0.000198
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[busy]": [
+        0.000806,
+        8.516734,
+        0.000168
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[sqlite_busy]": [
+        0.000724,
+        8.754316,
+        0.000173
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[memory]": [
+        0.000913,
+        8.925045,
+        0.0002
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_failed_commit_itself_is_not_counted_as_committed": [
+        0.00065,
+        8.872564,
+        0.00015
+      ],
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_online_integrity_checks_run_one_at_a_time_and_are_bounded": [
+        0.00066,
+        1.348772,
+        0.000173
+      ],
+      "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[before_commit]": [
+        0.000801,
+        15.944021,
+        0.000166
+      ],
+      "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[after_commit]": [
+        0.000731,
+        16.75709,
+        0.000166
+      ],
+      "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity": [
+        0.000601,
+        1.801676,
+        0.000142
+      ],
+      "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control": [
+        0.000715,
+        25.852295,
+        0.000172
+      ],
+      "tests/api/test_storage_fault_resilience_http.py::test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once": [
+        0.001005,
+        10.366367,
+        0.000178
+      ]
+    },
+    "phase_total_s": 260.928056,
+    "prepared_slots_v2_consumers": 0
+  },
+  "claim": "Historical Fast CI evidence belongs to the original checkout only. The probes below use disposable data on the equal-tree local integration control.",
+  "probe_storage": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "diagnostic_only": {
+      "child_peak_kib": 29568,
+      "child_sys_s": 0.029762999999999998,
+      "child_user_s": 0.004265,
+      "self_inblock": 1176,
+      "self_maxrss_kib": 453468,
+      "self_oublock": 1111104,
+      "self_sys_s": 3.295908,
+      "self_user_s": 69.70523,
+      "wall_after_import_s": 93.74668746499992
+    },
+    "mode": "storage",
+    "result": {
+      "id_factory_restored": true,
+      "isolation": {
+        "after_gc_sidecars_bytes": {},
+        "before_writer_sidecars_bytes": {
+          "-shm": 32768,
+          "-wal": 0
+        },
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 2,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "weeks_per_year": 6
+        },
+        "initial_sidecars_bytes": {
+          "-shm": 32768,
+          "-wal": 0
+        },
+        "journal_mode": "wal",
+        "main_bytes": 25505792,
+        "main_sha256_after_close_and_gc": "c83c2482277861370bfae4f930477b5df8fb497971a32fdde1b749b5d1f6b250",
+        "private_write_versions": [
+          121,
+          0,
+          0
+        ],
+        "saved_revisions": 13,
+        "storage": [],
+        "writer": {
+          "checks": {
+            "clone_user_version": 122,
+            "session_teardown_accepted": true,
+            "storage_health_test_body": "passed"
+          },
+          "main_sha256_before": "e0feba07526cf54c767056c88abfaa13866814584b25b36d1a00e4538379d590",
+          "main_sha256_while_open": "e0feba07526cf54c767056c88abfaa13866814584b25b36d1a00e4538379d590",
+          "new_clone_quick_check": "ok",
+          "new_clone_user_version": 122,
+          "previous_clone_user_version": 0,
+          "sidecars_bytes": {
+            "-shm": 32768,
+            "-wal": 4152
+          }
+        }
+      },
+      "preparation": "Real HTTP ready(server, 6), fixed identity sequence, VACUUM copy.",
+      "v1_override": "A supplied W6 path takes precedence over GLOBAL_SLOT_CALENDAR=80.",
+      "wrong_v2_override": "W6 v1 accepted by fixture. The explicit lineage test rejected it with SavedV2IntegrityError."
+    },
+    "sqlite": "3.53.1"
+  },
+  "probe_slots": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "diagnostic_only": {
+      "child_peak_kib": 29568,
+      "child_sys_s": 0.02818,
+      "child_user_s": 0.006499,
+      "self_inblock": 16,
+      "self_maxrss_kib": 651004,
+      "self_oublock": 329728,
+      "self_sys_s": 2.808455,
+      "self_user_s": 131.369482,
+      "wall_after_import_s": 174.91480628299996
+    },
+    "mode": "slots",
+    "result": {
+      "isolation": {
+        "after_gc_sidecars_bytes": {
+          "-shm": 32768,
+          "-wal": 9059912
+        },
+        "before_writer_sidecars_bytes": {
+          "-shm": 32768,
+          "-wal": 9059912
+        },
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 2,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "weeks_per_year": 52
+        },
+        "initial_sidecars_bytes": {
+          "-shm": 32768,
+          "-wal": 9059912
+        },
+        "journal_mode": "wal",
+        "main_bytes": 23474176,
+        "main_sha256_after_close_and_gc": "714735b07899c8863e1a9ce7aa2414454466d643d757872c0bf1d675b186a910",
+        "private_write_versions": [
+          121,
+          0,
+          0
+        ],
+        "saved_revisions": 19,
+        "storage": [
+          [
+            "saved_v2.rope.1"
+          ]
+        ],
+        "writer": {
+          "checks": {
+            "explicit_lineage_test_body": "passed",
+            "fixture_teardown": "none",
+            "override_clone_user_version": 122
+          },
+          "main_sha256_before": "714735b07899c8863e1a9ce7aa2414454466d643d757872c0bf1d675b186a910",
+          "main_sha256_while_open": "714735b07899c8863e1a9ce7aa2414454466d643d757872c0bf1d675b186a910",
+          "new_clone_quick_check": "ok",
+          "new_clone_user_version": 122,
+          "previous_clone_user_version": 0,
+          "sidecars_bytes": {
+            "-shm": 32768,
+            "-wal": 9059912
+          }
+        }
+      },
+      "large_entries": 15,
+      "lineage_entries": 19,
+      "new_storage_environment": {
+        "interruption_before_ready": "restored absence",
+        "normal_build": "restored v1",
+        "valid_override": "remained v1"
+      },
+      "preparation": "Real HTTP W52 parallel slots through W6. Empty override falls back to the builder.",
+      "selected_overrides": {
+        "invalid_sqlite_file": "accepted by fixture, rejected by lineage with DatabaseError",
+        "local_v2_path": "same path returned without a new build",
+        "missing_or_directory": "rejected before consumer"
+      }
+    },
+    "sqlite": "3.53.1"
+  },
+  "cross_check": {
+    "source": "Fresh API-only collection with probe_neighbors.py collect",
+    "equal_fields": [
+      "all_api_cases",
+      "consumers"
+    ],
+    "diagnostic_only": {
+      "child_peak_kib": 29568,
+      "child_sys_s": 0.023212,
+      "child_user_s": 0.011531,
+      "self_inblock": 49264,
+      "self_maxrss_kib": 226400,
+      "self_oublock": 272,
+      "self_sys_s": 0.490896,
+      "self_user_s": 5.886628,
+      "wall_after_import_s": 8.161587358999896
+    }
+  },
+  "dynamic_review": {
+    "scope": "All five getfixturevalue calls located by git grep in tests and tools. No extra consumer of either reviewed fixture in these calls. The separate ready_slots_v2 stops at ready(52).",
+    "sites": {
+      "tests/api/conftest.py": {
+        "blob": "e7443b2eca7171da0f49b61d37837b2a4ff052ee",
+        "lines": [
+          46
+        ],
+        "dynamic_targets": [
+          "prepared_slots_w52"
+        ]
+      },
+      "tests/api/test_native_full_simulation_prepared_step.py": {
+        "blob": "b63b4e5419cce3d7dc06f263be548620bbd4fc73",
+        "lines": [
+          189,
+          191,
+          193
+        ],
+        "dynamic_targets": [
+          "native_source",
+          "native_fork_source",
+          "global_slot_source"
+        ]
+      },
+      "tests/api/test_save_committed_oversize_text.py": {
+        "blob": "b5d468d92c7a28dbb15aaa083cceffbbb92a8db9",
+        "lines": [
+          132
+        ],
+        "dynamic_targets": [
+          "prepared_slots",
+          "ready_slots_v2"
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "measured_probe_sha256": "e8ae0b40e42d0175640ca64f8b5cf260963e42bcc63aa0a773111aaa52a15de6",
+    "published_probe_sha256": "49e82989db5bdbac09f3a9f329309ed33e0cfff155d077e3a8cee359ec6f7df7",
+    "change": "Ruff sorted standard-library imports after measurement. The import list and all non-import statements were compared as syntax trees.",
+    "measured_import_block": "from collections import Counter\nfrom contextlib import closing\nimport gc\nfrom hashlib import file_digest\nimport json\nimport os\nfrom pathlib import Path\nimport resource\nimport shutil\nimport sqlite3\nimport subprocess\nimport sys\nimport tempfile\nimport time\nfrom types import SimpleNamespace\nfrom unittest.mock import patch",
+    "raw_log_sha256": {
+      "collect": "0d9bcd18369012fc1ec7ecb8bdada142d2c4aa7e7ed71fa334bb8155f4fde481",
+      "storage": "ba140264f84d6d40c13350fa3ac3cd31f41e2acb68ac711df04f782f8dd24d5f",
+      "slots": "ce6c1944375babe8381225052d78de6a1207c6b2024934d1ea2839a72b433862"
+    }
+  }
+}

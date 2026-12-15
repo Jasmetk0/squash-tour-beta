@@ -1,0 +1,469 @@
+{
+  "scope": "Vitest and jsdom component checks. No server or engine execution, workflow change, release credit or savings claim.",
+  "observed": {
+    "checkout": "447e47646e4e479c71e36cedf6ec430a8d599cd9",
+    "tree": "cdd7b6bb6c9ef2fda373d87f8676c1c1e31ec746",
+    "input_head": "064d0116713430f77d94274954935c4521d5a99a",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "local_run": "frontend/full1",
+    "log_lines": [
+      4770,
+      4771,
+      4772,
+      4773,
+      4774
+    ],
+    "failing_tests": [
+      "czech",
+      "english",
+      "absent",
+      "route",
+      "blank"
+    ],
+    "error": "No QueryClient set, use QueryClientProvider to set one",
+    "call": "AdminSimulationMonitor.tsx:29 useQuery"
+  },
+  "checkouts": {
+    "candidate": {
+      "sha": "8b38947257316a903c9aee90e24b9cbe2289720b",
+      "tree": "16e14ed09cdd1e1c299e5650ca3e27e058527ded",
+      "test_sha256": "c9896524b13500e9afbbfc0b94d9c43c35a6dce1f340d7bb8d19a4a05a8e8f7a"
+    },
+    "pre-cleanup": {
+      "sha": "e092d8051fe3bac7eb9a781d2dd676526ee4f0f9",
+      "tree": "b85711999c5d88f5943faae113ae5ecce12665ae",
+      "test_sha256": "68b6a76979f69d97e571a1f0d96a8ea37759d3a40fb227810fcceaf4b059b93f"
+    },
+    "interim": {
+      "sha": "0e1c6b226ae27eb16ead702dfe7a03ff8150e39d",
+      "tree": "835408ef7821b42e6a08c9feea6f25dafa4dacfc",
+      "test_sha256": "8a1104d2178947bba91532ae386185aac83999eac3436d3f90886bcfbb2dea4c"
+    },
+    "baseline": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "test_sha256": "c053104954e6ab352cadb445f9f1074affcb7e91a69242f3f0c9ec0f77eac3cb"
+    }
+  },
+  "test_sha256": {
+    "candidate": "c9896524b13500e9afbbfc0b94d9c43c35a6dce1f340d7bb8d19a4a05a8e8f7a",
+    "pre-cleanup": "68b6a76979f69d97e571a1f0d96a8ea37759d3a40fb227810fcceaf4b059b93f",
+    "interim": "8a1104d2178947bba91532ae386185aac83999eac3436d3f90886bcfbb2dea4c",
+    "baseline": "c053104954e6ab352cadb445f9f1074affcb7e91a69242f3f0c9ec0f77eac3cb",
+    "provider-only": "c6c306ec17208db1694f89e6c3deec6f9b82efd5b387b7c75538e480690a640f",
+    "candidate-preview": "7143056a685ccd70df9eb0760487cb28f7cc7f15ff732c8290cea42a047e00e4",
+    "preview-headings": "f05e52cbd5a26bc0f6722988f0bccfc605a2391ad2cfbe45d1f1c831a254c214",
+    "cleanup-pass": "8b8f108858942bdd45731aec2df30731f46c2ef36c80aac2efdaa192f72d953f",
+    "cleanup-failure": "0a617dcb7ad89b785e2c7cc8bb96d4b068dfd775e5cdc653edb73bce6eb0b4fe",
+    "interrupted-setup-initial": "be958c90e528e2050061aa4307bce072974052995c6550344456f08bcf433838",
+    "interrupted-setup-final": "2def17b3bc4e904ca999c2a21c0ef742f90366454fd8768c859cecf639b16f3f",
+    "verified-cleanup-pass": "bb6c81580f201da0dcd0a12c9dc9981e7c70a7b2cd61cb4f716db8cd5c5a1cc8",
+    "verified-cleanup-failure": "856d48c4d7469c7310717f59f93946733a2d8c494cd46fb6cc85adbf84aad06f",
+    "verified-cleanup-request": "a75445022afd2a6ce15622e26d55ff7c7e6ee112222dd25df60e45f9a6bf1aa3",
+    "heading-comparison": "4ecd967198a3408b153a2b9b1e8a966e5aa43d7ba5fb36a0a8e8f9ff6814b4d9"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "scheduling": "Per run cpu and nice values record Linux task affinity and process niceness.",
+    "node": "20.20.2",
+    "packages": {
+      "react": "18.3.1",
+      "react-dom": "18.3.1",
+      "react-router-dom": "7.18.4",
+      "@tanstack/react-query": "5.96.1",
+      "@testing-library/react": "16.3.2",
+      "@testing-library/jest-dom": "6.9.1",
+      "@testing-library/user-event": "14.6.1",
+      "jsdom": "25.0.1",
+      "typescript": "5.9.3",
+      "vite": "6.4.4",
+      "vitest": "4.1.12"
+    },
+    "web_package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "ci": true,
+    "source_files_matched_to_git_blobs": 884,
+    "test_timeout_ms": 5000
+  },
+  "usage": {
+    "utc": "Process start in UTC",
+    "wall_s": "Monotonic process wall time",
+    "cpu_s": [
+      "getrusage child user",
+      "getrusage child system"
+    ],
+    "rss_kib": "Peak child RSS, not summed",
+    "blocks": [
+      "getrusage child inblock",
+      "getrusage child oublock"
+    ],
+    "vitest_s": [
+      "Vitest reported total",
+      "Vitest test execution"
+    ],
+    "cases": "Measured case duration in ms for passes. A pair identifies failure class and ms. Filtered marks a deliberate -t exclusion.",
+    "errors": "First offending case per distinct first-line error. Stack-only indicates JSON omitted the cause.",
+    "runner_minutes": null,
+    "queue_s": null,
+    "billable_minutes": null,
+    "test": "Digest key for the launcher module. For a separate entry point module the probe digest identifies the executed file.",
+    "checkout": "Underlying local Git checkout. Probe files and one-source faults run from disposable copies. Early experiments may also use edited tests.",
+    "cpu": "Linux CPU affinity. Initial CPU 2 and nice 12 were assigned by the launch command. Later CPU 3 and nice 9 were checked in each process."
+  },
+  "typecheck": {
+    "compiler": "5.9.3",
+    "roots": [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "src/test/nodeRuntime.d.ts"
+    ],
+    "transitive": 211,
+    "local_sources": 70,
+    "diagnostics": 0,
+    "strict": true,
+    "noEmit": true
+  },
+  "case_ids": {
+    "absent": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher does not invent a last Run link when there is no remembered Run"
+    },
+    "czech": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher renders Czech diagnostics copy and keeps available vs planned separation"
+    },
+    "english": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher switches to English without resetting the selected diagnostics filter"
+    },
+    "route": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher escapes the trimmed last Run ID as one route segment in both diagnostic shortcuts and keeps raw ID"
+    },
+    "blank": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher treats a whitespace-only remembered Run ID as absent"
+    },
+    "viewer": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher does not substitute a Viewer selection for an absent remembered Run"
+    },
+    "distinct": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher keeps the remembered Run distinct from Viewer selection when filtering linked tools"
+    },
+    "denied": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher keeps Runs available without a fallback shortcut when the remembered Run cannot be read"
+    },
+    "probe-1": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "verifies restored state after the launcher fixture"
+    },
+    "probe-2": {
+      "file": "src/pages/AdminDiagnosticsEntry.test.tsx",
+      "name": "boots the real Diagnostics route with the opted-out monitor and preserves the filter in English"
+    },
+    "probe-3": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L35 present state 0"
+    },
+    "probe-4": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L36 present state 0"
+    },
+    "probe-5": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L37 present state 0"
+    },
+    "probe-6": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L38 present state 0"
+    },
+    "probe-7": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L39 present state 0"
+    },
+    "probe-8": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L40 present state 0"
+    },
+    "probe-9": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L46 present state 1"
+    },
+    "probe-10": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L47 present state 1"
+    },
+    "probe-11": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L48 absent state 1"
+    },
+    "probe-12": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L49 absent state 1"
+    },
+    "probe-13": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L54 present state 2"
+    },
+    "probe-14": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L55 present state 2"
+    },
+    "probe-15": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L56 present state 2"
+    },
+    "probe-16": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L57 absent state 2"
+    },
+    "probe-17": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L58 absent state 2"
+    },
+    "probe-18": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L63 present state 3"
+    },
+    "probe-19": {
+      "file": "src/pages/AdminDiagnosticsPage.test.tsx",
+      "name": "AdminDiagnosticsPage launcher paired heading L64 present state 3"
+    },
+    "probe-20": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor does not read global tasks until opted in; uses exact encoded task link"
+    },
+    "probe-21": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor does not arbitrarily choose between candidate active tasks"
+    },
+    "probe-22": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor offers the exact paused task without implying worker activity"
+    },
+    "probe-23": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor notifies only observed terminal transitions and remembers dismissal in this session"
+    },
+    "probe-24": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor does not notify a different task or treat failed recovery as terminal completion"
+    },
+    "probe-25": {
+      "file": "src/components/AdminSimulationMonitor.test.tsx",
+      "name": "Admin simulation monitor reuses the existing global cache and hides evidence after a failed refresh"
+    },
+    "probe-26": {
+      "file": "src/components/AppShellHeader.test.tsx",
+      "name": "approved Admin header uses a global Home logo without Run/Branch/Time on global pages"
+    },
+    "probe-27": {
+      "file": "src/components/AppShellHeader.test.tsx",
+      "name": "approved Admin header offers opt-in monitoring in Admin, but does not duplicate the Task Center"
+    },
+    "probe-28": {
+      "file": "src/components/AppShellHeader.test.tsx",
+      "name": "approved Admin header leaves the dedicated Task Center as the only task reader on its own route"
+    },
+    "probe-29": {
+      "file": "src/components/AppShellHeader.test.tsx",
+      "name": "approved Admin header allows Czech and English selection and retains Run / Branch / Time controls only within Run scope"
+    },
+    "probe-30": {
+      "file": "src/viewer/activeProductRun.test.ts",
+      "name": "active Product Run storage trims, clears blanks, and dispatches its distinct event"
+    },
+    "probe-31": {
+      "file": "src/viewer/activeProductRun.test.ts",
+      "name": "active Product Run storage is safe when storage is unavailable"
+    },
+    "probe-32": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers reads an empty active run and last run as null"
+    },
+    "probe-33": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers writes the active run id and dispatches the active-run changed event"
+    },
+    "probe-34": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers writes the last run id without dispatching the active-run changed event"
+    },
+    "probe-35": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers ignores blank last run ids"
+    },
+    "probe-36": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers clears the last run id without dispatching the active-run changed event"
+    },
+    "probe-37": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers clears the active run id and dispatches the active-run changed event"
+    },
+    "probe-38": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers keeps storage helper reads and writes safe when localStorage is unavailable"
+    },
+    "probe-39": {
+      "file": "src/viewer/activeRun.test.ts",
+      "name": "Viewer active run storage helpers exports the existing localStorage keys and event name"
+    }
+  },
+  "probes": {
+    "cleanup-pass": {
+      "fixture": "teardown",
+      "sha256": "8b8f108858942bdd45731aec2df30731f46c2ef36c80aac2efdaa192f72d953f"
+    },
+    "cleanup-failure": {
+      "fixture": "teardown-failure",
+      "sha256": "0a617dcb7ad89b785e2c7cc8bb96d4b068dfd775e5cdc653edb73bce6eb0b4fe"
+    },
+    "interrupted-setup-initial": {
+      "fixture": "teardown-setup",
+      "sha256": "be958c90e528e2050061aa4307bce072974052995c6550344456f08bcf433838"
+    },
+    "interrupted-setup-final": {
+      "fixture": "teardown-setup",
+      "sha256": "2def17b3bc4e904ca999c2a21c0ef742f90366454fd8768c859cecf639b16f3f"
+    },
+    "verified-cleanup-pass": {
+      "fixture": "teardown",
+      "sha256": "bb6c81580f201da0dcd0a12c9dc9981e7c70a7b2cd61cb4f716db8cd5c5a1cc8"
+    },
+    "verified-cleanup-failure": {
+      "fixture": "teardown-failure",
+      "sha256": "856d48c4d7469c7310717f59f93946733a2d8c494cd46fb6cc85adbf84aad06f"
+    },
+    "verified-cleanup-request": {
+      "fixture": "teardown-request",
+      "sha256": "a75445022afd2a6ce15622e26d55ff7c7e6ee112222dd25df60e45f9a6bf1aa3"
+    },
+    "entrypoint-final": {
+      "fixture": "entrypoint",
+      "sha256": "6b29f72a7f5c1fa13bd0419f30a48e03052cfb17e94b42f82cb7b409e687c266"
+    },
+    "heading-comparison": {
+      "fixture": "paired-heading-states",
+      "sha256": "4ecd967198a3408b153a2b9b1e8a966e5aa43d7ba5fb36a0a8e8f9ff6814b4d9"
+    },
+    "control-final": {
+      "fixture": "provider",
+      "sha256": "c6c306ec17208db1694f89e6c3deec6f9b82efd5b387b7c75538e480690a640f"
+    },
+    "control-shuffled": {
+      "fixture": "provider-shuffled",
+      "sha256": "c6c306ec17208db1694f89e6c3deec6f9b82efd5b387b7c75538e480690a640f"
+    }
+  },
+  "measurements": "runs.json",
+  "faults": "faults.json",
+  "execution": {
+    "cwd": "web",
+    "program": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run"
+    ],
+    "arguments": [
+      "--maxWorkers=1",
+      "--no-cache",
+      "--configLoader",
+      "runner",
+      "--reporter=json",
+      "--outputFile",
+      "<per-invocation JSON report>"
+    ],
+    "file_scope": "Use distinct case files from the run. Unfiltered cases use the complete module.",
+    "reported": "json+default adds --reporter=default",
+    "seed": "--sequence.shuffle.tests=true --sequence.seed=<seed>",
+    "pattern": "-t <pattern>",
+    "temporary_storage": "Dedicated TMPDIR per invocation and a separate source copy for each probe family. The shared dependency installation was reused."
+  },
+  "parallel_processes": [
+    {
+      "runs": [
+        "cleanup-pass",
+        "run-2-candidate-heading-aria"
+      ],
+      "wall_overlap_s": 41.22
+    },
+    {
+      "runs": [
+        "cleanup-failure",
+        "run-2-candidate-heading-hidden"
+      ],
+      "wall_overlap_s": 49.929
+    }
+  ],
+  "setup_interruption": {
+    "injection": "Abort setup after clearing the six keys and before writing the new language. The launcher body and query client must not run.",
+    "observer": "Independent test outside the fixture verifies prior storage, fetch and Storage methods, empty DOM and zero client clears.",
+    "before": "interrupted-setup-initial",
+    "after": "interrupted-setup-final"
+  },
+  "pre_cleanup_faults": 15,
+  "total_local_invocations": 79,
+  "candidate_faults": 22,
+  "control": {
+    "source": "baseline",
+    "test": "provider-only",
+    "change": "Import QueryClient and QueryClientProvider, wrap the original MemoryRouter in QueryClientProvider client={new QueryClient()}, keep the original mocks, assertions, names and order.",
+    "unaltered_production_run": "control-final",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "sha256": "c6c306ec17208db1694f89e6c3deec6f9b82efd5b387b7c75538e480690a640f",
+    "prefix": "import { QueryClient, QueryClientProvider } from '@tanstack/react-query'\n",
+    "substitutions": [
+      [
+        "<MemoryRouter>",
+        "<QueryClientProvider client={new QueryClient()}><MemoryRouter>"
+      ],
+      [
+        "</MemoryRouter>",
+        "</MemoryRouter></QueryClientProvider>"
+      ]
+    ]
+  },
+  "candidate_faults_first_attempt": 22,
+  "fault_sources": "Each test_base identifies the original test Git commit. Only control legs apply the provider-only transformation. Every test_sha256 identifies the exact executed test. Use the production input and fault hashes from its enclosing record.",
+  "matched_controls": {
+    "detected": [
+      "heading-aria",
+      "trim-absent",
+      "raw-segment"
+    ],
+    "missed": [
+      "monitor-absent",
+      "viewer-first",
+      "invent-link"
+    ],
+    "inconclusive": [
+      "linked-leak"
+    ]
+  },
+  "supplemental_order_checks": [
+    {
+      "fault": "linked-leak",
+      "seed": 442,
+      "primary_unchanged": "inconclusive",
+      "reference_runs": [
+        "control-shuffled",
+        "verified-shuffled"
+      ],
+      "control": "sequence442-control-linked-leak",
+      "candidate": "sequence442-candidate-linked-leak"
+    }
+  ],
+  "paired_headings": {
+    "run": "heading-comparison",
+    "positive": 13,
+    "negative": 4,
+    "sequence": [
+      "Both checks pass on the same rendered state",
+      "Hide the expected heading or insert the absent heading",
+      "Require the baseline and current assertion to reject the change",
+      "Restore the DOM and require both to pass again"
+    ]
+  }
+}

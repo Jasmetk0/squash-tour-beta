@@ -1,6 +1,30 @@
 # Fast CI critical evidence and scope
 
-This is an internal test-infrastructure candidate based on `buuk@642e209574408af660c8c44713e6e6133812aad9`. The selection changes end at `9454494831054960ed19ead190751998cded13a4`. The separate full-roster commit is `3186be485c11ad2a00c8a9a778a36d160a75ca4a`. Backend-only commit `e1a07f5327c90964c88b8c01ca7d734628bfb3d7` applies the fixture guard from `b99887bcd34737a500c98c16d32c77f8ef81649c` directly to the roster commit. Commit `ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e` checks the Git index. The tested backend code ends at `caf9e4ff7e938625a62aa768cc1fb266bbb579ec` with explicit nested input checks. The viewer trigger below is a separate frontend change. No production code, engine rules, career data, shard weights, or release acceptance workflows changed in this slice. No execution was consolidated. There is **no measured runner saving** from these safeguards.
+This is an internal test-infrastructure candidate based on `buuk@642e209574408af660c8c44713e6e6133812aad9`. The code and preflight checks end at `aa301874c67e7e32e2f2e89ab025ae840f825852`. They build on the earlier evidence pilot `caf9e4ff7e938625a62aa768cc1fb266bbb579ec`, extend the existing selector audit and add the controls below. No production code, engine rules, career data, shard weights or release acceptance workflows changed in this slice. No execution was consolidated. **There is no measured runner saving from these safeguards.** The owner should review the added coverage and cost before changing policy.
+
+## Current selector and evidence
+
+[Collection certificates](collections.json) contain the exact pins, trees, input hashes and counts of seven sets of 11 real pytest collections. The existing [selector workflow](../../../../.github/workflows/test-suite-selector-audit.yml) captures ordered triples of node ID, fixtures and marker names. In each probe the unrestricted critical collection must match the production-only, test-only, mixed and invalid-base invocations. A nonzero exit, failed or skipped Linux collector, extra output, missing baseline ID, lost marker or mismatched signature stops the audit. The disposable edit never changes an integration branch.
+
+| Controlled inputs | Expected evidence |
+| --- | --- |
+| Backend candidate at `5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df` | 5,202 critical IDs in all five invocations, retaining the complete 5,159-ID base |
+| Local combination `b211a3f1ee3afd10bcbca8fb34f5109c3b488802` from `c1822271` and the nine scheduling code commits through `b56a5feb` | 5,266 in all five, including 17 Earth tools IDs and 47 scheduler cases |
+| Direct tournament and outcome modules | 24 unmarked configuration IDs and at least the original three critical outcome cases. All 27 present on both paths |
+| Storage provider plus three users | 33 critical cases in the explicit reference and test-only probes, with matching ordered signatures from the unrestricted collection |
+| Earth tools module | 17 reviewed critical cases in both direct invocations. They must also be in the default collection once the tools root is enabled |
+
+The combined checkout is a local integration observation, with exact source and cherry-pick IDs in the certificate. No result is portable to a later combination. The [last local checks](local-final.json) identify which versions ran which tests. The last two changes after `5cf56e94` address unmarked preflight wiring and identity validation only. The selector audit itself, the reviewed witness and the 43 new critical cases did not change. Hosted collection and execution still need final-head verification.
+
+[Independent paired review](matrix-qa-0ebd63db.json) exposed coordinated loss that could previously produce matching results in two reduced collections. Both selector and strict pytest instrumentation now require 25 fixture bindings, covering five global-slot, 18 storage-fault and two digest cases. Independent deletion and substitution of each binding failed at all 25 sites, with the separate 18-site comparison for storage. A matching fixture name does not establish that the fixture still provides the same database. A separate real-fixture review remains necessary. [Scheduling interplay](matrix-scheduler-qa-0ebd63db.json) was checked at a previous combination.
+
+A real two-case CLI probe also exposed engine settings leaking into a later test. A correctly restored setting passes. A persistent change stops the run before the next case can hide it. [Repeated JSON keys, a boolean count and refreshed event digests](ambiguous.json) cannot turn an unsuccessful record into a pass. A one-shot iterator could exhaust itself before the marker and fixture checks. Compare [before](iter-before-pilot.json), [after](iter-after-pilot.json) and the [current check](iter.json). The real workflow supplies a reusable ordered list. The [static review](matrix-static-c1822271.json) distinguishes this defensive correction from an observed CI omission.
+
+[Independent preflight review](independent-matrix-5cf56.json) reconciled all 202 earlier unmarked diagnostic cases through a split into checkout, artifact and scope checks. It also found that a check invoked only by the scope file could disappear with that file. The separate focused workflow now verifies the planner invocation, arguments and ordering. Two controls passed and 32 altered steps failed, including each module omission, empty success, reordered admission, conditional suppression, collect-only and marker filtering. A reviewed change to the planner command must update the independent check too. Canonical positive decimal run and attempt IDs are required for live evidence. Ambiguous numeric strings and invalid direct proof objects are rejected. The archive interface cannot supply a live result.
+
+The [17-run schema v1 replay](archive-recheck.json) reproduced the published result bytes on all 221 shard reports and their collections. It checks the offline reader and provides no current acceptance credit. Earlier six-run, twelve-run and synthetic fault evidence is retained with its own pins.
+
+[Selector-trigger replay](selector-paths.json) covers 118 historical first-parent PR merges. The existing selector workflow would match one, the first expansion eight and the current input paths ten. The last two additions were #2040 and #2041, touching explicitly collected storage modules. These are separate jobs from the backend matrix modeled below. No duplicate selector job, removal of an independent gate, or fallback to the previous changed-test-only heuristic is proposed.
 
 ## What the backend gate now checks
 
@@ -55,7 +79,7 @@ Strict telemetry now publishes a parameter/value label only when it matches the 
 
 The critical matrix now covers backend inputs including `tools/**`, workflow and lock files, pytest configuration, `.gitignore`, all engine configuration, the shell browser smoke source and `web/package-lock.json`. Critical tests import the browser bootstrap helper, inspect the large-cohort script, read workflow contracts and consume Earth data beyond the seed-progress module. Three audit scripts have direct critical consumers in the combined tool collection. Unknown paths expand coverage. Ordinary docs and standalone frontend changes retain their existing route.
 
-Independent review examined 573 critical modules and 1,386 potentially reachable source files, including fixture dependencies. Remaining references outside the matrix were checked for imports, literal assertions, and manual-only uses. Dynamic reachability remains a limitation. The seven explicit browser script exceptions are checked in [policy tests](../../../../tests/tools/test_fast_ci_evidence.py) against their workflow paths, manual trigger and invocation.
+Independent review examined 573 critical modules and 1,386 potentially reachable source files, including fixture dependencies. Remaining references outside the matrix were checked for imports, literal assertions, and manual-only uses. Dynamic reachability remains a limitation. The seven explicit browser script exceptions are checked in [scope tests](../../../../tests/tools/test_fast_ci_scope.py) against their workflow paths, manual trigger and invocation.
 
 | Script under `scripts/` | Dedicated workflow under `.github/workflows/` |
 | --- | --- |
@@ -66,7 +90,7 @@ Independent review examined 573 critical modules and 1,386 potentially reachable
 
 **Follow-up for the browser owner.** `scripts/admin_world_country_checks.py` is imported by `admin_large_cohort_browser.py`. The existing large-cohort workflow lacks a direct helper trigger. The candidate routes the helper to Fast CI. A real browser execution remains separate evidence.
 
-**Separate frontend companion.** `b53dc80af6cd8fd52a50d9ecf36b5ee274e51ecb` adds `docs/viewer_phase_1_manual_qa.md` to the frontend job trigger only. Pair it with the frontend selector change to execute both `ViewerPhase1FinalReleaseGuard.test.ts` and `viewerVisualQaDoc.test.ts`. Running the 14 baseline files alone does not execute those readers.
+**Separate frontend research.** A Viewer QA document change must reach both `ViewerPhase1FinalReleaseGuard.test.ts` and `viewerVisualQaDoc.test.ts`. The baseline 14-file frontend command does not cover those readers. This backend candidate does not implement a frontend graph or give credit to an earlier Vitest run.
 
 ### Offline projection
 
@@ -101,11 +125,11 @@ For #2192 the workflow elapsed time was 1,513 seconds. Shard jobs summed to 12,0
 
 [Local evidence](local.json) records the exact source pins, process checks and limits. [Fault probes](faults.json) distinguish the original verifier, controlled synthetic events and independent review. No fabricated test outcome is offered as product evidence. Linux usage records cumulative user and system CPU seconds, peak RSS in KiB and block I/O counters for the process and waited children separately. Do not sum RSS peaks or infer physical bytes from the counters. Process elapsed includes plugin work. Contended local timings are unsuitable as hosted speed comparisons.
 
-### Local checks
+### Earlier pilot checks
 
-Six strict collection probes, including the final backend code, matched all 5,159 base IDs in order, byte for byte. The final local checkout `5bbbbb46ab477ee974d20836f57fc4b827222020` was built with two parents in a disposable repository. Its tree was `01bbe2816471498e93145e244a09925950a68288`. All 13 partitions were nonempty. The focused preflight passed 243 cases and the separate wiring checks passed 6. These are checks of the test infrastructure. Executing all critical cases on the hosted candidate remains pending.
+Six strict collection probes, including the original evidence pilot, matched all 5,159 base IDs in order, byte for byte. The pilot checkout `5bbbbb46ab477ee974d20836f57fc4b827222020` was built with two parents in a disposable repository. Its tree was `01bbe2816471498e93145e244a09925950a68288`. All 13 partitions were nonempty. The focused preflight passed 243 cases and the separate wiring checks passed 6. These are checks of the test infrastructure. Executing all critical cases on the hosted candidate remains pending.
 
-A lower-priority probe at `3186be485` had three setup errors when the local HTTP server missed its 10-second startup deadline. Two other cases skipped. Repeats on the two intermediate backend commits kept every deadline, used the production HTTP/SQLite setup and each observed exactly the five expected platform skips. The first eight-ID probe on the final code was interrupted to reserve CPU capacity for a concurrent W52 HTTP control. It receives no credit. A fresh process repeated the whole probe, with three passing parents, 17 passing nested reports and the same five conditional skips. The first collection was also discarded. A clean process repeated the full audit at ordinary priority. Strict verification checked all five IDs, skip sources, reasons and phases. Checkout, locked environment and runtime matched the separate collection. Disk-full and junction behavior still need capable hosts.
+A lower-priority probe at `3186be485` had three setup errors when the local HTTP server missed its 10-second startup deadline. Two other cases skipped. Repeats on the two intermediate backend commits kept every deadline, used the production HTTP/SQLite setup and each observed exactly the five expected platform skips. The first eight-ID probe on the pilot code was interrupted to reserve CPU capacity for a concurrent W52 HTTP control. It receives no credit. A fresh process repeated the whole probe, with three passing parents, 17 passing nested reports and the same five conditional skips. The first collection was also discarded. A clean process repeated the full audit at ordinary priority. Strict verification checked all five IDs, skip sources, reasons and phases. Checkout, locked environment and runtime matched the separate collection. Disk-full and junction behavior still need capable hosts.
 
 An isolated combination with the scheduler code at `81f4fb8210fb5435fc6655144fe333dd4916b2f1` and evidence at `c827548a1d7ebf9b60070289402df972a00acf34` passed 46 focused checks. Raw schema v1 replay and retained-sample replay reproduced the exact checked-in module samples, scenarios and weights. These are historical forecast inputs only. The independently recorded scheduler-only collection also passed roster admission with 5,213 IDs. All 54 additions were expected and the original 5,159 kept their order.
 
@@ -115,11 +139,12 @@ The actual freshness shell ran locally with read-only `gh api` calls against ope
 
 [Git index microbenchmark](index-cost.json) compared the two versions of `checked_inputs` on the same clean 16,999-file tree. Six alternating pairs gave a median increase of 33.659 ms of CPU per call, ranging from −7.313 to +84.479 ms. The median paired elapsed increase was 602.201 ms under contention. Median peak process RSS rose from 25,812 to 30,552 KiB. Strict telemetry checks inputs before pytest and again after a successful invocation. These measurements include waited Git children for CPU time only.
 
-Ruff 0.16.10 passed on all four changed Python files, including a separate McCabe complexity check with a limit of nine. Hosted CodeScene still needs verification. Actionlint 1.7.12 accepted the workflow. Version 1.7.9 rejected the step alias. ShellCheck and Pyflakes were unavailable. Use the existing locked Python environment, which includes PyYAML 6.0.3, for the focused policy checks.
+The earlier pilot passed Ruff 0.16.10 including a separate complexity check. The current candidate passed Ruff and actionlint 1.7.12 on both changed workflows. Hosted CodeScene still needs verification. Version 1.7.9 rejected the step alias. ShellCheck and Pyflakes were unavailable. Use the existing locked Python environment, which includes PyYAML 6.0.3, for the focused policy checks.
 
 ~~~sh
 PYTHONPATH=src:. GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest -q -o addopts= \
-  tests/tools/test_fast_ci_evidence.py tests/tools/test_pytest_telemetry.py \
+  tests/tools/test_fast_ci_checkout.py tests/tools/test_fast_ci_evidence.py tests/tools/test_fast_ci_scope.py \
+  tests/tools/test_selector_collection.py tests/tools/test_pytest_telemetry.py \
   tests/tools/test_verify_critical_matrix.py tests/tools/test_run_pr_critical_shard.py \
   tests/tools/test_fast_ci_preflight_wiring.py tests/application/test_ci_acceptance_phase_policy.py
 ~~~

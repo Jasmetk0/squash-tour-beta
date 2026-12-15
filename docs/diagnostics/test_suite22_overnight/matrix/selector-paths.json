@@ -1,0 +1,1056 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "from_exclusive": "4e6302193bfb4e8f941a710c7697f3d24f164e0e",
+  "baseline_paths": [
+    ".github/workflows/test-suite-selector-audit.yml",
+    "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+    "tests/conftest.py"
+  ],
+  "pilot_paths": [
+    ".github/workflows/test-suite-selector-audit.yml",
+    "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+    "tests/conftest.py",
+    "tests/api/conftest.py",
+    "tests/tools/test_selector_collection.py",
+    "tools/selector_collection.py",
+    "tools/fast_ci_critical_witness.json",
+    "tools/verify_critical_matrix.py",
+    "tools/tests/**",
+    "tools/conftest.py",
+    "conftest.py",
+    "pyproject.toml",
+    ".github/requirements/fast-ci-linux.lock.txt",
+    "tools/run_pr_critical_shard.py"
+  ],
+  "candidate_paths": [
+    ".github/workflows/test-suite-selector-audit.yml",
+    "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+    "tests/conftest.py",
+    "tests/api/conftest.py",
+    "tests/tools/test_selector_collection.py",
+    "tools/selector_collection.py",
+    "tools/pytest_telemetry.py",
+    "tests/domain/test_match_result_outcome_integrity.py",
+    "tests/domain/test_tournament_config.py",
+    "tests/api/test_storage_fault_resilience_http.py",
+    "tests/api/test_crash_phase_recovery_http.py",
+    "tests/api/test_resilience_v2_commit_boundary_http.py",
+    "tests/api/test_resilience_v2_crash_operations_http.py",
+    "tools/fast_ci_critical_witness.json",
+    "tools/verify_critical_matrix.py",
+    "tools/tests/**",
+    "tools/conftest.py",
+    "conftest.py",
+    "pyproject.toml",
+    ".github/requirements/fast-ci-linux.lock.txt",
+    "tools/run_pr_critical_shard.py"
+  ],
+  "files": {
+    "baseline": "5a880a7ee1114670142dcfe1b1ed28ef85ec1d936d0e7fd37c07cd8713d791b4",
+    "pilot": "da806f11e529671fa016a78183663b53443ff75d3fd31849cafad913e76599af",
+    "candidate": "6ad1f513b8fa24a2e5f8a6ea1b3636f408577f6fc7e4d42a28cae042f65e0487"
+  },
+  "replay": [
+    {
+      "merge": "e5531ecfec4e88a42d3b4a4745f9dd6e91e86396",
+      "pr": "1827",
+      "files": 34,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a318992edb90585ebf65868457e50986842e081b",
+      "pr": "1834",
+      "files": 17,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "7d5f3b41395619e7807a70677fe33e389279e904",
+      "pr": "1839",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "71f03fb9242427d3dbc46d9106d58d21442df98c",
+      "pr": "1836",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "06bcb815e43df68669be72341384c38d4a766973",
+      "pr": "1841",
+      "files": 13,
+      "baseline": [],
+      "pilot": [
+        "tests/api/conftest.py"
+      ],
+      "candidate": [
+        "tests/api/conftest.py"
+      ]
+    },
+    {
+      "merge": "9d2daa0280958c6aa4a4bb0bf1a37307334ec478",
+      "pr": "1842",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "27ade97e38441b922ff6d461dbe3df5ed5c9bb97",
+      "pr": "1844",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "7c03ae4152de951641c6a130df704c97cd584b56",
+      "pr": "1847",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "4e2474ec78eaac61c54eb7c4d067508d2731e3d9",
+      "pr": "1852",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "eb644813f7e5da3cca24fe3d89f296fa25230d7b",
+      "pr": "1867",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "ae23133a38bb65a2f68b678e1dee3677cc32c9cd",
+      "pr": "1868",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "592718eb55e81f8008663080c889510168de9e45",
+      "pr": "1848",
+      "files": 10,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "420876b6541a5db01543e9440604e606999e8888",
+      "pr": "1849",
+      "files": 9,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "f9184c2f31389fa15d41551241461c443668fac5",
+      "pr": "1851",
+      "files": 9,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "927f517b352ab6ceb2989491a1f98b65d5b24398",
+      "pr": "1864",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "d2f2158e349b0b057da70dc192707765eb7ad6a7",
+      "pr": "1865",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "e88506cdef8e3711203b2808d546328ed7f2db12",
+      "pr": "1845",
+      "files": 16,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "15d185e310bab44d0c07b6f0f4cad82a25854366",
+      "pr": "1846",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "87723705ac4c6f28bcc8122c42ddb046089c9e0b",
+      "pr": "1850",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "edb5cf5d4ea2d96b651b1c4070f0d410e2ae3e50",
+      "pr": "1853",
+      "files": 13,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "b9104a1466ff2ac6d09ea2b1d92bdb3756039f98",
+      "pr": "1854",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "cb67cf0e4ab6836cfdf352e683c11917d0895909",
+      "pr": "1869",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a5eb49077a60de54184a778ec07bb9cff1659f99",
+      "pr": "1871",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "8af660dc84e038ca1c6bc24539509993af376b90",
+      "pr": "1861",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "fcbb25f605a70f16f8f8135ce6ae9f89a41f4626",
+      "pr": "1878",
+      "files": 11,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "6318244048a8655e4a853a6ef6a80268085634ee",
+      "pr": "1882",
+      "files": 11,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "72c68defa83f74942f482dd5eab3734782ff7906",
+      "pr": "1881",
+      "files": 9,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "574d5a76596b134f562f918758449e8202c917fc",
+      "pr": "1876",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "e3ad2956e0a95f9e508563514b2eed72c4159fb7",
+      "pr": "1883",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "38bda66d0acd7ca1d5533d60b16b1a75733c8fa4",
+      "pr": "1897",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "37925ba8c1c0d9a6b8f60be97396b540d4697e48",
+      "pr": "1879",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "4a47a72cbe923492f1d8ea7cca136cd5722a3846",
+      "pr": "1893",
+      "files": 16,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "712f0b3c4698697ae321dac211df0058fa828ae8",
+      "pr": "1887",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "00fb6cce6b0fdaadbc04e9ee7684483b89edbbe7",
+      "pr": "1902",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "d40bad509bafcd579a3987b2e82d5afd8715093d",
+      "pr": "1896",
+      "files": 14,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "f00f64a53f7c6e739a2072976b566aa0dae11a59",
+      "pr": "1886",
+      "files": 10,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "d53ff47d63dfa2f98ba30b0880a61e56541bd188",
+      "pr": "1888",
+      "files": 12,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "1752ad4bbc0c09a6e466ce2dc34792bd3ac552a0",
+      "pr": "1900",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "45724437c208f2cf8a1f78cbfbe29eae0c7729d7",
+      "pr": "1889",
+      "files": 10,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "29784d51d01d9d747705be8abae30f0c82706c1e",
+      "pr": "1901",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "30011b0bf38a7783f54536d1747250b8540ecbbd",
+      "pr": "1890",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "b010d7a810a1e308572cf764630160744e28bb94",
+      "pr": "1931",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "fc21d84482bb8bd0d49dc5cb6c5cf656ea034e6b",
+      "pr": "1932",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "37d0f6536c7dee9503bec3e4cfc5b0ee422aa7c3",
+      "pr": "1929",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "b0839b417e980b386c400f4683d24dbcc8c5d49e",
+      "pr": "1937",
+      "files": 13,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "472949f11bb62013617348beed55d7ec17aa84d8",
+      "pr": "1912",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "231e9855020e7758e9cae314051c6ff8d9970ff3",
+      "pr": "1914",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a7d6256dd73a46b1e65b1d16b1c549e81ebd451d",
+      "pr": "1913",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "d24625889dcdbe80ece6871daa5f83b3a4110d52",
+      "pr": "1915",
+      "files": 19,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "76cc5ec5b89cac682d875d4a24d4f1ab647f4f7d",
+      "pr": "1930",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "065f6ddc66cc808887ada4ce8c2f3b6a97222f9a",
+      "pr": "1926",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "8b7cb9b0665608fb1e5213b1f7742214285caee2",
+      "pr": "1933",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "9fc8322445b42f7761a8fac99d8e8ba3349a9adc",
+      "pr": "1924",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "38d405424849d72b4bd0129c7e66c67964fe6be2",
+      "pr": "1927",
+      "files": 14,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "cccb70fb179aa96a95a02c968c0b1ba57ea29fee",
+      "pr": "1938",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "73223668fa2699da5e44b58f62eefd7269c0a498",
+      "pr": "1943",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "38510ccca7c99c40f72184285e941ab9c2e5c14a",
+      "pr": "1954",
+      "files": 1,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "ad80c3aa77d09b9d038cca3a41509079b083c4e5",
+      "pr": "1910",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "0055dab0a33b11991524ab494698aefa1dfed603",
+      "pr": "1955",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "5beb0929b0ae9baa66f0a0ff4c10e7f6946ad224",
+      "pr": "1945",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "7501e546de3300ebbf592360ba6729c1c5c2d251",
+      "pr": "1806",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "eb4773983d91e78718869691c73b3685f83f10a2",
+      "pr": "1946",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "aef979142295f350e2ac824eb26cdabf1beaea68",
+      "pr": "1949",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "3e4dd1d2cd92c4660984f8f491f98820fcf72f7a",
+      "pr": "1947",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "15720cdff31c248fabef5c85e19bda3c70c4696a",
+      "pr": "1921",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "601a63510614debe4749a1e90d9062699365f01d",
+      "pr": "1905",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "c1d3b8964c51805f86569b0d953caab271f3f8a7",
+      "pr": "1956",
+      "files": 5,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "4394afc6da0307b7889eb69c4553b49971ae43bf",
+      "pr": "1957",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "be945627247998984b065050d9f473dd9bd172cd",
+      "pr": "1959",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "501f0d53267516fbd7ac4efa0d0abf67667a37c9",
+      "pr": "1980",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "78293936d173d8528a8f41008ae9a191a08d6527",
+      "pr": "1989",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "ec35d468be8bc024066a0c28df817cefc4c99ac4",
+      "pr": "1990",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "f89eca80b0050ab4311ed1c1a68f818b64d4f3bb",
+      "pr": "1899",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "25c92bfc24655d2ed87cf5f41182b47811946200",
+      "pr": "1970",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a7683577c22abaa9cd0b14e8b7867b99e85b5793",
+      "pr": "1979",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "2458046eded46378f69b8e4677cf305843e90071",
+      "pr": "2015",
+      "files": 6,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "bea08f2e8576f63e405a0e1bf395b3777c6466dc",
+      "pr": "2019",
+      "files": 2,
+      "baseline": [],
+      "pilot": [
+        "tools/tests/test_desktop_preview.py"
+      ],
+      "candidate": [
+        "tools/tests/test_desktop_preview.py"
+      ]
+    },
+    {
+      "merge": "ca842d20095f91bc2e47e31d65a016a301a8e9e6",
+      "pr": "2020",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "da1a2668dbfd97383da01877b2b245ab7da9613a",
+      "pr": "2016",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "0d7064efc30785772eeedab0f50d9595b5047057",
+      "pr": "2032",
+      "files": 1,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "865a1ebf2b2c6b8f2f4da5bfbeb1f9baed5d4481",
+      "pr": "2035",
+      "files": 1,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+      "pr": "2025",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a3eeebfd45606d60f5210544096d8ed68d9642e9",
+      "pr": "1922",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "68d7e9091b5af411c8356b2d8e400fc51d15365d",
+      "pr": "1923",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "7c4761017da656811a46eb8681e232fc4687bcab",
+      "pr": "2036",
+      "files": 4,
+      "baseline": [],
+      "pilot": [
+        "tools/run_pr_critical_shard.py"
+      ],
+      "candidate": [
+        "tools/run_pr_critical_shard.py"
+      ]
+    },
+    {
+      "merge": "95d11fd93b5ce8115700ee1312bc76504b91c12c",
+      "pr": "2037",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "f9f5d8d33d99c9ab4b00860c14e9662fcf2f5b19",
+      "pr": "2013",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "5a15b08c30cfee19250989bfdaf4d6b5c432d473",
+      "pr": "2034",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "8dd81820b7466ede2b3c4d02c009221f3312a7a5",
+      "pr": "2024",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe",
+      "pr": "2038",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+      "pr": "2039",
+      "files": 63,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "575bf08e4296c05c5798b75f74175e7a8ff867f2",
+      "pr": "2040",
+      "files": 25,
+      "baseline": [],
+      "pilot": [],
+      "candidate": [
+        "tests/api/test_crash_phase_recovery_http.py",
+        "tests/api/test_storage_fault_resilience_http.py"
+      ]
+    },
+    {
+      "merge": "fbf88d902d93ddc65d79f5fffc39987cef5f05d0",
+      "pr": "1807",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "98a29697830b7cb3fed01af093d4c298c20f90c4",
+      "pr": "2041",
+      "files": 21,
+      "baseline": [],
+      "pilot": [],
+      "candidate": [
+        "tests/api/test_resilience_v2_commit_boundary_http.py",
+        "tests/api/test_resilience_v2_crash_operations_http.py"
+      ]
+    },
+    {
+      "merge": "81faa9accb6540d216e77de3a2383bb9608b877f",
+      "pr": "2042",
+      "files": 20,
+      "baseline": [],
+      "pilot": [
+        "tools/tests/test_desktop_backup.py"
+      ],
+      "candidate": [
+        "tools/tests/test_desktop_backup.py"
+      ]
+    },
+    {
+      "merge": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+      "pr": "2043",
+      "files": 45,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+      "pr": "2047",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "dee78893ad3e060b6481b0d86824b666088b4d93",
+      "pr": "2048",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "b23afeb8f98c57fa02907094b2f16fa046cfddc5",
+      "pr": "2049",
+      "files": 2,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "3757ea4f20561f2f09daec4d4172f3167d7e3bae",
+      "pr": "2065",
+      "files": 4,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "8d86164a658bda191a5a1391fe7c390316a2f3cc",
+      "pr": "2068",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "cdf0f832e8b98accaf49d9bae0df9054045fac52",
+      "pr": "2053",
+      "files": 3,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "674e17efc7ad745eba161169dca327fdcbaa6633",
+      "pr": "2078",
+      "files": 8,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "0c9ef125058b7420446e82f941ac0171b889d916",
+      "pr": "2087",
+      "files": 12,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "68b5da690a168493edf48e617c9918ead5cf940f",
+      "pr": "2093",
+      "files": 13,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "3c81b85df3bc795e44c751bc49f21a2e23a8eff9",
+      "pr": "2099",
+      "files": 16,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9",
+      "pr": "2104",
+      "files": 11,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "ce1aea32c0be3caa0078559ba9a02e64388adbd5",
+      "pr": "2105",
+      "files": 15,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "423242eaa1f41991f7365f48de759251e5da34aa",
+      "pr": "2113",
+      "files": 19,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+      "pr": "2145",
+      "files": 20,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+      "pr": "2156",
+      "files": 5,
+      "baseline": [
+        ".github/workflows/test-suite-selector-audit.yml",
+        "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+        "tests/conftest.py"
+      ],
+      "pilot": [
+        ".github/workflows/test-suite-selector-audit.yml",
+        "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+        "tests/conftest.py"
+      ],
+      "candidate": [
+        ".github/workflows/test-suite-selector-audit.yml",
+        "docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md",
+        "tests/conftest.py"
+      ]
+    },
+    {
+      "merge": "1b78a51c0f0b65f3af6e7436cb49535500c63142",
+      "pr": "2146",
+      "files": 1,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "8b3d82421865dd508b99688b03926dd210caa303",
+      "pr": "2158",
+      "files": 11,
+      "baseline": [],
+      "pilot": [
+        "tools/run_pr_critical_shard.py",
+        "tools/verify_critical_matrix.py"
+      ],
+      "candidate": [
+        "tools/pytest_telemetry.py",
+        "tools/run_pr_critical_shard.py",
+        "tools/verify_critical_matrix.py"
+      ]
+    },
+    {
+      "merge": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+      "pr": "2166",
+      "files": 15,
+      "baseline": [],
+      "pilot": [
+        "tests/api/conftest.py"
+      ],
+      "candidate": [
+        "tests/api/conftest.py",
+        "tests/api/test_storage_fault_resilience_http.py"
+      ]
+    },
+    {
+      "merge": "b10869d4f5f84e6c36836f3c8a4a56770b4cc814",
+      "pr": "2167",
+      "files": 10,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "pr": "2173",
+      "files": 10,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+      "pr": "2171",
+      "files": 7,
+      "baseline": [],
+      "pilot": [],
+      "candidate": []
+    },
+    {
+      "merge": "642e209574408af660c8c44713e6e6133812aad9",
+      "pr": "2192",
+      "files": 82,
+      "baseline": [],
+      "pilot": [
+        "tests/api/conftest.py",
+        "tools/run_pr_critical_shard.py"
+      ],
+      "candidate": [
+        "tests/api/conftest.py",
+        "tools/run_pr_critical_shard.py"
+      ]
+    }
+  ],
+  "hits": {
+    "baseline": 1,
+    "pilot": 8,
+    "candidate": 10
+  }
+}

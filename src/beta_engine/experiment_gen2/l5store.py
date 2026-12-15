@@ -273,10 +273,17 @@ class L5Store:
         return row[0] if row else None
 
     def branch_head(self, run_id, branch_id):
-        row = self.db.execute("SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
-                              (branch_id,)).fetchone()
+        """A sporting Branch can be shared across forks, a Saved HEAD cannot."""
+        if run_id != self.run_id:
+            raise G2IntegrityError("Branch lookup belongs to another Run")
+        row = self.db.execute(
+            "SELECT b.head_revision_id, b.head_root FROM l5_branches AS b "
+            "JOIN l5_revisions AS r ON r.revision_id=b.head_revision_id "
+            "AND r.root=b.head_root AND r.branch_id=b.branch_id WHERE b.branch_id=?",
+            (branch_id,),
+        ).fetchone()
         if row is None:
-            raise G2IntegrityError(f"Branch {branch_id} has no HEAD")
+            raise G2IntegrityError(f"Branch {branch_id} has no HEAD with its own bound root")
         return row
 
     def move_branch(self, run_id, branch_id, revision_id, root, *, expected=None):

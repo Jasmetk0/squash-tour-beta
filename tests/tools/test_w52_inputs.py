@@ -37,7 +37,12 @@ def require_commands(job):
 
 
 def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
-    paths = set(workflow["on"]["pull_request"]["paths"])
+    events = workflow["on"]
+    assert set(events) == {"pull_request", "workflow_dispatch"}
+    assert set(events["pull_request"]) == {"types", "paths"}
+    assert events["pull_request"]["types"] == ["opened", "synchronize", "reopened", "ready_for_review"]
+    assert workflow["permissions"] == {"contents": "read"}
+    paths = set(events["pull_request"]["paths"])
     assert {
         WORKFLOW, "tests/api/conftest.py", "tests/api/test_calendar_global_slots.py",
         "tests/support/sqlite_seed.py", "tests/api/test_checkpoint_decode_cpu_reuse.py",
@@ -45,7 +50,6 @@ def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
         "tools/pytest_telemetry.py", "tools/run_w52_inputs.py", "tools/w52_inputs.json",
         "tests/conftest.py", "tests/tools/test_w52_inputs.py", ".github/requirements/fast-ci-linux.lock.txt",
     } == paths
-    assert "workflow_dispatch" in workflow["on"]
     assert "defaults" not in workflow
     require_commands(workflow["jobs"]["consumers"])
 

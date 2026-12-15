@@ -154,6 +154,37 @@ def tour_fingerprint_free(value):
     return value
 
 
+def _check_closed_seasons(server, width):
+    """Check ranking, both point tables, country deltas and both archive directions."""
+    archive = get(server, "/seasons")
+    assert [s["season_index"] for s in archive["seasons"]] == [0, 1]
+    first, second = archive["seasons"]
+    assert first["rules"]["weeks_per_season"] == second["rules"]["weeks_per_season"] == width
+    assert first["overview"]["completed_edition_count"] == second["overview"]["completed_edition_count"] == 2
+    for season in (first, second):
+        rankings = season["overview"]["rankings"]
+        assert rankings["next_season_week_1_fingerprint"] not in (
+            None, rankings["week_w_published_fingerprint"])
+    # Season 2 awards are exactly double (same field, doubled point table).
+    s0, s1 = get(server, "/seasons/0")["selected"], get(server, "/seasons/1")["selected"]
+    assert sum(p["awarded_points"] for p in s0["players"]) > 0
+    assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
+
+    forward = get(server, "/seasons/1?compare_to=0")["detail"]
+    backward = get(server, "/seasons/0?compare_to=1")["detail"]
+    assert forward["comparability"]["comparable"] is False and backward["comparability"]["comparable"] is False
+    assert "edition_point_tables_fingerprint" in {d["field"] for d in forward["comparability"]["differences"]}
+    fw = {r["country_code"]: r for r in forward["countries"]}
+    for row in backward["countries"]:
+        assert row["presence"] == fw[row["country_code"]]["presence"].replace("selected", "X").replace("comparison", "selected").replace("X", "comparison")
+        if row["delta"] is not None:
+            assert row["delta"] == {k: -v for k, v in fw[row["country_code"]]["delta"].items()}
+    assert any(r["delta"] and r["delta"]["awarded_points"] > 0 for r in forward["countries"])
+    before = closed_season_reads(server)
+    assert before["s0"] == s0 and before["s1"] == s1
+    return archive, before
+
+
 @pytest.mark.parametrize("width", [
     pytest.param(6, id="w6"),
     pytest.param(52, id="w52", marks=pytest.mark.long_season),
@@ -182,32 +213,7 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         run_clock = _read_again(server, saved)["run_calendar"]
         assert run_clock["weeks_per_year"] == width
 
-        archive = get(server, "/seasons")
-        assert [s["season_index"] for s in archive["seasons"]] == [0, 1]
-        first, second = archive["seasons"]
-        assert first["rules"]["weeks_per_season"] == second["rules"]["weeks_per_season"] == width
-        assert first["overview"]["completed_edition_count"] == second["overview"]["completed_edition_count"] == 2
-        for season in (first, second):
-            rankings = season["overview"]["rankings"]
-            assert rankings["next_season_week_1_fingerprint"] not in (
-                None, rankings["week_w_published_fingerprint"])
-        # Season 2 awards are exactly double (same field, doubled point table).
-        s0, s1 = get(server, "/seasons/0")["selected"], get(server, "/seasons/1")["selected"]
-        assert sum(p["awarded_points"] for p in s0["players"]) > 0
-        assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
-
-        forward = get(server, "/seasons/1?compare_to=0")["detail"]
-        backward = get(server, "/seasons/0?compare_to=1")["detail"]
-        assert forward["comparability"]["comparable"] is False and backward["comparability"]["comparable"] is False
-        assert "edition_point_tables_fingerprint" in {d["field"] for d in forward["comparability"]["differences"]}
-        fw = {r["country_code"]: r for r in forward["countries"]}
-        for row in backward["countries"]:
-            assert row["presence"] == fw[row["country_code"]]["presence"].replace("selected", "X").replace("comparison", "selected").replace("X", "comparison")
-            if row["delta"] is not None:
-                assert row["delta"] == {k: -v for k, v in fw[row["country_code"]]["delta"].items()}
-        assert any(r["delta"] and r["delta"]["awarded_points"] > 0 for r in forward["countries"])
-        before = closed_season_reads(server)
-        assert before["s0"] == s0 and before["s1"] == s1
+        archive, before = _check_closed_seasons(server, width)
 
         # Continuing (explicit extension) leaves both closed seasons untouched.
         status, review = extension(server, 4)

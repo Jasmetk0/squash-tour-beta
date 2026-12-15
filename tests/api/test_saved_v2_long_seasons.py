@@ -105,6 +105,87 @@ def _assert_v2_storage(path):
         return revisions, size
 
 
+def _recorded_history(path):
+    """Retain the small v2 envelopes and metadata. Never collect the node bodies."""
+    with closing(sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        rows = tuple(dict(row) for row in db.execute(
+            "SELECT * FROM branch_saved_revisions WHERE run_id='run' ORDER BY sequence, revision_id"
+        ))
+        nodes = frozenset(row[0] for row in db.execute("SELECT digest FROM saved_revision_nodes WHERE run_id='run'"))
+    return rows, nodes
+
+
+def _check_restore_history(before, after, target, final_head):
+    """A Restore and one explicit Save must preserve the entire existing prefix."""
+    old, old_nodes = before
+    rows, nodes = after
+    assert len(rows) == len(old) + 2
+    assert rows[:-2] == old, "A previously Saved revision changed"
+    assert old_nodes <= nodes, "A pre-Restore content node disappeared"
+    previous, restored, saved = rows[-3:]
+    assert restored["branch_id"] == saved["branch_id"] == "branch"
+    assert restored["kind"] == "branch_restore" and saved["kind"] == "calendar_tour_authority"
+    assert restored["parent_revision_id"] == previous["revision_id"]
+    assert saved["parent_revision_id"] == restored["revision_id"]
+    assert restored["sequence"] == previous["sequence"] + 1
+    assert saved["sequence"] == restored["sequence"] + 1
+    assert saved["revision_id"] == final_head
+    receipt = json.loads(restored["change_summary_json"])
+    assert receipt["kind"] == "branch_restore"
+    assert receipt["target_saved_revision_id"] == target
+    assert receipt["previous_head_revision_id"] == previous["revision_id"]
+
+
+def _example_revision(number, kind, summary=None):
+    return {
+        "sequence": number, "revision_id": f"r{number}", "branch_id": "branch",
+        "parent_revision_id": f"r{number - 1}" if number > 1 else None,
+        "kind": kind, "change_summary_json": json.dumps(summary or {}),
+        "content_hash": f"hash-{number}", "payload_json": f"envelope-{number}",
+    }
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize(("index", "changes"), [
+    (0, {"content_hash": "different"}),
+    (0, {"payload_json": "other envelope"}),
+    (1, {"change_summary_json": "{} "}),
+    (2, {"kind": "calendar_tour_authority"}),
+    (2, {"branch_id": "other"}),
+    (2, {"parent_revision_id": "r1"}),
+    (2, {"sequence": 7}),
+    (3, {"revision_id": "wrong-head"}),
+    (3, {"kind": "branch_restore"}),
+    (3, {"parent_revision_id": "r1"}),
+    (3, {"sequence": 8}),
+])
+def test_restore_prefix_rejects_rewrites_even_with_the_same_count(index, changes):
+    before, after = _example_history()
+    _check_restore_history(before, after, "r1", "r4")
+    rows, nodes = after
+    altered = list(rows)
+    altered[index] = rows[index] | changes
+    with pytest.raises(AssertionError):
+        _check_restore_history(before, (tuple(altered), nodes), "r1", "r4")
+
+
+def _example_history():
+    original = (_example_revision(1, "initial_run_creation"), _example_revision(2, "calendar_tour_authority"))
+    receipt = {"kind": "branch_restore", "target_saved_revision_id": "r1", "previous_head_revision_id": "r2"}
+    updated = (*original, _example_revision(3, "branch_restore", receipt), _example_revision(4, "calendar_tour_authority"))
+    return (original, frozenset({"a", "b"})), (updated, frozenset({"a", "b", "c"}))
+
+
+@pytest.mark.pr_critical
+def test_restore_prefix_rejects_node_substitution_and_the_wrong_target():
+    before, after = _example_history()
+    with pytest.raises(AssertionError, match="content node"):
+        _check_restore_history(before, (after[0], frozenset({"a", "x", "c"})), "r1", "r4")
+    with pytest.raises(AssertionError):
+        _check_restore_history(before, after, "r2", "r4")
+
+
 def _in_fresh_process(target, *args):
     """Run one phase in a NEW interpreter (a real restart; also keeps the
     in-process growth of repeated server lifetimes, which v1 shows as well,
@@ -135,10 +216,18 @@ def _phase(sender, target, *args):
     os.environ[ENVIRONMENT_VARIABLE] = "saved_v2"
     with sender:
         try:
-            result = ("ok", target(*args))
-        except BaseException:  # reported to the parent, which fails the test
-            result = ("error", traceback.format_exc())
-        sender.send(result)
+            result = target(*args)
+        except BaseException:
+            # Keep the traceback in the parent and the failing child exit code.
+            sender.send(("error", traceback.format_exc()))
+            raise
+        sender.send(("ok", result))
+
+
+@pytest.mark.pr_critical
+def test_saved_v2_phase_reports_the_child_traceback():
+    with pytest.raises(AssertionError, match="ValueError.*invalid literal"):
+        _in_fresh_process(int, "not-an-integer")
 
 
 def test_saved_v2_phase_reports_child_exit_without_a_message():
@@ -270,9 +359,9 @@ def _restore_and_save(path, target):
         view = inspect(server)
         assert view["saved"] and view["saved_head_revision_id"] == restored["revision_id"]
         execute(server, command(view, "transition", name="after-v2-restore"))
-        save_tour(server)
+        receipt = save_tour(server)
         final = inspect(server)
-        assert final["saved"]
+        assert final["saved"] and final["saved_head_revision_id"] == receipt["revision_id"]
         return json.dumps(final, sort_keys=True)
 
 
@@ -308,12 +397,18 @@ def test_saved_v2_two_closed_seasons_save_restart_restore(tmp_path, width):
             json.dumps({"width": width, "target_revision_id": lineage[-4][0]}) + "\n",
             encoding="utf-8",
         )
-    final = _in_fresh_process(_restore_and_save, str(path), lineage[-4][0])
+    before = _recorded_history(path)
+    target = lineage[-4][0]
+    final = _in_fresh_process(_restore_and_save, str(path), target)
     final_lineage = _lineage(path)
-    assert final_lineage[-1][0] == json.loads(final)["saved_head_revision_id"]
-    assert [r[0] for r in final_lineage[:-2]] == [r[0] for r in lineage]
+    final_head = json.loads(final)["saved_head_revision_id"]
+    assert final_lineage[-1][0] == final_head
+    assert final_lineage[:-2] == lineage
+    appended = _recorded_history(path)
+    _check_restore_history(before, appended, target, final_head)
     assert _in_fresh_process(_restarted_inspection, str(path)) == final
     assert _lineage(path) == final_lineage
+    assert _recorded_history(path) == appended
     after, _ = _assert_v2_storage(path)
     assert after == revisions + 2
     print(json.dumps({"width": width, "revisions": after, "node_body_bytes": node_bytes,

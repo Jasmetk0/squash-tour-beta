@@ -9,6 +9,9 @@ on:
       - 'tests/api/conftest.py'
       - 'tests/tools/test_selector_collection.py'
       - 'tools/selector_collection.py'
+      - 'tools/tests/**'
+      - 'tools/conftest.py'
+      - 'conftest.py'
       - 'pyproject.toml'
       - '.github/requirements/fast-ci-linux.lock.txt'
       - 'tools/run_pr_critical_shard.py'
@@ -45,8 +48,9 @@ jobs:
           from pathlib import Path
           import subprocess
           import sys
+          import tomllib
 
-          from tools.selector_collection import read_selection, require_same, validate
+          from tools.selector_collection import read_selection, require_same, require_tools, validate
 
           output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
           base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -109,8 +113,9 @@ jobs:
           tools_ref = collect("tools-reference", "selector_reference", tools_case)
           tools_pr = collect("tools-mixed-pr", "pull_request", tools_case)
           require_same("Explicit tools on mixed PR", tools_ref, tools_pr)
-          if not all(case.node_id.startswith(tools_case + "::") for case in tools_ref):
-              raise SystemExit("Tools selection did not match the requested module")
+          config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          roots = config["tool"]["pytest"]["ini_options"]["testpaths"]
+          require_tools(tools_case, tools_ref, all_critical, roots)
 
           subprocess.run(["git", "restore", "--source", base, "--", changed, production], check=True)
           edit(provider)
@@ -143,6 +148,8 @@ jobs:
               "critical_production_pr": len(production_only),
               "critical_invalid_base_pr": len(bad_base),
               "explicit_tools": len(tools_pr),
+              "testpaths": roots,
+              "tools_in_critical": sum(c.node_id.startswith(tools_case + "::") for c in all_critical),
               "critical_reference": len(all_critical),
               "critical_mixed_pr": len(mixed),
               "critical_test_only_pr": len(test_only),

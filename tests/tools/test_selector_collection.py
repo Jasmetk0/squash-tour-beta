@@ -10,6 +10,7 @@ from tools.selector_collection import (
     Selection,
     read_selection,
     require_same,
+    require_tools,
     validate,
 )
 
@@ -55,3 +56,16 @@ def test_nonzero_pytest_exit_never_supplies_a_selection(status):
     assert selection.cases == []
     with pytest.raises(ValueError):
         validate(selection.cases)
+
+
+def test_tools_cannot_disappear_from_both_default_selections_after_root_expansion():
+    path = TOOL.node_id.split("::")[0]
+    roots = ["tests", "tools/tests"]
+    require_tools(path, [TOOL], [TEST], ["tests"])
+    require_tools(path, [TOOL], [TEST, TOOL], roots)
+    with pytest.raises(ValueError):
+        require_tools(path, [TEST], [TEST, TOOL], roots)
+    with pytest.raises(ValueError):
+        require_tools(path, [TOOL], [TEST], roots)
+    with pytest.raises(ValueError):
+        require_tools(path, [TOOL], [TEST, TOOL._replace(markers=("smoke",))], roots)

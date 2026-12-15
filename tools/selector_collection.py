@@ -58,6 +58,18 @@ def require_same(label, reference, candidate):
     )
 
 
+def require_tools(path, explicit, critical, roots):
+    """Check explicit tools before and after the default test root expansion."""
+    prefix = path + "::"
+    validate(explicit)
+    if not all(case.node_id.startswith(prefix) for case in explicit):
+        raise ValueError("Tools selection did not match the requested module")
+    if "tools/tests" in roots:
+        expected = [case for case in explicit if "pr_critical" in case.markers]
+        observed = [case for case in critical if case.node_id.startswith(prefix)]
+        require_same("Tools in default critical collection", expected, observed)
+
+
 def main(selectors):
     selection = Selection()
     # JSON comes from pytest items, independent of paths and terminal formatting.

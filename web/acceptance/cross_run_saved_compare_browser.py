@@ -11,27 +11,14 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
 from beta_engine.main import create_app
 from tests.support.cross_run_compare import params, snapshot
+from tools.desktop.acceptance_http import read_json, write_json
 from tools.desktop.launcher import FrontendHandler, FrontendServer, compiled_files
-
-
-def api(method, route, body=None):
-    request = Request("http://127.0.0.1:8000" + route, method=method,
-                      data=None if body is None else json.dumps(body).encode(),
-                      headers={"Content-Type": "application/json"})
-    try:
-        with urlopen(request, timeout=60) as response:
-            return response.status, json.load(response)
-    except HTTPError as error:
-        return error.code, json.load(error)
 
 
 @contextmanager
@@ -44,9 +31,9 @@ def backend(database):
         deadline = time.monotonic() + 30
         while True:
             try:
-                if api("GET", "/health")[0] == 200:
+                if read_json("health")[0] == 200:
                     break
-            except (URLError, TimeoutError):
+            except (ConnectionError, TimeoutError):
                 pass
             if time.monotonic() > deadline or not thread.is_alive():
                 raise AssertionError("Production API did not start")
@@ -59,9 +46,9 @@ def backend(database):
 
 
 def new_run(name):
-    code, run = api("POST", "/run-containers", {"display_name": name})
+    code, run = write_json("POST", "run-containers", body={"display_name": name})
     assert code == 201, run
-    code, branches = api("GET", "/run-branches?" + urlencode({"run_id": run["run_id"]}))
+    code, branches = read_json("run-branches", query={"run_id": run["run_id"]})
     assert code == 200
     return run["run_id"], run["viewer_branch_id"], branches["run_branches"][0]["saved_head_revision_id"]
 
@@ -82,18 +69,19 @@ def main():
         try:
             with backend(database):
                 a, b = new_run("Saved comparison A"), new_run("Saved comparison B")
-                code, fork = api("POST", f"/run-containers/{a[0]}/branches", {
+                code, fork = write_json("POST", "run-containers", a[0], "branches", body={
                     "source_branch_id": a[1], "source_saved_revision_id": a[2]})
                 assert code == 201, fork
                 selected = (a[0], fork["branch_id"], a[2])
-                draft = f"/run-containers/{a[0]}/branches/{fork['branch_id']}/working-draft"
-                code, staged = api("PUT", draft + "/viewer-branch", {
+                draft = ("run-containers", a[0], "branches", fork["branch_id"], "working-draft")
+                code, staged = write_json("PUT", *draft, "viewer-branch", body={
                     "viewer_branch_id": fork["branch_id"], "expected_draft_version": 0})
                 assert code == 200, staged
-                code, saved = api("POST", draft + "/save", {"expected_draft_version": staged["draft_version"]})
+                code, saved = write_json("POST", *draft, "save", body={
+                    "expected_draft_version": staged["draft_version"]})
                 assert code == 201, saved
-                route = "/admin/cross-run-compare?" + urlencode(params(selected, b))
-                code, comparison = api("GET", route)
+                query = params(selected, b)
+                code, comparison = read_json("admin", "cross-run-compare", query=query)
                 assert code == 200, comparison
                 assert comparison["from_source"]["revision"]["is_shared_revision"]
                 assert comparison["from_source"]["revision"]["revision_branch_id"] == a[1]
@@ -150,9 +138,10 @@ def main():
                     finally:
                         browser.close()
                 assert snapshot(database) == before, "Browsing altered authoritative SQLite rows"
-                assert api("GET", "/admin/cross-run-compare?" + urlencode(params((a[0], a[1], b[2]), b)))[0] == 404
+                foreign = params((a[0], a[1], b[2]), b)
+                assert read_json("admin", "cross-run-compare", query=foreign)[0] == 404
             with backend(database):
-                assert api("GET", route) == (200, comparison)
+                assert read_json("admin", "cross-run-compare", query=query) == (200, comparison)
                 assert snapshot(database) == before
             report = {"status": "passed", "source_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),

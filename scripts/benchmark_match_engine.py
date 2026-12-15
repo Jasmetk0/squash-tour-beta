@@ -36,7 +36,6 @@ import argparse
 import hashlib
 import json
 import os
-import resource
 import subprocess
 import sys
 import time
@@ -379,6 +378,8 @@ def http16():
 
 
 def run_scenario(name, repeats):
+    import resource
+
     from beta_engine.domain.matches import MatchEngine
 
     engine = {"seconds": 0.0, "calls": 0}
@@ -426,16 +427,24 @@ def run_scenario(name, repeats):
     }
 
 
+def positive_count(value):
+    count = int(value)
+    if count < 1:
+        raise argparse.ArgumentTypeError("count must be a positive integer")
+    return count
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("scenario", choices=(*SCENARIOS, "all"))
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeats", type=positive_count, default=3)
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--in-process", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.scenario == "all":
         for name in SCENARIOS:
-            command = [sys.executable, __file__, name, "--repeats", str(args.repeats), "--in-process"]
+            command = [sys.executable, "--", str(Path(__file__).resolve()), name,
+                       f"--repeats={args.repeats}", "--in-process"]
             subprocess.run(command, check=True, cwd=ROOT, env={**os.environ, "PYTHONHASHSEED": "0"})
         return
     if args.profile:

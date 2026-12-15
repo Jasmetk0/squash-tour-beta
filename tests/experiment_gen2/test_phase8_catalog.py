@@ -217,12 +217,7 @@ def test_recover_ambiguous_transfer_without_replacing_prior(sample,monkeypatch,f
     old, _ = _publish(s)
     saved = dict(s.remote.items)
     # A new checkpoint with different bytes. The old objects must survive.
-    db = s.archive / cp.DATABASE
-    db.write_bytes(db.read_bytes() + b"second")
-    m = {**s.index.manifest, "database": cp._description(db)}
-    (s.archive / cp.MANIFEST).write_bytes(cp._encode(m))
-    s.receipt = packs.pack(s.archive, s.store, v1.digest(cp._encode(m)),
-                           previous=(s.receipt["index"],s.receipt["manifest"]))
+    _stage_next(s)
     put = s.remote.put
 
     def fail_put(data, *, file_id):
@@ -256,11 +251,15 @@ def test_recover_ambiguous_transfer_without_replacing_prior(sample,monkeypatch,f
 def test_unknown_inventory_or_over_budget_sends_nothing(sample, monkeypatch):
     _simulate(monkeypatch)
     s = sample
-    full = s.remote.inventory()
-    full["reserved_bytes"] = catalog.budget.LIMIT
-    for inventory in ({}, full, Memory().inventory()):
+
+    def over_budget():
+        full = s.remote.inventory()
+        full["reserved_bytes"] = catalog.budget.LIMIT
+        return full
+
+    for callback in (dict, over_budget, Memory().inventory):
         with pytest.raises(PermissionError):
-            _publish(s, inventory=lambda: inventory)
+            _publish(s, inventory=callback)
     assert not s.remote.counter and not s.remote.items
 
 
@@ -341,10 +340,13 @@ def test_publication_requires_inventory_of_all_older_objects(sample,monkeypatch)
     pin, _ = _publish(s)
     count = s.remote.counter
     for omit in (pin["id"], next(iter(s.remote.items))):
-        inv = s.remote.inventory()
-        inv["files"] = [row for row in inv["files"] if row["id"] != omit]
+        def incomplete(item=omit):
+            inv = s.remote.inventory()
+            inv["files"] = [row for row in inv["files"] if row["id"] != item]
+            return inv
+
         with pytest.raises(ValueError,match="Earlier generation"):
-            _publish(s,name="other",parent=pin,inventory=lambda:inv)
+            _publish(s,name="other",parent=pin,inventory=incomplete)
         assert s.remote.counter == count
         assert catalog.trusted(s.state,s.remote.folder_id) == pin
 
@@ -381,10 +383,12 @@ def test_inventory_checks_membership_and_origin(sample,monkeypatch):
     _simulate(monkeypatch)
     pin, _ = _publish(s)
     count = s.remote.counter
-    inv = s.remote.inventory()
-    wrong = catalog.Snapshot(s.remote, [], inv)
+
+    def wrong():
+        return catalog.Snapshot(s.remote, [], s.remote.inventory())
+
     with pytest.raises(ValueError,match="Earlier generation"):
-        _publish(s,name="other",parent=pin,inventory=lambda:wrong)
+        _publish(s,name="other",parent=pin,inventory=wrong)
     assert s.remote.counter == count and catalog.trusted(s.state,s.remote.folder_id) == pin
 
 
@@ -401,3 +405,98 @@ def test_catalog_estimate_is_nonpublishing_and_bounds_first_upload(sample,monkey
     _, real = _publish(s)
     assert real["delta_bytes"] <= plan["delta_bytes"]
     assert plan["new_objects"] == len(s.remote.items)
+
+
+def test_publication_refuses_inventory_obtained_before_lock(sample, monkeypatch):
+    _simulate(monkeypatch)
+    s = sample
+    cached = s.remote.inventory()
+    with pytest.raises(PermissionError, match="fresh"):
+        _publish(s, inventory=lambda: cached)
+    assert not s.remote.counter and not s.remote.puts
+    assert catalog.trusted(s.state, s.remote.folder_id) is None
+
+
+def _stage_next(s):
+    db = s.archive / cp.DATABASE
+    db.write_bytes(db.read_bytes() + b"second")
+    manifest = {**s.index.manifest, "database": cp._description(db)}
+    encoded = cp._encode(manifest)
+    (s.archive / cp.MANIFEST).write_bytes(encoded)
+    prior = s.receipt["index"], s.receipt["manifest"]
+    s.receipt = packs.pack(s.archive, s.store, v1.digest(encoded), previous=prior)
+
+
+def _disturb(view, fault, first, staged):
+    if fault == "extra":
+        view["files"].append(dict(id="other", kind="archive", size=1, previous_bytes=0, charged_bytes=1))
+    elif fault == "missing":
+        view["files"] = [row for row in view["files"] if row["id"] != first]
+    elif fault == "replaced":
+        next(row for row in view["files"] if row["id"] == staged)["sha256"] = HASH
+    elif fault == "moved":
+        view.direct_ids = view.direct_ids - {staged}
+    elif fault == "version":
+        next(row for row in view["files"] if row["id"] == staged)["previous_bytes"] = 1
+    elif fault == "quota":
+        view["reserved_bytes"] = catalog.budget.LIMIT
+    elif fault == "history":
+        view["coverage"]["versions"] = False
+    elif fault == "free":
+        view["account_free_bytes"] = 0
+    else:
+        raise AssertionError(fault)
+
+
+@pytest.mark.parametrize("stage", [2, 3])
+@pytest.mark.parametrize("fault", ["extra", "missing", "replaced", "moved", "quota", "history", "version"])
+def test_inventory_drift_never_activates_and_retry_is_idempotent(sample, monkeypatch, stage, fault):
+    _simulate(monkeypatch)
+    s = sample
+    prior, _ = _publish(s)
+    saved = dict(s.remote.items)
+    _stage_next(s)
+    observations = []
+
+    def changes():
+        view = s.remote.inventory()
+        observations.append(len(s.remote.puts))
+        if len(observations) == stage:
+            assert s.remote.puts[-1] not in saved
+            _disturb(view, fault, prior["id"], s.remote.puts[-1])
+        return view
+
+    with pytest.raises((ValueError, PermissionError)):
+        _publish(s, name="later", parent=prior, inventory=changes)
+    assert len(observations) == stage
+    assert len(s.remote.puts) == s.remote.counter - (stage == 2)
+    assert catalog.trusted(s.state, s.remote.folder_id) == prior
+    assert all(s.remote.items[k] == data for k, data in saved.items())
+    catalog.recover(s.remote, prior, "example", s.cache, s.target)
+    assert cp._description(s.target) == s.index.manifest["database"]
+    reserved = s.remote.counter
+    pin, report = _publish(s, name="later", parent=prior)
+    assert pin != prior and reserved == s.remote.counter
+    assert len(set(s.remote.puts)) == len(s.remote.puts) == reserved
+    actual = sum(map(len, s.remote.items.values()))
+    assert report["verified_physical_bytes"] == actual
+    assert report["delta_bytes"] == (len(s.remote.items[pin["id"]]) if stage == 2 else 0)
+
+
+def test_catalog_itself_must_fit_refreshed_account_space(sample, monkeypatch):
+    _simulate(monkeypatch)
+    s = sample
+
+    def exhausted():
+        view = s.remote.inventory()
+        if s.remote.items:
+            _disturb(view, "free", None, None)
+        return view
+
+    with pytest.raises(PermissionError, match="accounting"):
+        _publish(s, inventory=exhausted)
+    assert len(s.remote.items) == len(s.index.objects)
+    assert catalog.trusted(s.state, s.remote.folder_id) is None
+    pin, report = _publish(s)
+    assert report["delta_bytes"] == len(s.remote.items[pin["id"]])
+    assert report["resumed_bytes"] == sum(s.index.objects.values())

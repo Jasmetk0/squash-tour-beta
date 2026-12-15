@@ -30,6 +30,10 @@ def fields(*args: str) -> list[str]:
     return raw[:-1].decode().split("\0")
 
 
+def direct_test(path: str) -> bool:
+    return path.startswith("web/src/") and path.endswith((".test.ts", ".test.tsx"))
+
+
 @dataclass(frozen=True)
 class PullRequest:
     base: str
@@ -71,19 +75,24 @@ class PullRequest:
         )
         return {row[2:] for row in entries}
 
-    def changes(self) -> list[tuple[str, str]]:
+    def changes(self) -> tuple[list[tuple[str, str]], bool]:
         tail = "--name-status", "-z", self.base, self.checkout, "--"
         data = deque(fields("diff", "--no-ext-diff", "--find-renames", *tail))
         rows = []
         count = 0
+        lost_test = False
         while data:
             status = data.popleft()
             # Count a rename once but retain the old path, including moves out of web/src.
             if re.fullmatch(r"R(?:0[5-9][0-9]|100)", status):
-                rows.append(("D", data.popleft()))
+                old = data.popleft()
+                rows.append(("D", old))
+                lost_test |= direct_test(old) and not direct_test(data[0])
                 status = "A"
             require(status in ("A", "M", "D"), "Unsupported Git change")
-            rows.append((status, data.popleft()))
+            path = data.popleft()
+            lost_test |= status == "D" and direct_test(path)
+            rows.append((status, path))
             count += 1
         require(str(count) == self.count, "Incomplete PR diff")
         # A same-count substitution must not become a legitimate empty test list.
@@ -92,7 +101,7 @@ class PullRequest:
             sorted(rows) == sorted(zip(tree, tree, strict=True)),
             "Inconsistent Git paths",
         )
-        return rows
+        return rows, lost_test
 
 
 def materialized(path: Path) -> bool:
@@ -115,11 +124,12 @@ def target_for(path: str, tracked: set[str], *, deleted: bool) -> str | None:
     return None
 
 
-def changed_tests(pr: PullRequest) -> tuple[list[str], bool]:
+def changed_tests(pr: PullRequest) -> tuple[list[str], bool, bool]:
     tracked = pr.tracked_paths()
     tests = set()
     removed = False
-    for status, path in pr.changes():
+    rows, lost_test = pr.changes()
+    for status, path in rows:
         if not path.startswith("web/src/") or not path.endswith((".ts", ".tsx")):
             continue
         deleted = status == "D"
@@ -128,7 +138,7 @@ def changed_tests(pr: PullRequest) -> tuple[list[str], bool]:
         candidate = target_for(path, tracked, deleted=deleted)
         if candidate:
             tests.add(candidate)
-    return sorted(tests), removed
+    return sorted(tests), removed, lost_test
 
 
 def main(completion: Path) -> None:
@@ -139,7 +149,7 @@ def main(completion: Path) -> None:
         )
     )
     try:
-        tests, removed = changed_tests(pr)
+        tests, removed, lost_test = changed_tests(pr)
     except Exception:
         print(
             "Cannot prove the changed paths. Running full Vitest and failing this step.",
@@ -147,12 +157,17 @@ def main(completion: Path) -> None:
         )
         subprocess.run(FULL, check=True)
         raise
-    if tests:
-        subprocess.run(["npm", "run", "test", "--", *tests], check=True)
-    if removed:
-        print("Removed or renamed TypeScript input. Adding full Vitest.", flush=True)
-        subprocess.run(FULL, check=True)
-    elif not tests:
+    try:
+        if tests:
+            subprocess.run(["npm", "run", "test", "--", *tests], check=True)
+    finally:
+        if removed:
+            print(
+                "Removed or renamed TypeScript input. Adding full Vitest.", flush=True
+            )
+            subprocess.run(FULL, check=True)
+    require(not lost_test, "Removed direct frontend test without a test destination")
+    if not tests and not removed:
         print("Verified diff has no changed or colocated frontend tests.")
     pr.tracked_paths()
     # Written only after successful execution and a final checkout check.

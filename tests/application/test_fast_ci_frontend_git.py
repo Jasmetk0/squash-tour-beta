@@ -245,15 +245,29 @@ def test_verified_no_same_extension_match_retains_the_stable_baseline(project):
 
 def test_removed_source_adds_full_scope_without_losing_materialized_targets(project):
     project.prepare({"Card.tsx": None, "new.test.ts": "new"}, 2)
-    assert project.run() == [
-        ["run", "test", "--", "src/Card.test.tsx", "src/new.test.ts"],
-        FULL,
-    ]
+    expected = [["run", "test", "--", "src/Card.test.tsx", "src/new.test.ts"], FULL]
+    assert project.run() == expected
+    assert project.run(ok=False, NPM_STATUS="1") == expected
 
 
 def test_rename_preserves_the_old_path_as_evidence(project):
     project.prepare({"NoPair.ts": None, "Move.ts": "NoPair.ts"}, 1)
     assert project.run() == [FULL]
+
+
+def test_removed_direct_test_cannot_be_satisfied_by_the_rest_of_the_suite(project):
+    project.prepare({"Card.test.tsx": None}, 1)
+    assert project.run(ok=False) == [FULL]
+
+
+def test_direct_test_renaming_still_requires_the_new_target(project):
+    project.prepare({"Card.test.tsx": None, "Move.test.tsx": "Card.test.tsx"}, 1)
+    assert project.run() == [["run", "test", "--", "src/Move.test.tsx"], FULL]
+
+
+def test_direct_test_renamed_as_a_source_is_still_lost(project):
+    project.prepare({"Card.test.tsx": None, "Move.tsx": "Card.test.tsx"}, 1)
+    assert project.run(ok=False) == [FULL]
 
 
 def test_diff_failures_never_earn_a_pass_from_full_tests(project):

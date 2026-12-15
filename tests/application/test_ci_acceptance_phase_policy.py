@@ -114,12 +114,24 @@ def command_step(step):
     return result
 
 
+def assert_browser_environment(scope):
+    assert "defaults" not in scope
+    variables = scope.get("env", {})
+    assert isinstance(variables, dict)
+    # Python optimization discards the assertions in the acceptance scripts.
+    assert "PYTHONOPTIMIZE" not in variables
+
+
 def assert_admin_browser_launch(filename, workflow):
     (job,) = workflow["jobs"].values()
-    assert "defaults" not in workflow and "defaults" not in job
+    assert_browser_environment(workflow)
+    assert_browser_environment(job)
     assert "continue-on-error" not in job
     steps = [command_step(step) for step in job["steps"]]
     expected = {"run": browser_command(filename)}
+    launches = [i for i, step in enumerate(steps) if step.get("run") == expected["run"]]
+    assert len(launches) == 1, expected
+    launch = launches[0]
     selector = "web/scripts/ciHybridBrowserImpact.mjs"
     if selector in ADMIN_BROWSER_INPUTS[filename]:
         impact = {
@@ -128,9 +140,9 @@ def assert_admin_browser_launch(filename, workflow):
                    f"node {selector} '.github/workflows/{filename}'",
         }
         assert steps.count(impact) == 1
-        steps = steps[steps.index(impact) + 1:]
+        assert steps.index(impact) < launch
         expected["if"] = "steps.impact.outputs.run_browser == 'true'"
-    assert steps.count(expected) == 1, expected
+    assert steps[launch] == expected
 
 
 def assert_admin_browser_inputs(filename, pull_request):

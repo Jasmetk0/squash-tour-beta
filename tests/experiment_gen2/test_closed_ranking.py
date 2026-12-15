@@ -69,7 +69,13 @@ def test_warm_projection_revalidates_each_part(rt, monkeypatch, name, target, ex
     append(rt, name, build(1))
     seq = rt.closed[name]
     victim = {"page": seq.pages[0], "segment": segment, "body": body}[target]
-    assert read(rt, name) == read(rt, name)
+    pristine = read(rt, name)
+    if name == RESULTS:
+        assert pristine[1] == {"e0", "e1"}
+        assert [row[0] for row in pristine[0]] == ["e0", "e1"]
+    else:
+        assert [row.application_id for row in pristine] == ["a0", "a1"]
+    assert read(rt, name) == pristine
     db = sqlite3.connect(rt.store.path, isolation_level=None) if external else rt.store.db
     try:
         assert db.execute("DELETE FROM l5_blobs WHERE digest=?", (victim,)).rowcount == 1

@@ -10,7 +10,7 @@ from beta_engine.application.calendar_tour_evidence import append_contributions,
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import edition_inspection as history
 from beta_engine.experiment_gen2 import inspection_workers as workers
-from beta_engine.experiment_gen2 import snapshot_scan
+from beta_engine.experiment_gen2 import inspection_transfer, snapshot_scan
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
@@ -193,6 +193,7 @@ class ActiveRead:
         self.lock = asyncio.Lock()
         self.token = None
         self.cache = OrderedDict()
+        self.saved_rows = None
 
     async def detail(self, rt, reader, token, index):
         async with self.lock:
@@ -225,7 +226,7 @@ class ActiveRead:
         async with self.lock:
             _require_same(rt, self.version, token)
             if _verified_rows(rt, reader, self.version) is None:
-                await _preload(rt, reader, self.version, token)
+                await _preload(rt, reader, self.version, token, self)
             _require_same(rt, self.version, token)
             return _check_complete(rt, reader.attach(rt, inspect(rt)))
 
@@ -243,7 +244,31 @@ async def _parallel_prefix(rt, ids, events):
     return await _dispatch(source, parts, count)
 
 
-async def _preload(rt, reader, version, token):
+async def _closed_rows(rt, reader, session, token, ids, editions, events):
+    """A superseded read can never install a response or seed the regular cache."""
+    version = session.version
+    prior, session.saved_rows = session.saved_rows, None
+    if prior is not None:
+        rows = await prior.verify(rt, token, editions, events, lambda: _require_same(rt, version, token))
+        if rows is not None:
+            return rows
+
+    if not ids or rt.pending or rt.sink.pending or len(events) < 24:
+        return await _parallel_prefix(rt, ids, events)
+    with inspection_transfer.observe(reader, rt) as scan:
+        rows = await _parallel_prefix(rt, ids, events)
+        current = _snapshot(rt, version)
+        if current == token:
+            return rows
+        # Missing workers or a projection needing live checkpoint evidence
+        # cannot establish that all rows depend solely on these closed inputs.
+        if (reader.scanning is scan and rows is not None and rows.keys() == ids.keys()
+                and scan.saved_child(rt)):
+            session.saved_rows = inspection_transfer.SavedRows(scan, current, editions, events, rows)
+        raise G2ConflictError("Stale Admin snapshot, reload active state")
+
+
+async def _preload(rt, reader, version, token, session):
     """Populate only from a complete, still-current scan. Never retry a failed pool inline."""
     editions = history._directory(rt, "tour.editions")
     events = history._directory(rt, "cp.events")
@@ -253,7 +278,11 @@ async def _preload(rt, reader, version, token):
     tail = events[len(reader.events):] if extend else events
     projection = history._Projection(rt, history._identities(rt, new_editions))
 
-    rows = None if extend else await _parallel_prefix(rt, projection.ids, events)
+    if extend:
+        session.saved_rows = None
+        rows = None
+    else:
+        rows = await _closed_rows(rt, reader, session, token, projection.ids, editions, events)
     _require_same(rt, version, token)
     if rows is None:
         await snapshot_scan.scan(projection, tail, lambda: _require_same(rt, version, token))

@@ -17,6 +17,7 @@ from tests.api.test_calendar_tour_flow import (
     tour_url,
 )
 from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.support.sqlite_seed import SQLiteSeed
 
 pytestmark = pytest.mark.smoke
 
@@ -76,6 +77,9 @@ def ready(server, width=52, *, seasons=2, population=8):
 
 
 def copy_database(source, target):
+    if isinstance(source, SQLiteSeed):
+        source.clone(target)
+        return
     with sqlite3.connect(source) as source_db, sqlite3.connect(target) as target_db:
         source_db.backup(target_db)
 

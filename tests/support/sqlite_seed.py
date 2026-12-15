@@ -1,0 +1,66 @@
+"""A closed SQLite backup for tests which require independent writable databases."""
+
+import sqlite3
+from contextlib import closing
+from dataclasses import dataclass, field
+from hashlib import file_digest, sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def _require_standalone(path: Path) -> None:
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = path.with_name(path.name + suffix)
+        try:
+            sidecar.lstat()
+        except FileNotFoundError:
+            continue
+        raise FileExistsError(f"Unexpected SQLite sidecar at {sidecar}")
+
+
+@dataclass(frozen=True, slots=True)
+class SQLiteSeed:
+    """Keep immutable bytes only. No path is shared between test writers."""
+
+    image: bytes = field(repr=False)
+    digest: bytes = field(repr=False)
+
+    @classmethod
+    def capture(cls, source: Path, *, expected_head: str) -> "SQLiteSeed":
+        if not isinstance(expected_head, str) or not expected_head:
+            raise ValueError("A Saved HEAD is required")
+        uri = source.resolve(strict=True).as_uri() + "?mode=ro"
+        with TemporaryDirectory(dir=source.parent) as scratch:
+            backup = Path(scratch) / "backup.db"
+            # Use SQLite's snapshot, including committed pages in the live WAL.
+            with closing(sqlite3.connect(uri, uri=True)) as src, closing(sqlite3.connect(backup)) as dst:
+                src.backup(dst)
+                if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise AssertionError("Invalid SQLite backup")
+                rows = dst.execute(
+                    "SELECT s.revision_id FROM run_branches b JOIN branch_saved_revisions s "
+                    "ON b.run_id=s.run_id AND b.branch_id=s.branch_id AND b.saved_head_revision_id=s.revision_id "
+                    "WHERE b.run_id='run' AND b.branch_id='branch'"
+                ).fetchall()
+                if rows != [(expected_head,)]:
+                    raise AssertionError("SQLite backup differs from the inspected Saved HEAD")
+            _require_standalone(backup)
+            image = backup.read_bytes()
+        return cls(image, sha256(image).digest())
+
+    def verify(self) -> None:
+        if type(self.image) is not bytes or sha256(self.image).digest() != self.digest:
+            raise AssertionError("Shared SQLite seed changed")
+
+    def clone(self, path: Path) -> None:
+        self.verify()
+        path = Path(path)
+        _require_standalone(path)
+        # A failed write must never authorize reuse of a partial database.
+        # The next attempt needs a fresh target in its own temporary directory.
+        with path.open("xb") as target:
+            target.write(self.image)
+        with path.open("rb") as copy:
+            if file_digest(copy, "sha256").digest() != self.digest:
+                raise AssertionError("SQLite clone differs from the seed")
+        _require_standalone(path)

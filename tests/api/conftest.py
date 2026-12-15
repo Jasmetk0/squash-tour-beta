@@ -10,24 +10,24 @@ import pytest
 @pytest.fixture(scope="session")
 def prepared_slots_w52(tmp_path_factory):
     """One real W52 input and its live view. Migration always requires this setup."""
-    from tests.api.test_calendar_global_slots import copy_database, ready
+    from tests.api.test_calendar_global_slots import ready
     from tests.api.test_calendar_tour_flow import inspect
     from tests.api.test_saved_revision_history_api import ApiServer
+    from tests.support.sqlite_seed import SQLiteSeed
 
     root = tmp_path_factory.mktemp("global-slot-w52")
-    live, seed = root / "live.db", root / "seed.db"
+    live = root / "live.db"
     with ApiServer(database_url=f"sqlite:///{live}") as server:
         ready(server, 52)
         before = inspect(server)
-    # Back up after the HTTP flow so the seed includes any committed WAL pages.
-    copy_database(live, seed)
-    with seed.open("rb") as stream:
-        fingerprint = file_digest(stream, "sha256").digest()
+    if not before["saved"]:
+        raise AssertionError("W52 seed still has a Working Draft")
+    seed = SQLiteSeed.capture(live, expected_head=before["saved_head_revision_id"])
+    fingerprint = seed.digest
     yield seed, before
-    with seed.open("rb") as stream:
-        assert file_digest(stream, "sha256").digest() == fingerprint, (
-            "A consumer modified the W52 global-slot seed"
-        )
+    seed.verify()
+    if seed.digest != fingerprint:
+        raise AssertionError("A consumer replaced the W52 global-slot seed")
 
 
 @pytest.fixture(scope="session")

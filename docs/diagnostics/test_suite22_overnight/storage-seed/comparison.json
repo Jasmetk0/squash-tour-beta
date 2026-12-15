@@ -1,0 +1,365 @@
+{
+  "meaning": "Positive differences mean the candidate used more of that metric. Same-input replay isolates the SQLite copy path. Fresh full runs regenerate the calendar independently. CPU and wall are local Linux process observations. No GitHub job or billing change is measured.",
+  "full_runs": {
+    "method": "A1/B1 forward and B2/A2 reverse. Every selected W6 test declaration retained. Case ordering matches within each pair. Same fixture setup algorithm plus the extra Inspect and seal in B. Each fresh database has its own fingerprint.",
+    "input_fields_equal": {
+      "calendar": true,
+      "tables": true,
+      "profile": true,
+      "formats": true,
+      "revisions": true,
+      "head": true,
+      "bytes": true,
+      "sha256": false,
+      "ordered_kinds": true,
+      "ordered_revisions_sha256": true
+    },
+    "run_order": ["A1", "B1", "B2", "A2"],
+    "first_pair": {
+      "control": {
+        "wall_s": 706.528477,
+        "pytest_s": 704.2,
+        "cpu_s": 515.65317,
+        "setup_s": 102.716381,
+        "call_s": 592.34952,
+        "process_peak_kib": 831232,
+        "child_peak_kib": 693288,
+        "inblock": 38800,
+        "oublock": 5005736
+      },
+      "candidate": {
+        "wall_s": 645.48281,
+        "pytest_s": 643.64,
+        "cpu_s": 501.631431,
+        "setup_s": 107.158065,
+        "call_s": 527.385091,
+        "process_peak_kib": 909988,
+        "child_peak_kib": 763036,
+        "inblock": 21088,
+        "oublock": 3880920
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": -61.045667,
+        "pytest_s": -60.56,
+        "cpu_s": -14.021739,
+        "setup_s": 4.441684,
+        "call_s": -64.964429,
+        "process_peak_kib": 78756,
+        "child_peak_kib": 69748,
+        "inblock": -17712,
+        "oublock": -1124816
+      },
+      "delta_percent": {
+        "wall_s": -8.640227,
+        "pytest_s": -8.59983,
+        "cpu_s": -2.719219,
+        "setup_s": 4.324222,
+        "call_s": -10.967246,
+        "process_peak_kib": 9.474611,
+        "child_peak_kib": 10.060465,
+        "inblock": -45.649485,
+        "oublock": -22.470542
+      }
+    },
+    "second_pair": {
+      "control": {
+        "wall_s": 586.128814,
+        "pytest_s": 584.6,
+        "cpu_s": 452.12537,
+        "setup_s": 87.618515,
+        "call_s": 490.88525,
+        "process_peak_kib": 862444,
+        "child_peak_kib": 855688,
+        "inblock": 2288,
+        "oublock": 5004776
+      },
+      "candidate": {
+        "wall_s": 631.840016,
+        "pytest_s": 630.38,
+        "cpu_s": 502.898915,
+        "setup_s": 76.055498,
+        "call_s": 548.293842,
+        "process_peak_kib": 902020,
+        "child_peak_kib": 902020,
+        "inblock": 392,
+        "oublock": 3880792
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": 45.711202,
+        "pytest_s": 45.78,
+        "cpu_s": 50.773545,
+        "setup_s": -11.563017,
+        "call_s": 57.408592,
+        "process_peak_kib": 39576,
+        "child_peak_kib": 46332,
+        "inblock": -1896,
+        "oublock": -1123984
+      },
+      "delta_percent": {
+        "wall_s": 7.798832,
+        "pytest_s": 7.830996,
+        "cpu_s": 11.22997,
+        "setup_s": -13.197002,
+        "call_s": 11.694911,
+        "process_peak_kib": 4.58882,
+        "child_peak_kib": 5.41459,
+        "inblock": -82.867133,
+        "oublock": -22.458228
+      }
+    },
+    "pair_mean": {
+      "control": {
+        "wall_s": 646.328645,
+        "pytest_s": 644.4,
+        "cpu_s": 483.88927,
+        "setup_s": 95.167448,
+        "call_s": 541.617385,
+        "process_peak_kib": 846838,
+        "child_peak_kib": 774488,
+        "inblock": 20544,
+        "oublock": 5005256
+      },
+      "candidate": {
+        "wall_s": 638.661413,
+        "pytest_s": 637.01,
+        "cpu_s": 502.265173,
+        "setup_s": 91.606781,
+        "call_s": 537.839467,
+        "process_peak_kib": 906004,
+        "child_peak_kib": 832528,
+        "inblock": 10740,
+        "oublock": 3880856
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": -7.667232,
+        "pytest_s": -7.39,
+        "cpu_s": 18.375903,
+        "setup_s": -3.560667,
+        "call_s": -3.777918,
+        "process_peak_kib": 59166,
+        "child_peak_kib": 58040,
+        "inblock": -9804,
+        "oublock": -1124400
+      },
+      "delta_percent": {
+        "wall_s": -1.186275,
+        "pytest_s": -1.146803,
+        "cpu_s": 3.797543,
+        "setup_s": -3.741476,
+        "call_s": -0.697525,
+        "process_peak_kib": 6.986696,
+        "child_peak_kib": 7.493983,
+        "inblock": -47.721963,
+        "oublock": -22.464385
+      }
+    }
+  },
+  "copy_path": {
+    "method": "One byte-identical protected A1 donor, fresh temporary source copy on each leg, acquisition, 24 private compact copies and teardown. Summed timed intervals exclude creating and observing the donor, output verification reads, cleanup and API work.",
+    "input_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "outputs": 96,
+    "all_output_hashes_identical": true,
+    "outputs_match_donor": true,
+    "output_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "run_order": ["A1", "B1", "B2", "A2"],
+    "first_pair": {
+      "control": {
+        "wall_s": 62.033788,
+        "cpu_s": 5.079888,
+        "acquire_cpu_s": 0.017179,
+        "copy_cpu_s": 5.044939,
+        "copy_median_cpu_s": 0.207188,
+        "teardown_cpu_s": 0.01777,
+        "acquisition_rss_change_kib": 0,
+        "process_peak_kib": 200480,
+        "inblock": 0,
+        "oublock": 3599576
+      },
+      "candidate": {
+        "wall_s": 59.782187,
+        "cpu_s": 5.011227,
+        "acquire_cpu_s": 0.226605,
+        "copy_cpu_s": 4.770125,
+        "copy_median_cpu_s": 0.191806,
+        "teardown_cpu_s": 0.014497,
+        "acquisition_rss_change_kib": 24012,
+        "process_peak_kib": 225384,
+        "inblock": 0,
+        "oublock": 2451744
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": -2.251601,
+        "cpu_s": -0.068661,
+        "acquire_cpu_s": 0.209426,
+        "copy_cpu_s": -0.274814,
+        "copy_median_cpu_s": -0.015382,
+        "teardown_cpu_s": -0.003273,
+        "acquisition_rss_change_kib": 24012,
+        "process_peak_kib": 24904,
+        "inblock": 0,
+        "oublock": -1147832
+      },
+      "delta_percent": {
+        "wall_s": -3.629636,
+        "cpu_s": -1.351624,
+        "acquire_cpu_s": 1219.081437,
+        "copy_cpu_s": -5.447321,
+        "copy_median_cpu_s": -7.424175,
+        "teardown_cpu_s": -18.418683,
+        "acquisition_rss_change_kib": null,
+        "process_peak_kib": 12.422187,
+        "inblock": null,
+        "oublock": -31.887978
+      }
+    },
+    "second_pair": {
+      "control": {
+        "wall_s": 71.854113,
+        "cpu_s": 5.19416,
+        "acquire_cpu_s": 0.017738,
+        "copy_cpu_s": 5.150882,
+        "copy_median_cpu_s": 0.217055,
+        "teardown_cpu_s": 0.02554,
+        "acquisition_rss_change_kib": 0,
+        "process_peak_kib": 200584,
+        "inblock": 0,
+        "oublock": 3599784
+      },
+      "candidate": {
+        "wall_s": 64.785828,
+        "cpu_s": 4.744308,
+        "acquire_cpu_s": 0.232049,
+        "copy_cpu_s": 4.497538,
+        "copy_median_cpu_s": 0.187274,
+        "teardown_cpu_s": 0.014721,
+        "acquisition_rss_change_kib": 24052,
+        "process_peak_kib": 225344,
+        "inblock": 0,
+        "oublock": 2451784
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": -7.068285,
+        "cpu_s": -0.449852,
+        "acquire_cpu_s": 0.214311,
+        "copy_cpu_s": -0.653344,
+        "copy_median_cpu_s": -0.029781,
+        "teardown_cpu_s": -0.010819,
+        "acquisition_rss_change_kib": 24052,
+        "process_peak_kib": 24760,
+        "inblock": 0,
+        "oublock": -1148000
+      },
+      "delta_percent": {
+        "wall_s": -9.836994,
+        "cpu_s": -8.660727,
+        "acquire_cpu_s": 1208.202729,
+        "copy_cpu_s": -12.684119,
+        "copy_median_cpu_s": -13.720486,
+        "teardown_cpu_s": -42.361002,
+        "acquisition_rss_change_kib": null,
+        "process_peak_kib": 12.343956,
+        "inblock": null,
+        "oublock": -31.890802
+      }
+    },
+    "pair_mean": {
+      "control": {
+        "wall_s": 66.94395,
+        "cpu_s": 5.137024,
+        "acquire_cpu_s": 0.017459,
+        "copy_cpu_s": 5.097911,
+        "copy_median_cpu_s": 0.212122,
+        "teardown_cpu_s": 0.021655,
+        "acquisition_rss_change_kib": 0,
+        "process_peak_kib": 200532,
+        "inblock": 0,
+        "oublock": 3599680
+      },
+      "candidate": {
+        "wall_s": 62.284008,
+        "cpu_s": 4.877768,
+        "acquire_cpu_s": 0.229327,
+        "copy_cpu_s": 4.633831,
+        "copy_median_cpu_s": 0.18954,
+        "teardown_cpu_s": 0.014609,
+        "acquisition_rss_change_kib": 24032,
+        "process_peak_kib": 225364,
+        "inblock": 0,
+        "oublock": 2451764
+      },
+      "delta_candidate_minus_control": {
+        "wall_s": -4.659942,
+        "cpu_s": -0.259256,
+        "acquire_cpu_s": 0.211868,
+        "copy_cpu_s": -0.46408,
+        "copy_median_cpu_s": -0.022582,
+        "teardown_cpu_s": -0.007046,
+        "acquisition_rss_change_kib": 24032,
+        "process_peak_kib": 24832,
+        "inblock": 0,
+        "oublock": -1147916
+      },
+      "delta_percent": {
+        "wall_s": -6.960961,
+        "cpu_s": -5.046813,
+        "acquire_cpu_s": 1213.517384,
+        "copy_cpu_s": -9.103337,
+        "copy_median_cpu_s": -10.64576,
+        "teardown_cpu_s": -32.53752,
+        "acquisition_rss_change_kib": null,
+        "process_peak_kib": 12.383061,
+        "inblock": null,
+        "oublock": -31.88939
+      }
+    }
+  },
+  "direct_modules": {
+    "receipts": ["B1", "Brest", "Bmemory", "Bverified", "Binfra", "Bcanonical2", "Bv2"],
+    "IDs": 89,
+    "skipped_indices": [46, 47, 48, 76],
+    "passed": 85,
+    "wall_s": 2623.078788,
+    "terminal_pytest_s": 2608.52,
+    "cpu_sum_s": 2046.633118,
+    "inblock": 51976,
+    "oublock": 11755672,
+    "process_peak_kib": 1760512,
+    "children_peak_kib": 763036
+  },
+  "compact_copy_modules_at_B": {
+    "meaning": "Observed at B only. A planning bound for a separate unsealed-path change with seven direct consumer modules. Its own acceptance requires the exact checkout under review.",
+    "pin": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "receipts": ["B1", "Brest", "Bmemory", "Bverified"],
+    "IDs": 61,
+    "skipped_indices": [46, 47, 48],
+    "passed": 58,
+    "sealed_compact_targets": 24,
+    "unsealed_compact_targets": 38,
+    "pytest_call_wall_s": 1806.839113,
+    "cpu_sum_s": 1329.086427
+  },
+  "native_w52_existing_parser_probe": {
+    "method": "Unmodified CPU benchmark emitted by the W52 parser test. It compares its own previous and current parsers, not the fixture change.",
+    "observation": {
+      "baseline_median_ms": 1337.352,
+      "baseline_samples_ms": [1574.554, 1149.705, 1209.519, 1324.712, 1337.352, 1283.207, 1366.873, 1662.074, 1555.627],
+      "candidate_median_ms": 1307.395,
+      "candidate_samples_ms": [1143.002, 1188.959, 1766.433, 1284.989, 1336.837, 1861.688, 990.923, 1307.395, 1453.419],
+      "ratio": 0.9776,
+      "result_equal": true,
+      "server_calls": 408,
+      "server_thread_cpu_s": 63.957
+    },
+    "run": "Bcanonical2",
+    "earlier_excluded_observation": {
+      "baseline_median_ms": 1573.46,
+      "baseline_samples_ms": [1311.875, 1110.77, 1582.428, 1546.664, 1140.718, 1955.914, 2064.697, 1573.46, 2248.025],
+      "candidate_median_ms": 1560.476,
+      "candidate_samples_ms": [1560.476, 1440.049, 2272.05, 1313.481, 1915.371, 1842.376, 1212.529, 1483.397, 1620.988],
+      "ratio": 0.9917,
+      "result_equal": true,
+      "server_calls": 408,
+      "server_thread_cpu_s": 76.343
+    }
+  }
+}

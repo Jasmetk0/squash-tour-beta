@@ -1,0 +1,123 @@
+{
+  "label": "Bmixed",
+  "mode": "mixed",
+  "source": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+  "tree": "ce721c1f26e6fba952b30cf5932235636198bc2c",
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "pytest": "9.2.0",
+  "affinity": [3],
+  "nice": 0,
+  "started_utc": "2026-12-15T07:42:27.406936+00:00",
+  "settings": {
+    "GITHUB_EVENT_NAME": "storage_fixture_pair",
+    "BETA_ENGINE_MATCH_WORKERS": "0",
+    "PYTHONHASHSEED": "0",
+    "PYTHONPATH": "src:.",
+    "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": null
+  },
+  "scripts": {
+    "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+    "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+    "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+    "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+  },
+  "mixed_script_sha256": "03d12db3e8ff82b8b4ef764793e30ec6a602f8dc6107f609fc83757b175ed722",
+  "status": 0,
+  "finished_utc": "2026-12-15T07:45:09.176626+00:00",
+  "wall_s": 161.7687490870012,
+  "process": {"user_s": 151.902003, "system_s": 3.944562, "inblock": 624, "oublock": 646176, "maxrss_kib": 537592},
+  "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 138756},
+  "setup": [{"name": "storage_fault_seed", "seconds": 69.08445010599826, "before_kib": 197616, "after_kib": 408800, "scope": "session"}],
+  "copies": [
+    {
+      "node": "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      "target": "base.db",
+      "source": "PosixPath",
+      "shared": false,
+      "opens": 3
+    },
+    {
+      "node": "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      "target": "health.db",
+      "source": "SQLiteSeed",
+      "shared": true,
+      "opens": 1
+    }
+  ],
+  "selected": [
+    [
+      "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+      ["tmp_path_factory", "prepared_slots", "tmp_path", "request", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ]
+  ],
+  "phases": [
+    {
+      "node": "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 69.08595059199797
+    },
+    {
+      "node": "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 1.18202032499903
+    },
+    {
+      "node": "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0008632720018795226
+    },
+    {
+      "node": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 71.39581200099929
+    },
+    {
+      "node": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 16.44690299099966
+    },
+    {
+      "node": "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.03488454800026375
+    }
+  ],
+  "nonpass": [],
+  "mixed_setup": [
+    {"name": "storage_fault_seed", "seconds": 69.08445010599826, "before_kib": 197616, "after_kib": 408800, "scope": "session"},
+    {"name": "prepared_slots_w52", "seconds": 71.39378197900078, "before_kib": 410448, "after_kib": 471096, "scope": "session"},
+    {"name": "prepared_slots", "seconds": 71.39431611500186, "before_kib": 410448, "after_kib": 471096, "scope": "session"}
+  ],
+  "images": {
+    "storage_fault_seed": {"sha256": "14fdbfa800fb9157f8559c239d4738c601cad7e27d008d930116dd6f2d79154d", "bytes": 25505792},
+    "prepared_slots_w52": {"sha256": "c41ae129ca5056ab661c33f90199f8fbce11aeb08f2e7f89083ecdb20600ff34", "bytes": 25632768}
+  },
+  "simultaneously_retained_bytes": 51138560,
+  "wrong_calendar": "rejected",
+  "prepared_slots_identity": "prepared_slots_w52",
+  "verified": true,
+  "pytest_warnings": {"total": 437, "categories": ["PytestAssertRewriteWarning", "SADeprecationWarning"], "pool_reset": null, "all_displayed_groups_are_pool_reset": false},
+  "wrapper_status": 0,
+  "terminal_pytest_s": 160.5,
+  "scope": "Both cases in one new real process. A post-pytest check separately rejected the W52 image through the W6 copy path. Only the two actual tests and their fixtures contribute to the measured pytest interval."
+}

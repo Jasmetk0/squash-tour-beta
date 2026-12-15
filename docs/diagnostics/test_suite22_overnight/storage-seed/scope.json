@@ -1,0 +1,425 @@
+{
+  "source": "642e209574408af660c8c44713e6e6133812aad9",
+  "control": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "candidate": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+  "tables": {
+    "buuk": {
+      "count": 7859,
+      "ordered_sha256": "7555e399a82cee2af80960035b221b0924711c6bafec0f008b6ac2e683fbd3ac",
+      "critical": 5159,
+      "critical_ordered_id_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4"
+    },
+    "control": {
+      "count": 7880,
+      "ordered_sha256": "cec930b89b97d9ba33017738352c1b3456bf3e70f83500dc0ab193708e619f0a",
+      "critical": 5180,
+      "critical_ordered_id_sha256": "d02197c2e7df15ffbcb204e612a765878e2fd8bd07180b5bc8d31d9101c9777f"
+    },
+    "candidate": {
+      "count": 7895,
+      "ordered_sha256": "afe464cf6329406c25269fd56fb5b3e2b75ba1b3d4d9a88daf8aa0fff95179fe",
+      "critical": 5195,
+      "critical_ordered_id_sha256": "41e5869f006013b253f3b7b204db8650bd0fdfc96762431f6512d27925f00fb2"
+    }
+  },
+  "root": "Root pytest configuration collects tests/. The separate tools/tests directory is outside this comparison.",
+  "unchanged_base_ordered_ids_fixtures_markers": 7859,
+  "candidate_partition_counts": [2, 305, 327, 340, 279, 420, 450, 353, 524, 532, 317, 891, 455],
+  "critical_added_to_control": [
+    "tests/api/test_storage_fault_seed.py::test_committed_wal_cannot_flow_into_later_storage_fault_copies",
+    "tests/api/test_storage_fault_seed.py::test_parallel_storage_fault_copies_stay_independent_after_one_failure",
+    "tests/api/test_storage_fault_seed.py::test_unsealed_or_damaged_seed_cannot_vacuum_an_existing_target",
+    "tests/api/test_storage_fault_seed.py::test_unrelated_or_misconfigured_storage_seed_cannot_be_used[calendar]",
+    "tests/api/test_storage_fault_seed.py::test_unrelated_or_misconfigured_storage_seed_cannot_be_used[format]",
+    "tests/api/test_storage_fault_seed.py::test_unrelated_or_misconfigured_storage_seed_cannot_be_used[opt-in]",
+    "tests/api/test_storage_fault_seed.py::test_interrupted_preparation_restores_ids_and_disposes_the_server[enter]",
+    "tests/api/test_storage_fault_seed.py::test_interrupted_preparation_restores_ids_and_disposes_the_server[ready]",
+    "tests/api/test_storage_fault_seed.py::test_interrupted_preparation_restores_ids_and_disposes_the_server[inspect]",
+    "tests/api/test_storage_fault_seed.py::test_teardown_detects_replacement_even_with_an_updated_digest",
+    "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Saved#2.db]",
+    "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Run%20copy.db]",
+    "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[P\\u0159\\xedli\\u0161 #50%25.db]",
+    "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[integrity]",
+    "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[logical_dump]"
+  ],
+  "all_users": [
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-before_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-after_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-first_write]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-before_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-after_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_crash_phase_recovery_http.py::test_two_engine_instances_on_one_database_apply_each_command_exactly_once",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[memory]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[busy]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[sqlite_busy]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[memory]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "case"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_failed_commit_itself_is_not_counted_as_committed",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_commit_boundary_http.py::test_online_integrity_checks_run_one_at_a_time_and_are_bounded",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[before_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "phase"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[after_commit]",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch", "phase"],
+      ["parametrize", "pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ],
+    [
+      "tests/api/test_storage_fault_resilience_http.py::test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once",
+      ["storage_fault_seed", "tmp_path_factory", "prepared", "request", "tmp_path", "monkeypatch"],
+      ["pr_critical", "smoke"]
+    ]
+  ],
+  "unmodified_test_bodies_with_decorators": {
+    "tests/api/test_storage_fault_resilience_http.py": {
+      "test_storage_health_endpoint_is_read_only_and_reports_integrity": {"ast_sha256": "9ca9d9c50387394180fc54c6a9e970bb7a392abc4a9bdc8b2941a83acee257d9", "assert_statements": 9},
+      "test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control": {"ast_sha256": "9f35913d90443eac3fda3e7f6a77baec79fbf01344c7817326f10a664dd57466", "assert_statements": 10},
+      "test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once": {"ast_sha256": "81a6e8d7d91295082fd9af1afecbbc8c9b433e0e0382a373ed5939c9085aef77", "assert_statements": 10},
+      "test_configuration_disk_full_does_not_claim_rollback_without_transaction_proof": {"ast_sha256": "e1326224fa65b24c87cc195001c48ccf7781869ac8e31b59f2abe6203468a0de", "assert_statements": 3},
+      "test_bootstrap_http_fault_after_committed_child_does_not_claim_full_rollback": {"ast_sha256": "259dedec77057e1569f7e5bd523595384739636115e169708693ac98a3228954", "assert_statements": 6},
+      "test_saved_v2_read_io_and_memory_faults_are_not_reported_as_integrity_failures": {"ast_sha256": "42719d5f4511c0d84f161c9706ea8f01b46ebbf0b8e751c23e2792389fef8cea", "assert_statements": 8},
+      "test_archive_validation_out_of_temporary_space_is_not_reported_as_an_invalid_archive": {"ast_sha256": "32a9d4e4f592743258152087301c2561c994037433c9e8874763c08117040d3d", "assert_statements": 7},
+      "test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_control": {"ast_sha256": "a0c50f4801ed30ea4a687aa394491d675e7b3c84ec07a15f09dad4afcd3b127a", "assert_statements": 1}
+    },
+    "tests/api/test_crash_phase_recovery_http.py": {
+      "test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect": {"ast_sha256": "7092fac2b88307c26c5240b8eef0af829ecbf68a1d3b3b5dcfbae0958c13f9e6", "assert_statements": 3},
+      "test_two_engine_instances_on_one_database_apply_each_command_exactly_once": {"ast_sha256": "e0c6ded450edcb7063d13d8e3e3028b3e98bf2fa26e07f57c54e3245b69b43ef", "assert_statements": 8}
+    },
+    "tests/api/test_resilience_v2_commit_boundary_http.py": {
+      "test_fault_after_save_committed_never_promises_rollback": {"ast_sha256": "567f1d78d093abd6d44852c38634c40918086d5f9a1e20095ed9f569aeef7298", "assert_statements": 10},
+      "test_fault_before_commit_never_claims_a_commit": {"ast_sha256": "fdce9779fadf5b3b9c7e1302c9aa3c9047cdf8c6949426e525713d1aa67d4d74", "assert_statements": 5},
+      "test_failed_commit_itself_is_not_counted_as_committed": {"ast_sha256": "16a8a71c29fa3ebd07232d1d45542f3222e5c72f4eea36f9e3c0a6e24313546e", "assert_statements": 5},
+      "test_online_integrity_checks_run_one_at_a_time_and_are_bounded": {"ast_sha256": "3a0951e2116059cd52310b8e9c78c1ad901ab0d6333b36466186e8000cd6391e", "assert_statements": 7}
+    },
+    "tests/api/test_resilience_v2_crash_operations_http.py": {
+      "test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates": {"ast_sha256": "26d2e9c17a41788be2059796df5126cc539e2cd615812d6bfc8dddc7cb4a328c", "assert_statements": 5},
+      "test_save_status_recognises_a_save_whose_reply_was_lost": {"ast_sha256": "7b18f3aec130430698ab24c3d3b8399b49f048ccd8d60ca50ba3b0bb8a8b2079", "assert_statements": 13},
+      "test_native_fork_save_status_matches_the_input_fingerprint": {"ast_sha256": "8c66e5a6cd97dc5f9566caf28c36d1012be109775cab8248a974c64ac5ae1752", "assert_statements": 5}
+    }
+  },
+  "four_modules_workflow_order": ["tests/api/test_storage_fault_resilience_http.py", "tests/api/test_crash_phase_recovery_http.py", "tests/api/test_resilience_v2_commit_boundary_http.py", "tests/api/test_resilience_v2_crash_operations_http.py"],
+  "historical_critical_results": [
+    {
+      "run": 49381009552,
+      "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "shard": 3,
+      "attempt": "1",
+      "all_18_phase_seconds": 260.928056,
+      "four_modules_phase_seconds": 504.117621,
+      "fixture_setup_seconds_already_in_total": 33.49260176200001,
+      "same_shard_with_w52_prepared_slots": false,
+      "pr": 2192,
+      "job": {
+        "id": 151982312749,
+        "name": "Backend critical shard 3",
+        "created_at": "2026-12-14T20:12:07Z",
+        "started_at": "2026-12-14T20:14:39Z",
+        "completed_at": "2026-12-14T20:28:07Z",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "labels": ["ubuntu-latest"],
+        "run": 49381009552
+      },
+      "workflow": {
+        "id": 49381009552,
+        "name": "Fast CI",
+        "path": ".github/workflows/ci.yml",
+        "head_branch": "work/gen2-foundation-integration-20261214",
+        "head_sha": "71b859334d787f19433ae9d0016e545d54909a3d",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "created_at": "2026-12-14T20:08:02Z",
+        "run_started_at": "2026-12-14T20:08:02Z",
+        "updated_at": "2026-12-14T20:33:15Z",
+        "pull_requests": []
+      },
+      "artifact_receipts": [
+        {
+          "id": 16807286034,
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 90191,
+          "digest": "sha256:c09fd952462e33a33053f9c31d151ef1d1a152072a9216ad876165719b7df24d"
+        },
+        {
+          "id": 16804849256,
+          "name": "pytest-shard-3-attempt-1",
+          "size_in_bytes": 33512,
+          "digest": "sha256:7d2f88e0bd16542a7fde97e3caa425999d3d5eab8257b8a9e766f66ee2fe4bca"
+        },
+        {
+          "id": 16804191555,
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90145,
+          "digest": "sha256:f8f3b79b40b42eb625501679e37993bd1c9de67ab85e2f93349d15c961f241bf"
+        }
+      ],
+      "workflow_created_updated_s": 1513,
+      "job_created_started_s": 152,
+      "job_s": 808,
+      "partition_step_s": 790,
+      "pytest_process_s": 786.5464702400001,
+      "artifacts_sha256_and_contents_verified": true,
+      "cases_with_all_three_phases_passed": 33
+    },
+    {
+      "run": 49442603371,
+      "head": "34df273b734e388b6dc448965169290df0871e0d",
+      "checkout": "42d918634085e35d8280c6df41aea835b0ec3af7",
+      "shard": 4,
+      "attempt": "1",
+      "all_18_phase_seconds": 232.609154,
+      "four_modules_phase_seconds": 442.085822,
+      "fixture_setup_seconds_already_in_total": 30.528720557000014,
+      "same_shard_with_w52_prepared_slots": true,
+      "pr": 2216,
+      "job": {
+        "id": 152196661401,
+        "name": "Backend critical shard 4",
+        "created_at": "2026-12-15T01:59:20Z",
+        "started_at": "2026-12-15T01:59:22Z",
+        "completed_at": "2026-12-15T02:12:06Z",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "labels": ["ubuntu-latest"],
+        "run": 49442603371
+      },
+      "workflow": {
+        "id": 49442603371,
+        "name": "Fast CI",
+        "path": ".github/workflows/ci.yml",
+        "head_branch": "work/suite22-overnight-schedule",
+        "head_sha": "34df273b734e388b6dc448965169290df0871e0d",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "created_at": "2026-12-15T01:56:59Z",
+        "run_started_at": "2026-12-15T01:56:59Z",
+        "updated_at": "2026-12-15T02:17:05Z",
+        "pull_requests": [2216]
+      },
+      "artifact_receipts": [
+        {
+          "id": 16835282266,
+          "name": "pytest-shard-4-attempt-1",
+          "size_in_bytes": 43664,
+          "digest": "sha256:8438b6d02cbcc9f1047c8428ffa9e8d6c55238d272d32e5519e22b08b267739f"
+        },
+        {
+          "id": 16835084731,
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 90992,
+          "digest": "sha256:41cbb62192313b3c9eb3da60533fc8bf05e093e2a8d6f748ae34d7cf8ae0423c"
+        },
+        {
+          "id": 16834911310,
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90935,
+          "digest": "sha256:5beeb4be59f82b5fc36831844af9facaac9735192682618f11c31424bc7a1918"
+        }
+      ],
+      "workflow_created_updated_s": 1206,
+      "job_created_started_s": 2,
+      "job_s": 764,
+      "partition_step_s": 731,
+      "pytest_process_s": 728.531515036,
+      "artifacts_sha256_and_contents_verified": true,
+      "cases_with_all_three_phases_passed": 33
+    },
+    {
+      "run": 49446679201,
+      "head": "36aa51646bf5535e6edd20989f4116c82826eb0f",
+      "checkout": "1233412e9830ab7d659896c8b8a167acd3a374a6",
+      "shard": 4,
+      "attempt": "1",
+      "all_18_phase_seconds": 266.392081,
+      "four_modules_phase_seconds": 516.015649,
+      "fixture_setup_seconds_already_in_total": 35.94133364199999,
+      "same_shard_with_w52_prepared_slots": true,
+      "pr": 2216,
+      "job": {
+        "id": 152210718711,
+        "name": "Backend critical shard 4",
+        "created_at": "2026-12-15T02:28:30Z",
+        "started_at": "2026-12-15T02:28:31Z",
+        "completed_at": "2026-12-15T02:42:38Z",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "labels": ["ubuntu-latest"],
+        "run": 49446679201
+      },
+      "workflow": {
+        "id": 49446679201,
+        "name": "Fast CI",
+        "path": ".github/workflows/ci.yml",
+        "head_branch": "work/suite22-overnight-schedule",
+        "head_sha": "36aa51646bf5535e6edd20989f4116c82826eb0f",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "created_at": "2026-12-15T02:25:56Z",
+        "run_started_at": "2026-12-15T02:25:56Z",
+        "updated_at": "2026-12-15T02:48:45Z",
+        "pull_requests": [2216]
+      },
+      "artifact_receipts": [
+        {
+          "id": 16837412092,
+          "name": "pytest-shard-4-attempt-1",
+          "size_in_bytes": 51340,
+          "digest": "sha256:383327e29aaf80b612ba6e9f916871338effbf65ab494daa11913e2bf481a1e6"
+        },
+        {
+          "id": 16836468676,
+          "name": "critical-results-attempt-1",
+          "size_in_bytes": 91023,
+          "digest": "sha256:9891fdbae88b47053c71f903d8308ed2b6c69fc0d02d82e4c95352c45cf6dbbc"
+        },
+        {
+          "id": 16836096529,
+          "name": "pytest-collection-attempt-1",
+          "size_in_bytes": 90960,
+          "digest": "sha256:379a38c3d6b97138510c5d235ec538bb8a4a245fe458a443d4396feb6c5e2cca"
+        }
+      ],
+      "workflow_created_updated_s": 1369,
+      "job_created_started_s": 1,
+      "job_s": 847,
+      "partition_step_s": 826,
+      "pytest_process_s": 822.86619765,
+      "artifacts_sha256_and_contents_verified": true,
+      "cases_with_all_three_phases_passed": 33
+    }
+  ],
+  "control_static_calls": {
+    "tests/api/test_crash_phase_recovery_http.py": {"compact_copy": [81, 105, 164, 183], "integrity": [136, 175, 204], "logical_dump": [140, 165]},
+    "tests/api/test_resilience_v2_commit_boundary_http.py": {"compact_copy": [64, 181], "integrity": [100]},
+    "tests/api/test_resilience_v2_crash_operations_http.py": {"compact_copy": [55, 59, 105, 132, 149], "integrity": [135, 144], "logical_dump": [133, 136]},
+    "tests/api/test_resilience_v2_memory_http.py": {"compact_copy": [90, 144, 168], "integrity": [161, 177]},
+    "tests/api/test_resilience_v2_recovery_http.py": {"compact_copy": [135, 145, 168, 211], "integrity": [159, 196, 232]},
+    "tests/api/test_resilience_v3_commit_classification.py": {"logical_dump": [133, 142]},
+    "tests/api/test_resilience_v3_verified_backup.py": {"compact_copy": [66], "integrity": [172, 222, 235], "logical_dump": [170, 170, 176, 180, 212, 222, 252, 267, 288, 296]},
+    "tests/api/test_storage_fault_resilience_http.py": {"compact_copy": [106, 151, 170, 171, 205, 206, 418, 465], "integrity": [194, 477], "logical_dump": [153, 163, 184, 193, 220, 230, 389, 396]},
+    "tests/infrastructure/test_resilience_v2_preflight.py": {"logical_dump": [43, 48]},
+    "tests/infrastructure/test_resilience_v3_long_run_probe.py": {"logical_dump": [29, 35]}
+  },
+  "local_collection": {
+    "selection": "Unfiltered root tests (--collect-only -o addopts= -qq), plugin recorded ordered triples of node ID, resolved fixtures and marker names.",
+    "root_digest": "sha256(json.dumps(rows, ensure_ascii=True, separators=(',', ':')).encode())",
+    "raw_sha256": {
+      "original": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+      "control": "550ec661731d4fd60a8514e8b36ea539fa9d88cd9aa41c9c47c205ac52802d8b",
+      "candidate": "002e79e249c874958cca076502031b6d5566e1dbc18ed300f0c6234d70d0d138"
+    },
+    "command": "python tools/run_pr_critical_shard.py --audit --telemetry-dir <new_directory> --github-output <new_file>",
+    "code_tree": "ce721c1f26e6fba952b30cf5932235636198bc2c",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "started_at": "2026-12-15T03:29:55.943147+00:00",
+    "platform": "Linux x86_64",
+    "environment": {"PYTHONPATH": "src:.", "PYTHONHASHSEED": "0", "BETA_ENGINE_MATCH_WORKERS": "0", "GITHUB_EVENT_NAME": "storage_fixture_pair"},
+    "audit_exit": 0,
+    "selected": 5195,
+    "executed": 0,
+    "wall_s": 232.42696796199925,
+    "collection_s": 201.73393541899895,
+    "events_sha256": "c5eed867fa61d56f0d9ebf71bce71126c30ba9fcab48fe459cd12104644981cc",
+    "summary_sha256": "306f62901faeb80dffc81e69452f3ea4c3bd1dbbc508bfa3a01f4b7d2d7b2f15",
+    "active_partitions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "affinity": [4],
+    "nice": 10,
+    "note": "CPU shared at low priority. No hosted checkout SHA, queue, execution or billing can be inferred from a local collection plan."
+  },
+  "explicit_arguments": {
+    "note": "Pre-execution collection of explicit arguments on the sealed candidate. Each ordered node, fixture and marker triple matched the original reference. No tests ran in these collection checks.",
+    "groups": [
+      {
+        "modes_in_order": ["reverse"],
+        "additional_triples": [
+          [
+            "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+            ["tmp_path_factory", "prepared_slots", "tmp_path", "request", "monkeypatch"],
+            ["pr_critical", "smoke"]
+          ]
+        ],
+        "ordered_triples_sha256": "2e5edfddd5dfaaa789d6beaabc3c4a40a84da868c9e7543c02e7ecb9a167308b",
+        "count": 19
+      },
+      {
+        "modes_in_order": ["api_rest", "memory", "verified", "infra", "canonical", "v2"],
+        "additional_triples": [],
+        "ordered_triples_sha256": "a9f797e253e403c54a22bac4c2b23367391b9a28ca26e78f35f451ab746f5836",
+        "count": 71
+      }
+    ]
+  }
+}

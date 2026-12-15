@@ -1,0 +1,1098 @@
+{
+  "Acopy1": {
+    "label": "Acopy1",
+    "mode": "copies-control",
+    "source": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "tree": "ff02f3214a99301008998b6a50d5d16246296f3b",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "pytest": "9.2.0",
+    "affinity": [4],
+    "nice": 10,
+    "started_utc": "2026-12-15T05:21:48.474115+00:00",
+    "settings": {
+      "GITHUB_EVENT_NAME": "storage_fixture_pair",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": null
+    },
+    "scripts": {
+      "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+      "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+      "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+      "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+    },
+    "donor": "A1",
+    "donor_sha": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "input_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "wall_s": 73.04912033499932,
+    "process": {"user_s": 1.9506049999999995, "system_s": 4.055180999999999, "inblock": 0, "oublock": 3599800, "maxrss_kib": 200480},
+    "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 196792},
+    "finished_utc": "2026-12-15T05:23:04.111899+00:00",
+    "seed_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "output_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "equal_outputs": 24,
+    "observations": [
+      {
+        "stage": "acquire",
+        "wall_s": 0.20917024800110084,
+        "user_s": 0.017130000000000756,
+        "system_s": 4.900000000007676e-05,
+        "inblock": 0,
+        "oublock": 0,
+        "maxrss_kib": 198360
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.249556864000624,
+        "user_s": 0.0875490000000001,
+        "system_s": 0.18864100000000006,
+        "inblock": 0,
+        "oublock": 149968,
+        "maxrss_kib": 200404
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.1195595730005152,
+        "user_s": 0.10494599999999998,
+        "system_s": 0.147192,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200452
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.4194050050009537,
+        "user_s": 0.11321200000000076,
+        "system_s": 0.16559200000000007,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200472
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.319268354000087,
+        "user_s": 0.034435000000000215,
+        "system_s": 0.15687000000000006,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200472
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.873842966999291,
+        "user_s": 0.06052400000000002,
+        "system_s": 0.0918540000000001,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200472
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.483946656000626,
+        "user_s": 0.024802000000000213,
+        "system_s": 0.18110800000000005,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200472
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.073904984999899,
+        "user_s": 0.058828999999999354,
+        "system_s": 0.18861499999999998,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.892040160999386,
+        "user_s": 0.08047900000000041,
+        "system_s": 0.16502499999999998,
+        "inblock": 0,
+        "oublock": 149992,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.612618998000471,
+        "user_s": 0.0574400000000006,
+        "system_s": 0.1701830000000002,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.9306163780001953,
+        "user_s": 0.057177000000000255,
+        "system_s": 0.1692199999999997,
+        "inblock": 0,
+        "oublock": 150056,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.75880514399978,
+        "user_s": 0.05971999999999955,
+        "system_s": 0.24099699999999968,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.7192029699999694,
+        "user_s": 0.05131599999999992,
+        "system_s": 0.16311199999999992,
+        "inblock": 0,
+        "oublock": 150008,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8045887950011092,
+        "user_s": 0.06896599999999964,
+        "system_s": 0.16495199999999954,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.81362195300062,
+        "user_s": 0.07145099999999971,
+        "system_s": 0.15284399999999998,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.207115122000687,
+        "user_s": 0.046806000000000125,
+        "system_s": 0.13282099999999986,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.394439964000412,
+        "user_s": 0.05009399999999964,
+        "system_s": 0.1482389999999998,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.7184206879992416,
+        "user_s": 0.049866999999999884,
+        "system_s": 0.09656500000000001,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.5809153329992114,
+        "user_s": 0.04718999999999962,
+        "system_s": 0.15448299999999993,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.9401335599995946,
+        "user_s": 0.031014000000000763,
+        "system_s": 0.12762899999999977,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.459942976000093,
+        "user_s": 0.04636900000000033,
+        "system_s": 0.16209600000000046,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200476
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.1358209139998507,
+        "user_s": 0.05630200000000052,
+        "system_s": 0.1155520000000001,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200480
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.2389614489984524,
+        "user_s": 0.03967300000000051,
+        "system_s": 0.14234999999999953,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200480
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.0126496459997725,
+        "user_s": 0.046787000000000134,
+        "system_s": 0.11680600000000041,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200480
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.8628399770004762,
+        "user_s": 0.044311999999999685,
+        "system_s": 0.11293299999999995,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200480
+      },
+      {
+        "stage": "teardown",
+        "wall_s": 0.20239898999898287,
+        "user_s": 0.017239999999999256,
+        "system_s": 0.0005300000000003635,
+        "inblock": 0,
+        "oublock": 0,
+        "maxrss_kib": 200480
+      }
+    ],
+    "before_kib": 198444,
+    "acquired_kib": 198444,
+    "totals": {"wall_s": 62.0337876700014, "user_s": 1.423630000000002, "system_s": 3.6562579999999993, "inblock": 0, "oublock": 3599576},
+    "maxrss_kib": 200480
+  },
+  "Acopy2": {
+    "label": "Acopy2",
+    "mode": "copies-control",
+    "source": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "tree": "ff02f3214a99301008998b6a50d5d16246296f3b",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "pytest": "9.2.0",
+    "affinity": [4],
+    "nice": 10,
+    "started_utc": "2026-12-15T05:31:26.868926+00:00",
+    "settings": {
+      "GITHUB_EVENT_NAME": "storage_fixture_pair",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": null
+    },
+    "scripts": {
+      "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+      "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+      "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+      "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+    },
+    "donor": "A1",
+    "donor_sha": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "input_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "wall_s": 85.07178268200005,
+    "process": {"user_s": 2.0733140000000008, "system_s": 4.111040999999999, "inblock": 0, "oublock": 3599960, "maxrss_kib": 200584},
+    "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 196912},
+    "finished_utc": "2026-12-15T05:32:56.557223+00:00",
+    "seed_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "output_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "equal_outputs": 24,
+    "observations": [
+      {
+        "stage": "acquire",
+        "wall_s": 0.28340867499719025,
+        "user_s": 0.017610000000000348,
+        "system_s": 0.000128000000000017,
+        "inblock": 0,
+        "oublock": 0,
+        "maxrss_kib": 198472
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.478174919000594,
+        "user_s": 0.08609400000000011,
+        "system_s": 0.16403999999999996,
+        "inblock": 0,
+        "oublock": 149968,
+        "maxrss_kib": 200508
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.800542218999908,
+        "user_s": 0.07029200000000024,
+        "system_s": 0.2038040000000001,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200556
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.5136037199990824,
+        "user_s": 0.0427249999999999,
+        "system_s": 0.13893500000000003,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200576
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8084501949997502,
+        "user_s": 0.062257999999999925,
+        "system_s": 0.14999300000000004,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200576
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.5959323909992236,
+        "user_s": 0.056530999999999665,
+        "system_s": 0.13520500000000002,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200576
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.014099855998211,
+        "user_s": 0.06186999999999987,
+        "system_s": 0.1524239999999999,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200576
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.2629839879991778,
+        "user_s": 0.01734900000000028,
+        "system_s": 0.21241599999999994,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.031924749000609,
+        "user_s": 0.04427300000000045,
+        "system_s": 0.17058299999999993,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.1718083880004997,
+        "user_s": 0.06554199999999977,
+        "system_s": 0.1594540000000002,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 4.426749895999819,
+        "user_s": 0.08114099999999969,
+        "system_s": 0.229441,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.398205292000057,
+        "user_s": 0.04890900000000009,
+        "system_s": 0.16794200000000004,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8012017289984215,
+        "user_s": 0.032572000000000045,
+        "system_s": 0.158296,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.113690634996601,
+        "user_s": 0.06313200000000041,
+        "system_s": 0.09585800000000022,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.206855155000085,
+        "user_s": 0.03897700000000004,
+        "system_s": 0.1287720000000001,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.905811991000519,
+        "user_s": 0.05055799999999966,
+        "system_s": 0.1697359999999999,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.235023627999908,
+        "user_s": 0.0431790000000003,
+        "system_s": 0.12257399999999974,
+        "inblock": 0,
+        "oublock": 150272,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.181649320998986,
+        "user_s": 0.04235300000000031,
+        "system_s": 0.12598900000000013,
+        "inblock": 0,
+        "oublock": 149992,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3563780189979298,
+        "user_s": 0.052400000000000446,
+        "system_s": 0.12616800000000028,
+        "inblock": 0,
+        "oublock": 149984,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.5234930330007046,
+        "user_s": 0.12121099999999974,
+        "system_s": 0.14035600000000015,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.0225541800027713,
+        "user_s": 0.10675900000000027,
+        "system_s": 0.11822299999999997,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200580
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.275623795998399,
+        "user_s": 0.092422,
+        "system_s": 0.1390539999999998,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200584
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.085775330000615,
+        "user_s": 0.08715199999999967,
+        "system_s": 0.1393500000000003,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200584
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.0274684350006282,
+        "user_s": 0.07079500000000039,
+        "system_s": 0.14651499999999995,
+        "inblock": 0,
+        "oublock": 149976,
+        "maxrss_kib": 200584
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.042247352997947,
+        "user_s": 0.06002699999999983,
+        "system_s": 0.15723299999999973,
+        "inblock": 0,
+        "oublock": 149992,
+        "maxrss_kib": 200584
+      },
+      {
+        "stage": "teardown",
+        "wall_s": 0.29045625300204847,
+        "user_s": 0.022311000000000192,
+        "system_s": 0.0032289999999992602,
+        "inblock": 0,
+        "oublock": 0,
+        "maxrss_kib": 200584
+      }
+    ],
+    "before_kib": 198548,
+    "acquired_kib": 198548,
+    "totals": {"wall_s": 71.85411314598969, "user_s": 1.5384420000000016, "system_s": 3.6557179999999994, "inblock": 0, "oublock": 3599784},
+    "maxrss_kib": 200584
+  },
+  "Bcopy1": {
+    "label": "Bcopy1",
+    "mode": "copies-sealed",
+    "source": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "tree": "ce721c1f26e6fba952b30cf5932235636198bc2c",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "pytest": "9.2.0",
+    "affinity": [4],
+    "nice": 10,
+    "started_utc": "2026-12-15T05:25:03.007143+00:00",
+    "settings": {
+      "GITHUB_EVENT_NAME": "storage_fixture_pair",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": null
+    },
+    "scripts": {
+      "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+      "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+      "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+      "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+    },
+    "donor": "A1",
+    "donor_sha": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "input_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "wall_s": 67.0396416249987,
+    "process": {"user_s": 2.2839050000000007, "system_s": 3.2954109999999996, "inblock": 0, "oublock": 2451888, "maxrss_kib": 225384},
+    "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 196856},
+    "finished_utc": "2026-12-15T05:26:13.872306+00:00",
+    "seed_sha256": "87c49658588ec4b5ec5ef63930533592b5b2d9db6b1d0333d5cc626e100a6354",
+    "output_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "equal_outputs": 24,
+    "observations": [
+      {
+        "stage": "acquire",
+        "wall_s": 2.163069521999205,
+        "user_s": 0.038585999999999565,
+        "system_s": 0.18801900000000005,
+        "inblock": 0,
+        "oublock": 50000,
+        "maxrss_kib": 222364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.6372014110002056,
+        "user_s": 0.08071000000000073,
+        "system_s": 0.1518569999999999,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225308
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3044366060003085,
+        "user_s": 0.096781,
+        "system_s": 0.0940169999999999,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225308
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.6008431460013526,
+        "user_s": 0.10529399999999978,
+        "system_s": 0.10744200000000004,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225308
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.4635959879997245,
+        "user_s": 0.07069300000000034,
+        "system_s": 0.12693299999999996,
+        "inblock": 0,
+        "oublock": 100088,
+        "maxrss_kib": 225308
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.357821540999794,
+        "user_s": 0.05537599999999987,
+        "system_s": 0.13743799999999995,
+        "inblock": 0,
+        "oublock": 100088,
+        "maxrss_kib": 225308
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.4636847700003273,
+        "user_s": 0.07641800000000032,
+        "system_s": 0.12788500000000003,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8442450020011165,
+        "user_s": 0.053421999999999414,
+        "system_s": 0.166196,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.36016030799874,
+        "user_s": 0.08933200000000063,
+        "system_s": 0.0956809999999999,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.6680470570008765,
+        "user_s": 0.08753800000000034,
+        "system_s": 0.1376879999999998,
+        "inblock": 0,
+        "oublock": 100088,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3548515229995246,
+        "user_s": 0.054968999999999824,
+        "system_s": 0.13217100000000004,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.1396274710004946,
+        "user_s": 0.05732299999999846,
+        "system_s": 0.11734,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.0765309010002966,
+        "user_s": 0.06060599999999994,
+        "system_s": 0.10846,
+        "inblock": 0,
+        "oublock": 100088,
+        "maxrss_kib": 225364
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.9066110230014601,
+        "user_s": 0.0688089999999999,
+        "system_s": 0.10084800000000005,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225376
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.2501774310003384,
+        "user_s": 0.07857100000000017,
+        "system_s": 0.10964399999999985,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.9104031730003044,
+        "user_s": 0.068581,
+        "system_s": 0.08813700000000013,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.17220724300023,
+        "user_s": 0.056236999999999426,
+        "system_s": 0.11820800000000009,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.410891986999559,
+        "user_s": 0.0856640000000013,
+        "system_s": 0.12457600000000024,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.579551939999874,
+        "user_s": 0.09732200000000013,
+        "system_s": 0.11974800000000041,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 3.3366595059997053,
+        "user_s": 0.07364899999999963,
+        "system_s": 0.20961300000000005,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3765358609998657,
+        "user_s": 0.08731499999999848,
+        "system_s": 0.11663599999999974,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.240329976999419,
+        "user_s": 0.061192000000000135,
+        "system_s": 0.12895499999999993,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.009994474999985,
+        "user_s": 0.080546,
+        "system_s": 0.08160999999999996,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.9249360430003435,
+        "user_s": 0.07604699999999909,
+        "system_s": 0.17307000000000006,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.05883189800079,
+        "user_s": 0.0558550000000011,
+        "system_s": 0.1177220000000001,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225384
+      },
+      {"stage": "teardown", "wall_s": 0.17094075999921188, "user_s": 0.014497000000000426, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 225384}
+    ],
+    "before_kib": 198440,
+    "acquired_kib": 222452,
+    "totals": {"wall_s": 59.78218656300305, "user_s": 1.831332999999999, "system_s": 3.1798940000000004, "inblock": 0, "oublock": 2451744},
+    "maxrss_kib": 225384
+  },
+  "Bcopy2": {
+    "label": "Bcopy2",
+    "mode": "copies-sealed",
+    "source": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "tree": "ce721c1f26e6fba952b30cf5932235636198bc2c",
+    "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "pytest": "9.2.0",
+    "affinity": [4],
+    "nice": 10,
+    "started_utc": "2026-12-15T05:28:06.806656+00:00",
+    "settings": {
+      "GITHUB_EVENT_NAME": "storage_fixture_pair",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": null
+    },
+    "scripts": {
+      "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+      "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+      "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+      "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+    },
+    "donor": "A1",
+    "donor_sha": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "input_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "wall_s": 73.48968030800097,
+    "process": {"user_s": 2.3371830000000005, "system_s": 3.001446, "inblock": 0, "oublock": 2451952, "maxrss_kib": 225344},
+    "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 195968},
+    "finished_utc": "2026-12-15T05:29:23.213351+00:00",
+    "seed_sha256": "87c49658588ec4b5ec5ef63930533592b5b2d9db6b1d0333d5cc626e100a6354",
+    "output_sha256": "d7b599cb73c2a27529a8554150a9054d77c434c78af7c6bffbb7b528be4c48d2",
+    "equal_outputs": 24,
+    "observations": [
+      {
+        "stage": "acquire",
+        "wall_s": 2.6056372219991317,
+        "user_s": 0.04330600000000029,
+        "system_s": 0.188743,
+        "inblock": 0,
+        "oublock": 50000,
+        "maxrss_kib": 222340
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8886392959993827,
+        "user_s": 0.08251400000000064,
+        "system_s": 0.12442699999999995,
+        "inblock": 0,
+        "oublock": 100096,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.997339726000064,
+        "user_s": 0.06155000000000044,
+        "system_s": 0.15352699999999997,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.6919366310012265,
+        "user_s": 0.09478799999999943,
+        "system_s": 0.09494499999999984,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.4261481320008897,
+        "user_s": 0.07730299999999968,
+        "system_s": 0.09714400000000012,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.5701073149994045,
+        "user_s": 0.09140899999999963,
+        "system_s": 0.09406500000000007,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.4550980019994313,
+        "user_s": 0.07184899999999939,
+        "system_s": 0.11409599999999998,
+        "inblock": 0,
+        "oublock": 100152,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3461265309997543,
+        "user_s": 0.07332800000000006,
+        "system_s": 0.10685300000000009,
+        "inblock": 0,
+        "oublock": 100096,
+        "maxrss_kib": 225284
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.676415043999441,
+        "user_s": 0.08039699999999961,
+        "system_s": 0.1291840000000002,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.7626103879993025,
+        "user_s": 0.08238400000000023,
+        "system_s": 0.12546999999999997,
+        "inblock": 0,
+        "oublock": 100088,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 1.9985069509984896,
+        "user_s": 0.05628299999999964,
+        "system_s": 0.08559399999999995,
+        "inblock": 0,
+        "oublock": 100080,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.833145083001,
+        "user_s": 0.08544299999999971,
+        "system_s": 0.1224820000000002,
+        "inblock": 0,
+        "oublock": 100096,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.6122981130010885,
+        "user_s": 0.08681099999999997,
+        "system_s": 0.10174200000000022,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.267206439999427,
+        "user_s": 0.06052900000000072,
+        "system_s": 0.09986499999999987,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.649003537000681,
+        "user_s": 0.09791399999999939,
+        "system_s": 0.09733800000000015,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.3623662760001025,
+        "user_s": 0.06784299999999988,
+        "system_s": 0.11247000000000007,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.408055981999496,
+        "user_s": 0.07195399999999985,
+        "system_s": 0.10072100000000006,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.896175523999773,
+        "user_s": 0.0693520000000003,
+        "system_s": 0.14454199999999995,
+        "inblock": 0,
+        "oublock": 100072,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.2681864610003686,
+        "user_s": 0.06379000000000001,
+        "system_s": 0.09691499999999964,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.7563176339990605,
+        "user_s": 0.10792599999999997,
+        "system_s": 0.09074600000000022,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.633042071000091,
+        "user_s": 0.06243499999999891,
+        "system_s": 0.12978699999999987,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.8380077549991256,
+        "user_s": 0.06948899999999902,
+        "system_s": 0.1374789999999999,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.596848470000623,
+        "user_s": 0.056719000000001074,
+        "system_s": 0.11861200000000016,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.366773000001558,
+        "user_s": 0.0772719999999989,
+        "system_s": 0.08425800000000017,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225300
+      },
+      {
+        "stage": "copy",
+        "wall_s": 2.671641298000395,
+        "user_s": 0.07697100000000034,
+        "system_s": 0.10902299999999965,
+        "inblock": 0,
+        "oublock": 100064,
+        "maxrss_kib": 225344
+      },
+      {
+        "stage": "teardown",
+        "wall_s": 0.20819534300062514,
+        "user_s": 0.014069000000000997,
+        "system_s": 0.000652000000000097,
+        "inblock": 0,
+        "oublock": 0,
+        "maxrss_kib": 225344
+      }
+    ],
+    "before_kib": 198376,
+    "acquired_kib": 222428,
+    "totals": {"wall_s": 64.78582822499993, "user_s": 1.883627999999998, "system_s": 2.8606800000000003, "inblock": 0, "oublock": 2451784},
+    "maxrss_kib": 225344
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "ruff": "ruff 0.16.10",
+  "strategy": "Compare each rule and message per path, ignoring shifted line numbers. Complexity advisory lines show file, function count, mean, maximum and flags. Metrics identify checks for review. No lint controls changed.",
+  "complexity_args": ["--select", "C901,PLR0912,PLR0915", "--config", "lint.mccabe.max-complexity=8"],
+  "W6": {
+    "pre": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "post": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "files": [
+      "tests/api/conftest.py",
+      "tests/api/test_resilience_v3_verified_backup.py",
+      "tests/api/test_storage_fault_resilience_http.py",
+      "tests/api/test_storage_fault_seed.py",
+      "tests/api/test_tour_save_deferred_origin_rows.py",
+      "tests/infrastructure/test_native_runtime_canonical_single_pass.py",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py",
+      "tests/infrastructure/test_storage_fault_paths.py",
+      "tests/infrastructure/test_storage_faults.py",
+      "tests/support/sqlite_reader.py",
+      "tests/support/storage_faults.py"
+    ],
+    "lint": {
+      "default": {
+        "before": [
+          {"path": "tests/api/conftest.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 3},
+          {"path": "tests/api/test_resilience_v3_verified_backup.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 20},
+          {
+            "path": "tests/api/test_resilience_v3_verified_backup.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 58
+          },
+          {
+            "path": "tests/api/test_resilience_v3_verified_backup.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 151
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 55
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 100
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 173
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 180
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 209
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 216
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 412
+          },
+          {"path": "tests/api/test_storage_fault_resilience_http.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 460},
+          {"path": "tests/infrastructure/test_storage_faults.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 186}
+        ],
+        "after": [
+          {"path": "tests/api/test_resilience_v3_verified_backup.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 20},
+          {
+            "path": "tests/api/test_resilience_v3_verified_backup.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 59
+          },
+          {
+            "path": "tests/api/test_resilience_v3_verified_backup.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 152
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 56
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 182
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 189
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 218
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "SIM117",
+            "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+            "line": 225
+          },
+          {
+            "path": "tests/api/test_storage_fault_resilience_http.py",
+            "code": "PLR0402",
+            "message": "Use `from beta_engine.api import deps` in lieu of alias",
+            "line": 421
+          },
+          {"path": "tests/api/test_storage_fault_resilience_http.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 469},
+          {"path": "tests/infrastructure/test_storage_faults.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 187}
+        ],
+        "additional": 0
+      },
+      "complexity": {
+        "before": [{"path": "tests/api/test_tour_save_deferred_origin_rows.py", "code": "PLR0915", "message": "Too many statements (51 > 50)", "line": 70}],
+        "after": [{"path": "tests/api/test_tour_save_deferred_origin_rows.py", "code": "PLR0915", "message": "Too many statements (51 > 50)", "line": 70}],
+        "additional": 0
+      }
+    },
+    "complexity_advisory": [
+      "conftest.py 4 5.25 8 0 ",
+      "test_resilience_v3_verified_backup.py 30 1.567 4 0 ",
+      "test_storage_fault_resilience_http.py 36 2 6 0 ",
+      "test_storage_fault_seed.py 12 2.167 4 0 ",
+      "test_tour_save_deferred_origin_rows.py 9 2.778 6 1 122:damage_flushed_draft=2/0/1/6",
+      "test_native_runtime_canonical_single_pass.py 5 2.6 7 0 ",
+      "test_resilience_v3_desktop_backup.py 4 2 5 0 ",
+      "test_storage_fault_paths.py 3 1.667 3 0 ",
+      "test_storage_faults.py 37 1.973 7 0 ",
+      "sqlite_reader.py 1 1 1 0 ",
+      "storage_faults.py 13 2.308 8 0"
+    ],
+    "git_diff_check": "pass"
+  },
+  "unactivated": {
+    "pre": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "post": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f",
+    "files": ["tests/infrastructure/test_storage_fault_copy.py", "tests/support/storage_faults.py"],
+    "lint": {"default": {"before": [], "after": [], "additional": 0}, "complexity": {"before": [], "after": [], "additional": 0}},
+    "complexity_advisory": ["test_storage_fault_copy.py 10 2.3 4 0 ", "storage_faults.py 15 2.267 8 0"],
+    "git_diff_check": "pass"
+  },
+  "replay": {
+    "complexity": [],
+    "advisory": ["probe_context.py 15 2.2 8 0 ", "probe_seed.py 15 3.8 8 0 ", "run_contracts.py 13 3.462 7 0", "mixed_session.py 4 4 7 0"],
+    "root_cwd_default": [],
+    "root_check": "Ruff from the repository root with the final docs path passed as --stdin-filename. Direct script checks at the repository root also passed.",
+    "outside_project_diagnostic": [
+      {"path": "probe_seed.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 3},
+      {"path": "run_contracts.py", "code": "I001", "message": "Import block is un-sorted or un-formatted", "line": 3}
+    ],
+    "context": "The initial check from a temporary directory outside the project classified imports differently and reported I001. Root checks use the repository import layout.",
+    "mixed_observer_sha256": "03d12db3e8ff82b8b4ef764793e30ec6a602f8dc6107f609fc83757b175ed722"
+  },
+  "guard_negative_controls": {
+    "purpose": "Synthetic harness guard tests only. The three Git concealment cases use new isolated repositories. A default porcelain status reported no changes in all three. Phase records are synthetic. No acceptance or donor database is involved.",
+    "pin": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "scripts": {
+      "probe_context.py": "ab47146f10f9bfef26c07798347fa6ec043022c435a6336b483d060fc58b0bde",
+      "run_contracts.py": "d412cc9e0380e2c967e11ace9a708c404e59586d7752094ce240be204079cd03",
+      "probe_seed.py": "413ad6922a5a24f6bad74cfc03299c52f987144ce8940a4ccb5fcbe584b56db3",
+      "selection.json": "f7fd4c333bf2e7fdb447cb386eea7f4f2d0fe45f9ff1e1399b8f3a593c27b3fa"
+    },
+    "rejected": ["PYTHONOPTIMIZE", "PYTEST_PLUGINS", "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "concealed_untracked", "assume-unchanged", "skip-worktree", "wrong_tree", "wrong_pin", "duplicate_pass", "swapped_pass", "missing_teardown", "xfail", "skipped", "nonpass"]
+  },
+  "reviewer_files_sha256": {
+    "independent-storage-2a1f0b94.json": "8b44d12ba42573a27b24834bf83ca12364e80837b37b10e4d0bd2225eb4e5b07",
+    "independent-storage-sqlite-2a1f0b94.json": "c5f5468f63e122d784d0b52899c6fb474fbe149cdba3a07dd468f6620bb3a163",
+    "independent-storage-sqlite-ed3a848a.json": "ac0f7fd2538673ff34b312525187307fb5f49a04fde648909a4f19a042e32fbb"
+  },
+  "review_followup": "Independent review flagged concealed index flags and mismatched donor events. The final replay verifies full H entries, explicit untracked paths, submodule state, ordered node phases, source tree, script hashes, settings and lock. A subsequent static pass confirmed these guards. Use only a trusted local interpreter, dependencies and private scratch directories."
+}

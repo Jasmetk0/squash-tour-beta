@@ -1,0 +1,286 @@
+{
+  "pins": {
+    "original": "642e209574408af660c8c44713e6e6133812aad9",
+    "control": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "sealed": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "separate_path_guard_experiment": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f"
+  },
+  "scope": "Whole modules with direct helper calls including re-exports through tests.support.fault_kit, plus direct URI sites. Not transitive or per-test reachability. Rows can be affected by more than one helper. The distinct union counts each original module once.",
+  "hosted_measurement": "Phase sums for the matching original critical IDs on #2192 run 49381009552. Includes fixture phases. Not per-test cost of helpers, job runtime or a claimed saving.",
+  "groups": {
+    "compact_copy": {
+      "modules": 7,
+      "nodes": 61,
+      "ordered_node_sha256": "fb28810b5aa79b7ec0231b9a2fae0530ecd1ec0d1e837dba91b11843c1d8f56d",
+      "critical": 61,
+      "smoke": 36,
+      "storage_fault_seed": 18,
+      "measured_critical_nodes": 61,
+      "measured_critical_phase_s": 731.819999
+    },
+    "integrity_or_logical_dump": {
+      "modules": 10,
+      "nodes": 73,
+      "ordered_node_sha256": "17a03fac782eb338dcf8238bdd556709ca275f9ac20c0d89bd9f21ff4b10981b",
+      "critical": 73,
+      "smoke": 38,
+      "storage_fault_seed": 18,
+      "measured_critical_nodes": 73,
+      "measured_critical_phase_s": 734.507515
+    },
+    "literal_uri_sites": {
+      "modules": 5,
+      "nodes": 38,
+      "ordered_node_sha256": "6dcee002bf3e0f0a6d76e0c96bc2fe51458ee81aa565dcc0303d91feae1b1af4",
+      "critical": 37,
+      "smoke": 1,
+      "storage_fault_seed": 0,
+      "measured_critical_nodes": 37,
+      "measured_critical_phase_s": 480.649019
+    },
+    "all_legacy_modules": {
+      "modules": 14,
+      "nodes": 89,
+      "ordered_node_sha256": "52cbe0f8a233fa0a56e70e2719dd7ae3b37c805726897467f836fb087259484b",
+      "critical": 88,
+      "smoke": 39,
+      "storage_fault_seed": 18,
+      "measured_critical_nodes": 88,
+      "measured_critical_phase_s": 1122.360094
+    }
+  },
+  "modules": {
+    "tests/api/test_crash_phase_recovery_http.py": {
+      "before_direct_calls": {"compact_copy": [81, 105, 164, 183], "logical_dump": [140, 165], "integrity": [136, 175, 204]},
+      "sealed_direct_calls": {"compact_copy": [81, 105, 164, 183], "logical_dump": [140, 165], "integrity": [136, 175, 204]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 7,
+        "ordered_node_sha256": "62fa262b95671ad584b844a6986ca39709a329a0b1a6bc84dfdcdd1355dcdebd",
+        "critical": 7,
+        "smoke": 7,
+        "storage_fault_seed": 7,
+        "measured_critical_nodes": 7,
+        "measured_critical_phase_s": 145.31622
+      }
+    },
+    "tests/api/test_resilience_v2_commit_boundary_http.py": {
+      "before_direct_calls": {"compact_copy": [64, 181], "integrity": [100]},
+      "sealed_direct_calls": {"compact_copy": [64, 181], "integrity": [100]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 6,
+        "ordered_node_sha256": "7a45786dd049ea46a0b6b86094425739cdc619c74661765906dce8c1da625102",
+        "critical": 6,
+        "smoke": 6,
+        "storage_fault_seed": 6,
+        "measured_critical_nodes": 6,
+        "measured_critical_phase_s": 44.88571
+      }
+    },
+    "tests/api/test_resilience_v2_crash_operations_http.py": {
+      "before_direct_calls": {"compact_copy": [55, 59, 105, 132, 149], "logical_dump": [133, 136], "integrity": [135, 144]},
+      "sealed_direct_calls": {"compact_copy": [55, 59, 105, 132, 149], "logical_dump": [133, 136], "integrity": [135, 144]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 11,
+        "ordered_node_sha256": "5e7334fd7bdebc9506f08184fcc1151435da76a20b47d266fc97a94728a0adcf",
+        "critical": 11,
+        "smoke": 11,
+        "storage_fault_seed": 2,
+        "measured_critical_nodes": 11,
+        "measured_critical_phase_s": 224.16442
+      }
+    },
+    "tests/api/test_resilience_v2_memory_http.py": {
+      "before_direct_calls": {"compact_copy": [90, 144, 168], "integrity": [161, 177]},
+      "sealed_direct_calls": {"compact_copy": [90, 144, 168], "integrity": [161, 177]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 3,
+        "ordered_node_sha256": "fa537979ea74887c3d5463739a4c2aae7de83e2009f3ded24884673b69ba0b51",
+        "critical": 3,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 3,
+        "measured_critical_phase_s": 74.373385
+      }
+    },
+    "tests/api/test_resilience_v2_recovery_http.py": {
+      "before_direct_calls": {"compact_copy": [135, 145, 168, 211], "integrity": [159, 196, 232]},
+      "sealed_direct_calls": {"compact_copy": [135, 145, 168, 211], "integrity": [159, 196, 232]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 3,
+        "ordered_node_sha256": "0dc1f314121095b76981e61788367348e2e2119b7347159303260814d51981d9",
+        "critical": 3,
+        "smoke": 3,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 3,
+        "measured_critical_phase_s": 60.532553
+      }
+    },
+    "tests/api/test_resilience_v3_commit_classification.py": {
+      "before_direct_calls": {"logical_dump": [133, 142]},
+      "sealed_direct_calls": {"logical_dump": [133, 142]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 7,
+        "ordered_node_sha256": "14f85aea3b53449655631d24c75ee40d0de66e67f021696d8b5b8c5b2404aaf3",
+        "critical": 7,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 7,
+        "measured_critical_phase_s": 1.497213
+      }
+    },
+    "tests/api/test_resilience_v3_verified_backup.py": {
+      "before_direct_calls": {"logical_dump": [170, 170, 176, 180, 212, 222, 252, 267, 288, 296], "integrity": [172, 222, 235], "compact_copy": [66]},
+      "sealed_direct_calls": {"logical_dump": [171, 171, 177, 181, 213, 223, 253, 268, 289, 297], "integrity": [173, 223, 236], "compact_copy": [67]},
+      "literal_uri_lines": [88, 144, 353],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 22,
+        "ordered_node_sha256": "56e682f81d054854e7de8a1b80bf255761518c2023cd3c2e16d4767522e200bf",
+        "critical": 22,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 22,
+        "measured_critical_phase_s": 92.79644
+      }
+    },
+    "tests/api/test_storage_fault_resilience_http.py": {
+      "before_direct_calls": {"compact_copy": [106, 151, 170, 171, 205, 206, 418, 465], "logical_dump": [153, 163, 184, 193, 220, 230, 389, 396], "integrity": [194, 477]},
+      "sealed_direct_calls": {"compact_copy": [115, 160, 179, 180, 214, 215, 427, 474], "logical_dump": [162, 172, 193, 202, 229, 239, 398, 405], "integrity": [203, 486]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 9,
+        "ordered_node_sha256": "389018db7dbfb8f249bb54c907bb06d9143a5cf1549057b1de07a1dc87a1ba7b",
+        "critical": 9,
+        "smoke": 9,
+        "storage_fault_seed": 3,
+        "measured_critical_nodes": 9,
+        "measured_critical_phase_s": 89.75127
+      }
+    },
+    "tests/api/test_tour_save_deferred_origin_rows.py": {
+      "before_direct_calls": {},
+      "sealed_direct_calls": {},
+      "literal_uri_lines": [43],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 1,
+        "ordered_node_sha256": "88f361b53fa4093d58a080254ae4323312d1f29a189374732f6b92f83b88408a",
+        "critical": 0,
+        "smoke": 1,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 0,
+        "measured_critical_phase_s": 0
+      }
+    },
+    "tests/infrastructure/test_native_runtime_canonical_single_pass.py": {
+      "before_direct_calls": {},
+      "sealed_direct_calls": {},
+      "literal_uri_lines": [74],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 5,
+        "ordered_node_sha256": "92f1a9d6804f3e26a884587c6af0604225948d0b3e7d4c6248584b61b817d8a5",
+        "critical": 5,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 5,
+        "measured_critical_phase_s": 369.314174
+      }
+    },
+    "tests/infrastructure/test_resilience_v2_preflight.py": {
+      "before_direct_calls": {"logical_dump": [43, 48]},
+      "sealed_direct_calls": {"logical_dump": [43, 48]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 2,
+        "ordered_node_sha256": "7a6832f1007ace297fa86ea308191c060f22b95f7fdbf20ee4a731b833396f44",
+        "critical": 2,
+        "smoke": 2,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 2,
+        "measured_critical_phase_s": 0.911936
+      }
+    },
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py": {
+      "before_direct_calls": {},
+      "sealed_direct_calls": {},
+      "literal_uri_lines": [51],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 2,
+        "ordered_node_sha256": "de07d51f4a244c2fa7cffa42e64f24d993b8a3e941cb2f82148dbc30b1782cf8",
+        "critical": 2,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 2,
+        "measured_critical_phase_s": 0.41751
+      }
+    },
+    "tests/infrastructure/test_resilience_v3_long_run_probe.py": {
+      "before_direct_calls": {"logical_dump": [29, 35]},
+      "sealed_direct_calls": {"logical_dump": [29, 35]},
+      "literal_uri_lines": [],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 3,
+        "ordered_node_sha256": "ea639db4c9d2e7a3d0f1e88aba6cf98c375e81a1818a20e40a30dddf82f97263",
+        "critical": 3,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 3,
+        "measured_critical_phase_s": 0.278367
+      }
+    },
+    "tests/infrastructure/test_storage_faults.py": {
+      "before_direct_calls": {},
+      "sealed_direct_calls": {},
+      "literal_uri_lines": [68],
+      "whole_module": {
+        "modules": 1,
+        "nodes": 8,
+        "ordered_node_sha256": "22acf58b57852288fc41bf135560bd53e70d531d3a64771a8ced737105006a93",
+        "critical": 8,
+        "smoke": 0,
+        "storage_fault_seed": 0,
+        "measured_critical_nodes": 8,
+        "measured_critical_phase_s": 18.120894
+      }
+    }
+  },
+  "new_controls": {
+    "tests/api/test_storage_fault_seed.py": {
+      "modules": 1,
+      "nodes": 10,
+      "ordered_node_sha256": "682e3131d9ce6ce7cc68f65d5e666044455d2b731113b10cf64f0a2a59a17694",
+      "critical": 10,
+      "smoke": 0,
+      "storage_fault_seed": 0,
+      "measured_critical_nodes": 0,
+      "measured_critical_phase_s": 0
+    },
+    "tests/infrastructure/test_storage_fault_paths.py": {
+      "modules": 1,
+      "nodes": 5,
+      "ordered_node_sha256": "467873b645e4fdac10997cb5065b5b005cffe1bf54aae1998609a60df3ce5eaa",
+      "critical": 5,
+      "smoke": 0,
+      "storage_fault_seed": 0,
+      "measured_critical_nodes": 0,
+      "measured_critical_phase_s": 0
+    }
+  }
+}

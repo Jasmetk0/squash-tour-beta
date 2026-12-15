@@ -1,0 +1,111 @@
+{
+  "kind": "Offline plan for unfiltered pr_critical with existing weights. Root tests/ only. Partitions are disjoint by module and ID. No per-shard execution implied.",
+  "files": {
+    "tools/run_pr_critical_shard.py": "8570e143c08301844bc75d0788ddbb85f96aea7714e502f7709c594116a1a16b",
+    "tools/fast_ci_observed_module_seconds.json": "080b534d2e70fd3526ee35a1656e09bd7fd73f88077f5bfe5ff829d1da75491c"
+  },
+  "source_run": 49137787578,
+  "replayed_hosted_assignment": 49381009552,
+  "runs": {
+    "buuk": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "n": 5159,
+      "modules": 573,
+      "partitions": [2, 530, 474, 266, 271, 394, 353, 472, 276, 445, 378, 965, 333],
+      "union_sha256": "4076180670f8b20422def6a28d6806dabd2358cc6e5b83f5dee34e85258d9a8b",
+      "per_partition_ordered_id_sha256": [
+        "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+        "378f8ad0adff2801605934e6663d7aad3a1474c018aa9923059d9f0835a19822",
+        "078f8db0582336b8fa73a1b205bd3d6302d65e17b22849b9803e0647a7091748",
+        "cc8a19a180c9dd58f867e639bd6ec8ff19d4e178f316ceb7263c8db2cac411ea",
+        "35872f8b177974dd1a5f0182a4fe704b4908b5e44fa90d117b5cd9870889c54e",
+        "37c1504926940e4d336aa59681e6a17d70931fe15eccbb5c3fcd7f0388dcdabe",
+        "816051a3a9a08512eed81a8832dbe6451312239f8240926fd1e2d9f601a3ed2a",
+        "392293d8feaec87df9e386a2c63294fe957e8a0a949dd0c128806ea1eb08143a",
+        "834bf2dd1fdc82a49ac7f7a10b2d9fce9bedfa2bd2fd7234afb9d7586161215d",
+        "48c659779fefb04967e9d58bbb8c1170f6166cc097ecfe65bd756e595c759f62",
+        "9b4dbe6b049be4da8dde139698b89661f04ea8076c64646b66acf3c051b720f7",
+        "52fb1cf8b5ca7d9569b19a91db70b73ad533855e9e9d66f70782dd16a50eb51c",
+        "dcc755495280f3f21efece2a7148bae4948121bcff908244b51e0902d03c9da5"
+      ],
+      "module_assignment_sha256": "6aff22a15455653ecb81e45db0c486a06cadc4d2025ccc70733c930ceb88c3c0",
+      "fixture_shards": {"prepared_slots": [4, 8], "storage_fault_seed": [3], "prepared_slots_w52": []},
+      "storage_modules": {
+        "tests/api/test_crash_phase_recovery_http.py": 3,
+        "tests/api/test_resilience_v2_commit_boundary_http.py": 3,
+        "tests/api/test_resilience_v2_crash_operations_http.py": 3,
+        "tests/api/test_storage_fault_resilience_http.py": 3
+      },
+      "storage_case_count": 18,
+      "explicit_or_implicit_w52_same_session": false
+    },
+    "control": {
+      "sha": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+      "n": 5180,
+      "modules": 574,
+      "partitions": [2, 441, 338, 393, 330, 424, 318, 427, 334, 493, 365, 877, 438],
+      "union_sha256": "5793f94db6faa87703d310123a91265e61b0ccb0dcea689bdf7fc104f2694c95",
+      "per_partition_ordered_id_sha256": [
+        "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+        "abf583a28ab478f93bfaa0437e7669d0cd418464710ae0fcdd1f5e0ee0e49ddc",
+        "27947ea5b7c9f46680aa6a52d8447f342654e2465b11a02b66aec69e49878c3b",
+        "4844bc4dd208eb228286b3fbd2c818c02ab44317b0c1e928afc16611a4ae9786",
+        "118b0ec68a08495d094810965d16fc7b41289d9f6c71f43a917c2b10ba2e57b9",
+        "48eced7e18e8cd8311d6b3039216cbe00d6ebcf110d9bdb3ca8006ef4c5650c0",
+        "ec048109b378357e2b2c5062706304926be5237feaf895eb000d818e3ddb1c16",
+        "144fe194eda7ce29bc33b159028490a325b532c7a03c73f3febb66e5ab38c693",
+        "87a72b942437c43c472a09ed3f67c8a347763618cd25d1bbeb311662a344549f",
+        "f424fe2210c187030181ff5f9413ead7bfa283518b52ed6f873ef6a8a16eb9c5",
+        "87a919738ca8027d1a0cdd26c3cfe37cfe8d1863d26aa753d8d3aaa7d783b84a",
+        "fbbe3cf1c877128b04d183f5b4b63d4d53a4fa334f03d5d06cf0b74fa1569d44",
+        "5bdf13f3d46d03c0e92bf19a7a7878fb57564e7ad83f12fa6906e4543cddb710"
+      ],
+      "module_assignment_sha256": "223642689584aa10f9e52c4e23940a4a010121c951ae7de6d53b4c343fbe6091",
+      "fixture_shards": {"prepared_slots": [3, 4], "storage_fault_seed": [3], "prepared_slots_w52": []},
+      "storage_modules": {
+        "tests/api/test_crash_phase_recovery_http.py": 3,
+        "tests/api/test_resilience_v2_commit_boundary_http.py": 3,
+        "tests/api/test_resilience_v2_crash_operations_http.py": 3,
+        "tests/api/test_storage_fault_resilience_http.py": 3
+      },
+      "storage_case_count": 18,
+      "explicit_or_implicit_w52_same_session": true,
+      "additional_modules": {"tests/api/test_global_slot_seed.py": 1},
+      "prior_modules_moved": 437
+    },
+    "candidate": {
+      "sha": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+      "n": 5195,
+      "modules": 576,
+      "partitions": [2, 305, 327, 340, 279, 420, 450, 353, 524, 532, 317, 891, 455],
+      "union_sha256": "2aa0b51216c4e1edfc7a28b9be3364aeabb95ba93206fd5bf7e3af401ddcc74c",
+      "per_partition_ordered_id_sha256": [
+        "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+        "688e60ef1750040fec4523e8a2bf97d1cc21a910fe8c7f7d89da1f512312a930",
+        "e78c3137178e995d139b886c5b0ee8615969e9af6ce213767cc047110ecf2ad7",
+        "a25a1f076370fd30f8bbec9688e514af1ab15da64d64fb7f89ff7903bc12a8cd",
+        "baf6f987fb842de27c11d40d9de42b21c26b5a67699f37aabab7e8334cea3e61",
+        "957deccd00a97f95363169d06842e34096700ab89fbfd3bf7f02efabd8929a9f",
+        "562791cb6b25699eb4513b54646286de6c133d6059c544b15692b7d623bc25c0",
+        "e1301a5f07bcfffc9adadf310126c11c56c8f6e8decedc47f101067b2130e37d",
+        "5080eba65f5d2e28cef527b85232c8daf98fe6f4b536f6cf5469fa5e939cd140",
+        "a48f9690a42e1aa270e6fdcd622cb115a24230e6461b4f16f58665fc0f15bfd6",
+        "4d5fe0e4ea418c3bf37ed700f80a5fe50c0dd251937fa235eb1eb610231126a0",
+        "16d782bc22740858f59a1cdf1ca420ccaa8e5666981612346f416c92610aafa7",
+        "eb1227a920c2586cbbd0b5997277ac7e2f86dc779dd3936c106302a48d5870ed"
+      ],
+      "module_assignment_sha256": "d0c73389f08fa2bf3ce8ac1d2dbf0705bf980f0623e1f979c6ceaf5733b8d71b",
+      "fixture_shards": {"prepared_slots": [4, 9], "storage_fault_seed": [3], "prepared_slots_w52": []},
+      "storage_modules": {
+        "tests/api/test_crash_phase_recovery_http.py": 3,
+        "tests/api/test_resilience_v2_commit_boundary_http.py": 3,
+        "tests/api/test_resilience_v2_crash_operations_http.py": 3,
+        "tests/api/test_storage_fault_resilience_http.py": 3
+      },
+      "storage_case_count": 18,
+      "explicit_or_implicit_w52_same_session": false,
+      "additional_modules": {"tests/api/test_storage_fault_seed.py": 3, "tests/infrastructure/test_storage_fault_paths.py": 3},
+      "prior_modules_moved": 426
+    }
+  }
+}

@@ -50,14 +50,14 @@ function resolveRelative(source, specifier, sources) {
 
 // Only bare specifiers with a known external owner are outside this source graph.
 const EXTERNAL = new Set([
-  'react', 'react-dom/client', 'react-router-dom', 'vitest', '@tanstack/react-query',
+  'react', 'react-dom/client', 'react-router-dom', 'vitest', 'typescript', '@tanstack/react-query',
   '@testing-library/react', '@testing-library/jest-dom', '@testing-library/user-event', 'path', 'node:path',
 ])
 const MODULE_METHODS = new Set(['mock', 'doMock', 'unmock', 'doUnmock', 'importActual', 'importMock'])
 const VITEST_BINDINGS = new Set(['vi', 'vitest'])
 const VITEST_UTILITIES = new Set(['fn', 'hoisted', 'spyOn', 'mocked', 'isMockFunction'])
 const VITEST_MUTATORS = new Set(['clearAllMocks', 'restoreAllMocks', 'resetAllMocks', 'stubGlobal', 'unstubAllGlobals'])
-const GLOBALS = new Set(['globalThis', 'global', 'self', 'window'])
+const GLOBALS = new Set(['globalThis', 'global', 'self', 'window', 'process'])
 
 function directCall(node) {
   return ts.isCallExpression(node.parent) && node.parent.expression === node
@@ -96,12 +96,34 @@ function unsupportedVitestImport(node) {
   return !!clause.name || !clause.namedBindings || ts.isNamespaceImport(clause.namedBindings)
 }
 
+function globalObservation(node) {
+  if (!ts.isIdentifier(node) || !GLOBALS.has(node.text)) return false
+  const call = node.parent
+  if (!ts.isCallExpression(call) || call.arguments[0] !== node) return false
+  const {expression: fn} = call
+  if (ts.isIdentifier(fn)) return fn.text === 'fireEvent' && node.text === 'window'
+  if (!ts.isPropertyAccessExpression(fn) || fn.name.text !== 'spyOn' || !ts.isIdentifier(fn.expression)) return false
+  const field = call.arguments[1]
+  return fn.expression.text === 'vi' && call.arguments.length === 2 && ts.isStringLiteral(field)
+    && ['fetch', 'confirm'].includes(field.text)
+}
+
 function unsupportedBinding(node) {
   const parent = node.parent
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
+    const key = node.argumentExpression.text
+    if (MODULE_METHODS.has(key) || VITEST_BINDINGS.has(key) || key === 'getBuiltinModule') return true
+  }
   if (ts.isImportSpecifier(node) && node.propertyName && VITEST_BINDINGS.has(node.propertyName.text)) return true
   if (!ts.isIdentifier(node)) return false
   if (['getBuiltinModule', 'eval', 'Function'].includes(node.text)) return true
-  if (GLOBALS.has(node.text) && ts.isElementAccessExpression(parent) && parent.expression === node) return true
+  // A global passed as a value can expose vi, require or the builtin fs loader
+  // through a computed key, a destructuring pattern or a later function call.
+  if (GLOBALS.has(node.text)) {
+    if (ts.isTypeOfExpression(parent)) return false
+    if (ts.isVariableDeclaration(parent) && parent.name === node) return false
+    return !ts.isPropertyAccessExpression(parent) || parent.expression !== node
+  }
   if (node.text === 'require') return !ts.isCallExpression(parent) || parent.expression !== node
   if (!VITEST_BINDINGS.has(node.text)) return false
   if (ts.isImportSpecifier(parent) || ts.isQualifiedName(parent)) return false
@@ -130,7 +152,9 @@ function dependencies(path, text, sources) {
     } else if (!EXTERNAL.has(value)) uncertain = true
   }
   function visit(node) {
-    if (unsupportedBinding(node)) uncertain = true
+    // A known browser observation still includes the module and all its importers.
+    if (globalObservation(node)) always = true
+    else if (unsupportedBinding(node)) uncertain = true
     if (ts.isPropertyAccessExpression(node) && unsupportedVitestAccess(node)) uncertain = true
     if (ts.isMetaProperty(node) && (!ts.isPropertyAccessExpression(node.parent) || node.parent.name.text !== 'env')) {
       always = true

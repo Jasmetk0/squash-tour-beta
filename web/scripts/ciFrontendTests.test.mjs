@@ -102,6 +102,23 @@ for (const code of [
   'const helper = beforeEach(() => vi.resetAllMocks()); helper["importMock"]("./a")',
   'vi.mock("./b").importActual("./a")',
   'const h = other; h.importMock("./a")',
+  'const env = globalThis; env["vi"]["importActual"]("./a")',
+  'const env = globalThis, key = "vi", method = "importActual"; env[key][method]("./a")',
+  'const tools = Reflect.get(globalThis, "vi"); tools["importActual"]("./a")',
+  'const {["vi"]: tools} = globalThis; tools["importActual"]("./a")',
+  'const {"vi": tools} = window; tools["importActual"]("./a")',
+  'const p = process; p["getBuiltinModule"]("fs").readFileSync("src/a.ts")',
+  'globalThis.process["getBuiltinModule"]("node:fs").readFileSync("src/a.ts")',
+  'const v = document.defaultView; v["vi"]["importMock"]("./a")',
+  'const v = window.parent; v["vitest"].importActual("./a")',
+  'const tools = indirectLoader(); tools["importActual"]("./a")',
+  'const { ["vi"]: loader } = self; loader[key](path)',
+  'readIndirectly(global, "vi", key, path)',
+  'loadSources(process, key, path)',
+  'vi.spyOn(globalThis, key)',
+  'vi.spyOn(window, "fetch", "get")',
+  'other.spyOn(globalThis, "confirm")',
+  'const {getBuiltinModule: loader} = process; loader("fs").readFileSync("src/a.ts")',
 ]) {
   test('an ordinary direct test cannot hide a second indirect Vitest loader in ' + code, () => {
     const sources = new Map([
@@ -111,6 +128,22 @@ for (const code of [
     assert.equal(select([changed], sources).mode, 'full')
   })
 }
+
+test('browser observers and their importers are always selected even alongside a direct test', () => {
+  const plan = choose([changed], {
+    'src/spy.ts': 'vi.spyOn(globalThis, "fetch")',
+    'src/additional.test.ts': 'import "./spy"',
+    'src/storage.test.ts': 'fireEvent(window, new StorageEvent("storage"))',
+    'src/observer.ts': 'vi.spyOn(window, "confirm")',
+    'src/pass.ts': 'export * from "./observer"',
+    'src/prompt.test.ts': 'import "./pass"',
+    'src/typed.ts': 'import ts from "typescript"; const process = 1; typeof window',
+  })
+  assert.ok(plan.files.includes('src/additional.test.ts'))
+  assert.ok(plan.files.includes('src/storage.test.ts'))
+  assert.ok(plan.files.includes('src/prompt.test.ts'))
+  assert.ok(!plan.files.includes('src/other.test.ts'))
+})
 
 test('missing evidence, shared setup dependencies, ambiguous resolutions and unsupported roots run all', () => {
   for (const list of [null, [], ['not-in-web']]) assert.equal(choose(list).mode, 'full')

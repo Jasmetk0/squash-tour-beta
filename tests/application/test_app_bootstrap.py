@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 import pytest
-from sqlalchemy import inspect
+from sqlalchemy import inspect, make_url
 
 import beta_engine
 from beta_engine.api.deps import build_runtime
@@ -32,13 +32,44 @@ def test_create_app_does_not_build_runtime_during_construction(monkeypatch, tmp_
     assert not (tmp_path / "construction-test.db").exists()
 
 
+def _absolute_url(path):
+    value = f"sqlite:///{path}"
+    parsed = make_url(value)
+    # A literal '?' in a POSIX temporary directory is a URL delimiter.
+    # Fail before SQLite can open the truncated prefix or consume options.
+    if parsed.query or parsed.database != str(path):
+        raise ValueError("temporary path changed during SQLite URL parsing")
+    return value
+
+
+@contextmanager
+def _observe_workers(patch):
+    created = []
+    original = FullSimulationTaskWorker.__init__
+
+    def start(worker, *args, **kwargs):
+        original(worker, *args, **kwargs)
+        created.append(worker)
+
+    patch.setattr(FullSimulationTaskWorker, "__init__", start)
+    try:
+        yield
+        assert len(created) == 1
+        assert created[0].stopping.is_set() and not created[0].thread.is_alive()
+    finally:
+        for worker in created:
+            if worker.thread.is_alive():
+                worker.close()
+
+
 @contextmanager
 def _observe_builder(patch, expected, target="beta_engine.main.build_runtime"):
-    # Observe the actual builder, including schema bootstrap. Reject a wrong
-    # location before opening anything, even when testing the default URL.
+    # Record every attempted build, even if a failed first call is swallowed.
+    attempts = []
     calls = []
 
     def observe(*, database_url=None):
+        attempts.append(database_url)
         assert database_url == expected
         runtime = build_runtime(database_url=database_url)
         calls.append((database_url, runtime))
@@ -47,7 +78,9 @@ def _observe_builder(patch, expected, target="beta_engine.main.build_runtime"):
     with patch.context() as scoped:
         scoped.setattr(target, observe)
         try:
-            yield calls
+            with _observe_workers(scoped):
+                yield calls
+                assert attempts == [expected]
         finally:
             for _, runtime in calls:
                 runtime.repository._engine.dispose()
@@ -55,7 +88,7 @@ def _observe_builder(patch, expected, target="beta_engine.main.build_runtime"):
 
 @asynccontextmanager
 async def _running(app, calls, path):
-    assert not calls and not path.exists()
+    assert not calls and not path.exists() and not path.is_symlink()
     assert not hasattr(app.state, "runtime")
     assert not hasattr(app.state, "full_simulation_worker")
     async with app.router.lifespan_context(app):
@@ -73,12 +106,8 @@ async def _running(app, calls, path):
 
 
 def _check_shutdown(worker):
-    try:
-        assert worker.stopping.is_set()
-        assert not worker.thread.is_alive()
-    finally:
-        if worker.thread.is_alive():
-            worker.close()
+    assert worker.stopping.is_set()
+    assert not worker.thread.is_alive()
 
 
 async def _normal_start(app, calls, path):
@@ -119,7 +148,8 @@ def test_module_level_app_runtime_built_only_when_lifespan_starts(monkeypatch, t
 
 def test_lifespan_context_runs_startup_and_sets_runtime(monkeypatch, tmp_path) -> None:
     path = tmp_path / "lifespan-runtime.db"
-    url = f"sqlite:///{path}"
+    monkeypatch.chdir(tmp_path)
+    url = _absolute_url(path)
     with _observe_builder(monkeypatch, url) as calls:
         app = create_app(database_url=url)
         asyncio.run(_normal_start(app, calls, path))
@@ -130,7 +160,8 @@ def test_lifespan_context_runs_startup_and_sets_runtime(monkeypatch, tmp_path) -
 @pytest.mark.parametrize("error", [RuntimeError, asyncio.CancelledError])
 def test_lifespan_also_closes_the_real_worker_when_the_body_raises(monkeypatch, tmp_path, error):
     path = tmp_path / "interrupted.db"
-    url = f"sqlite:///{path}"
+    monkeypatch.chdir(tmp_path)
+    url = _absolute_url(path)
 
     async def interrupt(app, calls):
         failure = error("interrupted request")
@@ -142,4 +173,24 @@ def test_lifespan_also_closes_the_real_worker_when_the_body_raises(monkeypatch, 
 
     with _observe_builder(monkeypatch, url) as calls:
         asyncio.run(interrupt(create_app(database_url=url), calls))
+        assert [argument for argument, _ in calls] == [url]
+
+
+@pytest.mark.pr_critical
+def test_cancelling_a_running_lifespan_joins_its_worker(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "cancelled.db"
+    url = _absolute_url(path)
+
+    async def cancel(app, calls):
+        async with _running(app, calls, path) as worker:
+            task = asyncio.current_task()
+            assert task.cancel("lifespan cancellation")
+            await asyncio.sleep(0)
+        pytest.fail(f"cancellation swallowed by {worker!r}")
+
+    with _observe_builder(monkeypatch, url) as calls:
+        with pytest.raises(asyncio.CancelledError) as caught:
+            asyncio.run(cancel(create_app(database_url=url), calls))
+        assert caught.value.args == ("lifespan cancellation",)
         assert [argument for argument, _ in calls] == [url]

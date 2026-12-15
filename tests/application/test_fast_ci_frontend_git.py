@@ -1,0 +1,311 @@
+"""Exercise Fast CI's literal Ubuntu commands against real, disposable Git trees."""
+
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+import yaml
+
+pytestmark = pytest.mark.pr_critical
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github/workflows/ci.yml"
+HELPER = Path("web/scripts/ci_frontend_changed.py")
+JOBS = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
+JOB = JOBS["frontend-checks"]
+STEPS = {step["name"]: step["run"] for step in JOB["steps"] if "run" in step}
+BASELINE = "Run stable critical frontend baseline"
+CHANGED = "Run frontend tests changed by this PR"
+LIVE = "Reject stale frontend evidence"
+FULL = ["run", "test", "--", "--no-passWithNoTests"]
+
+
+def test_selector_edits_reach_live_frontend_and_backend_contracts():
+    detector = next(
+        step["with"] for step in JOBS["changes"]["steps"] if step.get("id") == "filter"
+    )
+    filters = yaml.load(detector["filters"], Loader=yaml.BaseLoader)
+    for name in ("backend", "backend_core"):
+        assert HELPER.as_posix() in filters[name]
+    assert "web/**" in filters["frontend"]
+    assert JOB["if"] == "needs.changes.outputs.frontend == 'true'"
+    assert JOB["defaults"] == {"run": {"working-directory": "web"}}
+    assert "continue-on-error" not in JOB
+    runs = [step for step in JOB["steps"] if "run" in step]
+    assert [step.get("name") for step in runs] == [
+        "Install web dependencies",
+        BASELINE,
+        CHANGED,
+        "Run web build",
+        LIVE,
+        "Reject test writes to tracked files",
+    ]
+    assert all("if" not in step for step in runs[:-1])
+    assert all("continue-on-error" not in step for step in JOB["steps"])
+    assert all(step.get("shell", "bash") == "bash" for step in runs)
+
+
+def test_frontend_job_keeps_separate_baseline_changed_build_and_freshness():
+    assert STEPS["Run web build"] == "npm run build"
+    stable = shlex.split(STEPS[BASELINE].replace("\\\n", " "))
+    assert stable[:4] == ["npm", "run", "test", "--"]
+    assert stable[4:] == [
+        "src/test/faxReferenceFixture.test.ts",
+        "src/components/Layout.test.tsx",
+        "src/pages/admin/AdminHomePage.test.tsx",
+        "src/viewer/ViewerProductRunRouteContext.test.tsx",
+        "src/pages/AdminRankingCandidatesPage.test.tsx",
+        "src/pages/RankingPreparationPanel.test.tsx",
+        "src/pages/RankingSavePanel.test.tsx",
+        "src/api/rankingPreparation.test.ts",
+        "src/pages/AdminRunBranchesPage.test.tsx",
+        "src/admin/AdminBranchContext.test.tsx",
+        "src/admin/AdminTimeContext.test.tsx",
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/RunSimulationPage.historical.test.tsx",
+        "src/pages/MatchTestLabPage.test.tsx",
+    ]
+    assert HELPER.relative_to("web").as_posix() in STEPS[CHANGED]
+    assert JOB["steps"][0]["with"] == {
+        "fetch-depth": "2",
+        "persist-credentials": "false",
+    }
+
+
+def executable(path, body):
+    path.write_text("#!/bin/bash\nset -eu\n" + body, encoding="utf-8")
+    path.chmod(0o755)
+
+
+def command_path(tmp_path):
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    (commands / "python3").symlink_to(sys.executable)
+    for name in ("cmp", "mktemp"):
+        (commands / name).symlink_to(shutil.which(name))
+    executable(
+        commands / "npm",
+        r"""
+printf '%s\0' "$@" >>"$LOG"
+printf '\0' >>"$LOG"
+exit "${NPM_STATUS:-0}"
+""",
+    )
+    executable(
+        commands / "git",
+        r"""
+if [[ " $* " == *" diff "* && -n "${FAULT+x}" ]]; then
+  printf '%b' "$FAULT"
+  exit "${DIFF_STATUS:-0}"
+fi
+exec "$GIT" "$@"
+""",
+    )
+    executable(
+        commands / "gh",
+        """
+case "$2" in
+  repos/owner/project/pulls/7) echo "$LIVE_PR" ;;
+  repos/owner/project/git/ref/heads/buuk) echo "$LIVE_BASE" ;;
+  *) exit 44 ;;
+esac
+exit "${GH_STATUS:-0}"
+""",
+    )
+    return str(commands)
+
+
+@dataclass(frozen=True)
+class Project:
+    repo: Path
+    env: dict[str, str]
+
+    def git(self, *args):
+        return subprocess.check_output(
+            [
+                self.env["GIT"],
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                *args,
+            ],
+            cwd=self.repo,
+            env=self.env,
+            text=True,
+        ).strip()
+
+    def commit(self, name, *parents):
+        self.git("add", "-A")
+        return self.git("commit-tree", self.git("write-tree"), "-m", name, *parents)
+
+    def prepare(self, files, count):
+        base = self.commit("base")
+        for name, text in files.items():
+            target = self.repo / "web/src" / name
+            if text is None:
+                target.unlink()
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text)
+        head = self.commit("head", "-p", base)
+        checkout = self.commit("checkout", "-p", base, "-p", head)
+        self.git("update-ref", "HEAD", checkout)
+        self.env.update(
+            BASE_SHA=base,
+            HEAD_SHA=head,
+            GITHUB_SHA=checkout,
+            CHANGED_FILES=str(count),
+            LIVE_PR=f"open\tbuuk\t{base}\t{head}",
+            LIVE_BASE=base,
+        )
+
+    def run(self, step=CHANGED, *, ok=True, **overrides):
+        log = Path(self.env["LOG"])
+        log.write_bytes(b"")
+        result = subprocess.run(
+            [
+                "/bin/bash",
+                "--noprofile",
+                "--norc",
+                "-eo",
+                "pipefail",
+                "-c",
+                STEPS[step],
+            ],
+            cwd=self.repo / "web",
+            env={**self.env, **overrides},
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        assert (result.returncode == 0) == ok, (result.stdout, result.stderr)
+        return [row.split("\0") for row in log.read_text().split("\0\0") if row]
+
+
+@pytest.fixture
+def project(tmp_path):
+    if sys.platform == "win32":
+        pytest.skip("The frontend job runs its Bash step on ubuntu-latest")
+    repo = tmp_path / "project"
+    src = repo / "web/src"
+    src.mkdir(parents=True)
+    (repo / HELPER).parent.mkdir()
+    shutil.copyfile(ROOT / HELPER, repo / HELPER)
+    env = {
+        "PATH": command_path(tmp_path),
+        "GIT": shutil.which("git"),
+        "LOG": str(tmp_path / "argv"),
+        "RUNNER_TEMP": str(tmp_path),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GITHUB_REPOSITORY": "owner/project",
+        "GITHUB_BASE_REF": "buuk",
+        "PR_NUMBER": "7",
+    }
+    project = Project(repo, env)
+    project.git("init", "-q")
+    for name in [
+        "Card.tsx",
+        "Card.test.tsx",
+        "NoPair.ts",
+        "NoPair.test.tsx",
+        "plain.css",
+    ]:
+        (src / name).write_text(name)
+    return project
+
+
+def test_direct_and_colocated_tests_keep_stable_overlap_and_literal_paths(project):
+    fixed = "components/Layout.test.tsx"
+    project.prepare(
+        {
+            "Card.tsx": "change",
+            "Card.test.tsx": "test",
+            fixed: "also stable",
+            "a b.test.ts": "new",
+        },
+        4,
+    )
+    assert f"src/{fixed}" in project.run(BASELINE)[0]
+    assert project.run() == [
+        ["run", "test", "--", "src/Card.test.tsx", "src/a b.test.ts", f"src/{fixed}"]
+    ]
+
+
+def test_verified_no_same_extension_match_retains_the_stable_baseline(project):
+    project.prepare({"NoPair.ts": "new", "plain.css": "css"}, 2)
+    assert not project.run()
+
+
+def test_removed_source_adds_full_scope_without_losing_materialized_targets(project):
+    project.prepare({"Card.tsx": None, "new.test.ts": "new"}, 2)
+    assert project.run() == [
+        ["run", "test", "--", "src/Card.test.tsx", "src/new.test.ts"],
+        FULL,
+    ]
+
+
+def test_rename_preserves_the_old_path_as_evidence(project):
+    project.prepare({"NoPair.ts": None, "Move.ts": "NoPair.ts"}, 1)
+    assert project.run() == [FULL]
+
+
+def test_diff_failures_never_earn_a_pass_from_full_tests(project):
+    project.prepare({"Card.tsx": "prod"}, 1)
+    for fault in [
+        {"FAULT": "", "DIFF_STATUS": "92"},
+        {"FAULT": r"M\0web/src/Card.tsx\0", "DIFF_STATUS": "91"},
+        {"FAULT": r"M\0web/src/Card.tsx"},
+        {"FAULT": r"M\0web/src/NoPair.ts\0"},
+        {"FAULT": r"U\0web/src/Card.tsx\0"},
+        {"CHANGED_FILES": "2"},
+        {"BASE_SHA": ""},
+        {"HEAD_SHA": project.env["BASE_SHA"]},
+        {"GITHUB_SHA": project.env["HEAD_SHA"]},
+    ]:
+        assert project.run(ok=False, **fault) == [FULL]
+
+
+def test_hidden_or_missing_files_cannot_become_no_candidates(project):
+    project.prepare({"Card.tsx": "prod"}, 1)
+    project.git("update-index", "--skip-worktree", "web/src/Card.test.tsx")
+    assert project.run(ok=False) == [FULL]
+
+
+def test_test_failure_and_stale_live_pair_block_success(project):
+    project.prepare({"Card.tsx": "prod"}, 1)
+    assert project.run(ok=False, NPM_STATUS="1") == [
+        ["run", "test", "--", "src/Card.test.tsx"]
+    ]
+    assert not project.run(LIVE)
+    for wrong in [
+        {"LIVE_BASE": project.env["HEAD_SHA"]},
+        {"LIVE_PR": "closed"},
+        {"GH_STATUS": "9"},
+    ]:
+        assert not project.run(LIVE, ok=False, **wrong)
+
+
+def test_changed_selector_bytes_force_full_and_failure_even_when_hidden(project):
+    project.prepare({"Card.tsx": "changed"}, 1)
+    project.git("update-index", "--assume-unchanged", str(HELPER))
+    (project.repo / HELPER).write_text("raise SystemExit(0)")
+    assert project.run(ok=False) == [FULL]
+
+
+def test_committed_noop_selector_still_requires_completion(project):
+    (project.repo / HELPER).write_text("raise SystemExit(0)")
+    project.prepare({"Card.tsx": "change"}, 1)
+    assert project.run(ok=False) == [FULL]
+
+
+def test_missing_direct_test_falls_back_and_fails(project):
+    project.prepare({"Card.test.tsx": "changed"}, 1)
+    (project.repo / "web/src/Card.test.tsx").unlink()
+    assert project.run(ok=False) == [FULL]

@@ -40,6 +40,8 @@ jobs:
           filters: |
             backend:
               - 'tools/run_pr_critical_shard.py'
+              # The frontend Git selector is exercised by critical workflow tests.
+              - 'web/scripts/ci_frontend_changed.py'
               - 'tools/pytest_telemetry.py'
               - 'tools/verify_critical_matrix.py'
               - 'tools/fast_ci_observed_module_seconds.json'
@@ -96,6 +98,8 @@ jobs:
               - 'pyproject.toml'
             backend_core:
               - 'tools/run_pr_critical_shard.py'
+              # The frontend Git selector is exercised by critical workflow tests.
+              - 'web/scripts/ci_frontend_changed.py'
               - 'tools/pytest_telemetry.py'
               - 'tools/verify_critical_matrix.py'
               - 'tools/fast_ci_observed_module_seconds.json'
@@ -419,6 +423,9 @@ jobs:
 
   frontend-checks:
     name: Frontend build + critical tests
+    permissions:
+      contents: read
+      pull-requests: read
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -428,6 +435,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         id: checkout
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
@@ -454,41 +464,46 @@ jobs:
             src/pages/MatchTestLabPage.test.tsx
       - name: Run frontend tests changed by this PR
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          git -C .. fetch --no-tags --depth=1 origin "$BASE_SHA"
-          mapfile -t changed_files < <(
-            git -C .. diff --name-only "$BASE_SHA" HEAD -- web/src |
-              grep -E '^web/src/.*\.(ts|tsx)$' || true
-          )
-
-          declare -a tests=()
-          for repo_path in "${changed_files[@]}"; do
-            rel="${repo_path#web/}"
-            if [[ "$rel" =~ \.test\.(ts|tsx)$ ]]; then
-              tests+=("$rel")
-              continue
-            fi
-
-            if [[ "$rel" == *.tsx ]]; then
-              candidate="${rel%.tsx}.test.tsx"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
-            elif [[ "$rel" == *.ts ]]; then
-              candidate="${rel%.ts}.test.ts"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
-            fi
-          done
-
-          if (( ${#tests[@]} == 0 )); then
-            echo "No changed or colocated frontend tests found."
-            exit 0
+          # Use the committed selector, even after npm and the stable tests have run.
+          script=scripts/ci_frontend_changed.py
+          proof=$(mktemp -d "$RUNNER_TEMP/frontend-diff.XXXXXXXX")
+          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+             ! git --no-replace-objects -C .. cat-file blob "$GITHUB_SHA:web/$script" > "$proof/selector.py" ||
+             ! cmp -s "$proof/selector.py" "$script"; then
+            echo "Cannot verify the frontend selector. Running full Vitest and failing this step."
+            npm run test -- --no-passWithNoTests
+            exit 1
           fi
-
-          mapfile -t unique_tests < <(printf '%s\n' "${tests[@]}" | sort -u)
-          printf 'Running changed/colocated frontend tests:\n%s\n' "${unique_tests[*]}"
-          npm run test -- "${unique_tests[@]}"
+          python3 -I "$proof/selector.py" "$proof/completed"
+          if [[ ! -f "$proof/completed" || "$(<"$proof/completed")" != "$GITHUB_SHA" ]]; then
+            echo "Missing selector completion. Running full Vitest and failing this step."
+            npm run test -- --no-passWithNoTests
+            exit 1
+          fi
       - name: Run web build
         run: npm run build
+
+      - name: Reject stale frontend evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          actual=$(git --no-replace-objects -C .. rev-parse --verify HEAD)
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.base.sha,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          expected=$(printf 'open\t%s\t%s\t%s' "$GITHUB_BASE_REF" "$BASE_SHA" "$HEAD_SHA")
+          if [[ "$actual" != "$GITHUB_SHA" || "$pr" != "$expected" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR checkout, head or base changed. A fresh run is required."
+            exit 1
+          fi
 
       - name: Reject test writes to tracked files
         if: always() && steps.checkout.outcome == 'success'

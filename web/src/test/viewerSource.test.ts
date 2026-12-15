@@ -48,52 +48,76 @@ const guards = {
   archive: [archive, source => expectTourProductRun(source, 'archive')],
 } satisfies Record<string, Check>
 
-type Mutation = [name: string, guard: keyof typeof guards, from: string, to: string]
-// Mutate only in-memory copies of the current checked-in sources. Every anchor
-// must still be unique. Only assertion failures count as a detected regression.
+type SourceEdit = [name: string, from: string, to: string]
+type Mutation = [name: string, check: Check, from: string, to: string]
+
+function mutationsFor(check: Check, edits: readonly SourceEdit[]): Mutation[] {
+  return edits.map(([name, from, to]) => [name, check, from, to])
+}
+
+const clearAction = 'onClick={clear}'
+const searchType = 'type="search"'
+const historyPageSize = 'const PAGE_SIZE = 10'
+
+// Each group shares the same source and inspection as its positive control.
+// Mutate only in-memory copies. Require a unique anchor and an assertion failure.
 const mutations: Mutation[] = [
-  ['added control', 'runControl', '{t.search}', '{t.search}<button type="button">Delete</button>'],
-  ['changed click', 'runControl', 'onClick={clear}', 'onClick={saveRun}'],
-  ['changed visible label', 'runControl', '{t.clear}', 'Save changes'],
-  ['spread override', 'runControl', 'onClick={clear}', 'onClick={clear} {...other}'],
-  ['input submit', 'runControl', 'type="search"', "type={'submit'}"],
-  ['extra form target', 'runControl', 'type="search"', 'type="search" {...other}'],
-  ['native POST', 'runControl', 'onSubmit={submit}', 'method="post" onSubmit={submit}'],
-  ['unreachable preventDefault', 'runControl', 'event.preventDefault()', 'return; event.preventDefault()'],
-  ['hidden handler call', 'runControl', "setDraft('')", "setDraft(''); persist()"],
-  ['client delete', 'runQuery', 'next.delete(QUERY_KEY)', 'apiClient.delete(QUERY_KEY)'],
-  ['query type swap', 'runQuery', 'new URLSearchParams(previous)', 'apiClient'],
-  ['constructor import', 'runQuery', 'import { useEffect,',
-    "import { Writer as URLSearchParams } from './writer'; import { useEffect,"],
-  ['constructor alias', 'runQuery', 'const next = new URLSearchParams(previous)',
-    'const URLSearchParams = Writer; const next = new URLSearchParams(previous)'],
-  ['receiver reassignment', 'runQuery', 'if (nextQuery)', 'next.delete = writer.remove; if (nextQuery)'],
-  ['extra client write', 'runQuery', 'next.delete(PAGE_KEY)', 'next.delete(PAGE_KEY); writer.delete(PAGE_KEY)'],
-  ['roster jump posts', 'playerControl', 'onSubmit={submitJump}', 'onSubmit={postJump}'],
-  ['roster GET alias', 'playerControl', 'getViewerCountries,', 'save as getViewerCountries,'],
-  ['roster URL alias', 'playerQuery', "next.delete('country')", "writer.delete('country')"],
-  ['validator alias', 'homeImports', '{ currentRankingViewerBranch }', '{ unsafe as currentRankingViewerBranch }'],
-  ['wrong Home Run', 'homeImports', 'currentRankingViewerBranch(contextQuery.data, normalizedActiveProductRunId)',
-    'currentRankingViewerBranch(contextQuery.data, activeRunId)'],
-  ['wrong published branch', 'publishedNo1', 'playerViewerBranch(context.data, runId)', 'playerViewerBranch(context.data, old)'],
-  ['wrong validator', 'no1Imports', '../rankings/rankingHistoryBrowsing', '../rankings/other'],
-  ['run page import', 'no1Imports', 'const PAGE_SIZE = 10', "import '../../ViewerRunCalendarPage'; const PAGE_SIZE = 10"],
-  ['dynamic page import', 'no1Imports', 'const PAGE_SIZE = 10', "void import('../../ViewerRunCalendarPage'); const PAGE_SIZE = 10"],
-  ['transitive client', 'ranking', "from '../../../api/types'", "from '../../../api/client'"],
-  ['wrong shared Run', 'prediction', 'productRunId,\n    kind,', 'productRunId: legacy,\n    kind,'],
-  ['wrong Tour branch', 'dispatcher', "kind === 'matches'", "kind !== 'matches'"],
-  ['legacy Run', 'matches', "runId = useActiveViewerProductRunId()", "runId = useActiveViewerRunId()"],
-  ['dead binding', 'archive', "const runId = useActiveViewerProductRunId()?.trim() ?? ''",
-    "const runId = old; function unused() { const runId = useActiveViewerProductRunId()?.trim() ?? '' }"],
-  ['extra stale reader', 'archive', 'const validSource =', 'getViewerRunCalendar(previous); const validSource ='],
-  ['missing branch identity', 'archive', 'enabled: validSource', 'enabled: true'],
-  ['stale cache', 'archive', "'viewer-tour-public-archive', runId, branchId", "'viewer-tour-public-archive', oldRun, branchId"],
-  ['stale history', 'matches', 'getViewerTournamentHistory(runId)', 'getViewerTournamentHistory(previous)'],
-  ['query override', 'matches', 'enabled: ready', 'enabled: ready, ...other'],
-  ['cross-Run result', 'matches', 'getViewerTournamentResult(runId,', 'getViewerTournamentResult(other,'],
-  ['wrong result scope', 'matches', 'enabled: !invalidMatchScope', 'enabled: true'],
-  ['cross-branch prop', 'matches', 'entry={selected} runId={runId} branchId={branchId}',
-    'entry={selected} runId={runId} branchId={other}'],
+  ...mutationsFor(guards.runControl, [
+    ['added control', '{t.search}', '{t.search}<button type="button">Delete</button>'],
+    ['changed click', clearAction, 'onClick={saveRun}'],
+    ['changed visible label', '{t.clear}', 'Save changes'],
+    ['spread override', clearAction, 'onClick={clear} {...other}'],
+    ['input submit', searchType, "type={'submit'}"],
+    ['extra form target', searchType, 'type="search" {...other}'],
+    ['native POST', 'onSubmit={submit}', 'method="post" onSubmit={submit}'],
+    ['unreachable preventDefault', 'event.preventDefault()', 'return; event.preventDefault()'],
+    ['hidden handler call', "setDraft('')", "setDraft(''); persist()"],
+  ]),
+  ...mutationsFor(guards.runQuery, [
+    ['client delete', 'next.delete(QUERY_KEY)', 'apiClient.delete(QUERY_KEY)'],
+    ['query type swap', 'new URLSearchParams(previous)', 'apiClient'],
+    ['constructor import', 'import { useEffect,',
+      "import { Writer as URLSearchParams } from './writer'; import { useEffect,"],
+    ['constructor alias', 'const next = new URLSearchParams(previous)',
+      'const URLSearchParams = Writer; const next = new URLSearchParams(previous)'],
+    ['receiver reassignment', 'if (nextQuery)', 'next.delete = writer.remove; if (nextQuery)'],
+    ['extra client write', 'next.delete(PAGE_KEY)', 'next.delete(PAGE_KEY); writer.delete(PAGE_KEY)'],
+  ]),
+  ...mutationsFor(guards.playerControl, [
+    ['roster jump posts', 'onSubmit={submitJump}', 'onSubmit={postJump}'],
+    ['roster GET alias', 'getViewerCountries,', 'save as getViewerCountries,'],
+  ]),
+  ['roster URL alias', guards.playerQuery, "next.delete('country')", "writer.delete('country')"],
+  ...mutationsFor(guards.homeImports, [
+    ['validator alias', '{ currentRankingViewerBranch }', '{ unsafe as currentRankingViewerBranch }'],
+    ['wrong Home Run', 'currentRankingViewerBranch(contextQuery.data, normalizedActiveProductRunId)',
+      'currentRankingViewerBranch(contextQuery.data, activeRunId)'],
+  ]),
+  ['wrong published branch', guards.publishedNo1, 'playerViewerBranch(context.data, runId)', 'playerViewerBranch(context.data, old)'],
+  ...mutationsFor(guards.no1Imports, [
+    ['wrong validator', '../rankings/rankingHistoryBrowsing', '../rankings/other'],
+    ['run page import', historyPageSize, "import '../../ViewerRunCalendarPage'; const PAGE_SIZE = 10"],
+    ['dynamic page import', historyPageSize, "void import('../../ViewerRunCalendarPage'); const PAGE_SIZE = 10"],
+  ]),
+  ['transitive client', guards.ranking, "from '../../../api/types'", "from '../../../api/client'"],
+  ['wrong shared Run', guards.prediction, 'productRunId,\n    kind,', 'productRunId: legacy,\n    kind,'],
+  ['wrong Tour branch', guards.dispatcher, "kind === 'matches'", "kind !== 'matches'"],
+  ['legacy Run', guards.matches, "runId = useActiveViewerProductRunId()", "runId = useActiveViewerRunId()"],
+  ...mutationsFor(guards.archive, [
+    ['dead binding', "const runId = useActiveViewerProductRunId()?.trim() ?? ''",
+      "const runId = old; function unused() { const runId = useActiveViewerProductRunId()?.trim() ?? '' }"],
+    ['extra stale reader', 'const validSource =', 'getViewerRunCalendar(previous); const validSource ='],
+    ['missing branch identity', 'enabled: validSource', 'enabled: true'],
+    ['stale cache', "'viewer-tour-public-archive', runId, branchId", "'viewer-tour-public-archive', oldRun, branchId"],
+  ]),
+  ...mutationsFor(guards.matches, [
+    ['stale history', 'getViewerTournamentHistory(runId)', 'getViewerTournamentHistory(previous)'],
+    ['query override', 'enabled: ready', 'enabled: ready, ...other'],
+    ['cross-Run result', 'getViewerTournamentResult(runId,', 'getViewerTournamentResult(other,'],
+    ['wrong result scope', 'enabled: !invalidMatchScope', 'enabled: true'],
+    ['cross-branch prop', 'entry={selected} runId={runId} branchId={branchId}',
+      'entry={selected} runId={runId} branchId={other}'],
+  ]),
 ]
 
 describe('Viewer guard regressions on real source', () => {
@@ -101,8 +125,7 @@ describe('Viewer guard regressions on real source', () => {
     inspect(source)
   })
 
-  it.each(mutations)('rejects %s', (_, guard, from, to) => {
-    const [source, inspect] = guards[guard]
+  it.each(mutations)('rejects %s', (_, [source, inspect], from, to) => {
     expect(source.split(from)).toHaveLength(2)
     const changed = source.replace(from, to)
     expect(changed).not.toBe(source)

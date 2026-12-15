@@ -1,7 +1,7 @@
-name: Phase 8 closed history W52 short adversarial prefix
+name: Phase 8 · Real W52 Admin interleaving and equality after Save
 on:
   push:
-    branches: ['diagnostic/phase8-history-integrity-20261214']
+    branches: ['diagnostic/phase8-admin-w52-transfer-20261215']
 permissions: {}
 jobs:
   prefix:
@@ -32,64 +32,58 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          ref: ff84826ed881a7b401d427fcad280312e02c5330
           path: candidate
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          ref: 7e726802ab09f596d27d478dd8e96bfdfecf45ad
           path: baseline
-      - name: Controlled W52 prefix with eight editions and 256 players
+      - name: Controlled W52 prefix with two editions per week and 256 players
         run: |
           set -euo pipefail
           for variant in baseline candidate; do
             (cd "$variant" && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
           done
-          cd candidate
+          cd baseline
           export PYTHONPATH=$PWD/src:$PWD:$PWD/../schedule/scripts
           export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1 G2_CPP_CANONICAL=on
           seg=tools/gen2_controlled_bench/segment.py
-          args=("$RUNNER_TEMP/control.sqlite" --population 256 --width 52 --editions 8 --size 8 --weeks 3 --offset 0)
+          args=("$RUNNER_TEMP/control.sqlite" --population 256 --width 52 --editions 2 --size 8 --weeks 10 --offset 0)
           python "$seg" prepare "${args[@]}" > "$RUNNER_TEMP/source.out"
           python "$seg" segment "${args[@]}" > "$RUNNER_TEMP/trace.out"
           sha256sum "$RUNNER_TEMP/control.sqlite"
           stat --format=%s "$RUNNER_TEMP/control.sqlite"
-      - name: Isolated serial reads paired without cProfile and exact payloads
+      - name: Real parallel readers with intervening command and immediate Save
         run: |
           set -euo pipefail
-          export PYTHONPATH=src:. SQUASH_GEN2_MAX_READERS=1
-          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1
-          for mode in off on verify; do
-            for variant in baseline candidate candidate baseline; do
-              if [ "$mode" = verify ] && [ "$variant" != candidate ]; then continue; fi
-              target="$RUNNER_TEMP/copy.db"
-              cp "$RUNNER_TEMP/control.sqlite" "$target"
-              cmp "$RUNNER_TEMP/control.sqlite" "$target"
-              (cd "$variant" && G2_CPP_CANONICAL="$mode" python -u ../tools/phase8_integrity.py timed) | tee -a "$RUNNER_TEMP/pairs.txt"
-              if [ "$mode" = verify ]; then break; fi
-            done
+          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 SQUASH_GEN2_MAX_READERS=3 SQUASH_GEN2_READ_V2=1
+          export SQUASH_GEN2_CPP_CANONICAL=on
+          for tag in A0 B1 B2 A3; do
+            if [[ "$tag" == B* ]]; then variant=candidate; else variant=baseline; fi
+            (
+             cd "$variant"
+             export GITHUB_SHA="$(git rev-parse HEAD)"
+             export PYTHONPATH=$PWD/src:$PWD:$PWD/tests/api:$PWD/../schedule/scripts
+             python -u ../tools/phase8_interleaved.py "$tag"
+            ) | tee -a "$RUNNER_TEMP/samples"
           done
           python -I - <<'PY'
           import json,os,pathlib
-          rows=[json.loads(s[8:]) for s in (pathlib.Path(os.environ["RUNNER_TEMP"])/"pairs.txt").read_text().splitlines() if s.startswith("P8SMALL ")]
-          assert len(rows)==9 and len(set(r[6] for r in rows))==1
-          print("P8PARITY",len(rows),rows[0][6])
+          values=(pathlib.Path(os.environ["RUNNER_TEMP"])/"samples").read_text().splitlines()
+          rows=[json.loads(r.split(" ",1)[1]) for r in values if r.startswith("P8_READER ")]
+          assert len(rows)==len([r for r in values if r.startswith("P8_REOPENED ")])==4
+          for field in ("source","review","lineage","root","response"):
+              assert len({r[field] for r in rows})==1, field
+          print("P8_EXACT",rows[0]["response"])
           PY
-      - name: Fresh mutation controls with real closed data and validated writer
-        if: "!cancelled()"
+      - name: Read the public title of the review annotation
+        if: always()
         run: |
-          set -euo pipefail
-          export PYTHONPATH=src:. SQUASH_GEN2_MAX_READERS=1
-          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1 G2_CPP_CANONICAL=verify
-          cp "$RUNNER_TEMP/control.sqlite" "$RUNNER_TEMP/copy.db"
-          cd candidate && python -u ../tools/phase8_integrity.py integrity
-      - name: Out of band profile of identical cold reads
-        if: "!cancelled()"
-        run: |
-          set -euo pipefail
-          export PYTHONPATH=src:. SQUASH_GEN2_MAX_READERS=1
-          export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1 G2_CPP_CANONICAL=on
-          for variant in baseline candidate; do
-            cp "$RUNNER_TEMP/control.sqlite" "$RUNNER_TEMP/copy.db"
-            (cd "$variant" && python -u ../tools/phase8_integrity.py profile)
-          done
+          python -I - <<'PY'
+          from urllib.request import urlopen
+          import json,re
+          with urlopen("https://sonarcloud.io/api/rules/show?key=python%3AS9152",timeout=10) as res:
+              rule=json.load(res)["rule"]
+              print("P8_REASON",re.sub("[^A-Za-z0-9 .]"," ",rule["name"])[:180])
+          PY

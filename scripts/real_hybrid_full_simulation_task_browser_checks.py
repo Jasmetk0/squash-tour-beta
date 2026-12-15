@@ -83,6 +83,15 @@ def _require_week_two(week):
     assert week == {"season_index": 0, "week": 2}, "Week 2 not published"
 
 
+def _preview_horizon(preview, run_id, branch_id):
+    assert preview["schema_version"] == "authoritative_full_simulation_preview.v1", "preview schema"
+    assert (preview["run_id"], preview["branch_id"]) == (run_id, branch_id), "preview scope"
+    final = preview["final_week"]
+    assert type(final["season_index"]) is int and final["season_index"] >= 0, "final season"
+    assert type(final["week"]) is int and final["week"] >= 1, "final week"
+    return {"season_index": final["season_index"], "week": final["week"]}
+
+
 def start_real_group_handoff_task(
     *, request, page, run_url, run_id, branch_id, simulation_scope,
     schedule_fingerprint, artifacts,
@@ -94,6 +103,7 @@ def start_real_group_handoff_task(
         "operator_label": "Real browser commissioner",
         "audit_reason": "Do not freeze a future group-to-knockout bracket",
     })
+    final_week = _preview_horizon(preview, run_id, branch_id)
     assert preview["initial_action"] == "next_season", preview
     assert preview["expected_revision_id"]
     assert preview["expected_position_fingerprint"]
@@ -155,6 +165,7 @@ def start_real_group_handoff_task(
         "branch_id":branch_id,
         "revision":task["revision"],
         "original_schedule_fingerprint":schedule_fingerprint,
+        "original_final_week": final_week,
         "original_replay_count":len(original["matches"]),
         "checkpoint":task["checkpoint"],
     }
@@ -223,6 +234,7 @@ def _check_target_ack(response, target, frozen, *, replayed):
         _require_week_two(response[field])
         assert response[field] == target["target_week"]
     assert response["requested_relative_target"] is None, "not an explicit target"
+    assert _exact(response["original_final_week"], frozen["original_final_week"]), "target receipt changed at original final week"
     assert type(response["target_revision"]) is int, "target revision type"
     assert type(response["applied_revision"]) is int, "applied revision type"
     assert response["applied_revision"] == response["target_revision"] >= 1, "target revision differs"
@@ -239,13 +251,27 @@ def _retarget(request, scope, target, frozen):
 
 
 def _check_terminal(finished, frozen, target):
-    assert finished["state"] == "target_reached", finished
+    assert finished["state"] == "target_reached", "terminal status differs"
     _check_original_task(finished, frozen)
     assert type(finished["revision"]) is int and finished["revision"] > frozen["revision"], "terminal revision"
     assert finished["needs_operator_action"] is False, "terminal operator flag"
     assert finished["error"] is None, "terminal task error"
     _require_week_two(finished["current_week"])
     assert finished["current_week"] == target["target_week"]
+
+
+def _check_terminal_history(history, frozen, approved):
+    assert history["schema_version"] == "authoritative_full_simulation_history.v1", "history schema"
+    _check_scope(history, frozen)
+    items = history["items"]
+    assert type(history["item_count"]) is int and history["item_count"] == len(items), "history count"
+    original = [row for row in items if row["command_id"] == frozen["parent_command_id"]]
+    assert len(original) == 1, "history parent differs"
+    row = original[0]
+    assert row["status"] == "target_reached", "history status differs"
+    assert _exact(row["final_week"], frozen["original_final_week"]), "history final week"
+    assert _exact(row["effective_target_week"], approved["effective_target_week"]), "history target differs"
+    assert _exact(row["target_revision"], approved["target_revision"]), "history target revision"
 
 
 def resume_real_hybrid_task_at_explicit_week_two_target(
@@ -317,12 +343,11 @@ def resume_real_hybrid_task_at_explicit_week_two_target(
 
     position_after = _week_two_position(request, simulation_scope, frozen)
     assert position_after == target["target_week"]
-    assert _exact(_three_real_matches(request, simulation_scope), before_replays)
-    assert _save_identity(request, simulation_scope, frozen) == saved_before
-    assert _exact(request("GET", viewer), published_before)
-    history=request("GET",simulation_scope+"/full-simulation/history")
-    assert any(item["command_id"]==frozen["parent_command_id"] and item["status"]=="target_reached"
-               for item in history["items"]), history
+    assert _exact(_three_real_matches(request, simulation_scope), before_replays), "terminal match evidence changed"
+    assert _save_identity(request, simulation_scope, frozen) == saved_before, "terminal Save identity changed"
+    assert _exact(request("GET", viewer), published_before), "terminal ranking changed"
+    history = request("GET", simulation_scope + "/full-simulation/history")
+    _check_terminal_history(history, frozen, approved)
     evidence={
         "task_id":frozen["task_id"],
         "parent_command_id":frozen["parent_command_id"],

@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -32,6 +35,7 @@ def data():
         "branch_id": "branch",
         "revision": 3,
         "original_schedule_fingerprint": "a" * 64,
+        "original_final_week": {"season_index": 1, "week": 61},
         "original_replay_count": 0,
         "checkpoint": "group_phase_review_required",
     }
@@ -413,3 +417,214 @@ def test_terminal_state_requires_real_progress_and_no_worker_error(changes, sign
     observer._check_terminal(task, frozen, target)
     with pytest.raises(AssertionError, match=signal):
         observer._check_terminal(task | changes, frozen, target)
+
+
+@pytest.fixture
+def tab(monkeypatch):
+    """Only let the real observer advance past its browser boundary.
+
+    The acceptance workflow owns the real DOM and screenshots. This transcript
+    records the operator click so a broken data guard cannot hide behind it.
+    """
+    ui = Mock(spec_set=[
+        "goto", "get_by_role", "get_by_label", "select_option", "locator",
+        "to_have_count", "to_be_visible", "fill", "click", "to_contain_text",
+        "not_to_contain_text", "screenshot", "close",
+    ])
+    ui.get_by_role.return_value = ui.get_by_label.return_value = ui.locator.return_value = ui
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", SimpleNamespace(expect=lambda subject: subject))
+    return ui
+
+
+def _page(tab):
+    return SimpleNamespace(context=SimpleNamespace(new_page=lambda: tab))
+
+
+def _history():
+    return {
+        "schema_version": "authoritative_full_simulation_history.v1",
+        "run_id": "run",
+        "branch_id": "branch",
+        "items": [{
+            "command_id": "full-parent",
+            "status": "target_reached",
+            "effective_target_week": {"season_index": 0, "week": 2},
+            "target_revision": 1,
+            "final_week": {"season_index": 1, "week": 61},
+        }],
+        "item_count": 1,
+    }
+
+
+HISTORY = "/scope/full-simulation/history"
+TERMINAL_FILE = "real-hybrid-original-task-terminal.json"
+BEFORE_CLICK = [*READS, ("POST", TARGET), ("POST", TARGET), *READS[2:]]
+AFTER_CLICK = [("GET", TASK), *READS[1:], ("GET", HISTORY)]
+
+
+def _scripted_resume(resume, tab, tmp_path, change, operations):
+    frozen, reviewed, responses = _inputs()
+    after = deepcopy(responses)
+    task = after[TASK]["tasks"][0]
+    task.update(state="target_reached", revision=4, checkpoint="operator_target_reached",
+                current_week=deepcopy(after[POSITION]["current_week"]), needs_operator_action=False)
+    after[HISTORY] = _history()
+    change(after, task, after[HISTORY]["items"][0])
+    writes = []
+
+    def request(method, path, body=None):
+        expected = BEFORE_CLICK + AFTER_CLICK
+        index = len(operations)
+        if expected[index:index + 1] != [(method, path)]:
+            pytest.fail(f"Unexpected operation {index} {method} {path}")
+        if tab.click.call_count != int(index >= len(BEFORE_CLICK)):
+            pytest.fail("The operator click must separate target review from terminal reads")
+        operations.append((method, path))
+        if method == "POST":
+            writes.append(deepcopy(body))
+            if writes[-1] != writes[0]:
+                pytest.fail("Changed target retry")
+            return _approval(len(writes) == 2)
+        return deepcopy((after if tab.click.called else responses)[path])
+
+    return resume(
+        request=request, page=_page(tab), run_url="http://host/admin/runs/run", simulation_scope="/scope",
+        frozen=frozen, reviewed=reviewed, artifacts=tmp_path,
+    )
+
+
+@pytest.mark.pr_critical
+def test_observer_writes_terminal_evidence_only_after_the_original_parent_returns(tmp_path, resume, tab):
+    operations = []
+    result = _scripted_resume(resume, tab, tmp_path, lambda *_: None, operations)
+    assert operations == BEFORE_CLICK + AFTER_CLICK
+    tab.locator.assert_called_once_with('li[data-task-id="task-1"]')
+    tab.click.assert_called_once_with()
+    tab.close.assert_called_once_with()
+    assert result == json.loads((tmp_path / TERMINAL_FILE).read_bytes())
+    assert result["task_id"] == "task-1" and result["parent_command_id"] == "full-parent"
+    assert result["task_state"] == "target_reached"
+    assert result["target_revision"] == 1 and result["real_match_receipt_count"] == 3
+
+
+def _duplicate_parent(history):
+    history["items"].append({**history["items"][0], "status": "pending"})
+    history["item_count"] = 2
+
+
+POST_CLICK_FAILURES = {
+    "terminal_id": (1, "task ID differs", lambda r, t, h: t.update(task_id="other")),
+    "terminal_scope": (1, "task scope differs", lambda r, t, h: t.update(branch_id="other")),
+    "terminal_parent": (1, "parent command differs", lambda r, t, h: t.update(parent_command_id="other")),
+    "terminal_command": (1, "original command differs", lambda r, t, h: t["original_command"].update(command_id="other")),
+    "terminal_failed": (1, "terminal status", lambda r, t, h: t.update(state="failed")),
+    "terminal_awaiting": (1, "terminal status", lambda r, t, h: t.update(state="awaiting_operator")),
+    "terminal_stale": (1, "terminal revision", lambda r, t, h: t.update(revision=3)),
+    "terminal_float": (1, "terminal revision", lambda r, t, h: t.update(revision=4.0)),
+    "terminal_error": (1, "terminal task error", lambda r, t, h: t.update(error="failed")),
+    "terminal_flag": (1, "terminal operator flag", lambda r, t, h: t.update(needs_operator_action=0)),
+    "terminal_week": (1, "week type", lambda r, t, h: t["current_week"].update(season_index=False)),
+    "late_position": (2, "Week 2", lambda r, t, h: r[POSITION]["current_week"].update(week=1)),
+    "late_result": (3, "terminal match", lambda r, t, h: r[REPLAYS]["matches"][2].update(loser_player_id="b")),
+    "late_head": (4, "terminal Save", lambda r, t, h: r[PREVIEW].update(saved_head_revision_id="other")),
+    "late_draft": (4, "terminal Save", lambda r, t, h: r[PREVIEW].update(draft_version=8)),
+    "late_ranking": (5, "terminal ranking", lambda r, t, h: r[RANKING].update(week_ordinal=True)),
+    "history_scope": (6, "response Branch", lambda r, t, h: r[HISTORY].update(branch_id="other")),
+    "history_schema": (6, "history schema", lambda r, t, h: r[HISTORY].update(schema_version="other")),
+    "history_count": (6, "history count", lambda r, t, h: r[HISTORY].update(item_count=True)),
+    "history_duplicate": (6, "history parent", lambda r, t, h: _duplicate_parent(r[HISTORY])),
+    "history_parent": (6, "history parent", lambda r, t, h: h.update(command_id="other")),
+    "history_status": (6, "history status", lambda r, t, h: h.update(status="pending")),
+    "history_revision": (6, "history target revision", lambda r, t, h: h.update(target_revision=True)),
+    "history_horizon": (6, "history final week", lambda r, t, h: h["final_week"].update(week=60)),
+    "history_target": (6, "history target differs", lambda r, t, h: h["effective_target_week"].update(week=3)),
+}
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("fault", list(POST_CLICK_FAILURES))
+def test_late_drift_prevents_terminal_evidence_even_after_operator_click(tmp_path, resume, tab, fault):
+    operations = []
+    count, signal, change = POST_CLICK_FAILURES[fault]
+    with pytest.raises(AssertionError, match=signal):
+        _scripted_resume(resume, tab, tmp_path, change, operations)
+    assert operations == BEFORE_CLICK + AFTER_CLICK[:count]
+    tab.click.assert_called_once_with()
+    tab.close.assert_called_once_with()
+    assert not (tmp_path / TERMINAL_FILE).exists()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("season, week", [(True, 61), (1, 60), (2, 61)])
+def test_two_consistent_acknowledgements_cannot_change_the_preview_horizon(tmp_path, resume, season, week):
+    replies = [_approval(False), _approval(True)]
+    for reply in replies:
+        reply["original_final_week"] = {"season_index": season, "week": week}
+    operations = []
+    with pytest.raises(AssertionError, match="target receipt changed at original final week"):
+        _reach_receipts(resume, tmp_path, replies, operations)
+    assert operations == [*READS, ("POST", TARGET)]
+    assert not (tmp_path / TERMINAL_FILE).exists()
+
+
+def _start_at_checkpoint(tmp_path, tab, preview_changes):
+    command_id = "real-hybrid-full-simulation-parent"
+    final = {"season_index": 49, "week": 61}
+    _, task, _ = data()
+    task.update(parent_command_id=command_id, progress={"blockers": ["group_phase_review_required"]})
+    task["original_command"]["command_id"] = command_id
+    receipt = {"task_id": "task-1", "parent_command_id": command_id}
+    prefix = "/scope/full-simulation"
+    preview = {
+        "schema_version": "authoritative_full_simulation_preview.v1", "run_id": "run", "branch_id": "branch",
+        "start_week": {"season_index": 0, "week": 1}, "final_week": final, "initial_action": "next_season",
+        "expected_revision_id": "saved", "expected_position_fingerprint": "a" * 64, "preview_fingerprint": "b" * 64,
+        **preview_changes,
+    }
+    script = [
+        ("POST", prefix + "/preview", 200, preview),
+        ("GET", REPLAYS, 200, {"matches": []}),
+        ("POST", prefix + "/tasks", 202, receipt),
+        ("POST", prefix + "/tasks", 202, receipt),
+        ("GET", TASK, 200, {"tasks": [task]}),
+        ("GET", REPLAYS, 200, {"matches": []}),
+        ("GET", POSITION, 200, {"current_slot_kind": "match"}),
+    ]
+
+    def request(method, path, body=None, *, status=200):
+        if not script or script[0][:3] != (method, path, status):
+            pytest.fail(f"Unexpected request {method} {path} {status}")
+        if preview_changes and len(script) != 7:
+            pytest.fail("A foreign or malformed preview must stop before any further operation")
+        return script.pop(0)[-1]
+
+    frozen = _observer().start_real_group_handoff_task(
+        request=request, page=_page(tab), run_url="http://host/admin/runs/run", run_id="run", branch_id="branch",
+        simulation_scope="/scope", schedule_fingerprint="c" * 64, artifacts=tmp_path,
+    )
+    final["week"] = 1
+    assert not script
+    return frozen
+
+
+@pytest.mark.pr_critical
+def test_original_final_week_survives_the_real_handoff_observer(tmp_path, tab):
+    frozen = _start_at_checkpoint(tmp_path, tab, {})
+    assert frozen["original_final_week"] == {"season_index": 49, "week": 61}
+    assert frozen == json.loads((tmp_path / "hybrid-task-group-checkpoint.json").read_bytes())
+    tab.close.assert_called_once_with()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("changes, signal", [
+    ({"schema_version": "other"}, "preview schema"),
+    ({"branch_id": "other"}, "preview scope"),
+    ({"run_id": "other"}, "preview scope"),
+    ({"final_week": {"season_index": True, "week": 61}}, "final season"),
+    ({"final_week": {"season_index": 1, "week": 0}}, "final week"),
+])
+def test_initial_task_cannot_be_issued_from_an_unbound_preview(tmp_path, tab, changes, signal):
+    with pytest.raises(AssertionError, match=signal):
+        _start_at_checkpoint(tmp_path, tab, changes)
+    tab.goto.assert_not_called()
+    assert not (tmp_path / "hybrid-task-group-checkpoint.json").exists()

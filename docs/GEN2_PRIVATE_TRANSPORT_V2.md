@@ -50,6 +50,20 @@ Nenasazovat do veřejných Actions. Nepřidávat do GitHubu, ladicích výpisů 
 6. Vstupem `phase8_catalog.publish(remote, state, expected, name, directory, receipt, inventory, workspace)` je aktuální nezávislý pin, klíč, místní balíky a výsledek `phase8_packs.pack`, funkce pro čerstvou inventuru a pracovní adresář. Před odesláním vyžaduje místní obnovu, úplnou evidenci dosavadního katalogu a kontrolu rozpočtu. Katalog vzniká až po nezávislém přečtení všech potřebných dat do prázdné cache. Stav verified označuje ověřenou obnovu a příslušnou kontrolu historie. Doklad nové hry, Save a restartu se eviduje zvlášť. Zápis ani provozní předání na druhý hostitel zatím nebyly ověřeny na skutečném Drive.
 7. Správce předá nezávislému čtecímu hostiteli soukromou důvěryhodnou konfiguraci přes oddělený kanál. V cloudovém režimu se do procesu předávají pouze dočasné pověření a schválené hodnoty `SQUASH_PROJECT_FOLDER`, `SQUASH_REFERENCE_FOLDER` a `SQUASH_DRIVE_ACCESS_TOKEN`. Příkaz `python -m tools.phase8_reference --trust AUTHORITY list-drive` přečte ověřený katalog. `restore-drive KEY NEW_DB --cache EMPTY_CACHE` obnoví jen závislosti vybrané reference. Na druhém hostiteli znovu ověř shodu bajtů a proveď další sportovní krok, Save a restart. Před dokončením celého cyklu nepovažuj cloud za funkční trvalou zálohu.
 
+## Kontrola před aktivací vzdálené zálohy
+
+Pod jedním projektovým zámkem musí funkce předaná jako `inventory` při každém volání znovu provést `phase8_inventory.collect` nad stejným klientem a stejným rozsahem. Obal `Snapshot` se vytváří přímo v tomto volání. Opětovné předání dříve vráceného objektu se odmítne. Za pravdivost výčtu a nezávislou evidenci odpovídá důvěryhodný spouštěč.
+
+| Okamžik | Co musí sedět |
+| --- | --- |
+| Před rezervací ID | Úplný rozpočet včetně rezervací a přechodných kopií, dostupné místo a všechny závislosti předchozího katalogu. Zkouška nanečisto zde končí. |
+| Po nezávislé obnově | Vedle původních položek smějí přibýt jen právě přenesené balíky a index. Musí odpovídat ID, umístění, počty bajtů a SHA-256. Pokud katalog ještě chybí, musí se vejít do nově zjištěného volného místa i projektového limitu. |
+| Po zpětném přečtení katalogu | Poslední přepočet zahrnuje i samotný katalog. Teprve poté se smí přepnout důvěryhodný ukazatel. |
+
+Při nejasném výsledku **zachovej poslední ověřený ukazatel, místní balíky i rezervace**. Vzdálené objekty už mohou existovat a čerpat místo. Po vyřešení příčiny zopakuj stejný příkaz se stejnou autoritou. Dokončené objekty musí projít opětovnou kontrolou bajtů. Při shodě lze dokončit aktivaci bez nového nahrávání. Nulový přírůstek dat neznamená nulové náklady čtení.
+
+Původní `delta_bytes` měří přírůstek v daném pokusu. Výsledek vzdáleného zápisu navíc uvádí `verified_physical_bytes` a `verified_peak_bytes` z posledního přepočtu. Druhá hodnota zahrnuje rezervace a přechodné kopie podle poslední inventury. Místní trezor tyto údaje nevykazuje. Dvě další inventury vyžadují síťová čtení. Kontroly nevytvářejí atomickou transakci u poskytovatele a stále vyžadují jediného vydavatele bez souběžných ručních změn.
+
 ## Technické meze a rozpočet
 
 - Formát v2 uchovává plný manifest Phase 6 a pořadí bloků v1. Komprimovaný index SQP2 obsahuje SHA-256 balíků, délky, pozice a délky bloků. Každý blok má vlastní SHA-256 komprimovaných bajtů. Před použitím jsou ověřeny celé potřebné balíky, jednotlivé výřezy, omezená dekomprese, přesná délka i SHA-256 SQLite. Při čtení není potřeba index předchozího bodu. Kompatibilita se týká stejného enginu. Verzi v1 obsluhuje nadále původní čtečka.

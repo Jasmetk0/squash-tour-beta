@@ -26,7 +26,6 @@ from tests.api.test_native_full_simulation_tasks import (
     wait,
 )
 from tests.api.test_saved_revision_history_api import ApiServer, _request
-from tests.support.sqlite_seed import SQLiteSeed
 
 pytestmark = pytest.mark.smoke
 
@@ -36,6 +35,8 @@ _VOLATILE_COLUMNS = {"created_at", "updated_at"}
 
 
 def _copy(source, target):
+    from tests.support.sqlite_seed import SQLiteSeed
+
     if isinstance(source, SQLiteSeed):
         source.clone(target)
         return

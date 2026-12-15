@@ -302,6 +302,19 @@ class PlayerStaminaWorkload(BaseModel):
     workload_units: float = Field(ge=0)
 
 
+def _verify_bars(before: PlayerStaminaState, delta: PlayerStaminaDelta, after: PlayerStaminaState) -> None:
+    """Read each corresponding bar once. Historical states can order their bars differently."""
+    old, new = before.bars, after.bars
+    for i, dimension in enumerate(_DIMENSIONS):
+        source, result = old[i], new[i]
+        if source.dimension != dimension:
+            source = next(bar for bar in old if bar.dimension == dimension)
+        current = result.current if result.dimension == dimension else after.current(dimension)
+        expected = _round(_clamp(source.current + delta.for_dimension(dimension), 0, source.capacity))
+        if current != expected:
+            raise ValueError("stamina transition delta does not match state")
+
+
 class StaminaTransition(BaseModel):
     schema_version: Literal["stamina_transition.v1", "stamina_transition.v2"] = (
         "stamina_transition.v1"
@@ -339,21 +352,19 @@ class StaminaTransition(BaseModel):
 
     @model_validator(mode="after")
     def validate_transition(self) -> StaminaTransition:
-        before_ids = [state.player_id for state in self.states_before]
-        after_ids = [state.player_id for state in self.states_after]
-        delta_ids = [delta.player_id for delta in self.deltas]
+        first, second = self.states_before
+        players = first.player_id, second.player_id
         if (
-            before_ids != after_ids
-            or before_ids != delta_ids
-            or len(set(before_ids)) != 2
+            first.player_id == second.player_id
+            or players != (self.states_after[0].player_id, self.states_after[1].player_id)
+            or players != (self.deltas[0].player_id, self.deltas[1].player_id)
         ):
             raise ValueError("stamina transition participants do not agree")
+        work = self.player_workloads
         if self.schema_version == "stamina_transition.v2":
-            if tuple(workload.player_id for workload in self.player_workloads) != tuple(
-                before_ids
-            ):
+            if len(work) != 2 or (work[0].player_id, work[1].player_id) != players:
                 raise ValueError("individual workloads do not match participant order")
-        elif self.player_workloads:
+        elif work:
             raise ValueError("v1 stamina transition cannot carry individual workloads")
         expected_cause = (
             StaminaTransitionCause.RALLY_WORKLOAD
@@ -366,16 +377,7 @@ class StaminaTransition(BaseModel):
         for before, delta, after in zip(
             self.states_before, self.deltas, self.states_after, strict=True
         ):
-            for dimension in _DIMENSIONS:
-                expected = _round(
-                    _clamp(
-                        before.current(dimension) + delta.for_dimension(dimension),
-                        0,
-                        before.capacity(dimension),
-                    )
-                )
-                if after.current(dimension) != expected:
-                    raise ValueError("stamina transition delta does not match state")
+            _verify_bars(before, delta, after)
         if hash_check_deferred(self):
             return self  # The engine factory hashes this validated value.
         payload = self._hash_payload(self)

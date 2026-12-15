@@ -159,6 +159,16 @@ _CONTROL_VALUES: dict[RallyControlState, int] = {
 }
 
 
+# Absolute distance on the existing five-state control scale, 0 to 4.
+_CONTROL_DISTANCES = (
+    RallyControlTransitionKind.STAY,
+    RallyControlTransitionKind.LOCAL_SHIFT,
+    RallyControlTransitionKind.SIGNIFICANT_BREAK,
+    RallyControlTransitionKind.SIGNIFICANT_BREAK,
+    RallyControlTransitionKind.DIRECT_REVERSAL,
+)
+
+
 class RallyEffortChange(BaseModel):
     player_id: str = Field(min_length=1)
     from_level: RallyEffortLevel
@@ -199,26 +209,18 @@ class RallyControlSegment(BaseModel):
     def validate_transition(self) -> RallyControlSegment:
         values = _CONTROL_VALUES
         distance = abs(values[self.state_after] - values[self.state_before])
-        expected = (
-            RallyControlTransitionKind.STAY
-            if distance == 0
-            else RallyControlTransitionKind.LOCAL_SHIFT
-            if distance == 1
-            else RallyControlTransitionKind.DIRECT_REVERSAL
-            if distance == 4
-            else RallyControlTransitionKind.SIGNIFICANT_BREAK
-        )
-        if self.transition_kind != expected:
+        if self.transition_kind != _CONTROL_DISTANCES[distance]:
             raise ValueError("control transition kind does not match its distance")
-        player_ids = tuple(workload.player_id for workload in self.player_workloads)
-        if len(set(player_ids)) != 2:
+        a, b = self.player_workloads
+        if a.player_id == b.player_id:
             raise ValueError("control segment requires two distinct player workloads")
-        if any(change.player_id not in player_ids for change in self.effort_changes):
-            raise ValueError("effort change references a non-participant")
-        if len({change.player_id for change in self.effort_changes}) != len(
-            self.effort_changes
-        ):
-            raise ValueError("a player may change effort only once per segment")
+        if self.effort_changes:
+            players = a.player_id, b.player_id
+            changed = {change.player_id for change in self.effort_changes}
+            if not changed.issubset(players):
+                raise ValueError("effort change references a non-participant")
+            if len(changed) != len(self.effort_changes):
+                raise ValueError("a player may change effort only once per segment")
         if self.closed_rally != (self.closure_roll < self.closure_probability):
             raise ValueError("segment closure does not match its probability roll")
         return self

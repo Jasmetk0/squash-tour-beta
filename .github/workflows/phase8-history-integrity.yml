@@ -58,8 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 SQUASH_GEN2_MAX_READERS=3 SQUASH_GEN2_READ_V2=1
-          export SQUASH_GEN2_CPP_CANONICAL=on
-          for tag in A0 B1 B2 A3; do
+          for tag in A0 B1 B2 A3 B4 A5 A6 B7; do
+            case "$tag" in A0|B1|B2|A3) export SQUASH_GEN2_CPP_CANONICAL=off ;; *) export SQUASH_GEN2_CPP_CANONICAL=on ;; esac
             if [[ "$tag" == B* ]]; then variant=candidate; else variant=baseline; fi
             (
              cd "$variant"
@@ -72,18 +72,47 @@ jobs:
           import json,os,pathlib
           values=(pathlib.Path(os.environ["RUNNER_TEMP"])/"samples").read_text().splitlines()
           rows=[json.loads(r.split(" ",1)[1]) for r in values if r.startswith("P8_READER ")]
-          assert len(rows)==len([r for r in values if r.startswith("P8_REOPENED ")])==4
-          for field in ("source","review","lineage","root","response"):
+          assert len(rows)==len([r for r in values if r.startswith("P8_REOPENED ")])==8
+          for field in ("source","review","lineage","root","response","restart_proof"):
               assert len({r[field] for r in rows})==1, field
           print("P8_EXACT",rows[0]["response"])
           PY
-      - name: Read the public title of the review annotation
+      - name: Read public check metadata for the exact original experiment
         if: always()
+        shell: bash
         run: |
-          python -I - <<'PY'
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
           from urllib.request import urlopen
-          import json,re
-          with urlopen("https://sonarcloud.io/api/rules/show?key=python%3AS9152",timeout=10) as res:
-              rule=json.load(res)["rule"]
-              print("P8_REASON",re.sub("[^A-Za-z0-9 .]"," ",rule["name"])[:180])
+
+          project = "Jasmetk0_squash-tour-beta"
+          head = "642e209574408af660c8c44713e6e6133812aad9"
+
+          def report(name, **params):
+              url = "https://sonarcloud.io/api/" + name + "?" + urlencode(params)
+              try:
+                  with urlopen(url, timeout=15) as result:
+                      body = json.load(result)
+                      print(name, result.status)
+                      return body
+              except HTTPError as exc:
+                  print(name, "http", exc.code)
+              except (ValueError, URLError, TimeoutError) as exc:
+                  print(name, type(exc).__name__)
+              return {}
+
+          def slug(x):
+              return x if isinstance(x,str) and re.fullmatch(r"[a-zA-Z0-9_:.-]{1,70}",x) else "unknown"
+
+          def digest(x):
+              return hashlib.sha256(x.encode("utf8")).hexdigest()
+
+          result = report("issues/search", componentKeys=project, pullRequest="2230", resolved="false", additionalFields="rules", ps=100)
+          for rule in result.get("rules", []):
+              title = re.sub(r"[^a-zA-Z0-9 .-]", " ", rule.get("name", ""))
+              print("quality",slug(rule["key"]),title[:170])
           PY

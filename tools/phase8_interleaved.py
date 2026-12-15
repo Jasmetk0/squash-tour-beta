@@ -123,13 +123,29 @@ async def exercise(tag):
             stats["dispatch"]=dispatch
             stats["rss_kib"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             stats["child_max_kib"]=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-            print("P8_READER",json.dumps(stats),flush=True)
+            stats["mode"]=os.environ.get("SQUASH_GEN2_CPP_CANONICAL","off")
             assert len(dispatch)==(1 if tag[0]=="B" else 2)
             assert stats["transferred"]==(tag[0]=="B")
     with closing(L5Store(path)) as store, closing(L5Runtime.open(store,"run","branch",semantic=True)) as reopened:
         assert not reopened.pending and reopened.head_root==stats["root"]
         assert canonical_hash(lineage(store,reopened.run_id,reopened.branch_id))==stats["lineage"]
         assert store.db.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+    # A new runtime must perform its own cold verification, even after a transfer.
+    begin=stamp()
+    app=gen2_admin.create_gen2_admin_app(path,"run","branch")
+    routes={r.name:r.endpoint for r in app.routes if hasattr(r,"endpoint")}
+    async with app.router.lifespan_context(app):
+        current=json.loads((await routes["active"]()).body)
+        assert current["saved_head_revision_id"]==verified["saved_head_revision_id"]
+        with patch.object(workers,"run_segments",observe):
+            fresh=json.loads((await routes["verified"](current["snapshot"])).body)
+        assert fresh["complete_edition_history"] and fresh["data"]["saved"]
+        for key in ["edition_evidence","contributions","players","state","checkpoint_fingerprint","tour_fingerprint"]:
+            assert fresh["data"][key]==verified["data"][key],key
+        assert len(dispatch)==(2 if tag[0]=="B" else 3)
+        stats["restart_full"]=diff(begin)
+        stats["restart_proof"]=canonical_hash(fresh)
+    print("P8_READER",json.dumps(stats),flush=True)
     print("P8_REOPENED",tag,stats["root"])
 
 

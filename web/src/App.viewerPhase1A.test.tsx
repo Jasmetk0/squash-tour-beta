@@ -13,7 +13,7 @@ import App from './App'
 import * as client from './api/client'
 import type {
   RunPlayerDetail, RunPlayerListItem, ViewerPlayers, ViewerPlayer, ViewerCountries, ViewerCountry,
-  ViewerTournamentResult, ViewerTournamentResultPlayer
+  ViewerTournamentResult, ViewerTournamentResultPlayer, ViewerOfficialRunContext
 } from './api/types'
 import { calendarEvent, historyEvent, savedCalendar, savedHistory, savedRankings, savedRace, rankingPublication, racePublication } from './test/viewerCalendarFixtures'
 import { getModeSwitcherTarget } from './viewer/modeSwitcherRoutes'
@@ -97,6 +97,29 @@ vi.mock('./api/client', async (importOriginal) => {
   }
 })
 
+function viewerContext(productRunId: string, simulationRunId: string | null = productRunId): ViewerOfficialRunContext {
+  return {
+    product_run_id: productRunId,
+    product_run_display_name: productRunId,
+    product_run_status: 'active',
+    product_run_storage_kind: 'custom_local',
+    product_run_read_only: false,
+    official_branch_id: `${productRunId}-official`,
+    official_branch_display_name: 'Official',
+    official_branch_status: 'active',
+    official_branch_read_only: false,
+    official_branch_seed: 7,
+    legacy_simulation_run_id: simulationRunId,
+    head_checkpoint_id: 'checkpoint',
+    head_checkpoint_kind: 'week',
+    current_season: 2029,
+    current_week: 1,
+    current_event_id: null,
+    current_event_sequence: null,
+    resolution_version: 'viewer_official_branch_v1'
+  }
+}
+
 function resetApiMocks(): void {
   api.getCountriesMetadata.mockResolvedValue({ country_count: 0 })
   api.getTournamentTemplatesMetadata.mockResolvedValue({ template_count: 0 })
@@ -124,26 +147,7 @@ function resetApiMocks(): void {
       }))
     }
   })
-  api.getViewerOfficialRunContext.mockImplementation(async (productRunId: string) => ({
-    product_run_id: productRunId,
-    product_run_display_name: productRunId,
-    product_run_status: 'active',
-    product_run_storage_kind: 'custom_local',
-    product_run_read_only: false,
-    official_branch_id: `${productRunId}-official`,
-    official_branch_display_name: 'Official',
-    official_branch_status: 'active',
-    official_branch_read_only: false,
-    official_branch_seed: 7,
-    legacy_simulation_run_id: productRunId,
-    head_checkpoint_id: 'checkpoint',
-    head_checkpoint_kind: 'week',
-    current_season: 2029,
-    current_week: 1,
-    current_event_id: null,
-    current_event_sequence: null,
-    resolution_version: 'viewer_official_branch_v1'
-  }))
+  api.getViewerOfficialRunContext.mockImplementation(async (productRunId: string) => viewerContext(productRunId))
   api.getViewerRunCalendar.mockImplementation(async (run: string) => ({
     ...savedCalendar([calendarEvent({ event_id: 'E1', event_name: 'Canonical Event E1', season: '2029/30', season_week: 2 })], run),
     viewer_branch_id: `${run}-official`,
@@ -661,9 +665,15 @@ function topRankingRows(count: number): Array<Record<string, unknown>> {
   }))
 }
 
-function setTestActiveRun(productRun: string, simulationRun = productRun): void {
-  localStorage.setItem('beta_engine:viewer_active_run_id', simulationRun)
+function setTestActiveRun(productRun: string, simulationRun: string | null = productRun): void {
+  if (simulationRun === null) localStorage.removeItem('beta_engine:viewer_active_run_id')
+  else localStorage.setItem('beta_engine:viewer_active_run_id', simulationRun)
   localStorage.setItem('beta_engine:viewer_active_product_run_id', productRun)
+  // The App selector resolves the official Branch and synchronizes its legacy ID on mount.
+  if (simulationRun !== productRun) {
+    api.getViewerOfficialRunContext.mockImplementation(async (id: string) =>
+      viewerContext(id, id === productRun ? simulationRun : id))
+  }
 }
 
 function clearTestActiveRun(): void {
@@ -1044,6 +1054,7 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expect(activeRunPanel).toHaveTextContent('Current active Viewer run id: browser-run-active')
     const card = await screen.findByRole('article', { name: 'Run browser-run-active' })
     expect(within(card).getByText('Active Viewer run')).toBeInTheDocument()
+    expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('browser-run-active')
     expect(localStorage.getItem('beta_engine:viewer_active_product_run_id')).toBe('browser-run-active')
     expect(localStorage.getItem('beta_engine:viewer_active_run_id')).toBe('unrelated legacy run')
     expectNoForbiddenViewerActions()
@@ -1317,9 +1328,11 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expectNoForbiddenViewerActions()
 
     cleanup()
-    localStorage.setItem('beta_engine:viewer_active_product_run_id', 'only a Product Run')
+    setTestActiveRun('only a Product Run', null)
     renderAppAt('/viewer/predictions?playerA=P1&playerB=P2')
     expect(await screen.findByText('No active SimulationRun is selected. Player details and predictions are unavailable.')).toBeInTheDocument()
+    expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('only a Product Run')
+    expect(localStorage.getItem('beta_engine:viewer_active_run_id')).toBeNull()
     expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
     expect(api.listRunPlayers).not.toHaveBeenCalled()
     expectNoForbiddenViewerActions()
@@ -2532,7 +2545,8 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
 
       expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
       expect(screen.getByText(deferredCopy)).toBeInTheDocument()
-      const metadata = await screen.findByLabelText(`${title} source metadata`)
+      await waitFor(() => expect(screen.getByLabelText(`${title} source metadata`)).not.toHaveTextContent('Loading'))
+      const metadata = screen.getByLabelText(`${title} source metadata`)
       expect(metadata).toHaveTextContent('Active run IDphase-3al-run')
       expect(metadata).toHaveTextContent('Total country/nation count64')
       expect(metadata).toHaveTextContent('Returned/sample country count2/2')

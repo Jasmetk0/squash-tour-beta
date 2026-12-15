@@ -1,0 +1,181 @@
+{
+  "sha": "75bff666838c6036bc59af01462188196b29250c",
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    0
+  ],
+  "label": "qualify",
+  "start": "2026-12-15T09:09:23.448836+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/application/test_native_entry_qualification.py",
+    "tests/application/test_opening_main.py"
+  ],
+  "wall_s": 3.269148841001879,
+  "finish": "2026-12-15T09:09:26.718164+00:00",
+  "returncode": 0,
+  "user_s": 2.910104,
+  "sys_s": 0.207723,
+  "peak_kib": 124116,
+  "inblock": 32,
+  "oublock": 624,
+  "log_sha256": "ed4b3eaf024d00a4aba115818afc792ebed8c70db51888d54ee533a693de681f",
+  "events_sha256": "4c9d476a36290e278f444de2f47c8b11fb9c6225cef3fc651fc451a4f4a81fd5",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "4c9d476a36290e278f444de2f47c8b11fb9c6225cef3fc651fc451a4f4a81fd5",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 2.409797,
+        "ru_stime": 0.19569,
+        "ru_maxrss": 123988,
+        "ru_inblock": 32,
+        "ru_oublock": 600
+      },
+      "waited_children": {
+        "ru_utime": 0.0,
+        "ru_stime": 0.0,
+        "ru_maxrss": 0,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T09:09:23.554429+00:00",
+    "exit_code": 0,
+    "selected_cases": 65,
+    "cases_with_teardown_report": 65,
+    "collection_seconds": 1.804698810003174,
+    "test_process_wall_seconds": 2.648397010001645,
+    "test_process_runner_minutes": 0.04413995016669408,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.016093646994704613,
+      "call": 0.09820084799139295,
+      "teardown": 0.003747593014850281
+    },
+    "phase_outcomes": {
+      "setup:passed": 65,
+      "call:passed": 65,
+      "teardown:passed": 65
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/application/test_opening_main.py::test_unconfirmed_w2_slot_cannot_authorise_a_saved_draw",
+        "seconds": 0.07145384100294905
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_opening_cut_rejects_reordered_wild_cards_with_valid_authority",
+        "seconds": 0.003806994998740265
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_order_independent_cut_and_exact_calendar",
+        "seconds": 0.0036591519965440966
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_one_player_can_apply_to_two_distinct_play_weeks_in_one_slot",
+        "seconds": 0.003084984997258289
+      },
+      {
+        "node_id": "tests/application/test_opening_main.py::test_w2_restores_distinct_w1_authorities_and_detects_replacement[order]",
+        "seconds": 0.0014134929988358635
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_w5_player_still_has_turn_pro_date_after_retiring[A]",
+        "seconds": 0.0012520400014182087
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_reject_incomplete_or_foreign_slot[nonpro]",
+        "seconds": 0.001102213002013741
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_bad_concurrent_decision_rejects_complete_slot[changes4]",
+        "seconds": 0.0010475709932507016
+      },
+      {
+        "node_id": "tests/application/test_opening_main.py::test_w2_restores_distinct_w1_authorities_and_detects_replacement[authority]",
+        "seconds": 0.0010459580007591285
+      },
+      {
+        "node_id": "tests/application/test_native_entry_qualification.py::test_no_extra_q_keeps_original_main",
+        "seconds": 0.0009225219982909039
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/application/test_native_entry_qualification.py:30::case",
+        "seconds": 0.003995123992353911,
+        "setups": 25
+      },
+      {
+        "fixture": "python.py:1230::change",
+        "seconds": 0.0005356490073609166,
+        "setups": 14
+      },
+      {
+        "fixture": "python.py:1230::error",
+        "seconds": 0.00042602100438671187,
+        "setups": 13
+      },
+      {
+        "fixture": "python.py:1230::changes",
+        "seconds": 0.0003534539973770734,
+        "setups": 10
+      },
+      {
+        "fixture": "python.py:1230::case",
+        "seconds": 0.00016788399807410315,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::week",
+        "seconds": 0.00010060100248665549,
+        "setups": 3
+      },
+      {
+        "fixture": "python.py:1230::pid",
+        "seconds": 9.318000229541212e-05,
+        "setups": 3
+      },
+      {
+        "fixture": "python.py:1230::changed",
+        "seconds": 8.823299867799506e-05,
+        "setups": 3
+      }
+    ]
+  }
+}

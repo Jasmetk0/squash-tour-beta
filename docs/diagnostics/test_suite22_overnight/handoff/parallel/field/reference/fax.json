@@ -1,0 +1,192 @@
+{
+  "sha": "75bff666838c6036bc59af01462188196b29250c",
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    0
+  ],
+  "label": "fax",
+  "start": "2026-12-15T09:08:40.786121+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/experiment_gen2/test_fax_entry_lineage.py",
+    "tests/experiment_gen2/test_fax_second_season.py",
+    "tests/experiment_gen2/test_fax_w61_overlap.py"
+  ],
+  "wall_s": 42.474797597998986,
+  "finish": "2026-12-15T09:09:23.265630+00:00",
+  "returncode": 0,
+  "user_s": 37.55573,
+  "sys_s": 0.990606,
+  "peak_kib": 261796,
+  "inblock": 1648,
+  "oublock": 74416,
+  "log_sha256": "b4ec102f3016bf2b481bdc99486bc7c7209b3bed66d0c100840a78dbb7de0cee",
+  "events_sha256": "0ea97f775c4a0efa358e6edad56aae36e5253d71dd58a1f5a9732ed9038e34bd",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "0ea97f775c4a0efa358e6edad56aae36e5253d71dd58a1f5a9732ed9038e34bd",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 35.327509,
+        "ru_stime": 0.956383,
+        "ru_maxrss": 261796,
+        "ru_inblock": 1648,
+        "ru_oublock": 74376
+      },
+      "waited_children": {
+        "ru_utime": 0.0,
+        "ru_stime": 0.0,
+        "ru_maxrss": 0,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T09:08:40.960362+00:00",
+    "exit_code": 0,
+    "selected_cases": 99,
+    "cases_with_teardown_report": 99,
+    "collection_seconds": 7.693476631000522,
+    "test_process_wall_seconds": 39.74334825999904,
+    "test_process_runner_minutes": 0.6623891376666506,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 7.550546896985907,
+      "call": 21.20429692201651,
+      "teardown": 0.016888449987163767
+    },
+    "phase_outcomes": {
+      "setup:passed": 99,
+      "call:passed": 99,
+      "teardown:passed": 99
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_both_nominations_then_all_three_draws_in_either_order[False]",
+        "seconds": 6.1335892919996695
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_both_nominations_then_all_three_draws_in_either_order[True]",
+        "seconds": 5.374923039998976
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_v5_finals_remain_separate_from_v6_review",
+        "seconds": 4.029953576005937
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_second_season.py::test_series_links_geometry_hosts_and_final_cutoff",
+        "seconds": 1.7375498050023452
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_second_season.py::test_controlled_main_q_draw_and_replay_across_finals",
+        "seconds": 1.2962370589993952
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[final]",
+        "seconds": 0.9978175039977941
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[archived_notice]",
+        "seconds": 0.9843113669994636
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[duplicate_entry]",
+        "seconds": 0.8808815060037887
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_second_season.py::test_cannot_reconstruct_a_missing_or_foreign_opening[ranking]",
+        "seconds": 0.7862493640022876
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_w61_overlap.py::test_w61_rejects_incomplete_or_changed_evidence[competing]",
+        "seconds": 0.5784316360004595
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/experiment_gen2/test_fax_second_season.py:105::pair",
+        "seconds": 3.6864297419997456,
+        "setups": 2
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_fax_w61_overlap.py:177::scenario",
+        "seconds": 2.2388558789971285,
+        "setups": 47
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_fax_w61_overlap.py:140::prepared",
+        "seconds": 1.4599293589999434,
+        "setups": 1
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_fax_w61_overlap.py:250::signed_field",
+        "seconds": 0.014377783994859783,
+        "setups": 33
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.007485489997634431,
+        "setups": 13
+      },
+      {
+        "fixture": "python.py:1230::key",
+        "seconds": 0.005107522989419522,
+        "setups": 31
+      },
+      {
+        "fixture": "python.py:1230::damage",
+        "seconds": 0.0012107370021112729,
+        "setups": 36
+      },
+      {
+        "fixture": "python.py:1230::area",
+        "seconds": 0.0011560129751160275,
+        "setups": 28
+      },
+      {
+        "fixture": "python.py:1230::week",
+        "seconds": 0.0008455460010736715,
+        "setups": 21
+      },
+      {
+        "fixture": "python.py:1230::bad",
+        "seconds": 0.0007702910115767736,
+        "setups": 28
+      }
+    ]
+  }
+}

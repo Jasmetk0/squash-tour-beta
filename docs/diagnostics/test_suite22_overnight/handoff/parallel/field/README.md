@@ -1,7 +1,8 @@
 # Ověření souběhu změn testů, historie a úložiště
 
-Na druhém složeném stromu prošlo
-273 různých případů. Zachovávám i 35 samostatných výsledků před rozšířením.
+Na [další sestavě s FAX a rozšířeným úložištěm](reference/README.md)
+prošlo všech 454 případů. Tato stránka popisuje předchozí dva stromy.
+Na druhém prošlo 273 různých případů. Zachovávám i 35 samostatných výsledků před rozšířením.
 Tyto dvě sady se překrývají a každá má vlastní SHA. Jde o lokální kontrolu
 vybraných kombinací. Všechny samostatné PR vyžadují kontroly na své verzi.
 

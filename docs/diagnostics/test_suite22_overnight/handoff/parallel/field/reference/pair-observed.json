@@ -1,0 +1,55 @@
+{
+  "continued": {
+    "checkpoint": "5ae739b67eaccc4772523ed02e87628f164222ee55e139cdb70337262823f7e9",
+    "closed_seasons": [],
+    "events": 6,
+    "life_health_weeks": 6,
+    "matches": 6,
+    "rankings": 5,
+    "receipts": 17
+  },
+  "draft_versions": {
+    "restarted": [
+      21,
+      0
+    ],
+    "rollover": [
+      21,
+      7
+    ]
+  },
+  "ranking_chain": [
+    {
+      "republished_week6": "782f886f89164c5802241db2befc379f21f679ea4e3a7f850e41c15ebcf5e325",
+      "rollover": "aadcd0ef06c535a12769ebcfdbbe6fc6c62dfc1236a693235bab95652437c1a5",
+      "week5": "be0e680b601714f54c5e7b015b843612b3cf02d5e8446d1f307503bc9f0cbc48",
+      "week6": "782f886f89164c5802241db2befc379f21f679ea4e3a7f850e41c15ebcf5e325"
+    },
+    {
+      "republished_week6": "782f886f89164c5802241db2befc379f21f679ea4e3a7f850e41c15ebcf5e325",
+      "rollover": "aadcd0ef06c535a12769ebcfdbbe6fc6c62dfc1236a693235bab95652437c1a5",
+      "week5": "be0e680b601714f54c5e7b015b843612b3cf02d5e8446d1f307503bc9f0cbc48",
+      "week6": "782f886f89164c5802241db2befc379f21f679ea4e3a7f850e41c15ebcf5e325"
+    }
+  ],
+  "replay": {
+    "anchor": "not-used",
+    "head": "gen2-saved-34804a285e6f4ee6bdc544f79f58bc2b",
+    "revisions": 9,
+    "started_at": "saved-revision-64ba6c680d5747a08853a137fddef083",
+    "steps": 8
+  },
+  "rollover": {
+    "checkpoint": "886ca2d5bd5ed6c207461628a07058659aa889ee43b948b015ee4b8d57580266",
+    "closed_seasons": [
+      0
+    ],
+    "events": 7,
+    "life_health_weeks": 7,
+    "matches": 6,
+    "rankings": 6,
+    "receipts": 18
+  },
+  "saved_v2_revisions": 22,
+  "seed_sha256": "ef8a7cb3f8091a6b46b5db5ab893cfe3de72b2ac74309bea640683443f8eeb72"
+}

@@ -69,6 +69,21 @@ def verify_history(name):
     assert proof["replay"]["steps"] == 8 and proof["replay"]["revisions"] == 9
 
 
+def verify_reference(previous, earlier_ids):
+    pin = read("reference/pins")
+    assert pin["parent"] == previous["local_checkout"] and pin["parent_tree"] == previous["tree"]
+    observations = read("reference/snapshot")["pulls"]
+    for number, item in observations.items():
+        key = "2207-b" if number == "2207" else number
+        assert item["pin"] == pin["sources"][key]
+    latest = series("reference", 454)
+    assert set(earlier_ids) <= set(latest)
+    verify_history("reference")
+    left, right = read("reference/pair-observed")["ranking_chain"]
+    assert left == right and left["republished_week6"] == left["week6"]
+    assert len({left[name] for name in ("week5", "week6", "rollover")}) == 3
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Enable assertions before checking the pinned reports")
@@ -81,6 +96,7 @@ def main():
     following = series("transfer", 273)
     assert early == following[:len(early)]
     verify_history("transfer")
+    verify_reference(second, following)
     print("Local field observations verified. Every new checkout still needs its own tests.")
 
 

@@ -472,6 +472,14 @@ jobs:
           # Use the committed selector, even after npm and the stable tests have run.
           script=scripts/ci_frontend_changed.py
           proof=$(mktemp -d "$RUNNER_TEMP/frontend-diff.XXXXXXXX")
+          set -o noclobber
+          for output in selector.py expected completed; do
+            if [[ -e "$proof/$output" || -L "$proof/$output" ]]; then
+              echo "Expected a new proof directory. Running full Vitest and failing this step."
+              npm run test -- --no-passWithNoTests
+              exit 1
+            fi
+          done
           if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] ||
              ! git --no-replace-objects -C .. cat-file blob "$GITHUB_SHA:web/$script" > "$proof/selector.py" ||
              ! cmp -s "$proof/selector.py" "$script"; then

@@ -319,8 +319,36 @@ def test_committed_noop_selector_still_requires_completion(project):
     assert project.run(ok=False) == [FULL]
 
 
+@pytest.mark.parametrize("name", ["selector.py", "expected", "completed"])
+@pytest.mark.parametrize("kind", ["file", "link", "dangling"])
+def test_receipts_never_overwrite_an_occupied_path(project, tmp_path, name, kind):
+    project.prepare({"Card.tsx": "prod"}, 1)
+    directory = tmp_path / "reserved"
+    directory.mkdir()
+    target = directory / name
+    origin = tmp_path / "origin"
+    if kind == "file":
+        target.write_bytes(b"keep")
+    else:
+        if kind == "link":
+            origin.write_bytes(b"keep")
+        target.symlink_to(origin)
+    tools = tmp_path / "override"
+    tools.mkdir()
+    executable(tools / "mktemp", 'echo "$RUNNER_TEMP/reserved"')
+    path = str(tools) + os.pathsep + project.env["PATH"]
+    assert project.run(ok=False, PATH=path) == [FULL]
+    assert list(directory.iterdir()) == [target]
+    if kind == "dangling":
+        assert target.is_symlink() and not origin.exists()
+    else:
+        assert target.read_bytes() == b"keep"
+
+
 @pytest.mark.parametrize(
-    "receipt", ["b'wrong'", "sha[:-1]", "sha + b'\\n'", "sha + bytes([0])"]
+    "receipt",
+    ["b'wrong'", "sha[:-1]", "sha + b'\\n'", "sha + bytes([0])"],
+    ids=["wrong", "truncated", "appended-lf", "appended-nul"],
 )
 def test_completion_requires_exact_checkout_bytes(project, receipt):
     (project.repo / HELPER).write_text(

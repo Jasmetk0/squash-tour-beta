@@ -81,9 +81,11 @@ jobs:
           python -P -m tools.run_w52_inputs
       - name: Reject changes to tracked files
         if: always()
-        run: git diff --exit-code HEAD -- .
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- .
       - name: Retain the same-job collection and phase evidence
-        if: always()
+        if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: w52-input-${{ github.run_id }}-${{ github.run_attempt }}

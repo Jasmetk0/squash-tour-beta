@@ -13,6 +13,7 @@ MODULES = (
     "tests/api/test_native_long_run_cold_lineage.py",
     "tests/api/test_checkpoint_decode_cpu_reuse.py",
 )
+CHECKOUT = Path(__file__).resolve().parents[1]
 ROSTER = Path(__file__).with_name("w52_inputs.json")
 INPUTS = {
     "prepared_slots_w52": ("tests/api/conftest.py", "session"),
@@ -66,7 +67,7 @@ def check_environment():
     supplied = any(key.startswith("GLOBAL_SLOT_") for key in os.environ)
     require(not supplied and "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" not in os.environ,
             "A default W52 run must prepare its own input")
-    require(os.environ.keys().isdisjoint({"PYTEST_ADDOPTS", "PYTEST_PLUGINS"}),
+    require(os.environ.keys().isdisjoint({"PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DEBUG_TEMPROOT"}),
             "W52 cannot inherit pytest overrides")
 
 
@@ -154,11 +155,13 @@ def require_runner_root(root, environment):
     # environment value nor the temporary-directory cache chooses the destination.
     require(environment.get("RUNNER_TEMP") == str(root), "W52 requires the runner temporary directory")
     require(environment.get("TMPDIR") == str(root), "W52 requires an explicit runner TMPDIR")
-    require(root.samefile(gettempdir()), "W52 temporary directory cache differs from the runner")
+    require(gettempdir() == str(root), "W52 temporary directory cache differs from the runner")
+    require(not root.is_relative_to(CHECKOUT), "W52 runner temporary directory overlaps the checkout")
+    require(not CHECKOUT.is_relative_to(root), "W52 runner temporary directory contains the checkout")
 
 
 def require_private_parent(info):
-    require(not info.st_mode & stat.S_IWOTH, "W52 rejects publicly writable directories")
+    require(not info.st_mode & (stat.S_IWOTH | stat.S_IWGRP), "W52 rejects group or publicly writable directories")
     require(info.st_uid == os.geteuid(), "W52 requires a directory owned by the runner")
 
 
@@ -174,7 +177,7 @@ def main():
     require(len(sys.argv) == 1, "The W52 launcher takes no path arguments")
     output = output_directory()
     # Resolve relative test IDs and telemetry from the same checked-out repository.
-    os.chdir(Path(__file__).resolve().parents[1])
+    os.chdir(CHECKOUT)
     return run(output)
 
 

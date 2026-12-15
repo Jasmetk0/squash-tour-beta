@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 WORKFLOW = ".github/workflows/prealpha-w52-shared-input.yml"
+CLEAN = """test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+git diff --exit-code HEAD -- .
+"""
+INSTALL = """python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+python -m pip check
+"""
 QA = "python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py"
 RUN = """test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 test -n "$RUNNER_TEMP"
@@ -46,17 +52,38 @@ def require_commands(job):
     }
 
 
+def require_setup(steps):
+    checkout, python, install = steps[:3]
+    assert checkout == {
+        "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "with": {"persist-credentials": "false"},
+    }
+    assert python == {
+        "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+        "with": {
+            "python-version": "3.11",
+            "cache": "pip",
+            "cache-dependency-path": ".github/requirements/fast-ci-linux.lock.txt",
+        },
+    }
+    assert set(install) == {"name", "run"}
+    assert install["run"] == INSTALL
+
+
 def require_evidence(steps):
     assert len(steps) == 7
-    assert steps[0]["with"] == {"persist-credentials": "false"}
+    require_setup(steps)
     assert [s.get("run") for s in steps[3:5]] == [QA, RUN]
     clean, upload = steps[-2:]
     assert set(clean) == {"name", "if", "run"}
-    assert clean["if"] == upload.get("if") == "always()"
-    assert clean["run"] == "git diff --exit-code HEAD -- ."
+    assert clean["if"] == "always()"
+    assert clean["run"] == CLEAN
+    assert upload["if"] == "success()"
     assert set(upload) == {"name", "if", "uses", "with"}
-    assert upload["uses"].startswith("actions/upload-artifact@")
+    assert upload["uses"] == "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
     args = upload["with"]
+    assert set(args) == {"name", "path", "if-no-files-found", "retention-days"}
+    assert args["retention-days"] == "7"
     assert args["if-no-files-found"] == "error"
     assert args["path"] == "${{ runner.temp }}/w52-evidence/"
     assert args["name"] == "w52-input-${{ github.run_id }}-${{ github.run_attempt }}"
@@ -115,6 +142,22 @@ def test_missing_tracked_diff_or_missing_upload_is_rejected(workflow, index):
         require_evidence(steps)
 
 
+@pytest.mark.parametrize(("index", "change"), [
+    (0, {"if": "false"}),
+    (1, {"with": {"python-version": "3.12"}}),
+    (2, {"continue-on-error": "true"}),
+    (2, {"run": "python -m pip check"}),
+    (2, {"run": INSTALL + RUN}),
+    (-2, {"run": "git diff --exit-code HEAD -- ."}),
+    (-1, {"if": "always()"}),
+])
+def test_setup_head_and_successful_run_are_required_for_evidence(workflow, index, change):
+    steps = workflow["jobs"]["consumers"]["steps"]
+    steps[index].update(change)
+    with pytest.raises(AssertionError):
+        require_evidence(steps)
+
+
 def test_missing_artifact_cannot_be_downgraded_to_warning(workflow):
     steps = workflow["jobs"]["consumers"]["steps"]
     steps[-1]["with"]["if-no-files-found"] = "warn"
@@ -151,7 +194,7 @@ def test_supplied_data_or_clock_never_count_as_a_fresh_w52_run(tmp_path, monkeyp
     assert not target.exists()
 
 
-@pytest.mark.parametrize("name", ["PYTEST_ADDOPTS", "PYTEST_PLUGINS"])
+@pytest.mark.parametrize("name", ["PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DEBUG_TEMPROOT"])
 def test_inherited_overrides_cannot_mask_pytest_results(tmp_path, monkeypatch, name):
     monkeypatch.setenv(name, "--runxfail")
     with pytest.raises(ValueError, match="inherit pytest overrides"):
@@ -168,7 +211,7 @@ def test_an_override_during_import_cannot_reach_the_input(monkeypatch, name):
 
 
 def test_even_a_late_runxfail_option_stops_collection(monkeypatch):
-    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DEBUG_TEMPROOT"):
         monkeypatch.delenv(key, raising=False)
     config = SimpleNamespace(getoption=lambda key: key == "runxfail")
     with pytest.raises(ValueError, match="suppress xfail"):
@@ -227,10 +270,26 @@ def test_matching_declared_root_does_not_authorize_a_stale_cache(tmp_path, monke
         w52.output_directory()
 
 
+def test_relative_cached_root_cannot_follow_a_later_directory_change(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(w52, "gettempdir", lambda: ".")
+    with pytest.raises(ValueError, match="cache differs"):
+        w52.require_runner_root(tmp_path, {"TMPDIR": str(tmp_path), "RUNNER_TEMP": str(tmp_path)})
+
+
+@pytest.mark.parametrize("root", [ROOT, ROOT / "tests", ROOT.parent])
+def test_runner_directory_cannot_overlap_the_checkout(root, monkeypatch):
+    monkeypatch.setattr(w52, "gettempdir", lambda: str(root))
+    with pytest.raises(ValueError, match="the checkout"):
+        w52.require_runner_root(root, {"TMPDIR": str(root), "RUNNER_TEMP": str(root)})
+
+
 def test_public_or_foreign_parent_is_rejected(monkeypatch):
     monkeypatch.setattr(os, "geteuid", lambda: 10, raising=False)
     with pytest.raises(ValueError, match="publicly writable"):
         w52.require_private_parent(SimpleNamespace(st_mode=0o1777, st_uid=10))
+    with pytest.raises(ValueError, match="group"):
+        w52.require_private_parent(SimpleNamespace(st_mode=0o770, st_uid=10))
     with pytest.raises(ValueError, match="owned by the runner"):
         w52.require_private_parent(SimpleNamespace(st_mode=0o755, st_uid=11))
     w52.require_private_parent(SimpleNamespace(st_mode=0o755, st_uid=10))
@@ -247,7 +306,7 @@ def test_cached_root_does_not_authorize_an_unrelated_working_directory(tmp_path,
 
 
 def test_no_prior_evidence_is_consumed_or_overwritten(tmp_path, monkeypatch):
-    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_DEBUG_TEMPROOT"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(w52, "gettempdir", lambda: str(tmp_path))

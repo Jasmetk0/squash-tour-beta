@@ -1,0 +1,223 @@
+{
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "purpose": "Local Linux checks of cases outside default pytest or Vitest discovery. Shared machine times are diagnostic only. No hosted job, billing or Windows acceptance is inferred.",
+  "system": "Linux",
+  "architecture": "x86_64",
+  "pytest": {
+    "command": "PYTHONPATH=src:. python -m pytest -vv -o addopts=\"\" tools/tests --durations=10",
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "warnings": 31,
+    "requirements_lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "reported_seconds": 37.4,
+    "passed": [
+      "tools/tests/test_audit_earth_packages.py::test_complete_fixture_is_read_only",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[True]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[-1]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[1.5]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[100]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[None]",
+      "tools/tests/test_audit_earth_packages.py::test_missing_population_year_map_never_counts_as_complete",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+      "tools/tests/test_audit_earth_packages.py::test_missing_index_and_wrong_shape_are_explicit_errors",
+      "tools/tests/test_audit_earth_packages.py::test_duplicate_ids_invalid_path_missing_history_and_years",
+      "tools/tests/test_audit_earth_packages.py::test_duplicate_json_year_keys_are_rejected",
+      "tools/tests/test_audit_earth_packages.py::test_cli_executes_with_current_python",
+      "tools/tests/test_desktop_backup.py::test_offline_zip_preserves_saved_sqlite_config_and_owner",
+      "tools/tests/test_desktop_backup.py::test_cannot_back_up_a_running_engine_or_release_a_partial_file",
+      "tools/tests/test_desktop_backup.py::test_foreign_identity_missing_database_and_invalid_sqlite_fail_closed",
+      "tools/tests/test_desktop_backup.py::test_refuses_overwrite_inside_data_and_installed_program",
+      "tools/tests/test_desktop_backup.py::test_symlink_in_data_is_rejected_without_reading_external_file",
+      "tools/tests/test_desktop_backup.py::test_incomplete_or_corrupted_zip_manifest_is_not_trusted",
+      "tools/tests/test_desktop_backup.py::test_snapshot_includes_committed_wal_state_without_copying_wal_files",
+      "tools/tests/test_desktop_backup.py::test_archive_is_fsynced_before_it_is_published",
+      "tools/tests/test_desktop_backup.py::test_full_destination_disk_publishes_nothing_and_names_the_cause",
+      "tools/tests/test_desktop_backup.py::test_full_temporary_volume_is_not_reported_as_a_damaged_database",
+      "tools/tests/test_desktop_backup.py::test_verified_backup_restores_into_a_clean_folder_and_releases_every_file",
+      "tools/tests/test_desktop_backup.py::test_verified_backup_never_publishes_over_an_existing_destination",
+      "tools/tests/test_desktop_backup.py::test_directory_sync_failure_after_publish_reports_uncertain_durability",
+      "tools/tests/test_desktop_preview.py::test_same_build_restart_preserves_world_and_edited_packages",
+      "tools/tests/test_desktop_preview.py::test_acceptance_environment_uses_canonical_windows_keys_and_removes_host_tools",
+      "tools/tests/test_desktop_preview.py::test_foreign_build_and_unknown_data_fail_closed",
+      "tools/tests/test_desktop_preview.py::test_interrupted_seed_copy_never_publishes_identity",
+      "tools/tests/test_desktop_preview.py::test_os_lock_prevents_second_writer_and_can_be_reacquired",
+      "tools/tests/test_desktop_preview.py::test_occupied_ports_reject_before_creating_data[5173]",
+      "tools/tests/test_desktop_preview.py::test_occupied_ports_reject_before_creating_data[8000]",
+      "tools/tests/test_desktop_preview.py::test_frontend_deep_links_assets_and_private_file_boundaries",
+      "tools/tests/test_desktop_preview.py::test_build_identity_requires_complete_package",
+      "tools/tests/test_desktop_preview.py::test_shutdown_retains_data_lock_until_late_worker_has_stopped"
+    ]
+  },
+  "node": {
+    "command": "node --test --test-reporter=junit web/scripts/ciHybridBrowserImpact.test.mjs",
+    "node": "v24.19.0",
+    "reported_seconds": 5.404450423,
+    "passed": [
+      {
+        "ordinal": 1,
+        "junit_title": "native middle insertion or edit skips only unrelated hybrid browser",
+        "junit_seconds": 0.091719
+      },
+      {
+        "ordinal": 2,
+        "junit_title": "shared/initialization change cannot skip: }\nexport function getHybrid() { return request('/hybrid') }\n",
+        "junit_seconds": 0.017181
+      },
+      {
+        "ordinal": 3,
+        "junit_title": "shared/initialization change cannot skip: }\nexport function getHybrid() { return request('/hybrid') }\n",
+        "junit_seconds": 0.036434
+      },
+      {
+        "ordinal": 4,
+        "junit_title": "shared/initialization change cannot skip: port function getHybrid() { return request('/hybrid-new') }\n",
+        "junit_seconds": 0.021535
+      },
+      {
+        "ordinal": 5,
+        "junit_title": "shared/initialization change cannot skip: }\nexport function getHybrid() { return request('/hybrid') }\n",
+        "junit_seconds": 0.005218
+      },
+      {
+        "ordinal": 6,
+        "junit_title": "shared/initialization change cannot skip: () { return request('/hybrid') }\n\nfetch('/new-side-effect')\n",
+        "junit_seconds": 0.001328
+      },
+      {
+        "ordinal": 7,
+        "junit_title": "shared/initialization change cannot skip: }\n\nexport const initializeCalendarTour = request(&quot;/mutate&quot;)\n",
+        "junit_seconds": 0.013587
+      },
+      {
+        "ordinal": 8,
+        "junit_title": "native reference from unchanged shared code is not treated as isolated",
+        "junit_seconds": 0.010518
+      },
+      {
+        "ordinal": 9,
+        "junit_title": "non-isolated or reflective consumer must run: import { inspectCalendarTourRecords as other } from '../api/client'",
+        "junit_seconds": 0.002374
+      },
+      {
+        "ordinal": 10,
+        "junit_title": "non-isolated or reflective consumer must run: import * as api from '../api/client'",
+        "junit_seconds": 0.041072
+      },
+      {
+        "ordinal": 11,
+        "junit_title": "non-isolated or reflective consumer must run: export * from '../api/client'",
+        "junit_seconds": 0.002156
+      },
+      {
+        "ordinal": 12,
+        "junit_title": "non-isolated or reflective consumer must run: export { getHybrid } from '../api/client'",
+        "junit_seconds": 0.011021
+      },
+      {
+        "ordinal": 13,
+        "junit_title": "non-isolated or reflective consumer must run: import api from '../api/client'",
+        "junit_seconds": 0.001509
+      },
+      {
+        "ordinal": 14,
+        "junit_title": "non-isolated or reflective consumer must run: const api = import('../api/client')",
+        "junit_seconds": 0.091203
+      },
+      {
+        "ordinal": 15,
+        "junit_title": "non-isolated or reflective consumer must run: const api = require('../api/client')",
+        "junit_seconds": 0.001346
+      },
+      {
+        "ordinal": 16,
+        "junit_title": "non-isolated or reflective consumer must run: const api = import(moduleName)",
+        "junit_seconds": 0.009628
+      },
+      {
+        "ordinal": 17,
+        "junit_title": "normal explicit non-native import does not run irrelevant browser",
+        "junit_seconds": 0.00076
+      },
+      {
+        "ordinal": 18,
+        "junit_title": "scenario/selection/dependency changes always run: web/src/components/HybridRankingClosurePanel.tsx",
+        "junit_seconds": 0.000134
+      },
+      {
+        "ordinal": 19,
+        "junit_title": "scenario/selection/dependency changes always run: .github/workflows/prealpha-hybrid-format-browser.yml",
+        "junit_seconds": 5.2e-05
+      },
+      {
+        "ordinal": 20,
+        "junit_title": "scenario/selection/dependency changes always run: web/scripts/ciHybridBrowserImpact.mjs",
+        "junit_seconds": 3.7e-05
+      },
+      {
+        "ordinal": 21,
+        "junit_title": "scenario/selection/dependency changes always run: web/scripts/ciHybridBrowserImpact.test.mjs",
+        "junit_seconds": 3.6e-05
+      },
+      {
+        "ordinal": 22,
+        "junit_title": "scenario/selection/dependency changes always run: web/package.json",
+        "junit_seconds": 4e-05
+      },
+      {
+        "ordinal": 23,
+        "junit_title": "scenario/selection/dependency changes always run: web/package-lock.json",
+        "junit_seconds": 3.5e-05
+      },
+      {
+        "ordinal": 24,
+        "junit_title": "shared backend, arbitrary frontend and fixture changes force the full browser",
+        "junit_seconds": 0.000316
+      },
+      {
+        "ordinal": 25,
+        "junit_title": "native Tour workflows can never be skipped by this selector",
+        "junit_seconds": 0.000101
+      },
+      {
+        "ordinal": 26,
+        "junit_title": "unknown YAML, globs, malformed TS and unsupported declarations run",
+        "junit_seconds": 0.037847
+      },
+      {
+        "ordinal": 27,
+        "junit_title": "manual run, missing event/base and missing Git evidence run the browser",
+        "junit_seconds": 0.000701
+      },
+      {
+        "ordinal": 28,
+        "junit_title": "actual Git comparison handles middle insertion, rename/delete and stale/missing base",
+        "junit_seconds": 3.256506
+      },
+      {
+        "ordinal": 29,
+        "junit_title": "all real wired hybrid workflows have supported exact filters and selectors",
+        "junit_seconds": 0.043058
+      }
+    ]
+  },
+  "unittest": {
+    "module": "tools/gen2_controlled_bench/verify_evidence.py",
+    "loader": "unittest.defaultTestLoader.loadTestsFromModule",
+    "discovered": [
+      "verify_evidence.EvidenceChecks.test_change_in_ordered_evidence",
+      "verify_evidence.EvidenceChecks.test_history_accumulator",
+      "verify_evidence.EvidenceChecks.test_restart_requires_same_root_and_replay",
+      "verify_evidence.EvidenceChecks.test_worker_recovery_and_transfer"
+    ],
+    "executed": false,
+    "requires": "Verified-short trace files evidence/1B-0.jsonl, evidence/2C-0.jsonl, evidence/2C-4.jsonl and evidence/2C-8.jsonl, unavailable for this local audit."
+  }
+}

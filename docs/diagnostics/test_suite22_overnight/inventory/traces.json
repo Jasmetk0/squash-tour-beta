@@ -1,0 +1,169 @@
+{
+  "revision": {"sha": "642e209574408af660c8c44713e6e6133812aad9", "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"},
+  "scope": "Manually traced source landmarks for selected contracts. Each ordered path may omit intermediate helpers or include a conditional branch, a fixture link or an event hook. No execution frequency or equivalence claim.",
+  "site_columns": ["path", "line", "symbol"],
+  "sites": {
+    "advance": ["tests/application/test_earth_world_package_run_integration.py", 188, "_advance_empty_week"],
+    "afterInsert": ["src/beta_engine/infrastructure/db/saved_v2_hooks.py", 276, "_verify_v2_payload"],
+    "beforeInsert": ["src/beta_engine/infrastructure/db/saved_v2_hooks.py", 235, "_encode_v2_payload"],
+    "birth": ["tests/api/test_calendar_global_slots.py", 844, "test_first_global_edition_after_birth_keeps_the_actual_native_root"],
+    "boundary": ["tests/domain/test_calendar_ranking_source_history.py", 134, "test_immutable_ranking_predecessor_can_cross_a_strict_horizon_extension"],
+    "calc": ["tests/domain/test_calendar_official_ranking.py", 58, "calc"],
+    "choose": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 177, "_full_driver"],
+    "cli": ["tests/api/test_gen2_internal.py", 19, "invoke"],
+    "earth": ["tests/application/test_earth_world_package_run_integration.py", 262, "_verify_earth_post_transition_fork"],
+    "empty": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 569, "complete_empty_week"],
+    "execute": ["src/beta_engine/application/calendar_tour_service.py", 1001, "CalendarTourService.execute"],
+    "executeL5": ["src/beta_engine/experiment_gen2/runtime_l5.py", 936, "L5Runtime.execute"],
+    "executeRoute": ["src/beta_engine/api/routers/admin_calendar_tour.py", 294, "execute"],
+    "fifa": ["tests/application/test_earth_world_package_run_integration.py", 591, "test_fifa_earth_small_run_can_fork_and_continue_independently"],
+    "fork": ["src/beta_engine/application/run_branch_creation_service.py", 65, "RunBranchCreationService.create_from_saved_revision"],
+    "forkDb": ["src/beta_engine/infrastructure/db/repositories.py", 3483, "SimulationPersistenceRepository.create_branch_from_saved_revision_atomically"],
+    "forkRoute": ["src/beta_engine/api/routers/run_containers.py", 625, "create_run_branch"],
+    "gen2Execute": ["src/beta_engine/api/gen2_admin.py", 100, "create_gen2_admin_app.execute"],
+    "gen2Preview": ["src/beta_engine/api/gen2_admin.py", 91, "create_gen2_admin_app.preview"],
+    "gen2Save": ["src/beta_engine/api/gen2_admin.py", 115, "create_gen2_admin_app.save"],
+    "get": ["tests/api/test_calendar_tour_flow.py", 38, "inspect"],
+    "importL2": ["src/beta_engine/experiment_gen2/l2.py", 471, "import_run_l2"],
+    "inspect": ["src/beta_engine/application/calendar_tour_service.py", 566, "CalendarTourService.inspect"],
+    "inspectRoute": ["src/beta_engine/api/routers/admin_calendar_tour.py", 39, "inspect"],
+    "interior": ["tests/domain/test_calendar_official_ranking.py", 255, "test_old_calendar_immutability_and_new_extension_remains_explicit"],
+    "materialize": ["src/beta_engine/infrastructure/db/saved_v2_store.py", 196, "materialize"],
+    "migrate": ["src/beta_engine/experiment_gen2/internal.py", 48, "migrate"],
+    "migrateL5": ["src/beta_engine/experiment_gen2/runtime_l5.py", 1713, "migrate_from_l2"],
+    "migration": ["tests/api/test_gen2_internal.py", 64, "test_internal_gen2_migration_play_replay_and_gen1_fallback"],
+    "nativePreview": ["src/beta_engine/application/native_full_simulation.py", 739, "NativeFullSimulationDriver.preview"],
+    "nativeRun": ["src/beta_engine/application/native_full_simulation.py", 806, "NativeFullSimulationDriver.simulate_full_simulation"],
+    "nodes": ["tests/api/test_saved_v2_long_seasons.py", 55, "_assert_v2_storage"],
+    "openL5": ["src/beta_engine/experiment_gen2/runtime_l5.py", 342, "L5Runtime.open"],
+    "optIn": ["tests/api/test_saved_v2_long_seasons.py", 90, "_phase"],
+    "optSeed": ["tests/api/conftest.py", 54, "prepared_slots_v2"],
+    "parser": ["tests/infrastructure/test_native_runtime_canonical_single_pass.py", 55, "test_actual_native_w52_server_and_paired_runtime_parser"],
+    "partial": ["tests/api/test_calendar_global_slots.py", 1250, "test_restore_partial_slot_retains_accepted_result_and_exact_retry"],
+    "payload": ["src/beta_engine/experiment_gen2/migrate.py", 32, "_production_payload_text"],
+    "post": ["tests/api/test_calendar_tour_flow.py", 59, "execute"],
+    "preflight": ["src/beta_engine/application/run_saved_revision_restore_service.py", 41, "RunSavedRevisionRestoreService.preview_current_branch_restore"],
+    "preflightRoute": ["src/beta_engine/api/routers/run_containers.py", 860, "preview_saved_revision_restore"],
+    "preview": ["src/beta_engine/application/calendar_tour_service.py", 989, "CalendarTourService.preview"],
+    "previewL2": ["src/beta_engine/experiment_gen2/runtime_l2.py", 795, "L2Runtime.preview"],
+    "previewRoute": ["src/beta_engine/api/routers/admin_calendar_tour.py", 279, "preview"],
+    "ranking": ["src/beta_engine/domain/rankings/calendar_official.py", 178, "calculate_calendar_official_ranking"],
+    "reopen": ["tests/api/test_saved_v2_long_seasons.py", 157, "_restarted_inspection"],
+    "restore": ["tests/api/test_calendar_population_sporting_checkpoint.py", 64, "restore"],
+    "restoreBranch": ["src/beta_engine/application/run_saved_revision_restore_service.py", 54, "RunSavedRevisionRestoreService.restore_current_branch"],
+    "restoreDb": ["src/beta_engine/infrastructure/db/repositories.py", 5478, "SimulationPersistenceRepository.restore_branch_saved_revision_atomically"],
+    "restoreRoute": ["src/beta_engine/api/routers/run_containers.py", 889, "restore_saved_revision"],
+    "restoreSave": ["tests/api/test_saved_v2_long_seasons.py", 140, "_restore_and_save"],
+    "resultHash": ["tests/api/test_calendar_global_slots.py", 517, "test_tournament_result_hash_reuses_only_identical_match_encodings"],
+    "resume": ["tests/api/test_native_full_simulation_tasks.py", 81, "resume"],
+    "reviewed": ["tests/api/test_native_full_simulation_tasks.py", 45, "reviewed"],
+    "rollover": ["tests/api/test_native_full_simulation_tasks.py", 186, "test_native_task_actual_match_points_all_weeks_and_real_season_rollover"],
+    "save": ["tests/api/test_calendar_tour_flow.py", 74, "save_tour"],
+    "saveDb": ["src/beta_engine/infrastructure/db/repositories.py", 6568, "SimulationPersistenceRepository.save_viewer_branch_selection_atomically"],
+    "saveL5": ["src/beta_engine/experiment_gen2/runtime_l5.py", 1307, "L5Runtime.save"],
+    "saveRoute": ["src/beta_engine/api/routers/admin_calendar_tour.py", 332, "save"],
+    "saveTour": ["src/beta_engine/application/run_working_draft_service.py", 366, "RunWorkingDraftService.save_calendar_tour"],
+    "saved": ["tests/api/test_saved_v2_long_seasons.py", 168, "test_saved_v2_two_closed_seasons_save_restart_restore"],
+    "season": ["tests/api/test_saved_v2_long_seasons.py", 135, "_scenario"],
+    "seed": ["tests/api/conftest.py", 11, "prepared_slots_w52"],
+    "slots": ["tests/api/conftest.py", 34, "prepared_slots"],
+    "spawn": ["tests/api/test_saved_v2_long_seasons.py", 66, "_in_fresh_process"],
+    "start": ["tests/api/test_native_full_simulation_tasks.py", 73, "start"],
+    "taskGet": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 2651, "get_full_simulation_tasks"],
+    "taskPreview": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 2522, "preview_native_full_simulation"],
+    "taskResume": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 2664, "continue_full_simulation_task"],
+    "taskStart": ["src/beta_engine/api/routers/admin_authoritative_simulation.py", 2632, "start_full_simulation_task"],
+    "terminal": ["tests/application/test_native_terminal_tournament_index.py", 161, "test_actual_seven_week_worker_real_match_save_season_restart_unchanged"],
+    "wait": ["tests/api/test_native_full_simulation_tasks.py", 58, "wait"],
+    "weekConfirm": ["src/beta_engine/api/routers/admin_week_transitions.py", 104, "confirm_week_transition"],
+    "weekPreview": ["src/beta_engine/api/routers/admin_week_transitions.py", 61, "preview_derived_week_transition"],
+    "wide": ["tests/api/test_native_season_archive_wide.py", 137, "test_two_closed_seasons_archive_compare_extend_and_restart"],
+    "workerInspect": ["src/beta_engine/application/full_simulation_tasks.py", 459, "inspect_tasks"],
+    "workerRun": ["src/beta_engine/application/full_simulation_tasks.py", 858, "FullSimulationTaskWorker._run_leased"],
+    "workerStart": ["src/beta_engine/application/full_simulation_tasks.py", 523, "FullSimulationTaskWorker.start"]
+  },
+  "contracts": [
+    {
+      "test_sites": ["wide", "saved"],
+      "source_paths": [
+        ["saved", "spawn", "optIn", "season", "wide"],
+        ["get", "inspectRoute", "inspect"],
+        ["post", "previewRoute", "preview"],
+        ["post", "executeRoute", "execute"],
+        ["save", "get"],
+        ["save", "saveRoute", "saveTour", "saveDb"],
+        ["saveDb", "beforeInsert", "afterInsert"],
+        ["saved", "nodes"],
+        ["saved", "spawn", "optIn", "reopen"]
+      ],
+      "retain": "Stock W6/W52/W61/W80 archive, comparison, extension and restart. Saved v2 repeats it in a new interpreter with the storage switch, then checks envelopes, every node digest, lineage and reopen. Only play and transition repeat Execute in post. At this pin save makes independent reads before and after the POST."
+    },
+    {
+      "test_sites": ["saved", "partial"],
+      "source_paths": [
+        ["saved", "spawn", "optIn", "restoreSave", "restore"],
+        ["partial", "restore"],
+        ["restore", "preflightRoute", "preflight"],
+        ["restore", "restoreRoute", "restoreBranch", "restoreDb"],
+        ["restoreSave", "post"],
+        ["restoreSave", "save"]
+      ],
+      "retain": "Preflight and explicit confirmed Restore bind head, draft and viewer. The long scenario requires sporting and Tour content on the restored revision, another transition and Save, unchanged prefix and two additions. The independent partial-slot scenario retains an accepted result and exact retry."
+    },
+    {
+      "test_sites": ["migration"],
+      "source_paths": [
+        ["migration", "seed"],
+        ["migration", "cli", "migrate"],
+        ["migrate", "inspect"],
+        ["migrate", "importL2", "payload", "materialize"],
+        ["migrate", "migrateL5", "openL5"],
+        ["gen2Preview", "previewL2"],
+        ["gen2Execute", "executeL5"],
+        ["gen2Save", "saveL5"]
+      ],
+      "retain": "Dirty input refusal, immutable W52 source, clean exact head, first-slot stock oracle, competing journal, stale Save refusal, replay and Gen I fallback. Materialization applies only to a Saved v2 envelope. The positive seed alone cannot establish both formats. L5 inherits L2 preview. The L2 import and L5 reopen are distinct obligations."
+    },
+    {
+      "test_sites": ["fifa"],
+      "source_paths": [
+        ["fifa", "earth", "advance", "empty"],
+        ["advance", "weekPreview"],
+        ["advance", "weekConfirm"],
+        ["earth", "forkRoute", "fork", "forkDb"]
+      ],
+      "retain": "The eight-player test advances the source to Week 2 before the split, reopens SQLite, forks, advances only the target to Week 3 and checks source isolation. No post-split source advance, Restore or fresh interpreter is established by this scenario."
+    },
+    {
+      "test_sites": ["rollover", "terminal", "parser"],
+      "source_paths": [
+        ["terminal", "rollover"],
+        ["parser", "rollover"],
+        ["rollover", "reviewed", "taskPreview", "nativePreview"],
+        ["rollover", "start", "taskStart", "choose"],
+        ["taskStart", "workerStart"],
+        ["workerRun", "nativeRun"],
+        ["start", "wait", "taskGet", "workerInspect"],
+        ["resume", "taskResume"]
+      ],
+      "retain": "The stock task exercises real matches, 220 points, checkpoint decisions and season rollover. Repeated start must return the same acknowledgment. The nested W7 terminal projection and W52 runtime parser comparisons apply different probes to the same worker scenario. Calls inside tests issue no additional pytest IDs."
+    },
+    {
+      "test_sites": ["resultHash", "birth"],
+      "source_paths": [
+        ["resultHash", "optSeed"],
+        ["birth"],
+        ["partial", "slots", "seed"]
+      ],
+      "retain": "In global slots, 26 of 28 cases use prepared_slots, which can accept a supplied database and only requests the W52 seed on its ordinary W52 branch. The hash test uses prepared_slots_v2, built at W52 unless a separate database is supplied. Birth constructs RunCalendar(52, 1, 2030, 3) directly. GLOBAL_SLOT_CALENDAR alone cannot vary either case."
+    },
+    {
+      "test_sites": ["interior", "boundary"],
+      "source_paths": [
+        ["interior", "calc", "ranking"],
+        ["boundary", "ranking"]
+      ],
+      "retain": "W52/W61/W80 within-season continuation and rollover both preserve predecessor JSON and fingerprint across strict horizon extension. Retain the distinct offsets, skipped-week and rebasing refusals, and rejection of an in-range target on a shorter descendant clock."
+    }
+  ]
+}

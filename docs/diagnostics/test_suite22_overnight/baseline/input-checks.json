@@ -1,0 +1,2485 @@
+{
+  "repo": "Jasmetk0/squash-tour-beta",
+  "source": "GitHub PRs, branch ref and Checks API. Latest check per service and job name on exact source SHA. No status is inherited from another checkout.",
+  "from": "2026-12-15 02:11:58 UTC",
+  "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+  "snapshots": [
+    {
+      "target": "buuk",
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "checks": [
+        {
+          "id": 152074563192,
+          "name": "Upload Results",
+          "result": "success",
+          "completed": "2026-12-14T22:22:47Z",
+          "run": 49407006896
+        },
+        {
+          "id": 152071773246,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T22:20:06Z",
+          "run": 49407006896
+        },
+        {
+          "id": 152071773222,
+          "name": "Analyze (c-cpp)",
+          "result": "success",
+          "completed": "2026-12-14T22:19:04Z",
+          "run": 49407006896
+        },
+        {
+          "id": 152071773205,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T22:19:00Z",
+          "run": 49407006896
+        },
+        {
+          "id": 152071772838,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T22:22:20Z",
+          "run": 49407006896
+        },
+        {
+          "id": 152032191759,
+          "name": "SonarCloud Code Analysis",
+          "result": "failure",
+          "completed": "2026-12-14T21:21:30Z"
+        },
+        {
+          "id": 152029732979,
+          "name": "update-pip-graph",
+          "result": "success",
+          "completed": "2026-12-14T21:18:55Z",
+          "run": 49395185118
+        },
+        {
+          "id": 152029639748,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T21:20:08Z",
+          "run": 49395158016
+        },
+        {
+          "id": 152029639723,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T21:20:58Z",
+          "run": 49395158016
+        },
+        {
+          "id": 152029638999,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T21:18:51Z",
+          "run": 49395158016
+        }
+      ]
+    },
+    {
+      "target": 2177,
+      "sha": "038348c85d13369fbbd9b2c5f1c0adb5c29e003b",
+      "head": "docs/gen2-phase3-continuity-20261213",
+      "base": "buuk",
+      "base_sha": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_reported": "e9ba9f41659c18754cc6b60a3e8441ea9fcc2e5f",
+      "checks": [
+        {
+          "id": 152071190055,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T22:17:19Z"
+        },
+        {
+          "id": 152070368445,
+          "name": "CodeQL",
+          "result": "success",
+          "completed": "2026-12-14T22:16:10Z"
+        },
+        {
+          "id": 152070211224,
+          "name": "Backend PR critical",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070211107,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070210289,
+          "name": "Backend preflight",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070209607,
+          "name": "Backend critical shard ${{ matrix.partition }}",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070209272,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070208856,
+          "name": "Focused backend preflight",
+          "result": "skipped",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070206501,
+          "name": "Docs-only quick check",
+          "result": "success",
+          "completed": "2026-12-14T22:15:58Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152070037386,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T22:15:54Z",
+          "run": 49406518830
+        },
+        {
+          "id": 152069986885,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T22:16:18Z",
+          "run": 49406502435
+        },
+        {
+          "id": 152069986848,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T22:17:48Z",
+          "run": 49406502435
+        },
+        {
+          "id": 152069986418,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T22:19:31Z",
+          "run": 49406502435
+        },
+        {
+          "id": 152069977003,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "success",
+          "completed": "2026-12-14T22:16:16Z"
+        }
+      ]
+    },
+    {
+      "target": 2191,
+      "sha": "81548c45d1650e551aea5a1be91559d00361038b",
+      "head": "docs/gen2-roadmap-owner-decisions-20261214",
+      "base": "buuk",
+      "base_sha": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_reported": "0fde9b779228525d5d120085b0506b851295ac6d",
+      "checks": [
+        {
+          "id": 152052769497,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T21:50:32Z"
+        },
+        {
+          "id": 152051316445,
+          "name": "CodeQL",
+          "result": "success",
+          "completed": "2026-12-14T21:48:33Z"
+        },
+        {
+          "id": 152051037180,
+          "name": "Backend critical shard ${{ matrix.partition }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051036136,
+          "name": "Backend PR critical",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051035802,
+          "name": "Focused backend preflight",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051035710,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051034311,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051033815,
+          "name": "Backend preflight",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152051031611,
+          "name": "Docs-only quick check",
+          "result": "success",
+          "completed": "2026-12-14T21:48:07Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152050867025,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T21:48:02Z",
+          "run": 49401110734
+        },
+        {
+          "id": 152050834536,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T21:48:38Z",
+          "run": 49401099462
+        },
+        {
+          "id": 152050834314,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T21:49:51Z",
+          "run": 49401099462
+        },
+        {
+          "id": 152050833759,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T21:50:39Z",
+          "run": 49401099462
+        },
+        {
+          "id": 152050822133,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "success",
+          "completed": "2026-12-14T21:48:33Z"
+        }
+      ]
+    },
+    {
+      "target": 2189,
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "head": "work/phase6-unified-20261214",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "merge_reported": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "checks": [
+        {
+          "id": 152036984323,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "failure",
+          "completed": "2026-12-14T21:32:33Z"
+        },
+        {
+          "id": 151892914876,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T18:10:36Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879271127,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T17:52:05Z"
+        },
+        {
+          "id": 151879227901,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T18:09:07Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879226337,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T18:07:39Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225801,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T18:02:05Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225687,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T18:06:27Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225675,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T18:08:15Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225668,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T18:09:44Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225656,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T18:05:09Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225652,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T18:05:55Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225596,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T18:08:24Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225592,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T18:10:27Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225576,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T18:05:06Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225544,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T18:07:39Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225539,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T18:08:15Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151879225150,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T17:52:02Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877399408,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:35Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877399134,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:35Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877396374,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T17:52:02Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877396125,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T17:51:11Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877396064,
+          "name": "Frontend build + critical tests",
+          "result": "success",
+          "completed": "2026-12-14T17:50:56Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877350973,
+          "name": "FAX 1000 players / 80 Editions / actual Entry / SQLite reopen",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474833
+        },
+        {
+          "id": 151877338704,
+          "name": "Global slots W${{ matrix.width }} / every actual week / real Season Transition",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:22Z",
+          "run": 49352474826
+        },
+        {
+          "id": 151877337102,
+          "name": "Saved Branch review / actual HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474860
+        },
+        {
+          "id": 151877334002,
+          "name": "Native birth Week/Season / ${{ matrix.case }} / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474827
+        },
+        {
+          "id": 151877320603,
+          "name": "Native fork / public Tour Save restore and restart",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474860
+        },
+        {
+          "id": 151877320226,
+          "name": "Saved Branch review / real Chromium CS EN",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474860
+        },
+        {
+          "id": 151877313918,
+          "name": "Native birth readiness / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475579
+        },
+        {
+          "id": 151877308802,
+          "name": "Native task Save / final closure / recovery / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475352
+        },
+        {
+          "id": 151877306844,
+          "name": "Native Full Simulation / actual Admin Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475352
+        },
+        {
+          "id": 151877306384,
+          "name": "Global final-week closing / separate approvals / restart / extension once",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:22Z",
+          "run": 49352474826
+        },
+        {
+          "id": 151877306169,
+          "name": "Native future source epochs / actual Tour and MatchEngine / SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474827
+        },
+        {
+          "id": 151877305196,
+          "name": "Native worker ${{ matrix.calendar }} / match / points / real Season Transition",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475352
+        },
+        {
+          "id": 151877304059,
+          "name": "Real hybrid Week 1-2 / SQLite restart / second Full Simulation worker",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474832
+        },
+        {
+          "id": 151877295770,
+          "name": "browser",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474828
+        },
+        {
+          "id": 151877294387,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart${{ (((matrix.mode == 'withdrawal') && ' / W-O') || '') }}",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474834
+        },
+        {
+          "id": 151877241545,
+          "name": "Global slots W${{ matrix.width }} / real CS EN Chromium / SQLite restart",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:22Z",
+          "run": 49352474826
+        },
+        {
+          "id": 151877241031,
+          "name": "Global slots W${{ matrix.width }} / order / Save / retry / native fork / worker",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:22Z",
+          "run": 49352474826
+        },
+        {
+          "id": 151877235698,
+          "name": "Week-61 human Save / same Full Simulation parent / real SQLite restart",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474848
+        },
+        {
+          "id": 151877234057,
+          "name": "Canonical BEFORE final / AFTER closure / closed page / CS-EN / frozen evidence",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475507
+        },
+        {
+          "id": 151877233135,
+          "name": "Native future prospect epoch Admin / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475579
+        },
+        {
+          "id": 151877232775,
+          "name": "Native Tour W${{ matrix.width }} / ${{ matrix.players }} players",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475579
+        },
+        {
+          "id": 151877231895,
+          "name": "Season rollover and next-season Edition / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475550
+        },
+        {
+          "id": 151877231295,
+          "name": "Native post-intake competition / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475579
+        },
+        {
+          "id": 151877231049,
+          "name": "Real server task / closed page / SIGKILL / explicit recovery / deterministic replay",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474846
+        },
+        {
+          "id": 151877230680,
+          "name": "Native post-intake Tour / ${{ matrix.case }} / real HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474827
+        },
+        {
+          "id": 151877229587,
+          "name": "Real pause / idempotent retry / Task Center / same-parent resume",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475312
+        },
+        {
+          "id": 151877229493,
+          "name": "Canonical Q/Main ${{ matrix.size }} / partial Save restart / real HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474827
+        },
+        {
+          "id": 151877229367,
+          "name": "Native groups W${{ matrix.width }} / actual HTTP SQLite MatchEngine",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474834
+        },
+        {
+          "id": 151877229275,
+          "name": "Actual group Run/Save/Edition after SQLite restart",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474872
+        },
+        {
+          "id": 151877229125,
+          "name": "Final-week Edition / Closing / restart / extension ${{ matrix.calendar }}",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475352
+        },
+        {
+          "id": 151877229094,
+          "name": "Two SQLite restarts / same second Full Simulation task",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474841
+        },
+        {
+          "id": 151877229074,
+          "name": "Original Full Simulation worker / real hybrid sporting / Week 2 / SQLite restart",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352475375
+        },
+        {
+          "id": 151877228657,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T17:49:34Z",
+          "run": 49352475009
+        },
+        {
+          "id": 151877228298,
+          "name": "Native fork baseline / atomic SQLite staging",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474860
+        },
+        {
+          "id": 151877228057,
+          "name": "Native readers / real Chromium / ${{ matrix.script }}",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474835
+        },
+        {
+          "id": 151877227596,
+          "name": "Native Tour signed restore / real HTTP / SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474827
+        },
+        {
+          "id": 151877227457,
+          "name": "Native readers / two full seasons / ${{ matrix.clock }}",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474835
+        },
+        {
+          "id": 151877227432,
+          "name": "Native FAX ${{ matrix.scenario }} / ${{ ((matrix.probe && 'checkpoint diagnosis') || 'Week Transition') }} / ${{ matrix.resume }} cold resume",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474833
+        },
+        {
+          "id": 151877227288,
+          "name": "Native fork / born-player draft and historical sources",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474860
+        },
+        {
+          "id": 151877226585,
+          "name": "Native readers / real HTTP SQLite / ${{ matrix.case }}",
+          "result": "skipped",
+          "completed": "2026-12-14T17:49:21Z",
+          "run": 49352474835
+        },
+        {
+          "id": 151877226490,
+          "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "result": "success",
+          "completed": "2026-12-14T17:54:52Z",
+          "run": 49352474868
+        },
+        {
+          "id": 151877226421,
+          "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "result": "success",
+          "completed": "2026-12-14T17:52:44Z",
+          "run": 49352474868
+        },
+        {
+          "id": 151877226128,
+          "name": "Two real knockout Editions across two Signed Seasons and SQLite restarts",
+          "result": "success",
+          "completed": "2026-12-14T17:53:40Z",
+          "run": 49352475391
+        },
+        {
+          "id": 151877225831,
+          "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "result": "success",
+          "completed": "2026-12-14T17:53:23Z",
+          "run": 49352474868
+        },
+        {
+          "id": 151877225697,
+          "name": "Entry timing / real Chromium CS EN Save restart",
+          "result": "success",
+          "completed": "2026-12-14T17:50:54Z",
+          "run": 49352475438
+        },
+        {
+          "id": 151877225059,
+          "name": "All 80 original FAX source Editions against production native executor",
+          "result": "success",
+          "completed": "2026-12-14T17:49:41Z",
+          "run": 49352474874
+        },
+        {
+          "id": 151877224501,
+          "name": "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T17:54:53Z",
+          "run": 49352474886
+        },
+        {
+          "id": 151877224255,
+          "name": "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          "result": "success",
+          "completed": "2026-12-14T17:53:19Z",
+          "run": 49352474849
+        },
+        {
+          "id": 151877224211,
+          "name": "integration",
+          "result": "success",
+          "completed": "2026-12-14T17:51:43Z",
+          "run": 49352474844
+        },
+        {
+          "id": 151877223590,
+          "name": "All 80 source Main and Q section graphs, no player fabrication",
+          "result": "success",
+          "completed": "2026-12-14T17:50:43Z",
+          "run": 49352474861
+        },
+        {
+          "id": 151877176137,
+          "name": "backup",
+          "result": "success",
+          "completed": "2026-12-14T17:52:11Z",
+          "run": 49352462480
+        },
+        {
+          "id": 151877176074,
+          "name": "browser",
+          "result": "success",
+          "completed": "2026-12-14T17:51:56Z",
+          "run": 49352462480
+        },
+        {
+          "id": 151877175512,
+          "name": "focused",
+          "result": "success",
+          "completed": "2026-12-14T17:52:42Z",
+          "run": 49352462480
+        },
+        {
+          "id": 151877152554,
+          "name": "reference",
+          "result": "success",
+          "completed": "2026-12-14T19:54:09Z",
+          "run": 49352456193
+        }
+      ]
+    },
+    {
+      "target": 2190,
+      "sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "head": "work/phase6-week2-reuse-20261214",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "merge_reported": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "checks": [
+        {
+          "id": 152040985813,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "success",
+          "completed": "2026-12-14T21:34:37Z"
+        },
+        {
+          "id": 151805573069,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T16:16:52Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151790778251,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T15:56:56Z"
+        },
+        {
+          "id": 151789656519,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T15:56:20Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654525,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T16:12:56Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654394,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T16:06:44Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654385,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T16:12:34Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654340,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T16:12:56Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654312,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T16:13:15Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654297,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T16:04:53Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654268,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T16:13:12Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654255,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T16:13:17Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654202,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T16:13:43Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654185,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T16:16:39Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654159,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T16:16:03Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654136,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T16:10:55Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151789654126,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T16:15:56Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151788084260,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T15:54:18Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151788084038,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T15:54:18Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151788083390,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T15:54:18Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151788080663,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T15:56:20Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151788080184,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T15:55:13Z",
+          "run": 49327686198
+        },
+        {
+          "id": 151787922651,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T15:54:17Z",
+          "run": 49327686198
+        }
+      ]
+    },
+    {
+      "target": 2192,
+      "sha": "71b859334d787f19433ae9d0016e545d54909a3d",
+      "head": "work/gen2-foundation-integration-20261214",
+      "base": "buuk",
+      "base_sha": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "merge_reported": "642e209574408af660c8c44713e6e6133812aad9",
+      "checks": [
+        {
+          "id": 151997556810,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T20:33:14Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982313095,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T20:32:30Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982313044,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T20:32:13Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312915,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T20:30:20Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312820,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T20:33:06Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312813,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T20:31:38Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312775,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T20:28:40Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312751,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T20:24:48Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312749,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T20:28:07Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312680,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T20:30:45Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312672,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T20:28:01Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312655,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T20:27:29Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312628,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T20:30:20Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151982312603,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T20:27:56Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151981713605,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T20:11:18Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151981119307,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T20:10:28Z"
+        },
+        {
+          "id": 151980002016,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T20:08:56Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151980001677,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T20:08:56Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151979998046,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T20:11:18Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151979997855,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T20:12:07Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151979997589,
+          "name": "Frontend build + critical tests",
+          "result": "success",
+          "completed": "2026-12-14T20:10:38Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151979788990,
+          "name": "CodeQL",
+          "result": "success",
+          "completed": "2026-12-14T20:08:44Z"
+        },
+        {
+          "id": 151979356591,
+          "name": "Canonical Q/Main 32 / partial Save restart / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:21:25Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356448,
+          "name": "Native birth Week/Season / earth / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:15:39Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356444,
+          "name": "Native birth Week/Season / readiness / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:14:55Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356397,
+          "name": "Native birth Week/Season / preserves_actual / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:15:44Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356350,
+          "name": "Canonical Q/Main ranked-gold / partial Save restart / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:20:16Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356333,
+          "name": "Canonical Q/Main 24 / partial Save restart / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:17:40Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356330,
+          "name": "Native Tour signed restore / real HTTP / SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:18:19Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356309,
+          "name": "Native birth Week/Season / fax / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:13:33Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356308,
+          "name": "Native birth Week/Season / short_year / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:12:44Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356155,
+          "name": "Native post-intake Tour / extended / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:15:58Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356104,
+          "name": "Native future source epochs / actual Tour and MatchEngine / SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:18:47Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356096,
+          "name": "Native birth Week/Season / extended / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:16:07Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979356049,
+          "name": "Native post-intake Tour / earth / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:14:14Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979355392,
+          "name": "Native post-intake Tour / fax / real HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:12:37Z",
+          "run": 49381009570
+        },
+        {
+          "id": 151979354495,
+          "name": "Native groups W61 / actual HTTP SQLite MatchEngine",
+          "result": "success",
+          "completed": "2026-12-14T20:31:46Z",
+          "run": 49381009267
+        },
+        {
+          "id": 151979354401,
+          "name": "Native groups W52 / actual HTTP SQLite MatchEngine",
+          "result": "success",
+          "completed": "2026-12-14T20:29:00Z",
+          "run": 49381009267
+        },
+        {
+          "id": 151979354399,
+          "name": "Native groups W80 / actual HTTP SQLite MatchEngine",
+          "result": "success",
+          "completed": "2026-12-14T20:25:16Z",
+          "run": 49381009267
+        },
+        {
+          "id": 151979354323,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart",
+          "result": "success",
+          "completed": "2026-12-14T20:11:42Z",
+          "run": 49381009267
+        },
+        {
+          "id": 151979354318,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T20:08:56Z",
+          "run": 49381009552
+        },
+        {
+          "id": 151979354072,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart / W-O",
+          "result": "success",
+          "completed": "2026-12-14T20:11:17Z",
+          "run": 49381009267
+        },
+        {
+          "id": 151979353643,
+          "name": "integration",
+          "result": "success",
+          "completed": "2026-12-14T20:12:03Z",
+          "run": 49381009744
+        },
+        {
+          "id": 151979353603,
+          "name": "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          "result": "success",
+          "completed": "2026-12-14T20:13:04Z",
+          "run": 49381009616
+        },
+        {
+          "id": 151979353375,
+          "name": "Native fork baseline / atomic SQLite staging",
+          "result": "success",
+          "completed": "2026-12-14T20:12:10Z",
+          "run": 49381009150
+        },
+        {
+          "id": 151979352949,
+          "name": "Native fork / public Tour Save restore and restart",
+          "result": "success",
+          "completed": "2026-12-14T20:13:04Z",
+          "run": 49381009150
+        },
+        {
+          "id": 151979352837,
+          "name": "Saved Branch review / real Chromium CS EN",
+          "result": "success",
+          "completed": "2026-12-14T20:12:09Z",
+          "run": 49381009150
+        },
+        {
+          "id": 151979352697,
+          "name": "Saved Branch review / actual HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:15:08Z",
+          "run": 49381009150
+        },
+        {
+          "id": 151979352595,
+          "name": "Saved v2 / two closed seasons / w52",
+          "result": "success",
+          "completed": "2026-12-14T20:54:13Z",
+          "run": 49381009290
+        },
+        {
+          "id": 151979352554,
+          "name": "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:15:48Z",
+          "run": 49381009325
+        },
+        {
+          "id": 151979352466,
+          "name": "Season rollover and next-season Edition / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:12:08Z",
+          "run": 49381009198
+        },
+        {
+          "id": 151979352406,
+          "name": "Saved v2 / two closed seasons / w80",
+          "result": "success",
+          "completed": "2026-12-14T21:04:57Z",
+          "run": 49381009290
+        },
+        {
+          "id": 151979352161,
+          "name": "Native fork / born-player draft and historical sources",
+          "result": "success",
+          "completed": "2026-12-14T20:09:36Z",
+          "run": 49381009150
+        },
+        {
+          "id": 151979351784,
+          "name": "Final-week Edition / Closing / restart / extension two_editions",
+          "result": "success",
+          "completed": "2026-12-14T20:14:15Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351726,
+          "name": "Final-week Edition / Closing / restart / extension short-original",
+          "result": "success",
+          "completed": "2026-12-14T20:15:21Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351648,
+          "name": "Saved v2 / two closed seasons / w61",
+          "result": "success",
+          "completed": "2026-12-14T20:54:56Z",
+          "run": 49381009290
+        },
+        {
+          "id": 151979351612,
+          "name": "Native worker short / match / points / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:13:40Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351604,
+          "name": "Final-week Edition / Closing / restart / extension short-fork",
+          "result": "success",
+          "completed": "2026-12-14T20:14:38Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351591,
+          "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "result": "success",
+          "completed": "2026-12-14T20:11:22Z",
+          "run": 49381009431
+        },
+        {
+          "id": 151979351491,
+          "name": "FAX 1000 players / 80 Editions / actual Entry / SQLite reopen",
+          "result": "success",
+          "completed": "2026-12-14T20:09:36Z",
+          "run": 49381009258
+        },
+        {
+          "id": 151979351456,
+          "name": "Final-week Edition / Closing / restart / extension w52",
+          "result": "success",
+          "completed": "2026-12-14T20:18:11Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351450,
+          "name": "Native worker w52 / match / points / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:17:46Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351435,
+          "name": "Saved Branch archive / real Chromium + SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:11:02Z",
+          "run": 49381009294
+        },
+        {
+          "id": 151979351418,
+          "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "result": "success",
+          "completed": "2026-12-14T20:12:31Z",
+          "run": 49381009431
+        },
+        {
+          "id": 151979351383,
+          "name": "Final-week Edition / Closing / restart / extension w80",
+          "result": "success",
+          "completed": "2026-12-14T20:23:35Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351370,
+          "name": "Native worker w61 / match / points / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:16:57Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351214,
+          "name": "Native Full Simulation / actual Admin Chromium",
+          "result": "success",
+          "completed": "2026-12-14T20:10:34Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351110,
+          "name": "Real Saved roster / Chromium / SQLite / private-field guards",
+          "result": "success",
+          "completed": "2026-12-14T20:09:19Z",
+          "run": 49381009147
+        },
+        {
+          "id": 151979351109,
+          "name": "Native worker w80 / match / points / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:19:36Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979351024,
+          "name": "Final-week Edition / Closing / restart / extension w61",
+          "result": "success",
+          "completed": "2026-12-14T20:15:30Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979350808,
+          "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+          "result": "success",
+          "completed": "2026-12-14T20:11:59Z",
+          "run": 49381009431
+        },
+        {
+          "id": 151979350763,
+          "name": "Native Tour W80 / 1000 players",
+          "result": "success",
+          "completed": "2026-12-14T20:16:13Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979350737,
+          "name": "All 80 original FAX source Editions against production native executor",
+          "result": "success",
+          "completed": "2026-12-14T20:08:24Z",
+          "run": 49381009324
+        },
+        {
+          "id": 151979350690,
+          "name": "browser",
+          "result": "success",
+          "completed": "2026-12-14T20:13:21Z",
+          "run": 49381009339
+        },
+        {
+          "id": 151979350651,
+          "name": "Native task Save / final closure / recovery / real SQLite",
+          "result": "success",
+          "completed": "2026-12-14T20:14:39Z",
+          "run": 49381009299
+        },
+        {
+          "id": 151979350419,
+          "name": "Native Tour W61 / 8 players",
+          "result": "success",
+          "completed": "2026-12-14T20:11:17Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979350405,
+          "name": "Native post-intake competition / real Chromium",
+          "result": "success",
+          "completed": "2026-12-14T20:09:56Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979350283,
+          "name": "Native Tour W52 / 8 players",
+          "result": "success",
+          "completed": "2026-12-14T20:11:27Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979350177,
+          "name": "Native birth readiness / real Chromium",
+          "result": "success",
+          "completed": "2026-12-14T20:09:38Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979350137,
+          "name": "Global slots W52 / every actual week / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:19:24Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349968,
+          "name": "Global slots W80 / real CS EN Chromium / SQLite restart",
+          "result": "success",
+          "completed": "2026-12-14T20:10:30Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349926,
+          "name": "Global slots W52 / order / Save / retry / native fork / worker",
+          "result": "success",
+          "completed": "2026-12-14T20:22:56Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349924,
+          "name": "Global final-week closing / separate approvals / restart / extension once",
+          "result": "success",
+          "completed": "2026-12-14T20:15:38Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349828,
+          "name": "release (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+          "result": "success",
+          "completed": "2026-12-14T20:09:17Z",
+          "run": 49381009157
+        },
+        {
+          "id": 151979349820,
+          "name": "Global slots W80 / order / Save / retry / native fork / worker",
+          "result": "success",
+          "completed": "2026-12-14T20:21:45Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349723,
+          "name": "Global slots W80 / every actual week / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:32:09Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349701,
+          "name": "Global slots W52 / real CS EN Chromium / SQLite restart",
+          "result": "success",
+          "completed": "2026-12-14T20:10:24Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349686,
+          "name": "Native future prospect epoch Admin / real Chromium",
+          "result": "success",
+          "completed": "2026-12-14T20:09:28Z",
+          "run": 49381009390
+        },
+        {
+          "id": 151979349633,
+          "name": "All 80 source Main and Q section graphs, no player fabrication",
+          "result": "success",
+          "completed": "2026-12-14T20:09:49Z",
+          "run": 49381009225
+        },
+        {
+          "id": 151979349580,
+          "name": "Global slots W61 / order / Save / retry / native fork / worker",
+          "result": "success",
+          "completed": "2026-12-14T20:24:00Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349101,
+          "name": "Global slots W61 / every actual week / real Season Transition",
+          "result": "success",
+          "completed": "2026-12-14T20:22:02Z",
+          "run": 49381009065
+        },
+        {
+          "id": 151979349048,
+          "name": "release (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+          "result": "success",
+          "completed": "2026-12-14T20:09:13Z",
+          "run": 49381009157
+        },
+        {
+          "id": 151979348719,
+          "name": "Entry timing / real Chromium CS EN Save restart",
+          "result": "success",
+          "completed": "2026-12-14T20:09:26Z",
+          "run": 49381008980
+        },
+        {
+          "id": 151979348393,
+          "name": "Real MatchEngine paired seed/replay evidence (8 blocks)",
+          "result": "success",
+          "completed": "2026-12-14T20:08:39Z",
+          "run": 49381009115
+        },
+        {
+          "id": 151979347728,
+          "name": "Cross-Run Saved / real Chromium SQLite restart",
+          "result": "success",
+          "completed": "2026-12-14T20:16:17Z",
+          "run": 49381008953
+        },
+        {
+          "id": 151979321000,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "failure",
+          "completed": "2026-12-14T20:09:36Z"
+        },
+        {
+          "id": 151979309853,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T20:08:49Z",
+          "run": 49380993064
+        },
+        {
+          "id": 151979309326,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T20:09:33Z",
+          "run": 49380993064
+        },
+        {
+          "id": 151979308851,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T20:10:26Z",
+          "run": 49380993064
+        }
+      ]
+    },
+    {
+      "target": 2193,
+      "sha": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "head": "work/suite-22-saved-v2-20261214",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "merge_reported": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "checks": [
+        {
+          "id": 152058577538,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T21:59:13Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046139169,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T21:41:00Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136627,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T21:51:24Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136616,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T21:52:59Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136568,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T21:55:17Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136561,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T21:55:30Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136558,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T21:57:34Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136550,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T21:53:48Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136544,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T21:57:38Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136518,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T21:55:20Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136516,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T21:55:15Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136514,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T21:59:04Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136512,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T21:55:32Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136492,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T21:56:54Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152046136448,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T21:54:04Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044771856,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T21:39:02Z"
+        },
+        {
+          "id": 152044506240,
+          "name": "CodeQL",
+          "result": "success",
+          "completed": "2026-12-14T21:39:42Z"
+        },
+        {
+          "id": 152044250921,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:19Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044250237,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:19Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044248957,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:19Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044247519,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T21:40:59Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044247135,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T21:39:21Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044186693,
+          "name": "Native Tour signed restore / real HTTP / SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212776
+        },
+        {
+          "id": 152044150615,
+          "name": "Native post-intake competition / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:03Z",
+          "run": 49399212600
+        },
+        {
+          "id": 152044148972,
+          "name": "Native post-intake Tour / ${{ matrix.case }} / real HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212776
+        },
+        {
+          "id": 152044148150,
+          "name": "Native readers / real Chromium / ${{ matrix.script }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212678
+        },
+        {
+          "id": 152044142860,
+          "name": "Native birth readiness / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:03Z",
+          "run": 49399212600
+        },
+        {
+          "id": 152044140024,
+          "name": "Native birth Week/Season / ${{ matrix.case }} / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212776
+        },
+        {
+          "id": 152044076599,
+          "name": "Native readers / two full seasons / ${{ matrix.clock }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212678
+        },
+        {
+          "id": 152044075282,
+          "name": "Canonical Q/Main ${{ matrix.size }} / partial Save restart / real HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212776
+        },
+        {
+          "id": 152044074781,
+          "name": "Native future source epochs / actual Tour and MatchEngine / SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212776
+        },
+        {
+          "id": 152044074689,
+          "name": "Native Tour W${{ matrix.width }} / ${{ matrix.players }} players",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:03Z",
+          "run": 49399212600
+        },
+        {
+          "id": 152044074631,
+          "name": "Native readers / real HTTP SQLite / ${{ matrix.case }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:03Z",
+          "run": 49399212678
+        },
+        {
+          "id": 152044074560,
+          "name": "Saved v2 / two closed seasons / ${{ matrix.clock }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:04Z",
+          "run": 49399212846
+        },
+        {
+          "id": 152044074009,
+          "name": "Native future prospect epoch Admin / real Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T21:38:03Z",
+          "run": 49399212600
+        },
+        {
+          "id": 152044072194,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T21:38:19Z",
+          "run": 49399212682
+        },
+        {
+          "id": 152044048464,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T21:41:09Z",
+          "run": 49399203233
+        },
+        {
+          "id": 152044048289,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T21:39:56Z",
+          "run": 49399203233
+        },
+        {
+          "id": 152044047801,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T21:38:51Z",
+          "run": 49399203233
+        },
+        {
+          "id": 152044043983,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "success",
+          "completed": "2026-12-14T21:38:53Z"
+        }
+      ]
+    },
+    {
+      "target": 2194,
+      "sha": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "head": "work/phase7-private-recovery-20261214",
+      "base": "work/phase6-unified-20261214",
+      "base_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "merge_reported": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "checks": [
+        {
+          "id": 152063959931,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T22:07:12Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152052062972,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T21:49:31Z"
+        },
+        {
+          "id": 152051572049,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T21:48:49Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571505,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T22:04:20Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571365,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T22:06:50Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571344,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T22:04:32Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571327,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T22:01:18Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571293,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T22:05:14Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571292,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T22:05:59Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051571044,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T22:01:24Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570978,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T22:04:12Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570732,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T22:04:03Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570601,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T22:00:58Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570495,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T22:06:36Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570464,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T22:00:43Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152051570463,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T22:06:50Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050242741,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T21:46:54Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050242627,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T21:46:54Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050242515,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T21:46:54Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050239929,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T21:48:49Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050239533,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T21:48:12Z",
+          "run": 49400903818
+        },
+        {
+          "id": 152050118566,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T21:46:54Z",
+          "run": 49400903818
+        }
+      ]
+    },
+    {
+      "target": 2195,
+      "sha": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "head": "work/phase7-projection-copy-20261214",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "merge_reported": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "checks": [
+        {
+          "id": 152068415243,
+          "name": "Backend PR critical",
+          "result": "success",
+          "completed": "2026-12-14T22:13:28Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054932596,
+          "name": "Focused backend preflight / Detect the stale Save regression on an isolated checkout",
+          "result": "skipped",
+          "completed": "2026-12-14T21:53:42Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931266,
+          "name": "Backend critical shard 12",
+          "result": "success",
+          "completed": "2026-12-14T22:02:29Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931205,
+          "name": "Backend critical shard 6",
+          "result": "success",
+          "completed": "2026-12-14T22:05:38Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931159,
+          "name": "Backend critical shard 9",
+          "result": "success",
+          "completed": "2026-12-14T22:09:52Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931154,
+          "name": "Backend critical shard 5",
+          "result": "success",
+          "completed": "2026-12-14T22:05:18Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931150,
+          "name": "Backend critical shard 8",
+          "result": "success",
+          "completed": "2026-12-14T22:06:50Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931135,
+          "name": "Backend critical shard 0",
+          "result": "success",
+          "completed": "2026-12-14T22:12:42Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931103,
+          "name": "Backend critical shard 4",
+          "result": "success",
+          "completed": "2026-12-14T22:09:24Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931097,
+          "name": "Backend critical shard 7",
+          "result": "success",
+          "completed": "2026-12-14T22:10:11Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931093,
+          "name": "Backend critical shard 11",
+          "result": "success",
+          "completed": "2026-12-14T22:06:37Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931083,
+          "name": "Backend critical shard 2",
+          "result": "success",
+          "completed": "2026-12-14T22:09:38Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931052,
+          "name": "Backend critical shard 10",
+          "result": "success",
+          "completed": "2026-12-14T22:09:03Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931047,
+          "name": "Backend critical shard 1",
+          "result": "success",
+          "completed": "2026-12-14T22:11:09Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152054931043,
+          "name": "Backend critical shard 3",
+          "result": "success",
+          "completed": "2026-12-14T22:13:20Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053990791,
+          "name": "SonarCloud Code Analysis",
+          "result": "success",
+          "completed": "2026-12-14T21:52:19Z"
+        },
+        {
+          "id": 152053462651,
+          "name": "CodeQL",
+          "result": "success",
+          "completed": "2026-12-14T21:51:36Z"
+        },
+        {
+          "id": 152053231024,
+          "name": "Frontend build + critical tests",
+          "result": "skipped",
+          "completed": "2026-12-14T21:51:13Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053230785,
+          "name": "World Package security / Python 3.12",
+          "result": "skipped",
+          "completed": "2026-12-14T21:51:13Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053230073,
+          "name": "Docs-only quick check",
+          "result": "skipped",
+          "completed": "2026-12-14T21:51:13Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053227406,
+          "name": "Focused backend preflight / Focused native and deterministic contracts",
+          "result": "success",
+          "completed": "2026-12-14T21:53:42Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053227241,
+          "name": "Backend preflight",
+          "result": "success",
+          "completed": "2026-12-14T21:52:21Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053165031,
+          "name": "Native fork / born-player draft and historical sources",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722667
+        },
+        {
+          "id": 152053160533,
+          "name": "Native worker ${{ matrix.calendar }} / match / points / real Season Transition",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:58Z",
+          "run": 49401722957
+        },
+        {
+          "id": 152053145685,
+          "name": "Native groups / real Admin Chromium / manual Save / cold restart${{ (((matrix.mode == 'withdrawal') && ' / W-O') || '') }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722535
+        },
+        {
+          "id": 152053141021,
+          "name": "Global final-week closing / separate approvals / restart / extension once",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722548
+        },
+        {
+          "id": 152053128263,
+          "name": "Global slots W${{ matrix.width }} / real CS EN Chromium / SQLite restart",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722548
+        },
+        {
+          "id": 152053124149,
+          "name": "Global slots W${{ matrix.width }} / every actual week / real Season Transition",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722548
+        },
+        {
+          "id": 152053123154,
+          "name": "Native task Save / final closure / recovery / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:58Z",
+          "run": 49401722957
+        },
+        {
+          "id": 152053114134,
+          "name": "Saved Branch review / actual HTTP SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722667
+        },
+        {
+          "id": 152053113430,
+          "name": "Saved Branch review / real Chromium CS EN",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722667
+        },
+        {
+          "id": 152053058399,
+          "name": "Final-week Edition / Closing / restart / extension ${{ matrix.calendar }}",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:58Z",
+          "run": 49401722957
+        },
+        {
+          "id": 152053057656,
+          "name": "Native Full Simulation / actual Admin Chromium",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:58Z",
+          "run": 49401722957
+        },
+        {
+          "id": 152053057176,
+          "name": "Native fork / public Tour Save restore and restart",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722667
+        },
+        {
+          "id": 152053056643,
+          "name": "Native fork baseline / atomic SQLite staging",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722667
+        },
+        {
+          "id": 152053056415,
+          "name": "Native groups W${{ matrix.width }} / actual HTTP SQLite MatchEngine",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722535
+        },
+        {
+          "id": 152053056231,
+          "name": "Season rollover and next-season Edition / real SQLite",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722677
+        },
+        {
+          "id": 152053055667,
+          "name": "Global slots W${{ matrix.width }} / order / Save / retry / native fork / worker",
+          "result": "skipped",
+          "completed": "2026-12-14T21:50:57Z",
+          "run": 49401722548
+        },
+        {
+          "id": 152053053978,
+          "name": "changes",
+          "result": "success",
+          "completed": "2026-12-14T21:51:13Z",
+          "run": 49401722908
+        },
+        {
+          "id": 152053047187,
+          "name": "Analyze (actions)",
+          "result": "success",
+          "completed": "2026-12-14T21:51:43Z",
+          "run": 49401717371
+        },
+        {
+          "id": 152053046902,
+          "name": "Analyze (javascript-typescript)",
+          "result": "success",
+          "completed": "2026-12-14T21:53:02Z",
+          "run": 49401717371
+        },
+        {
+          "id": 152053046234,
+          "name": "Analyze (python)",
+          "result": "success",
+          "completed": "2026-12-14T21:54:49Z",
+          "run": 49401717371
+        },
+        {
+          "id": 152053035595,
+          "name": "CodeScene Code Health Review (buuk)",
+          "result": "success",
+          "completed": "2026-12-14T21:51:34Z"
+        }
+      ]
+    }
+  ],
+  "to": "2026-12-15 02:12:09 UTC"
+}

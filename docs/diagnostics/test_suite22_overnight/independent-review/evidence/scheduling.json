@@ -1,0 +1,646 @@
+{
+  "captures": {
+    "49327686198": {
+      "cases": 5116,
+      "models": {
+        "10": {
+          "matched": 568,
+          "max_seconds": 1310.616,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 568,
+          "max_seconds": 1180.397,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 568,
+          "max_seconds": 1150.831,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 568,
+          "max_seconds": 1150.831,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 568,
+          "max_seconds": 1150.831,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 568,
+          "max_seconds": 1150.831,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 568,
+          "max_seconds": 1410.717,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1150.831,
+      "outcomes": {
+        "passed": 5111,
+        "skipped": 5
+      }
+    },
+    "49352475009": {
+      "cases": 5395,
+      "models": {
+        "10": {
+          "matched": 568,
+          "max_seconds": 1173.125,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 568,
+          "max_seconds": 1131.036,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 568,
+          "max_seconds": 1032.894,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 568,
+          "max_seconds": 1032.894,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 568,
+          "max_seconds": 1032.894,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 568,
+          "max_seconds": 1032.894,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 568,
+          "max_seconds": 1306.34,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1032.894,
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      }
+    },
+    "49381009552": {
+      "cases": 5159,
+      "models": {
+        "10": {
+          "matched": 573,
+          "max_seconds": 1199.98,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 573,
+          "max_seconds": 1066.943,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 573,
+          "max_seconds": 980.491,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 573,
+          "max_seconds": 980.491,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 573,
+          "max_seconds": 980.491,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 573,
+          "max_seconds": 980.491,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 573,
+          "max_seconds": 1302.319,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1025.15,
+      "outcomes": {
+        "passed": 5154,
+        "skipped": 5
+      }
+    },
+    "49399212682": {
+      "cases": 5159,
+      "models": {
+        "10": {
+          "matched": 573,
+          "max_seconds": 1138.468,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 573,
+          "max_seconds": 1049.613,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 573,
+          "max_seconds": 935.597,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 573,
+          "max_seconds": 935.597,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 573,
+          "max_seconds": 935.597,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 573,
+          "max_seconds": 935.597,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 573,
+          "max_seconds": 1250.04,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1019.014,
+      "outcomes": {
+        "passed": 5154,
+        "skipped": 5
+      }
+    },
+    "49400903818": {
+      "cases": 5395,
+      "models": {
+        "10": {
+          "matched": 568,
+          "max_seconds": 1209.85,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 568,
+          "max_seconds": 1123.122,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 568,
+          "max_seconds": 1021.03,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 568,
+          "max_seconds": 1021.03,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 568,
+          "max_seconds": 1021.03,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 568,
+          "max_seconds": 1021.03,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 568,
+          "max_seconds": 1378.093,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1021.03,
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      }
+    },
+    "49401722908": {
+      "cases": 5161,
+      "models": {
+        "10": {
+          "matched": 572,
+          "max_seconds": 1231.365,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            8
+          ]
+        },
+        "11": {
+          "matched": 572,
+          "max_seconds": 1164.824,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            10
+          ]
+        },
+        "12": {
+          "matched": 572,
+          "max_seconds": 1119.521,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "13": {
+          "matched": 572,
+          "max_seconds": 1077.016,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "14": {
+          "matched": 572,
+          "max_seconds": 1077.016,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "15": {
+          "matched": 572,
+          "max_seconds": 1077.016,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            11
+          ]
+        },
+        "9": {
+          "matched": 572,
+          "max_seconds": 1337.673,
+          "module_atomic": true,
+          "ordered_union_verified": true,
+          "w2_with": [
+            3
+          ],
+          "w2_without": [
+            5,
+            6
+          ]
+        }
+      },
+      "original": 1112.499,
+      "outcomes": {
+        "passed": 5156,
+        "skipped": 5
+      }
+    }
+  },
+  "samples_checked": 3471,
+  "source_hashes": {
+    "critical_costs.py": "67225c26b4ba831007ca0c8761ae93d43be13b53612743d18b5d05a17f3fa407",
+    "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+    "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+    "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+    "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+    "run_pr_critical_shard.py": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+    "study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+    "w2_planner.py": "3b7c051c6087ed220fe22d8b93c4c2516c5953da5caea9e5209b9c63aefcbcfc"
+  },
+  "synthetic_variants": {
+    "tools": {
+      "case_total": 5176,
+      "new_cases": 17,
+      "w2_shards": [
+        5,
+        11
+      ]
+    },
+    "tools_w2": {
+      "case_total": 5181,
+      "new_cases": 22,
+      "w2_shards": [
+        3
+      ]
+    },
+    "tools_w2_fifa": {
+      "case_total": 5183,
+      "new_cases": 24,
+      "w2_shards": [
+        3
+      ]
+    }
+  },
+  "weights_checked": 573
+}

@@ -1,0 +1,88 @@
+{
+  "additional_packages": {
+    "pip": "24.0",
+    "setuptools": "79.0.1"
+  },
+  "exports": {
+    "2190": {
+      "commit": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "1504b7e674ff436ba082a08f0b3af2a3605e55294cc0726f41da1537362d1b77",
+      "tracked": 15278,
+      "tree": "dd2203ca19dd2dad760645b6275d954c2f2da75a",
+      "verified_application_files": 15275
+    },
+    "2193": {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "78b5965f8e21c296e74696d44d130326ccf19f98009de56cf55a02eb1f74b38a",
+      "tracked": 15294,
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "verified_application_files": 15290
+    },
+    "2195": {
+      "commit": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "363752dcd716b7348b2984e59225b7dc123ded07b84cbb15241e1165ab59a39a",
+      "tracked": 15294,
+      "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+      "verified_application_files": 15290
+    },
+    "base": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "4f8fd8fea1a082b5a83c458c40738d63e2252736323324ee9989bcb3e4642108",
+      "tracked": 15294,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "verified_application_files": 15290
+    },
+    "before2190": {
+      "commit": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "e64773d84e43304ad1db863aef7f6591a0dee0e28a015d4077c6e964e48fda3d",
+      "tracked": 15278,
+      "tree": "f35ff1e8a65137911d1fc734c8d351baca528ace",
+      "verified_application_files": 15275
+    },
+    "guard2193": {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "ls_tree_sha256": "392bfcf4d9fdfd5c944193ccfc065f3ad6ec418d563c40f0edc9115be78f541c",
+      "tracked": 15294,
+      "tree": "7667eb0d5e28a32934f8dad929738821fa59c90d",
+      "verified_application_files": 15290
+    }
+  },
+  "installed_lock_versions": {
+    "annotated-doc": "0.0.5",
+    "annotated-types": "0.8.0",
+    "anyio": "4.15.1",
+    "click": "8.5.0",
+    "fastapi": "0.162.0",
+    "h11": "0.16.0",
+    "httptools": "0.9.0",
+    "idna": "3.20",
+    "iniconfig": "2.3.1",
+    "opentelemetry-api": "1.45.2",
+    "packaging": "26.3",
+    "pluggy": "1.7.0",
+    "pydantic": "2.14.2",
+    "pydantic-core": "2.50.2",
+    "pygments": "2.21.0",
+    "pytest": "9.2.0",
+    "python-dotenv": "1.2.4",
+    "pyyaml": "6.0.3",
+    "sqlalchemy": "2.1.6",
+    "starlette": "1.10.0",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.4",
+    "uvicorn": "0.54.0",
+    "uvloop": "0.23.0",
+    "watchfiles": "1.3.0",
+    "websockets": "17.4"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.11.16",
+  "scope": "Content digests of all files under tests, src, config plus pyproject.toml match the named commits. The bounded exports omit .github/requirements except on guard2193. The common Linux lock is verified independently from every commit and installed package versions.",
+  "sqlite": "3.53.1"
+}

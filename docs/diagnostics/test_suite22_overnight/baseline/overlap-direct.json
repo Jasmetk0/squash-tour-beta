@@ -1,0 +1,200 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+  "critical_checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+  "run": 49381009552,
+  "scope": "Six named modules. Independent cross-check of nine direct job-ID excerpts against the 7,859-item baseline, job metadata and 13 successful sharded execution logs. Each abbreviated direct checkout shows the same 46ae97f merge line. ANSI color reset removed from one direct ID.",
+  "limits": "Direct IDs visible in available log fragments are separated from expected IDs reconstructed from successful whole-module commands. Quiet pytest reports do not establish exhaustive outcomes. Repeated node names do not establish identical inputs, environments or gate roles. Phase totals cover critical-side observed time only, including fixture costs, and are not savings.",
+  "summary": {
+    "test_admin_group_browser_ui_contract.py": {
+      "cases": 9,
+      "critical": 9,
+      "multiple_visible": 5,
+      "multiple_command": 9,
+      "critical_and_visible": 5,
+      "critical_and_command": 9,
+      "phase_seconds_of_critical_and_visible": 0.053515,
+      "phase_seconds_of_critical_and_command": 0.073647
+    },
+    "test_calendar_global_slots.py": {
+      "cases": 28,
+      "critical": 3,
+      "multiple_visible": 28,
+      "multiple_command": 28,
+      "critical_and_visible": 3,
+      "critical_and_command": 3,
+      "phase_seconds_of_critical_and_visible": 64.611818,
+      "phase_seconds_of_critical_and_command": 64.611818
+    },
+    "test_gen2_internal.py": {
+      "cases": 4,
+      "critical": 3,
+      "multiple_visible": 4,
+      "multiple_command": 4,
+      "critical_and_visible": 3,
+      "critical_and_command": 3,
+      "phase_seconds_of_critical_and_visible": 51.07393,
+      "phase_seconds_of_critical_and_command": 51.07393
+    },
+    "test_match_engine_performance_equivalence.py": {
+      "cases": 15,
+      "critical": 15,
+      "multiple_visible": 1,
+      "multiple_command": 1,
+      "critical_and_visible": 1,
+      "critical_and_command": 1,
+      "phase_seconds_of_critical_and_visible": 0.000323,
+      "phase_seconds_of_critical_and_command": 0.000323
+    },
+    "test_match_result_outcome_integrity.py": {
+      "cases": 3,
+      "critical": 3,
+      "multiple_visible": 3,
+      "multiple_command": 3,
+      "critical_and_visible": 3,
+      "critical_and_command": 3,
+      "phase_seconds_of_critical_and_visible": 0.707345,
+      "phase_seconds_of_critical_and_command": 0.707345
+    },
+    "test_tournament_config.py": {
+      "cases": 24,
+      "critical": 0,
+      "multiple_visible": 0,
+      "multiple_command": 24,
+      "critical_and_visible": 0,
+      "critical_and_command": 0,
+      "phase_seconds_of_critical_and_visible": 0,
+      "phase_seconds_of_critical_and_command": 0
+    }
+  },
+  "context": {
+    "151979349580": {
+      "run": 49381009065,
+      "name": "Global slots W61 / order / Save / retry / native fork / worker",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "global",
+      "calendar": 61,
+      "setup": "Python 3.11 editable install with pytest",
+      "event": "native_global_slots_acceptance",
+      "visible": 28,
+      "command": 28
+    },
+    "151979349820": {
+      "run": 49381009065,
+      "name": "Global slots W80 / order / Save / retry / native fork / worker",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "global",
+      "calendar": 80,
+      "setup": "Python 3.11 editable install with pytest",
+      "event": "native_global_slots_acceptance",
+      "visible": 28,
+      "command": 28
+    },
+    "151979349926": {
+      "run": 49381009065,
+      "name": "Global slots W52 / order / Save / retry / native fork / worker",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "global",
+      "calendar": 52,
+      "setup": "Python 3.11 editable install with pytest",
+      "event": "native_global_slots_acceptance",
+      "visible": 28,
+      "command": 28
+    },
+    "151979350808": {
+      "run": 49381009431,
+      "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+      "runner": [
+        "ubuntu-24.04-arm"
+      ],
+      "type": "hybrid",
+      "canonical": "verify",
+      "workers": 0,
+      "setup": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+      "visible": 4,
+      "command": 4
+    },
+    "151979351418": {
+      "run": 49381009431,
+      "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+      "runner": [
+        "windows-2022"
+      ],
+      "type": "hybrid",
+      "canonical": "verify",
+      "workers": 0,
+      "setup": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+      "visible": 4,
+      "command": 4
+    },
+    "151979351591": {
+      "run": 49381009431,
+      "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+      "runner": [
+        "ubuntu-24.04"
+      ],
+      "type": "hybrid",
+      "canonical": "verify",
+      "workers": 0,
+      "setup": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+      "visible": 4,
+      "command": 4
+    },
+    "151979353643": {
+      "run": 49381009744,
+      "name": "integration",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "internal",
+      "setup": "Python 3.11.16 fast-ci-linux",
+      "workers": 0,
+      "event": "pull_request",
+      "visible": 2,
+      "command": 4
+    },
+    "151979997855": {
+      "run": 49381009552,
+      "name": "Backend preflight",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "preflight",
+      "setup": "Python 3.11 fast-ci-linux isolated venv",
+      "event": "tournament_config_acceptance or browser_authority_structure_acceptance",
+      "environment_baseline": "skipped",
+      "visible": 6,
+      "command": 33
+    },
+    "151979998046": {
+      "run": 49381009552,
+      "name": "Focused backend preflight / Focused native and deterministic contracts",
+      "runner": [
+        "ubuntu-latest"
+      ],
+      "type": "focused",
+      "setup": "Python 3.11.16 fast-ci-linux",
+      "workers": 0,
+      "event": "test_suite_preflight",
+      "visible": 6,
+      "command": 32
+    }
+  },
+  "join": "See contexts.json and overlap.jsonl for all 83 IDs and their individual evidence grades. The direct cross-check normalized terminal color resets before comparing node names.",
+  "totals": {
+    "cases": 83,
+    "critical": 33,
+    "multiple_visible": 41,
+    "multiple_command": 69,
+    "critical_and_visible": 15,
+    "critical_and_command": 19,
+    "phase_seconds_of_critical_and_visible": 116.446931,
+    "phase_seconds_of_critical_and_command": 116.467063
+  }
+}

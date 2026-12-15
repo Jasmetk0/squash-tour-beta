@@ -1,0 +1,932 @@
+{
+  "initial": {
+    "base": "c827548a1d7ebf9b60070289402df972a00acf34",
+    "candidate": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7",
+    "checked_omissions": 17,
+    "checked_path_changes": 17,
+    "checked_replacements": 17,
+    "code_sha256": "d3e14b406d9bcef3acfaf98288333ee30760f98804e3f9bc615970b80cb214ec",
+    "collection_sha256": "b8f0dc7bc1ac1d1757ef29688036f17cf307717676e91022a412677272d0e92c",
+    "earlier_planner_sha256": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+    "exact_earth_ids": [
+      "tools/tests/test_audit_earth_packages.py::test_complete_fixture_is_read_only",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[True]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[-1]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[1.5]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[100]",
+      "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[None]",
+      "tools/tests/test_audit_earth_packages.py::test_missing_population_year_map_never_counts_as_complete",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+      "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+      "tools/tests/test_audit_earth_packages.py::test_missing_index_and_wrong_shape_are_explicit_errors",
+      "tools/tests/test_audit_earth_packages.py::test_duplicate_ids_invalid_path_missing_history_and_years",
+      "tools/tests/test_audit_earth_packages.py::test_duplicate_json_year_keys_are_rejected",
+      "tools/tests/test_audit_earth_packages.py::test_cli_executes_with_current_python"
+    ],
+    "historical_5159_denied_by_new_audit": true,
+    "missing_root_denied": true,
+    "ordered_counts": [
+      2,
+      179,
+      696,
+      385,
+      358,
+      371,
+      414,
+      297,
+      463,
+      389,
+      335,
+      668,
+      656
+    ],
+    "ordered_digests": [
+      "aee1b7adc41cd1353e955c79363161019dde27f3d1038d91fd52f1d7716ece0b",
+      "20a67a6e8dc9e992614e6f9e96c727e3782e9cd0eed844e54f9fe86fe7a0ed80",
+      "977457ecb2ab4281a1fc5aa97261281f5f8fcbd5c02f8afd05996ff01775d9e0",
+      "82cd42bb2721efb0fe3de682928bf821f38cf6e722d245eb00733233aeb13a0c",
+      "ae77fac1709179b7a825b7e513f9ea5d2971397ffee1c66ce517911d7f06a14d",
+      "2337ebd93f1057407a60340f23009f1873cc5ae5257918287a93e04550f2b394",
+      "afc6f270eef5aff8acf3b74ddb1e2bcd28756eed74877f838937966f52880837",
+      "4e4a331614d680b114faf4b8f63c2f5fc213384930ff318e1ba41e306f3250fc",
+      "7f882cc8c3b643ab8ee67c3ea801f3acfb5fa1a4fdfaec2bd21e1a05b8f06dd4",
+      "eaf32ba44fcec29d21c0c990f518d38117d6556a35d34e38df965383ffd4934b",
+      "0b139f9959fea414a6ef5b33305cd716c6cedf0043905424fb27882c330c38a9",
+      "100d2aa9fe1dd4b18bded0fce0a74960b3063359307ec97005d1d9d2196c54e4",
+      "4f514d43e33f4514859ae8e8abad97c2d3248d59ad9a46f50ead5862162597eb"
+    ],
+    "reordering_and_addition_accepted": true,
+    "same_input_plan_identical": true,
+    "scope": "Actual planner hook replay with separate 5,213-item collection as recorded input, not a collection or execution claim at the revised SHA. Positive audit plus all 13 ordered selections compared with the earlier planner on identical input."
+  },
+  "late_hooks": {
+    "candidate": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7",
+    "cases": {
+      "control": {
+        "earth": 17,
+        "exit": 0,
+        "missing": 0,
+        "missing_earth_message": false,
+        "plan_published": true,
+        "same_ordered_selection": true,
+        "selected": 18,
+        "unexpected": 0
+      },
+      "late_hook": {
+        "earth": 0,
+        "exit": 0,
+        "missing": 17,
+        "missing_earth_message": false,
+        "plan_published": true,
+        "same_ordered_selection": false,
+        "selected": 1,
+        "unexpected": 0
+      },
+      "late_identity": {
+        "earth": 17,
+        "exit": 0,
+        "missing": 1,
+        "missing_earth_message": false,
+        "plan_published": true,
+        "same_ordered_selection": false,
+        "selected": 18,
+        "unexpected": 1
+      },
+      "late_order": {
+        "earth": 17,
+        "exit": 0,
+        "missing": 0,
+        "missing_earth_message": false,
+        "plan_published": true,
+        "same_ordered_selection": false,
+        "selected": 18,
+        "unexpected": 0
+      },
+      "normal_hook": {
+        "earth": 0,
+        "exit": 3,
+        "missing": 18,
+        "missing_earth_message": true,
+        "plan_published": false,
+        "same_ordered_selection": false,
+        "selected": 0,
+        "unexpected": 0
+      }
+    },
+    "input_sha256": {
+      "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+      "tests/test_independent.py": "5ad614ee58c7dbf7503387fdc1c0f89c9cfc2d8c658383f9bb8fedb9978ca556",
+      "tools/audit_earth_packages.py": "91a71dfc4ca45b5be2c8c49c4173058241d552d0b56c341d5947bf20f9ed4899",
+      "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+      "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+      "tools/run_pr_critical_shard.py": "d3e14b406d9bcef3acfaf98288333ee30760f98804e3f9bc615970b80cb214ec",
+      "tools/tests/test_audit_earth_packages.py": "219f64b543d4e3564d51bdba66e6e5820876ca1652276ddf5f8c2c75388be31c"
+    },
+    "scope": "Isolated collect-only planner CLI with real Earth module, one additional critical sentinel, and deliberate changes to selected items at ordinary and later hook stages. No test bodies or Actions dispatch."
+  },
+  "ordered_items": {
+    "cli": {
+      "additional": {
+        "audit": {
+          "actual_rename": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 1
+          },
+          "control": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": true,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "removed_during_telemetry": {
+            "calls": 0,
+            "earth": 16,
+            "exit": 1,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Recorded selection differs"
+            ],
+            "same_ordered_selection": false,
+            "selected": 17,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "temporary_reorder": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Recorded selection differs"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          }
+        },
+        "execute": {
+          "actual_rename": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 1
+          },
+          "control": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "removed_during_telemetry": {
+            "calls": 18,
+            "earth": 16,
+            "exit": 1,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Recorded selection differs"
+            ],
+            "same_ordered_selection": false,
+            "selected": 17,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "temporary_reorder": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Recorded selection differs"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "temporary_swap_execution": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical test execution differs"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          }
+        }
+      },
+      "candidate": "0fbdde534c32ec972c73d190931ac8fa79360c0e",
+      "cases": {
+        "audit": {
+          "after_status": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "control": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": true,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "during_selection": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_hook": {
+            "calls": 0,
+            "earth": 0,
+            "exit": 3,
+            "missing": 17,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 1,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 1
+          },
+          "late_order": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_same_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical test item replaced"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "mutated_callable": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": true,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "normal_hook": {
+            "calls": 0,
+            "earth": 0,
+            "exit": 3,
+            "missing": 18,
+            "plan_published": false,
+            "reason": [
+              "Missing reviewed tool cases"
+            ],
+            "same_ordered_selection": false,
+            "selected": 0,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "renamed_item": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": true,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          }
+        },
+        "execute": {
+          "after_status": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "control": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "defer_clear": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Incomplete critical execution"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "during_selection": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_hook": {
+            "calls": 0,
+            "earth": 0,
+            "exit": 3,
+            "missing": 17,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 1,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 1,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 1
+          },
+          "late_order": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical cases or order changed"
+            ],
+            "same_ordered_selection": false,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "late_same_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical test item replaced"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "mutated_callable": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "normal_hook": {
+            "calls": 1,
+            "earth": 0,
+            "exit": 0,
+            "missing": 17,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": false,
+            "selected": 1,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          },
+          "protocol_short": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "pyfunc_subst": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "unexpected": 0
+          },
+          "renamed_item": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "unexpected": 0
+          }
+        }
+      },
+      "input_sha256": {
+        "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+        "tests/test_independent.py": "cef6355311c52c1e3c49031cffdbf82da30721f1c3ef69fe390b6fe9ec86ee25",
+        "tools/audit_earth_packages.py": "91a71dfc4ca45b5be2c8c49c4173058241d552d0b56c341d5947bf20f9ed4899",
+        "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+        "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+        "tools/run_pr_critical_shard.py": "1f14a8871a1ea46649dd3b3124056e955fc676a78ef2a750015d145c56f9fbb7",
+        "tools/tests/test_audit_earth_packages.py": "219f64b543d4e3564d51bdba66e6e5820876ca1652276ddf5f8c2c75388be31c"
+      },
+      "limits": [
+        "The deliberate write to _nodeid in renamed_item left the real pytest 9 node ID unchanged. The separate actual_rename changed the active ID and failed.",
+        "A pre-plan omission fails in the unpartitioned audit, while a standalone shard can execute its reduced selection. The complete matrix must be verified.",
+        "Object and ID checks require trusted test and plugin logic. In-place callable changes and a short-circuited Python body can still emit all normal-looking phases.",
+        "A plugin suppressing the entire test protocol omitted one call. The CLI alone passed. The strict phase verifier is required.",
+        "No defective hosted run is claimed. The body sentinel belongs only to the extra test used here."
+      ],
+      "scope": "Isolated one-shard CLI on the real Earth test module and one additional source with a sentinel file. No production writes, Actions or full strict aggregate. Synthetic fixture does not include the two full Earth packages. All six repository input hashes matched the exact commit twice."
+    },
+    "direct": {
+      "base": "c827548a1d7ebf9b60070289402df972a00acf34",
+      "candidate": "0fbdde534c32ec972c73d190931ac8fa79360c0e",
+      "checked_omissions": 17,
+      "checked_path_changes": 17,
+      "checked_replacements": 17,
+      "code_sha256": "1f14a8871a1ea46649dd3b3124056e955fc676a78ef2a750015d145c56f9fbb7",
+      "collection_sha256": "b8f0dc7bc1ac1d1757ef29688036f17cf307717676e91022a412677272d0e92c",
+      "earlier_planner_sha256": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+      "exact_earth_ids": [
+        "tools/tests/test_audit_earth_packages.py::test_complete_fixture_is_read_only",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[True]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[-1]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[1.5]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[100]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[None]",
+        "tools/tests/test_audit_earth_packages.py::test_missing_population_year_map_never_counts_as_complete",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+        "tools/tests/test_audit_earth_packages.py::test_missing_index_and_wrong_shape_are_explicit_errors",
+        "tools/tests/test_audit_earth_packages.py::test_duplicate_ids_invalid_path_missing_history_and_years",
+        "tools/tests/test_audit_earth_packages.py::test_duplicate_json_year_keys_are_rejected",
+        "tools/tests/test_audit_earth_packages.py::test_cli_executes_with_current_python"
+      ],
+      "historical_5159_denied_by_new_audit": true,
+      "missing_root_denied": true,
+      "ordered_counts": [
+        2,
+        179,
+        696,
+        385,
+        358,
+        371,
+        414,
+        297,
+        463,
+        389,
+        335,
+        668,
+        656
+      ],
+      "ordered_digests": [
+        "aee1b7adc41cd1353e955c79363161019dde27f3d1038d91fd52f1d7716ece0b",
+        "20a67a6e8dc9e992614e6f9e96c727e3782e9cd0eed844e54f9fe86fe7a0ed80",
+        "977457ecb2ab4281a1fc5aa97261281f5f8fcbd5c02f8afd05996ff01775d9e0",
+        "82cd42bb2721efb0fe3de682928bf821f38cf6e722d245eb00733233aeb13a0c",
+        "ae77fac1709179b7a825b7e513f9ea5d2971397ffee1c66ce517911d7f06a14d",
+        "2337ebd93f1057407a60340f23009f1873cc5ae5257918287a93e04550f2b394",
+        "afc6f270eef5aff8acf3b74ddb1e2bcd28756eed74877f838937966f52880837",
+        "4e4a331614d680b114faf4b8f63c2f5fc213384930ff318e1ba41e306f3250fc",
+        "7f882cc8c3b643ab8ee67c3ea801f3acfb5fa1a4fdfaec2bd21e1a05b8f06dd4",
+        "eaf32ba44fcec29d21c0c990f518d38117d6556a35d34e38df965383ffd4934b",
+        "0b139f9959fea414a6ef5b33305cd716c6cedf0043905424fb27882c330c38a9",
+        "100d2aa9fe1dd4b18bded0fce0a74960b3063359307ec97005d1d9d2196c54e4",
+        "4f514d43e33f4514859ae8e8abad97c2d3248d59ad9a46f50ead5862162597eb"
+      ],
+      "reordering_and_addition_accepted": true,
+      "same_input_plan_identical": true,
+      "scope": "Actual planner hook replay with separate 5,213-item collection as recorded input, not a collection or execution claim at the revised SHA. Positive audit plus all 13 ordered selections compared with the earlier planner on identical input."
+    }
+  },
+  "teardown": {
+    "cli": {
+      "candidate": "75ef9cdd55bd21c10528678e05d6a541a048ead2",
+      "cases": {
+        "audit": {
+          "control": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": true,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 0,
+            "unexpected": 0
+          },
+          "late_same_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical test item replaced"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 0,
+            "unexpected": 0
+          }
+        },
+        "execute": {
+          "control": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "skipped_phases": 0,
+            "teardowns": 18,
+            "unexpected": 0
+          },
+          "defer_clear": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Incomplete critical execution"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "skipped_phases": 0,
+            "teardowns": 17,
+            "unexpected": 0
+          },
+          "duplicate_teardown": {
+            "calls": 1,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Unexpected critical teardown order"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "skipped_phases": 0,
+            "teardowns": 2,
+            "unexpected": 0
+          },
+          "late_same_identity": {
+            "calls": 0,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Critical test item replaced"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 0,
+            "unexpected": 0
+          },
+          "mutated_callable": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 18,
+            "unexpected": 0
+          },
+          "protocol_short": {
+            "calls": 1,
+            "earth": 17,
+            "exit": 3,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Unexpected critical teardown order"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 1,
+            "unexpected": 0
+          },
+          "protocol_short_last": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 1,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [
+              "Incomplete critical execution"
+            ],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": true,
+            "skipped_phases": 0,
+            "teardowns": 17,
+            "unexpected": 0
+          },
+          "pyfunc_subst": {
+            "calls": 18,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 0,
+            "teardowns": 18,
+            "unexpected": 0
+          },
+          "skipped_body": {
+            "calls": 17,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 0,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": true,
+            "selected": 18,
+            "sentinel_invoked": false,
+            "skipped_phases": 1,
+            "teardowns": 18,
+            "unexpected": 0
+          },
+          "subtests": {
+            "calls": 19,
+            "earth": 17,
+            "exit": 0,
+            "missing": 0,
+            "nested": 3,
+            "plan_published": false,
+            "reason": [],
+            "same_ordered_selection": false,
+            "selected": 19,
+            "sentinel_invoked": true,
+            "skipped_phases": 0,
+            "teardowns": 19,
+            "unexpected": 1
+          }
+        }
+      },
+      "input_sha256": {
+        "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+        "tests/test_independent.py": "cef6355311c52c1e3c49031cffdbf82da30721f1c3ef69fe390b6fe9ec86ee25",
+        "tools/audit_earth_packages.py": "91a71dfc4ca45b5be2c8c49c4173058241d552d0b56c341d5947bf20f9ed4899",
+        "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+        "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+        "tools/run_pr_critical_shard.py": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3",
+        "tools/tests/test_audit_earth_packages.py": "219f64b543d4e3564d51bdba66e6e5820876ca1652276ddf5f8c2c75388be31c"
+      },
+      "scope": "Isolated planner CLI with exact Earth module and 1 tracked-by-sentinel extra critical test. Deliberate changes to selected items, order, and protocol in a disposable project. No Actions dispatch, production changes, or strict aggregate verdict."
+    },
+    "direct": {
+      "base": "c827548a1d7ebf9b60070289402df972a00acf34",
+      "candidate": "75ef9cdd55bd21c10528678e05d6a541a048ead2",
+      "checked_omissions": 17,
+      "checked_path_changes": 17,
+      "checked_replacements": 17,
+      "code_sha256": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3",
+      "collection_sha256": "b8f0dc7bc1ac1d1757ef29688036f17cf307717676e91022a412677272d0e92c",
+      "earlier_planner_sha256": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3",
+      "exact_earth_ids": [
+        "tools/tests/test_audit_earth_packages.py::test_complete_fixture_is_read_only",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[True]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[-1]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[1.5]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[100]",
+        "tools/tests/test_audit_earth_packages.py::test_population_value_must_be_nonnegative_integer[None]",
+        "tools/tests/test_audit_earth_packages.py::test_missing_population_year_map_never_counts_as_complete",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+        "tools/tests/test_audit_earth_packages.py::test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+        "tools/tests/test_audit_earth_packages.py::test_missing_index_and_wrong_shape_are_explicit_errors",
+        "tools/tests/test_audit_earth_packages.py::test_duplicate_ids_invalid_path_missing_history_and_years",
+        "tools/tests/test_audit_earth_packages.py::test_duplicate_json_year_keys_are_rejected",
+        "tools/tests/test_audit_earth_packages.py::test_cli_executes_with_current_python"
+      ],
+      "historical_5159_denied_by_new_audit": true,
+      "missing_root_denied": true,
+      "ordered_counts": [
+        2,
+        179,
+        696,
+        385,
+        358,
+        371,
+        414,
+        297,
+        463,
+        389,
+        335,
+        668,
+        656
+      ],
+      "ordered_digests": [
+        "aee1b7adc41cd1353e955c79363161019dde27f3d1038d91fd52f1d7716ece0b",
+        "20a67a6e8dc9e992614e6f9e96c727e3782e9cd0eed844e54f9fe86fe7a0ed80",
+        "977457ecb2ab4281a1fc5aa97261281f5f8fcbd5c02f8afd05996ff01775d9e0",
+        "82cd42bb2721efb0fe3de682928bf821f38cf6e722d245eb00733233aeb13a0c",
+        "ae77fac1709179b7a825b7e513f9ea5d2971397ffee1c66ce517911d7f06a14d",
+        "2337ebd93f1057407a60340f23009f1873cc5ae5257918287a93e04550f2b394",
+        "afc6f270eef5aff8acf3b74ddb1e2bcd28756eed74877f838937966f52880837",
+        "4e4a331614d680b114faf4b8f63c2f5fc213384930ff318e1ba41e306f3250fc",
+        "7f882cc8c3b643ab8ee67c3ea801f3acfb5fa1a4fdfaec2bd21e1a05b8f06dd4",
+        "eaf32ba44fcec29d21c0c990f518d38117d6556a35d34e38df965383ffd4934b",
+        "0b139f9959fea414a6ef5b33305cd716c6cedf0043905424fb27882c330c38a9",
+        "100d2aa9fe1dd4b18bded0fce0a74960b3063359307ec97005d1d9d2196c54e4",
+        "4f514d43e33f4514859ae8e8abad97c2d3248d59ad9a46f50ead5862162597eb"
+      ],
+      "reordering_and_addition_accepted": true,
+      "same_input_plan_identical": true,
+      "scope": "Actual planner hook replay with separate 5,213-item collection as recorded input, not a collection or execution claim at the revised SHA. Positive audit plus all 13 ordered selections compared with the earlier planner on identical input."
+    }
+  }
+}

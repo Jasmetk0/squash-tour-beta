@@ -1,0 +1,54 @@
+{
+  "scope": "Two local collections only. Collection metadata and 17 targeted tests provide no acceptance result for any other node.",
+  "audit": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "revision": {
+    "sha": "23141c31171b9385ec4447fd2a967f19d750ace3",
+    "tree": "545286c193a312d9cdb806b271499c35a9007041"
+  },
+  "counts": {
+    "baseline": 7899,
+    "baseline_critical": 5159,
+    "candidate": 7916,
+    "candidate_critical": 5176,
+    "new_test_count": 17
+  },
+  "hash_method": "SHA-256 of compact ASCII JSON, sorted object keys, preserved list order.",
+  "baseline_full_metadata_sha256": "a1f377891d66a034e8266790c83ef9280db3d2e89d6800a1096d832f78c5d94d",
+  "filtered_candidate_full_metadata_sha256": "a1f377891d66a034e8266790c83ef9280db3d2e89d6800a1096d832f78c5d94d",
+  "candidate_full_metadata_sha256": "11a2be4fbe2cf02a3ae2c97793975d944338104f2d2036a4c53b0857e6b5fb1f",
+  "candidate_nodeids_sha256": "91f082836c2c297aa1b3ec5fa3a8297bd859312b2c35d0e981d7a2f8e557d371",
+  "baseline_critical_ids_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4",
+  "candidate_critical_ids_sha256": "0253b40909b178a6d718a450694be691e7bb38ce7d41892fa646a747e68c5ec7",
+  "unchanged_after_filtering_new_tests": true,
+  "ordered_targeted_passes": [
+    "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+    "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+    "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+    "tests/tools/test_suite_inventory.py::test_dynamic_requests_are_candidates_only",
+    "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+    "tests/tools/test_suite_inventory.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+    "tests/tools/test_suite_inventory.py::test_web_mock_and_source_read_are_separate_evidence",
+    "tests/tools/test_suite_inventory.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+    "tests/tools/test_suite_inventory.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+    "tests/tools/test_suite_inventory.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+    "tests/tools/test_suite_inventory.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+    "tests/tools/test_suite_inventory.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+    "tests/tools/test_suite_inventory.py::test_archive_rejects_tampering_and_retains_uncertain_paths",
+    "tests/tools/test_suite_inventory.py::test_inventory_creation_rejects_nonlocal_paths_before_collection",
+    "tests/tools/test_suite_inventory.py::test_committed_inputs_are_read_only_and_scratch_inputs_are_confined",
+    "tests/tools/test_suite_inventory.py::test_symlinks_and_special_files_are_rejected_before_io",
+    "tests/tools/test_suite_inventory.py::test_literal_shell_suffixes_and_workflow_command_precedence"
+  ],
+  "targeted_pytest_seconds": 7.91,
+  "collection_cost": {
+    "elapsed_seconds": 395.26080927,
+    "cpu_user_seconds": 29.880587,
+    "cpu_system_seconds": 2.296195,
+    "max_rss_kib_largest_process": 304520,
+    "input_blocks": 141568,
+    "output_blocks": 80
+  }
+}

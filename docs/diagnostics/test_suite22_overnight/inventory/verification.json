@@ -1,0 +1,96 @@
+{
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "archive_json_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+  "scope": "Local diagnostics on Linux. Exact command and environment versions are in README.md and summary.json. Ordering refers to the listed pytest commands. No billed cost, CI acceptance or improvement is inferred.",
+  "digest": "SHA-256 of compact ASCII JSON, sorted object keys, preserved array order, no spaces.",
+  "candidate": {
+    "sha": "caa881e713cb48a8d0298aafc7ee1c9ab1002bcf",
+    "tree": "9f148127797349524ff031effecd3df0a7ee752f"
+  },
+  "candidate_checks": {
+    "addition_ids": [
+      "tests/tools/test_suite_inventory.py::test_python_edges_are_distinct_from_weak_and_runtime_references",
+      "tests/tools/test_suite_inventory.py::test_cycle_does_not_inflate_gen2_role_or_turn_weak_edges_into_imports",
+      "tests/tools/test_suite_inventory.py::test_real_stock_opt_in_and_l5_have_separate_imports",
+      "tests/tools/test_suite_inventory.py::test_dynamic_requests_are_candidates_only",
+      "tests/tools/test_suite_inventory.py::test_restore_fstring_suffix_and_migration_helpers_remain_visible",
+      "tests/tools/test_suite_inventory.py::test_collected_identity_stays_with_adapter_and_distinct_fixture_paths",
+      "tests/tools/test_suite_inventory.py::test_web_mock_and_source_read_are_separate_evidence",
+      "tests/tools/test_suite_inventory.py::test_pr_paths_commands_and_dynamic_selection_are_independent",
+      "tests/tools/test_suite_inventory.py::test_embedded_pytest_collection_is_separate_from_parameterized_selector_strings",
+      "tests/tools/test_suite_inventory.py::test_scheduler_weights_require_matching_schema_and_order_when_available",
+      "tests/tools/test_suite_inventory.py::test_time_join_requires_tree_and_complete_ordered_ids_and_keeps_costs_separate",
+      "tests/tools/test_suite_inventory.py::test_annotations_are_revision_bound_and_cannot_recommend_retirement",
+      "tests/tools/test_suite_inventory.py::test_archive_rejects_tampering_and_retains_uncertain_paths"
+    ],
+    "all_roots": {
+      "audited_count": 7899,
+      "audited_sha256": "5dff316dd8a2b8199e14b4865416691e729850f2370f0c129e51bb6f10000a9e",
+      "candidate_count": 7912,
+      "candidate_sha256": "6b9643b6790d346466b77f9803c9ceeed45e948f98f1111e03c21b987aa34210",
+      "preserved_order_after_filtering_additions": true
+    },
+    "default_critical": {
+      "audited_count": 5159,
+      "audited_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4",
+      "candidate_count": 5172,
+      "candidate_sha256": "f791f6b8e42e7eea78f780cdcf943e8db3e415e804e9fd6ce45027f2aeca2abb",
+      "preserved_order_after_filtering_additions": true
+    },
+    "filtered_collection_sha256": "a1f377891d66a034e8266790c83ef9280db3d2e89d6800a1096d832f78c5d94d",
+    "filtered_collection": "Complete collection plugin serialisation with all 13 candidate additions removed, including markers, provider bindings and calendar components.",
+    "targeted_command": "python -m pytest -vv -o addopts=\"\" tests/tools/test_suite_inventory.py",
+    "targeted": {
+      "passed": 13,
+      "ordered_ids_sha256": "4e77bc2bb0f863f67764c81f8fdab4dae1b890f07f9ba4e79293b0c651f86c37",
+      "pytest_elapsed_seconds": 4.87
+    }
+  },
+  "checkout_validation": {
+    "sha": "709cdc636300f9d74b0e486b2bd00d923ea8e6b3",
+    "tree": "392ec9cf36879d1b1734816b535ee428362ac32d"
+  },
+  "checkout_validation_checks": {
+    "targeted_command": "python -m pytest -vv -o addopts=\"\" tests/tools/test_suite_inventory.py tests/tools/test_run_pr_critical_shard.py tests/tools/test_audit_pr_overlap.py tests/tools/test_fast_ci_preflight_wiring.py",
+    "targeted": {
+      "passed": 39,
+      "ordered_ids_sha256": "539fc1cafc1b0c65814052a711064dfdfa1964f4a1bffaaf73c6526ef4e124c1",
+      "pytest_elapsed_seconds": 17.12
+    }
+  },
+  "historical_ranking_extension_passes": {
+    "observation": {
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "run_id": 49381009552,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "ids": [
+      "tests/domain/test_calendar_ranking_source_history.py::test_immutable_ranking_predecessor_can_cross_a_strict_horizon_extension[52]",
+      "tests/domain/test_calendar_ranking_source_history.py::test_immutable_ranking_predecessor_can_cross_a_strict_horizon_extension[61]",
+      "tests/domain/test_calendar_ranking_source_history.py::test_immutable_ranking_predecessor_can_cross_a_strict_horizon_extension[80]",
+      "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[52-1]",
+      "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[61-37]",
+      "tests/domain/test_calendar_official_ranking.py::test_old_calendar_immutability_and_new_extension_remains_explicit[80-37]"
+    ]
+  },
+  "historical_review_cost_coverage": {
+    "total": {
+      "modules": 573,
+      "observed_phases_seconds": 11236.708749075
+    },
+    "with_source_reviews": {
+      "modules": 115,
+      "observed_phases_seconds": 9781.20243326
+    },
+    "top_50_all_reviewed": {
+      "modules": 50,
+      "observed_phases_seconds": 9320.102574576
+    },
+    "reviewed_pct_of_phases": 87.04686266844091
+  },
+  "development_note": "An initial hidden-index unit test run had 38 passes and one failure. Its temporary timing file was overwritten after the test commit. The test now commits the intended bytes and checks exact restoration of the clean checkout after each mutation.",
+  "collection": "The archive was assembled from separately captured real pytest and Vitest lists, an independent default critical collection, a static source scan on the audited checkout and reviewed annotations. No new sporting outcomes were inferred."
+}

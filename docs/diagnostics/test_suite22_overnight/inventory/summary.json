@@ -1,0 +1,92 @@
+{
+  "counts": {
+    "all_pytest_markers": {
+      "filterwarnings": 1,
+      "long_season": 6,
+      "parametrize": 3521,
+      "pr_critical": 5176,
+      "skipif": 6,
+      "smoke": 821
+    },
+    "cases": {
+      "node:test declaration sites": 12,
+      "pytest": 7899,
+      "support or driver": 0,
+      "unittest declaration sites": 4,
+      "vitest": 4171
+    },
+    "default_critical": 5159,
+    "default_critical_modules": 573,
+    "fixture_providers": 165,
+    "graph_paths": 2577,
+    "jobs_before_matrix": 95,
+    "module_roles": {
+      "A": 9,
+      "B": 1127,
+      "C": 561,
+      "D": 156,
+      "E": 62,
+      "F": 314
+    },
+    "modules": {
+      "node:test declaration sites": 1,
+      "pytest": 813,
+      "support or driver": 235,
+      "unittest declaration sites": 1,
+      "vitest": 415
+    },
+    "modules_with_matching_estimate_count": 564,
+    "modules_with_observed_phases": 573,
+    "nodes_with_possible_fixtures": 97,
+    "outside_default": 40,
+    "pytest_roles": {
+      "A": 7,
+      "B": 624,
+      "C": 485,
+      "D": 141,
+      "E": 19,
+      "F": 110
+    },
+    "repeated_body_groups": 9,
+    "reviewed_modules": 191,
+    "reviewed_workflows": 60,
+    "uncollected_definitions": 3,
+    "vitest_repeated_label_locations": 2,
+    "workflows": 60
+  },
+  "json_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "runtime": {
+    "architecture": "x86_64",
+    "lock_sha256": {
+      ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+    },
+    "node": "v24.19.0",
+    "pytest": "9.2.0",
+    "python": "3.11.16",
+    "pyyaml": "6.0.3",
+    "system": "Linux",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "schema": "squash.test-inventory.v1",
+  "timings": {
+    "estimates": {
+      "additional_source_head": "3914f0d3c239bd16797fcfc39da8bdd9bde4e414",
+      "additional_source_run": 49136437274,
+      "schema_version": 1,
+      "source_head": "b7b197b6d7003c5e768ef814ab436bdd4fac9474",
+      "source_method": "Mean of complete setup, call and teardown seconds per module across matching case counts, verified against each run's collection. Recalibration run 49152062787.",
+      "source_run": 49137787578
+    },
+    "observation": {
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "run_id": 49381009552,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    }
+  }
+}

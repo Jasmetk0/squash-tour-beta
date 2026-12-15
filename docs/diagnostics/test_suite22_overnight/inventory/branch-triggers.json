@@ -1,0 +1,132 @@
+{
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "repository": "Jasmetk0/squash-tour-beta",
+  "scope": "All explicit branch filters across the 60 workflow files. A pull_request filter refers to its base. Each search returned the exact branch name. GitHub compared each tip as base against the audited commit as head. Local merge-base and left/right commit counts agreed. Push runs were queried for each exact tip SHA and event. Job lists reflect the first page of the latest attempt returned. No run at one tip establishes another revision or broader activity history.",
+  "filters": [
+    {
+      "workflow": ".github/workflows/gen2-controlled-bench.yml",
+      "event": "push",
+      "branch": "work/gen2-controlled-bench-20261213",
+      "path_filter_count": 2,
+      "other_events_on_buuk": [
+        "workflow_dispatch"
+      ],
+      "matches_branch_tip_filter": true
+    },
+    {
+      "workflow": ".github/workflows/gen2-internal.yml",
+      "event": "push",
+      "branch": "work/gen2-internal-integration-20261213",
+      "path_filter_count": 0,
+      "other_events_on_buuk": [
+        "pull_request"
+      ],
+      "matches_branch_tip_filter": true
+    },
+    {
+      "workflow": ".github/workflows/native-week-aa-portability.yml",
+      "event": "pull_request",
+      "branch": "buuk",
+      "path_filter_count": 5,
+      "other_events_on_buuk": [
+        "workflow_dispatch"
+      ],
+      "matches_branch_tip_filter": true
+    },
+    {
+      "workflow": ".github/workflows/prealpha-match-paired-evidence.yml",
+      "event": "pull_request",
+      "branch": "buuk",
+      "path_filter_count": 4,
+      "other_events_on_buuk": [
+        "workflow_dispatch"
+      ],
+      "matches_branch_tip_filter": true
+    },
+    {
+      "workflow": ".github/workflows/windows-preview.yml",
+      "event": "push",
+      "branch": "buuk",
+      "path_filter_count": 18,
+      "other_events_on_buuk": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "matches_branch_tip_filter": true
+    }
+  ],
+  "branches": {
+    "buuk": {
+      "exists": true,
+      "search_utc": "2026-12-14 23:51:48 UTC",
+      "tip_utc": "2026-12-14 23:52:04 UTC",
+      "tip": "642e209574408af660c8c44713e6e6133812aad9",
+      "merge_base": "642e209574408af660c8c44713e6e6133812aad9",
+      "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+      "commits_ahead_of_buuk": 0,
+      "commits_behind_buuk": 0,
+      "push_read_utc": "2026-12-14 23:52:14 UTC",
+      "push_runs_at_tip": []
+    },
+    "work/gen2-internal-integration-20261213": {
+      "exists": true,
+      "search_utc": "2026-12-14 23:51:48 UTC",
+      "tip_utc": "2026-12-14 23:52:05 UTC",
+      "tip": "e40c9605b07d264efe5ddee76a1be8727c8ea6e2",
+      "merge_base": "e40c9605b07d264efe5ddee76a1be8727c8ea6e2",
+      "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+      "commits_ahead_of_buuk": 0,
+      "commits_behind_buuk": 84,
+      "push_read_utc": "2026-12-14 23:52:14 UTC",
+      "push_runs_at_tip": [
+        {
+          "id": 49100385370,
+          "name": "Internal Gen II migration and fallback",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "jobs_read_utc": "2026-12-14 23:52:50 UTC",
+      "jobs_returned": [
+        {
+          "id": 151036908274,
+          "name": "integration",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "work/gen2-controlled-bench-20261213": {
+      "exists": true,
+      "search_utc": "2026-12-14 23:51:49 UTC",
+      "tip_utc": "2026-12-14 23:52:06 UTC",
+      "tip": "f722f77f72daf9de52848cd54cdde02c40c73cff",
+      "merge_base": "f722f77f72daf9de52848cd54cdde02c40c73cff",
+      "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+      "commits_ahead_of_buuk": 0,
+      "commits_behind_buuk": 70,
+      "push_read_utc": "2026-12-14 23:52:15 UTC",
+      "push_runs_at_tip": [
+        {
+          "id": 49137966092,
+          "name": "Gen II controlled runtime matrix",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "jobs_read_utc": "2026-12-14 23:52:51 UTC",
+      "jobs_returned": [
+        {
+          "id": 151156021109,
+          "name": "compare",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "decision": "Retain all branches and workflow triggers. Historical push paths do not select ordinary pull requests. Removing the filters only on buuk cannot change existing workflows on older branch tips. The Gen II PR trigger and the controlled benchmark manual dispatch are separate obligations. No new saving claimed."
+}

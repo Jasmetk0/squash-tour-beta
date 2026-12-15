@@ -1,0 +1,22 @@
+{
+  "width": 6,
+  "source_sha256": "b9c1f3a4662767ccc77e55c8230e209805b584b8a279c4bfe741827fd1c2a375",
+  "elapsed_s": 164.48020628299992,
+  "through_save_s": 130.7726968300001,
+  "cpu_s": 134.803881,
+  "largest_rss_kib": 1085940,
+  "initial": {
+    "revisions": 35,
+    "revisions_sha256": "db540e10276f8e448aaaccb0b6535118f870298c6b5abce5df82b454d31392c4",
+    "nodes": 2486,
+    "nodes_sha256": "9aaf3a9bc8917e2be6af9ea74226e26670bc92c128b6568b5f720c8dca46edd2",
+    "db_bytes": 40722432
+  },
+  "final": {
+    "revisions": 37,
+    "revisions_sha256": "bccb01fd60a00b1cb1405317ca22c48515a40a46a1db2b185fd2357c61b3117a",
+    "nodes": 2509,
+    "nodes_sha256": "5f80b3c619d68c13e067b5e9fbd10ddae55f2b1eacdf179fda22200ddc425901",
+    "db_bytes": 40722432
+  }
+}

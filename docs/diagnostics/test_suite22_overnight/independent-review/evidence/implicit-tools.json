@@ -1,0 +1,107 @@
+{
+  "fault": "Remove Earth from the implicit critical collection while keeping explicit module execution unchanged. No product test bodies executed.",
+  "runs": [
+    {
+      "combined_source": "157816cf69cdbabd7a37df6c800f9b60d42c5c0a",
+      "control_critical": 39,
+      "control_critical_tools": 17,
+      "equal_omission_accepted": true,
+      "exit": 0,
+      "scope": "Exact workflow shell and actual Earth test, selector and pyproject files. Six lightweight generated critical consumers and no runtime. Fresh Git fixture only, no Actions dispatch.",
+      "selections": {
+        "critical-invalid-base-pr": {
+          "earth": 0,
+          "selected": 22
+        },
+        "critical-mixed-pr": {
+          "earth": 0,
+          "selected": 22
+        },
+        "critical-production-pr": {
+          "earth": 0,
+          "selected": 22
+        },
+        "critical-reference": {
+          "earth": 0,
+          "selected": 22
+        },
+        "critical-test-only-pr": {
+          "earth": 0,
+          "selected": 22
+        },
+        "explicit-critical-reference": {
+          "earth": 0,
+          "selected": 4
+        },
+        "explicit-critical-test-only-pr": {
+          "earth": 0,
+          "selected": 4
+        },
+        "explicit-mixed-pr": {
+          "earth": 0,
+          "selected": 2
+        },
+        "explicit-reference": {
+          "earth": 0,
+          "selected": 2
+        },
+        "tools-mixed-pr": {
+          "earth": 17,
+          "selected": 17
+        },
+        "tools-reference": {
+          "earth": 17,
+          "selected": 17
+        }
+      },
+      "selector_commit": "d4486e6fd052d321b4c5e8a9527c3173bfba999a",
+      "stage_shell_and_tool_equal": true,
+      "summarized": true,
+      "workflow_sha256": "c8f84a70f134aafb708c9ad3085f8914cb4c8cc66393d9b1a23def567d294c6b",
+      "workflow_shell_sha256": "a03cf7709900283c7024a0223f6ca56805d67d951bc1ca667aacfd9cf9c3f5e3"
+    },
+    {
+      "combined_source": "157816cf69cdbabd7a37df6c800f9b60d42c5c0a",
+      "control_critical": 40,
+      "control_critical_tools": 17,
+      "equal_omission_accepted": false,
+      "exit": 1,
+      "scope": "Exact workflow shell and actual Earth test, selector and pyproject files. Six lightweight generated critical consumers and no runtime. Fresh Git fixture only, no Actions dispatch.",
+      "selections": {
+        "critical-mixed-pr": {
+          "earth": 0,
+          "selected": 23
+        },
+        "critical-production-pr": {
+          "earth": 0,
+          "selected": 23
+        },
+        "critical-reference": {
+          "earth": 0,
+          "selected": 23
+        },
+        "explicit-mixed-pr": {
+          "earth": 0,
+          "selected": 2
+        },
+        "explicit-reference": {
+          "earth": 0,
+          "selected": 2
+        },
+        "tools-mixed-pr": {
+          "earth": 17,
+          "selected": 17
+        },
+        "tools-reference": {
+          "earth": 17,
+          "selected": 17
+        }
+      },
+      "selector_commit": "61c917ebae162e41c35bbbb30064e48aa8977860",
+      "stage_shell_and_tool_equal": false,
+      "summarized": false,
+      "workflow_sha256": "da49d7d54184a0aed0ee47d229e8c6d22bf4edb24301b8f65508c7404c05ff14",
+      "workflow_shell_sha256": "c511ee4fcc06163d069b412b94e8d7675b473fa0dd6009db84e688ab9d6ce42f"
+    }
+  ]
+}

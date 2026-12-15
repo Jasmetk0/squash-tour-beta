@@ -1,0 +1,125 @@
+{
+  "earlier": {
+    "module": "tests/application/test_earth_world_package_run_integration.py",
+    "outcomes": {
+      "control": {
+        "accepted": true,
+        "changed_hints": 0,
+        "different_forecasts": 0
+      },
+      "count": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "drop": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "duplicate": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "identity": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "setup": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in replay.json"
+      },
+      "swap_same_shard": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "time": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      }
+    },
+    "source_hashes": {
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+      "tools/critical_costs.py": "67225c26b4ba831007ca0c8761ae93d43be13b53612743d18b5d05a17f3fa407",
+      "tools/run_pr_critical_shard.py": "14400d87172b02ed3df6f4a3c582a1ec84efcee38d79c6698381c32a37e7dec3"
+    }
+  },
+  "refactor": {
+    "module": "tests/application/test_earth_world_package_run_integration.py",
+    "outcomes": {
+      "control": {
+        "accepted": true,
+        "changed_hints": 0,
+        "different_forecasts": 0
+      },
+      "count": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "drop": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "duplicate": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "identity": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "setup": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in replay.json"
+      },
+      "swap_same_shard": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      },
+      "time": {
+        "accepted": false,
+        "reason": "Unreviewed retained evidence in module-samples.jsonl"
+      }
+    },
+    "source_hashes": {
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+      "tools/critical_costs.py": "4cfc921df26bfe52b1cc85c1ec6d599ec67d2f35f3855ee44d3a1e8dfa2ab948",
+      "tools/run_pr_critical_shard.py": "d3e14b406d9bcef3acfaf98288333ee30760f98804e3f9bc615970b80cb214ec"
+    }
+  },
+  "weight_controls": [
+    {
+      "case": "normal",
+      "loaded": true,
+      "rows": 1
+    },
+    {
+      "case": "list-digest",
+      "loaded": false
+    },
+    {
+      "case": "invalid-digest",
+      "loaded": false
+    },
+    {
+      "case": "zero",
+      "loaded": false
+    },
+    {
+      "case": "duplicate-key",
+      "loaded": false
+    },
+    {
+      "case": "float-schema",
+      "loaded": false
+    },
+    {
+      "case": "empty",
+      "loaded": false
+    }
+  ]
+}

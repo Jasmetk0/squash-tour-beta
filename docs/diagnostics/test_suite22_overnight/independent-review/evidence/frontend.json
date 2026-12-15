@@ -1,0 +1,646 @@
+{
+  "checks": {
+    "extra": [
+      {
+        "label": "discovery/control",
+        "mode": "affected"
+      },
+      {
+        "label": "discovery/alt_config",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/external",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/script",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/node_test",
+        "mode": "affected"
+      },
+      {
+        "label": "discovery/symlink"
+      },
+      {
+        "label": "discovery/vite.config.ts",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/tsconfig.json",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/package-lock.json",
+        "mode": "full"
+      },
+      {
+        "label": "discovery/package.json",
+        "mode": "full"
+      },
+      {
+        "accepted": true,
+        "label": "report/valid_shorter"
+      },
+      {
+        "accepted": false,
+        "label": "report/failed_snapshot"
+      },
+      {
+        "accepted": false,
+        "label": "report/missing_fullname"
+      },
+      {
+        "accepted": false,
+        "label": "report/invalid_fullname"
+      },
+      {
+        "accepted": false,
+        "label": "report/changed_suite_type"
+      },
+      {
+        "accepted": false,
+        "label": "report/failed_message"
+      },
+      {
+        "accepted": false,
+        "label": "report/additional_outside"
+      }
+    ],
+    "loaders_after": [
+      {
+        "label": "direct",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "exported_name",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "imported_alias",
+        "mode": "full",
+        "safe": true
+      },
+      {
+        "label": "bracket_literal",
+        "mode": "full",
+        "safe": true
+      },
+      {
+        "label": "destructured",
+        "mode": "full",
+        "safe": true
+      },
+      {
+        "label": "dynamic_alias",
+        "mode": "full",
+        "safe": true
+      },
+      {
+        "label": "worker",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "indirect_url",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "indirect_fs",
+        "mode": "full",
+        "safe": true
+      }
+    ],
+    "loaders_before": [
+      {
+        "label": "direct",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "exported_name",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "imported_alias",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "bracket_literal",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "destructured",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "dynamic_alias",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "worker",
+        "mode": "affected",
+        "safe": true
+      },
+      {
+        "label": "indirect_url",
+        "mode": "affected",
+        "safe": false
+      },
+      {
+        "label": "indirect_fs",
+        "mode": "affected",
+        "safe": false
+      }
+    ],
+    "selection": [
+      {
+        "accepted": true,
+        "label": "report/control"
+      },
+      {
+        "accepted": false,
+        "label": "report/duplicate_suite"
+      },
+      {
+        "accepted": false,
+        "label": "report/pending"
+      },
+      {
+        "accepted": false,
+        "label": "report/skipped"
+      },
+      {
+        "accepted": false,
+        "label": "report/todo"
+      },
+      {
+        "accepted": false,
+        "label": "report/failed"
+      },
+      {
+        "accepted": false,
+        "label": "report/contradictory"
+      },
+      {
+        "accepted": false,
+        "label": "report/missing_assertion"
+      },
+      {
+        "accepted": true,
+        "label": "report/duplicate_title"
+      },
+      {
+        "accepted": false,
+        "label": "report/suite_failed"
+      },
+      {
+        "accepted": false,
+        "label": "report/no_success"
+      },
+      {
+        "accepted": false,
+        "label": "report/wrong_file"
+      },
+      {
+        "label": "selection/control",
+        "mode": "full"
+      },
+      {
+        "label": "selection/mixed_unknown",
+        "mode": "full"
+      },
+      {
+        "label": "selection/mixed_backend",
+        "mode": "full"
+      },
+      {
+        "label": "selection/mixed_other_workflow",
+        "mode": "full"
+      },
+      {
+        "label": "selection/mixed_dependency",
+        "mode": "full"
+      },
+      {
+        "label": "selection/mixed_config",
+        "mode": "full"
+      },
+      {
+        "label": "selection/shared_setup_dependency",
+        "mode": "full"
+      },
+      {
+        "label": "selection/shared_setup",
+        "mode": "full"
+      },
+      {
+        "label": "selection/missing",
+        "mode": "full"
+      },
+      {
+        "label": "selection/unknown_web",
+        "mode": "full"
+      },
+      {
+        "label": "selection/dynamic_computed",
+        "mode": "full"
+      },
+      {
+        "label": "selection/source_alias",
+        "mode": "full"
+      },
+      {
+        "label": "selection/unresolved",
+        "mode": "full"
+      },
+      {
+        "label": "selection/bad_syntax",
+        "mode": "full"
+      },
+      {
+        "label": "selection/file_deleted",
+        "mode": "full"
+      },
+      {
+        "label": "selection/viewer",
+        "mode": "affected"
+      },
+      {
+        "label": "git/control"
+      },
+      {
+        "label": "git/wrong_count"
+      },
+      {
+        "label": "git/stale_base"
+      },
+      {
+        "label": "git/dirty"
+      },
+      {
+        "label": "git/hidden_modification"
+      },
+      {
+        "label": "git/incomplete"
+      }
+    ]
+  },
+  "credit": [
+    {
+      "condition": "control",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 70,
+      "total": 72
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 70,
+      "total": 72
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 72,
+      "total": 72
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 71,
+      "total": 72
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 72,
+      "total": 72
+    },
+    {
+      "condition": "control",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/components/Layout.test.tsx"
+      ],
+      "remaining": 20,
+      "total": 22
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/components/Layout.test.tsx"
+      ],
+      "remaining": 20,
+      "total": 22
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 22,
+      "total": 22
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [
+        "src/components/Layout.test.tsx"
+      ],
+      "remaining": 21,
+      "total": 22
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 22,
+      "total": 22
+    },
+    {
+      "condition": "control",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx"
+      ],
+      "remaining": 20,
+      "total": 21
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx"
+      ],
+      "remaining": 20,
+      "total": 21
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 21,
+      "total": 21
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [],
+      "remaining": 21,
+      "total": 21
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 21,
+      "total": 21
+    },
+    {
+      "condition": "control",
+      "credited": [
+        "src/components/Layout.test.tsx"
+      ],
+      "remaining": 7,
+      "total": 8
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [
+        "src/components/Layout.test.tsx"
+      ],
+      "remaining": 7,
+      "total": 8
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 8,
+      "total": 8
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [],
+      "remaining": 8,
+      "total": 8
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 8,
+      "total": 8
+    },
+    {
+      "condition": "control",
+      "credited": [],
+      "remaining": 7,
+      "total": 7
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [],
+      "remaining": 7,
+      "total": 7
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 7,
+      "total": 7
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [],
+      "remaining": 7,
+      "total": 7
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 7,
+      "total": 7
+    },
+    {
+      "condition": "control",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 71,
+      "total": 73
+    },
+    {
+      "condition": "additional_unrequested",
+      "credited": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 71,
+      "total": 73
+    },
+    {
+      "condition": "missing_all",
+      "credited": [],
+      "remaining": 73,
+      "total": 73
+    },
+    {
+      "condition": "one_unfinished",
+      "credited": [
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "remaining": 72,
+      "total": 73
+    },
+    {
+      "condition": "full",
+      "credited": [],
+      "remaining": 73,
+      "total": 73
+    }
+  ],
+  "eligibility": {
+    "cases": 254,
+    "pin": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+    "reference": "642e209574408af660c8c44713e6e6133812aad9",
+    "rejection_counts": {
+      "duplicate_one": 14,
+      "new_case": 14,
+      "removed": 14,
+      "reordered": 0,
+      "replacement": 14,
+      "stale_witness": 14,
+      "unchanged": 0
+    },
+    "stable_sha256": "fd638def0ced29f36c99f4f6d0c6cf8a699da29032de7094c742e5e504669128",
+    "verified": [
+      [
+        "src/App.runtimeSmoke.test.tsx",
+        4
+      ],
+      [
+        "src/admin/AdminBranchContext.test.tsx",
+        13
+      ],
+      [
+        "src/admin/AdminTimeContext.test.tsx",
+        14
+      ],
+      [
+        "src/api/rankingPreparation.test.ts",
+        5
+      ],
+      [
+        "src/components/Layout.test.tsx",
+        15
+      ],
+      [
+        "src/pages/AdminRankingCandidatesPage.test.tsx",
+        63
+      ],
+      [
+        "src/pages/AdminRunBranchesPage.test.tsx",
+        97
+      ],
+      [
+        "src/pages/MatchTestLabPage.test.tsx",
+        15
+      ],
+      [
+        "src/pages/RankingPreparationPanel.test.tsx",
+        9
+      ],
+      [
+        "src/pages/RankingSavePanel.test.tsx",
+        3
+      ],
+      [
+        "src/pages/RunSimulationPage.historical.test.tsx",
+        2
+      ],
+      [
+        "src/pages/admin/AdminHomePage.test.tsx",
+        9
+      ],
+      [
+        "src/test/faxReferenceFixture.test.ts",
+        3
+      ],
+      [
+        "src/viewer/ViewerProductRunRouteContext.test.tsx",
+        2
+      ]
+    ],
+    "vitest_list_sha256": "36f4ef7af9c69bc326e268d738089a698d33efd1b2660a4849c5a54c0515dfda"
+  },
+  "real_graphs": [
+    {
+      "actual": 72,
+      "added": [],
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "expected": 72,
+      "expected_cases": 1064,
+      "expected_overlap_cases": 101,
+      "label": "shared_ordering",
+      "missing": [],
+      "mode": "affected",
+      "pin": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+      "tracked": 884
+    },
+    {
+      "actual": 22,
+      "added": [],
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "expected": 22,
+      "expected_cases": 379,
+      "expected_overlap_cases": 19,
+      "label": "route_and_stable",
+      "missing": [],
+      "mode": "affected",
+      "pin": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+      "tracked": 884
+    }
+  ],
+  "toy_vitest": {
+    "environment": "jsdom",
+    "node": "v20.20.2",
+    "runs": {
+      "changed": {
+        "cases": {
+          "bracket_literal": "failed",
+          "destructured": "failed",
+          "direct": "failed",
+          "dynamic_alias": "failed",
+          "exported_name": "failed",
+          "imported_alias": "failed",
+          "indirect_fs": "failed"
+        },
+        "exit": 1
+      },
+      "control": {
+        "cases": {
+          "bracket_literal": "passed",
+          "destructured": "passed",
+          "direct": "passed",
+          "dynamic_alias": "passed",
+          "exported_name": "passed",
+          "imported_alias": "passed",
+          "indirect_fs": "passed"
+        },
+        "exit": 0
+      }
+    },
+    "vitest": "4.1.12"
+  }
+}

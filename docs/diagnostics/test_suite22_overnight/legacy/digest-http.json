@@ -1,0 +1,166 @@
+{
+  "positive_pair_against_trial": [
+    "tests/api/test_saved_v2_digest_reuse_http.py"
+  ],
+  "measurement": "Same isolated command in fresh locked Python processes, real HTTP/SQLite inputs generated independently. Main-file digests are observations only. They neither include an open WAL nor identify logical DB contents.",
+  "command": "PYTHONPATH=src:. python -m pytest -o addopts= -q --basetemp <private-dir> --durations=0 tests/api/test_saved_v2_digest_reuse_http.py",
+  "report": "pytest_runtest_logreport and resource.getrusage(RUSAGE_SELF) before and after pytest.main. RSS in KiB. Linux block counts include the HTTP flow. Contended machine, no hosted savings claim.",
+  "control": {
+    "checkout": "642e209574408af660c8c44713e6e6133812aad9",
+    "parents": [
+      "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+      "71b859334d787f19433ae9d0016e545d54909a3d"
+    ],
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "module": "tests/api/test_saved_v2_digest_reuse_http.py",
+    "sha256": "20b28fa76436f9ebee6f089344d0c71009b73ac93160964f8a4f78e70a2540c8",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+    "pytest": "9.2.0",
+    "platform": "linux",
+    "cpus": [
+      3
+    ],
+    "nice": 4,
+    "start": "2026-12-15T02:06:35.706829+00:00",
+    "phases": [
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "setup",
+        "passed",
+        false,
+        157.55706638500033
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "call",
+        "passed",
+        false,
+        115.1395674180003
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "teardown",
+        "passed",
+        false,
+        0.00023111900009098463
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "setup",
+        "passed",
+        false,
+        0.0011466190007922705
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "call",
+        "passed",
+        false,
+        91.7174029179996
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "teardown",
+        "passed",
+        false,
+        0.06750001000000339
+      ]
+    ],
+    "finish": "2026-12-15T02:13:18.192983+00:00",
+    "wall_s": 402.4858426089995,
+    "user_s": 83.115603,
+    "sys_s": 3.179607,
+    "maxrss_kib": 529884,
+    "inblock": 1456,
+    "oublock": 84160,
+    "exit_code": 0,
+    "final_hashes": {
+      "v2-digest0/live.db": "bb663a78d446a1c44e3820c95fe98dc3bea24d2bfd37f9b4fc68bf84462f5784",
+      "v2-digest0/seed.db": "b1c9a68890c32e8b7593b8379abbb20abda78728ab5a14bca50a6cfb565e19af",
+      "test_save_reuses_v2_digests_an0/digest-reuse.db": "b1c9a68890c32e8b7593b8379abbb20abda78728ab5a14bca50a6cfb565e19af",
+      "test_warm_tour_reads_do_not_ma0/deferred-lineage.db": "b1c9a68890c32e8b7593b8379abbb20abda78728ab5a14bca50a6cfb565e19af"
+    },
+    "warnings": 178,
+    "pytest_s": 393.01
+  },
+  "experiment": {
+    "checkout": "fe0a1cb905bf7f809e1759864ba345c5cbf1c19e",
+    "parents": [
+      "c5f0bd64c4e160c88e29f65c0494ffca8b0a3323",
+      "c36fff28e815aaf9ea9fc2eec987fe04ea402c1b"
+    ],
+    "tree": "c91f6163d07ae7158d403ed591d335b09e69ca15",
+    "module": "tests/api/test_saved_v2_digest_reuse_http.py",
+    "sha256": "a771d4b6d05352bb036f151c47d9b0157740d10f3dca053fee95b9d144eedb4a",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+    "pytest": "9.2.0",
+    "platform": "linux",
+    "cpus": [
+      3
+    ],
+    "nice": 4,
+    "start": "2026-12-15T02:13:29.534949+00:00",
+    "phases": [
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "setup",
+        "passed",
+        false,
+        156.34992473200055
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "call",
+        "passed",
+        false,
+        98.43999721399996
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+        "teardown",
+        "passed",
+        false,
+        0.00028875499992864206
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "setup",
+        "passed",
+        false,
+        0.008666771999742195
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "call",
+        "passed",
+        false,
+        88.49483067999972
+      ],
+      [
+        "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+        "teardown",
+        "passed",
+        false,
+        0.031157651000285114
+      ]
+    ],
+    "finish": "2026-12-15T02:19:59.767537+00:00",
+    "wall_s": 390.2323641180001,
+    "user_s": 78.924351,
+    "sys_s": 2.822595,
+    "maxrss_kib": 528248,
+    "inblock": 12728,
+    "oublock": 84472,
+    "exit_code": 0,
+    "final_hashes": {
+      "v2-digest0/evidence.db": "df7bcb657568836b93cc09fe9da97572c6d079e4117ddcd9e02eba3da4f26e7f",
+      "v2-digest0/live.db": "6aa84af6d0ef9fd5241a930429e2b1ac61dcd19f0a96efe1ba6a6f39b1e4bbaa",
+      "test_save_reuses_v2_digests_an0/digest-reuse.db": "df7bcb657568836b93cc09fe9da97572c6d079e4117ddcd9e02eba3da4f26e7f",
+      "test_warm_tour_reads_do_not_ma0/deferred-lineage.db": "df7bcb657568836b93cc09fe9da97572c6d079e4117ddcd9e02eba3da4f26e7f"
+    },
+    "warnings": 178,
+    "pytest_s": 378.98
+  }
+}

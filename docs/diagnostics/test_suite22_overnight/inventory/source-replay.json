@@ -1,0 +1,706 @@
+{
+  "kind": "Independent integration audit of the offline source review",
+  "commit": "8affe4a845595f5f8c91487164fabdddb1b5c064",
+  "tree": "e0132cc35748dca9a10fa211c888957df6e805f5",
+  "compared_to": "88183153d8500db939694cfd4dc533dd6a28a6fd",
+  "compared_to_tree": "db8c1ed630a102139d72fa61299483cd7e8fb288",
+  "audited_inventory_source": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "followup_commit": "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+  "followup_tree": "93472f708a965c11cfac8e79ff3ccd97f40a5b12",
+  "followup_changed_paths": [
+    "tests/tools/test_suite_inventory_anchors.py",
+    "tests/tools/test_suite_inventory_review.py",
+    "tools/suite_inventory/anchors.py",
+    "tools/suite_inventory/review.py"
+  ],
+  "status": "complete",
+  "scope": [
+    "The integration diff contains two new evidence files, two focused test modules, two new Python modules and a CLI change. No test selector, workflow or engine behavior changes in this diff.",
+    "The reviewer authored the earlier Gen II node table. This audit independently joined the integrated records to pytest discovery, tracked source bytes, syntax trees, the Vitest list and the original review assignments.",
+    "Local diagnostics used the locked Python 3.11.16 and pytest 9.2.0 environment. Collection and focused runs used CPU 0 with nice 8. The review used existing local Git objects and local frontend dependencies."
+  ],
+  "outcome": "No blocking identity, provenance or citation error was found in the pinned data. The first follow-up clarifies the role layers and strengthens verification against dropped modules and misplaced citations. A second correction fixes a browser filter assertion that checked a nonexistent path.",
+  "changed_paths": [
+    "A\tdocs/diagnostics/test_suite22_overnight/inventory/relevance-cross.json",
+    "A\tdocs/diagnostics/test_suite22_overnight/inventory/source-review.json.gz",
+    "A\ttests/tools/test_suite_inventory_anchors.py",
+    "A\ttests/tools/test_suite_inventory_review.py",
+    "M\ttools/suite_inventory/__main__.py",
+    "A\ttools/suite_inventory/anchors.py",
+    "A\ttools/suite_inventory/review.py"
+  ],
+  "verified_head_blobs": 35,
+  "archive_digests": {
+    "inventory_json_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+    "source_review_gzip_sha256": "e53c662c3039f970da90164243b506e4639220256a7455fb9fb6088a39717c98",
+    "cross_review_sha256": "1b691e64bc89498037ff4f9f0779b04cecf94cdd89695bb15119463377dd63f1"
+  },
+  "citations": {
+    "checked_against_source_tree": 3148,
+    "distinct_paths": 2296,
+    "distinct_blobs": 2296,
+    "unique_line_sites": 3028,
+    "gen2_review_lines_inside_own_definition": 49,
+    "method": "Compared byte-for-byte Git blob identifiers and physical LF line SHA-256 values, removing only the terminal carriage return. The three citations beginning with docstrings refer to package initializers.",
+    "original_assignments_and_cross_review": {
+      "matched_original_tsvs": 14,
+      "matched_original_rows": 1574,
+      "edits": 5,
+      "cross_original_rows": 289,
+      "cross_subject_lines": 1784,
+      "cross_context_lines": 352,
+      "blank_cross_lines": []
+    },
+    "cross_review_decisions": "I revisited the five corrected sources. The archive import driver was in my original assignment. Its dedicated job requests Saved v2. Internal calendar jobs use the same source with inherited storage and default to inline Gen I when unset. I agree with the integrated mixed label. The other changes distinguish calendar width from a week played, apply the right legacy seed and season, and preserve the platform-specific process measurement.",
+    "cross_review_scope": "The cross-review covers ten original tables and proposes five edits. Reversing the five edits reproduced all fourteen TSV tables byte for byte, including the 49 original Gen II rows. Independent checks verified cross-review subject and context lines. The CLI authenticates the cross-review file by digest."
+  },
+  "pytest": {
+    "collection": {
+      "exact_rows_excluding_possible_fixtures": 7899,
+      "per_file_order_match": true,
+      "archive_sorted_module_order_matches_collection_order": true,
+      "potential_bindings_checked_separately": 97,
+      "fixture_records": 164,
+      "direct_plus_dynamic_records": 165,
+      "reexported": 79,
+      "origins": {
+        "tests/api/world_package_api_contract_suite.py": 52,
+        "tests/domain/initial_player_pool_contract_suite.py": 27
+      },
+      "gen2_actual_parameters": 21,
+      "gen2_nodes": 49,
+      "gen2_digest_sorted_ids_lf": "dcba28d7e4b564fa36c424dfb7c92835be84371e6be07ba90c7727108cdef747",
+      "source-explicit": {
+        "collected": 7899,
+        "added": 0,
+        "skipped_collectors": 0,
+        "exact_baseline_rows_in_order": 7899,
+        "ordered_id_sha256_lf": "6982b1a94250b2715c4223aad51c500b65d93a33627c12276958b41fbed47d2a",
+        "pytest": "9.2.0"
+      },
+      "source-default": {
+        "collected": 7859,
+        "added": 0,
+        "skipped_collectors": 0,
+        "exact_baseline_rows_in_order": 7859,
+        "ordered_id_sha256_lf": "92c2097febdbd63ea68697a8f6f1eb3c21126379693cb20d5f75808bc4bb7472",
+        "pytest": "9.2.0"
+      },
+      "source-critical": {
+        "collected": 5159,
+        "added": 0,
+        "skipped_collectors": 0,
+        "exact_baseline_rows_in_order": 5159,
+        "ordered_id_sha256_lf": "90b159e79390418165eab0b619e7182a337d133070e5feb0dcffaa2b2791a6c4",
+        "pytest": "9.2.0"
+      }
+    },
+    "measure": "A separate pytest plugin captured the selected items, unwrapped definitions, locations, marker sets, parameter names, direct fixture providers and arguments. Comparisons used complete rows and exact order after separating new inventory diagnostics. Ordered ID hashes use UTF-8 strings followed by one LF each.",
+    "outside_default": 40,
+    "critical_outside_default": 17,
+    "all_roots_tagged_critical": 5176,
+    "pin_comparison": {
+      "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+      "declarations": {
+        "88183153d8500db939694cfd4dc533dd6a28a6fd": {
+          "diagnostic_declarations": 17,
+          "diagnostic_id_digest_lf": "01e1265af5530408f69921c4f763ce3335d442ddc5f82d4e600012453e438aaf",
+          "expected_explicit_source_plus_diagnostics": 7916,
+          "expected_critical_source_plus_diagnostics": 5176
+        },
+        "8affe4a845595f5f8c91487164fabdddb1b5c064": {
+          "diagnostic_declarations": 29,
+          "diagnostic_id_digest_lf": "a97cce4ed3a338b9485283a9e97767e51e41df49d79b980f445fda9e64a50225",
+          "expected_explicit_source_plus_diagnostics": 7928,
+          "expected_critical_source_plus_diagnostics": 5188
+        },
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5": {
+          "diagnostic_declarations": 31,
+          "diagnostic_id_digest_lf": "6fad206af1699ec6990ad482ada815f91f8ed6ed920d749d1a57a63df41bcd92",
+          "expected_explicit_source_plus_diagnostics": 7930,
+          "expected_critical_source_plus_diagnostics": 5190
+        }
+      },
+      "initial_focused_diagnostics": {
+        "result": "12 passed in 27.50s",
+        "count": 12,
+        "ordered_diagnostic_ids_sha256_lf": "aff91bc37ca7097d9bece2ac88e23688179d6023cd099f7b84f87b1f9a584020"
+      },
+      "followup_focused_diagnostics": {
+        "result": "14 passed in 67.35s (0:01:07)",
+        "count": 14,
+        "ordered_diagnostic_ids_sha256_lf": "d2ce6293ec3f48564e48e7e35e9998ee9d25d99b5dec433a14db8a60c1060fb4"
+      },
+      "added_after_initial_pin": [
+        "tests/tools/test_suite_inventory_anchors.py::test_correct_lines_from_a_different_test_in_the_same_module_are_insufficient",
+        "tests/tools/test_suite_inventory_review.py::test_joint_removal_of_the_gen2_role_and_its_cases_does_not_change_the_reference"
+      ],
+      "followup_collections": {
+        "followup-explicit": {
+          "count": 7930,
+          "retained_ordered_baseline_records": 7899,
+          "new_critical_diagnostics": 31,
+          "ids_sha256_lf": "70a9214f1c75c74d72276f1c90a86b3b84a11ca0caaf0eec7ee0da04b68ee679",
+          "retained_direct_providers": 164,
+          "added_providers": [
+            "tests/tools/test_suite_inventory_review.py::snapshot"
+          ],
+          "retained_locations": 7899,
+          "retained_Gen_II_parameter_dictionaries": 21,
+          "deselected": 0,
+          "command_scope": [
+            "--collect-only",
+            "tests",
+            "tools/tests"
+          ],
+          "skipped_collectors": 0
+        },
+        "followup-critical": {
+          "count": 5190,
+          "retained_ordered_baseline_records": 5159,
+          "new_critical_diagnostics": 31,
+          "ids_sha256_lf": "5c227ef9b7e383c769be26fc45ee327f555bbf69d484ab6a02804b6c8f28f472",
+          "retained_direct_providers": 126,
+          "added_providers": [
+            "tests/tools/test_suite_inventory_review.py::snapshot"
+          ],
+          "retained_locations": 5159,
+          "retained_Gen_II_parameter_dictionaries": 18,
+          "deselected": 2700,
+          "command_scope": [
+            "--collect-only",
+            "-m",
+            "pr_critical"
+          ],
+          "skipped_collectors": 0
+        }
+      }
+    },
+    "followup_collection_git_checks": {
+      "head_before_between_after": [
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5"
+      ],
+      "head_around_cli_and_critical": [
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+        "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5"
+      ],
+      "purpose": "Git diff checks confirmed the scoped paths at each recorded point. No other moving-head sample was used for either pinned measurement."
+    },
+    "pin_method": "The original diff was assessed at 8affe4a8. Diagnostic ID predictions for 88183153 and 8affe4a8 come from the Git source trees and unparametrized module-level tests. The 12 new tests ran on 8affe4a8. The review excluded a broad collection in flight when HEAD changed. Separately guarded full-root and default critical collections and the focused 14-test run cover 3cf34f3c.",
+    "gen2_parameters": {
+      "cases": 21,
+      "sha256_sorted_compact_json": "5d040a4df568245cf04bc75983919f6714e7928b3ff12a73b535d92e57af817a",
+      "check": "Compared each of the 21 collected Gen II parameter dictionaries to the reviewed values, keeping Boolean, integer, null, empty list and string values distinct."
+    },
+    "dynamic_fixtures": "The ordinary fixture table contains 164 direct providers. The single additional ready_slots_v2 provider is reachable through a dynamic request. The 97 possible binding maps were checked separately against the five source request sites. Conditional branch execution remains unknown.",
+    "ast": {
+      "origin_modules": 815,
+      "functions": 5084,
+      "assertions": 30806,
+      "raises": 2105,
+      "cases": 7899,
+      "declaration_location_mismatches": 0,
+      "module_lines_in_helpers": 14,
+      "module_lines_in_parametrization": 1
+    },
+    "ast_scope": "Verified body syntax hashes, declaration and decorator positions, assert sites, exception checks and pytest source positions. Fourteen module citations point to referenced helpers and one to a parametrization value. These are representative module citations."
+  },
+  "integration_cross_checks": {
+    "native": {
+      "optional_extension_ids_sha256_lf": "a58d0c341815d6ef8f0069b2c28df08642f80aa738319306b9361d918c17a21d",
+      "extension_affected": {
+        "subprocess-codec": 5,
+        "migration-runtime": 1
+      },
+      "extension_critical": 0
+    },
+    "calendar": {
+      "components": 31,
+      "by_kind": {
+        "pytest": 27,
+        "browser": 4
+      },
+      "selector_occurrences": 140,
+      "unique_selector_nodes": 140,
+      "distinct_modules": 23,
+      "critical_selector_nodes": 119,
+      "gen2_nodes": 0,
+      "component_SHA256_sorted_compact": "39bd98104ea4c9173469d7473f0a5a6baf14dcca18f6711a0b9db247f366077f"
+    },
+    "workflow": {
+      "workflows": 60,
+      "jobs": 95,
+      "steps": 646,
+      "checked_logical_command_lines": 178,
+      "references_without_command_lines": 5,
+      "command_sites_bound_to_indexed_modules": 258,
+      "same_step_same_kind_repeated_for_module": 3,
+      "gen2_pytest_files_named_directly": {
+        ".github/workflows/gen2-hybrid-platform.yml": 3,
+        ".github/workflows/gen2-internal.yml": 5,
+        ".github/workflows/test-suite-preflight.yml": 1
+      },
+      "gen2_distinct_pytest_files_named": 7
+    },
+    "overlap": {
+      "collected_definitions": 5084,
+      "body_digest_groups": 9,
+      "definitions_in_repeated_groups": 25,
+      "nodes_in_repeated_groups": 86,
+      "uncollected_source_definitions": 3,
+      "retirements": 0
+    },
+    "native_and_legacy_filters": {
+      "gen2_node_mechanism_by_module_technology": {
+        "gen2": {
+          "component": 12,
+          "isolated-storage": 1,
+          "live-store": 6,
+          "subprocess-codec": 6,
+          "synthetic": 17
+        },
+        "mixed": {
+          "component": 2,
+          "migration-runtime": 3,
+          "subprocess-codec": 1,
+          "synthetic": 1
+        }
+      },
+      "C_modules_by_kind": {
+        "support or driver": 140,
+        "pytest": 537,
+        "vitest": 91
+      },
+      "web_technology_modules_by_kind": {
+        "vitest": 411,
+        "support or driver": 5
+      },
+      "direct_saved_v2_pytest_by_technology": {
+        "saved_v2": 9,
+        "mixed": 10
+      },
+      "saved_v2_technology_pytest": 13,
+      "saved_v2_technology_without_direct_import": [
+        "tests/api/test_calendar_tour_inspection_decode.py",
+        "tests/api/test_canonical_record_composition.py",
+        "tests/api/test_native_official_ranking_reuse.py",
+        "tests/api/test_tour_save_deferred_origin_rows.py"
+      ]
+    },
+    "historical": {
+      "workflow_checkout_steps_with_fixed_refs": {
+        ".github/workflows/diagnostic-native-saved-writer-ab.yml": 3,
+        ".github/workflows/gen2-benchmark-fixture.yml": 2,
+        ".github/workflows/gen2-controlled-bench.yml": 4
+      },
+      "locally_resolved_commits": [
+        "320e4766ec8ba78e3de20153b8aaada90585b0cf",
+        "580e8ffb6d095c5f932e9aa7b209dce547338a6f"
+      ],
+      "locally_unresolved_commits": [
+        "02d8173b95afd7415e0ea51ad31add79e69d1a00",
+        "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+        "8ae82c117733ae7cecd2ca1b3246e898c1f088d5",
+        "b95553844d9a9d525729efa9d6c21238bdf0fb1e",
+        "ec7732f5d7f527d85648fe8fa580d45c57d0dc08"
+      ],
+      "integrated_580e8ffb_blob_matches_baseline": {
+        "src/beta_engine/experiment_gen2/runtime_l5.py": false,
+        "src/beta_engine/experiment_gen2/internal.py": false,
+        "src/beta_engine/experiment_gen2/l5store.py": false,
+        "src/beta_engine/experiment_gen2/l5audit.py": true
+      }
+    },
+    "direct": {
+      "saved_v2": {
+        "direct_pytest_files": 19,
+        "direct_support_files": 2,
+        "import_graph_mismatches": []
+      },
+      "gen2": {
+        "direct_pytest_files": 7,
+        "direct_support_files": 2,
+        "import_graph_mismatches": []
+      }
+    },
+    "direct_scope": "Independent Python syntax checks for direct imports of production Saved v2 modules, experiment_gen2 and gen2_admin agreed with the imported-source rows. This count excludes transitive dependencies and dynamic dispatch.",
+    "historical_scope": "The three workflow files contain nine checkout steps with seven distinct literal commit references. At this reviewer’s local check, two commits resolved in both local object databases and five did not. Lazy fetching was disabled. This reviewer made no remote lookup. This local result says nothing about availability through the hosting service or other reviewers’ remote checks. The CLI verifies citations in the audited tree. A workflow referencing a different engine or generator does not establish that the referenced code matches this tree.",
+    "calendar_scope": "Matched the six archived fields where present to the source component map and checked each selector against the independent pytest IDs and module index. Browser components have no pytest selectors.",
+    "workflow_scope": "Parsed the original workflow files and compared events, job identities, step numbers, literal command text at stored logical lines and the reverse index. A repeated location can represent multiple commands in the same step. Collection probes, a deliberate negative control, matrix expansion and dispatch conditions remain separate from any run or pass claim.",
+    "overlap_scope": "Recomputed the repeated groups by body digest with the captured definitions. The three uncollected definitions have same-named tests in their adapters. All 86 nodes in groups with repeated bodies retain their individual IDs.",
+    "native_scope": "Matched each Gen II test and its fixture providers to explicit calls to pytest.importorskip for the optional native writer. None of the six affected nodes carries the critical marker."
+  },
+  "vitest": {
+    "node": "v24.19.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "tracked_input_verification": {
+      "web_tracked_paths": 903,
+      "extra_tracked_documents": 1,
+      "matched_blobs": 904,
+      "paths_and_blob_ids_sha256": "8805e7efd7bab2ddbc4d6ab1dc907ff9577d3a0cb85cfd68ae92298c661c6b63"
+    },
+    "runner_output": {
+      "root_replacements": 4171,
+      "exact_byte_match_after_root_substitution": true,
+      "list_exit_code": 0,
+      "list_log_bytes": 0
+    },
+    "retained_list": {
+      "reported_file_order_sha256_lf": "1524b61bdf3337c6e36fd33104f3f12274ff207f76fc791d612a4f9de38f7912",
+      "modules": 415,
+      "cases": 4171,
+      "mapped_source_positions": 4171,
+      "duplicate_labels_at_same_site": 2,
+      "positions_beyond_line": [],
+      "raw_sha256": "36f4ef7af9c69bc326e268d738089a698d33efd1b2660a4849c5a54c0515dfda",
+      "canonical_sha256": "19d9bb4bfd69a018765665e952f9f2c6410fbf6000ba92b9fe536243ada5c163"
+    },
+    "fresh_list": {
+      "reported_file_order_sha256_lf": "1524b61bdf3337c6e36fd33104f3f12274ff207f76fc791d612a4f9de38f7912",
+      "modules": 415,
+      "cases": 4171,
+      "mapped_source_positions": 4171,
+      "duplicate_labels_at_same_site": 2,
+      "positions_beyond_line": [],
+      "raw_sha256": "1d254f40ae570e7d7265f9ad45560894276d88146a315c38418d6f2db7fb37d8",
+      "canonical_sha256": "19d9bb4bfd69a018765665e952f9f2c6410fbf6000ba92b9fe536243ada5c163"
+    },
+    "inter_file_order_match": true,
+    "method": "The list comparison groups exact relative paths, labels, line and column values by file and preserves registration order. A separate TypeScript syntax pass checked the reported locations and direct mock calls against Git-verified source. The raw hashes include absolute paths. Canonical hashes sort the relative file keys and preserve all ordinals within each file. The file order hashes separately record the runner order across files.",
+    "fresh_list_scope": "Vitest list used one worker with task locations and 903 Git-verified web inputs in a disposable directory. Two Viewer tests load the additional tracked document docs/viewer_phase_1_manual_qa.md at import time. Existing individual dependency packages were linked into a private node_modules directory. This exercises collection only.",
+    "temporary_cache_scope": "Vite expanded its temporary transform cache during the collection. One disk usage sample reached 83 MiB in allocated blocks, above the initial 80 MB allowance. I removed completed diagnostic scratch copies, unused earlier captures and 260 old per-test transforms. The allocation was subsequently increased to 160 MiB. No tracked input or evidence archive was edited. Source blob checks were repeated at completion.",
+    "positions_at_call_start": 3474,
+    "positions_at_it_each_closing_parenthesis": 697,
+    "unmatched_positions": 0,
+    "direct_mock_lines": 405,
+    "direct_mock_files": 226,
+    "module_anchors_outside_test_calls": 0,
+    "duplicate_locations": [
+      [
+        "web/src/components/SeasonArchivePanel.test.tsx",
+        "SeasonArchivePanel (component, mocked API) > rejects malformed seasons before resolving URL selections: null",
+        64,
+        29,
+        [
+          1,
+          3
+        ]
+      ],
+      [
+        "web/src/pages/RunsPage.test.tsx",
+        "canonical Runs inventory > rejects malformed Branch inventory without crashing or claiming no Branches: null",
+        105,
+        91,
+        [
+          6,
+          8
+        ]
+      ]
+    ],
+    "duplicate_semantics": "Vitest 4.1.12 runner chunk-artifact.js lines 2018 to 2033 format null and an array containing null identically in these mixed tables, then pass the original row to the handler. Both ordinals must remain."
+  },
+  "cli_and_join": {
+    "positive_case_lookups": {
+      "pytest": 7899,
+      "vitest": 4171
+    },
+    "positive_total": 12070,
+    "negative_total": 7665,
+    "negative_case_lookups": {
+      "uncollected_module": 237,
+      "pytest_invalid": 4878,
+      "vitest_invalid": 2490,
+      "workflow": 60
+    },
+    "role_technology_combinations": 81,
+    "combined_mechanism_combinations": 486,
+    "method": "Exercised report and details against already verified archives for exhaustive lookups. Separate CLI processes confirmed source verification, the role C component filter, the builder query, a Vitest case lookup and rejection of an invalid padded ordinal.",
+    "current_review_counts": {
+      "modules": {
+        "total": 1465,
+        "technology": {
+          "tooling": 200,
+          "saved_v2": 31,
+          "shared": 307,
+          "gen1": 484,
+          "mixed": 22,
+          "gen2": 5,
+          "web": 416
+        },
+        "roles": {
+          "A": 11,
+          "B": 1230,
+          "C": 768,
+          "D": 478,
+          "E": 163,
+          "F": 423,
+          "G": 0,
+          "U": 0
+        }
+      },
+      "workflows": {
+        "total": 60,
+        "technology": {
+          "mixed": 12,
+          "gen1": 42,
+          "saved_v2": 3,
+          "shared": 2,
+          "tooling": 1
+        },
+        "roles": {
+          "A": 8,
+          "B": 58,
+          "C": 57,
+          "D": 54,
+          "E": 46,
+          "F": 19,
+          "G": 0,
+          "U": 0
+        }
+      }
+    },
+    "framework_boundary": "The case lookup covers pytest and Vitest. The Node and standalone unittest records are declaration sites. They remain source-level entries and do not contribute ordinals or pytest IDs.",
+    "role_delta": {
+      "A": {
+        "new_modules": 11,
+        "archive_modules": 9,
+        "new_workflows": 8,
+        "archive_workflows": 8
+      },
+      "B": {
+        "new_modules": 1230,
+        "archive_modules": 1127,
+        "new_workflows": 58,
+        "archive_workflows": 45
+      },
+      "C": {
+        "new_modules": 768,
+        "archive_modules": 561,
+        "new_workflows": 57,
+        "archive_workflows": 55
+      },
+      "D": {
+        "new_modules": 478,
+        "archive_modules": 156,
+        "new_workflows": 54,
+        "archive_workflows": 33
+      },
+      "E": {
+        "new_modules": 163,
+        "archive_modules": 62,
+        "new_workflows": 46,
+        "archive_workflows": 48
+      },
+      "F": {
+        "new_modules": 423,
+        "archive_modules": 314,
+        "new_workflows": 19,
+        "archive_workflows": 15
+      },
+      "G": {
+        "new_modules": 0,
+        "archive_modules": 0,
+        "new_workflows": 0,
+        "archive_workflows": 0
+      },
+      "U": {
+        "new_modules": 0,
+        "archive_modules": 0,
+        "new_workflows": 0,
+        "archive_workflows": 0
+      }
+    },
+    "changed_module_role_sets": 792,
+    "changed_workflow_role_sets": 34,
+    "new_A_drivers": [
+      "tools/build_gen2_canonical.py",
+      "tools/gen2_controlled_bench/matrix.py"
+    ],
+    "original_only_C_modules": 50,
+    "supplement_only_C_modules": 257,
+    "role_A_pytest_modules": 7,
+    "role_A_mechanisms": {
+      "migration-runtime": 3,
+      "synthetic": 18,
+      "isolated-storage": 1,
+      "component": 14,
+      "live-store": 6,
+      "subprocess-codec": 7
+    },
+    "critical_A_mechanisms": {
+      "synthetic": 16,
+      "component": 13,
+      "isolated-storage": 1,
+      "subprocess-codec": 2,
+      "live-store": 2
+    },
+    "smoke_A_nodes": 4,
+    "smoke_and_critical_A_nodes": 3,
+    "conditional_extension_nodes": 6,
+    "direct_saved_v2_import_modules": 21,
+    "direct_saved_v2_import_pytest": 19,
+    "boundaries": [
+      "The same seven pytest modules supply all 49 node entries under role A in both layers. The three migration tests lie outside the critical marker. Six cases can skip when the native extension is unavailable, including one migration. The tests do not compile that extension.",
+      "The subprocess-codec group combines five conditional in-process C++ encoder cases, one in-process OpenSSL ABI case and one environment configuration check that starts three interpreters. A count of seven does not measure subprocess launches.",
+      "Six live-store cases include one spawned-reader case and five persisted K-27 directory cases. The six other K-27 malformed-directory cases validate pending sink data after existence queries. Repeated paired reads do not amount to server restart.",
+      "All reviewed modules with direct Saved v2 imports retained C and excluded A. The process measurement test outside role C uses a saved_v2 literal for hardware metadata only. The test does not run persistence.",
+      "Ten of the nineteen pytest modules importing production Saved v2 code directly are labeled mixed. Nine are labeled saved_v2. Role C also appears on 91 Vitest files. Those client checks cannot establish SQLite compatibility.",
+      "Role and technology filters apply to whole source records. A role C component filter includes an actual lock test with a substituted runtime and an encoding test with a Gen I prepared slot. Neither demonstrates a migrated L5 execution. All three migration nodes belong to modules labeled mixed, so the gen2 technology filter alone omits them."
+    ]
+  },
+  "initial_findings_at_8affe4a8": [
+    {
+      "priority": "medium",
+      "location": [
+        "tools/suite_inventory/review.py lines 19 to 25 and 109 to 132",
+        "tools/suite_inventory/__main__.py lines 475 to 482"
+      ],
+      "topic": "The joined output carries two role layers and multiple evidence scopes.",
+      "evidence": [
+        {
+          "path": "tools/build_gen2_canonical.py",
+          "source_review": "AEF",
+          "nested_archive": [
+            "F"
+          ],
+          "scope": "Static evidence on a fixed baseline. No execution, retirement or selection credit."
+        },
+        {
+          "identity": "web/src/components/SeasonArchivePanel.test.tsx::1",
+          "module_line": 218,
+          "case_line": 64,
+          "case_reviews": 0
+        },
+        [
+          "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+          "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped"
+        ]
+      ],
+      "impact": "A module query can show different role sets in source_review and inventory. A case lookup may show an unrelated representative line from the same module. The mechanism filter uses a module role even when that particular node never invokes the corresponding runtime.",
+      "recommendation": "Label the embedded inventory as the original classification. State that role and technology filters select reviewed files, node_reviews gives the strongest mechanism supported by test source, and checked_source counts all primary citations. Describe the mechanism as a source-based classification in CLI help."
+    },
+    {
+      "priority": "low",
+      "location": [
+        "tools/suite_inventory/review.py lines 28 to 67",
+        "tools/suite_inventory/anchors.py lines 71 to 110"
+      ],
+      "topic": "A future archive update needs independent semantic checks.",
+      "evidence": {
+        "module": "tests/api/test_gen2_internal.py",
+        "swapped_ids": [
+          "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+          "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback"
+        ],
+        "lower_level_accepts_swapped_node_records": true,
+        "lower_level_accepts_role_demotion_with_omission": 45,
+        "current_archive_rejects_swapped": "Source review digest differs",
+        "current_archive_rejects_omission": "Source review digest differs"
+      },
+      "impact": "In-memory copies passed the lower-level checks after exchanging node records in one module, including a real citation recheck. Removing A from that module and omitting its four nodes passed the structural checks with 45 rows. The current pinned reader rejected both replacement archives by digest. Existing tests also assert the total of 49 and reconstruct the original TSV digests.",
+      "recommendation": "On regeneration, derive the expected A cohort independently from the pinned baseline, verify the expected ID digest and require each cited test line to fall inside the collected definition. Preserve the existing archive and TSV digests."
+    },
+    {
+      "priority": "informational",
+      "location": [
+        "tools/suite_inventory/review.py lines 71 to 106"
+      ],
+      "topic": "Technology counts differ from framework collection counts.",
+      "evidence": {
+        "web_technology_modules": 416,
+        "vitest_modules": 415,
+        "vitest_tooling_files": [
+          "web/src/pages/viewer/viewerVisualQaDoc.test.ts",
+          "web/src/test/faxReferenceFixture.test.ts",
+          "web/src/test/viewerDeferredFixtures.test.ts",
+          "web/src/test/viewerTestUtils.test.tsx"
+        ],
+        "web_helper_files": 5
+      },
+      "recommendation": "Use module kind and the Vitest ordinal for framework counts. Preserve distinct cases with identical formatted titles and source locations."
+    }
+  ],
+  "browser_filter_regression_at_8affe4a8_and_3cf34f3c": {
+    "priority": "medium",
+    "location": "tests/tools/test_suite_inventory_review.py line 79 on 8affe4a8 and line 80 on 3cf34f3c",
+    "finding": "The old exclusion assertion named a nonexistent web/acceptance path. The actual calendar helper is under scripts. The CLI filter itself returned the correct baseline set.",
+    "probe": {
+      "test": "tests/tools/test_suite_inventory_review.py::test_review_does_not_assign_all_browser_scenarios_to_one_runtime",
+      "missing_path": "web/acceptance/saved_tour_calendar_browser_checks.py",
+      "actual_path": "scripts/saved_tour_calendar_browser_checks.py",
+      "actual_roles": "BCDE",
+      "actual_technology": "gen1",
+      "baseline": {
+        "existing_test_passes": true,
+        "C_mixed_contains_real_path": false,
+        "C_gen1_contains_real_path": true,
+        "C_mixed_contains_untracked_path": false
+      },
+      "in_memory_copy_with_technology_changed_to_mixed": {
+        "existing_test_passes": true,
+        "C_mixed_contains_real_path": true,
+        "C_gen1_contains_real_path": false,
+        "C_mixed_contains_untracked_path": false
+      }
+    },
+    "probe_scope": "I called the old isolated test function from Git object 3cf34f3c against the original data and a copy that changed only the actual helper technology. In the copy, the real path entered the mixed set and the old assertion still passed. No archive or checkout changed.",
+    "recommendation": "Use the actual helper path. Assert its source technology and role, include it in the positive C result, then exclude it from the C and mixed intersection.",
+    "static_correction": {
+      "commit": "63b42bd49cf99b9227e4a2788c6e03fc5dfddeea",
+      "tree": "1bcfe62d79b2a468a56793313e9b34105994e350",
+      "parent": "3cf34f3c4d22eddf0f5321e7269d5c25b4141bc5",
+      "only_changed_path": "tests/tools/test_suite_inventory_review.py",
+      "blob": "56856d6466e3c9ac78fcdae066898d8f8e58c08e",
+      "lines": [
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "status": "Verified by source inspection only. The new assertion checks the actual gen1 helper and its C role, its inclusion for C and its exclusion under C with mixed. No test or collection result is attributed to this commit."
+    }
+  },
+  "followup_at_3cf34f3c": {
+    "checked": true,
+    "review_archive_unchanged": true,
+    "role_differences": {
+      "modules": 792,
+      "workflows": 34
+    },
+    "accepted_role_scope": "Static evidence on a fixed baseline. Role and technology filters apply to the reviewed module or workflow. The nested inventory preserves the earlier classification. Only node_reviews describes an individual Gen II case. No execution, retirement or selection credit.",
+    "lookups_and_filters_unchanged": true,
+    "negative_rechecks": {
+      "module": "tests/api/test_gen2_internal.py",
+      "swapped_ids": [
+        "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+        "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback"
+      ],
+      "source_rejects_swapped_functions": "Line outside test_internal_serial_profile_has_an_explicit_rollback",
+      "validate_rejects_role_demotion": "Gen II module roster differs from the fixed inventory",
+      "same_definition_parameters_swap_reaches_source_check": true,
+      "parameters_example": [
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[False]",
+        "tests/api/test_gen2_inspection_integrity.py::test_gc_policy_is_restored_on_errors[True]"
+      ],
+      "current_archive_rejects_parameter_substitution": "Source review digest differs",
+      "current_archive_rejects_swapped": "Source review digest differs",
+      "current_archive_rejects_omission": "Source review digest differs"
+    },
+    "assessment": "The follow-up addresses the main risks in the first two findings. The JSON result describes the original classification and file-level filters. Validation independently compares the A-module roster with the pinned inventory. Source verification checks the owning function by syntax and rejects a different test in the same file.",
+    "remaining_limit": "Two parameters of one function can share the same source line. A deliberate exchange of the two garbage collection parameter records still passes the line-owner routine alone. The fixed archive digest rejects that replacement. All 21 actual parameter maps were reconciled separately.",
+    "recommendation": "Keep the ID, archive and assignment digests. When refreshing the review, compare the actual parameter maps and resulting contracts separately from function and line ownership. Use module kind to count Vitest files and the ordered runner output to count cases. In CLI help, clarify that the mechanism is inferred from source and verification covers all primary citations even with a filter."
+  },
+  "limits": [
+    "The focused inventory diagnostics ran as twelve tests on 8affe4a8 and fourteen on 3cf34f3c. A separate in-memory probe used the 3cf34f3c browser filter function. The broader pytest and Vitest runs collected identities and metadata. No gameplay, migration, browser, native compilation, CI or release run was performed for this audit.",
+    "The audit verifies identity and provenance exhaustively on the stated input sets. Semantic review focused on the Gen II cohort, A and C boundaries, alternate bindings, negative probes and cases where the layers disagree. It does not certify every natural-language assertion in the corpus.",
+    "No selector, timing, deletion, replacement, gate or release credit follows from these checks."
+  ]
+}

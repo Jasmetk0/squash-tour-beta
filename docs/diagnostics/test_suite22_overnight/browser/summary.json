@@ -1,0 +1,360 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "scope": "Only current missing workflow/script pairs. Active denotes command paths or invoked helper functions. Import-only denotes top-level imports whose scenario functions are inactive for this workflow. No automatic trigger changes. Browser and other count jobs potentially activated on a ready PR.",
+  "active_pairs": 28,
+  "import_only_pairs": 18,
+  "rows": [
+    {
+      "workflow": "edition-entry-timing.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": true,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "lab-workflows-browser.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 2,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-sim-real-hybrid-week-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-sim-same-parent-restart-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-sim-week61-save-boundary-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-simulation-boundary-targets-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/full_simulation_server_tasks_browser.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-simulation-controls-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-full-simulation-server-tasks-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-hybrid-format-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-hybrid-multiround-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-large-initial-cohort-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_world_country_checks.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-native-full-simulation.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 11
+    },
+    {
+      "workflow": "prealpha-native-global-slots.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 2,
+      "other": 7
+    },
+    {
+      "workflow": "prealpha-native-groups-global-slots.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 2,
+      "other": 3
+    },
+    {
+      "workflow": "prealpha-real-cyclic-tie-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py",
+        "scripts/saved_completed_group_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-saved-group-edition-browser.yml",
+      "active": [],
+      "import_only": [
+        "scripts/real_group_cyclic_tie_browser_checks.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-selected-append-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-shell-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "prealpha-week2-ranking-integrity-browser.yml",
+      "active": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "saved-branch-export-browser.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": true,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "saved-branch-import-preview-browser.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": true,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "saved-revision-branch-review.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": false,
+      "browser": 1,
+      "other": 4
+    },
+    {
+      "workflow": "viewer-exact-player-comparison-browser.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": true,
+      "browser": 1,
+      "other": 0
+    },
+    {
+      "workflow": "viewer-saved-public-roster-browser.yml",
+      "active": [
+        "scripts/native_tour_browser_acceptance.py"
+      ],
+      "import_only": [],
+      "draft": true,
+      "browser": 1,
+      "other": 0
+    }
+  ],
+  "native_isolated": {
+    "workflows": 10,
+    "jobs": 38,
+    "browser_jobs": 13,
+    "other_jobs": 25,
+    "draft_jobs": 5,
+    "with_2192_timing": 7,
+    "known_total_seconds": 15436,
+    "known_browser_seconds": 1239,
+    "known_other_seconds": 14197
+  },
+  "admin_history_overlap": {
+    "source_comparison": "Compare ASTs of top-level admin functions across each merge. Intersect changed names with imported and referenced names in historical launchers plus the --serve path and local function references. Additional dispatch changes were outside this intersection. No reduction inferred.",
+    "historical_prs": 16,
+    "referenced_unmatched": 43,
+    "changed_name_overlap": 10,
+    "dispatch_changes": 9
+  },
+  "hybrid_probes": {
+    "node": "v24.19.0",
+    "typescript": "5.9.3",
+    "selector_sha256": "090c510e4f4ffeaae6100eb8a95739110a2cc6d322ae82c91b87383b8f8fe466",
+    "count": 128,
+    "tests": {
+      "prealpha-hybrid-format-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 8,
+        "soleRun": 8,
+        "sharedChangeRun": 3
+      },
+      "prealpha-hybrid-multiround-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 4,
+        "soleRun": 4,
+        "sharedChangeRun": 3
+      },
+      "prealpha-full-sim-real-hybrid-week-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 4,
+        "soleRun": 4,
+        "sharedChangeRun": 3
+      },
+      "prealpha-full-sim-real-hybrid-second-week-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 4,
+        "soleRun": 4,
+        "sharedChangeRun": 3
+      },
+      "prealpha-full-sim-same-parent-restart-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 4,
+        "soleRun": 4,
+        "sharedChangeRun": 3
+      },
+      "prealpha-full-sim-week61-save-boundary-browser": {
+        "nativeSkip": 3,
+        "manualRun": 3,
+        "ownRun": 3,
+        "mixedRun": 4,
+        "soleRun": 4,
+        "sharedChangeRun": 3
+      }
+    }
+  }
+}

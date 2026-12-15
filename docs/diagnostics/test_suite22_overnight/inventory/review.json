@@ -1,0 +1,1012 @@
+{
+  "records": {
+    ".github/workflows/calendar-internal-acceptance.yml": {
+      "keep": "Keep 27 pytest components and four browser components, source pins, physical restart and Windows baseline evidence. Full recovery consumes the full export proof. Custom and compact scope remain distinct.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/ci.yml": {
+      "keep": "Keep independent collection, fixture-aware disjoint critical shards, focused failures before fan-out, Python 3.12 path checks and frontend baseline. The applicable backend_core matrix uses the full pr_critical marker.",
+      "roles": "ABCDEF"
+    },
+    ".github/workflows/claude-native-readers-acceptance.yml": {
+      "keep": "Keep Turn Pro, fork, career, following and browser readers. Its ordinary Admin W52/W61/W80 archive jobs do not opt into Saved v2. Both sets of long clocks verify different physical histories.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/cross-run-saved-compare.yml": {
+      "keep": "Keep two authenticated Run sources, the read-only UI and actual HTTP access. A single-Run Branch review cannot exercise cross-Run scope.",
+      "roles": "CE"
+    },
+    ".github/workflows/diagnostic-native-saved-writer-ab.yml": {
+      "keep": "Keep historical W12 generator, pinned probe and ABBA four-write comparison separate from current checkout regression. Preserve the 47-revision physical validation. Revisit recurring diagnostic cost only with owner review.",
+      "roles": "CF"
+    },
+    ".github/workflows/earth-full-stack-acceptance.yml": {
+      "keep": "Keep both 1,000-player Earth worlds, three weeks and independent branches. PR scope is the workflow itself. Manual scale validation remains distinct from the eight-player fork.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/edition-entry-timing.yml": {
+      "keep": "Keep the actual Admin Entry timing review, explicit confirmation, Save and SQLite restart.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/full-test-suite.yml": {
+      "keep": "Keep the existing manual backend and frontend gate. Backend excludes long_season and relies on two separate dedicated matrices. Its default pytest roots also exclude tools/tests on this SHA.",
+      "roles": "ABCDEF"
+    },
+    ".github/workflows/gen2-benchmark-fixture.yml": {
+      "keep": "Keep shutdown and pool disposal checks on Linux and Windows plus the pinned Linux preparation of a real Saved source. No complete benchmark is implied.",
+      "roles": "ACEF"
+    },
+    ".github/workflows/gen2-controlled-bench.yml": {
+      "keep": "Keep historical engine pins, common schedule, identical inputs and measured segment proofs. The named historical branch constrains push only. Manual dispatch is intentional.",
+      "roles": "AF"
+    },
+    ".github/workflows/gen2-hybrid-platform.yml": {
+      "keep": "Keep the optional C++ writer build, verification, independent Python and native process handoff and migration on Linux x86-64, ARM64 and Windows. The migration command also sets verify mode.",
+      "roles": "ACDE"
+    },
+    ".github/workflows/gen2-internal.yml": {
+      "keep": "Keep K-27 directory reads and actual Gen I to L5 migration, fallback and inspection checks. The historical branch applies only to push. Path-scoped PR checks remain active.",
+      "roles": "ACD"
+    },
+    ".github/workflows/internal-acceptance-bootstrap.yml": {
+      "keep": "Keep the Windows acceptance bootstrap and validation of versioned evidence. Bootstrapping alone cannot certify later layers.",
+      "roles": "EF"
+    },
+    ".github/workflows/lab-workflows-browser.yml": {
+      "keep": "Keep Lab workflows plus historical Run copies, concurrent updates, proposal boundaries and SQLite reopen. Both use actual HTTP and Chromium.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/manual-pair-browser-diagnostic.yml": {
+      "keep": "Keep reproducible browser diagnostics for the manual-pair acceptance gap on Windows. A completed diagnostic cannot grant full manual authoring acceptance.",
+      "roles": "CEF"
+    },
+    ".github/workflows/native-week-aa-portability.yml": {
+      "keep": "Keep same-commit normal and retry A/A controls, prepared Saved v2 input and platform measurements on Linux and Windows.",
+      "roles": "CEF"
+    },
+    ".github/workflows/prealpha-fax-native-playability-audit.yml": {
+      "keep": "Keep the full 80-Edition read-only gap audit. Its report distinguishes structural coverage from a played season.",
+      "roles": "BF"
+    },
+    ".github/workflows/prealpha-fax-qualification-geometry.yml": {
+      "keep": "Keep source geometry, feeder topology, global-slot contract and Admin Draw authority checks together. These cover more than the global-slot trigger references elsewhere.",
+      "roles": "BC"
+    },
+    ".github/workflows/prealpha-fax-reference-preparation.yml": {
+      "keep": "Keep protection and materialization of the FAX source, real Admin preparation and related application checks. A successful preparation is separate from season completion.",
+      "roles": "BC"
+    },
+    ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml": {
+      "keep": "Keep progression again after the worker reaches Week 2 and restarts. Already uses the bounded TypeScript impact check.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml": {
+      "keep": "Keep the actual hybrid worker Week Transition. Already uses the bounded TypeScript impact check.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml": {
+      "keep": "Keep the same pending Full Simulation parent across real restart. Already uses the bounded TypeScript impact check.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml": {
+      "keep": "Keep human Save approval on the same task at the Week 61 boundary. Already uses the bounded TypeScript impact check.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml": {
+      "keep": "Keep explicit server boundary targets through a closed tab and the Full Simulation lease, summary and task checks.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-full-simulation-controls-browser.yml": {
+      "keep": "Keep the live Admin controls, pause, Task Center, retry and resume through the existing Full Simulation driver.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml": {
+      "keep": "Keep live browser loss and server process death recovery. Shared lease tests alone cannot establish persisted task ownership.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-hybrid-format-browser.yml": {
+      "keep": "Keep the hybrid path from group standings to ranking closure. Already uses the bounded TypeScript impact check.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-hybrid-multiround-browser.yml": {
+      "keep": "Keep a played two-round hybrid championship. Already uses the bounded TypeScript impact check.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-large-initial-cohort-browser.yml": {
+      "keep": "Keep 1,000 generated players through real Admin adoption and Save. The smaller shell fixture exercises a different load.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-match-paired-evidence.yml": {
+      "keep": "Keep paired MatchEngine seed blocks and the scientific evidence validator. A single replay cannot replace the distribution review.",
+      "roles": "BF"
+    },
+    ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml": {
+      "keep": "Keep four overlapping Editions across consecutive weeks and SQLite restarts. One or two sequential Editions cannot prove this interaction.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-full-simulation.yml": {
+      "keep": "Keep prepared-step versus complete path, worker controls, distinct calendar and final-week closure matrices and Chromium task acceptance. This is the stock Full Simulation service.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-global-slots.yml": {
+      "keep": "Keep calendar-specific global slot cores, all actual weeks, final-week controls and separate browser roles. Identical pytest names can see different GLOBAL_SLOT_CALENDAR inputs.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-groups-global-slots.yml": {
+      "keep": "Keep group play, withdrawal and playoff paths over distinct calendars and both browser modes. They exercise group-specific events and restart.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-one-edition-operator.yml": {
+      "keep": "Keep the operator-driven reviewed commands, field, Draw, play, points, Save chain and restart. Dedicated workflow exercises more than the marked fast guard.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml": {
+      "keep": "Keep simultaneous terminal and opening season play in the signed cross-season path. Consecutive same-season overlaps differ.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-native-season-api.yml": {
+      "keep": "Keep native calendar Season Transition and the Edition announced before a boundary and played afterwards.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-native-sporting-profile.yml": {
+      "keep": "Keep paired W52/W80 service instrumentation and Save, replay and Restore. PR base and head checkouts differ. Verify both refs before treating manual dispatch as paired evidence.",
+      "roles": "CDF"
+    },
+    ".github/workflows/prealpha-native-tour-api.yml": {
+      "keep": "Keep explicit readiness, birth and post-intake, source epochs, Tour HTTP, replay, corruption, Restore and canonical Q/Main checks. The browser does not replace these API contracts.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-tour-browser.yml": {
+      "keep": "Keep browser readiness, post-intake, source epoch and full Tour Admin flows across calendars. The older hybrid selector does not apply.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-two-editions-restart.yml": {
+      "keep": "Keep distinct sequential Edition authority and rankings through a physical restart between play weeks.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-native-two-signed-seasons.yml": {
+      "keep": "Keep actual tournaments through two signed closures and cold restarts. The wide archive comparison uses its own fixture and oracle.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-real-cyclic-tie-browser.yml": {
+      "keep": "Keep naturally played cyclic group outcomes through genuine browser handling and independent ranking checks.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-saved-group-edition-browser.yml": {
+      "keep": "Keep saved group format, immutable Edition, actual browser workflow and SQLite restart.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-saved-player-replay-browser.yml": {
+      "keep": "Keep direct immutable player replay after tournament Save in the dedicated browser mode.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-selected-append-browser.yml": {
+      "keep": "Keep Add Selected through Save and backend restart. Static script wiring checks cannot prove persistence.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/prealpha-shell-browser.yml": {
+      "keep": "Keep the shell navigation and sporting journey with 64 players and the independent release requirement for full population.",
+      "roles": "BCE"
+    },
+    ".github/workflows/prealpha-week2-ranking-integrity-browser.yml": {
+      "keep": "Keep initial ranking through Saved Week 2 and application restart via the browser.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/saved-branch-export-browser.yml": {
+      "keep": "Keep reviewed export and Compact download flows, no-write checks and standalone validation. Compact data cannot serve as full recovery evidence.",
+      "roles": "CDE"
+    },
+    ".github/workflows/saved-branch-import-preview-browser.yml": {
+      "keep": "Keep cold import, scope review and restore on the Saved v2 opt-in path. Source database isolation is a separate obligation from export.",
+      "roles": "CDE"
+    },
+    ".github/workflows/saved-revision-branch-review.yml": {
+      "keep": "Keep HTTP, SQLite, native fork roots and installation, public continuation, born draft and Chromium evidence. A valid Branch root alone does not establish independent continuation.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/saved-v2-acceptance.yml": {
+      "keep": "Keep all three long Saved v2 clocks, authenticated rope storage, independent process Restore, two additional revisions and restart. Only the exact long node runs per clock.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/test-suite-gen2-slots-pilot.yml": {
+      "keep": "Keep paired slot commands from identically prepared stock and Gen II sources. A timing comparison is distinct from full product acceptance.",
+      "roles": "ABCF"
+    },
+    ".github/workflows/test-suite-preflight.yml": {
+      "keep": "Keep fail-fast reproducibility, security, migration and restart controls. The isolated stale Save negative control runs on the standalone trigger, outside the successful reusable call.",
+      "roles": "ABCDF"
+    },
+    ".github/workflows/test-suite-selector-audit.yml": {
+      "keep": "Keep mixed changes, helper-provider changes and explicit collection comparisons on disposable commits. This workflow compares identities without executing the selected sports cases.",
+      "roles": "F"
+    },
+    ".github/workflows/test-suite-storage-fixture.yml": {
+      "keep": "Keep paired SHA and lock checks plus four storage fault suites with equal outcome identities. Its self-scoped PR and manual controls do not replace the ordinary matrix.",
+      "roles": "CDF"
+    },
+    ".github/workflows/viewer-exact-player-comparison-browser.yml": {
+      "keep": "Keep actual legacy season Run and SQLite exact-player comparison in the Viewer. Public roster visibility is a different contract.",
+      "roles": "BCE"
+    },
+    ".github/workflows/viewer-saved-public-roster-browser.yml": {
+      "keep": "Keep read-only public roster evidence from the Saved Viewer.",
+      "roles": "BCE"
+    },
+    ".github/workflows/w30-internal-acceptance.yml": {
+      "keep": "Keep Windows 30-week progression, Save, restart and season handoff plus evidence checks. Synthetic W30 does not cover real ATP or FAX scale.",
+      "roles": "BCDE"
+    },
+    ".github/workflows/windows-preview.yml": {
+      "keep": "Keep Windows-specific portable build, offline backup, launcher safety and bundle acceptance. The packaging tests are explicit paths outside standard testpaths.",
+      "roles": "CDE"
+    },
+    "Spustit_Squash_Engine.bat": {
+      "keep": "Keep the Windows preview launcher and missing executable guidance. This is a support entry point and has no collected cases.",
+      "roles": "E"
+    },
+    "Zalohovat_Squash_Engine.bat": {
+      "keep": "Keep the Windows preview backup entry point for offline recovery.",
+      "roles": "DE"
+    },
+    "run_backend.bat": {
+      "keep": "Keep local backend installation and startup steps for the Windows source checkout.",
+      "roles": "CE"
+    },
+    "run_frontend.bat": {
+      "keep": "Keep local frontend installation and startup steps for the Windows source checkout.",
+      "roles": "E"
+    },
+    "tests/__init__.py": {
+      "keep": "Keep the test package identity for explicit helper imports.",
+      "roles": "F"
+    },
+    "tests/api/conftest.py": {
+      "keep": "Keep distinct W52 migration seed, ordinary calendar override, opted-in Saved v2 lineage and storage-fault seed. prepared_slots resolves prepared_slots_w52 dynamically only on the ordinary W52 branch.",
+      "roles": "C"
+    },
+    "tests/api/legacy_season_api_test_support.py": {
+      "keep": "Keep the complete tournament template used as a prerequisite in the legacy HTTP season APIs.",
+      "roles": "C"
+    },
+    "tests/api/test_admin_branch_fork_api.py": {
+      "keep": "Keep the public fork mapping for replay, target conflict, mismatched source and invalid requests without partial writes.",
+      "roles": "C"
+    },
+    "tests/api/test_admin_matches_api.py": {
+      "keep": "Keep stock HTTP draws through matches, dry run and file persistence, missing prerequisites, replay tampering, byes and promotion. Server inherits from test_admin_draws_api.",
+      "roles": "BC"
+    },
+    "tests/api/test_admin_points_api.py": {
+      "keep": "Keep real stock awards after an event completes, unpublished versus applied points, duplicate prevention, missing results and unpersisted award rejection. The server inherits the results API helper.",
+      "roles": "BC"
+    },
+    "tests/api/test_admin_results_api.py": {
+      "keep": "Keep the results package after real draws and matches, dry run versus persistence, missing match package and overwrite rejection. The fixture extends MatchServer.",
+      "roles": "BC"
+    },
+    "tests/api/test_admin_weeks_recovery_api.py": {
+      "keep": "Keep HTTP refusal of the retired command alongside supported recovery for absent calendars, partially completed weeks, completed snapshots and blocked events.",
+      "roles": "CD"
+    },
+    "tests/api/test_atp_knockout_schedule_preview.py": {
+      "keep": "Keep cross-week main dates, actual import and Saved ATP profiles, cold reopen and unchanged drafts. Reject missing sources and conflicting schedules. Preview does not establish that the schedule was played.",
+      "roles": "BCD"
+    },
+    "tests/api/test_atp_next_gen_edition.py": {
+      "keep": "Keep unranked Next Gen 2025 and ranked ATP Finals 2025 with distinct offsets. Each imports stock ATP sources, rejects missing or changed inputs, plays 15 BO5 matches, checks points and reopens standings. Next Gen is an event name.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_continuation_flow.py": {
+      "keep": "Keep two successive real exhibitions driven by terminal state, cold replay and Restore. Simultaneous commands and injected write failures test atomicity. Later health and horizon changes must preserve prior evidence.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py": {
+      "keep": "Keep real seven-match knockout, Save, replay, Week Transition and Restore. The context-profile workflow adds service call counters and a separate base versus head comparison.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_followup_eight_scored_knockout_flow.py": {
+      "keep": "Keep explicit point awards, immutable Saved v7 and cold replay for W52 and W80. The unscored scenario has a different product contract.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_followup_knockout_flow.py": {
+      "keep": "Keep W52/W80 later-week bracket atomicity, rollback, cold replay and Restore backward then forward. Restoring the earlier week removes the live tournament. The separate scored route also signs awards.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_followup_scored_knockout_flow.py": {
+      "keep": "Keep actual later-week v2 event awards coupled to a v5 checkpoint, prepared status, retries, exact match replay and bidirectional Restore. The unscored scenario cannot verify the point allocation.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_global_slots.py": {
+      "keep": "Keep stock SQLite, overlapping fields, authority and history damage, partial Restore and exact retry. Of 28 cases, 26 use prepared_slots. The tournament result hash test uses prepared_slots_v2, built at W52 by default. First edition after birth constructs RunCalendar(52, 1, 2030, 3) directly.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_global_slots_boundaries.py": {
+      "keep": "Keep all weeks through real season rollover on W52/W61/W80 and the separate original final-week extension case. A repeated module path can select different -k subsets.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_calendar_initial_pool_preview.py": {
+      "keep": "Keep both 1,000-player W52 previews, Saved clock evidence across restart and fork, refusal of injected or damaged clocks and no-write checks. Actual adoption is separately required.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_calendar_initial_world_adoption.py": {
+      "keep": "Keep generated ATP Earth 1,000-player install, concurrent confirmation, Save, materialized fork, empty-state Restore, restart and prohibition of incompatible legacy writers. Target drift, failed lifecycle writes and corrupted live rows must fail safely.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_calendar_knockout_awards_flow.py": {
+      "keep": "Keep reviewed awards becoming Saved only after the explicit operation, restart and Restore. Foreign source, policy mismatch and damaged evidence cannot be validated by later positive standings.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_knockout_health_flow.py": {
+      "keep": "Keep Saved health entry into actual matches without implicit penalties, restart and Restore. Missing facts, changed rows behind a clean draft and semantic tampering are distinct failures.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_native_tournament_result_closure_flow.py": {
+      "keep": "Keep W52 and W80 scored closure into a signed independent Saved event. Both widths are separate decorated inputs and must remain separately identifiable.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_opening_knockout_flow.py": {
+      "keep": "Keep real four-player W52/W80 opening brackets, manual Save, old head, restart and Restore. Reject duplicate players, row tampering and rehashed sporting delta damage across reads, replay, Save and extension.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_population_sporting_checkpoint.py": {
+      "keep": "Keep population-wide state, played and idle participants, W52/W80 clocks and the 1,000-player W52 variant. Preserve atomic failure after match play, rehashed corruption, restart and Restore. Its Restore helper serves independent modules.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_calendar_prospect_birth_admission_http.py": {
+      "keep": "Keep three W52/W61/W80 signed birth and v4 lifecycle projections, preflight replay after reopening, no implicit admission and rejection of stale evidence or invalid seed types.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_signed_knockout_standings_flow.py": {
+      "keep": "Keep historical W52/W80 Signed points, expiry outside a short horizon, replay, restart, Restore and forked lifecycle sources. Uncommitted scores and tampering must fail.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_sporting_horizon_extension.py": {
+      "keep": "Keep Run-wide strict extension after actual played and Saved knockout, restart and historical Restore. Reject unsaved awards or a deleted live match without writing. Exhibition extension must preserve its signature.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_sporting_inspection_reads.py": {
+      "keep": "Keep W52/W80 authenticated single-load reads, detection of later changed physical bytes and proof that a failed read cannot repair the damaged evidence.",
+      "roles": "BC"
+    },
+    "tests/api/test_calendar_sporting_week_flow.py": {
+      "keep": "Keep actual sporting week transitions consuming terminal state, then a later match using projected attributes and fatigue. Reopen, replay and Restore exercise time continuity beyond a single exhibition.",
+      "roles": "BCD"
+    },
+    "tests/api/test_calendar_tour_flow.py": {
+      "keep": "Keep actual configured Tour, Save, points, replay, restart, Restore and corruption checks. This file is also a shared source of command, inspect, execute and save_tour helpers.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_calendar_tour_save_fast_path.py": {
+      "keep": "Keep single precommit validation, rollback on failure, rejection of noncanonical bytes after flush and physical draft history reuse. A nominal successful Save cannot prove these checks.",
+      "roles": "BCD"
+    },
+    "tests/api/test_cold_lineage_exact_layout_reuse.py": {
+      "keep": "Keep exact Saved v2 text layout reuse and cold-read equivalence, damaged ancestor rejection and background digest failure handling.",
+      "roles": "C"
+    },
+    "tests/api/test_compact_snapshot_api.py": {
+      "keep": "Keep non-Viewer branch snapshot isolation, corrupt input handling and self-contained output for a materialized played fork.",
+      "roles": "BCD"
+    },
+    "tests/api/test_crash_phase_recovery_http.py": {
+      "keep": "Keep actual process termination at distinct write and commit phases, independent reopen, SQLite integrity, idempotent retry and competing processes.",
+      "roles": "BCD"
+    },
+    "tests/api/test_custom_run_archive_api.py": {
+      "keep": "Keep selected-graph deduplication and cold restore, binding of each selected head and rejection of foreign identities.",
+      "roles": "BCD"
+    },
+    "tests/api/test_earth_world_run_acceptance.py": {
+      "keep": "Keep both 1,000-player Earth product runs with Save, reopen and fork. The season path also materializes generation through weeks and restart.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_full_run_archive_api.py": {
+      "keep": "Keep every Saved v2 branch in a whole-Run cold round trip, new and dirty branch rejection and unaffected single-branch export.",
+      "roles": "BCD"
+    },
+    "tests/api/test_gen2_closed_editions.py": {
+      "keep": "Keep stock ApiServer source inspection and migration into genuine L5 closure, publication, Save, cold inspection, corrupt history rejection and warm prefix behavior. Inherited L2 services remain active.",
+      "roles": "ACD"
+    },
+    "tests/api/test_gen2_inspection_integrity.py": {
+      "keep": "Keep nested content, mutation and verification-lifetime controls in private inspection and shared planning code. Fast component contracts cannot establish a played season.",
+      "roles": "AB"
+    },
+    "tests/api/test_gen2_inspection_workers.py": {
+      "keep": "Keep isolated worker plans, malformed or duplicate week rejection and authenticated reads without draft leakage.",
+      "roles": "A"
+    },
+    "tests/api/test_gen2_internal.py": {
+      "keep": "Keep separate migration and fallback including dirty source rejection, stock first-slot oracle, competing journals, Save, fresh process, replay and source immutability. Three marked serial-profile guards are distinct from the smoke handoff.",
+      "roles": "ABCD"
+    },
+    "tests/api/test_global_full_simulation_operations_api.py": {
+      "keep": "Keep the real FastAPI Task Center inventory, immutable SQLite reads and conflict on corrupt operations.",
+      "roles": "BC"
+    },
+    "tests/api/test_historical_lab_copies.py": {
+      "keep": "Keep historical source transfer, Lab isolation, replay and restart, rehashed provenance rejection, missing dependencies and nested edition authority.",
+      "roles": "CD"
+    },
+    "tests/api/test_legacy_fork_root_archive_api.py": {
+      "keep": "Keep disclosure and cold re-export of old materialized roots that predate audit records. Fabricating an audit or accepting inconsistent provenance would damage historical compatibility.",
+      "roles": "BCD"
+    },
+    "tests/api/test_materialized_fork_audit_api.py": {
+      "keep": "Keep new materialized root audit, cold export and restore, rollback after a failed audit and exact retry. Older unaudited roots have a separate contract.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_fork_append_sqlite_equivalence.py": {
+      "keep": "Keep paired original and reduced append copies through actual stock SQLite Save, Restore, rollback and replay. Native fork runtime v2 is separate from L5.",
+      "roles": "BCDF"
+    },
+    "tests/api/test_native_fork_baseline_installation.py": {
+      "keep": "Keep actual root installation, rollback, retry and restart against a real HTTP MatchEngine source with unchanged source identity.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_fork_baseline_preparation.py": {
+      "keep": "Keep conflict detection before preparation writes and prevention of ordinary or foreign branch ownership. Actual installation is exercised separately.",
+      "roles": "BC"
+    },
+    "tests/api/test_native_fork_career_alerts_v87.py": {
+      "keep": "Keep sibling isolation of career facts and alerts through real HTTP.",
+      "roles": "BC"
+    },
+    "tests/api/test_native_fork_public_continuation.py": {
+      "keep": "Keep public birth and match progression through fork, Save, Restore and restart with independent branch ownership. Private baseline staging cannot prove continued play.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_fork_saved_player_identity.py": {
+      "keep": "Keep authenticated Saved identity after birth, nested fork and cold reopen in the real Admin profile.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_fork_saved_players_inventory.py": {
+      "keep": "Keep roster visibility scoped to the selected Saved snapshot before and after birth.",
+      "roles": "BC"
+    },
+    "tests/api/test_native_fork_sporting_birth.py": {
+      "keep": "Keep historical authority and source epochs after the original branch has advanced and restarted.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_fork_turn_pro_v87.py": {
+      "keep": "Keep actual Turn Pro in a public native fork, including recorded facts and their reevaluation on replay.",
+      "roles": "BC"
+    },
+    "tests/api/test_native_full_simulation_appended_slot.py": {
+      "keep": "Keep worker append equivalence, corruption, full fallback, controls and private prefix integrity. The dedicated workflow does not explicitly name this smoke module on this SHA.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py": {
+      "keep": "Keep one-snapshot byte comparison, changed HEAD and Working Draft, lease expiry and recovery after child commit. Three sources are selected via request.getfixturevalue at execution.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_full_simulation_tasks.py": {
+      "keep": "Keep independent approvals, rollback, crash and stale workers, actual short and wide season rollovers, pause, fork and horizon continuation through stock native task controls.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_native_season_archive_comparison.py": {
+      "keep": "Keep same-policy and changed-policy historical season comparisons through extension and restart. Multiple official point tables have separate meaning.",
+      "roles": "BCD"
+    },
+    "tests/api/test_native_season_archive_wide.py": {
+      "keep": "Ordinary Admin Tour uses the stock default and is also called by Saved v2. Keep the two distinct point tables, every recorded week and Season Transition, both archive comparison directions, explicit Save, extension and reopen. Only the three long parameters carry the long_season marker.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_point_breakdowns_api.py": {
+      "keep": "Keep scoped Admin and Viewer point breakdowns after generation and application through the real points server.",
+      "roles": "BC"
+    },
+    "tests/api/test_ranking_snapshots_api.py": {
+      "keep": "Keep the inherited rankings server, empty Admin snapshot, dry run, persisted Viewer reads, compact labels and refusal to overwrite.",
+      "roles": "BC"
+    },
+    "tests/api/test_real_engine_group_tie_http.py": {
+      "keep": "Keep actual cyclic group ties for sizes three and four, conflicting request refusal, persisted audit and finalization across restart. Synthetic standings alone do not reach the engine-generated tie boundary.",
+      "roles": "BCD"
+    },
+    "tests/api/test_resilience_v2_commit_boundary_http.py": {
+      "keep": "Keep accurate committed and uncommitted response classification before and after the Save boundary and bounded online integrity checks.",
+      "roles": "CD"
+    },
+    "tests/api/test_resilience_v2_crash_operations_http.py": {
+      "keep": "Keep independent process termination around actual transition, Restore and fork commits, duplicate prevention and recovery of a lost Save response by fingerprint.",
+      "roles": "BCD"
+    },
+    "tests/api/test_resilience_v2_memory_http.py": {
+      "keep": "Keep the isolated server with a real bounded memory budget, committed evidence, lease release and recovery after termination.",
+      "roles": "CDE"
+    },
+    "tests/api/test_resilience_v2_recovery_http.py": {
+      "keep": "Keep a second storage failure during recovery, convergent retry and global lease release. Resilience V2 names the fault scenarios and does not designate a storage format.",
+      "roles": "BCD"
+    },
+    "tests/api/test_resilience_v3_commit_classification.py": {
+      "keep": "Keep committed, read-only and rolled-back SQL classification and isolation from writes on a disposable archive-validation database.",
+      "roles": "CD"
+    },
+    "tests/api/test_resilience_v3_file_publish_classification.py": {
+      "keep": "Keep the JSON file publication boundary. A fault after publication must never promise rollback.",
+      "roles": "CD"
+    },
+    "tests/api/test_resilience_v3_verified_backup.py": {
+      "keep": "Keep consistent backup under concurrent commits, verified lineage manifest, clean restore and continuation, interrupted publication and destination safeguards. The experiment is separate from ordinary desktop backup.",
+      "roles": "BCDF"
+    },
+    "tests/api/test_run_branch_archive_api.py": {
+      "keep": "Keep a real manual pair through portable export, cold target, restart, exact retry and replay without the target opening the source SQLite file.",
+      "roles": "BCD"
+    },
+    "tests/api/test_run_branch_archive_boundaries.py": {
+      "keep": "Keep hostile archives rejected before writes, rollback and retry after receipt failure, damaged receipt rejection and concurrent confirmations.",
+      "roles": "BCD"
+    },
+    "tests/api/test_run_branch_archive_native_api.py": {
+      "keep": "Keep authenticated native fork history and calendar through cold transfer, followed by real continuation on the target.",
+      "roles": "BCD"
+    },
+    "tests/api/test_save_committed_oversize_text.py": {
+      "keep": "Keep the forced original comparison, retry, independent reopen and database rows on both prepared_slots and ready_slots_v2. request.getfixturevalue(storage) chooses the source at execution.",
+      "roles": "CD"
+    },
+    "tests/api/test_saved_revision_history_api.py": {
+      "keep": "Keep reachable lineage, scope rejection, Restore with recovery checkpoint, uncaptured ranking rejection and independent ranking Save. ApiServer is also imported across many unrelated modules.",
+      "roles": "CD"
+    },
+    "tests/api/test_saved_v2_bounded_cold_lineage.py": {
+      "keep": "Keep a long prepared v2 lineage and private copies for bounded cold reads, same-snapshot text re-read, damaged ancestor and post-Restore Save and fork.",
+      "roles": "CD"
+    },
+    "tests/api/test_saved_v2_cold_direct_text_reads.py": {
+      "keep": "Keep direct verified reader and ordinary ORM equivalence, changed-node and rollback checks on the cold path. The seasonal format test does not inspect this optimization.",
+      "roles": "C"
+    },
+    "tests/api/test_saved_v2_digest_reuse_http.py": {
+      "keep": "Keep digest reuse on warm reads, actual historical node damage, Save rollback, unchanged HEAD and reader rejection. The local digest_seed produces isolated copies and does not provide the season fixture.",
+      "roles": "C"
+    },
+    "tests/api/test_saved_v2_http.py": {
+      "keep": "Keep byte-equivalent logical histories across inline v1 and opted-in v2, nested fork, Restore, restart, forged ancestor, warm tamper, downgrade and incompatible format rejection.",
+      "roles": "BCD"
+    },
+    "tests/api/test_saved_v2_long_seasons.py": {
+      "keep": "Gen I opts into saved_v2.rope.1 and calls the genuine wide archive test. Keep row format, every node digest, independent child failure handling, restored historical checkpoint and Tour, unchanged lineage prefix, two additional revisions and equality after cold restart.",
+      "roles": "BCDE"
+    },
+    "tests/api/test_storage_fault_resilience_http.py": {
+      "keep": "Keep real transaction failure and retry across command, Save, Restore and worker restart. Other fault modules consume its prepared SQLite source.",
+      "roles": "BCD"
+    },
+    "tests/api/test_tour_compact_played_origin.py": {
+      "keep": "Keep Saved v2 changed-draft origins equivalent to uncached reads and independent rejection of physical corruption.",
+      "roles": "BC"
+    },
+    "tests/api/test_tour_execute_saved_source_reuse.py": {
+      "keep": "Keep exact decode reuse within one transaction, inter-context Saved HEAD changes and damage, retry after lost reply, restart and separate fork behavior.",
+      "roles": "BCD"
+    },
+    "tests/api/test_tour_save_first_entry_proof.py": {
+      "keep": "Keep exact first-entry payload identity, changed-row fallback and binding to both Saved HEAD and Working Draft during Save.",
+      "roles": "BC"
+    },
+    "tests/api/test_tour_saved_checkpoint_admission_bound.py": {
+      "keep": "Keep authenticated oversize checkpoint reads equivalent to the original path and reject corrupted HEAD despite bypassing admission.",
+      "roles": "BC"
+    },
+    "tests/api/test_world_package_api.py": {
+      "keep": "Keep 52 imported historical nodes, adapted V1 country helpers and locally replaced create and edit assertions. Legacy style_dna must not reappear as an active attribute.",
+      "roles": "BC"
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py": {
+      "keep": "Keep the quick AST guard against substituting direct API authority writes for required Admin clicks. Real browser execution is independent.",
+      "roles": "F"
+    },
+    "tests/application/test_admin_hybrid_format_browser_contract.py": {
+      "keep": "Keep canonical first-round entrants, invalid or reused advancers, odd knockout rejection and explicit browser opt-in. Actual browser play is a separate obligation.",
+      "roles": "BF"
+    },
+    "tests/application/test_atomic_branch_fork.py": {
+      "keep": "Keep branch namespace, checkpoint and audit ownership, replay and corruption checks, rollback on equivalence failure and missing-state rejection.",
+      "roles": "BC"
+    },
+    "tests/application/test_authoritative_slot_matches.py": {
+      "keep": "Keep authoritative SQLite slot ordering, frozen health, conflict handling, explicit reconstruction review, child and parent recovery, return-point Restore without re-executing sporting randomness and read-only timeline, stamina and group replay.",
+      "roles": "BCD"
+    },
+    "tests/application/test_earth_country_history_integration.py": {
+      "keep": "Keep both distributed Earth builds, year-specific observations, weekly and annual intake with no future leak, adapter and clone isolation. Missing observations, hashes, unsafe paths and symlinked shards must fail. Package authorship differs from read-only generation.",
+      "roles": "BE"
+    },
+    "tests/application/test_earth_seed_progress.py": {
+      "keep": "Keep both Earth packages and separate country and territory parameter sets. Six families of identical assertion bodies run on distinct input codes.",
+      "roles": "B"
+    },
+    "tests/application/test_earth_world_package_run_integration.py": {
+      "keep": "Keep the real eight-player source advance, SQLite reopen, fork, target-only Week 2 to 3 progression, target history and unchanged source. This pin does not advance the source after the split or exercise Restore. Larger inputs have separate scale obligations.",
+      "roles": "BCDE"
+    },
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+      "keep": "Keep reproducible 2023 ranking registration, direct outcome mappings and separate review and held-out populations. Held-out evidence must stay outside model component provenance.",
+      "roles": "BF"
+    },
+    "tests/application/test_fifa_country_calibration_signals.py": {
+      "keep": "Keep population-normalised signals, missing and partial source aggregates, complete non-overlapping GBR totals and per-measurement percentiles. Missing source data cannot become zeros.",
+      "roles": "F"
+    },
+    "tests/application/test_fifa_dimension_evidence_scores.py": {
+      "keep": "Keep transfer-curve anchors, required source intersections, explicit recipe scope and scale weights, ordering and refusal to fill missing professional components. These derived scores have diagnostic status.",
+      "roles": "F"
+    },
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+      "keep": "Keep diagnostic sample sizes, exact large-delta flags, provenance, absent professional observations and absence of an authoring instruction. The repeated pure preparation can be shared only through independent views of the original report.",
+      "roles": "F"
+    },
+    "tests/application/test_fifa_observation_identity_resolutions.py": {
+      "keep": "Keep complete observation identity coverage, manual review boundaries, page-specific professional records and rejection of invalid resolution shapes.",
+      "roles": "BF"
+    },
+    "tests/application/test_fifa_prototype_signal_audit.py": {
+      "keep": "Keep original samples and measured quantities, excluded unavailable countries and inversion pairs. The signal audit must preserve the difference between diagnostics and authoring.",
+      "roles": "F"
+    },
+    "tests/application/test_fifa_structural_feature_hypotheses.py": {
+      "keep": "Keep separate rejected hypotheses on tradition, development history and recency, held-out isolation and the limited interpretation of rejection. The audit must not infer that every structural feature is irrelevant.",
+      "roles": "F"
+    },
+    "tests/application/test_full_simulation_boundary_targets.py": {
+      "keep": "Keep production TCP worker retargeting, frozen replay, exact retry after advancement, invalid selectors, target preservation and stale-owner fencing.",
+      "roles": "BCD"
+    },
+    "tests/application/test_full_simulation_http_flow.py": {
+      "keep": "Keep genuine sporting children through lost HTTP response, pause, Task Center recovery, stale invocation and terminal operator stop.",
+      "roles": "BCD"
+    },
+    "tests/application/test_full_simulation_invocation_lease.py": {
+      "keep": "Keep independent SQLite owners, crash and expiry, stale-writer rejection, lease renewal and idempotent release.",
+      "roles": "BCD"
+    },
+    "tests/application/test_full_simulation_server_tasks.py": {
+      "keep": "Keep durable server tasks across disconnect, manual checkpoint, invalid state, pause, stop, replay and expired-worker recovery with the same children.",
+      "roles": "BCD"
+    },
+    "tests/application/test_full_simulation_summary.py": {
+      "keep": "Keep frozen terminal receipt summaries across later positions. Legacy summaries lacking evidence must remain unavailable.",
+      "roles": "BC"
+    },
+    "tests/application/test_full_simulation_task_calendar.py": {
+      "keep": "Keep immutable Saved progress across season boundaries, invalid ordinal rejection and preservation of original final-week semantics. Time-read coverage cannot substitute for long worker execution.",
+      "roles": "BC"
+    },
+    "tests/application/test_global_full_simulation_operations.py": {
+      "keep": "Keep read-only global aggregation, wrong-parent refusal and explicit disclosure of legacy operations without overstating recoverability.",
+      "roles": "BC"
+    },
+    "tests/application/test_native_fork_append_copy_performance.py": {
+      "keep": "Keep exact retained JSON and digests, nested mutable isolation, discarded-runtime traversal guard and independent persisted bytes. Actual SQLite equivalence is a separate test.",
+      "roles": "BCF"
+    },
+    "tests/application/test_native_full_simulation_contract.py": {
+      "keep": "Keep separate native and old command schemas, week and horizon boundaries, safe seed and child identities. These data-object tests cannot establish actual sporting execution.",
+      "roles": "BF"
+    },
+    "tests/application/test_native_terminal_tournament_index.py": {
+      "keep": "Keep the direct call to the same worker scenario at line 183 with RunCalendar(7, 5, 2030, 2). Terminal projections are compared against the old calculation on real history, including worker-cup. This does not replace W52 or W80 coverage.",
+      "roles": "BCDF"
+    },
+    "tests/application/test_next_week_extension_inspection.py": {
+      "keep": "Keep the pure append-only schedule checks and actual scoped FastAPI GET through make_server and initialize. The SQLite snapshot must remain identical.",
+      "roles": "BC"
+    },
+    "tests/application/test_official_run_full_season_acceptance.py": {
+      "keep": "Keep production Admin weekly publication and real whole-season rollover, restart, source independence and subsequent fork checks. A calendar-native short bracket does not exercise this stock season path.",
+      "roles": "BCDE"
+    },
+    "tests/application/test_real_hybrid_first_official_ranking_week.py": {
+      "keep": "Keep the next-week eligibility boundary and one composed hybrid result per player under best-N.",
+      "roles": "B"
+    },
+    "tests/application/test_real_hybrid_full_simulation_task_browser_contract.py": {
+      "keep": "Keep fail-closed browser handoff validation for the exact pending parent, three distinct receipts, authentic match evidence and invalid external state.",
+      "roles": "F"
+    },
+    "tests/application/test_real_hybrid_progression_browser_contract.py": {
+      "keep": "Keep the frozen bracket for the two group winners and explicit Admin-only match-day progression.",
+      "roles": "BF"
+    },
+    "tests/application/test_real_hybrid_same_full_task_restart_contract.py": {
+      "keep": "Keep rejection of mismatched original sport, parent and checkpoint at the durable resume boundary. This exercises the acceptance validator.",
+      "roles": "DF"
+    },
+    "tests/application/test_real_hybrid_second_week_contract.py": {
+      "keep": "Keep independent rejection of changed terminal state and mutable inputs after restart of the Saved Week 2 handoff.",
+      "roles": "DF"
+    },
+    "tests/application/test_real_hybrid_week61_save_contract.py": {
+      "keep": "Keep fail-closed checks before writes in the dynamically loaded real_hybrid_season_boundary_browser_checks driver. This is a helper guard and does not play an actual season.",
+      "roles": "F"
+    },
+    "tests/application/test_real_hybrid_worker_week_contract.py": {
+      "keep": "Keep original worker refusal of an unreviewed hybrid before any mutation.",
+      "roles": "F"
+    },
+    "tests/application/test_saved_group_browser_phase1_contract.py": {
+      "keep": "Keep six scheduled matches, absence of fabricated standings and an immutable pre-result snapshot scoped to the correct branch.",
+      "roles": "B"
+    },
+    "tests/application/test_saved_group_browser_phase2_contract.py": {
+      "keep": "Keep completion checks over six played matches and all participants. A schedule or partial play is insufficient.",
+      "roles": "F"
+    },
+    "tests/application/test_saved_revision_history.py": {
+      "keep": "Keep oldest-first fork ancestry, independent cached reads without payload retention, exact page summaries and renewed corruption checks after successful long-lineage reads. Preserve owner and rehashed component damage cases.",
+      "roles": "BCD"
+    },
+    "tests/application/test_saved_revision_ranking_guard.py": {
+      "keep": "Keep prepared-ranking blocking, partial-row scope and a writer reservation before state reads on Restore.",
+      "roles": "BCD"
+    },
+    "tests/application/test_saved_revision_ranking_restore.py": {
+      "keep": "Keep earlier and empty ranking, forward restoration, dirty state rejection, rollback across world and ranking, and future-zero-history controls.",
+      "roles": "BCD"
+    },
+    "tests/application/test_saved_revision_recovery_activity.py": {
+      "keep": "Keep independent read-only validation of branch-scoped Restore links, missing activity and inconsistent or orphaned records.",
+      "roles": "BCD"
+    },
+    "tests/application/test_saved_revision_restore.py": {
+      "keep": "Keep the pre-Restore checkpoint and prior history, confirmation before new identities, scope enforcement, stale and dirty rejection and atomic rollback.",
+      "roles": "BCD"
+    },
+    "tests/application/test_saved_revision_restore_memory.py": {
+      "keep": "Keep the old HEAD and target memory lifetime guard alongside exact new revision bytes under early release.",
+      "roles": "BCDF"
+    },
+    "tests/application/test_single_tournament_saved_revision_fork.py": {
+      "keep": "Keep reopening and continuing a real completed, run-owned single tournament from a Saved Revision fork.",
+      "roles": "BCD"
+    },
+    "tests/conftest.py": {
+      "keep": "Keep read-only canonical FAX source verification before and after each consumer plus the disposable writable copy. No PR-specific collection narrowing belongs here.",
+      "roles": "B"
+    },
+    "tests/domain/test_calendar_official_ranking.py": {
+      "keep": "Keep candidate immutability when extending the horizon within the same season, different offsets, rejection of rebasing W, offset or start year, shortened horizons and skipped weeks. The historical A84-01 contradiction has already been corrected.",
+      "roles": "B"
+    },
+    "tests/domain/test_calendar_ranking_source_history.py": {
+      "keep": "Keep corrections and zero histories plus the W52/W61/W80 predecessor crossing the season boundary into an extended horizon. A shortened descendant must fail even when the target week is in range. This differs from a within-season successor.",
+      "roles": "B"
+    },
+    "tests/domain/test_initial_player_pool.py": {
+      "keep": "Keep 27 imported historical tests plus the replacement asserting country-dependent development without national innate talent. The underlying retired assertion is intentionally excluded.",
+      "roles": "B"
+    },
+    "tests/domain/test_match_engine_performance_equivalence.py": {
+      "keep": "Keep complete byte equivalence and edge corpus. Focused preflight names only the lazy generator sequence case and cannot replace the rest.",
+      "roles": "B"
+    },
+    "tests/domain/test_match_result_outcome_integrity.py": {
+      "keep": "Keep forged match winners, set winners and retirement labels under authenticated evidence. Replay equality does not cover deliberately inconsistent labels.",
+      "roles": "B"
+    },
+    "tests/domain/test_native_fork_baseline.py": {
+      "keep": "Keep the projection of original current facts without healing, growth or rebinding historical authority. Horizon extension and incoherent inputs remain separate cases.",
+      "roles": "B"
+    },
+    "tests/domain/test_native_fork_source.py": {
+      "keep": "Keep immutable source ownership and serialization plus ambiguous and malformed reference rejection.",
+      "roles": "B"
+    },
+    "tests/domain/test_native_fork_sporting.py": {
+      "keep": "Keep independent match reducers, complete population, replay, stale and foreign inputs and binding of Save candidates to the played draft.",
+      "roles": "B"
+    },
+    "tests/domain/test_tournament_config.py": {
+      "keep": "Keep tournament loading, content and path-boundary checks. The explicit security and dependency-baseline steps cover more than a generic critical marker.",
+      "roles": "B"
+    },
+    "tests/experiment_gen2/test_gen2_hybrid_handoff.py": {
+      "keep": "Keep switching real writer processes across draft recovery, Save and replay. Native extension availability, dirty import and failed migration boundaries differ from the Python-only path.",
+      "roles": "ACDE"
+    },
+    "tests/experiment_gen2/test_gen2_native_encoding.py": {
+      "keep": "Keep exact optional native byte output, shape fallback, isolation and mismatch handling. A skip without the built extension cannot prove native equivalence.",
+      "roles": "A"
+    },
+    "tests/infrastructure/test_gen2_history_directory.py": {
+      "keep": "Keep K-27 ordering across pages and batches, correctly hashed malformed directory rejection and paired reads in a real L5 store.",
+      "roles": "AF"
+    },
+    "tests/infrastructure/test_native_fork_runtime_format.py": {
+      "keep": "Keep the fork runtime v2 envelope, compatible extension, malformed payload and bounded parsed-value cache. Neither this format nor its pure tests establish Gen II storage.",
+      "roles": "BC"
+    },
+    "tests/infrastructure/test_native_fork_saved_root.py": {
+      "keep": "Keep staging round-trip plus incomplete and inconsistent authority rejection before installation.",
+      "roles": "BC"
+    },
+    "tests/infrastructure/test_native_fork_source_projection.py": {
+      "keep": "Keep scoped cache isolation, restart and failed decode, item and byte budgets, oversize bypass and nested defensive copies. A cached value is insufficient evidence of an intact SQLite row.",
+      "roles": "BCD"
+    },
+    "tests/infrastructure/test_native_runtime_canonical_single_pass.py": {
+      "keep": "Keep the direct call to the native task rollover scenario at line 69 with RunCalendar(52, 51, 2030, 2). The wrapper instruments real parser CPU and call count, then pairs byte and digest checks against the baseline. Its inner call adds no pytest node.",
+      "roles": "BCEF"
+    },
+    "tests/infrastructure/test_resilience_v2_files.py": {
+      "keep": "Keep real interrupted dataset swaps, refusal of symlinked backups, fsync failure and bounded integrity checks.",
+      "roles": "BCD"
+    },
+    "tests/infrastructure/test_resilience_v2_preflight.py": {
+      "keep": "Keep read-only identification of interrupted bootstrap and a WAL unable to checkpoint.",
+      "roles": "BCD"
+    },
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py": {
+      "keep": "Keep actual full-volume and process termination scenarios during Linux backup creation. A partial ZIP must never be published.",
+      "roles": "DEF"
+    },
+    "tests/infrastructure/test_resilience_v3_lease_renewal_start.py": {
+      "keep": "Keep lease release when the thread dies during startup and safe late startup without an unwanted renewal.",
+      "roles": "CD"
+    },
+    "tests/infrastructure/test_resilience_v3_long_run_probe.py": {
+      "keep": "Keep read-only low-cost checks for growth, projected disk shortfall and a persistent WAL trend. This probe cannot establish a played season.",
+      "roles": "CF"
+    },
+    "tests/infrastructure/test_saved_revision_season_closure_restore.py": {
+      "keep": "Keep rebinding of season closure to the restored Saved Revision identity, plus the no-component control case.",
+      "roles": "BCD"
+    },
+    "tests/infrastructure/test_saved_v2_store.py": {
+      "keep": "Keep direct component coverage of exact text, rope segments, incremental reuse and malformed or foreign node rejection. Its in-memory Store fixture does not establish HTTP persistence.",
+      "roles": "C"
+    },
+    "tests/infrastructure/test_saved_v2_text_digest_reuse.py": {
+      "keep": "Keep actual SQLite snapshot reauthentication before digest reuse, deferred ancestor binding and foreign, missing or tampered storage. Indexed bytes remain authoritative after a warm read.",
+      "roles": "C"
+    },
+    "tests/support/__init__.py": {
+      "keep": "Keep support import resolution for shared deterministic fixtures.",
+      "roles": "F"
+    },
+    "tests/support/cross_run_compare.py": {
+      "keep": "Keep real production Run, branch and revision identities and independent SQLite snapshots for cross-run comparisons.",
+      "roles": "BC"
+    },
+    "tests/support/fault_kit.py": {
+      "keep": "Keep disposable, bounded cross-generation fault scenarios. Their availability alone cannot demonstrate equivalent writer recovery.",
+      "roles": "DF"
+    },
+    "tests/support/storage_faults.py": {
+      "keep": "Keep real SQLite page and writer-lock limits confined to disposable engines.",
+      "roles": "DF"
+    },
+    "tests/test_fax_reference_fixture.py": {
+      "keep": "Keep version, deterministic projection, typed country semantics and copy isolation. Built-in FAX input remains read-only.",
+      "roles": "B"
+    },
+    "tests/tools/test_calendar_archive_checkpoint.py": {
+      "keep": "Keep actual pre-Restore safety checkpoint and its audit through a complete cold archive import.",
+      "roles": "BCD"
+    },
+    "tests/tools/test_pytest_telemetry.py": {
+      "keep": "Keep separate pytest subprocesses emitting the audit and ordinary telemetry, with fixture reuse and failing exit status.",
+      "roles": "F"
+    },
+    "tests/tools/test_release_browser_evidence.py": {
+      "keep": "Keep separate expected rejection parameters for technical blockers and the missing authoring bridge. Matching function bodies use different mutation sets.",
+      "roles": "F"
+    },
+    "tools/build_gen2_canonical.py": {
+      "keep": "Keep explicit compilation and ABI and byte probes of the optional Gen II writer. Source-tree installation, runtime activation and the actual platform tests are separate steps.",
+      "roles": "F"
+    },
+    "tools/gen2_controlled_bench/check_native_fixture.py": {
+      "keep": "Keep the real native server and SQLite connection ownership check for the stock input used by the controlled Gen II benchmark.",
+      "roles": "CF"
+    },
+    "tools/gen2_controlled_bench/matrix.py": {
+      "keep": "Keep original and integrated Gen II pins, frozen workload and separate worker, transport and ranking modes. This driver orchestrates isolated segment processes.",
+      "roles": "F"
+    },
+    "tools/gen2_controlled_bench/native_fixture.py": {
+      "keep": "Keep ordered shutdown of the disposable HTTP worker and database pool used in the stock source fixture.",
+      "roles": "CF"
+    },
+    "tools/gen2_controlled_bench/segment.py": {
+      "keep": "Keep measured isolated L5 segments, authenticated roots, replay and restart against the historical schedule.",
+      "roles": "ABDF"
+    },
+    "tools/gen2_controlled_bench/verify_evidence.py": {
+      "keep": "Keep four standalone unittest methods for the Gen II benchmark. Ordered commands, matches and saves, accumulated history, restart roots, replay and worker transfer are independently damaged. Local discovery only. Execution needs verified-short traces.",
+      "roles": "F"
+    },
+    "tools/gen2_portable_slots_pilot.py": {
+      "keep": "Keep real identically prepared slots across two runtimes as paired diagnostic evidence. This does not replace migration or acceptance.",
+      "roles": "ABCF"
+    },
+    "tools/release_calendar_plan.py": {
+      "keep": "Keep authoritative generated selectors, input sources and restart routes. The collect_only flag adds a preceding identity check to the execution plan.",
+      "roles": "BCDE"
+    },
+    "tools/tests/test_audit_earth_packages.py": {
+      "keep": "Keep all 17 marked Earth package checks for years, duplicate paths, population and rating validity, read-only fixture and CLI. They are outside default testpaths and have no explicit workflow command on this SHA.",
+      "roles": "F"
+    },
+    "tools/tests/test_desktop_backup.py": {
+      "keep": "Keep offline backup integrity, exclusion of active data, failure and rollback boundaries. Explicit Windows job remains separate from a local Linux run.",
+      "roles": "CDE"
+    },
+    "tools/tests/test_desktop_preview.py": {
+      "keep": "Keep launcher locking, environment, port and data isolation, assets, restart and shutdown contracts in the explicit packaging job.",
+      "roles": "CE"
+    },
+    "web/acceptance/calendar_opening_knockout_browser_check.py": {
+      "keep": "Keep the real four-player branch from Saved Health and the signed manual Save through the disposable shell.",
+      "roles": "BCE"
+    },
+    "web/acceptance/calendar_standalone_match_browser_check.py": {
+      "keep": "Keep the real one-match fork at Saved population and independent replay through the browser shell.",
+      "roles": "BCE"
+    },
+    "web/scripts/checkPortableModuleNames.mjs": {
+      "keep": "Keep portable source name checks before frontend build.",
+      "roles": "F"
+    },
+    "web/scripts/ciHybridBrowserImpact.mjs": {
+      "keep": "Keep the bounded six-workflow decision and full-browser fallback on uncertainty. It has no authority over native Tour acceptance.",
+      "roles": "F"
+    },
+    "web/scripts/ciHybridBrowserImpact.test.mjs": {
+      "keep": "Keep wrapper isolation, unknown syntax, shared clients, Git changes, stale bases and the six real workflow wiring checks. The script runs separately via node --test.",
+      "roles": "F"
+    },
+    "web/src/components/SeasonArchivePanel.test.tsx": {
+      "keep": "Keep the mocked archive component response checks for both null and an array containing null before URL selection. Vitest 4.1.12 prints the same formatted title and source position even though the mixed table supplies distinct handler values.",
+      "roles": "B"
+    },
+    "web/src/pages/RunsPage.test.tsx": {
+      "keep": "Keep null and an array containing null as distinct malformed branch inventory inputs. The alert must never present a broken server response as an empty Run. Displayed titles alone would collapse two rows.",
+      "roles": "B"
+    },
+    "web/src/pages/viewer/viewerCssArchitecture.test.ts": {
+      "keep": "Keep the static stylesheet checks for retained Viewer selectors, responsive wrapping and accessible keyboard focus. Browser acceptance is independent.",
+      "roles": "BF"
+    },
+    "web/src/pages/viewer/viewerTestArchitecture.test.ts": {
+      "keep": "Keep the import.meta.glob scan of production TS and TSX for accidental imports of shared test utilities.",
+      "roles": "F"
+    },
+    "web/src/pages/viewer/viewerVisualQaDoc.test.ts": {
+      "keep": "Keep the read-only, narrow viewport and keyboard verification instructions in docs/viewer_phase_1_manual_qa.md. Manual completion remains an independent requirement.",
+      "roles": "F"
+    },
+    "web/src/test/faxReferenceFixture.test.ts": {
+      "keep": "Keep the read-only built-in FAX projection, isolated editable identities and independent frontend response graphs. Backend fixture isolation is tested separately.",
+      "roles": "B"
+    },
+    "web/src/test/nodeRuntime.d.ts": {
+      "keep": "Keep test declarations for Node file reads and path resolution.",
+      "roles": "F"
+    },
+    "web/src/test/setup.ts": {
+      "keep": "Keep the Vitest setup import of jest-dom matchers in jsdom.",
+      "roles": "F"
+    },
+    "web/src/test/testUtils.tsx": {
+      "keep": "Keep isolated query clients and memory routes for frontend render tests.",
+      "roles": "F"
+    },
+    "web/src/test/viewerAppRouteSource.ts": {
+      "keep": "Keep the Viewer route extraction helper for production source guards.",
+      "roles": "F"
+    },
+    "web/vite.config.ts": {
+      "keep": "Keep shared setup and the explicit exclusion of scripts tested under node:test.",
+      "roles": "F"
+    }
+  },
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  }
+}

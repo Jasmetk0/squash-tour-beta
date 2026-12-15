@@ -1,0 +1,1097 @@
+{
+  "control": "642e209574408af660c8c44713e6e6133812aad9",
+  "case_evidence": "Fast CI 49381009552, attempt 1. Null outcome or phase cost means absent from that matrix.",
+  "coverage": [
+    {
+      "path": "tests/api/test_saved_v2_long_seasons.py",
+      "blob": "4cfab8efae02d46a586e33dc616443d5f1a6af20",
+      "primary": "E",
+      "also": [
+        "C",
+        "D"
+      ],
+      "route": "Gen I / saved_v2.rope.1",
+      "contracts": [
+        "Two closed seasons, fresh processes, storage lineage, historical Restore, new Save, second restart and two appended revisions.",
+        "Detect a failed or silent child, reject unauthenticated history and preserve the original lineage."
+      ],
+      "transfer_limits": [
+        "L5 rollover, replay and logical Restore can be compared on the supported W6 format.",
+        "L5 does not verify rope node bytes, old history, this legacy archive response, or all three long clocks."
+      ],
+      "action": "retain",
+      "selected_count": 6,
+      "critical_count": 0,
+      "cases": [
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_phase_reports_child_exit_without_a_message",
+          "fixtures": [],
+          "markers": [
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_restore_recaptures_tour_with_the_authenticated_target",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "monkeypatch"
+          ],
+          "markers": [
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_native_season_archive_wide.py",
+      "blob": "402a524aa48c57512be06778bf3eefa293006e05",
+      "primary": "E",
+      "also": [
+        "B",
+        "C",
+        "D"
+      ],
+      "route": "Gen I / ordinary route, called again with Saved v2 by its wrapper",
+      "contracts": [
+        "Double the point table for season two, positive and doubled awarded points.",
+        "Bidirectional comparison, reversed presence and signed deltas, different point table fingerprint, historical read stability.",
+        "Separate edition and ranking projections, no simulation on extension, durable restart, open-season HTTP 409."
+      ],
+      "transfer_limits": [
+        "Common ranking and rollover assertions can be paired.",
+        "Archive, season comparison, clock widths and extension require their original endpoints."
+      ],
+      "action": "retain",
+      "selected_count": 4,
+      "critical_count": 0,
+      "cases": [
+        {
+          "id": "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w52]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w61]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w80]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "width"
+          ],
+          "markers": [
+            "parametrize",
+            "long_season",
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_saved_v2_digest_reuse_http.py",
+      "blob": "2803d16b922e994b007b4f2eef7ae3ef52e68b11",
+      "primary": "C",
+      "also": [
+        "D"
+      ],
+      "route": "Gen I / saved_v2.rope.1",
+      "contracts": [
+        "Authenticated text digest reuse and no materialization of every history payload.",
+        "Tamper with a historical node after a successful read. Require atomic rejection at Save."
+      ],
+      "transfer_limits": [
+        "L5 has different history and digest machinery. Keep both cases and their own real HTTP server per copy."
+      ],
+      "action": "retain",
+      "selected_count": 2,
+      "critical_count": 2,
+      "cases": [
+        {
+          "id": "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+          "fixtures": [
+            "tmp_path_factory",
+            "digest_seed",
+            "tmp_path",
+            "request",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 28.593491926999945,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+          "fixtures": [
+            "tmp_path_factory",
+            "digest_seed",
+            "tmp_path",
+            "request",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 8.967211146999944,
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_saved_v2_http.py",
+      "blob": "acdec3804a6bccd5e92922d2d3eaf7d118285d51",
+      "primary": "C",
+      "also": [
+        "D"
+      ],
+      "route": "Gen I / inline v1 versus saved_v2.rope.1",
+      "contracts": [
+        "Logical v1/v2 history and response parity, startup, branch routing, old v1 opt-in isolation.",
+        "Five warm-read corruptions, format substitution, forged rehashed ancestor, stale Save with zero new nodes, failed postwrite rollback."
+      ],
+      "transfer_limits": [
+        "L5 can exercise the common stale and replay contract. It cannot certify old rows, v1/v2 parity, envelope validation or migration input safety."
+      ],
+      "action": "retain",
+      "selected_count": 14,
+      "critical_count": 14,
+      "cases": [
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_v2_branch_routing_does_not_read_the_saved_payload",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 1.3740177110000218,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_v2_run_has_identical_logical_history_and_responses",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 210.91840128199993,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_v2_restart_reads_the_same_history",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 12.245748229000014,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_corruption_after_successful_warm_read_fails_closed[0]",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "case"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 6.080349755000043,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_corruption_after_successful_warm_read_fails_closed[1]",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "case"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 6.974199465999959,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_corruption_after_successful_warm_read_fails_closed[2]",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "case"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 6.022135733000027,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_corruption_after_successful_warm_read_fails_closed[3]",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "case"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 6.834102775000019,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_corruption_after_successful_warm_read_fails_closed[4]",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "case"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 6.068391736999956,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_downgraded_inline_row_in_v2_run_fails_closed",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 0.6726510050000343,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_v2_envelope_in_v1_run_fails_closed",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 1.5509029139999484,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_existing_v1_run_stays_v1_when_new_runs_opt_in",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 12.064173420999964,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_rehashed_forged_ancestor_is_rejected_like_v1",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 5.049370497000041,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_and_writes_no_nodes",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 11.002252654999893,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_saved_v2_http.py::test_failed_postwrite_verification_rolls_back_nodes_and_row",
+          "fixtures": [
+            "tmp_path_factory",
+            "built",
+            "request",
+            "tmp_path",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 14.424160833999963,
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "path": "tests/infrastructure/test_saved_v2_store.py",
+      "blob": "70c7a2c8e9ada9a2a06d3d3c4abe6cd141c07a58",
+      "primary": "C",
+      "also": [
+        "D"
+      ],
+      "route": "Gen I / Saved v2 node store and connection guards",
+      "contracts": [
+        "Exact representation, deterministic hints, copy-on-write, size/reference bounds and run binding.",
+        "Missing or foreign child, rehash, cycle and expansion rejection.",
+        "Snapshot validity across statements, commits and same-transaction mutations. Failed reads, cache bounds and exact-byte reuse."
+      ],
+      "transfer_limits": [
+        "Keep all format-specific checks. A successful L5 ledger read does not execute this implementation."
+      ],
+      "action": "retain",
+      "selected_count": 39,
+      "critical_count": 39,
+      "cases": [
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text0]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.008044860999916637,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text1]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.001724657000067964,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text2]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0076764420000472455,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text3]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0011677439999857597,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text4]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.00642020100008267,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[[]]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0006026070002462802,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[{}]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005481960001816333,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[null]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.000551771999880657,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005518420000498736,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_exact_round_trip[text9]",
+          "fixtures": [
+            "text"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0006106430000727414,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_deterministic_and_identical_with_or_without_hints",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.03205415300021741,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_append_writes_only_new_nodes_and_edit_uses_copy_on_write",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.04006011199999193,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_stale_or_foreign_hint_never_changes_the_result",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.017287964999923133,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_tampered_child_even_after_successful_read",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.013536747000216565,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_rehashed_child_because_parent_commits_to_old_digest",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.013124736000008852,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_missing_and_foreign_run_nodes",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.012978202000113015,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_forged_size",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.01264894600012667,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[],\"k\":\"v\",\"n\":[3]}x]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0006545960002313223,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[],\"k\":\"x\",\"n\":[3]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005955140002242842,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[],\"k\":\"v\",\"n\":[2]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005472339998959797,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[],\"k\":\"v\",\"n\":[-1,4]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005303109999204025,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"k\":\"v\",\"c\":[],\"n\":[3]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005663409999669966,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[\"XYZ\"],\"k\":\"v\",\"n\":[1,2]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005519129999811412,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_malformed_nodes[{\"c\":[],\"k\":\"v\",\"n\":[true]}]",
+          "fixtures": [
+            "header"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.0005526239999653626,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_rejects_cycles_and_expansion",
+          "fixtures": [
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.0009668190000411414,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_envelope_binds_run_and_format",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.0004927319996568258,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_node_digest_is_sha256_of_actual_body",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.014016914999729124,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_snapshot_reuse_is_bounded_by_the_transaction",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.02506676900020466,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_same_transaction_node_change_cannot_reuse_old_authentication[UPDATE saved_revision_nodes SET body = body || ' ' WHERE digest = ?]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "change"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.03206663600030879,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_same_transaction_node_change_cannot_reuse_old_authentication[DELETE FROM saved_revision_nodes WHERE digest = ?]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "change"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.02796858700003213,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_same_transaction_node_change_cannot_reuse_old_authentication[change2]",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "change"
+          ],
+          "markers": [
+            "parametrize",
+            "pr_critical"
+          ],
+          "phase_s": 0.027427205000094546,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_format_change_in_same_transaction_is_seen",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.013264897999988534,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_no_reuse_without_this_connections_guards",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.018442730000060692,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_retained_text_is_bounded_by_data_volume",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request",
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.0628359099998761,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_unconsumed_or_failing_sql_result_retains_nothing",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.5113695589998315,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_writer_bounds_references_for_repeated_large_items",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 2.0235789179998847,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_writer_refuses_a_node_beyond_the_reference_limit",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.0005136820000188891,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_process_body_cache_reuses_only_byte_identical_bodies",
+          "fixtures": [
+            "tmp_path_factory",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.011387585999955263,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/infrastructure/test_saved_v2_store.py::test_native_snapshot_trace_ignores_only_nested_selects",
+          "fixtures": [],
+          "markers": [
+            "pr_critical"
+          ],
+          "phase_s": 0.0005259130000467849,
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_gen2_internal.py",
+      "blob": "c251594d4b5363eb16b9d78676daab56c073ba68",
+      "primary": "A",
+      "also": [
+        "C",
+        "D"
+      ],
+      "route": "Gen I saved snapshot via L2 import into L5 / K-27, plus serial controls",
+      "contracts": [
+        "Real migration, play, semantic replay and fallback on the source.",
+        "Exact serial bytes, context lifetime after rejection, explicit rollback."
+      ],
+      "transfer_limits": [
+        "Current mixed-generation coverage. Three IDs in Fast CI. The migration case also needs its focused and dedicated lanes."
+      ],
+      "action": "retain",
+      "selected_count": 4,
+      "critical_count": 3,
+      "cases": [
+        {
+          "id": "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+          "fixtures": [
+            "tmp_path_factory",
+            "prepared_slots_w52",
+            "tmp_path",
+            "request"
+          ],
+          "markers": [
+            "smoke"
+          ],
+          "phase_s": null,
+          "outcome": null
+        },
+        {
+          "id": "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+          "fixtures": [
+            "prepared_slots",
+            "tmp_path_factory",
+            "native_slot",
+            "request"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 50.97309565299986,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+          "fixtures": [
+            "monkeypatch"
+          ],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 0.0011338699999896562,
+          "outcome": "passed"
+        },
+        {
+          "id": "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+          "fixtures": [],
+          "markers": [
+            "pr_critical",
+            "smoke"
+          ],
+          "phase_s": 0.09970078600008492,
+          "outcome": "passed"
+        }
+      ]
+    }
+  ],
+  "saved_workflow": {
+    "pr": 2192,
+    "run": 49381009290,
+    "attempt": 1,
+    "workflow": ".github/workflows/saved-v2-acceptance.yml",
+    "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "created": "2026-12-14T20:08:02Z",
+    "updated": "2026-12-14T21:04:57Z",
+    "elapsed_s": 3415,
+    "jobs": 3,
+    "successful": 3,
+    "sum_job_s": 8743,
+    "sum_wait_s": 254,
+    "max_wait_s": 180
+  },
+  "saved_jobs": [
+    {
+      "run": 49381009290,
+      "job": 151979351648,
+      "name": "Saved v2 / two closed seasons / w61",
+      "created": "2026-12-14T20:08:03Z",
+      "started": "2026-12-14T20:08:05Z",
+      "completed": "2026-12-14T20:54:56Z",
+      "status": "success",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "wait_s": 2,
+      "job_s": 2811
+    },
+    {
+      "run": 49381009290,
+      "job": 151979352406,
+      "name": "Saved v2 / two closed seasons / w80",
+      "created": "2026-12-14T20:08:03Z",
+      "started": "2026-12-14T20:09:15Z",
+      "completed": "2026-12-14T21:04:57Z",
+      "status": "success",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "wait_s": 72,
+      "job_s": 3342
+    },
+    {
+      "run": 49381009290,
+      "job": 151979352595,
+      "name": "Saved v2 / two closed seasons / w52",
+      "created": "2026-12-14T20:08:03Z",
+      "started": "2026-12-14T20:11:03Z",
+      "completed": "2026-12-14T20:54:13Z",
+      "status": "success",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "wait_s": 180,
+      "job_s": 2590
+    }
+  ]
+}

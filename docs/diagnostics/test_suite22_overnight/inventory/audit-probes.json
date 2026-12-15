@@ -1,0 +1,112 @@
+{
+  "revision": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "isolation": "Separate detached temporary local checkout. Only disposable test sources, local Git visibility flags and evidence inputs were varied. The original clean tree was verified again after the probes. No mutated source was staged or committed.",
+  "probes": [
+    {
+      "probe": "Renamed W80 parameter with unchanged module count",
+      "expected": "blocked",
+      "observed": "Calendar component w80-worker has uncollected selectors ['tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]']",
+      "count": 9,
+      "removed": [
+        "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+      ],
+      "added": [
+        "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[renamed80]"
+      ]
+    },
+    {
+      "probe": "Dirty checkout during collection",
+      "expected": "blocked",
+      "observed": "Use a clean checkout for reproducible collection"
+    },
+    {
+      "probe": "Replaced direct post-Restore revision count assertion by a tautology",
+      "expected": "changed body hash",
+      "observed": "changed body hash",
+      "symbol": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore",
+      "original": "74fa51bb8d0e1c71d83ca9061f7ead6b6e969237a4bf74b8aee7b0bf21fc530f",
+      "changed": "d4212deb7817067f806f51bfc7286d2366291500493dc7ca53d19acf9fb26179"
+    },
+    {
+      "probe": "Weakened node digest verification in a called helper",
+      "expected": "body hash alone insufficient",
+      "observed": "unchanged test body hash",
+      "symbol": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore",
+      "original": "74fa51bb8d0e1c71d83ca9061f7ead6b6e969237a4bf74b8aee7b0bf21fc530f",
+      "changed": "74fa51bb8d0e1c71d83ca9061f7ead6b6e969237a4bf74b8aee7b0bf21fc530f"
+    },
+    {
+      "probe": "Helper mutation still rejected by checkout check",
+      "expected": "blocked",
+      "observed": "Use a clean checkout for reproducible collection"
+    },
+    {
+      "probe": "Dropped one critical result from an otherwise matching observation",
+      "expected": "blocked",
+      "observed": "Different nodes or invalid timing for tests/api/test_saved_v2_digest_reuse_http.py",
+      "removed": "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node"
+    },
+    {
+      "probe": "Different checkout tree using the same node observations",
+      "expected": "blocked",
+      "observed": "Observed checkout tree mismatch",
+      "checkout": "3a14d21fc6f19050176232073e4a7d1b07eeba3b"
+    },
+    {
+      "probe": "Duplicated workflow event declaration",
+      "expected": "blocked",
+      "observed": "Duplicate YAML key at   in \"<unicode string>\", line 1, column 1:\n    name: Saved v2 season acceptance\n    ^",
+      "workflow": ".github/workflows/saved-v2-acceptance.yml"
+    },
+    {
+      "probe": "Unsupported retirement claim",
+      "expected": "blocked",
+      "observed": "Missing retention reason or invalid classification for tests/api/test_saved_v2_long_seasons.py",
+      "module": "tests/api/test_saved_v2_long_seasons.py"
+    },
+    {
+      "probe": "Incorrect Gen II label on stock Saved v2 scenario",
+      "expected": "blocked",
+      "observed": "Saved v2 classification must retain legacy compatibility for tests/api/test_saved_v2_long_seasons.py",
+      "module": "tests/api/test_saved_v2_long_seasons.py",
+      "before_guard": "accepted"
+    },
+    {
+      "probe": "Absent ordinary fixture in an isolated test",
+      "expected": "ordinary collection alone succeeds and inventory refuses",
+      "observed": "unresolved static binding rejected",
+      "ordinary_exit": 0,
+      "diagnostic_exit": 1
+    },
+    {
+      "probe": "Absent parameterized dynamic fixture in an isolated test",
+      "expected": "exposed unresolved candidate",
+      "observed": "exposed unresolved candidate",
+      "before_guard": "omitted unbound dynamic candidate"
+    },
+    {
+      "probe": "Test assertion changed behind Git skip-worktree",
+      "expected": "blocked",
+      "observed": "Use a full checkout without hidden Git index entries",
+      "before_guard": "accepted as clean"
+    },
+    {
+      "probe": "Test assertion changed behind Git assume-unchanged",
+      "expected": "blocked",
+      "observed": "Use a full checkout without hidden Git index entries",
+      "before_guard": "accepted as clean"
+    },
+    {
+      "probe": "Untracked test hidden from default Git status by configuration",
+      "expected": "blocked",
+      "observed": "Use a clean checkout for reproducible collection",
+      "before_guard": "accepted as clean"
+    }
+  ],
+  "limits": "These diagnostic probes check the inventory and its inputs. They neither execute long sporting scenarios nor establish release readiness. Conditional fixture candidates are leads for runtime verification. A body hash cannot certify called helpers.",
+  "collection": "The real worker module was collected with pytest --collect-only after relabeling one W80 parameter. Its IDs replaced the corresponding entries in a copy of the full baseline capture. The calendar validator rejected the missing original selector. Separate isolated fixture probes used a disposable module. The five rows with before_guard were repeated after strengthening the diagnostics.",
+  "checkout_probes": "The detached checkout at the same source pin exposed modifications hidden behind Git flags or local untracked-file configuration. Each probe was repeated after checkout validation changed. The original source bytes, index flags and clean status were verified after restoration."
+}

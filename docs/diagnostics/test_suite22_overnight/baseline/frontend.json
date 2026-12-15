@@ -1,0 +1,36 @@
+{
+  "job": 151979997589,
+  "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+  "stable": {
+    "src/pages/MatchTestLabPage.test.tsx": 15,
+    "src/pages/AdminRankingCandidatesPage.test.tsx": 63,
+    "src/components/Layout.test.tsx": 15,
+    "src/admin/AdminTimeContext.test.tsx": 14,
+    "src/admin/AdminBranchContext.test.tsx": 13,
+    "src/pages/RankingPreparationPanel.test.tsx": 9,
+    "src/pages/admin/AdminHomePage.test.tsx": 9,
+    "src/pages/RunSimulationPage.historical.test.tsx": 2,
+    "src/viewer/ViewerProductRunRouteContext.test.tsx": 2,
+    "src/pages/RankingSavePanel.test.tsx": 3,
+    "src/api/rankingPreparation.test.ts": 5,
+    "src/test/faxReferenceFixture.test.ts": 3,
+    "src/App.runtimeSmoke.test.tsx": 4,
+    "src/pages/AdminRunBranchesPage.test.tsx": 97
+  },
+  "changed_or_colocated": {
+    "src/components/SavedBranchArchiveExportPanel.test.tsx": 36,
+    "src/pages/ViewerRunPlayersCountriesPage.test.tsx": 40,
+    "src/pages/RunDiagnosticsPage.test.tsx": 41,
+    "src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.test.tsx": 10,
+    "src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx": 14,
+    "src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.test.tsx": 9,
+    "src/pages/viewer/people/viewerPlayerDirectory.test.ts": 9,
+    "src/pages/savedCompareStates.test.ts": 8,
+    "src/api/runEditionEntryTiming.test.ts": 12,
+    "src/pages/taskCenterRecoveryDiagnostics.test.ts": 8,
+    "src/pages/viewer/tour/viewerSignedSeasonReadModel.test.ts": 7,
+    "src/components/RunTournamentNextActionPanel.test.tsx": 14,
+    "src/utils/compareCodeUnits.test.ts": 2
+  },
+  "common_files": []
+}

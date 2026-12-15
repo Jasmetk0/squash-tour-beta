@@ -1,0 +1,45 @@
+{
+  "scope": "Tiny standalone CLI exercise only. No product coverage or performance claim.",
+  "generator": "23141c31171b9385ec4447fd2a967f19d750ace3",
+  "fixture_checkout": "c5f5a91b8b6da57a676d0550d3036eaec1f9e301",
+  "counts": {
+    "all_pytest_markers": {
+      "pr_critical": 1
+    },
+    "cases": {
+      "pytest": 2,
+      "support or driver": 0,
+      "vitest": 1
+    },
+    "default_critical": 1,
+    "default_critical_modules": 1,
+    "fixture_providers": 1,
+    "graph_paths": 7,
+    "jobs_before_matrix": 1,
+    "module_roles": {
+      "F": 2,
+      "U": 5
+    },
+    "modules": {
+      "pytest": 2,
+      "support or driver": 4,
+      "vitest": 1
+    },
+    "modules_with_matching_estimate_count": 0,
+    "modules_with_observed_phases": 0,
+    "nodes_with_possible_fixtures": 0,
+    "outside_default": 1,
+    "pytest_roles": {
+      "U": 2
+    },
+    "repeated_body_groups": 0,
+    "reviewed_modules": 0,
+    "reviewed_workflows": 0,
+    "uncollected_definitions": 0,
+    "vitest_repeated_label_locations": 0,
+    "workflows": 1
+  },
+  "archive_json_sha256": "cb590e7037dd2b4e5303c5ff884fcbb3dbad38431b4c257bb75cd88a2f8f3739",
+  "elapsed": 52.98265888399999,
+  "child_cpu": 4.088649
+}

@@ -115,7 +115,8 @@
     "Two S8707 reads remain owner-supplied local paths. The archive profiler hashes the chosen SQLite input. The report comparator parses the chosen JSON report. Neither defines an approved root for an untrusted caller. Enforce an operator-authorized file list at any future agent invocation boundary, not a current-directory restriction on the CLI.",
     "Review the single desktop cleartext flag against the intentionally local-only transport and explicit binding contract. Do not silently change the desktop protocol or suppress reports.",
     "Recheck all prior issue keys against the next buuk analysis. The three independent candidate PRs are based directly on the same buuk revision. PR-only success does not prove that earlier records are closed.",
-    "Do not treat input collision checks in three report generators as authority to write arbitrary paths on behalf of untrusted instructions. No new path policy or sandbox is introduced."
+    "Do not treat input collision checks in three report generators as authority to write arbitrary paths on behalf of untrusted instructions. No new path policy or sandbox is introduced.",
+    "No live report is suppressed. Two loopback, three CLI argument and three report-destination sites were changed. Each PR has zero introduced Sonar issues. This does not imply 22 open issues after integration. The live buuk report still contains the original 30 as of the pinned analysis."
   ],
   "columns": [
     "rule",
@@ -475,7 +476,21 @@
       },
       "fast": {
         "run": 49412159384,
-        "result": "pending full matrix"
+        "result": "success",
+        "final_job": 152142067824,
+        "shards": 13,
+        "successful_shards": 13,
+        "coverage": [
+          "Critical coverage: 5178 distinct nodes, 0 overlaps, {'passed': 5173, 'skipped': 5}",
+          "Node and outcome SHA-256: 64ad8d201e105a24c355494666d103e87fc51437851cfe0bbeb487d785753a7d"
+        ],
+        "longest_shard_sec": 1064,
+        "longest_shard_queue_sec": 3604,
+        "sum_shard_runtime_sec": 11484,
+        "verification_queue_sec": 59,
+        "workflow_conclusion": "success",
+        "workflow_elapsed_sec": 5336,
+        "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc"
       }
     },
     "synthetic_merge": {
@@ -527,7 +542,21 @@
       },
       "fast": {
         "run": 49414839702,
-        "result": "pending full matrix"
+        "result": "success",
+        "final_job": 152135141010,
+        "shards": 13,
+        "successful_shards": 13,
+        "coverage": [
+          "Critical coverage: 5165 distinct nodes, 0 overlaps, {'passed': 5160, 'skipped': 5}",
+          "Node and outcome SHA-256: 75b85d230dcb791723330c0d24cd46602611acaf2905a9f62a970e2140dccc25"
+        ],
+        "longest_shard_sec": 1190,
+        "longest_shard_queue_sec": 2401,
+        "sum_shard_runtime_sec": 11380,
+        "verification_queue_sec": 251,
+        "workflow_conclusion": "success",
+        "workflow_elapsed_sec": 3886,
+        "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd"
       },
       "fax_80_geometry": {
         "run": 49414839667,
@@ -542,5 +571,51 @@
     }
   },
   "check_scope": "External and scoped checks are recorded for the specific heads shown. Consult live status before review. Synthetic merge trees match each standalone head. These are not joint integration checks. No file overlaps among these three candidate diffs or with #2189 at 60c378bf209b559c3809a7a6c0225aba5ee52089. No claim that passing the FAX audit means 80 editions are playable.",
-  "as_of_utc": "2026-12-14T23:22:45.545Z"
+  "as_of_utc": "2026-12-15T00:18:38.024Z",
+  "final_checks": {
+    "2197": {
+      "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 11,
+        "skipped": 6
+      }
+    },
+    "2203": {
+      "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 25,
+        "skipped": 4
+      }
+    },
+    "2209": {
+      "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 26,
+        "skipped": 4
+      }
+    }
+  },
+  "final_base": {
+    "head": "642e209574408af660c8c44713e6e6133812aad9",
+    "sonar_check": 152032191759,
+    "result": "failure"
+  }
 }

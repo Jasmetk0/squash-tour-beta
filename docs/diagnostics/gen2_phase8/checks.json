@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T00:12:44.412Z",
+  "at": "2026-12-15T00:36:03.444Z",
   "pulls": {
     "2189": {
       "title": "Phase 6 | Unified Gen II Admin, FAX Finals and private career restore (internal, do not merge)",
@@ -413,9 +413,7 @@
         ]
       ],
       "jobs": {
-        "queued": 1,
-        "in_progress": 6,
-        "success": 14,
+        "success": 22,
         "skipped": 4
       },
       "workflows": [
@@ -432,7 +430,7 @@
         [
           "Fast CI",
           49413516587,
-          "queued"
+          "success"
         ]
       ],
       "threads": 0
@@ -467,8 +465,7 @@
         ]
       ],
       "jobs": {
-        "in_progress": 1,
-        "success": 23,
+        "success": 25,
         "skipped": 4
       },
       "workflows": [
@@ -480,7 +477,7 @@
         [
           "Fast CI",
           49412159384,
-          "in_progress"
+          "success"
         ]
       ],
       "threads": 0
@@ -588,8 +585,7 @@
         ]
       ],
       "jobs": {
-        "in_progress": 3,
-        "success": 18,
+        "success": 22,
         "skipped": 4
       },
       "workflows": [
@@ -606,7 +602,7 @@
         [
           "Fast CI",
           49413423896,
-          "in_progress"
+          "success"
         ]
       ],
       "threads": 0
@@ -629,9 +625,8 @@
         ]
       ],
       "jobs": {
-        "skipped": 4,
-        "in_progress": 1,
-        "success": 20
+        "success": 22,
+        "skipped": 4
       },
       "workflows": [
         [
@@ -647,7 +642,7 @@
         [
           "Fast CI",
           49414781352,
-          "in_progress"
+          "success"
         ]
       ],
       "threads": 0
@@ -722,9 +717,8 @@
         ]
       ],
       "jobs": {
-        "skipped": 32,
-        "in_progress": 8,
-        "success": 11
+        "success": 20,
+        "skipped": 32
       },
       "workflows": [
         [
@@ -780,7 +774,7 @@
         [
           "Fast CI",
           49415171408,
-          "in_progress"
+          "success"
         ]
       ],
       "threads": 0
@@ -803,21 +797,20 @@
         ]
       ],
       "jobs": {
+        "queued": 1,
         "skipped": 4,
-        "in_progress": 4,
-        "queued": 4,
-        "success": 10
+        "success": 18
       },
       "workflows": [
-        [
-          "Fast CI",
-          49415601615,
-          "queued"
-        ],
         [
           "Internal Gen II migration and fallback",
           49415601695,
           "success"
+        ],
+        [
+          "Fast CI",
+          49415601615,
+          "queued"
         ]
       ],
       "threads": 0
@@ -841,8 +834,8 @@
       ],
       "jobs": {
         "skipped": 11,
-        "queued": 9,
-        "success": 8
+        "in_progress": 8,
+        "success": 9
       },
       "workflows": [
         [
@@ -883,7 +876,7 @@
         [
           "Fast CI",
           49415775309,
-          "queued"
+          "in_progress"
         ]
       ],
       "threads": 0
@@ -906,9 +899,8 @@
         ]
       ],
       "jobs": {
-        "queued": 1,
-        "success": 13,
-        "in_progress": 7,
+        "in_progress": 1,
+        "success": 20,
         "skipped": 18
       },
       "workflows": [
@@ -953,14 +945,14 @@
           "success"
         ],
         [
-          "Fast CI",
-          49416084185,
-          "queued"
-        ],
-        [
           "Pre-alpha Native Four Editions Consecutive Weeks",
           49416084136,
           "success"
+        ],
+        [
+          "Fast CI",
+          49416084185,
+          "in_progress"
         ]
       ],
       "threads": 0
@@ -995,10 +987,9 @@
         ]
       ],
       "jobs": {
-        "queued": 7,
+        "in_progress": 2,
         "skipped": 14,
-        "success": 15,
-        "in_progress": 3
+        "success": 23
       },
       "workflows": [
         [
@@ -1017,11 +1008,6 @@
           "skipped"
         ],
         [
-          "Fast CI",
-          49416186396,
-          "queued"
-        ],
-        [
           "Pre-alpha Native Four Editions Consecutive Weeks",
           49416186538,
           "success"
@@ -1030,6 +1016,11 @@
           "Pre-alpha Native Two Signed Seasons",
           49416186342,
           "success"
+        ],
+        [
+          "Fast CI",
+          49416186396,
+          "in_progress"
         ]
       ],
       "threads": 0
@@ -1053,9 +1044,8 @@
       ],
       "jobs": {
         "skipped": 4,
-        "queued": 11,
-        "in_progress": 2,
-        "success": 5
+        "in_progress": 7,
+        "success": 11
       },
       "workflows": [
         [
@@ -1066,7 +1056,7 @@
         [
           "Fast CI",
           49420541422,
-          "queued"
+          "in_progress"
         ]
       ],
       "threads": 0
@@ -1080,24 +1070,67 @@
       "merged": false,
       "mergeable": true,
       "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152141651226,
+          "failure",
+          "Quality Gate failed"
+        ]
+      ],
+      "jobs": {
+        "queued": 9,
+        "in_progress": 4,
+        "skipped": 4,
+        "success": 7,
+        "failure": 1
+      },
+      "workflows": [
+        [
+          "Gen II hybrid platform acceptance",
+          49426686057,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49426686040,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49426686042,
+          "queued"
+        ]
+      ],
+      "threads": 0
+    },
+    "2220": {
+      "title": "Phase 8 · Recheck championship bytes and reuse bounded negative membership at a clean Saved view",
+      "head": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "base": "work/phase8-w60-confirmation-20261214",
+      "base_sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
       "external": [],
       "jobs": {
         "queued": 5
       },
       "workflows": [
         [
-          "Gen II hybrid platform acceptance",
-          49426686057,
-          "queued"
-        ],
-        [
           "Fast CI",
-          49426686042,
+          49430511665,
           "queued"
         ],
         [
           "Internal Gen II migration and fallback",
-          49426686040,
+          49430511709,
+          "queued"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49430511762,
           "queued"
         ]
       ],

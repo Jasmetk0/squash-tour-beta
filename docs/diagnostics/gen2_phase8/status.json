@@ -33,7 +33,7 @@
   "pair": {
     "run": 49412062325,
     "sha": "9eb05b23e23dc901180f3fa845068329c17be404",
-    "status": "W60 restore completed. W61 pairing ongoing."
+    "status": "W61 headless and browser passed. Entered S2 W2 after seven matches, unanchored replay running."
   },
   "merged": false,
   "authority": {
@@ -100,7 +100,7 @@
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
   ],
-  "as_of_utc": "2026-12-15T00:13:01.751Z",
+  "as_of_utc": "2026-12-15T00:36:54.682Z",
   "expanded": {
     "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
     "run": 49416803741,
@@ -131,7 +131,7 @@
         "c55f9b23071dc9417a2f8160ca363ea79d30b29d"
       ]
     },
-    "status": "Combined tests passed. W5 controls passed, season still in progress.",
+    "status": "Combined tests passed. W26 restore passed. In progress.",
     "resolution": "Keep the 2202 transaction guard and remove the 2208 bypass in runtime_l5.execute. Both exact preimages are checked in the diagnostic.",
     "excludes": [
       2197,
@@ -143,13 +143,14 @@
     ]
   },
   "evidence_sources": {
-    "sonar.json": "fe7d3e2cedcf66ac6f2585d83378a3dda83e6a4a",
+    "sonar.json": "5d8c0b6f196d3dd59bd791a8afa4cc283f5dfb77",
     "entry.json": "d393d908e121865b69e033646c07c4300b187a35",
-    "match.json": "a7ce699283051afdfbc303ab1bae8ba39abfbda5",
+    "match.json": "cb3e20b4ed69ec46398227fed3b5ef4438163a73",
     "fax.json": "f86cd0124e66ccac0c9a0a155764868278e2dbba",
     "admin-history.json": "f8b9a52d40c3e234583022e96d6eee01dbe226fc",
     "admin-page.json": "755bbd7bb4e9b964fb17868c7509b613c2d800f7",
-    "ownership.json": "93d2776fbdea72be474c9b57eb544fe1125a3715"
+    "ownership.json": "93d2776fbdea72be474c9b57eb544fe1125a3715",
+    "admin-control.json": "705d5a00e1e7454be4937a5477654ab5e93a39d6"
   },
   "handoff": {
     "storage": "Do not add production DB files to any of these branches. Check PoolEvents.reset callback _drop_pooled_snapshot in src/beta_engine/infrastructure/db/saved_v2_hooks.py (216 warnings in the focused migration run, SQLAlchemy signature change). Preserve the snapshot bump on checkouts and rollback. Validate using the existing real SQLite migration and Save/restart tests.",
@@ -178,8 +179,32 @@
       "proposal": "56fd0c540f0dac0261f221aa3a466d34ec0f58df",
       "run": 49423033234,
       "diagnostics": "574bda154461fb4047cc93cb68966ba9de67c67a",
-      "new_head": "7d041fd47b5222b609b4a44e19b71bebaf8ba284"
+      "new_head": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "pr": 2220
     },
-    "scope": "Both separate from 49416803741 and 49412062325. See closed-ranking.json for completed trials. Frame validation and repeated match lookup are still experimental."
+    "scope": "The W5 championship measurement of 56fd0c54 is preliminary evidence for 2220. The W61 control and combined trees have distinct diagnostics. Comparison includes a third, isolated frame experiment only for a projection test."
+  },
+  "final_pair": {
+    "run": 49430456974,
+    "job": 152153929705,
+    "sha": "82ac0b370a2f0d251930fe0603bb785b89652a4c",
+    "control": "same construction as expanded",
+    "additional_pins": {
+      "pr2218": "819d433d357fc3ce72f7c052ec1fb86c925a6eb8",
+      "pr2220": "7d041fd47b5222b609b4a44e19b71bebaf8ba284"
+    },
+    "projection_only": "5eb1408d9202553cc51a5ab1380847a65bd12e95",
+    "exclusions": [
+      2197,
+      2203,
+      2209,
+      2215,
+      2194,
+      2207
+    ],
+    "notes": [
+      "No remote merges. P8_CONTROL and P8_COMBINED are detached trees. Additional compressed verification C only in P8_FRAMES on separate copies.",
+      "Sonar reliability C at 819d433d on #2218 check 152141651226 is under investigation. Distinct from the security finding on buuk."
+    ]
   }
 }

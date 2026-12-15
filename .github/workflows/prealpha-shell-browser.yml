@@ -13,6 +13,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-shell-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'web/acceptance/prealpha_shell_browser_smoke.py'
       - 'web/acceptance/calendar_standalone_match_browser_check.py'
       - 'web/acceptance/calendar_opening_knockout_browser_check.py'

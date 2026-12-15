@@ -10,6 +10,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-week2-ranking-integrity-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'scripts/admin_week2_integrity_browser.py'
   workflow_dispatch:
 

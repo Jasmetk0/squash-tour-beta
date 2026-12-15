@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-hybrid-multiround-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'scripts/admin_saved_group_browser_smoke.py'
       - 'tests/application/test_hybrid_knockout_execution.py'
       - 'web/src/pages/PlannedEventDetailPage.tsx'

@@ -11,6 +11,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-selected-append-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'scripts/admin_selected_append_browser.py'
       - 'web/src/components/RunInitialWorldSelectedAppendPanel.tsx'
       - 'src/beta_engine/infrastructure/db/selected_initial_world_append.py'

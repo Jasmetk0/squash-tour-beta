@@ -1,7 +1,7 @@
 """Draft feedback must stay fast without losing review or manual acceptance."""
 
-from pathlib import Path
 from fnmatch import fnmatchcase
+from pathlib import Path
 
 import pytest
 import yaml
@@ -10,10 +10,74 @@ pytestmark = pytest.mark.pr_critical
 ROOT = Path(__file__).resolve().parents[2]
 GATE = "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
 
+# Dispatch happens before the hybrid selector. Pin each active Python route,
+# including callbacks and --serve subprocesses, independently of the YAML.
+GROUP = "scripts/admin_saved_group_browser_smoke.py"
+HYBRID_RANKING = (
+    GROUP,
+    "scripts/real_hybrid_progression_browser_checks.py",
+    "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+    "web/scripts/ciHybridBrowserImpact.mjs",
+    "web/scripts/ciHybridBrowserImpact.test.mjs",
+    "web/src/api/client.ts",
+    "web/package.json",
+    "web/package-lock.json",
+)
+HYBRID_TASK = (*HYBRID_RANKING, "scripts/real_hybrid_full_simulation_task_browser_checks.py")
+SERVER_TASKS = "scripts/full_simulation_server_tasks_browser.py"
+ADMIN_BROWSER_INPUTS = {
+    "prealpha-hybrid-multiround-browser.yml": HYBRID_RANKING,
+    "prealpha-hybrid-format-browser.yml": HYBRID_TASK,
+    "prealpha-full-sim-real-hybrid-week-browser.yml": HYBRID_TASK,
+    "prealpha-full-sim-real-hybrid-second-week-browser.yml": HYBRID_TASK,
+    "prealpha-full-sim-same-parent-restart-browser.yml": HYBRID_TASK,
+    "prealpha-full-sim-week61-save-boundary-browser.yml": (
+        *HYBRID_TASK, "scripts/real_hybrid_season_boundary_browser_checks.py",
+    ),
+    "prealpha-real-cyclic-tie-browser.yml": (GROUP, "scripts/real_group_cyclic_tie_browser_checks.py"),
+    "prealpha-saved-group-edition-browser.yml": (GROUP, "scripts/saved_completed_group_browser_checks.py"),
+    "prealpha-saved-player-replay-browser.yml": (
+        "scripts/country_records_browser_checks.py",
+        "scripts/saved_player_replay_browser_checks.py",
+        "scripts/saved_tour_calendar_browser_checks.py",
+    ),
+    "prealpha-full-simulation-server-tasks-browser.yml": (SERVER_TASKS,),
+    "prealpha-full-simulation-boundary-targets-browser.yml": (
+        SERVER_TASKS, "scripts/full_simulation_boundary_targets_browser.py",
+    ),
+    "prealpha-full-simulation-controls-browser.yml": ("scripts/full_simulation_controls_browser.py",),
+    "prealpha-large-initial-cohort-browser.yml": (
+        "scripts/admin_large_cohort_browser.py", "scripts/admin_world_country_checks.py",
+    ),
+    "prealpha-selected-append-browser.yml": ("scripts/admin_selected_append_browser.py",),
+    "prealpha-week2-ranking-integrity-browser.yml": ("scripts/admin_week2_integrity_browser.py",),
+    "prealpha-shell-browser.yml": (
+        "web/acceptance/prealpha_shell_browser_smoke.py",
+        "web/acceptance/calendar_opening_knockout_browser_check.py",
+        "web/acceptance/calendar_standalone_match_browser_check.py",
+    ),
+}
+
+
+def assert_admin_browser_inputs(filename, pull_request):
+    # Branch restrictions or a later negative glob could cancel a required path.
+    assert set(pull_request) == {"types", "paths"}
+    paths = pull_request["paths"]
+    assert isinstance(paths, list)
+    assert not any(pattern.startswith("!") for pattern in paths)
+    required = {
+        f".github/workflows/{filename}",
+        "scripts/admin_first_tournament_smoke.py",
+        *ADMIN_BROWSER_INPUTS[filename],
+    }
+    assert required <= set(paths)
+
 
 def acceptance_paths():
     workflows = ROOT / ".github/workflows"
-    return sorted(workflows.glob("prealpha-*.yml")) + [
+    # Keep a deleted or renamed Admin workflow visible to the policy check.
+    expected = {workflows / name for name in ADMIN_BROWSER_INPUTS}
+    return sorted(expected.union(workflows.glob("prealpha-*.yml"))) + [
         workflows / "earth-full-stack-acceptance.yml",
         workflows / "saved-revision-branch-review.yml",
     ]
@@ -27,6 +91,8 @@ def test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs(p
     assert {"opened", "synchronize", "reopened"} <= types
     assert "workflow_dispatch" in events
     assert events["pull_request"]["paths"], "Keep the existing change-impact filters"
+    if path.name in ADMIN_BROWSER_INPUTS:
+        assert_admin_browser_inputs(path.name, events["pull_request"])
     assert workflow["jobs"]
     for job in workflow["jobs"].values():
         # Cheap read-only audits also run on Drafts. An unconditional job is

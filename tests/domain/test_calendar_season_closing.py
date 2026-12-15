@@ -72,8 +72,9 @@ def test_closing_selects_the_best_active_results_after_expiry(
         )
 
     expiring = result("expiring", 1, 100)
-    strongest = result("strongest", 2, 60)
-    middle = result("middle", 3, 30)
+    # The best remaining result is neither the oldest nor the newest.
+    strongest = result("strongest", 3, 60)
+    middle = result("middle", 2, 30)
     weakest = result("weakest", 4, 15)
     results = (weakest, middle, strongest, expiring)
     published = calculate_calendar_official_ranking(

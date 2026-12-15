@@ -128,8 +128,16 @@ def test_postseason_rejects_foreign_identity_before_the_first_continuation(
         return replay(checkpoint, world, entry, **kwargs)
 
     monkeypatch.setattr(followup, "append_continuation", observe)
+    # Probe the reducer directly with a malformed outer event.
     with pytest.raises(ValueError, match="Knockout source/roster or identity"):
         followup.append_followup_knockout(state, object(), foreign)
+    assert replayed == []
+
+    # Keep the event and its nested matches aligned. Only the checkpoint differs.
+    checkpoint_field = "fingerprint" if field == "source_checkpoint_fingerprint" else field
+    foreign_state = SimpleNamespace(**{**vars(state), checkpoint_field: foreign_value})
+    with pytest.raises(ValueError, match="Knockout source/roster or identity"):
+        followup.append_followup_knockout(foreign_state, object(), local)
     assert replayed == []
 
     with pytest.raises(ValueError, match="Continuation predecessor, identity, order or calendar"):

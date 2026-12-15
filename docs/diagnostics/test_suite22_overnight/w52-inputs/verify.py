@@ -25,7 +25,7 @@ def check_workflow(prefix, count):
     assert sum(row["already_readers"] for row in proof["events"]) == 4
     archived = (ROOT / (prefix + "workflow.txt")).read_bytes()
     assert digest(archived) == proof["file_sha256"]
-    if prefix == "latest/":
+    if prefix == "quality/":
         assert Path(proof["workflow"]).read_bytes() == archived
     return proof["file_sha256"]
 
@@ -55,7 +55,7 @@ def check_falsifications(stage):
     assert len(changes) == len({row["mutation"] for row in changes}) == faults["changes"] == 583
     assert sum(row["before"] != "accepted" for row in changes) == faults["rejected_before"] == 328
     assert sum(row["after"] != "accepted" for row in changes) == faults["rejected_after"] == 583
-    if stage == "latest":
+    if stage == "quality":
         assert faults["new_reader"] == digest(Path(gate.__file__).read_bytes())
 
 
@@ -87,15 +87,51 @@ def check_deltas():
         assert sorted(e["pr"] for e in members if e["sha"] in after - before) == record["added"]
 
 
+def stored_digest(value):
+    return digest(json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode())
+
+
+def verify_collection(stage):
+    record = read("retention")["stages"][stage]
+    raw = gzip.decompress((ROOT / "quality" / (stage + ".json.gz")).read_bytes())
+    rows = json.loads(raw)
+    ids = [row[0] for row in rows]
+    critical = [node for node, _, marks in rows if "pr_critical" in marks]
+    assert len(set(ids)) == len(rows) == record["default"]
+    assert len(set(critical)) == len(critical) == record["critical"]
+    assert digest(raw) == stored_digest(rows) == record["all_bindings_sha256"]
+    assert stored_digest(ids) == record["default_ordered_sha256"]
+    assert stored_digest(critical) == record["critical_ordered_sha256"]
+    return {node: (fixtures, marks) for node, fixtures, marks in rows}
+
+
+def check_retention():
+    before = verify_collection("base")
+    after = verify_collection("quality")
+    assert [node for node in after if node in before] == list(before)
+    assert all(after[node][1] == fields[1] for node, fields in before.items())
+    additions = [[node, *fields] for node, fields in after.items() if node not in before]
+    assert len(additions) == 129 and additions == read("quality/additions")
+    assert all("pr_critical" in marks for _, _, marks in additions)
+    changed = [
+        {"id": node, "before": fields[0], "after": after[node][0]}
+        for node, fields in before.items()
+        if fields[0] != after[node][0]
+    ]
+    assert len(changed) == 23 and changed == read("retention")["changed_fixtures"]
+    assert all("_checkpoint_input" in row["after"] for row in changed)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Python assertions must be enabled")
-    first = check_events("gate", "", 13)
+    current = check_events("gate", "", 13)
     check_workflow("ordered/", 14)
-    current = check_events("latest", "latest/", 30)
-    assert first == current
     check_falsifications("ordered")
-    check_falsifications("latest")
+    for stage in ("latest", "review", "quality"):
+        assert current == check_events(stage, stage + "/", 30)
+        check_falsifications(stage)
+    check_retention()
     check_originals(current)
     check_deltas()
     print("Checked the retained local observations. New checkouts require fresh execution.")

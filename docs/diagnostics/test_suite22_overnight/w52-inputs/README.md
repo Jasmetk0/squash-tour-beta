@@ -58,7 +58,7 @@ je přidaná závislost 23 dekodérů na `_checkpoint_input`.
 | `89688b12` | 7 982 výchozích a 5 282 kritických, [123 nových kritických případů](latest/additions.json). 168/168 cílených kontrol za 83,52 s včetně 53 kontrol spouštění. [Nové reálné spuštění](latest/real46.json) i [události](latest/events.jsonl.gz) dokládají všech 46 případů. |
 
 Při přehrání stejného původního záznamu rozlišil první ověřovač 328 z 583
-jednotlivých chyb. [Druhý](ordered/faults.json.gz) i [poslední](latest/faults.json.gz)
+jednotlivých chyb. [Druhý](ordered/faults.json.gz) i [další](latest/faults.json.gz)
 odmítly všech 583. Každý přijal zdravou kontrolu. Nové detekce zahrnují
 přesunuté zahájení fixture za spotřebitele nebo ztrátu resetu. Zkoušky
 měnily pouze data v paměti. [Nezávislé review](shared-gate-89688b12.json)
@@ -96,7 +96,7 @@ Ready/manual job pouze pro kontrolu sdíleného vstupu.
 [Prvních 13 pravidel](triggers.json) doplnil [čtrnáctý přímý vstup](ordered/triggers.json)
 pro samotný modul cold lineage a dále [16 souvisejících pravidel odvozených z grafu](ordered/edges.json)
 včetně testovacích importů, konfigurace a oficiálního světa FAX.
-[Výsledných 30 pravidel](latest/triggers.json) by vybralo stále stejných deset
+[Výsledných 30 pravidel](quality/triggers.json) by vybralo stále stejných deset
 změn. Čtyři z nich současně vybraly Native readers. Nevynecháváme jejich
 nezávislý test ani žádnou dlouhou sezonu. Jde o doplněk pro přímé změny
 přípravy a její kontroly. Další produktové a nepřímé závislosti zůstávají
@@ -118,12 +118,44 @@ příkazy a chybějící důkazy. Samotné vyvolání provideru nemůže zaruči
 První lokální spuštění na Pythonu 3.11.16 a SQLite 3.53.1 trvalo
 298,049 s včetně ovladače, 295,449 s proces pytest, 7,095 s kolekce,
 235,265 s CPU a špička 676 076 KiB. Pole odvozené z času pytest
-v lokální telemetrii nevyjadřuje fakturaci. Poslední běh `89688b12`
+v lokální telemetrii nevyjadřuje fakturaci. Běh `89688b12`
 na témže zámku závislostí trval 236,761 s, pytest 234,780 s, kolekce
 4,961 s, CPU 201,842 s a špička 694 400 KiB. Jde o nezávislé průchody
 na sdíleném hostiteli s rozdílným zatížením. Jejich rozdíl nelze připsat
-optimalizaci. Cena tohoto nového
-jobu na hostovaných runnerech je dosud neověřená.
+optimalizaci.
+
+### Přesný výstup ověřovače
+
+| Commit | Výchozí ID | Kritická ID | Cílené testy | Běh 46 případů v s | CPU s | Max RSS KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [ed59711c](review/real46.json) | 7 985 | 5 285 | 171/171 | 295,573 | 236,508 | 687 936 |
+| [bd5118f5](quality/real46.json) | 7 988 | 5 288 | 174/174 | 386,879 | 241,177 | 706 924 |
+
+Výstup nyní vede do pevného podadresáře runneru. Ovladač nebere cestu z
+argumentu příkazu. Kontrola záznamů používá shodnou délku položek pro výběr
+i fáze. Samostatné kontroly zdroje, odběratele a souboru zjednodušují větvení.
+[První opakované review](shared-gate-ed59711c.json) zjistilo, že Python mohl
+při chybějícím či neplatném TMPDIR vrátit správnou cestu z TEMP nebo z cache.
+K zápisu mimo soukromý adresář nedošlo. Nyní se výslovně porovnávají oba
+vstupy a skutečné umístění. [Další nezávislé review](shared-gate-bd5118f5.json)
+ověřilo 59/59 testů ovladače, 46 syntetických případů a odmítnutí všech 11
+chybných spuštění. Tři čtečky nad dvěma pravými archivy odmítly celkem
+1 218 jednotlivých vynechání povinné události.
+
+Obě pozdější čtečky znovu odmítly všech 583 poruch ve
+[stejném prvním záznamu](quality/faults.json.gz). [Poslední sběr](quality/quality.json.gz)
+a [výchozí sběr](quality/base.json.gz) umožňují zkontrolovat zachování pořadí,
+markerů a závislostí pro každé původní ID a všech [129 dodatků](quality/additions.json).
+Adresář `latest/` je historické označení běhu na `89688b12`.
+Aktuální porovnání s pracovním kódem používá `quality/`.
+Všechny časy se vztahují pouze k měřeným pinům.
+
+[První ruční spuštění na GitHubu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49492558196)
+na starším `d16cf617e0bf5b620beebf9ab247907cc42be8db` prošlo 53/53
+kontrol za 2,75 s a 46/46 reálných případů za 140,51 s v pytestu.
+Od vytvoření workflow po jeho dokončení uplynulo 263 s, z toho 94 s
+mezi vytvořením úlohy a jejím startem a 166 s práce runneru.
+Kontroly pozdějších verzí se musí spustit znovu.
 
 ## Reprodukce
 
@@ -136,7 +168,7 @@ export PYTHONPATH=src:.
 python docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py
 python -m pytest -o addopts= -q tests/api/test_global_slot_seed.py tests/api/test_checkpoint_input_isolation.py tests/api/test_storage_fault_seed.py tests/infrastructure/test_storage_fault_paths.py tests/tools/test_w52_inputs.py tests/application/test_ci_acceptance_phase_policy.py
 out=$(mktemp -d)
-PYTHONPATH=src:.:tests/api python -m tools.run_w52_inputs "$out/w52"
+TMPDIR="$out" RUNNER_TEMP="$out" PYTHONPATH=src:.:tests/api python -m tools.run_w52_inputs
 ```
 
 [Samostatná kontrola běžných cest](shared-paths-ddc502f8.json) ukázala,

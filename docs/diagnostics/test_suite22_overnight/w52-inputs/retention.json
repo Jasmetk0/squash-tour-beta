@@ -8,7 +8,9 @@
     "guard": "ddc502f8bfee1c6050bdb0e92d9cb8b998be1cd7",
     "gate": "7d259b62a2919c5094102ea32b325128e12c59f8",
     "ordered": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
-    "latest": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40"
+    "latest": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+    "review": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+    "quality": "bd5118f5808494b19d8f81fb47070e18d335eed8"
   },
   "coverage": "Local default Python collection using -o addopts= --collect-only. Same pinned environment. Names in pytest order, original marker names, fixturenames and node IDs. Marker arguments and test bodies require a separate review.",
   "stages": {
@@ -103,6 +105,38 @@
       "unit_passed": 168,
       "unit_pytest_wall_s": 83.52,
       "unit_log_sha256": "bc91861ca7445aa2ee8cc445ff9cf49bfffd7784ef8b86c312e10e34fa699466"
+    },
+    "review": {
+      "tree": "207035abbcfbe700a7eefd24f1192ab94a46c412",
+      "default": 7985,
+      "critical": 5285,
+      "default_ordered_sha256": "f5016c0862a296d486961dbaa33a3381da25b5d66123304e4dd19f69c732307c",
+      "critical_ordered_sha256": "35a7e29a0f65f1f4aebc652ade329a5d0c94fa46415c40c1a3114073c579cedf",
+      "all_bindings_sha256": "1e3684d614c0f528e8eefbd72db0fb706e845dafb1fe0f5a2d7d051f0a705527",
+      "retained_prior_order": true,
+      "removed": [],
+      "changed_marker_names": [],
+      "fixture_name_changes": 23,
+      "added": 126,
+      "unit_passed": 171,
+      "unit_pytest_wall_s": 71.16,
+      "unit_log_sha256": "99306357dd65075c6d7c5cfa8c4419667e9e2135c02d52c71f190d582e822808"
+    },
+    "quality": {
+      "tree": "6f422b4aa3e25041969309cfdc516205b571c463",
+      "default": 7988,
+      "critical": 5288,
+      "default_ordered_sha256": "a32c8af48314da2f1648f497819ae8d3fba703ae7e33b8589e6b776a1fbdb70e",
+      "critical_ordered_sha256": "f8886febff5f02b535a56559e11c7d4469bca9e79a73d0697c44781186431a60",
+      "all_bindings_sha256": "336d78910066b55557c046b2044c3c2f532474865b153b41e2c7fd9a308ab9df",
+      "retained_prior_order": true,
+      "removed": [],
+      "changed_marker_names": [],
+      "fixture_name_changes": 23,
+      "added": 129,
+      "unit_passed": 174,
+      "unit_pytest_wall_s": 39.6,
+      "unit_log_sha256": "4900ee9513c33b9d97c27c75d5e2068ef24481a1c62cbc419ac3896b63dd1763"
     }
   },
   "new": [
@@ -1874,7 +1908,9 @@
     "guard": "Those four modules with 20 additional cases.",
     "gate": "26 new W52 runner controls and 46 cases from test_ci_acceptance_phase_policy. Separate run of the same 26 controls in the workflow command passed in 0.11s. The two case totals overlap.",
     "ordered": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
-    "latest": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap."
+    "latest": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
+    "review": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap.",
+    "quality": "Complete four fixture guard modules plus test_w52_inputs.py and test_ci_acceptance_phase_policy.py. Includes the launcher checks. The case totals across stages overlap."
   },
-  "additions_note": "The top-level new array lists the first gate pin. See ordered/additions.json and latest/additions.json for the two later stages."
+  "additions_note": "Top-level new covers the initial gate. Historical snapshots have ordered/additions.json, latest/additions.json and review/additions.json. The tested implementation is quality/additions.json."
 }

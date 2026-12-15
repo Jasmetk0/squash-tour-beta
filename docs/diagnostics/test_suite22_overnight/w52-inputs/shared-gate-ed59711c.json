@@ -1,0 +1,1058 @@
+{
+  "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+  "control": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+  "scope": "Independent static and synthetic verification of the W52 launcher, reader and backup paths. No project server or long acceptance run, no hosted activation, no archive promotion or release credit.",
+  "runtime": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "sqlite": "3.53.1",
+    "cpu": 4,
+    "nice": 13,
+    "diagnostic_cpu_seconds": "Reported separately for each diagnostic. Shared unchanged SQL probes are identified by pin and hash. These values do not measure product performance."
+  },
+  "control_files_sha256": {
+    "w52-common.py": "312e0b856b60fe74098fa05f658ba741f38d7bc2dc79dc6fb5846a10c341574e",
+    "w52-read.py": "ad2055ee9c337c50e01c3f758c4130d2f9b28b619bfe1c39bd37a31d5922f4f5",
+    "w52-launch.py": "34a2415941f8777e03656a7715f4fb288207ed9db94d28b4e49018ea65e0596e",
+    "w52-sql.py": "b81dc481d9da5f2c367d1450ae1c09e4368d05d1cca2eef6b8e340d05433f7a8",
+    "w52-boundary.py": "2b706d3a057926783f2e6bf9557567933ba98ee166e57f0fa43cc7345d1040ad",
+    "w52-boundary-sql.py": "5ab20192fd07c7cff0cee845620e2fb279fbecb31e8a329fe73110da4434d0c4"
+  },
+  "methods": {
+    "source": "Read exact blobs with git --no-replace-objects. Isolate in fresh temporary roots. Confirm equal parsed workflow except the consumer TMPDIR field and the changed launcher argv. Compare the roster, telemetry, long-run module, API conftest and existing critical isolation tests byte-for-byte.",
+    "launch": "Run the pinned tests/tools/test_w52_inputs.py with -o addopts= -q --maxfail=1 on the exact roster. Then substitute 46 inert smoke test names and dummy objects preserving both module paths, order and all slot, decoder and cleanup fixture roles. Run independent processes using python -B -m tools.run_w52_inputs and only on the control pass an explicit output destination. Use a unique directory per case, no plugin autoload, synthetic globals only.",
+    "temp": "Normally TMPDIR, TEMP and RUNNER_TEMP all point at the same isolated location. Remove TMPDIR or set it to a nonexistent directory while TEMP still names the correct root. Separately use a distinct real TMPDIR, a missing or relative RUNNER_TEMP and an unrequested CLI destination. Create a file, directory with stale evidence, link to another local directory or dangling link in place of output. Check sentinel and stale entries remain unchanged.",
+    "faults": "Also repeat inherited --runxfail, storage override on root conftest import or between collection and setup, late config.option.runxfail, added long_season and pr_critical, a sessionfinish override after passing calls, -O, inherited storage, global calendar and plugin variables. A nonzero result prevents credit even where events already exist.",
+    "read": "Verify both healthy archives by their decompressed SHA-256 and exact source pins. Feed each to both verify_run implementations before any mutations. Normalize only the extra trailing None in the internal selection tuple for equality. The JSON event schema stays unchanged. Test drops, repeats, adjacent swaps, incorrect scope, provider, owner, identity, malformed selection, outcomes and xfail. Arrays give [mutations, rejected].",
+    "bindings": "Build 46 in-memory item descriptions from the preserved roster. Require the exact ordered control, then independently remove smoke, add a conflicting marker, flip a slot or raw or checkpoint fixture, drop or duplicate every item, and reject seven invalid rosters.",
+    "sql": "Use real temporary SQLite files and the exact sqlite_seed module. Compile only the original _backup and _copy_input functions from the pinned test source AST using their standard library imports. Exclude application startup. Verify a clean synthetic Saved receipt, SQL, exact calendar and eight synthetic identifiers. Test Path, str and sealed providers, independent writes, repeated signatures and retained source. In live WAL mode preserve the main bytes while committing one update, keep a second update uncommitted and observe only committed rows in both backup paths.",
+    "sidecars": "For each of three source forms and each destination -wal, -shm and -journal suffix test empty file, nonempty file, directory, link and broken link. Require FileExistsError, no destination and unchanged or absent sentinel targets. All files and links reside inside disposable roots.",
+    "root_resolution": "Direct output_directory calls with independent resets of tempfile.tempdir. Use TEMP and TMP equal to the intended isolated root. Vary missing, blank, nonexistent, alternate, aliased or trailing-slash paths and the cache. An accepted result must always name w52-evidence under the intended root. No files are created by this check.",
+    "sql_mixed": "Supplementary run with punctuation in source and destination URI paths, a corrupt raw database as Path and str, and two invalid-source faults combined with a pre-existing journal. Check valid copies, corrupt input preservation, absent destination after a failure and retained journal bytes."
+  },
+  "readers": {
+    "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+    "results": {
+      "original": {
+        "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+        "files": {
+          "tools/run_w52_inputs.py": "4363ddee31903f8ea614ac5ef60942b1c4c44c4b3c53ce998c08b53265cd0634",
+          ".github/workflows/prealpha-w52-shared-input.yml": "da3350855fe56994a9ed9e3bca2891885cc0e7754e0594fcbeb818ff8d224a19",
+          "tests/api/test_checkpoint_decode_cpu_reuse.py": "9a6c4d18874c7fe154df8f6bec0fb006c883f7c6874e7d50a67f13fdd8184d51",
+          "tests/tools/test_w52_inputs.py": "f6e1bc9fdab815e1bca6cb07ed894db7a459d39c7e114175ded5f0ac6add9f3a",
+          "tests/support/sqlite_seed.py": "e49fb2cf6ddfa95ed4e7ba93be420d0e9ce0e0ee94689e25b4e8cd68a59cb07e",
+          "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+          "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6"
+        },
+        "args_tail": [
+          "\"$RUNNER_TEMP/w52-evidence\""
+        ],
+        "tmp_env": null,
+        "paths": 30,
+        "roster": {
+          "count": 46,
+          "slots": 31,
+          "raw": 23
+        },
+        "healthy_replay": [
+          "original",
+          "prior"
+        ],
+        "selection_arity": 2,
+        "trailing_none": false,
+        "normalized_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+        "significant": 203,
+        "roles": {
+          "prepared_slots_w52": 1,
+          "prepared_slots": 1,
+          "_clean_memo": 38,
+          "_checkpoint_input": 1,
+          "raw_checkpoint": 23
+        },
+        "event_controls": {
+          "drop_selection": [
+            1,
+            1
+          ],
+          "repeat_selection": [
+            1,
+            1
+          ],
+          "drop_fixture": [
+            64,
+            64
+          ],
+          "repeat_fixture": [
+            64,
+            64
+          ],
+          "neighbor_swap": [
+            202,
+            202
+          ],
+          "bad_scope": [
+            64,
+            64
+          ],
+          "bad_owner_node_id": [
+            64,
+            64
+          ],
+          "bad_fixture": [
+            128,
+            128
+          ],
+          "drop_phase": [
+            138,
+            138
+          ],
+          "repeat_phase": [
+            138,
+            138
+          ],
+          "bad_outcome": [
+            276,
+            276
+          ],
+          "bad_xfail": [
+            276,
+            276
+          ],
+          "selection_missing": [
+            46,
+            46
+          ],
+          "selection_duplicate": [
+            46,
+            46
+          ],
+          "selection_substituted": [
+            46,
+            46
+          ],
+          "selection_shape": [
+            4,
+            4
+          ]
+        },
+        "ignored_events": 81,
+        "binding_controls": {
+          "smoke": [
+            46,
+            46
+          ],
+          "long_season": [
+            46,
+            46
+          ],
+          "pr_critical": [
+            46,
+            46
+          ],
+          "prepared_slots": [
+            46,
+            46
+          ],
+          "raw_checkpoint": [
+            46,
+            46
+          ],
+          "_checkpoint_input": [
+            46,
+            46
+          ],
+          "omission": [
+            46,
+            46
+          ],
+          "duplicate": [
+            46,
+            46
+          ],
+          "malformed_roster": [
+            7,
+            7
+          ]
+        }
+      },
+      "candidate": {
+        "pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+        "files": {
+          "tools/run_w52_inputs.py": "170937ef8a06ccdbc3f7f5253d61035caf12d88a23aa6153f902ad02ed1e867d",
+          ".github/workflows/prealpha-w52-shared-input.yml": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+          "tests/api/test_checkpoint_decode_cpu_reuse.py": "e840ce4f1b6743f9d9effea09f89ddff0f2a8c47902b3967331c3745c9310624",
+          "tests/tools/test_w52_inputs.py": "68b51e8318c4790ba348a6365b3366cf7ac4ff38370a20418a208d131ae234ab",
+          "tests/support/sqlite_seed.py": "0626b55af0bdde7da56ef3c439b2c284058500724a19450ff4955514988acd9a",
+          "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+          "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6"
+        },
+        "args_tail": [],
+        "tmp_env": "${{ runner.temp }}",
+        "paths": 30,
+        "roster": {
+          "count": 46,
+          "slots": 31,
+          "raw": 23
+        },
+        "healthy_replay": [
+          "original",
+          "prior"
+        ],
+        "selection_arity": 3,
+        "trailing_none": true,
+        "normalized_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+        "significant": 203,
+        "roles": {
+          "prepared_slots_w52": 1,
+          "prepared_slots": 1,
+          "_clean_memo": 38,
+          "_checkpoint_input": 1,
+          "raw_checkpoint": 23
+        },
+        "event_controls": {
+          "drop_selection": [
+            1,
+            1
+          ],
+          "repeat_selection": [
+            1,
+            1
+          ],
+          "drop_fixture": [
+            64,
+            64
+          ],
+          "repeat_fixture": [
+            64,
+            64
+          ],
+          "neighbor_swap": [
+            202,
+            202
+          ],
+          "bad_scope": [
+            64,
+            64
+          ],
+          "bad_owner_node_id": [
+            64,
+            64
+          ],
+          "bad_fixture": [
+            128,
+            128
+          ],
+          "drop_phase": [
+            138,
+            138
+          ],
+          "repeat_phase": [
+            138,
+            138
+          ],
+          "bad_outcome": [
+            276,
+            276
+          ],
+          "bad_xfail": [
+            276,
+            276
+          ],
+          "selection_missing": [
+            46,
+            46
+          ],
+          "selection_duplicate": [
+            46,
+            46
+          ],
+          "selection_substituted": [
+            46,
+            46
+          ],
+          "selection_shape": [
+            4,
+            4
+          ]
+        },
+        "ignored_events": 81,
+        "binding_controls": {
+          "smoke": [
+            46,
+            46
+          ],
+          "long_season": [
+            46,
+            46
+          ],
+          "pr_critical": [
+            46,
+            46
+          ],
+          "prepared_slots": [
+            46,
+            46
+          ],
+          "raw_checkpoint": [
+            46,
+            46
+          ],
+          "_checkpoint_input": [
+            46,
+            46
+          ],
+          "omission": [
+            46,
+            46
+          ],
+          "duplicate": [
+            46,
+            46
+          ],
+          "malformed_roster": [
+            7,
+            7
+          ]
+        }
+      }
+    },
+    "events": {
+      "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "sha256": "47728aa36ccec84acdc32966bb44c4d26a74b28120f93e46652906eab8978e3b",
+      "rows": 284,
+      "kind": {
+        "selection": 1,
+        "fixture_setup": 145,
+        "phase": 138
+      },
+      "prior_pin": "7d259b62a2919c5094102ea32b325128e12c59f8",
+      "prior_sha256": "ff2f672afa232dd27e3d7520055f78463c1a8082875f1e69209f2b3885c03583"
+    },
+    "cpu_s": 1.0209
+  },
+  "launcher": {
+    "original": {
+      "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "cases": {
+        "healthy": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "forced_runxfail": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot inherit pytest overrides"
+          ]
+        },
+        "late_storage_override": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "pre_fixture_storage_override": {
+          "exit": 1,
+          "wrote_new_events": true,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "config_runxfail": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot suppress xfail results"
+          ]
+        },
+        "additional_long_mark": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "Review changed scope"
+          ]
+        },
+        "additional_critical_mark": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "Review changed scope"
+          ]
+        },
+        "post_run_env": {
+          "exit": 1,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "missing_tmpdir": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "invalid_tmpdir": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "different_tmpdir": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "missing_runner": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "relative_runner": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "cli_path": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "optimized": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 requires Python assertions"
+          ]
+        },
+        "evidence_directory": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "evidence_file": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "evidence_link": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "dangling_evidence_link": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "storage_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "global_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "plugin_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot inherit pytest overrides"
+          ]
+        }
+      },
+      "synthetic_roles_sha256": "0c46d433aa285805e491b3f8295e6169a8160a17b153710d68a20832af8f39d5",
+      "qa": {
+        "exit": 0,
+        "passed": [
+          "53"
+        ],
+        "failed": []
+      },
+      "cpu_s": 9.3981
+    },
+    "candidate": {
+      "pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "cases": {
+        "healthy": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "forced_runxfail": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot inherit pytest overrides"
+          ]
+        },
+        "late_storage_override": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "pre_fixture_storage_override": {
+          "exit": 1,
+          "wrote_new_events": true,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "config_runxfail": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot suppress xfail results"
+          ]
+        },
+        "additional_long_mark": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "Review changed scope"
+          ]
+        },
+        "additional_critical_mark": {
+          "exit": 3,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "Review changed scope"
+          ]
+        },
+        "post_run_env": {
+          "exit": 1,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "missing_tmpdir": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "invalid_tmpdir": {
+          "exit": 0,
+          "wrote_new_events": true,
+          "passed_calls": 46,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": []
+        },
+        "different_tmpdir": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "requires the runner temporary directory"
+          ]
+        },
+        "missing_runner": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "RUNNER_TEMP"
+          ]
+        },
+        "relative_runner": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "requires the runner temporary directory"
+          ]
+        },
+        "cli_path": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "takes no path arguments"
+          ]
+        },
+        "optimized": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 requires Python assertions"
+          ]
+        },
+        "evidence_directory": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "evidence_file": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "evidence_link": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "dangling_evidence_link": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "FileExistsError"
+          ]
+        },
+        "storage_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "global_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "A default W52 run must prepare its own input"
+          ]
+        },
+        "plugin_override": {
+          "exit": 1,
+          "wrote_new_events": false,
+          "passed_calls": 0,
+          "observed_storage_override": false,
+          "other_targets_intact": true,
+          "reason": [
+            "W52 cannot inherit pytest overrides"
+          ]
+        }
+      },
+      "synthetic_roles_sha256": "0c46d433aa285805e491b3f8295e6169a8160a17b153710d68a20832af8f39d5",
+      "qa": {
+        "exit": 0,
+        "passed": [
+          "56"
+        ],
+        "failed": []
+      },
+      "cpu_s": 8.4758
+    }
+  },
+  "sqlite_controls": {
+    "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+    "sqlite": "3.53.1",
+    "results": {
+      "original": {
+        "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+        "checks": {
+          "raw_path": "independent, equal signature",
+          "occupied_0": "preserved",
+          "raw_string": "independent, equal signature",
+          "occupied_1": "preserved",
+          "sealed": "independent, equal signature",
+          "occupied_2": "preserved",
+          "raw_wal": "committed pages only",
+          "sealed_wal": "committed pages only",
+          "source_and_seed": "unchanged"
+        },
+        "receipt": {
+          "wrong_run": "AssertionError",
+          "wrong_branch": "AssertionError",
+          "unsaved": "AssertionError",
+          "int_not_saved": "AssertionError",
+          "wrong_clock": "AssertionError",
+          "bool_top_clock": "AssertionError",
+          "wrong_nested_clock": "AssertionError",
+          "bool_index": "AssertionError",
+          "float_week": "AssertionError",
+          "late_week": "AssertionError",
+          "moved_season": "AssertionError",
+          "missing_player": "AssertionError",
+          "ninth_player": "AssertionError",
+          "duplicate_player": "AssertionError",
+          "blank_player": "AssertionError",
+          "non_string_player": "AssertionError",
+          "empty_player": "AssertionError",
+          "wrong_saved_head": "AssertionError",
+          "blank_head": "ValueError",
+          "missing_head": "ValueError"
+        },
+        "sql": {
+          "missing_branch": "AssertionError",
+          "duplicate_branch": "AssertionError",
+          "stale_head": "AssertionError",
+          "deleted_revision": "AssertionError",
+          "other_run": "AssertionError",
+          "other_branch": "AssertionError",
+          "wrong_revision": "AssertionError",
+          "duplicate_revision": "AssertionError",
+          "missing_calendar": "ValueError",
+          "missing_metadata": "KeyError",
+          "corrupt_metadata": "JSONDecodeError",
+          "duplicate_run": "ValueError",
+          "stale_calendar": "AssertionError",
+          "invalid_bytes": "DatabaseError"
+        },
+        "sidecar": {
+          "raw-shm-empty": "FileExistsError",
+          "raw-shm-file": "FileExistsError",
+          "raw-shm-directory": "FileExistsError",
+          "raw-shm-valid_link": "FileExistsError",
+          "raw-shm-dangling_link": "FileExistsError",
+          "raw-wal-empty": "FileExistsError",
+          "raw-wal-file": "FileExistsError",
+          "raw-wal-directory": "FileExistsError",
+          "raw-wal-valid_link": "FileExistsError",
+          "raw-wal-dangling_link": "FileExistsError",
+          "raw-journal-empty": "FileExistsError",
+          "raw-journal-file": "FileExistsError",
+          "raw-journal-directory": "FileExistsError",
+          "raw-journal-valid_link": "FileExistsError",
+          "raw-journal-dangling_link": "FileExistsError",
+          "str-shm-empty": "FileExistsError",
+          "str-shm-file": "FileExistsError",
+          "str-shm-directory": "FileExistsError",
+          "str-shm-valid_link": "FileExistsError",
+          "str-shm-dangling_link": "FileExistsError",
+          "str-wal-empty": "FileExistsError",
+          "str-wal-file": "FileExistsError",
+          "str-wal-directory": "FileExistsError",
+          "str-wal-valid_link": "FileExistsError",
+          "str-wal-dangling_link": "FileExistsError",
+          "str-journal-empty": "FileExistsError",
+          "str-journal-file": "FileExistsError",
+          "str-journal-directory": "FileExistsError",
+          "str-journal-valid_link": "FileExistsError",
+          "str-journal-dangling_link": "FileExistsError",
+          "seed-shm-empty": "FileExistsError",
+          "seed-shm-file": "FileExistsError",
+          "seed-shm-directory": "FileExistsError",
+          "seed-shm-valid_link": "FileExistsError",
+          "seed-shm-dangling_link": "FileExistsError",
+          "seed-wal-empty": "FileExistsError",
+          "seed-wal-file": "FileExistsError",
+          "seed-wal-directory": "FileExistsError",
+          "seed-wal-valid_link": "FileExistsError",
+          "seed-wal-dangling_link": "FileExistsError",
+          "seed-journal-empty": "FileExistsError",
+          "seed-journal-file": "FileExistsError",
+          "seed-journal-directory": "FileExistsError",
+          "seed-journal-valid_link": "FileExistsError",
+          "seed-journal-dangling_link": "FileExistsError"
+        },
+        "negative": {
+          "missing_path": "OperationalError",
+          "bad_source_type": "TypeError",
+          "altered_payload": "AssertionError",
+          "altered_hash": "AssertionError",
+          "altered_mutable": "AssertionError"
+        }
+      },
+      "candidate": {
+        "pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+        "checks": {
+          "raw_path": "independent, equal signature",
+          "occupied_0": "preserved",
+          "raw_string": "independent, equal signature",
+          "occupied_1": "preserved",
+          "sealed": "independent, equal signature",
+          "occupied_2": "preserved",
+          "raw_wal": "committed pages only",
+          "sealed_wal": "committed pages only",
+          "source_and_seed": "unchanged"
+        },
+        "receipt": {
+          "wrong_run": "AssertionError",
+          "wrong_branch": "AssertionError",
+          "unsaved": "AssertionError",
+          "int_not_saved": "AssertionError",
+          "wrong_clock": "AssertionError",
+          "bool_top_clock": "AssertionError",
+          "wrong_nested_clock": "AssertionError",
+          "bool_index": "AssertionError",
+          "float_week": "AssertionError",
+          "late_week": "AssertionError",
+          "moved_season": "AssertionError",
+          "missing_player": "AssertionError",
+          "ninth_player": "AssertionError",
+          "duplicate_player": "AssertionError",
+          "blank_player": "AssertionError",
+          "non_string_player": "AssertionError",
+          "empty_player": "AssertionError",
+          "wrong_saved_head": "AssertionError",
+          "blank_head": "ValueError",
+          "missing_head": "ValueError"
+        },
+        "sql": {
+          "missing_branch": "AssertionError",
+          "duplicate_branch": "AssertionError",
+          "stale_head": "AssertionError",
+          "deleted_revision": "AssertionError",
+          "other_run": "AssertionError",
+          "other_branch": "AssertionError",
+          "wrong_revision": "AssertionError",
+          "duplicate_revision": "AssertionError",
+          "missing_calendar": "ValueError",
+          "missing_metadata": "KeyError",
+          "corrupt_metadata": "JSONDecodeError",
+          "duplicate_run": "ValueError",
+          "stale_calendar": "AssertionError",
+          "invalid_bytes": "DatabaseError"
+        },
+        "sidecar": {
+          "raw-shm-empty": "FileExistsError",
+          "raw-shm-file": "FileExistsError",
+          "raw-shm-directory": "FileExistsError",
+          "raw-shm-valid_link": "FileExistsError",
+          "raw-shm-dangling_link": "FileExistsError",
+          "raw-wal-empty": "FileExistsError",
+          "raw-wal-file": "FileExistsError",
+          "raw-wal-directory": "FileExistsError",
+          "raw-wal-valid_link": "FileExistsError",
+          "raw-wal-dangling_link": "FileExistsError",
+          "raw-journal-empty": "FileExistsError",
+          "raw-journal-file": "FileExistsError",
+          "raw-journal-directory": "FileExistsError",
+          "raw-journal-valid_link": "FileExistsError",
+          "raw-journal-dangling_link": "FileExistsError",
+          "str-shm-empty": "FileExistsError",
+          "str-shm-file": "FileExistsError",
+          "str-shm-directory": "FileExistsError",
+          "str-shm-valid_link": "FileExistsError",
+          "str-shm-dangling_link": "FileExistsError",
+          "str-wal-empty": "FileExistsError",
+          "str-wal-file": "FileExistsError",
+          "str-wal-directory": "FileExistsError",
+          "str-wal-valid_link": "FileExistsError",
+          "str-wal-dangling_link": "FileExistsError",
+          "str-journal-empty": "FileExistsError",
+          "str-journal-file": "FileExistsError",
+          "str-journal-directory": "FileExistsError",
+          "str-journal-valid_link": "FileExistsError",
+          "str-journal-dangling_link": "FileExistsError",
+          "seed-shm-empty": "FileExistsError",
+          "seed-shm-file": "FileExistsError",
+          "seed-shm-directory": "FileExistsError",
+          "seed-shm-valid_link": "FileExistsError",
+          "seed-shm-dangling_link": "FileExistsError",
+          "seed-wal-empty": "FileExistsError",
+          "seed-wal-file": "FileExistsError",
+          "seed-wal-directory": "FileExistsError",
+          "seed-wal-valid_link": "FileExistsError",
+          "seed-wal-dangling_link": "FileExistsError",
+          "seed-journal-empty": "FileExistsError",
+          "seed-journal-file": "FileExistsError",
+          "seed-journal-directory": "FileExistsError",
+          "seed-journal-valid_link": "FileExistsError",
+          "seed-journal-dangling_link": "FileExistsError"
+        },
+        "negative": {
+          "missing_path": "OperationalError",
+          "bad_source_type": "TypeError",
+          "altered_payload": "AssertionError",
+          "altered_hash": "AssertionError",
+          "altered_mutable": "AssertionError"
+        }
+      }
+    },
+    "cpu_s": 0.4434
+  },
+  "findings": [
+    "Thirty positive triggers and the complete remaining workflow match, including the output artifact root. The helper is locally imported inside decoder backup. Raw inputs use the shared lstat sidecar check. Sealed inputs use clone checks. No new import at decoder module load.",
+    "Both readers accepted both original streams, produced 203 equal policy records after the internal shape normalization and rejected 1558 event and 375 binding faults per reader. There are 64 tracked setup events and 138 required phases after selection. Filtering unrelated setup events remains intentional.",
+    "The SQLite paths matched for nine positive and preservation checks plus 84 rejected cases on each tested implementation. No sidecar target was modified. SQL and receipt rejections include wrong or absent Saved HEAD, duplicate rows, stale clocks, wrong types, broken metadata, and invalid player counts and identifiers.",
+    "At ed59711c a missing TMPDIR or a nonexistent TMPDIR can fall back to TEMP when TEMP resolves to RUNNER_TEMP. Both synthetic runs completed all 46 calls. An existing different TMPDIR or missing or relative RUNNER_TEMP fails. The accepted fallback did not redirect evidence outside the intended root.",
+    "Enforce explicit equality of TMPDIR and RUNNER_TEMP in addition to the resolved root check if both settings must be present. The two fallback cases are the only successful negative controls at this pin.",
+    "On a combined invalid source plus occupied journal, the old helper reports FileExistsError first. The new helper rejects unsupported type with TypeError or altered seed with AssertionError first. In both cases the destination remained absent and journal bytes unchanged. Valid inputs with occupied destinations still report FileExistsError."
+  ],
+  "limits": [
+    "Synthetic tests only validate the launcher and its policy. Archived runs establish backward compatibility only. They are never substituted as acceptance for a new code pin.",
+    "The reader intentionally filters unrelated fixture setups, and the launcher assumes an isolated runner root. No claim about concurrent writers or arbitrary workflow rewrites.",
+    "The SQLite tests do not start HTTP or assert product ranking rules. Combined malformed inputs may change exception precedence, for example an invalid source type together with a pre-existing sidecar. The observed paths all reject invalid inputs.",
+    "An alias and its target name the same physical directory. Direct cached_prior simulates a prepopulated tempfile cache before an environment change. It is not a recorded behavior of the hosted launcher."
+  ],
+  "root_resolution_checks": {
+    "ed59711c": {
+      "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "cases": {
+        "normal": "accepted",
+        "missing": "accepted",
+        "empty": "accepted",
+        "nonexistent": "accepted",
+        "different": "ValueError",
+        "alias": "accepted",
+        "cached_wrong": "ValueError",
+        "cached_prior": "accepted",
+        "missing_runner": "KeyError",
+        "empty_runner": "ValueError",
+        "relative_runner": "ValueError",
+        "both_alias": "accepted",
+        "same_trailing_slash": "accepted"
+      },
+      "cpu_s": 0.1967
+    }
+  },
+  "sql_mixed_sources": {
+    "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+    "sqlite": "3.53.1",
+    "results": {
+      "original": {
+        "quoted_path": "accepted",
+        "broken_path": "DatabaseError",
+        "broken_str": "DatabaseError",
+        "unsupported_and_occupied": "FileExistsError",
+        "changed_seed_and_occupied": "FileExistsError"
+      },
+      "candidate": {
+        "quoted_path": "accepted",
+        "broken_path": "DatabaseError",
+        "broken_str": "DatabaseError",
+        "unsupported_and_occupied": "TypeError",
+        "changed_seed_and_occupied": "AssertionError"
+      }
+    },
+    "cpu_s": 0.1459
+  }
+}

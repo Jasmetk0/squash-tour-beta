@@ -1,12 +1,12 @@
-name: Phase 8 W61 repeated title proof and restored closed results
+name: Phase 8 paired W61 Admin after Save and closed input coverage
 on:
   push:
-    branches: ['diagnostic/phase8-finalproof-20261215']
+    branches: ['diagnostic/phase8-saved-history-20261215']
 permissions: {}
 jobs:
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 345
+    timeout-minutes: 285
     permissions:
       contents: read
     env:
@@ -142,27 +142,44 @@ jobs:
           echo "P8_COMBINED $(git rev-parse HEAD) $(git rev-parse HEAD^{tree})"
 
           echo "ENGINE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-      - name: Membership and transaction contracts at the isolated candidate
+      - name: Check the fixed test revision and prove only that file changed
         run: |
-          mkdir single
-          git -C engine archive 7d041fd47b5222b609b4a44e19b71bebaf8ba284 | tar -xf - -C single
-          cd single
-          python -m pytest -ra --tb=short tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_history_lookup.py tests/application/test_pre_alpha_fax_reference_finals.py tests/application/test_fax_saved_authorities.py tests/domain/test_native_canonical_knockout_contracts.py tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution
-      - name: Check overlapping decisions, late retries, restore and slot identity
+          set -euo pipefail
+          cd engine
+          export GIT_AUTHOR_NAME="Isolated check" GIT_AUTHOR_EMAIL=local@invalid.test
+          export GIT_COMMITTER_NAME="Isolated check" GIT_COMMITTER_EMAIL=local@invalid.test
+          export GIT_AUTHOR_DATE="2026-12-15T00:41:00Z" GIT_COMMITTER_DATE="2026-12-15T00:41:00Z"
+          old=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
+          fix=6926b38db4e91406b55a102b03d08158c1b95186
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$fix"
+          test "$(git diff --name-only "$old" "$fix")" = "tests/experiment_gen2/test_closed_ranking.py"
+          tree=$(git merge-tree --write-tree --merge-base="$old" "$ENGINE" "$fix")
+          new=$(git commit-tree "$tree" -p "$ENGINE" -m 'Verify changed precondition independently')
+          test "$(git diff --name-only "$ENGINE" "$new")" = "tests/experiment_gen2/test_closed_ranking.py"
+          git diff --exit-code "$ENGINE" "$new" -- src web tools config
+          git diff --check "$ENGINE" "$new"
+          echo "P8_RECHECK $new $tree"
+          git checkout -q --detach "$new"
+          test "$tree" = c20c823b13b4a260a783df3cc5087cf6cfbf95cc
+          git worktree add -q --detach ../control "$new"
+          admin=ff84826ed881a7b401d427fcad280312e02c5330
+          overlap=7e726802ab09f596d27d478dd8e96bfdfecf45ad
+          git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$admin"
+          tree=$(git merge-tree --write-tree --merge-base="$overlap" "$new" "$admin")
+          fix=$(git commit-tree "$tree" -p "$new" -m 'Admin after direct Save only')
+          git diff --check "$new" "$fix"
+          git diff --exit-code "$new" "$fix" -- tools web config src/beta_engine/experiment_gen2/runtime_l5.py
+          git diff --name-status "$new" "$fix"
+          test "$(git diff --name-only "$new" "$fix" | wc -l)" = 4
+          echo "P8_TRANSFER $fix $tree"
+          echo "CONTROL=$new" >> "$GITHUB_ENV"
+          echo "ENGINE=$fix" >> "$GITHUB_ENV"
+          git checkout -q --detach "$fix"
+      - name: Exercise new contracts with the exact integration
         run: |
           cd engine
-          python -m pytest -ra --tb=short -m 'smoke or not smoke' \
-             tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py \
-             tests/experiment_gen2/test_finals_execution.py tests/experiment_gen2/test_closed_ranking.py tests/experiment_gen2/test_match_membership.py tests/experiment_gen2/test_fax_second_season.py \
-             tests/api/test_prestart_entry_retry.py tests/experiment_gen2/test_fax_w61_overlap.py \
-             tests/api/test_gen2_startup.py tests/api/test_gen2_branch_ownership.py \
-             tests/api/test_gen2_cooperative_history.py tests/api/test_gen2_history_restore.py \
-             tests/api/test_phase5_overlap.py tests/api/test_phase5_active.py tests/api/test_gen2_internal.py \
-             tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_closed_editions.py \
-             tests/api/test_gen2_inspection_integrity.py tests/api/test_phase6_host.py \
-             tests/api/test_prestart_public_evidence.py tests/api/test_fax_opening_ledger.py \
-             tests/domain/test_calendar_official_ranking.py tests/application/test_fax_saved_authorities.py \
-             tests/domain/test_native_canonical_knockout_contracts.py tests/infrastructure/test_gen2_history_directory.py
+          test "$(git rev-parse HEAD)" = "$ENGINE"
+          python -m pytest -ra --tb=short -m 'smoke or not smoke' tests/api/test_gen2_inspection_transfer.py tests/api/test_gen2_cooperative_history.py tests/api/test_phase5_overlap.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
           git diff --exit-code
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -238,7 +255,7 @@ jobs:
           PY
       - name: Build baseline for paired same-host browser measurement
         run: |
-          cd baseline
+          cd control
           test "$(git rev-parse HEAD)" = "$CONTROL"
           nproc
           free -m
@@ -247,27 +264,6 @@ jobs:
           python -I tools/build_gen2_canonical.py --check
           npm --prefix web ci --ignore-scripts
           VITE_API_BASE_URL='' npm --prefix web run build
-      - name: Authenticated W5 control and integrated trial
-        run: |
-          for spec in A0 B1 B2 A3; do
-            (
-              case "$spec" in
-                A*) cd baseline ;;
-                G*) cd guard ;;
-                B*) cd engine ;;
-              esac
-              export GITHUB_SHA="$(git rev-parse HEAD)"
-              python -u ../tools/phase8_probe.py 5 "$spec"
-            )
-          done
-          python -I - <<'PY'
-          from pathlib import Path
-          import json,os
-          root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
-          rows=[json.loads((root/f"5-{x}{i}.json").read_bytes()) for i,x in enumerate("ABBA")]
-          assert all(len({r[k] for r in rows})==1 for k in ("copy","proof","state"))
-          print("PARITY8",5,rows[0]["proof"])
-          PY
       - name: Reach W13, verify every blob and resume on a separate restore
         run: |
           cd engine
@@ -309,34 +305,51 @@ jobs:
           SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 59
           SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 60
           /usr/bin/time -f 'COST8 before-finals %e %U %S %M %I %O' python -u tools/phase6_reference.py before-finals
-      - name: Foreground Preview Execute Save restart on fixed inputs
+      - name: Check all 722 reference commands and original 330 parent links before trials
+        id: confirmed
+        if: "!cancelled() && steps.late.outcome == 'success'"
         run: |
-          for spec in A0 B1 B2 A3; do
-            (
-              case "$spec" in
-                A*) cd baseline ;;
-                G*) cd guard ;;
-                B*) cd engine ;;
-              esac
-              export GITHUB_SHA="$(git rev-parse HEAD)"
-              python -u ../tools/phase8_probe.py 60 "$spec"
-            )
+          cd engine
+          python -I - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          data=json.loads(Path("fax-proof/seal.json").read_bytes())
+          gold=json.loads(Path("docs/diagnostics/gen2_phase6/reference.json").read_bytes())
+          rows=[[x["id"],x["root"],len(x["commands"])] for x in data["history"]]
+          assert len(rows)==331 and rows==gold["ledger"][:331]
+          assert sum(r[2] for r in rows)==722
+          assert rows[-1][1]=="2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1"
+          print("P8_INPUT",len(rows),sum(r[2] for r in rows),rows[-1])
+          PY
+      - name: Verify live W61 ranking and submission projections after older data changes
+        if: "!cancelled() && steps.confirmed.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          for tag in A0 B1 B2 A3; do
+           (
+            case "$tag" in A*) cd baseline;; B*) cd engine;; esac
+            export GITHUB_SHA="$(git rev-parse HEAD)"
+            python -u ../tools/phase8_projection.py "$tag"
+           )
           done
           python -I - <<'PY'
           from pathlib import Path
           import json,os
           root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
-          rows=[json.loads((root/f"60-{x}{i}.json").read_bytes()) for i,x in enumerate("ABBA")]
-          assert all(len({r[k] for r in rows})==1 for k in ("copy","proof","state"))
-          print("PARITY8",60,rows[0]["proof"])
+          rows=[json.loads((root/f"summary-{x}{i}.json").read_bytes()) for i,x in enumerate("ABBA")]
+          assert len({r["copy"] for r in rows})==1
+          for key in ["tour.results","tour.submissions"]:
+              assert len({r[key]["evidence"] for r in rows})==1
+              print("CLOSED8_PARITY",key,rows[0][key]["entries"],rows[0][key]["evidence"])
           PY
+
       - name: Hybrid Chrome and full concurrent history in ABBA order
-        if: "!cancelled() && steps.late.outcome == 'success'"
+        if: "!cancelled() && steps.confirmed.outcome == 'success'"
         run: |
           set -euo pipefail
           problem=0
           for tag in A0 B1 B2 A3; do
-            if [[ "$tag" == B* ]]; then variant=engine; else variant=baseline; fi
+            if [[ "$tag" == B* ]]; then variant=engine; else variant=control; fi
             (cd "$variant" && GITHUB_SHA="$(git rev-parse HEAD)" SQUASH_GEN2_CPP_CANONICAL=on python -u ../tools/phase8_web.py "$tag") || problem=1
           done
           test "$problem" = 0
@@ -349,81 +362,10 @@ jobs:
               assert len({r[key] for r in rows})==1,key
           print("WEB8_ALL",rows[0]["receipt"])
           PY
-      - name: Verify live W61 ranking and submission projections after older data changes
-        if: "!cancelled() && steps.late.outcome == 'success'"
-        run: |
-          set -euo pipefail
-          (
-           cd engine
-           extra=5eb1408d9202553cc51a5ab1380847a65bd12e95
-           parent=819d433d357fc3ce72f7c052ec1fb86c925a6eb8
-           git fetch -q --no-tags --depth=1 https://github.com/Jasmetk0/squash-tour-beta.git "$extra" "$parent"
-           test "$(git rev-parse HEAD)" = "$ENGINE"
-           tree=$(git merge-tree --write-tree --merge-base="$parent" "$ENGINE" "$extra")
-           rev=$(GIT_AUTHOR_NAME=experiment GIT_COMMITTER_NAME=experiment GIT_AUTHOR_EMAIL=local@invalid.test GIT_COMMITTER_EMAIL=local@invalid.test git commit-tree "$tree" -p "$ENGINE" -m 'Frame experiment only')
-           echo "P8_FRAMES $rev $tree"
-           git worktree add -q --detach ../frames "$rev"
-          )
-          for tag in A0 B1 C2 C3 B4 A5; do
-           (
-            case "$tag" in A*) cd baseline;; B*) cd engine;; C*) cd frames;; esac
-            export GITHUB_SHA="$(git rev-parse HEAD)"
-            python -u ../tools/phase8_projection.py "$tag"
-           )
-          done
-          python -I - <<'PY'
-          from pathlib import Path
-          import json,os
-          root=Path(os.environ["RUNNER_TEMP"])/"fax-phase5"
-          rows=[json.loads((root/f"summary-{x}{i}.json").read_bytes()) for i,x in enumerate("ABCCBA")]
-          assert len({r["copy"] for r in rows})==1
-          for key in ["tour.results","tour.submissions"]:
-              assert len({r[key]["evidence"] for r in rows})==1
-              print("CLOSED8_PARITY",key,rows[0][key]["entries"],rows[0][key]["evidence"])
-          PY
-          git -C engine worktree remove ../frames
       - name: Actual default profile browser and continuation from the independent restore
-        if: "!cancelled() && steps.late.outcome == 'success'"
+        if: "!cancelled() && steps.confirmed.outcome == 'success'"
         run: |
           cd engine
           export GITHUB_SHA="$(git rev-parse HEAD)"
           test "$GITHUB_SHA" = "$ENGINE"
           /usr/bin/time -f 'COST8 browser %e %U %S %M %I %O' python -u tools/phase6_reference.py browser
-      - name: Independent fixed-ID selection, adoption, 7 matches and 8 awards
-        id: finals
-        if: "!cancelled() && steps.late.outcome == 'success'"
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          for stage in select adopt play; do
-            python -u tools/phase5_fax_chain.py "$stage"
-          done
-          /usr/bin/time -f 'COST8 after-finals %e %U %S %M %I %O' python -u tools/phase6_reference.py after-finals
-      - name: Resume after Finals, cross to S2 W2 and verify another restore
-        id: finish
-        if: "!cancelled() && steps.finals.outcome == 'success'"
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          for stage in transition continue reopen; do
-            python -u tools/phase5_fax_chain.py "$stage"
-          done
-          /usr/bin/time -f 'COST8 S2-W2 %e %U %S %M %I %O' python -u tools/phase6_reference.py S2-W2
-          python -u tools/phase5_fax_chain.py reopen
-      - name: Replay the restored career from its migration without anchors
-        if: "!cancelled() && steps.finish.outcome == 'success'"
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          /usr/bin/time -f 'COST8 audit %e %U %S %M %I %O' python -u tools/phase5_fax_chain.py audit
-      - name: Strict native, ledger and command comparison
-        if: "!cancelled() && steps.finish.outcome == 'success'"
-        run: |
-          cd engine
-          export GITHUB_SHA="$(git rev-parse HEAD)"
-          test "$GITHUB_SHA" = "$ENGINE"
-          python -u tools/phase6_reference.py compare
-          git diff --exit-code

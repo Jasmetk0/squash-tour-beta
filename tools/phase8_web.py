@@ -48,7 +48,7 @@ def test(tag):
     result=dict(tag=tag,sha=os.environ["GITHUB_SHA"],copy=fingerprint,receipt=evidence,
                 field=stored["selection"],race=stored["race"],stats=elapsed,reopen=reopen,
                 bytes=target.stat().st_size,active=[r["ms"] for r in report["requests"] if r["route"]=="active"],
-                screen=report["first_screen_ms"],action=report["first_action_ms"],
+                drain=report["previous_read_drain_ms"],screen=report["first_screen_ms"],action=report["first_action_ms"],
                 repeat=report["repeat_active_ms"],detail=report["detail_ms"],history=report["final_history_ms"],
                 operations={k:v for k,v in report["actions"][0].items() if k not in {"before","draft","saved"}})
     print("WEB8",json.dumps(result),flush=True)

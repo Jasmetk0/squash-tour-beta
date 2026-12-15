@@ -62,7 +62,22 @@ def trial(tag):
             return rt.ranking_results(rt.state,rt.cp,rt.state.week,rt.clock)
         for key,query in [("tour.results",read_results),("tour.submissions",rt.closed_submissions)]:
             keys=rt.closed[key].element_digests(rt.sink)
-            assert keys
+            print("P8_SEQUENCE", tag, key, len(keys), flush=True)
+            if not keys:
+                # The signed FAX draws can carry entry evidence outside the
+                # generic submission stream. Verify absence against all owners.
+                from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+                assert key == "tour.submissions" and rt.closed[key].base == 0
+                authorities = rt.closed["tour.editions"].element_digests(rt.sink)
+                assert len(authorities) == 79
+                for item in authorities:
+                    owner = CalendarEditionAuthority.model_validate_json(rt.sink.get_blob(item))
+                    assert owner.result_confirmed and not owner.submissions
+                assert query() == () and query() == ()
+                row[key] = dict(keys=0, entries=0, evidence=canonical_hash([]),
+                                owners=len(authorities), rejected=None)
+                print("P8_ABSENT", tag, key, len(authorities), "no negative claim", flush=True)
+                continue
             with meter(key+"/initial",store,metrics):
                 first=query()
             with meter(key+"/repeat",store,metrics):
@@ -76,6 +91,7 @@ def trial(tag):
                 with meter(key+"/recheck"+str(i),store,metrics):
                     again=query()
                 assert again==first
+            print("P8_READ", tag, key, len(first), row[key]["evidence"], flush=True)
             victim=keys[-1]
             with closing(L5Store(db,run_id=run)) as other:
                 saved=other.db.execute("SELECT body FROM l5_blobs WHERE digest=?",(victim,)).fetchone()[0]
@@ -88,6 +104,7 @@ def trial(tag):
                     row[key]["rejected"]=False
                 other.db.execute("INSERT INTO l5_blobs VALUES (?,?)",(victim,saved))
             assert first==query()
+            print("P8_DAMAGE", tag, key, row[key]["rejected"], flush=True)
             if tag[0]!="A":
                 assert row[key]["rejected"]
         assert store.db.execute("PRAGMA integrity_check").fetchall()==[("ok",)]

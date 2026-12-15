@@ -12,20 +12,56 @@ pytestmark = pytest.mark.pr_critical
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules():
-    relative = ".github/workflows/prealpha-w52-shared-input.yml"
-    workflow = yaml.load((ROOT / relative).read_text(), Loader=yaml.BaseLoader)
+WORKFLOW = ".github/workflows/prealpha-w52-shared-input.yml"
+QA = "python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py"
+RUN = 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\npython -m tools.run_w52_inputs "$RUNNER_TEMP/w52-evidence"\n'
+
+
+@pytest.fixture
+def workflow():
+    return yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+
+
+def require_commands(job):
+    assert job["if"] == "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
+    assert "continue-on-error" not in job and "defaults" not in job
+    steps = [step for step in job["steps"] if step.get("run") in (QA, RUN)]
+    assert [step["run"] for step in steps] == [QA, RUN]
+    for step in steps:
+        assert set(step) == {"name", "run", "env"}
+    assert steps[0]["env"] == {"PYTHONPATH": "src:."}
+    assert steps[1]["env"] == {
+        "PYTHONPATH": "src:.:tests/api",
+        "TEST_TELEMETRY_PR_HEAD": "${{ github.event.pull_request.head.sha || github.sha }}",
+    }
+
+
+def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
     paths = set(workflow["on"]["pull_request"]["paths"])
     assert {
-        relative, "tests/api/conftest.py", "tests/api/test_calendar_global_slots.py",
+        WORKFLOW, "tests/api/conftest.py", "tests/api/test_calendar_global_slots.py",
         "tests/support/sqlite_seed.py", "tests/api/test_checkpoint_decode_cpu_reuse.py",
         "tests/api/test_calendar_tour_flow.py", "tests/api/test_saved_revision_history_api.py",
         "tools/pytest_telemetry.py", "tools/run_w52_inputs.py", "tools/w52_inputs.json",
         "tests/conftest.py", "tests/tools/test_w52_inputs.py", ".github/requirements/fast-ci-linux.lock.txt",
     } == paths
     assert "workflow_dispatch" in workflow["on"]
-    commands = [step["run"] for step in workflow["jobs"]["consumers"]["steps"] if "run" in step]
-    assert any('python -m tools.run_w52_inputs "$RUNNER_TEMP/w52-evidence"' in cmd for cmd in commands)
+    assert "defaults" not in workflow
+    require_commands(workflow["jobs"]["consumers"])
+
+
+@pytest.mark.parametrize("change", [
+    {"if": "false"}, {"continue-on-error": "true"}, {"run": "echo " + RUN}, {"run": RUN + " || true"},
+])
+def test_a_disabled_or_masked_invocation_is_rejected(workflow, change):
+    job = workflow["jobs"]["consumers"]
+    target = next(step for step in job["steps"] if step.get("run") == RUN)
+    target.update(change)
+    with pytest.raises(AssertionError):
+        require_commands(job)
+
+
+def test_the_reviewed_w52_case_list():
     rows = w52.read_roster()
     assert [sum(node.startswith(module + "::") for node, _, _ in rows) for module in w52.MODULES] == [8, 38]
     assert sum(slots for _, slots, _ in rows) == 31

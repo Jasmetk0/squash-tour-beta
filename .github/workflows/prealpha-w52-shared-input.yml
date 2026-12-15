@@ -45,9 +45,14 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
+      - name: Check the W52 workflow and failure handling
+        env:
+          PYTHONPATH: src:.
+        run: python -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py
       - name: Check all consumers against a freshly prepared W52 input
         env:
           PYTHONPATH: src:.:tests/api
+          TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m tools.run_w52_inputs "$RUNNER_TEMP/w52-evidence"

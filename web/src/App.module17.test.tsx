@@ -3474,13 +3474,25 @@ describe('Module 17 pages through routes', () => {
     api.listRaceSnapshots.mockResolvedValueOnce({ run_id: 'legacy-run-1', snapshots: [] })
     api.getRunActivity.mockResolvedValueOnce({ run_id: 'legacy-run-1', items: [] })
     api.getFinalsSummary.mockResolvedValueOnce({ run_id: 'legacy-run-1', season: 2027, qualification: null, result: null })
+    // The hub header renders before the selected Saved branch is known.
+    // Hold that response so a premature read cannot race a fast mock.
+    const context = viewerOfficialContext('product-run-1', 'legacy-run-1')
+    let confirmBranch!: (value: typeof context) => void
+    const pending = new Promise<typeof context>((resolve) => { confirmBranch = resolve })
+    api.getViewerOfficialRunContext.mockReturnValue(pending)
+    const readers = [api.getViewerTournamentHistory, api.listViewerOfficialRankingHistory, api.getViewerFinalsRace]
     renderAppAt('/viewer')
     expect(await screen.findByRole('heading', { name: /MSA Squash/, level: 2 })).toBeInTheDocument()
     expect(screen.getAllByText(/legacy-run-1/)[0]).toBeInTheDocument()
     expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('product-run-1')
-    expect(api.getViewerTournamentHistory).toHaveBeenCalledWith('product-run-1')
-    expect(api.listViewerOfficialRankingHistory).toHaveBeenCalledWith('product-run-1')
-    expect(api.getViewerFinalsRace).toHaveBeenCalledWith('product-run-1')
+    for (const reader of readers) expect(reader).not.toHaveBeenCalled()
+    confirmBranch(context)
+    await waitFor(() => {
+      for (const reader of readers) {
+        expect(reader).toHaveBeenCalledTimes(1)
+        expect(reader).toHaveBeenCalledWith('product-run-1')
+      }
+    })
     for (const legacyReader of [api.getRun, api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots, api.getRunActivity, api.getFinalsSummary]) {
       expect(legacyReader).not.toHaveBeenCalled()
     }

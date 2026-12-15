@@ -3,7 +3,6 @@
 import json
 import os
 import sys
-from collections import Counter
 from pathlib import Path
 
 from tools.pytest_telemetry import PytestTelemetry
@@ -18,7 +17,15 @@ INPUTS = {
     "prepared_slots": ("tests/api/conftest.py", "session"),
     "_checkpoint_input": (MODULES[1], "module"),
     "raw_checkpoint": (MODULES[1], "function"),
+    "_clean_memo": (MODULES[1], "function"),
 }
+
+
+def validate_flags(slots, raw):
+    if type(slots) is not bool or type(raw) is not bool:
+        raise ValueError("Expected Boolean W52 fixture flags")
+    if raw and not slots:
+        raise ValueError("Invalid W52 fixture binding")
 
 
 def read_roster():
@@ -27,8 +34,7 @@ def read_roster():
     if len(nodes) != len(set(nodes)) or {node.split("::")[0] for node in nodes} != set(MODULES):
         raise ValueError("Missing or duplicate W52 cases")
     for _, slots, raw in rows:
-        if type(slots) is not bool or type(raw) is not bool or (raw and not slots):
-            raise ValueError("Invalid W52 fixture binding")
+        validate_flags(slots, raw)
     return rows
 
 
@@ -36,6 +42,8 @@ def validate_collection(items, expected):
     actual = []
     for item in items:
         fixtures = set(item.fixturenames)
+        if item.get_closest_marker("smoke") is None:
+            raise ValueError(f"Missing smoke marker on {item.nodeid}")
         if ("raw_checkpoint" in fixtures) != ("_checkpoint_input" in fixtures):
             raise ValueError(f"Unexpected checkpoint input for {item.nodeid}")
         actual.append([item.nodeid, "prepared_slots" in fixtures, "raw_checkpoint" in fixtures])
@@ -49,48 +57,55 @@ class CheckInputs:
         validate_collection(session.items, read_roster())
 
 
-def expected_setups(roster):
-    expected = [("prepared_slots_w52", ""), ("prepared_slots", ""), ("_checkpoint_input", MODULES[1])]
-    expected.extend(("raw_checkpoint", node) for node, _, raw in roster if raw)
-    return Counter(expected)
-
-
-def record_setup(setups, event):
+def fixture_record(event):
     source, name = event["fixture"].rsplit("::", 1)
     if name not in INPUTS:
-        return
+        return None
     path, _, line = source.rpartition(":")
     if (path, event["scope"]) != INPUTS[name] or not line.isdecimal():
         raise ValueError("Unexpected W52 fixture provider or scope")
-    setups[name, event["owner_node_id"]] += 1
+    return "fixture", name, event["owner_node_id"]
+
+
+def read_record(event):
+    kind = event["kind"]
+    if kind == "selection":
+        return "selection", event["node_ids"]
+    if kind == "fixture_setup":
+        return fixture_record(event)
+    if kind != "phase":
+        raise ValueError(f"Unexpected W52 report {kind}")
+    if event["outcome"] != "passed" or event["xfail"] is not False:
+        raise ValueError("Incomplete W52 execution")
+    return "phase", event["node_id"], event["phase"]
+
+
+def expected_records(roster):
+    yield "selection", [row[0] for row in roster]
+    yield "fixture", "prepared_slots_w52", ""
+    yield "fixture", "prepared_slots", ""
+    first = next(node for node, _, raw in roster if raw)
+    for node, _, raw in roster:
+        if node == first:
+            yield "fixture", "_checkpoint_input", MODULES[1]
+        if node.startswith(MODULES[1] + "::"):
+            yield "fixture", "_clean_memo", node
+        if raw:
+            yield "fixture", "raw_checkpoint", node
+        for phase in ("setup", "call", "teardown"):
+            yield "phase", node, phase
 
 
 def verify_run(events, roster):
-    """Do not accept another selection, a skipped phase or an unobserved fixture."""
-    selections = []
-    setups = Counter()
-    phases = []
-    for event in events:
-        kind = event["kind"]
-        if kind == "selection":
-            selections.append(event["node_ids"])
-        elif kind == "phase":
-            phases.append((event["node_id"], event["phase"], event["outcome"], event["xfail"] is False))
-        elif kind == "fixture_setup":
-            record_setup(setups, event)
-        else:
-            raise ValueError(f"Unexpected W52 report {kind}")
-    nodes = [row[0] for row in roster]
-    if selections != [nodes] or setups != expected_setups(roster):
-        raise ValueError("Incomplete W52 selection or setup evidence")
-    expected = [(node, part, "passed", True) for node in nodes for part in ("setup", "call", "teardown")]
-    if phases != expected:
-        raise ValueError("Incomplete W52 execution")
+    """Require every producer before its consumer, including per-test memo cleanup."""
+    observed = filter(None, map(read_record, events))
+    if list(observed) != list(expected_records(roster)):
+        raise ValueError("Incomplete or out-of-order W52 evidence")
 
 
 def run(output):
     # A previous run or an externally supplied database cannot cover this check.
-    if any(key.startswith("GLOBAL_SLOT_") for key in os.environ):
+    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in os.environ or any(key.startswith("GLOBAL_SLOT_") for key in os.environ):
         raise ValueError("A default W52 run must prepare its own input")
     output.mkdir()
     telemetry = PytestTelemetry(output, partition=0, partitions=1, audit=False)

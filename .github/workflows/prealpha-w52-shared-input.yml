@@ -12,6 +12,8 @@ on:
       - 'tests/api/test_calendar_tour_flow.py'
       - 'tests/api/test_saved_revision_history_api.py'
       - 'tests/api/test_checkpoint_decode_cpu_reuse.py'
+      # The existing Readers run checks behavior. This one also binds its reviewed ID list.
+      - 'tests/api/test_native_long_run_cold_lineage.py'
       - 'tests/support/sqlite_seed.py'
       - 'tests/tools/test_w52_inputs.py'
       - 'tools/pytest_telemetry.py'

@@ -47,6 +47,7 @@ def test_w52_gate_covers_the_providers_and_runs_the_two_whole_modules(workflow):
         WORKFLOW, "tests/api/conftest.py", "tests/api/test_calendar_global_slots.py",
         "tests/support/sqlite_seed.py", "tests/api/test_checkpoint_decode_cpu_reuse.py",
         "tests/api/test_calendar_tour_flow.py", "tests/api/test_saved_revision_history_api.py",
+        "tests/api/test_native_long_run_cold_lineage.py",
         "tools/pytest_telemetry.py", "tools/run_w52_inputs.py", "tools/w52_inputs.json",
         "tests/conftest.py", "tests/tools/test_w52_inputs.py", ".github/requirements/fast-ci-linux.lock.txt",
     } == paths
@@ -72,7 +73,9 @@ def test_the_reviewed_w52_case_list():
     assert sum(raw for _, _, raw in rows) == 23
 
 
-@pytest.mark.parametrize("override", ["GLOBAL_SLOT_PREPARED_DATABASE", "GLOBAL_SLOT_CALENDAR"])
+@pytest.mark.parametrize("override", [
+    "GLOBAL_SLOT_PREPARED_DATABASE", "GLOBAL_SLOT_CALENDAR", "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+])
 def test_supplied_data_or_clock_never_count_as_a_fresh_w52_run(tmp_path, monkeypatch, override):
     monkeypatch.setenv(override, "")
     target = tmp_path / "evidence"
@@ -88,34 +91,74 @@ def test_collection_rejects_hidden_cases_and_a_changed_fixture_with_the_same_id(
         names = ["prepared_slots"] if slots else []
         if raw:
             names.extend(["raw_checkpoint", "_checkpoint_input"])
-        items.append(SimpleNamespace(nodeid=node, fixturenames=names))
+        items.append(SimpleNamespace(nodeid=node, fixturenames=names, get_closest_marker=lambda _: "smoke"))
     w52.validate_collection(items, expected)
     with pytest.raises(ValueError, match="case list"):
         w52.validate_collection(items[1:], expected)
+    items[-1].get_closest_marker = lambda _: None
+    with pytest.raises(ValueError, match="smoke marker"):
+        w52.validate_collection(items, expected)
+    items[-1].get_closest_marker = lambda _: "smoke"
     items[0].fixturenames.clear()
     with pytest.raises(ValueError, match="fixture bindings"):
         w52.validate_collection(items, expected)
 
 
+def fixture(name, owner):
+    path, scope = w52.INPUTS[name]
+    return {
+        "kind": "fixture_setup", "fixture": f"{path}:23::{name}",
+        "scope": scope, "owner_node_id": owner,
+    }
+
+
 def events_for(roster):
     yield {"kind": "selection", "node_ids": [row[0] for row in roster]}
-    for name, owner in w52.expected_setups(roster).elements():
-        path, scope = w52.INPUTS[name]
-        yield {
-            "kind": "fixture_setup", "fixture": f"{path}:23::{name}",
-            "scope": scope, "owner_node_id": owner,
-        }
-    for node, _, _ in roster:
+    for i, (node, _, raw) in enumerate(roster):
+        if i == 0:
+            yield fixture("prepared_slots_w52", "")
+            yield fixture("prepared_slots", "")
+        # The first observed v13 consumer in the original collection.
+        if node.endswith("::test_decoded_json_parse_equals_the_original_json_dumps_parse"):
+            yield fixture("_checkpoint_input", w52.MODULES[1])
+        if i >= 8:
+            yield fixture("_clean_memo", node)
+        if raw:
+            yield fixture("raw_checkpoint", node)
         for phase in ("setup", "call", "teardown"):
             yield {"kind": "phase", "node_id": node, "phase": phase, "outcome": "passed", "xfail": False}
+
+
+def first_setup(events, name):
+    return next(i for i, row in enumerate(events) if row.get("fixture", "").endswith("::" + name))
+
+
+@pytest.mark.parametrize("name", list(w52.INPUTS))
+def test_late_setup_or_absent_cleanup_is_rejected(name):
+    rows = w52.read_roster()
+    events = list(events_for(rows))
+    w52.verify_run(iter(events), rows)
+    index = first_setup(events, name)
+    setup = events.pop(index)
+    with pytest.raises(ValueError):
+        w52.verify_run(iter(events), rows)
+    events.insert(index + 1, setup)
+    with pytest.raises(ValueError):
+        w52.verify_run(iter(events), rows)
+
+
+@pytest.mark.parametrize(("slots", "raw"), [(False, True), (True, 1), (1, False)])
+def test_invalid_flags_are_rejected(slots, raw):
+    with pytest.raises(ValueError):
+        w52.validate_flags(slots, raw)
 
 
 @pytest.mark.parametrize(("index", "change"), [
     (0, {"node_ids": []}),
     (1, {"fixture": "other.py:23::prepared_slots_w52"}),
     (2, {"scope": "function"}),
-    (3, {"owner_node_id": ""}),
-    (4, {"owner_node_id": "another case"}),
+    (1, {"owner_node_id": "wrong module"}),
+    (2, {"owner_node_id": "another case"}),
     (-3, {"node_id": "another case"}),
     (-2, {"outcome": "skipped"}),
     (-2, {"xfail": True}),

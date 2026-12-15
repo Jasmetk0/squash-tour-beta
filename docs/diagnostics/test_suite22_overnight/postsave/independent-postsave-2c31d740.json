@@ -1,0 +1,312 @@
+{
+  "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+  "source_sha256": {
+    "tests/api/test_native_season_archive_wide.py": "635441efae24af205fe18ac94855804b3b2084d3ea4f5bce8894df6409de9a5b",
+    "tests/api/test_saved_v2_long_seasons.py": "8183ff573640f76fb959d56dbabfdc92ea1b51b78bd8a16b448432688740e7ee",
+    "tests/api/test_calendar_tour_flow.py": "86c6daec860b4fdb25922a3006deeeee66aae16c5adaa8a925435a630b43d517"
+  },
+  "scope": "Read-only Git AST comparison, previously collected independent HTTP probes, fresh pure Python helper mutations and review of parent-supplied retained database postchecks. No rerun of long acceptance or GitHub Actions.",
+  "analysis": "Diff since #2193 and since guard2193 touches only the two test modules. Existing test signatures and parametrizations are unchanged. Since #2193 only test_save_inspection_rejects_another_saved_head gained a critical marker. No existing mark removed. Inlining the new closed-season helper at its sole call and validating its return reproduces exactly the complete wide-module AST on guard2193. Receipt, second inspection and pre-command comparisons on this path are unchanged. Clock recording and full-view equality depend on a supplied visited list and a supplied saved view respectively.",
+  "http_pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+    "guard2193": "451e0a21614993859cff9f39b21d26692554fbdd"
+  },
+  "http_scope": "Real HTTP and SQLite run_to_season_end from a W4 snapshot through W5 and W6 to S2W1. External prefix assertion stands in for the full two-season visited-week assertion. Fresh SQLite backup per case.",
+  "http_method": "Faulty responses changed after real GETs. Rival path executes and saves a second legitimate transition after the first W5 GET. The stale-input probe changes only the command HEAD to the immediate parent revision.",
+  "http_source_sha256": "0e88b0f49f6fdf1be851e3cf5e1cc86112088f8057f59d9252eaada196086138",
+  "http_totals": {
+    "base": {
+      "actual_injections": 6,
+      "off_route": 0,
+      "detected": 4,
+      "undetected": 2
+    },
+    "2193": {
+      "actual_injections": 3,
+      "off_route": 3,
+      "detected": 3,
+      "undetected": 0
+    },
+    "guard2193": {
+      "actual_injections": 6,
+      "off_route": 0,
+      "detected": 6,
+      "undetected": 0
+    }
+  },
+  "http": {
+    "control": {
+      "base": {
+        "outcome": "control passed",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      },
+      "2193": {
+        "outcome": "control passed",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 1,
+        "boundary_gets": 2
+      },
+      "guard2193": {
+        "outcome": "control passed",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      }
+    },
+    "first-head": {
+      "base": {
+        "outcome": "injected, passed",
+        "phase": "passed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      },
+      "2193": {
+        "outcome": "receipt mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 0
+      },
+      "guard2193": {
+        "outcome": "receipt mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 0
+      }
+    },
+    "second-flag": {
+      "base": {
+        "outcome": "clock GET lost Saved flag",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 2,
+        "boundary_gets": 0
+      },
+      "2193": {
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 1,
+        "boundary_gets": 2
+      },
+      "guard2193": {
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 2,
+        "boundary_gets": 0
+      }
+    },
+    "second-clock": {
+      "base": {
+        "outcome": "external prefix clock assertion",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      },
+      "2193": {
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 1,
+        "boundary_gets": 2
+      },
+      "guard2193": {
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 2,
+        "boundary_gets": 0
+      }
+    },
+    "third-head": {
+      "base": {
+        "outcome": "stale input 409",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 0
+      },
+      "2193": {
+        "outcome": "target GET absent",
+        "phase": "passed",
+        "injected": 0,
+        "w5_saved_gets": 1,
+        "boundary_gets": 2
+      },
+      "guard2193": {
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 0
+      }
+    },
+    "boundary-head": {
+      "base": {
+        "outcome": "injected, passed",
+        "phase": "passed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      },
+      "2193": {
+        "outcome": "boundary GET mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 2
+      },
+      "guard2193": {
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 3,
+        "boundary_gets": 2
+      }
+    },
+    "rival-save": {
+      "base": {
+        "outcome": "season transition required 409",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 0
+      },
+      "2193": {
+        "outcome": "stale input 409",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 0
+      },
+      "guard2193": {
+        "outcome": "repeated HTTP view mismatch",
+        "phase": "failed",
+        "injected": 1,
+        "w5_saved_gets": 1,
+        "boundary_gets": 0
+      }
+    }
+  },
+  "stale_only": {
+    "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+    "changed_fields": [
+      "expected_saved_head"
+    ],
+    "valid_preview": 200,
+    "same_valid_retry": true,
+    "stale": {
+      "/preview": {
+        "status": 409,
+        "code": "calendar_tour_conflict",
+        "unchanged_dump": true,
+        "unchanged_get": true
+      },
+      "/execute": {
+        "status": 409,
+        "code": "calendar_tour_conflict",
+        "unchanged_dump": true,
+        "unchanged_get": true
+      }
+    }
+  },
+  "guard_delta": "13 additional critical examples since guard2193. The helper records all old revision columns and old node digest membership, then requires a consecutive Restore and Save, branch, parents, receipt target and previous HEAD, final Save identity, a fresh restart response, identical final metadata and digest sets and a final stream of node-body hashes. The child phase sends the original traceback and exits nonzero on error.",
+  "pure_prefix_probe": {
+    "candidate": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+    "rejected": [
+      "before_hash",
+      "before_envelope",
+      "before_summary",
+      "before_extra_metadata",
+      "bad_parent",
+      "bad_branch",
+      "duplicate_sequence",
+      "missing_slot",
+      "bad_saved_kind",
+      "bad_final_id",
+      "bad_receipt_kind",
+      "bad_receipt_target_saved_revision_id",
+      "bad_receipt_previous_head_revision_id"
+    ],
+    "accepted": [
+      "clean",
+      "new_hash_alone",
+      "new_payload_alone",
+      "new_save_summary_alone"
+    ],
+    "boundary": "Newly appended content hashes, envelopes and non-Restore summaries are not independently authenticated by the prefix helper alone. Separate lineage, storage, repository, restart and HTTP assertions were not exercised here. The postcheck duplicate_sequence label means a +5 sequence gap. This separate pure probe used a literal duplicate."
+  },
+  "prior_long_sqlite_artifacts": {
+    "2193-w52-1": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4720,
+      "result_nodes": 4748,
+      "old_nodes_lost": 0,
+      "unchanged": true,
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      }
+    },
+    "2193-w61-2": {
+      "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "source_revisions": 145,
+      "result_revisions": 147,
+      "source_nodes": 5345,
+      "result_nodes": 5373,
+      "old_nodes_lost": 0,
+      "unchanged": true,
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      }
+    },
+    "2195-w52-2": {
+      "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "source_revisions": 127,
+      "result_revisions": 129,
+      "source_nodes": 4700,
+      "result_nodes": 4728,
+      "old_nodes_lost": 0,
+      "unchanged": true,
+      "checks": {
+        "old_envelope": "prefix",
+        "immutable_change_summary": "prefix",
+        "wrong_restore_target": "prefix",
+        "false_restore_parent": "prefix",
+        "duplicate_sequence": "prefix",
+        "final_identity": "prefix",
+        "node_delete": "prefix",
+        "node_body": "node_sha256"
+      }
+    }
+  },
+  "long_limit": "Each retained database was produced by its source pin and only postchecked by candidate helpers. Node corruption first hit the insert-only constraint and then separate malformed test projections exercised the Python guards. This cannot certify final-head long runs, every old envelope materialization, or any performance saving."
+}

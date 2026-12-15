@@ -1,0 +1,29 @@
+{
+  "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+  "seed": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+  "changed_fields": [
+    "expected_saved_head"
+  ],
+  "head": "saved-revision-25083017598d47f5ab61318f959fa099",
+  "prior": "saved-revision-6ad0c3628fac483e927d812c4a4551d4",
+  "valid_preview": 200,
+  "same_valid_retry": true,
+  "initial_dump_sha256": "abc38143769f195783e691474d1b0f7692104b705cba9bec47cb1c75151c91ad",
+  "stale": {
+    "/preview": {
+      "status": 409,
+      "code": "calendar_tour_conflict",
+      "unchanged_dump": true,
+      "unchanged_get": true
+    },
+    "/execute": {
+      "status": 409,
+      "code": "calendar_tour_conflict",
+      "unchanged_dump": true,
+      "unchanged_get": true
+    }
+  },
+  "cpu_s": 14.42,
+  "wall_s": 53.233,
+  "maxrss_kib": 465452
+}

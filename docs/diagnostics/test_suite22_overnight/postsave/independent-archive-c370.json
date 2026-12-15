@@ -1,0 +1,788 @@
+{
+  "collection": {
+    "final_extra_archive_critical": {
+      "test_absent_is_not_a_zero_in_the_comparison": [
+        "selected",
+        "comparison"
+      ],
+      "test_archive_checks_identity_before_ignoring_a_legitimate_head_change": [
+        "saved_head_revision_id",
+        "run_id",
+        "branch_id"
+      ],
+      "test_cold_projection_cannot_change_a_json_type": null,
+      "test_consistent_but_incomplete_comparisons_cannot_cover_for_each_other": null,
+      "test_reopened_view_must_belong_to_the_same_saved_calendar": null,
+      "test_same_extension_id_does_not_prove_the_same_review_or_input": null
+    },
+    "ids": [
+      "w6",
+      "w52",
+      "w61",
+      "w80"
+    ],
+    "markers": "smoke on both modules. long_season on w52, w61 and w80.",
+    "preserved": {
+      "tests/api/test_native_season_archive_wide.py": "test_two_closed_seasons_archive_compare_extend_and_restart",
+      "tests/api/test_saved_v2_long_seasons.py": "test_saved_v2_two_closed_seasons_save_restart_restore"
+    },
+    "restart": "ApiServer starts a new application on a thread. The two archive application instances share one scenario process. The Saved v2 wrapper uses separate processes for this scenario, Restore and the final inspection.",
+    "scope": "AST equality of both scenario signatures, decorators, marker and width IDs across six pins. A declaration check does not establish workflow dispatch."
+  },
+  "finding": "The original route and write order survives. The first candidate binds every successful archive response to its Run, Branch and receipt. The later pins additionally bind predecessor, calendars and fingerprints. Existing gaps in cross-endpoint metadata and response shape remain. No live acceptance at these pins is inferred.",
+  "http": {
+    "clock_scope": "W6 and W52 use five real HTTP response bodies each from a separate post-extension capture. The nine earlier reads reuse those bodies with the verified predecessor head. W61 and W80 traces stop before the first archive GET. Startup health, preparation before Tour initialization and post-scenario Restore are excluded.",
+    "identities": "For successful reads run_id=run and branch_id=branch. Save means the last post-Save inspection matched its revision. Extension means the one matching branch in the new receipt. GET 20 checks status only.",
+    "insertions": {
+      "after_14": [
+        "reopened",
+        "GET",
+        "/admin/runs/run/branches/branch/calendar-tour",
+        200
+      ],
+      "after_9": [
+        [
+          "original",
+          "GET",
+          "/run-containers/run/calendar/extension-review?new_season_count=4",
+          200
+        ],
+        [
+          "original",
+          "POST",
+          "/run-containers/run/calendar/extension-save",
+          200
+        ]
+      ]
+    },
+    "only_ast_normalization": "Move the json import from raw to module scope.",
+    "same_order": "The base, prior, candidate, review and final trace hashes coincide. All six pins match on preview, execution including intentional replay, and Save methods, outputs requested and modeled write payloads. PR 2193 takes fewer Inspect reads. Extension has a separate POST.",
+    "scope": "Pinned Python definitions extracted from AST with decorators removed. Execute the test call graph from Tour initialization through the urllib boundary in a disposable offline interpreter. The transport records real request methods, targets and JSON payloads. Sporting state, IDs, review and reopened inspection are modeled. No HTTP request left the process. No live season was rerun.",
+    "season_get_columns": [
+      "ordinal",
+      "phase",
+      "path_suffix",
+      "expected_status",
+      "expected_head_source_from_candidate"
+    ],
+    "season_gets": [
+      [
+        1,
+        "before",
+        "/seasons",
+        200,
+        "Save"
+      ],
+      [
+        2,
+        "before",
+        "/seasons/0",
+        200,
+        "Save"
+      ],
+      [
+        3,
+        "before",
+        "/seasons/1",
+        200,
+        "Save"
+      ],
+      [
+        4,
+        "before",
+        "/seasons/1?compare_to=0",
+        200,
+        "Save"
+      ],
+      [
+        5,
+        "before",
+        "/seasons/0?compare_to=1",
+        200,
+        "Save"
+      ],
+      [
+        6,
+        "before",
+        "/seasons/0",
+        200,
+        "Save"
+      ],
+      [
+        7,
+        "before",
+        "/seasons/1",
+        200,
+        "Save"
+      ],
+      [
+        8,
+        "before",
+        "/seasons/1?compare_to=0",
+        200,
+        "Save"
+      ],
+      [
+        9,
+        "before",
+        "/seasons/0?compare_to=1",
+        200,
+        "Save"
+      ],
+      [
+        10,
+        "extended",
+        "/seasons/0",
+        200,
+        "extension"
+      ],
+      [
+        11,
+        "extended",
+        "/seasons/1",
+        200,
+        "extension"
+      ],
+      [
+        12,
+        "extended",
+        "/seasons/1?compare_to=0",
+        200,
+        "extension"
+      ],
+      [
+        13,
+        "extended",
+        "/seasons/0?compare_to=1",
+        200,
+        "extension"
+      ],
+      [
+        14,
+        "extended",
+        "/seasons",
+        200,
+        "extension"
+      ],
+      [
+        15,
+        "reopened",
+        "/seasons",
+        200,
+        "extension"
+      ],
+      [
+        16,
+        "reopened",
+        "/seasons/0",
+        200,
+        "extension"
+      ],
+      [
+        17,
+        "reopened",
+        "/seasons/1",
+        200,
+        "extension"
+      ],
+      [
+        18,
+        "reopened",
+        "/seasons/1?compare_to=0",
+        200,
+        "extension"
+      ],
+      [
+        19,
+        "reopened",
+        "/seasons/0?compare_to=1",
+        200,
+        "extension"
+      ],
+      [
+        20,
+        "reopened",
+        "/seasons/2",
+        409,
+        "HTTP status only"
+      ]
+    ],
+    "timeout_s": 120,
+    "tour_prefix": "/admin/runs/run/branches/branch/calendar-tour",
+    "trace_hash_format": "SHA-256 over sorted-key compact JSON of ordered [application,method,path,modeled_payload_or_null] tuples. Tour writes exclude extension.",
+    "traces": {
+      "52": {
+        "all_methods_and_payloads_sha256": "b453632f820410e90f31baacf2793cbc996a0b697605e36f929ef4be9d546c13",
+        "execute": 229,
+        "inspects": 475,
+        "pr2193_all_methods_and_payloads_sha256": "4d883ed0471dd754d39c89613708abb9a2988f92c912688fb0ca85fb8e46ff45",
+        "pr2193_inspects": 267,
+        "preview": 128,
+        "saves": 120,
+        "scope": "through restart",
+        "tour_writes_sha256": "ed6499549d431b22058d85e00f029580a0c33b79595e393963ca6c4f1d2a91e4"
+      },
+      "6": {
+        "all_methods_and_payloads_sha256": "5ef75a33bff6fd657de277da044c605ce8b21a35cb1fb0a4e1156319a24f6a74",
+        "execute": 45,
+        "inspects": 107,
+        "pr2193_all_methods_and_payloads_sha256": "bbd74a11665a74b07306085676a372cb29597130cc3219f937db94a7f005e365",
+        "pr2193_inspects": 83,
+        "preview": 36,
+        "saves": 28,
+        "scope": "through restart",
+        "tour_writes_sha256": "62d72164816e9f3bba70a439f405de34956162215be727169f391228a8d4a832"
+      },
+      "61": {
+        "all_methods_and_payloads_sha256": "2bfbb6f62af481be55b957e820cae02ca32b13339089c4d57c910dbe8cb1944c",
+        "execute": 265,
+        "inspects": 546,
+        "pr2193_all_methods_and_payloads_sha256": "948f201d58acb3e7f4b21f5a1016fb328484d9b1657d75085474e9c6ff3cac5f",
+        "pr2193_inspects": 302,
+        "preview": 146,
+        "saves": 138,
+        "scope": "before first season archive GET",
+        "tour_writes_sha256": "d97d29b7dfdbb31a8b9db53e462f820524f1122532132b8b72260fe1f8ab4cf3"
+      },
+      "80": {
+        "all_methods_and_payloads_sha256": "0ac0ca015d7461bbd62b5321658cee0b7963d068a0fc219f7f12866a5ef93686",
+        "execute": 341,
+        "inspects": 698,
+        "pr2193_all_methods_and_payloads_sha256": "f3ad2624d676764c7aaf1ab9f8913a2e1022f53e6ba10a31c92c28054a104f31",
+        "pr2193_inspects": 378,
+        "preview": 184,
+        "saves": 176,
+        "scope": "before first season archive GET",
+        "tour_writes_sha256": "7ab348d59ef53c8863d852f0830be5f2fe913b93b1c325a2cfa944bafa697123"
+      }
+    },
+    "unaltered_ast": [
+      "raw",
+      "get",
+      "without_head",
+      "tour_fingerprint_free",
+      "tour_url",
+      "inspect",
+      "execute",
+      "command",
+      "setup"
+    ]
+  },
+  "mutation_evidence": {
+    "accepted_witnesses": {
+      "both_later_bad_label": "Set seasons[0].season_label to foreign on both GET 14 and GET 15. The independent summaries keep the original label.",
+      "both_later_bad_overview": "Change seasons[0].overview.completed_edition_count to 99 on both GET 14 and GET 15. The independent summaries still report two.",
+      "single_response_schema": "Change schema_version on GET 16 only. The selected body and overview stay correct.",
+      "status_409_different_reason": "Keep GET 20 at 409 with another detail. Its prior contract is status only."
+    },
+    "additional_controls_first_rejected_at": {
+      "accepted_at_final": [
+        "both_later_bad_label",
+        "both_later_bad_overview",
+        "single_response_schema",
+        "status_409_different_reason"
+      ],
+      "base": [
+        "both_later_rules",
+        "prior_rank",
+        "prior_rules",
+        "receipt_started",
+        "receipt_status",
+        "reopened_status",
+        "reopened_wrong_seasons",
+        "review_denied",
+        "review_status"
+      ],
+      "candidate": [
+        "award_corrupt",
+        "both_directions_drop_country",
+        "both_directions_drop_player",
+        "both_later_head_wrong",
+        "compact_delta_corrupt",
+        "point_difference_missing",
+        "receipt_duplicate",
+        "receipt_head_stale",
+        "receipt_head_unknown",
+        "receipt_wrong_branch",
+        "reopened_saved_false",
+        "reopened_wrong_head"
+      ],
+      "final": [
+        "receipt_branch_count_float",
+        "reopened_boolean_seasons",
+        "reopened_calendar",
+        "reopened_saved_one",
+        "reopened_wrong_branch",
+        "reopened_wrong_run",
+        "review_branch_count_true"
+      ],
+      "review": [
+        "both_later_archive_fingerprints",
+        "both_later_archive_row_fingerprints",
+        "prior_archive_fingerprint",
+        "receipt_calendar",
+        "receipt_command",
+        "receipt_cross_width",
+        "receipt_fingerprint",
+        "receipt_predecessor",
+        "receipt_saved",
+        "receipt_unlocked",
+        "receipt_wrong_run",
+        "reopened_fingerprint",
+        "repeated_single_fingerprint",
+        "review_calendar",
+        "review_predecessor",
+        "review_read_only",
+        "review_save_performed",
+        "review_started",
+        "review_wrong_branch",
+        "review_wrong_run"
+      ]
+    },
+    "ordinal_controls": {
+      "foreign_width_post_extension": {
+        "rejected": {
+          "base": "all",
+          "candidate": "all",
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "unexpected_compact_rows": {
+        "rejected": {
+          "base": [],
+          "candidate": [
+            2,
+            3
+          ],
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          11,
+          16,
+          17
+        ]
+      },
+      "unexpected_comparison": {
+        "rejected": {
+          "base": [],
+          "candidate": [
+            2,
+            3
+          ],
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          11,
+          16,
+          17
+        ]
+      },
+      "unexpected_status": {
+        "rejected": {
+          "base": "all",
+          "candidate": "all",
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "wrong_branch": {
+        "rejected": {
+          "base": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            18,
+            19
+          ],
+          "candidate": "all",
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "wrong_head": {
+        "rejected": {
+          "base": [
+            14,
+            15
+          ],
+          "candidate": "all",
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "wrong_run": {
+        "rejected": {
+          "base": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            18,
+            19
+          ],
+          "candidate": "all",
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "wrong_single_overview": {
+        "rejected": {
+          "base": [],
+          "candidate": [
+            2,
+            3
+          ],
+          "final": "all",
+          "review": "all"
+        },
+        "tested": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          11,
+          16,
+          17
+        ]
+      }
+    },
+    "ordinal_notes": "Indices select one season GET at a time. The base results also apply to pr2193 and prior. Wrong status, head, run and branch failed before another call at candidate, review and final. A foreign width substitutes the other recorded post-extension body with identical top-level IDs.",
+    "per_width_per_pin": 163,
+    "recommendation": "Compare each post-extension archive row against its own selected summary and direction-specific overview before accepting agreement of the two archive reads. Review schema and error-code expectations separately.",
+    "rejected_per_width": {
+      "base": 57,
+      "candidate": 114,
+      "final": 159,
+      "pr2193": 57,
+      "prior": 57,
+      "review": 152
+    },
+    "scope": "Each of the six pins ran the same 163 isolated response mutations for W6 and W52. All results matched between widths. Each fault was either caught within the pinned code or accepted. No previously rejected case became accepted on a later pin. Counts are diagnostic controls, independent of pytest totals."
+  },
+  "observations": {
+    "body_scope": "Only postsave-w6-1 and 2193-w52-1 have five captured HTTP bodies. Each has two seasons, two Editions per season, eight players, four countries, two titles and two finals. Independently verified award totals of 440 and 880 in players and countries, published ranking source, leading player, both directions, integer scores, compact and detailed differences. All 9 source_tour_fingerprint fields match the preceding revision summary. Both captures have only both-side rows. Absence remains a synthetic negative control.",
+    "calendar_columns": [
+      "weeks_per_year",
+      "season_start_year_week",
+      "previous_count",
+      "current_count"
+    ],
+    "per_pin_receipt_matrix": {
+      "foreign_branch_only_rejected": 12,
+      "foreign_receipt_rejected": 12,
+      "foreign_review_rejected": 12,
+      "matching": 4,
+      "pins": [
+        "review",
+        "final"
+      ]
+    },
+    "receipt_identity": "All four new IDs coincide by UUID5 over Run, command and Branch only. All four predecessor IDs, review fingerprints and current content hashes differ. Both review and final helpers accepted all four matching inputs. Each refused every ordered foreign substitution including same-width W52.",
+    "receipt_scope": "Read four synthetic pre-Restore SQLite snapshots in immutable read-only mode with empty WAL. Check the extension and immediately preceding calendar_tour_authority sequence, parent, affected branch, review fingerprint, content hash field, calendars, Run and live branch head. The receipt is stored result_json. Reconstruct the review from the earlier revision and extension change summary. This does not repeat runtime validation of the Saved payload.",
+    "snapshots": {
+      "2193-w52-1": {
+        "calendar": [
+          52,
+          1,
+          3,
+          4
+        ],
+        "http_capture": {
+          "capture_checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+          "capture_sha256": "97f18ecd9c6f50d39d04584e687511029262ae4f9caaf8923fb7fa2d4449900f",
+          "input": "2193-w52-1-archive.json",
+          "sha256": "2342aa954dbe5dc80ee99c6dd94d82a92efce41e9ad9290cf22ac7fd836ca73c"
+        },
+        "new_content_hash": "ac703532bc930b026e9bce083cb77b182dee8a7d88e083d9ed6c7ebe82a86b5c",
+        "new_id_sha256": "d68441299e4bb19bc56cadbfba884ca5e13f47ea7d090f3799f863e71b131dd0",
+        "prior_id_sha256": "fad324162719f2d064793c50bcb4860c6a98a0e4dddd082c28e842675f502aff",
+        "receipt_sha256": "a419d9d3433f07a6ee68645913b2b5121f993d4a1cec60ed78f402f4dd7a709f",
+        "record": "result.json",
+        "result_sha256": "de6ceaf816f6e64297c6a97d7b3311dcb5e66b242b8a588114cf67d471fe3263",
+        "review_fingerprint": "eedb2c427c329cd572c33669a29dad9239a914de8a1dd37c444138f9d36fdbb9",
+        "revisions": 127,
+        "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "source_db_sha256": "077aed58c0bdf85ea64346b5660a82bde951a289d5a38836b68403553f13932e",
+        "source_tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+        "tour_fingerprint": "b560bd97d16499760595dc026b7aa8d64a21427e2bc5d50d288f2c763e072c93"
+      },
+      "2193-w61-2": {
+        "calendar": [
+          61,
+          37,
+          3,
+          4
+        ],
+        "http_capture": null,
+        "new_content_hash": "91ae4afcc231284063fbe70ffc7be8831f965f32276958906a5a847123cce821",
+        "new_id_sha256": "d68441299e4bb19bc56cadbfba884ca5e13f47ea7d090f3799f863e71b131dd0",
+        "prior_id_sha256": "79a679eccb83229cc7b1577191170df77c922e4ffb02079334bc0143a1258a0d",
+        "receipt_sha256": "cd865aad7e67c020720d6f2e13d1c1fe13fc4536905e17f27bb7943284ead372",
+        "record": "result.json",
+        "result_sha256": "3853cc5419b97bafb33a2219e0105dfcb37edcb17c49b7c17de7a12aa200f58b",
+        "review_fingerprint": "e3c018f8a48a9e19a858b2162184beabdace8010abb5c4489bd3dd2c7c2d6ca1",
+        "revisions": 145,
+        "source": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "source_db_sha256": "5b45de325b18da49ef8dba72487325739a05567198070bbbebd6471b58406e7b",
+        "source_tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+        "tour_fingerprint": "6181a9efd0dad88458ff6a260b8d6bb72229613aa66910a26b0414c4c58d365c"
+      },
+      "2195-w52-2": {
+        "calendar": [
+          52,
+          1,
+          3,
+          4
+        ],
+        "http_capture": null,
+        "new_content_hash": "e7f6062c47b0dc205e1414a922cf0cf78b24dd8829b8d06790d4645274c13153",
+        "new_id_sha256": "d68441299e4bb19bc56cadbfba884ca5e13f47ea7d090f3799f863e71b131dd0",
+        "prior_id_sha256": "8738a49975b0c3b4ff039e74e24b3e99f0610a345c4c19d3caf10776dac64224",
+        "receipt_sha256": "05ef7fa459bcc74c4f47a6e54dd01fa3ff7829c3ca2a5f3718ec8f37eae8711f",
+        "record": "rehydrated.json",
+        "result_sha256": "651c103eaa2d999844f00d6a7568a6eb833344c255bcbac6a8897721255d454d",
+        "review_fingerprint": "f8c8afc8f2da9196c3b196dbbdeae40eef8353c511f3eec5fd90a0f63ba713ac",
+        "revisions": 127,
+        "source": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "source_db_sha256": "586e8321a135ed98c5b2747ce0b1d02e1728cf0669b7ea8aa0ebb9079e3b9350",
+        "source_tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+        "tour_fingerprint": "eb6a063fba61591b6d30bb0c2f9242609be49b2c35c6d8d4067247579bf0f517"
+      },
+      "postsave-w6-1": {
+        "calendar": [
+          6,
+          1,
+          3,
+          4
+        ],
+        "http_capture": {
+          "capture_checkout": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+          "capture_sha256": "48663b40c0365dc02e336278e29802a80ee9695d6580db02f42c70bf309f6019",
+          "input": "postsave-w6-1-archive.json",
+          "sha256": "8671569dc4b5838865b6df371efb97f6d8d55ec5e0c53a8a59ab30babe704e31"
+        },
+        "new_content_hash": "d4f2cc78ef21edbbdf755bfda899eea2794682382c988d1554e8196a045aef7c",
+        "new_id_sha256": "d68441299e4bb19bc56cadbfba884ca5e13f47ea7d090f3799f863e71b131dd0",
+        "prior_id_sha256": "e38d244387bf073925512c40dd4cdfc915eb3e3bedec671f3ec390d3ef61f35c",
+        "receipt_sha256": "958c5ee3e4018ae054a1703c90942c55401ee289cc0f12e2dd3a7e3c5eaa3d7b",
+        "record": "result.json",
+        "result_sha256": "8b96b3ea32158651848899c6392e4084c145d5a7e3acfc5e11874f6d604efd57",
+        "review_fingerprint": "49d805fd6a7d8a374b7016a752f299a68be77041611a5bfd0961045e30592fcb",
+        "revisions": 35,
+        "source": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+        "source_db_sha256": "c6b9987e6a03119aa0ad697dd24ebd2d665ce882aee0b6319076bf08eeeb972d",
+        "source_tree": "f51c1cf47c679d3461b199e947da6fa755abcaef",
+        "tour_fingerprint": "7905519338ba047a717d78204ef92c9149217e0a8092c6cadcfdd460ec806618"
+      }
+    }
+  },
+  "pins": {
+    "base": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "candidate": {
+      "commit": "c370f635b0f7d400ca479230d382f79513d07471",
+      "tree": "a5ec5b3a00fddb40f62043d1152893c9269e1e33"
+    },
+    "final": {
+      "commit": "74df19e95b5e0704c68fd1a9aa7281fe6c7b98b8",
+      "tree": "27b29b9b3280e04658ffafc9ae9641a68cabd7aa"
+    },
+    "pr2193": {
+      "commit": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1"
+    },
+    "prior": {
+      "commit": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "tree": "f51c1cf47c679d3461b199e947da6fa755abcaef"
+    },
+    "review": {
+      "commit": "215bc9cc94f679170b55711d9de57566ed6ef401",
+      "tree": "a504011621b1e36229eb4516760bfd76dfa2326f"
+    }
+  },
+  "schema": "suite22.independent-archive.v1",
+  "source_sha256": {
+    "audit_program": "fe57db12a705aebf46eb9514191b958c5a4ba415d197a207e707a6c98cb36fbc",
+    "by_file_hash_then_pins": {
+      "tests/api/test_calendar_tour_flow.py": {
+        "2ebfc9b9ad0b56ab3e6595529a0b17437f8235add4f203a1a7c3475e5b381332": [
+          "base"
+        ],
+        "86c6daec860b4fdb25922a3006deeeee66aae16c5adaa8a925435a630b43d517": [
+          "pr2193",
+          "prior",
+          "candidate",
+          "review",
+          "final"
+        ]
+      },
+      "tests/api/test_native_season_archive_wide.py": {
+        "0de8cd9db959e30d0094a49419a0ea945a303aa25c87d2ec6b57377a980a2f02": [
+          "candidate"
+        ],
+        "307452d3bbcc19015d501b78ce2631a50a880c3d3654a57f2377f833fe2c7a03": [
+          "review"
+        ],
+        "635441efae24af205fe18ac94855804b3b2084d3ea4f5bce8894df6409de9a5b": [
+          "prior"
+        ],
+        "63a098d5c13d01b1168aafb32d421dd35030f30ae074d772b617da4e11ed83f7": [
+          "base"
+        ],
+        "a46ebc561d80c1465763ea21b79a1798133a9da1c318f8b00d8612b4aa1459bb": [
+          "pr2193"
+        ],
+        "b765c61b7fcd2facfaa067aa7546b52a631480c3346aef61f9e49398d68c523a": [
+          "final"
+        ]
+      },
+      "tests/api/test_saved_v2_long_seasons.py": {
+        "8183ff573640f76fb959d56dbabfdc92ea1b51b78bd8a16b448432688740e7ee": [
+          "prior",
+          "candidate",
+          "review",
+          "final"
+        ],
+        "d009b920e85c4ae42aaf9bc3053a385a77a4f47c64c977e61ca8b415b438dc9a": [
+          "pr2193"
+        ],
+        "e6e800ccc607b643ca8627ee9f3b559b8f27f65003398f993de515d2a283e4be": [
+          "base"
+        ]
+      }
+    },
+    "capture_program": "66f6a98a662e87ae8736060a389ee03911bc0dab11e96fad247f3ea6e1e22782",
+    "same_files": {
+      "src/beta_engine/api/routers/admin_calendar_tour.py": "3b7534f05c0e051abe879372dcc04903f53e496b25af661df0e4cd443fdffa0e",
+      "src/beta_engine/api/routers/run_containers.py": "967b32f6395c0151c28bf87eaa13708f3a7c6196c589d062486735e96290a11a",
+      "src/beta_engine/application/calendar_standalone_match_service.py": "99ac11b30ad271d324f248f30b0b69cc0cb792b971777038502cf65e3f899327",
+      "src/beta_engine/application/calendar_tour_season_archive.py": "75747175fd464724758c58118c29c2efeb7a067513f2ad5841d3e86f66d6184a",
+      "src/beta_engine/application/calendar_tour_season_summary.py": "7a192a6d06f7ca9f884471b3e43b2d34b3a80084ad2f036c9cd36cdc46693108",
+      "src/beta_engine/application/calendar_tour_service.py": "876c3876d246697e3abb5c590dfb9864ee36dcae07d8b42cf7715f6aec17d1a8",
+      "src/beta_engine/application/run_calendar_extension_commit.py": "c8329c177f2b7f0546e1a405198affb968091b72e5bc2bc00713f7a34641473c",
+      "src/beta_engine/application/run_calendar_read_authority.py": "5c7b7d4fda9e2cdf2b30aea96e9784ec68e9e4c6f17919e2b9b8926d56d94083",
+      "src/beta_engine/domain/calendar/run_calendar.py": "448e7a39aeb84cbd5396fc8cc8366a0d2ee13a5768eb13be0426dd2739fde587",
+      "tests/api/test_calendar_global_slots.py": "4e0b219dbb961ef4963cec616e74580e665397006ee510e8afb25768f636ea1a",
+      "tests/api/test_calendar_sporting_horizon_extension.py": "a7afc6ace41aa8080805055c48d55a17913df4bfefbd35ea9565c23e9b7ae963",
+      "tests/api/test_saved_revision_history_api.py": "0778886909dee434ef72149f44dbdb718002e2b80ddcee6e4d7ce0a1e41b80f7"
+    }
+  }
+}

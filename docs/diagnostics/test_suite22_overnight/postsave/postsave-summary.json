@@ -1,0 +1,576 @@
+{
+  "scope": "Real HTTP and SQLite run_to_season_end from a W4 snapshot through W5 and W6 to S2W1. External prefix assertion stands in for the full two-season visited-week assertion. Fresh SQLite backup per case.",
+  "method": "Faulty responses changed after real GETs. Rival path executes and saves a second legitimate transition after the first W5 GET. The stale-input probe changes only the command HEAD to the immediate parent revision.",
+  "limits": "Partial W6 diagnostic. No full-season acceptance or timing comparison. Shared CPU, wall includes setup, CPU uses process_time, maxrss_kib is process cumulative including earlier cases. Missing target reads are reported separately.",
+  "sha256": {
+    "review_postsave.py": "47fa859706737829de08d3a851a30f356093b718350376527b49a7b848b4df81",
+    "review_stale_head.py": "3a9202916357c02513b1e2d9cbad2ef934ac14564502d21b8cf08faae119adc2",
+    "prepare.log": "a98a614054ad2999515070802d8257e79785ae0d8d37aa04a95049ac0249615c",
+    "stale-head.json": "665fd657684cc5bfee7ada7ec9ec6aed8d09acb8264e5592aad04d2f40d6adab",
+    "base.postsave.jsonl": "b72069c272b114243949bd574c7067d1d073cfb642bee32a9d2b3699764bd40f",
+    "2193.postsave.jsonl": "8d88137150b46818120348db643f11f3beeba05d48c3eb68639b025bf54ae5ec",
+    "guard2193.postsave.jsonl": "9fec034368340af7af0fa005ac33b49ca601bf4b6b644b0faf5215f936fdfdd1"
+  },
+  "pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+    "guard2193": "451e0a21614993859cff9f39b21d26692554fbdd"
+  },
+  "seed": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "sha256": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+    "revisions": 17,
+    "width": 6,
+    "format": "saved_v2.rope.1"
+  },
+  "ordered_visits": [
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "counts": {
+    "base": {
+      "actual_injections": 6,
+      "off_route": 0,
+      "detected": 4,
+      "undetected": 2
+    },
+    "2193": {
+      "actual_injections": 3,
+      "off_route": 3,
+      "detected": 3,
+      "undetected": 0
+    },
+    "guard2193": {
+      "actual_injections": 6,
+      "off_route": 0,
+      "detected": 6,
+      "undetected": 0
+    }
+  },
+  "results": {
+    "control": {
+      "base": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 370.613,
+        "cpu_s": 53.363,
+        "maxrss_kib": 611500,
+        "outcome": "control passed"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 142.75,
+        "cpu_s": 41.644,
+        "maxrss_kib": 620376,
+        "outcome": "control passed"
+      },
+      "guard2193": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 174.274,
+        "cpu_s": 50.936,
+        "maxrss_kib": 631876,
+        "outcome": "control passed"
+      }
+    },
+    "first-head": {
+      "base": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 221.856,
+        "cpu_s": 49.927,
+        "maxrss_kib": 618192,
+        "outcome": "injected, passed"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_calendar_tour_flow.py:98 assert saved[\"saved_head_revision_id\"] == revision[\"revision_id\"]",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 73.083,
+        "cpu_s": 19.318,
+        "maxrss_kib": 507852,
+        "outcome": "receipt mismatch"
+      },
+      "guard2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_calendar_tour_flow.py:98 assert saved[\"saved_head_revision_id\"] == revision[\"revision_id\"]",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 87.39,
+        "cpu_s": 21.809,
+        "maxrss_kib": 526256,
+        "outcome": "receipt mismatch"
+      }
+    },
+    "second-flag": {
+      "base": {
+        "w5_saved_gets": 2,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:33 assert view[\"saved\"], \"every step must end in an explicit Save\"",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 92.845,
+        "cpu_s": 24.351,
+        "maxrss_kib": 712600,
+        "outcome": "clock GET lost Saved flag"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 203.975,
+        "cpu_s": 48.591,
+        "maxrss_kib": 662072,
+        "outcome": "target GET absent"
+      },
+      "guard2193": {
+        "w5_saved_gets": 2,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:38 assert view == saved, \"Tour changed between post-Save inspections\"",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 94.247,
+        "cpu_s": 26.381,
+        "maxrss_kib": 688336,
+        "outcome": "repeated HTTP view mismatch"
+      }
+    },
+    "second-clock": {
+      "base": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "review_postsave.py:56 assert visits == [(0,5),(0,6),(1,1)], visits",
+        "visits": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 318.27,
+        "cpu_s": 55.136,
+        "maxrss_kib": 758592,
+        "outcome": "external prefix clock assertion"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 166.79,
+        "cpu_s": 45.258,
+        "maxrss_kib": 764232,
+        "outcome": "target GET absent"
+      },
+      "guard2193": {
+        "w5_saved_gets": 2,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:38 assert view == saved, \"Tour changed between post-Save inspections\"",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 113.283,
+        "cpu_s": 23.782,
+        "maxrss_kib": 662156,
+        "outcome": "repeated HTTP view mismatch"
+      }
+    },
+    "third-head": {
+      "base": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_calendar_tour_flow.py:61 assert code == 200, preview",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "rejected": [
+          [
+            409,
+            "/preview",
+            "{'detail': {'code': 'calendar_tour_conflict', 'message': 'Source HEAD or sporting/Tour input changed; Save and review again'}}"
+          ]
+        ],
+        "wall_s": 166.64,
+        "cpu_s": 28.421,
+        "maxrss_kib": 864288,
+        "outcome": "stale input 409"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 2,
+        "injected": 0,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 216.18,
+        "cpu_s": 51.108,
+        "maxrss_kib": 768960,
+        "outcome": "target GET absent"
+      },
+      "guard2193": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:38 assert view == saved, \"Tour changed between post-Save inspections\"",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 116.977,
+        "cpu_s": 31.79,
+        "maxrss_kib": 770032,
+        "outcome": "repeated HTTP view mismatch"
+      }
+    },
+    "boundary-head": {
+      "base": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "passed",
+        "assertion": null,
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 269.956,
+        "cpu_s": 60.833,
+        "maxrss_kib": 951300,
+        "outcome": "injected, passed"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 2,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:60 assert inspect(server) == view",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 171.631,
+        "cpu_s": 48.57,
+        "maxrss_kib": 902528,
+        "outcome": "boundary GET mismatch"
+      },
+      "guard2193": {
+        "w5_saved_gets": 3,
+        "boundary_gets": 2,
+        "injected": 1,
+        "other_commits": 0,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:38 assert view == saved, \"Tour changed between post-Save inspections\"",
+        "visits": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "rejected": [],
+        "wall_s": 152.892,
+        "cpu_s": 54.852,
+        "maxrss_kib": 891284,
+        "outcome": "repeated HTTP view mismatch"
+      }
+    },
+    "rival-save": {
+      "base": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 1,
+        "phase": "failed",
+        "assertion": "test_calendar_tour_flow.py:61 assert code == 200, preview",
+        "visits": [
+          [
+            0,
+            6
+          ]
+        ],
+        "rejected": [
+          [
+            409,
+            "/preview",
+            "{'detail': {'code': 'calendar_tour_conflict', 'message': 'Week Transition blocked: season_transition_required'}}"
+          ]
+        ],
+        "wall_s": 91.857,
+        "cpu_s": 38.68,
+        "maxrss_kib": 741920,
+        "outcome": "season transition required 409"
+      },
+      "2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 1,
+        "phase": "failed",
+        "assertion": "test_calendar_tour_flow.py:61 assert code == 200, preview",
+        "visits": [
+          [
+            0,
+            5
+          ]
+        ],
+        "rejected": [
+          [
+            409,
+            "/preview",
+            "{'detail': {'code': 'calendar_tour_conflict', 'message': 'Source HEAD or sporting/Tour input changed; Save and review again'}}"
+          ]
+        ],
+        "wall_s": 223.995,
+        "cpu_s": 37.657,
+        "maxrss_kib": 828848,
+        "outcome": "stale input 409"
+      },
+      "guard2193": {
+        "w5_saved_gets": 1,
+        "boundary_gets": 0,
+        "injected": 1,
+        "other_commits": 1,
+        "phase": "failed",
+        "assertion": "test_native_season_archive_wide.py:38 assert view == saved, \"Tour changed between post-Save inspections\"",
+        "visits": [],
+        "rejected": [],
+        "wall_s": 136.331,
+        "cpu_s": 37.499,
+        "maxrss_kib": 838948,
+        "outcome": "repeated HTTP view mismatch"
+      }
+    }
+  },
+  "stale_only": {
+    "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+    "seed": "ace3e3ebc96dc06ed5c8b5bd372b5cd95d03649d37e7c25297489742f7a12baa",
+    "changed_fields": [
+      "expected_saved_head"
+    ],
+    "head": "saved-revision-25083017598d47f5ab61318f959fa099",
+    "prior": "saved-revision-6ad0c3628fac483e927d812c4a4551d4",
+    "valid_preview": 200,
+    "same_valid_retry": true,
+    "initial_dump_sha256": "abc38143769f195783e691474d1b0f7692104b705cba9bec47cb1c75151c91ad",
+    "stale": {
+      "/preview": {
+        "status": 409,
+        "code": "calendar_tour_conflict",
+        "unchanged_dump": true,
+        "unchanged_get": true
+      },
+      "/execute": {
+        "status": 409,
+        "code": "calendar_tour_conflict",
+        "unchanged_dump": true,
+        "unchanged_get": true
+      }
+    },
+    "cpu_s": 14.42,
+    "wall_s": 53.233,
+    "maxrss_kib": 465452
+  }
+}

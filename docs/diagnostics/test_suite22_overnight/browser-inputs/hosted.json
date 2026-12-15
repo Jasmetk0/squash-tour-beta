@@ -1,0 +1,619 @@
+{
+  "aggregate_by_pr": {
+    "1576": {
+      "browser_step_s": 471,
+      "embedded_pytest_step_s": 0,
+      "job_s": 704,
+      "job_wait_s": 508,
+      "jobs": 4,
+      "selector_step_s": 0
+    },
+    "2041": {
+      "browser_step_s": 89,
+      "embedded_pytest_step_s": 61,
+      "job_s": 192,
+      "job_wait_s": 19,
+      "jobs": 1,
+      "selector_step_s": 0
+    },
+    "2063": {
+      "browser_step_s": 1864,
+      "embedded_pytest_step_s": 0,
+      "job_s": 2066,
+      "job_wait_s": 49,
+      "jobs": 6,
+      "selector_step_s": 7
+    },
+    "2145": {
+      "browser_step_s": 523,
+      "embedded_pytest_step_s": 203,
+      "job_s": 789,
+      "job_wait_s": 18,
+      "jobs": 2,
+      "selector_step_s": 0
+    },
+    "2192": {
+      "browser_step_s": 271,
+      "embedded_pytest_step_s": 0,
+      "job_s": 316,
+      "job_wait_s": 2,
+      "jobs": 1,
+      "selector_step_s": 0
+    },
+    "all": {
+      "browser_step_s": 3218,
+      "embedded_pytest_step_s": 264,
+      "job_s": 4067,
+      "job_wait_s": 596,
+      "jobs": 14,
+      "selector_step_s": 7
+    }
+  },
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "capture_date_utc": "2026-12-15",
+  "checkouts": {
+    "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9": {
+      "parents": [
+        "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "71b859334d787f19433ae9d0016e545d54909a3d"
+      ],
+      "pr": 2192,
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+    },
+    "47b709c64ab853ceba6504d7d68c9efb80518d2b": {
+      "parents": [
+        "41da40f93676a70e12ff0b1f186842a47e2de003",
+        "2d808469d1a7e46a946cd10fdbcdc1ed824f290d"
+      ],
+      "pr": 2063,
+      "tree": "04dc8bd7ce7f0caea32f409681b18c0620d239eb"
+    },
+    "9d3d759b15dbb53c5ee477ad45d48d355492c7b6": {
+      "parents": [
+        "423242eaa1f41991f7365f48de759251e5da34aa",
+        "e40c9605b07d264efe5ddee76a1be8727c8ea6e2"
+      ],
+      "pr": 2145,
+      "tree": "d990744f70b8e9a16f3a70dea26e3fd4fa86ba4d"
+    },
+    "ee7f7b97c0b3055ea11abdab1509b598403496e5": {
+      "parents": [
+        "428ef8b75de4dd7dc980f307c6a2ffd31d4e4ec0",
+        "229152be4c2f84f710e73bfd692909cb5e1240f2"
+      ],
+      "pr": 1576,
+      "tree": "fa5d3b394af449c979b43f40ab0b4f4018750b2f"
+    },
+    "fe05c43282e4117f7b0a405ee045b0f3369c1d22": {
+      "parents": [
+        "fbf88d902d93ddc65d79f5fffc39987cef5f05d0",
+        "43e11db1d1635fc8dc727888a8262aa3c8bec077"
+      ],
+      "pr": 2041,
+      "tree": "1810cc6ffec445ea2d7f2edf8028bfd730abbb3f"
+    }
+  },
+  "jobs": {
+    "prealpha-full-sim-real-hybrid-second-week-browser": {
+      "browser_step_s": 321,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:30Z",
+      "elapsed_s": 365,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:44:16Z",
+      "historical_workflow_sha256": "b52bc518189148e83e15fe33fb051022ec408a255e8488c1e08a3aeaa60459ce",
+      "job": 150210837704,
+      "job_name": "Real hybrid Week 1-2 / SQLite restart / second Full Simulation worker",
+      "job_s": 342,
+      "job_wait_s": 4,
+      "pr": 2063,
+      "run": 48849452874,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 1,
+      "started": "2026-12-11T18:38:34Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Genuine hybrid, worker Week-2, process restart, then worker following week",
+          "2026-12-11T18:38:50Z",
+          "2026-12-11T18:44:11Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:38:44Z",
+          "2026-12-11T18:38:45Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:44:17Z"
+    },
+    "prealpha-full-sim-real-hybrid-week-browser": {
+      "browser_step_s": 219,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:13Z",
+      "elapsed_s": 261,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:42:32Z",
+      "historical_workflow_sha256": "8a5eac0dd7f6ac1495c2abaaf4304ef608a9f8dc0fe87be031c89c638f703b16",
+      "job": 150210651212,
+      "job_name": "Original Full Simulation worker / real hybrid sporting / Week 2 / SQLite restart",
+      "job_s": 254,
+      "job_wait_s": 5,
+      "pr": 2063,
+      "run": 48849452850,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 1,
+      "started": "2026-12-11T18:38:18Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Real MatchEngine hybrid then original server worker executes Week 2 (no manual transition)",
+          "2026-12-11T18:38:47Z",
+          "2026-12-11T18:42:26Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:38:36Z",
+          "2026-12-11T18:38:37Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:42:33Z"
+    },
+    "prealpha-full-sim-same-parent-restart-browser": {
+      "browser_step_s": 367,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:31Z",
+      "elapsed_s": 433,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:45:24Z",
+      "historical_workflow_sha256": "c2fc68c45dd60296fdfd8f11b05315810baaf0d1d00921db018488f8661b5337",
+      "job": 150210846354,
+      "job_name": "Two SQLite restarts / same second Full Simulation task",
+      "job_s": 410,
+      "job_wait_s": 3,
+      "pr": 2063,
+      "run": 48849452956,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 1,
+      "started": "2026-12-11T18:38:34Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Same durable Full Simulation task survives second restart, explicitly resumed in Task Center",
+          "2026-12-11T18:39:10Z",
+          "2026-12-11T18:45:17Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:39:00Z",
+          "2026-12-11T18:39:01Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:45:25Z"
+    },
+    "prealpha-full-sim-week61-save-boundary-browser": {
+      "browser_step_s": 552,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:30Z",
+      "elapsed_s": 609,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:48:21Z",
+      "historical_workflow_sha256": "31dc0abed046796eff6753c8924d90e6d64eddd54fc0c91798c80848376867ba",
+      "job": 150210835631,
+      "job_name": "Week-61 human Save / same Full Simulation parent / real SQLite restart",
+      "job_s": 587,
+      "job_wait_s": 4,
+      "pr": 2063,
+      "run": 48849452720,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 1,
+      "started": "2026-12-11T18:38:34Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Same Full Simulation reaches Week 61, Admin Saves then advances reviewed boundary",
+          "2026-12-11T18:39:02Z",
+          "2026-12-11T18:48:14Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:38:52Z",
+          "2026-12-11T18:38:53Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:48:21Z"
+    },
+    "prealpha-full-simulation-boundary-targets-browser": {
+      "browser_step_s": 96,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "9d3d759b15dbb53c5ee477ad45d48d355492c7b6",
+      "created": "2026-12-13T10:50:13Z",
+      "elapsed_s": 267,
+      "embedded_pytest_step_s": 127,
+      "finished": "2026-12-13T10:54:38Z",
+      "historical_workflow_sha256": "3b407a1a8dcb04c5f7106f9fe82b4af1c9d35bf0520d985323989f69dfd00b97",
+      "job": 151036923428,
+      "job_name": "Canonical BEFORE final / AFTER closure / closed page / CS-EN / frozen evidence",
+      "job_s": 249,
+      "job_wait_s": 16,
+      "pr": 2145,
+      "run": 49100390708,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/full_simulation_boundary_targets_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-12-13T10:50:29Z",
+      "steps": {
+        "browser_step_s": [
+          10,
+          "Native exact targets, closed page and immutable evidence in Chromium",
+          "2026-12-13T10:52:57Z",
+          "2026-12-13T10:54:33Z"
+        ],
+        "embedded_pytest_step_s": [
+          9,
+          "Verify production HTTP/SQLite controls and expired/reclaimed executor fencing",
+          "2026-12-13T10:50:50Z",
+          "2026-12-13T10:52:57Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml",
+      "workflow_created": "2026-12-13T10:50:12Z",
+      "workflow_updated": "2026-12-13T10:54:39Z"
+    },
+    "prealpha-full-simulation-controls-browser": {
+      "browser_step_s": 89,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "fe05c43282e4117f7b0a405ee045b0f3369c1d22",
+      "created": "2026-12-10T19:15:32Z",
+      "elapsed_s": 212,
+      "embedded_pytest_step_s": 61,
+      "finished": "2026-12-10T19:19:03Z",
+      "historical_workflow_sha256": "570bb2a78a1c20346a6dd9852ad1524e0dfb396466bc123735b1ed0c6acc0ef4",
+      "job": 149436641513,
+      "job_name": "Real pause / idempotent retry / Task Center / same-parent resume",
+      "job_s": 192,
+      "job_wait_s": 19,
+      "pr": 2041,
+      "run": 48625970358,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/full_simulation_controls_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-12-10T19:15:51Z",
+      "steps": {
+        "browser_step_s": [
+          10,
+          "Native Admin Full Simulation controls in Chromium",
+          "2026-12-10T19:17:26Z",
+          "2026-12-10T19:18:55Z"
+        ],
+        "embedded_pytest_step_s": [
+          9,
+          "Verify production HTTP/SQLite controls and expired/reclaimed executor fencing",
+          "2026-12-10T19:16:25Z",
+          "2026-12-10T19:17:26Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-simulation-controls-browser.yml",
+      "workflow_created": "2026-12-10T19:15:31Z",
+      "workflow_updated": "2026-12-10T19:19:03Z"
+    },
+    "prealpha-full-simulation-server-tasks-browser": {
+      "browser_step_s": 427,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "9d3d759b15dbb53c5ee477ad45d48d355492c7b6",
+      "created": "2026-12-13T10:50:13Z",
+      "elapsed_s": 544,
+      "embedded_pytest_step_s": 76,
+      "finished": "2026-12-13T10:59:15Z",
+      "historical_workflow_sha256": "766f3ffca470b3aac6b2c4ec9797ff2446eb546c2f0c3194031cc822da68ee48",
+      "job": 151036923539,
+      "job_name": "Real server task / closed page / SIGKILL / explicit recovery / deterministic replay",
+      "job_s": 540,
+      "job_wait_s": 2,
+      "pr": 2145,
+      "run": 49100390680,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/full_simulation_server_tasks_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-12-13T10:50:15Z",
+      "steps": {
+        "browser_step_s": [
+          10,
+          "Native server task, page close and process death in Chromium",
+          "2026-12-13T10:52:01Z",
+          "2026-12-13T10:59:08Z"
+        ],
+        "embedded_pytest_step_s": [
+          9,
+          "Verify production HTTP/SQLite controls and expired/reclaimed executor fencing",
+          "2026-12-13T10:50:45Z",
+          "2026-12-13T10:52:01Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml",
+      "workflow_created": "2026-12-13T10:50:12Z",
+      "workflow_updated": "2026-12-13T10:59:16Z"
+    },
+    "prealpha-hybrid-format-browser": {
+      "browser_step_s": 195,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:13Z",
+      "elapsed_s": 251,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:42:23Z",
+      "historical_workflow_sha256": "7c4040b8643e5550b73c7e9af22865244f4884ec9d2422770dc5531f8418795a",
+      "job": 150210650671,
+      "job_name": "Real hybrid championship / ranking awards / SQLite restart",
+      "job_s": 233,
+      "job_wait_s": 17,
+      "pr": 2063,
+      "run": 48849452744,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 1,
+      "started": "2026-12-11T18:38:30Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Real MatchEngine champion, explicit hybrid ranking closure and published Saved Edition",
+          "2026-12-11T18:39:01Z",
+          "2026-12-11T18:42:16Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:38:51Z",
+          "2026-12-11T18:38:52Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-hybrid-format-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:42:23Z"
+    },
+    "prealpha-hybrid-multiround-browser": {
+      "browser_step_s": 210,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "47b709c64ab853ceba6504d7d68c9efb80518d2b",
+      "created": "2026-12-11T18:38:13Z",
+      "elapsed_s": 258,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-11T18:42:29Z",
+      "historical_workflow_sha256": "5bbb7e9b16aabdd7789c1fc6edabee3b09a956765e9fc9392b2641c77b533ae4",
+      "job": 150210650984,
+      "job_name": "Two semifinals and winner-fed final / Official Week 2 / SQLite restart",
+      "job_s": 240,
+      "job_wait_s": 16,
+      "pr": 2063,
+      "run": 48849452967,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_reason": "Changes extend beyond the verified native Tour scope",
+      "selector_step_s": 2,
+      "started": "2026-12-11T18:38:29Z",
+      "steps": {
+        "browser_step_s": [
+          11,
+          "Real two-semifinal MatchEngine tournament, winner-fed final, Official Week-2 and restart",
+          "2026-12-11T18:38:53Z",
+          "2026-12-11T18:42:23Z"
+        ],
+        "selector_step_s": [
+          7,
+          "Verify conservative browser selection",
+          "2026-12-11T18:38:44Z",
+          "2026-12-11T18:38:46Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+      "workflow_created": "2026-12-11T18:38:12Z",
+      "workflow_updated": "2026-12-11T18:42:30Z"
+    },
+    "prealpha-large-initial-cohort-browser": {
+      "browser_step_s": 141,
+      "changed_active_scripts_since_sample": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "checkout": "ee7f7b97c0b3055ea11abdab1509b598403496e5",
+      "created": "2026-10-21T18:35:21Z",
+      "elapsed_s": 235,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-10-21T18:39:16Z",
+      "historical_workflow_sha256": "d711418964bb6c517d9d1a5f98a2c157f3549b79251617d5dbe90c00a2994436",
+      "job": 119409611626,
+      "job_name": "Real 1000 players UI, SQLite Save and restart",
+      "job_s": 192,
+      "job_wait_s": 43,
+      "pr": 1576,
+      "run": 39654078733,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_large_cohort_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-10-21T18:36:04Z",
+      "steps": {
+        "browser_step_s": [
+          9,
+          "Real 1000 player preview, Adopt, Save, ranking and restart",
+          "2026-10-21T18:36:50Z",
+          "2026-10-21T18:39:11Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      "workflow_created": "2026-10-21T18:35:21Z",
+      "workflow_updated": "2026-10-21T18:39:16Z"
+    },
+    "prealpha-real-cyclic-tie-browser": {
+      "browser_step_s": 146,
+      "changed_active_scripts_since_sample": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "checkout": "ee7f7b97c0b3055ea11abdab1509b598403496e5",
+      "created": "2026-10-21T18:35:21Z",
+      "elapsed_s": 418,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-10-21T18:42:18Z",
+      "historical_workflow_sha256": "29092a0a020a69cd62543b55e73cbf7cc0ed02bcb27204fd15091e7ce4444355",
+      "job": 119409612154,
+      "job_name": "Genuine MatchEngine tie / Admin Chromium / SQLite restart",
+      "job_s": 192,
+      "job_wait_s": 225,
+      "pr": 1576,
+      "run": 39654078842,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_saved_group_browser_smoke.py",
+      "selector_step_s": 0,
+      "started": "2026-10-21T18:39:06Z",
+      "steps": {
+        "browser_step_s": [
+          9,
+          "Real Run-owned Admin tie decision on authentic MatchEngine source evidence",
+          "2026-10-21T18:39:47Z",
+          "2026-10-21T18:42:13Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-real-cyclic-tie-browser.yml",
+      "workflow_created": "2026-10-21T18:35:21Z",
+      "workflow_updated": "2026-10-21T18:42:19Z"
+    },
+    "prealpha-selected-append-browser": {
+      "browser_step_s": 52,
+      "changed_active_scripts_since_sample": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "checkout": "ee7f7b97c0b3055ea11abdab1509b598403496e5",
+      "created": "2026-10-21T18:35:21Z",
+      "elapsed_s": 362,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-10-21T18:41:22Z",
+      "historical_workflow_sha256": "a38250ce7b443c369e906592ab5e6b30c9f64667b942c667d5bb09ee38f16dc6",
+      "job": 119409611407,
+      "job_name": "Real Add Selected, SQLite Save, history and backend restart",
+      "job_s": 124,
+      "job_wait_s": 237,
+      "pr": 1576,
+      "run": 39654078725,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_selected_append_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-10-21T18:39:18Z",
+      "steps": {
+        "browser_step_s": [
+          9,
+          "Real Add Selected, SQL history and restart",
+          "2026-10-21T18:40:24Z",
+          "2026-10-21T18:41:16Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-selected-append-browser.yml",
+      "workflow_created": "2026-10-21T18:35:21Z",
+      "workflow_updated": "2026-10-21T18:41:23Z"
+    },
+    "prealpha-shell-browser": {
+      "browser_step_s": 271,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "created": "2026-12-14T20:08:03Z",
+      "elapsed_s": 320,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-12-14T20:13:21Z",
+      "historical_workflow_sha256": "2f37b7fb1dcb16a9e79d8fe5d66e7e389a2521851c38f5a9347e32b4431523bf",
+      "job": 151979350690,
+      "job_name": "browser",
+      "job_s": 316,
+      "job_wait_s": 2,
+      "pr": 2192,
+      "run": 49381009339,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "web/acceptance/prealpha_shell_browser_smoke.py",
+      "selector_step_s": 0,
+      "started": "2026-12-14T20:08:05Z",
+      "steps": {
+        "browser_step_s": [
+          9,
+          "Real Product Run browser acceptance",
+          "2026-12-14T20:08:44Z",
+          "2026-12-14T20:13:15Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-shell-browser.yml",
+      "workflow_created": "2026-12-14T20:08:02Z",
+      "workflow_updated": "2026-12-14T20:13:22Z"
+    },
+    "prealpha-week2-ranking-integrity-browser": {
+      "browser_step_s": 132,
+      "changed_active_scripts_since_sample": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "checkout": "ee7f7b97c0b3055ea11abdab1509b598403496e5",
+      "created": "2026-10-21T18:35:21Z",
+      "elapsed_s": 200,
+      "embedded_pytest_step_s": 0,
+      "finished": "2026-10-21T18:38:40Z",
+      "historical_workflow_sha256": "c84bdc2c77cf71013ecbb18a0bd5e0fc36e2eba18835a03124d8c76c8d5f575c",
+      "job": 119409609872,
+      "job_name": "64-player Week 1 ranking to Week 2, SQLite integrity and restart",
+      "job_s": 196,
+      "job_wait_s": 3,
+      "pr": 1576,
+      "run": 39654078315,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "script": "scripts/admin_week2_integrity_browser.py",
+      "selector_step_s": 0,
+      "started": "2026-10-21T18:35:24Z",
+      "steps": {
+        "browser_step_s": [
+          9,
+          "Real Week 1 initial ranking, three matches, Saved Week 2 and restart",
+          "2026-10-21T18:36:22Z",
+          "2026-10-21T18:38:34Z"
+        ]
+      },
+      "workflow": ".github/workflows/prealpha-week2-ranking-integrity-browser.yml",
+      "workflow_created": "2026-10-21T18:35:21Z",
+      "workflow_updated": "2026-10-21T18:38:41Z"
+    }
+  },
+  "same_browser_command_as_base_count": 14,
+  "same_workflow_as_base_count": 14,
+  "scope": "Latest successful PR workflow in each retrieved list. Each has one ubuntu-latest job on attempt 1. Match checkout log to the synthetic commit parents and tree. Compare workflow bytes and active scripts at that tree to the integration base. All browser steps succeeded. These are separate PRs and timings, never transferred passes.",
+  "source": "GitHub Actions GET selected successful PR runs, jobs and checkout logs",
+  "unchanged_active_scripts_count": 10
+}

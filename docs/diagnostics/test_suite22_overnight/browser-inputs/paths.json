@@ -1,0 +1,1395 @@
+{
+  "added_only": {
+    "prealpha-full-sim-real-hybrid-second-week-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "332c0f062b580580315ba639819b0abdb5394d62146e8fc2cc7be863da14bb00",
+      "before_after_118": [
+        4,
+        4
+      ],
+      "before_after_611": [
+        123,
+        137
+      ],
+      "before_sha256": "b52bc518189148e83e15fe33fb051022ec408a255e8488c1e08a3aeaa60459ce",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-second-week"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-format",
+      "reference_job_seconds": 342,
+      "timeout_minutes": 30
+    },
+    "prealpha-full-sim-real-hybrid-week-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "e9b9b4234173495bd4e7fd8890b91b1890e213b560114c55d7a12d81496cd7d7",
+      "before_after_118": [
+        4,
+        4
+      ],
+      "before_after_611": [
+        123,
+        137
+      ],
+      "before_sha256": "8a5eac0dd7f6ac1495c2abaaf4304ef608a9f8dc0fe87be031c89c638f703b16",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-worker-transition"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-format",
+      "reference_job_seconds": 254,
+      "timeout_minutes": 30
+    },
+    "prealpha-full-sim-same-parent-restart-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "af5a18effd0042d757554629f233e48fb78f7da1514db0f551e54401b30fec12",
+      "before_after_118": [
+        4,
+        4
+      ],
+      "before_after_611": [
+        123,
+        137
+      ],
+      "before_sha256": "c2fc68c45dd60296fdfd8f11b05315810baaf0d1d00921db018488f8661b5337",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-same-parent-restart"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-format",
+      "reference_job_seconds": 410,
+      "timeout_minutes": 30
+    },
+    "prealpha-full-sim-week61-save-boundary-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py",
+        "scripts/real_hybrid_season_boundary_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "265867d9a5f9dd914c0046555d78da4f74a4b223c7f7561601071609ab3fce50",
+      "before_after_118": [
+        4,
+        4
+      ],
+      "before_after_611": [
+        123,
+        137
+      ],
+      "before_sha256": "31dc0abed046796eff6753c8924d90e6d64eddd54fc0c91798c80848376867ba",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-season-boundary-save"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-format",
+      "reference_job_seconds": 587,
+      "timeout_minutes": 30
+    },
+    "prealpha-full-simulation-boundary-targets-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/full_simulation_boundary_targets_browser.py",
+        "scripts/full_simulation_server_tasks_browser.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/full_simulation_server_tasks_browser.py"
+      ],
+      "after_sha256": "f5d3f76f20070cffbb6defdce2b9a5ec9945c2ef69ae6177fa7762e9f6632911",
+      "before_after_118": [
+        7,
+        7
+      ],
+      "before_after_611": [
+        44,
+        62
+      ],
+      "before_sha256": "3b407a1a8dcb04c5f7106f9fe82b4af1c9d35bf0520d985323989f69dfd00b97",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/full_simulation_boundary_targets_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "boundary-targets-browser",
+      "reference_job_seconds": 249,
+      "timeout_minutes": 25
+    },
+    "prealpha-full-simulation-controls-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/full_simulation_controls_browser.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "65cd644b26a49fd2fdfcbaf3dbc16bdf2c62d32eae1a010e9f620da3edb6df96",
+      "before_after_118": [
+        2,
+        2
+      ],
+      "before_after_611": [
+        25,
+        44
+      ],
+      "before_sha256": "570bb2a78a1c20346a6dd9852ad1524e0dfb396466bc123735b1ed0c6acc0ef4",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/full_simulation_controls_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "controls-browser",
+      "reference_job_seconds": 192,
+      "timeout_minutes": 20
+    },
+    "prealpha-full-simulation-server-tasks-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/full_simulation_server_tasks_browser.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "eae04ae62f07592de0003dbe08ec8cc976e0e70687f81dcda8e8dd297a9f4a6e",
+      "before_after_118": [
+        7,
+        7
+      ],
+      "before_after_611": [
+        44,
+        62
+      ],
+      "before_sha256": "766f3ffca470b3aac6b2c4ec9797ff2446eb546c2f0c3194031cc822da68ee48",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/full_simulation_server_tasks_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "server-tasks-browser",
+      "reference_job_seconds": 540,
+      "timeout_minutes": 25
+    },
+    "prealpha-hybrid-format-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_full_simulation_task_browser_checks.py"
+      ],
+      "after_sha256": "b84a6e537607bb4f4c8e5b09c6a66855ac4be5d0c98040e9a95a795d5f78f16d",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        106,
+        120
+      ],
+      "before_sha256": "7c4040b8643e5550b73c7e9af22865244f4884ec9d2422770dc5531f8418795a",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-progression"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-format",
+      "reference_job_seconds": 233,
+      "timeout_minutes": 30
+    },
+    "prealpha-hybrid-multiround-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+        "scripts/real_hybrid_progression_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "fa1b9271996cc409197c6967c04be685028c5e7694b996dfc3df5bec5f128f53",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        106,
+        120
+      ],
+      "before_sha256": "5bbb7e9b16aabdd7789c1fc6edabee3b09a956765e9fc9392b2641c77b533ae4",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--hybrid-multiround"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": true,
+      "job": "hybrid-multiround",
+      "reference_job_seconds": 240,
+      "timeout_minutes": 30
+    },
+    "prealpha-large-initial-cohort-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_large_cohort_browser.py",
+        "scripts/admin_world_country_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_world_country_checks.py"
+      ],
+      "after_sha256": "ec8bc979bdfb930506bbad8c03f3a1d9735f670c96cd3e43722886e6509a4ecd",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        29,
+        36
+      ],
+      "before_sha256": "d711418964bb6c517d9d1a5f98a2c157f3549b79251617d5dbe90c00a2994436",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/admin_large_cohort_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "large-cohort",
+      "reference_job_seconds": 192,
+      "timeout_minutes": 30
+    },
+    "prealpha-real-cyclic-tie-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_saved_group_browser_smoke.py",
+        "scripts/real_group_cyclic_tie_browser_checks.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "ccc9ed0ae158004154e04db89268b0090967f563ced70e072cd2851b4bb8d50c",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        23,
+        43
+      ],
+      "before_sha256": "29092a0a020a69cd62543b55e73cbf7cc0ed02bcb27204fd15091e7ce4444355",
+      "commands": [
+        {
+          "options": [
+            "--acceptance",
+            "--cyclic-tie-browser"
+          ],
+          "script": "scripts/admin_saved_group_browser_smoke.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "cyclic-tie",
+      "reference_job_seconds": 192,
+      "timeout_minutes": 30
+    },
+    "prealpha-selected-append-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_selected_append_browser.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "06175c45605b0a1a4b559c3aa927fb3f0abd48d21c6d7118e79d4673a8aba2a1",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        8,
+        27
+      ],
+      "before_sha256": "a38250ce7b443c369e906592ab5e6b30c9f64667b942c667d5bb09ee38f16dc6",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/admin_selected_append_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "selected-append",
+      "reference_job_seconds": 124,
+      "timeout_minutes": 25
+    },
+    "prealpha-shell-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "web/acceptance/calendar_opening_knockout_browser_check.py",
+        "web/acceptance/calendar_standalone_match_browser_check.py",
+        "web/acceptance/prealpha_shell_browser_smoke.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "5c91abbe765cb428d5ffd3d6c9cbedbca4eefb68fa4f6c95cc6b194a79132a65",
+      "before_after_118": [
+        16,
+        16
+      ],
+      "before_after_611": [
+        107,
+        122
+      ],
+      "before_sha256": "2f37b7fb1dcb16a9e79d8fe5d66e7e389a2521851c38f5a9347e32b4431523bf",
+      "commands": [
+        {
+          "options": [
+            "--serve"
+          ],
+          "script": "scripts/admin_first_tournament_smoke.py"
+        },
+        {
+          "options": [],
+          "script": "web/acceptance/prealpha_shell_browser_smoke.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "browser",
+      "reference_job_seconds": 316,
+      "timeout_minutes": 25
+    },
+    "prealpha-week2-ranking-integrity-browser": {
+      "active_inputs": [
+        "scripts/admin_first_tournament_smoke.py",
+        "scripts/admin_week2_integrity_browser.py"
+      ],
+      "added": [
+        "scripts/admin_first_tournament_smoke.py"
+      ],
+      "after_sha256": "c3c01540b3999a5f2fbddec8e48bb6d09cb1b29c696a2556bb105228b55c5acc",
+      "before_after_118": [
+        0,
+        0
+      ],
+      "before_after_611": [
+        3,
+        22
+      ],
+      "before_sha256": "c84bdc2c77cf71013ecbb18a0bd5e0fc36e2eba18835a03124d8c76c8d5f575c",
+      "commands": [
+        {
+          "options": [
+            "--acceptance"
+          ],
+          "script": "scripts/admin_week2_integrity_browser.py"
+        }
+      ],
+      "hybrid": false,
+      "job": "week2-integrity",
+      "reference_job_seconds": 196,
+      "timeout_minutes": 30
+    }
+  },
+  "added_pr_pairs": {
+    "1345": {
+      "changed_functions": {},
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [],
+      "matched": [
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "320bd1faa6e2e4299e9ebfb77d0730a041ab55ce"
+    },
+    "1357": {
+      "changed_functions": {},
+      "dispatch_changed": true,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "062c4018fbc89ce2cc7cde40abf116324540fc2b"
+    },
+    "1358": {
+      "changed_functions": {},
+      "dispatch_changed": true,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "1f6bc2f1cfbf42e0b26b4dcb557864d2600e4ad3"
+    },
+    "1369": {
+      "changed_functions": {},
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [],
+      "matched": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "780b1579abe619cff172c73ece54f1bb7f637e23"
+    },
+    "1370": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "0ec776a6d6b528e8ba264057cd83c8e646f94766"
+    },
+    "1371": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "805749b23ea80813b9d168ea7483a29fdb213c83"
+    },
+    "1373": {
+      "changed_functions": {},
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "55a2e415d5d76b27017c5667280c1d5a7647fc33"
+    },
+    "1376": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "533af97d10f7c030ca80ce72135fe9c5e50818cd"
+    },
+    "1377": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "f251c05d96b10215adc9595d0781648762c3ebc6"
+    },
+    "1379": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "89cc337e50e2556f7f71a9e42f2c4552a44eb939"
+    },
+    "1380": {
+      "changed_functions": {},
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "e8364879be908fe9964fc04671848cfc1df4e8ba"
+    },
+    "1381": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "d4d50328447a35e66aa3d2e24523c7f58ae6e2d9"
+    },
+    "1386": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "06c97fb3da5a27dfb61c3112627cd91a9b674476"
+    },
+    "1388": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "092ae611f9213d4ccb2cc6cebddc435589bfe2af"
+    },
+    "1395": {
+      "changed_functions": {},
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser"
+      ],
+      "sha": "7663a71e806af53a5da32add6cc964717e3f25fb"
+    },
+    "1413": {
+      "changed_functions": {},
+      "dispatch_changed": true,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "28ffb5abcc3c7b265741d893d564ae9d39471080"
+    },
+    "1418": {
+      "changed_functions": {},
+      "dispatch_changed": true,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "matched": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "4fafd17c7bb77f714de9153f6de9ac58fbca47da"
+    },
+    "1442": {
+      "changed_functions": {
+        "prealpha-large-initial-cohort-browser": [
+          "create_smoke_app"
+        ],
+        "prealpha-selected-append-browser": [
+          "create_smoke_app"
+        ],
+        "prealpha-shell-browser": [
+          "create_smoke_app"
+        ],
+        "prealpha-week2-ranking-integrity-browser": [
+          "create_smoke_app"
+        ]
+      },
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "3a1d18cadd300593a93166d9e46acd33b7c58965"
+    },
+    "1496": {
+      "changed_functions": {
+        "prealpha-full-simulation-boundary-targets-browser": [
+          "setup_run"
+        ],
+        "prealpha-full-simulation-controls-browser": [
+          "setup_run"
+        ],
+        "prealpha-full-simulation-server-tasks-browser": [
+          "setup_run"
+        ],
+        "prealpha-real-cyclic-tie-browser": [
+          "setup_run"
+        ],
+        "prealpha-week2-ranking-integrity-browser": [
+          "setup_run"
+        ]
+      },
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "matched": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "d393ce575862a796e5de57e80b678bb8f510bda7"
+    },
+    "1690": {
+      "changed_functions": {
+        "prealpha-week2-ranking-integrity-browser": [
+          "verify_viewer"
+        ]
+      },
+      "dispatch_changed": false,
+      "helper": "scripts/admin_first_tournament_smoke.py",
+      "historical": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "matched": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "sha": "32b4f580b80b9167cf1b7ae0fb0a6cc2adfab9f2"
+    }
+  },
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "code": "80cf51aed14a4f19d30eccf4957141583c740581",
+  "configured_delivery_timeout_minutes": 390,
+  "fast_ci_filter_input": {
+    "docs": [
+      "docs/diagnostics/test_suite22_overnight/browser-inputs/README.md"
+    ],
+    "policy": [
+      "tests/application/test_ci_acceptance_phase_policy.py"
+    ],
+    "proposal": [
+      ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+      ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+      ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+      ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml",
+      ".github/workflows/prealpha-full-simulation-controls-browser.yml",
+      ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml",
+      ".github/workflows/prealpha-hybrid-format-browser.yml",
+      ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+      ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      ".github/workflows/prealpha-real-cyclic-tie-browser.yml",
+      ".github/workflows/prealpha-selected-append-browser.yml",
+      ".github/workflows/prealpha-shell-browser.yml",
+      ".github/workflows/prealpha-week2-ranking-integrity-browser.yml",
+      "tests/application/test_ci_acceptance_phase_policy.py",
+      "docs/diagnostics/test_suite22_overnight/browser-inputs/README.md"
+    ],
+    "scripts/admin_first_tournament_smoke.py": [
+      "scripts/admin_first_tournament_smoke.py"
+    ],
+    "scripts/admin_world_country_checks.py": [
+      "scripts/admin_world_country_checks.py"
+    ],
+    "scripts/full_simulation_server_tasks_browser.py": [
+      "scripts/full_simulation_server_tasks_browser.py"
+    ],
+    "scripts/real_hybrid_first_ranking_week_browser_checks.py": [
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py"
+    ],
+    "scripts/real_hybrid_full_simulation_task_browser_checks.py": [
+      "scripts/real_hybrid_full_simulation_task_browser_checks.py"
+    ],
+    "workflows": [
+      ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+      ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+      ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+      ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml",
+      ".github/workflows/prealpha-full-simulation-controls-browser.yml",
+      ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml",
+      ".github/workflows/prealpha-hybrid-format-browser.yml",
+      ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+      ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      ".github/workflows/prealpha-real-cyclic-tie-browser.yml",
+      ".github/workflows/prealpha-selected-append-browser.yml",
+      ".github/workflows/prealpha-shell-browser.yml",
+      ".github/workflows/prealpha-week2-ranking-integrity-browser.yml"
+    ]
+  },
+  "fast_ci_positive_filters": {
+    "642e209574408af660c8c44713e6e6133812aad9": {
+      "docs": [
+        "docs_only"
+      ],
+      "policy": [
+        "backend",
+        "backend_core"
+      ],
+      "proposal": [
+        "backend",
+        "backend_core",
+        "docs_only"
+      ],
+      "scripts/admin_first_tournament_smoke.py": [],
+      "scripts/admin_world_country_checks.py": [],
+      "scripts/full_simulation_server_tasks_browser.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/real_hybrid_full_simulation_task_browser_checks.py": [
+        "backend",
+        "backend_core"
+      ],
+      "workflows": []
+    },
+    "c182227118371a375bfdcce02c161acd88858067": {
+      "docs": [
+        "docs_only",
+        "outside_critical"
+      ],
+      "policy": [
+        "backend",
+        "backend_core"
+      ],
+      "proposal": [
+        "backend",
+        "backend_core",
+        "docs_only",
+        "outside_critical"
+      ],
+      "scripts/admin_first_tournament_smoke.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/admin_world_country_checks.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/full_simulation_server_tasks_browser.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py": [
+        "backend",
+        "backend_core"
+      ],
+      "scripts/real_hybrid_full_simulation_task_browser_checks.py": [
+        "backend",
+        "backend_core"
+      ],
+      "workflows": [
+        "backend",
+        "backend_core"
+      ]
+    }
+  },
+  "final_code": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+  "final_code_tree": "ec5bd9c5981c95671d69a86cd4462435aabe7f43",
+  "final_policy_sha256": "2f640b292457dd829982097ae77a744cef915c582a3cbca1e444b81d91f7e39d",
+  "history": {
+    "distinct_paths": 11373,
+    "entries": 611,
+    "path_matchers": "Segment regexp and picomatch agree on all paths and 29 workflows before and after. The SHA256 covers a compact JSON list of [commit, path list] pairs, newest first, renamed paths in old then new order.",
+    "picomatch": "4.0.4",
+    "rename_threshold_percent": 50
+  },
+  "isolated_helper_changes": {
+    "scripts/admin_first_tournament_smoke.py": {
+      "added": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser",
+        "prealpha-hybrid-format-browser",
+        "prealpha-hybrid-multiround-browser",
+        "prealpha-large-initial-cohort-browser",
+        "prealpha-real-cyclic-tie-browser",
+        "prealpha-selected-append-browser",
+        "prealpha-shell-browser",
+        "prealpha-week2-ranking-integrity-browser"
+      ],
+      "additional_backend_jobs": 0,
+      "additional_browser_jobs": 14,
+      "additional_draft_jobs": 0,
+      "configured_job_timeout_minutes": 390,
+      "existing_path_matches": [
+        "prealpha-saved-group-edition-browser",
+        "prealpha-saved-player-replay-browser"
+      ],
+      "fast_ci_area_matches": [],
+      "reference_browser_step_seconds": 3218,
+      "reference_embedded_pytest_step_seconds": 264,
+      "reference_job_seconds": 4067,
+      "touching_in_118": [],
+      "touching_in_611": [
+        1690,
+        1576,
+        1496,
+        1442,
+        1418,
+        1413,
+        1395,
+        1388,
+        1386,
+        1381,
+        1380,
+        1379,
+        1377,
+        1376,
+        1373,
+        1371,
+        1370,
+        1369,
+        1358,
+        1357,
+        1345
+      ]
+    },
+    "scripts/admin_world_country_checks.py": {
+      "added": [
+        "prealpha-large-initial-cohort-browser"
+      ],
+      "additional_backend_jobs": 0,
+      "additional_browser_jobs": 1,
+      "additional_draft_jobs": 0,
+      "configured_job_timeout_minutes": 30,
+      "existing_path_matches": [],
+      "fast_ci_area_matches": [],
+      "reference_browser_step_seconds": 141,
+      "reference_embedded_pytest_step_seconds": 0,
+      "reference_job_seconds": 192,
+      "touching_in_118": [],
+      "touching_in_611": [
+        1576,
+        1407
+      ]
+    },
+    "scripts/full_simulation_server_tasks_browser.py": {
+      "added": [
+        "prealpha-full-simulation-boundary-targets-browser"
+      ],
+      "additional_backend_jobs": 0,
+      "additional_browser_jobs": 1,
+      "additional_draft_jobs": 0,
+      "configured_job_timeout_minutes": 25,
+      "existing_path_matches": [
+        "prealpha-full-simulation-server-tasks-browser"
+      ],
+      "fast_ci_area_matches": [
+        "backend",
+        "backend_core"
+      ],
+      "reference_browser_step_seconds": 96,
+      "reference_embedded_pytest_step_seconds": 127,
+      "reference_job_seconds": 249,
+      "touching_in_118": [],
+      "touching_in_611": [
+        1637,
+        1542,
+        1477,
+        1471
+      ]
+    },
+    "scripts/real_hybrid_first_ranking_week_browser_checks.py": {
+      "added": [
+        "prealpha-hybrid-format-browser"
+      ],
+      "additional_backend_jobs": 0,
+      "additional_browser_jobs": 1,
+      "additional_draft_jobs": 0,
+      "configured_job_timeout_minutes": 30,
+      "existing_path_matches": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser",
+        "prealpha-hybrid-multiround-browser"
+      ],
+      "fast_ci_area_matches": [
+        "backend",
+        "backend_core"
+      ],
+      "reference_browser_step_seconds": 195,
+      "reference_embedded_pytest_step_seconds": 0,
+      "reference_job_seconds": 233,
+      "touching_in_118": [],
+      "touching_in_611": [
+        1481,
+        1458,
+        1457
+      ]
+    },
+    "scripts/real_hybrid_full_simulation_task_browser_checks.py": {
+      "added": [
+        "prealpha-hybrid-format-browser"
+      ],
+      "additional_backend_jobs": 0,
+      "additional_browser_jobs": 1,
+      "additional_draft_jobs": 0,
+      "configured_job_timeout_minutes": 30,
+      "existing_path_matches": [
+        "prealpha-full-sim-real-hybrid-second-week-browser",
+        "prealpha-full-sim-real-hybrid-week-browser",
+        "prealpha-full-sim-same-parent-restart-browser",
+        "prealpha-full-sim-week61-save-boundary-browser"
+      ],
+      "fast_ci_area_matches": [
+        "backend",
+        "backend_core"
+      ],
+      "reference_browser_step_seconds": 195,
+      "reference_embedded_pytest_step_seconds": 0,
+      "reference_job_seconds": 233,
+      "touching_in_118": [],
+      "touching_in_611": [
+        1483,
+        1482,
+        1481,
+        1480,
+        1479
+      ]
+    }
+  },
+  "policy_sha256": "36e3ae7f11ea8f3d5b9d221d3ca6e8122958b8fcaba35c6ace74e6e356bd39e5",
+  "schema": "suite22.admin-browser-inputs.v2",
+  "scope": "First-parent path replay. code is the first path assertion. All later changes on this branch through final_code are confined to the same policy file. Filter sets and workflow bodies are identical across those pins. A match precedes Draft and selector conditions.",
+  "selector_sha256": "090c510e4f4ffeaae6100eb8a95739110a2cc6d322ae82c91b87383b8f8fe466",
+  "selector_test_sha256": "0f399390c55e6b1fd283966f39033145c47b518396f05742ec885ff2d9fd2fdb",
+  "tree": "e0f7c4dc3fbc337a998d0bd961b746685428693b",
+  "untouched_native_process_gaps": [
+    "edition-entry-timing",
+    "lab-workflows-browser",
+    "prealpha-native-full-simulation",
+    "prealpha-native-global-slots",
+    "prealpha-native-groups-global-slots",
+    "saved-branch-export-browser",
+    "saved-branch-import-preview-browser",
+    "saved-revision-branch-review",
+    "viewer-exact-player-comparison-browser",
+    "viewer-saved-public-roster-browser"
+  ],
+  "untouched_startup_only_gaps": {
+    "prealpha-full-sim-real-hybrid-second-week-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-full-sim-real-hybrid-week-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-full-sim-same-parent-restart-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-full-sim-week61-save-boundary-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-hybrid-format-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-hybrid-multiround-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-real-cyclic-tie-browser": [
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+      "scripts/real_hybrid_progression_browser_checks.py",
+      "scripts/saved_completed_group_browser_checks.py"
+    ],
+    "prealpha-saved-group-edition-browser": [
+      "scripts/real_group_cyclic_tie_browser_checks.py",
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+      "scripts/real_hybrid_progression_browser_checks.py"
+    ]
+  },
+  "windows": {
+    "118": {
+      "added_by_workflow_pr_pair": 0,
+      "affected_merges": 0,
+      "all_29_before_after": [
+        328,
+        328
+      ],
+      "changed_14_before_after": [
+        48,
+        48
+      ],
+      "excluded_parent": "4e6302193bfb4e8f941a710c7697f3d24f164e0e",
+      "first_included": "e5531ecfec4e88a42d3b4a4745f9dd6e91e86396",
+      "historical_changed_function_pairs": 0,
+      "historical_dispatch_pairs": 0,
+      "historical_known_shell_matches": 0,
+      "historical_unwatched_prs": 0,
+      "historical_unwatched_reference_pairs": 0,
+      "known_shell_matches": 0,
+      "last_included": "642e209574408af660c8c44713e6e6133812aad9",
+      "merge_and_path_list_sha256": "04dd74605e6c0e0729598b474022ea9d42bcef65113b17bd5e1f1594d2d64413",
+      "merges": 118,
+      "new_pairs_by_workflow": {},
+      "over_limit_prs": [],
+      "removed": 0,
+      "renamed_file_count": 0,
+      "workflow_did_not_yet_exist": 0
+    },
+    "611": {
+      "added_by_workflow_pr_pair": 219,
+      "affected_merges": 20,
+      "all_29_before_after": [
+        2246,
+        2465
+      ],
+      "changed_14_before_after": [
+        987,
+        1206
+      ],
+      "excluded_parent": "b2277a1fc06d79156612252c683ae53908bb24f3",
+      "first_included": "7022bb7109a79768b2d834ddd552c33b072e4001",
+      "historical_changed_function_pairs": 10,
+      "historical_dispatch_pairs": 9,
+      "historical_known_shell_matches": 14,
+      "historical_unwatched_prs": 16,
+      "historical_unwatched_reference_pairs": 43,
+      "known_shell_matches": 15,
+      "last_included": "642e209574408af660c8c44713e6e6133812aad9",
+      "merge_and_path_list_sha256": "6c79cad181aa41b40f24f2628090e3664f1714a216382e5c4698f7515099bb44",
+      "merges": 611,
+      "new_pairs_by_workflow": {
+        "prealpha-full-sim-real-hybrid-second-week-browser": 14,
+        "prealpha-full-sim-real-hybrid-week-browser": 14,
+        "prealpha-full-sim-same-parent-restart-browser": 14,
+        "prealpha-full-sim-week61-save-boundary-browser": 14,
+        "prealpha-full-simulation-boundary-targets-browser": 18,
+        "prealpha-full-simulation-controls-browser": 19,
+        "prealpha-full-simulation-server-tasks-browser": 18,
+        "prealpha-hybrid-format-browser": 14,
+        "prealpha-hybrid-multiround-browser": 14,
+        "prealpha-large-initial-cohort-browser": 7,
+        "prealpha-real-cyclic-tie-browser": 20,
+        "prealpha-selected-append-browser": 19,
+        "prealpha-shell-browser": 15,
+        "prealpha-week2-ranking-integrity-browser": 19
+      },
+      "over_limit_prs": [
+        1303
+      ],
+      "removed": 0,
+      "renamed_file_count": 6,
+      "workflow_did_not_yet_exist": 176
+    }
+  }
+}

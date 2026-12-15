@@ -1,0 +1,1048 @@
+{
+  "candidate_probe": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "candidate": "80cf51aed14a4f19d30eccf4957141583c740581",
+    "count": 206,
+    "decisions": [
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "nativeOnly"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "nativeOnly"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "nativeOnly"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "nativeOnly"
+          ]
+        },
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "run_browser": false
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "mixed scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "mixed scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "unknown",
+            "withFixture"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "unknown",
+            "withFixture"
+          ]
+        },
+        "reason": "Changes extend beyond the verified native Tour scope",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "unsupportedDynamic"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "unsupportedDynamic"
+          ]
+        },
+        "reason": "Conservative fallback: Dynamic shared-client consumer: web/src/pages/Else.ts",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "unsupportedPath"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "unsupportedPath"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "unsupportedPath"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "unsupportedPath"
+          ]
+        },
+        "reason": "Conservative fallback: Unknown workflow path patterns",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "mixed scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "mixed scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "rename scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "rename scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "single scripts/admin_first_tournament_smoke.py",
+            "single scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "single scripts/real_hybrid_full_simulation_task_browser_checks.py"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "mixed scripts/admin_first_tournament_smoke.py",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ]
+        },
+        "reason": "Hybrid scenario source changed",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py",
+            "missingFilter scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "missingFilter scripts/real_hybrid_full_simulation_task_browser_checks.py"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "rename scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "rename scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "single scripts/admin_first_tournament_smoke.py",
+            "single scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "single scripts/real_hybrid_full_simulation_task_browser_checks.py"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "empty",
+            "missingFilter scripts/admin_first_tournament_smoke.py"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "empty",
+            "rename scripts/admin_first_tournament_smoke.py",
+            "single scripts/admin_first_tournament_smoke.py"
+          ]
+        },
+        "reason": "Not a shared-client-only trigger",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "sharedClient"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "sharedClient"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "sharedClient"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "sharedClient"
+          ]
+        },
+        "reason": "Shared client declarations or transport changed",
+        "run_browser": true
+      },
+      {
+        "observations": {
+          "prealpha-full-sim-real-hybrid-second-week-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-real-hybrid-second-week-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-real-hybrid-week-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-same-parent-restart-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-full-sim-week61-save-boundary-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-hybrid-format-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-hybrid-format-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-hybrid-multiround-browser/after": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ],
+          "prealpha-hybrid-multiround-browser/before": [
+            "dependency",
+            "selector",
+            "selectorTest",
+            "workflow"
+          ]
+        },
+        "reason": "Workflow, selector or dependency configuration changed",
+        "run_browser": true
+      }
+    ],
+    "node": "v20.20.2",
+    "results": {
+      "prealpha-full-sim-real-hybrid-second-week-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      },
+      "prealpha-full-sim-real-hybrid-week-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      },
+      "prealpha-full-sim-same-parent-restart-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      },
+      "prealpha-full-sim-week61-save-boundary-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      },
+      "prealpha-hybrid-format-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      },
+      "prealpha-hybrid-multiround-browser": {
+        "checkout": {
+          "baseSha": "642e209574408af660c8c44713e6e6133812aad9",
+          "headSha": "80cf51aed14a4f19d30eccf4957141583c740581",
+          "reason": "Workflow, selector or dependency configuration changed",
+          "runBrowser": true
+        },
+        "manual": "Manual/non-PR execution always runs the full browser",
+        "missingEvent": "Conservative repository fallback: ENOENT: no such file or directory, open '<scratch>/never.json'"
+      }
+    },
+    "scope": "Synthetic clients and pinned YAML from the baseline and path candidate. Git checkout observations use the actual local diff. The six manual and six unavailable-event probes use the same selector.",
+    "selector_sha256": "090c510e4f4ffeaae6100eb8a95739110a2cc6d322ae82c91b87383b8f8fe466",
+    "test_sha256": "0f399390c55e6b1fd283966f39033145c47b518396f05742ec885ff2d9fd2fdb",
+    "typescript": "5.9.3"
+  },
+  "historical": {
+    "1f8548957120f16449a8bc6fa0a7842737c7ec95": {
+      "decision": {
+        "baseSha": "14e27846898500aaffc6462878c45aa03792147f",
+        "headSha": "1f8548957120f16449a8bc6fa0a7842737c7ec95",
+        "nativeFunctions": [
+          "previewCalendarTourNativeBirthSporting"
+        ],
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "runBrowser": false
+      },
+      "event_base": "14e27846898500aaffc6462878c45aa03792147f",
+      "files": [
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "first_parent": "14e27846898500aaffc6462878c45aa03792147f",
+      "head": "16ad247873680ace441f63e886a2473c4148b64e",
+      "jobs": [
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297273753,
+          "job_completed": "2026-10-19T20:44:23Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 29,
+          "job_started": "2026-10-19T20:43:54Z",
+          "run": 39321751237,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 33
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297273294,
+          "job_completed": "2026-10-19T20:44:26Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 31,
+          "job_started": "2026-10-19T20:43:55Z",
+          "run": 39321751079,
+          "selector_step_s": 3,
+          "wait_s": 3,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 36
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297273681,
+          "job_completed": "2026-10-19T20:44:23Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 29,
+          "job_started": "2026-10-19T20:43:54Z",
+          "run": 39321751199,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+          "workflow_elapsed_all_attempts_s": 33
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297273267,
+          "job_completed": "2026-10-19T20:44:26Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 32,
+          "job_started": "2026-10-19T20:43:54Z",
+          "run": 39321751072,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+          "workflow_elapsed_all_attempts_s": 36
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297273791,
+          "job_completed": "2026-10-19T20:44:27Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 32,
+          "job_started": "2026-10-19T20:43:55Z",
+          "run": 39321751073,
+          "selector_step_s": 3,
+          "wait_s": 3,
+          "workflow": ".github/workflows/prealpha-hybrid-format-browser.yml",
+          "workflow_elapsed_all_attempts_s": 36
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118297274464,
+          "job_completed": "2026-10-19T20:44:29Z",
+          "job_created": "2026-10-19T20:43:52Z",
+          "job_s": 34,
+          "job_started": "2026-10-19T20:43:55Z",
+          "run": 39321751153,
+          "selector_step_s": 3,
+          "wait_s": 3,
+          "workflow": ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+          "workflow_elapsed_all_attempts_s": 39
+        }
+      ],
+      "pr": 1560,
+      "selector_sha256": "bb9a37deaaf9d8da20ff25cba850d89a7dd6f72da05b470cfd18cebf7ad2cdc7",
+      "totals": {
+        "browser_step_s": 0,
+        "job_s": 187,
+        "selector_step_s": 18,
+        "wait_s": 15
+      },
+      "tree": "09fcbfd1cf93a1d6e61319184d58c4dcba1dc0f4"
+    },
+    "39f61ded2743cc5705276f57923ef3883931d6a1": {
+      "decision": {
+        "baseSha": "14e27846898500aaffc6462878c45aa03792147f",
+        "headSha": "39f61ded2743cc5705276f57923ef3883931d6a1",
+        "nativeFunctions": [
+          "previewCalendarTourNativeBirthSporting"
+        ],
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "runBrowser": false
+      },
+      "event_base": "14e27846898500aaffc6462878c45aa03792147f",
+      "files": [
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "first_parent": "14e27846898500aaffc6462878c45aa03792147f",
+      "head": "db84d65f33cc486bbfc451ff879b3e0376c0267c",
+      "jobs": [
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118302996593,
+          "job_completed": "2026-10-19T20:56:33Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 30,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417451,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 34
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118302996900,
+          "job_completed": "2026-10-19T20:56:33Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 30,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417556,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 34
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118303002140,
+          "job_completed": "2026-10-19T20:56:32Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 29,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417554,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+          "workflow_elapsed_all_attempts_s": 32
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118302996505,
+          "job_completed": "2026-10-19T20:56:30Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 27,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417572,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+          "workflow_elapsed_all_attempts_s": 31
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118302996857,
+          "job_completed": "2026-10-19T20:56:35Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 32,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417490,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-hybrid-format-browser.yml",
+          "workflow_elapsed_all_attempts_s": 35
+        },
+        {
+          "attempt": 1,
+          "browser_status": "skipped",
+          "browser_step_s": 0,
+          "job": 118302996509,
+          "job_completed": "2026-10-19T20:56:37Z",
+          "job_created": "2026-10-19T20:56:01Z",
+          "job_s": 34,
+          "job_started": "2026-10-19T20:56:03Z",
+          "run": 39323417446,
+          "selector_step_s": 3,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+          "workflow_elapsed_all_attempts_s": 38
+        }
+      ],
+      "pr": 1560,
+      "selector_sha256": "bb9a37deaaf9d8da20ff25cba850d89a7dd6f72da05b470cfd18cebf7ad2cdc7",
+      "totals": {
+        "browser_step_s": 0,
+        "job_s": 182,
+        "selector_step_s": 18,
+        "wait_s": 12
+      },
+      "tree": "17f03de52a97601fc6a22e7b12bad181ac72ff42"
+    },
+    "a88e8f5a2b1fb7eb3e22eb35b637a39579cbbabd": {
+      "decision": {
+        "baseSha": "93a3f946e86af8265b8e7539d6c6ffcd174f3282",
+        "headSha": "a88e8f5a2b1fb7eb3e22eb35b637a39579cbbabd",
+        "reason": "Workflow, selector or dependency configuration changed",
+        "runBrowser": true
+      },
+      "event_base": "93a3f946e86af8265b8e7539d6c6ffcd174f3282",
+      "files": [
+        ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+        ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+        ".github/workflows/prealpha-hybrid-format-browser.yml",
+        ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+        "CURRENT_STATE.md",
+        "ROADMAP.md",
+        "docs/CALENDAR_NATIVE_SIGNED_RECORDS_V1.md",
+        "docs/CI_NATIVE_TOUR_BROWSER_SCOPE.md",
+        "docs/PRE_ALPHA_TEST_POLICY.md",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/routers/viewer_calendar_tour.py",
+        "src/beta_engine/application/calendar_tour_service.py",
+        "src/beta_engine/application/calendar_tour_signed_records.py",
+        "tests/api/test_native_cross_season_edition.py",
+        "tests/application/test_calendar_tour_signed_records.py",
+        "web/scripts/ciHybridBrowserImpact.mjs",
+        "web/scripts/ciHybridBrowserImpact.test.mjs",
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "first_failed_attempt": {
+        "attempt": 1,
+        "browser_step_s": 118,
+        "completed": "2026-10-19T17:15:53Z",
+        "created": "2026-10-19T17:13:12Z",
+        "failure": "Chromium step. APIRequestContext.fetch read ECONNRESET during GET /hybrid-ranking-policy. scripts/real_hybrid_progression_browser_checks.py line 268. Exit 1.",
+        "job": 118195548285,
+        "job_s": 160,
+        "run": 39292226735,
+        "started": "2026-10-19T17:13:13Z",
+        "wait_s": 1
+      },
+      "first_parent": "0007fe768b15cea29eece2a8bc42273d352a020b",
+      "head": "af603f501039e092370648c38f49c253e0f87977",
+      "job_s_including_failed_attempt": 2323,
+      "jobs": [
+        {
+          "attempt": 2,
+          "browser_status": "success",
+          "browser_step_s": 394,
+          "job": 118199069269,
+          "job_completed": "2026-10-19T17:27:30Z",
+          "job_created": "2026-10-19T17:20:20Z",
+          "job_s": 427,
+          "job_started": "2026-10-19T17:20:23Z",
+          "run": 39292226735,
+          "selector_step_s": 2,
+          "wait_s": 3,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 860
+        },
+        {
+          "attempt": 1,
+          "browser_status": "success",
+          "browser_step_s": 229,
+          "job": 118195555415,
+          "job_completed": "2026-10-19T17:17:40Z",
+          "job_created": "2026-10-19T17:13:13Z",
+          "job_s": 266,
+          "job_started": "2026-10-19T17:13:14Z",
+          "run": 39292226849,
+          "selector_step_s": 2,
+          "wait_s": 1,
+          "workflow": ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+          "workflow_elapsed_all_attempts_s": 270
+        },
+        {
+          "attempt": 1,
+          "browser_status": "success",
+          "browser_step_s": 521,
+          "job": 118195550681,
+          "job_completed": "2026-10-19T17:22:33Z",
+          "job_created": "2026-10-19T17:13:12Z",
+          "job_s": 559,
+          "job_started": "2026-10-19T17:13:14Z",
+          "run": 39292227310,
+          "selector_step_s": 1,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+          "workflow_elapsed_all_attempts_s": 563
+        },
+        {
+          "attempt": 1,
+          "browser_status": "success",
+          "browser_step_s": 353,
+          "job": 118195548841,
+          "job_completed": "2026-10-19T17:19:39Z",
+          "job_created": "2026-10-19T17:13:12Z",
+          "job_s": 385,
+          "job_started": "2026-10-19T17:13:14Z",
+          "run": 39292226913,
+          "selector_step_s": 1,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+          "workflow_elapsed_all_attempts_s": 389
+        },
+        {
+          "attempt": 1,
+          "browser_status": "success",
+          "browser_step_s": 193,
+          "job": 118195548860,
+          "job_completed": "2026-10-19T17:17:06Z",
+          "job_created": "2026-10-19T17:13:12Z",
+          "job_s": 232,
+          "job_started": "2026-10-19T17:13:14Z",
+          "run": 39292226732,
+          "selector_step_s": 1,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-hybrid-format-browser.yml",
+          "workflow_elapsed_all_attempts_s": 236
+        },
+        {
+          "attempt": 1,
+          "browser_status": "success",
+          "browser_step_s": 257,
+          "job": 118195550473,
+          "job_completed": "2026-10-19T17:18:08Z",
+          "job_created": "2026-10-19T17:13:12Z",
+          "job_s": 294,
+          "job_started": "2026-10-19T17:13:14Z",
+          "run": 39292226949,
+          "selector_step_s": 2,
+          "wait_s": 2,
+          "workflow": ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+          "workflow_elapsed_all_attempts_s": 299
+        }
+      ],
+      "pr": 1548,
+      "selector_sha256": "bb9a37deaaf9d8da20ff25cba850d89a7dd6f72da05b470cfd18cebf7ad2cdc7",
+      "totals": {
+        "browser_step_s": 1947,
+        "job_s": 2163,
+        "selector_step_s": 9,
+        "wait_s": 12
+      },
+      "tree": "91b5e07e76dc975331ce31c20e6cbd673ddc92e9"
+    }
+  },
+  "historical_consumer_probe": [
+    {
+      "base": "14e27846898500aaffc6462878c45aa03792147f",
+      "changed": [
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "checkout": "39f61ded2743cc5705276f57923ef3883931d6a1",
+      "consumer_file_counts": [
+        336,
+        336
+      ],
+      "consumer_tree_sha256": [
+        "a59159d456d1bd63fc2736cb75cbf0a51faf5780671c16e4b0cc312e8a525f92",
+        "2107c84796fe1ba230c713076bc51a450fe477d51e22a3dfc4f2a34d4ebdc42f"
+      ],
+      "decision": {
+        "nativeFunctions": [
+          "previewCalendarTourNativeBirthSporting"
+        ],
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "runBrowser": false
+      },
+      "head": "db84d65f33cc486bbfc451ff879b3e0376c0267c",
+      "kind": "event-base",
+      "workflows": [
+        ".github/workflows/prealpha-hybrid-format-browser.yml"
+      ]
+    },
+    {
+      "base": "14e27846898500aaffc6462878c45aa03792147f",
+      "changed": [
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "checkout": "1f8548957120f16449a8bc6fa0a7842737c7ec95",
+      "consumer_file_counts": [
+        336,
+        336
+      ],
+      "consumer_tree_sha256": [
+        "a59159d456d1bd63fc2736cb75cbf0a51faf5780671c16e4b0cc312e8a525f92",
+        "9f1fc1ba1c1d124b02086bdf7b46ff7287d66ddfb82a70752563bb3d93fde6d0"
+      ],
+      "decision": {
+        "nativeFunctions": [
+          "previewCalendarTourNativeBirthSporting"
+        ],
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "runBrowser": false
+      },
+      "head": "16ad247873680ace441f63e886a2473c4148b64e",
+      "kind": "event-base",
+      "workflows": [
+        ".github/workflows/prealpha-hybrid-format-browser.yml"
+      ]
+    },
+    {
+      "base": "93a3f946e86af8265b8e7539d6c6ffcd174f3282",
+      "changed": [
+        ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+        ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+        ".github/workflows/prealpha-hybrid-format-browser.yml",
+        ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+        "CURRENT_STATE.md",
+        "ROADMAP.md",
+        "docs/CALENDAR_NATIVE_SIGNED_RECORDS_V1.md",
+        "docs/CI_NATIVE_TOUR_BROWSER_SCOPE.md",
+        "docs/PRE_ALPHA_TEST_POLICY.md",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/routers/viewer_calendar_tour.py",
+        "src/beta_engine/application/calendar_tour_service.py",
+        "src/beta_engine/application/calendar_tour_signed_records.py",
+        "tests/api/test_native_cross_season_edition.py",
+        "tests/application/test_calendar_tour_signed_records.py",
+        "web/scripts/ciHybridBrowserImpact.mjs",
+        "web/scripts/ciHybridBrowserImpact.test.mjs",
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "checkout": "a88e8f5a2b1fb7eb3e22eb35b637a39579cbbabd",
+      "consumer_file_counts": [
+        336,
+        336
+      ],
+      "consumer_tree_sha256": [
+        "81cd39a95642bbfbedbcc1071dc0244bb19fe850ea8cfd329898ca7c00a28227",
+        "9a1f1fd9cc8ebd353e73a3dd6ec32b5e46d3ca8afedc19c31c8ff560db18f453"
+      ],
+      "decision": {
+        "reason": "Workflow, selector or dependency configuration changed",
+        "runBrowser": true
+      },
+      "head": "af603f501039e092370648c38f49c253e0f87977",
+      "kind": "event-base",
+      "workflows": [
+        ".github/workflows/prealpha-hybrid-format-browser.yml",
+        ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+        ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+        ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+        ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml"
+      ]
+    },
+    {
+      "base": "0007fe768b15cea29eece2a8bc42273d352a020b",
+      "changed": [
+        "CURRENT_STATE.md",
+        "ROADMAP.md",
+        "docs/CALENDAR_NATIVE_SIGNED_RECORDS_V1.md",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/routers/viewer_calendar_tour.py",
+        "src/beta_engine/application/calendar_tour_service.py",
+        "src/beta_engine/application/calendar_tour_signed_records.py",
+        "tests/api/test_native_cross_season_edition.py",
+        "tests/application/test_calendar_tour_signed_records.py",
+        "web/src/api/calendarTour.ts",
+        "web/src/api/client.ts",
+        "web/src/pages/CalendarTourPanel.test.tsx",
+        "web/src/pages/CalendarTourPanel.tsx"
+      ],
+      "checkout": "a88e8f5a2b1fb7eb3e22eb35b637a39579cbbabd",
+      "consumer_file_counts": [
+        336,
+        336
+      ],
+      "consumer_tree_sha256": [
+        "81cd39a95642bbfbedbcc1071dc0244bb19fe850ea8cfd329898ca7c00a28227",
+        "9a1f1fd9cc8ebd353e73a3dd6ec32b5e46d3ca8afedc19c31c8ff560db18f453"
+      ],
+      "decision": {
+        "nativeFunctions": [
+          "inspectCalendarTourRecords"
+        ],
+        "reason": "Only isolated native Tour function declarations changed; native gates remain mandatory",
+        "runBrowser": false
+      },
+      "head": "af603f501039e092370648c38f49c253e0f87977",
+      "kind": "first-parent-counterfactual",
+      "workflows": [
+        ".github/workflows/prealpha-hybrid-format-browser.yml"
+      ]
+    }
+  ],
+  "list_counts": {
+    "prealpha-full-sim-real-hybrid-second-week-browser": 59,
+    "prealpha-full-sim-real-hybrid-week-browser": 65,
+    "prealpha-full-sim-same-parent-restart-browser": 58,
+    "prealpha-full-sim-week61-save-boundary-browser": 56,
+    "prealpha-hybrid-format-browser": 55,
+    "prealpha-hybrid-multiround-browser": 50
+  },
+  "replay_scope": "Current selector and the exact 80cf51ae workflow with each checked-out historical client and both tracked consumer trees. The first-parent counterfactual changes the comparison base. It is a probe, not a historic event. No browser ran locally.",
+  "sample_rule": "For these six hybrid jobs, list successful pull_request workflow runs since 2026-10-19. Inspect all under 120 s in the retrieved sample, and all six at the merged PR #1548 head. The duration threshold only nominates records. Confirm each with job steps and the logged selector output. Other successful jobs may also have selected out."
+}

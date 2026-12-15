@@ -1,0 +1,1236 @@
+{
+  "phase": 8,
+  "run": 49428191570,
+  "job": 152146044489,
+  "diagnostic": "9ff6ff89f2dd64bb487a0e32a01c921997885c83",
+  "baseline": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+  "trial": "48b6eb40b800c77bec5c5addbbde6f08c4e8507e",
+  "scope": "Diagnostic only. Single reader and real handlers with private W5 copies, without Chrome. 16 measurements and four reopening / replay / restore controls. The rejected path includes the cost of later successful confirmation. The trial is excluded from all W61 runs.",
+  "averages": {
+    "plain": {
+      "queue_plus_execute_wall": [
+        5.1708,
+        5.10842,
+        -1.20643
+      ],
+      "execute_wall": [
+        5.11098,
+        5.04997,
+        -1.1937
+      ],
+      "queue_plus_execute_cpu": [
+        5.16039,
+        5.09487,
+        -1.26966
+      ],
+      "execute_rss_kib_process_peak": [
+        495026,
+        495548,
+        0.10545
+      ],
+      "queue_plus_execute_logical_read": [
+        5258801,
+        5258801,
+        0
+      ],
+      "queue_plus_execute_physical_write": [
+        5238784,
+        5238784,
+        0
+      ]
+    },
+    "overlap": {
+      "queue_plus_execute_wall": [
+        8.37289,
+        6.3985,
+        -23.58066
+      ],
+      "execute_wall": [
+        7.03341,
+        5.04291,
+        -28.30066
+      ],
+      "queue_plus_execute_cpu": [
+        8.34552,
+        6.39712,
+        -23.34669
+      ],
+      "execute_rss_kib_process_peak": [
+        606906,
+        523496,
+        -13.74348
+      ],
+      "queue_plus_execute_logical_read": [
+        7065137,
+        7065137,
+        0
+      ],
+      "queue_plus_execute_physical_write": [
+        5238784,
+        5238784,
+        0
+      ]
+    },
+    "mid": {
+      "queue_plus_execute_wall": [
+        9.70039,
+        7.04401,
+        -27.38425
+      ],
+      "execute_wall": [
+        7.51036,
+        5.02304,
+        -33.11857
+      ],
+      "queue_plus_execute_cpu": [
+        9.66033,
+        7.03495,
+        -27.17689
+      ],
+      "execute_rss_kib_process_peak": [
+        831898,
+        754344,
+        -9.32254
+      ],
+      "queue_plus_execute_logical_read": [
+        7523889,
+        7523889,
+        0
+      ],
+      "queue_plus_execute_physical_write": [
+        5238784,
+        5238784,
+        0
+      ]
+    },
+    "rejected": {
+      "queue_plus_execute_wall": [
+        48.15112,
+        51.63092,
+        7.22682
+      ],
+      "execute_wall": [
+        5.26488,
+        5.31345,
+        0.92256
+      ],
+      "queue_plus_execute_cpu": [
+        47.9804,
+        51.43593,
+        7.20196
+      ],
+      "execute_rss_kib_process_peak": [
+        1079222,
+        1085050,
+        0.54002
+      ],
+      "queue_plus_execute_logical_read": [
+        42897521,
+        48864383,
+        13.90957
+      ],
+      "queue_plus_execute_physical_write": [
+        5271552,
+        5275648,
+        0.0777
+      ]
+    }
+  },
+  "source_proof": {
+    "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+    "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+    "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+    "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+    "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2"
+  },
+  "final_proof": {
+    "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+    "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+    "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+    "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+    "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2",
+    "verified": "8f30580fc02e9abdfb9dcecf943edac5f025a504865e058a843be1949821bf2c",
+    "replay": "9da4ba49b39784256673541dbd6b926bdf7fbe32042df34f36dbd6a13c06d4bb",
+    "restored": "9025ac77c23151f983ab2edcf0aeafdffa1308f1b1fc5511ac8389f8d8395680"
+  },
+  "samples": [
+    {
+      "label": "A1plain",
+      "queue": {
+        "wall": 0.000068,
+        "cpu": 0.000066,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 124,
+        "logical_write": 0,
+        "sql": 0,
+        "rss_kib_process_peak": 492908
+      },
+      "execute": {
+        "wall": 5.184367,
+        "cpu": 5.177583,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 494976
+      },
+      "queue_plus_execute": {
+        "wall": 5.246884,
+        "cpu": 5.2401,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258801,
+        "logical_write": 5230092,
+        "sql": 26,
+        "rss_kib_process_peak": 494976
+      },
+      "save": {
+        "wall": 0.06243,
+        "cpu": 0.062001,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 494976
+      },
+      "released": true,
+      "outcome": "plain",
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.655273
+      ]
+    },
+    {
+      "label": "A1overlap",
+      "queue": {
+        "wall": 1.307383,
+        "cpu": 1.301446,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 1806460,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 520492
+      },
+      "execute": {
+        "wall": 7.265835,
+        "cpu": 7.231216,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 597972
+      },
+      "queue_plus_execute": {
+        "wall": 8.656968,
+        "cpu": 8.616404,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7065137,
+        "logical_write": 5230102,
+        "sql": 27,
+        "rss_kib_process_peak": 597972
+      },
+      "save": {
+        "wall": 0.063638,
+        "cpu": 0.063058,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 597972
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2041,
+          184,
+          15
+        ],
+        2.792442
+      ]
+    },
+    {
+      "label": "A1mid",
+      "queue": {
+        "wall": 2.140274,
+        "cpu": 2.140068,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 2265212,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 754528
+      },
+      "execute": {
+        "wall": 7.677817,
+        "cpu": 7.657789,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 832520
+      },
+      "queue_plus_execute": {
+        "wall": 9.960116,
+        "cpu": 9.939852,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7523889,
+        "logical_write": 5230094,
+        "sql": 27,
+        "rss_kib_process_peak": 832520
+      },
+      "save": {
+        "wall": 0.056568,
+        "cpu": 0.056031,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 832520
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2043,
+          185,
+          7
+        ],
+        3.080042
+      ]
+    },
+    {
+      "label": "A1rejected",
+      "queue": {
+        "wall": 43.441857,
+        "cpu": 43.272815,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 37638844,
+        "logical_write": 0,
+        "sql": 225,
+        "rss_kib_process_peak": 1079828
+      },
+      "execute": {
+        "wall": 5.361976,
+        "cpu": 5.35409,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 1079828
+      },
+      "queue_plus_execute": {
+        "wall": 48.863143,
+        "cpu": 48.686215,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 42897521,
+        "logical_write": 5230110,
+        "sql": 251,
+        "rss_kib_process_peak": 1079828
+      },
+      "save": {
+        "wall": 0.061206,
+        "cpu": 0.060804,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 1079828
+      },
+      "released": true,
+      "outcome": "complete-before-execute",
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.663049
+      ]
+    },
+    {
+      "label": "B1plain",
+      "queue": {
+        "wall": 0.000098,
+        "cpu": 0.000097,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 124,
+        "logical_write": 0,
+        "sql": 0,
+        "rss_kib_process_peak": 491420
+      },
+      "execute": {
+        "wall": 5.132995,
+        "cpu": 5.115177,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 495448
+      },
+      "queue_plus_execute": {
+        "wall": 5.193344,
+        "cpu": 5.175526,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258801,
+        "logical_write": 5230092,
+        "sql": 26,
+        "rss_kib_process_peak": 495448
+      },
+      "save": {
+        "wall": 0.068349,
+        "cpu": 0.065356,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 495448
+      },
+      "released": true,
+      "outcome": "plain",
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.612253
+      ]
+    },
+    {
+      "label": "B1overlap",
+      "queue": {
+        "wall": 1.317121,
+        "cpu": 1.317004,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 1806460,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 520444
+      },
+      "execute": {
+        "wall": 5.03479,
+        "cpu": 5.033621,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 524896
+      },
+      "queue_plus_execute": {
+        "wall": 6.413307,
+        "cpu": 6.412021,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7065137,
+        "logical_write": 5230101,
+        "sql": 27,
+        "rss_kib_process_peak": 524896
+      },
+      "save": {
+        "wall": 0.061997,
+        "cpu": 0.061544,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 524896
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2037,
+          184,
+          20
+        ],
+        0.56477
+      ]
+    },
+    {
+      "label": "B1mid",
+      "queue": {
+        "wall": 1.978134,
+        "cpu": 1.97593,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 2265212,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 754240
+      },
+      "execute": {
+        "wall": 5.009789,
+        "cpu": 5.000885,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 754240
+      },
+      "queue_plus_execute": {
+        "wall": 7.046496,
+        "cpu": 7.035388,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7523889,
+        "logical_write": 5230093,
+        "sql": 27,
+        "rss_kib_process_peak": 754240
+      },
+      "save": {
+        "wall": 0.056443,
+        "cpu": 0.055753,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 754240
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2035,
+          184,
+          18
+        ],
+        0.495747
+      ]
+    },
+    {
+      "label": "B1rejected",
+      "queue": {
+        "wall": 46.538001,
+        "cpu": 46.358292,
+        "physical_read": 0,
+        "physical_write": 8192,
+        "logical_read": 43604696,
+        "logical_write": 7966,
+        "sql": 244,
+        "rss_kib_process_peak": 1085292
+      },
+      "execute": {
+        "wall": 5.32024,
+        "cpu": 5.313641,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 1085292
+      },
+      "queue_plus_execute": {
+        "wall": 51.91608,
+        "cpu": 51.729772,
+        "physical_read": 0,
+        "physical_write": 5279744,
+        "logical_read": 48863373,
+        "logical_write": 5238082,
+        "sql": 270,
+        "rss_kib_process_peak": 1085292
+      },
+      "save": {
+        "wall": 0.065062,
+        "cpu": 0.061973,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 1085292
+      },
+      "released": true,
+      "outcome": "complete-before-execute",
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.669187
+      ]
+    },
+    {
+      "label": "B2plain",
+      "queue": {
+        "wall": 0.000065,
+        "cpu": 0.000063,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 124,
+        "logical_write": 0,
+        "sql": 0,
+        "rss_kib_process_peak": 491608
+      },
+      "execute": {
+        "wall": 4.966939,
+        "cpu": 4.957655,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 495648
+      },
+      "queue_plus_execute": {
+        "wall": 5.0235,
+        "cpu": 5.01421,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258801,
+        "logical_write": 5230092,
+        "sql": 26,
+        "rss_kib_process_peak": 495648
+      },
+      "save": {
+        "wall": 0.061352,
+        "cpu": 0.060733,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 495648
+      },
+      "released": true,
+      "outcome": "plain",
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.53151
+      ]
+    },
+    {
+      "label": "B2overlap",
+      "queue": {
+        "wall": 1.273821,
+        "cpu": 1.273716,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 1806460,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 520344
+      },
+      "execute": {
+        "wall": 5.051021,
+        "cpu": 5.049636,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 522096
+      },
+      "queue_plus_execute": {
+        "wall": 6.383701,
+        "cpu": 6.382212,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7065137,
+        "logical_write": 5230102,
+        "sql": 27,
+        "rss_kib_process_peak": 522096
+      },
+      "save": {
+        "wall": 0.061862,
+        "cpu": 0.061264,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 522096
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2037,
+          184,
+          20
+        ],
+        0.54309
+      ]
+    },
+    {
+      "label": "B2mid",
+      "queue": {
+        "wall": 1.94752,
+        "cpu": 1.94174,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 2265212,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 754448
+      },
+      "execute": {
+        "wall": 5.03629,
+        "cpu": 5.035196,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 754448
+      },
+      "queue_plus_execute": {
+        "wall": 7.041521,
+        "cpu": 7.034511,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7523889,
+        "logical_write": 5230091,
+        "sql": 27,
+        "rss_kib_process_peak": 754448
+      },
+      "save": {
+        "wall": 0.054791,
+        "cpu": 0.054372,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 754448
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2035,
+          184,
+          18
+        ],
+        0.503711
+      ]
+    },
+    {
+      "label": "B2rejected",
+      "queue": {
+        "wall": 45.981963,
+        "cpu": 45.779906,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 43606716,
+        "logical_write": 0,
+        "sql": 244,
+        "rss_kib_process_peak": 1084808
+      },
+      "execute": {
+        "wall": 5.30666,
+        "cpu": 5.305061,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 1084808
+      },
+      "queue_plus_execute": {
+        "wall": 51.345755,
+        "cpu": 51.142086,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 48865393,
+        "logical_write": 5230110,
+        "sql": 270,
+        "rss_kib_process_peak": 1084808
+      },
+      "save": {
+        "wall": 0.061812,
+        "cpu": 0.061359,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 1084808
+      },
+      "released": true,
+      "outcome": "complete-before-execute",
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.666544
+      ]
+    },
+    {
+      "label": "A2plain",
+      "queue": {
+        "wall": 0.000066,
+        "cpu": 0.000064,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 124,
+        "logical_write": 0,
+        "sql": 0,
+        "rss_kib_process_peak": 493108
+      },
+      "execute": {
+        "wall": 5.037586,
+        "cpu": 5.023538,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 495076
+      },
+      "queue_plus_execute": {
+        "wall": 5.094724,
+        "cpu": 5.080675,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258801,
+        "logical_write": 5230092,
+        "sql": 26,
+        "rss_kib_process_peak": 495076
+      },
+      "save": {
+        "wall": 0.061466,
+        "cpu": 0.061017,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 495076
+      },
+      "released": true,
+      "outcome": "plain",
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.570274
+      ]
+    },
+    {
+      "label": "A2overlap",
+      "queue": {
+        "wall": 1.208307,
+        "cpu": 1.206828,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 1806460,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 520508
+      },
+      "execute": {
+        "wall": 6.800976,
+        "cpu": 6.788286,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 615840
+      },
+      "queue_plus_execute": {
+        "wall": 8.088804,
+        "cpu": 8.074634,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7065137,
+        "logical_write": 5230102,
+        "sql": 27,
+        "rss_kib_process_peak": 615840
+      },
+      "save": {
+        "wall": 0.061676,
+        "cpu": 0.061245,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 615840
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2041,
+          184,
+          15
+        ],
+        2.438836
+      ]
+    },
+    {
+      "label": "A2mid",
+      "queue": {
+        "wall": 1.962981,
+        "cpu": 1.94845,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 2265212,
+        "logical_write": 0,
+        "sql": 1,
+        "rss_kib_process_peak": 754368
+      },
+      "execute": {
+        "wall": 7.342912,
+        "cpu": 7.297605,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 831276
+      },
+      "queue_plus_execute": {
+        "wall": 9.440658,
+        "cpu": 9.380799,
+        "physical_read": 0,
+        "physical_write": 5238784,
+        "logical_read": 7523889,
+        "logical_write": 5230093,
+        "sql": 27,
+        "rss_kib_process_peak": 831276
+      },
+      "save": {
+        "wall": 0.055193,
+        "cpu": 0.054746,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 831276
+      },
+      "released": true,
+      "outcome": "stale-rejected",
+      "gc": [
+        [
+          2043,
+          185,
+          7
+        ],
+        2.818489
+      ]
+    },
+    {
+      "label": "A2rejected",
+      "queue": {
+        "wall": 42.212332,
+        "cpu": 42.049218,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 37638844,
+        "logical_write": 0,
+        "sql": 225,
+        "rss_kib_process_peak": 1078616
+      },
+      "execute": {
+        "wall": 5.167781,
+        "cpu": 5.166385,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 5258427,
+        "logical_write": 5229711,
+        "sql": 26,
+        "rss_kib_process_peak": 1078616
+      },
+      "queue_plus_execute": {
+        "wall": 47.439098,
+        "cpu": 47.274588,
+        "physical_read": 0,
+        "physical_write": 5271552,
+        "logical_read": 42897521,
+        "logical_write": 5230111,
+        "sql": 251,
+        "rss_kib_process_peak": 1078616
+      },
+      "save": {
+        "wall": 0.055693,
+        "cpu": 0.055178,
+        "physical_read": 0,
+        "physical_write": 233472,
+        "logical_read": 4222,
+        "logical_write": 230720,
+        "sql": 28,
+        "rss_kib_process_peak": 1078616
+      },
+      "released": true,
+      "outcome": "complete-before-execute",
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.611825
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "label": "A1mid",
+      "bytes_original": 50315264,
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "bytes_restore": 50503680,
+      "replay": {
+        "wall": 168.821463,
+        "cpu": 168.442672,
+        "physical_read": 0,
+        "physical_write": 99225600,
+        "logical_read": 109606154,
+        "logical_write": 99255565,
+        "sql": 847,
+        "rss_kib_process_peak": 930252
+      },
+      "restore": {
+        "wall": 6.423944,
+        "cpu": 6.422456,
+        "physical_read": 0,
+        "physical_write": 65536,
+        "logical_read": 11806331,
+        "logical_write": 24752,
+        "sql": 112,
+        "rss_kib_process_peak": 930252
+      },
+      "restart": {
+        "wall": 5.577743,
+        "cpu": 5.576372,
+        "physical_read": 0,
+        "physical_write": 61440,
+        "logical_read": 6346112,
+        "logical_write": 48240,
+        "sql": 0,
+        "rss_kib_process_peak": 411672
+      },
+      "complete_serial": {
+        "wall": 40.878656,
+        "cpu": 40.693656,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 41432765,
+        "logical_write": 0,
+        "sql": 247,
+        "rss_kib_process_peak": 1077344
+      },
+      "warm": {
+        "wall": 0.192892,
+        "cpu": 0.192892,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 114,
+        "logical_write": 0,
+        "sql": 13,
+        "rss_kib_process_peak": 1077344
+      }
+    },
+    {
+      "label": "B1mid",
+      "bytes_original": 50315264,
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "bytes_restore": 50503680,
+      "replay": {
+        "wall": 164.946333,
+        "cpu": 164.661223,
+        "physical_read": 0,
+        "physical_write": 99237888,
+        "logical_read": 109603026,
+        "logical_write": 99264073,
+        "sql": 847,
+        "rss_kib_process_peak": 931896
+      },
+      "restore": {
+        "wall": 6.366922,
+        "cpu": 6.365868,
+        "physical_read": 0,
+        "physical_write": 65536,
+        "logical_read": 11806331,
+        "logical_write": 24752,
+        "sql": 112,
+        "rss_kib_process_peak": 931896
+      },
+      "restart": {
+        "wall": 5.459867,
+        "cpu": 5.458532,
+        "physical_read": 0,
+        "physical_write": 61440,
+        "logical_read": 6347818,
+        "logical_write": 48240,
+        "sql": 0,
+        "rss_kib_process_peak": 412172
+      },
+      "complete_serial": {
+        "wall": 39.899028,
+        "cpu": 39.729939,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 41432765,
+        "logical_write": 0,
+        "sql": 247,
+        "rss_kib_process_peak": 1074088
+      },
+      "warm": {
+        "wall": 0.189954,
+        "cpu": 0.189954,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 114,
+        "logical_write": 0,
+        "sql": 13,
+        "rss_kib_process_peak": 1074088
+      }
+    },
+    {
+      "label": "B2mid",
+      "bytes_original": 50315264,
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "bytes_restore": 50503680,
+      "replay": {
+        "wall": 165.067617,
+        "cpu": 164.728221,
+        "physical_read": 0,
+        "physical_write": 99225600,
+        "logical_read": 109606154,
+        "logical_write": 99255565,
+        "sql": 847,
+        "rss_kib_process_peak": 931180
+      },
+      "restore": {
+        "wall": 6.304328,
+        "cpu": 6.303173,
+        "physical_read": 0,
+        "physical_write": 65536,
+        "logical_read": 11806331,
+        "logical_write": 24752,
+        "sql": 112,
+        "rss_kib_process_peak": 931180
+      },
+      "restart": {
+        "wall": 5.365582,
+        "cpu": 5.364418,
+        "physical_read": 0,
+        "physical_write": 61440,
+        "logical_read": 6347818,
+        "logical_write": 48240,
+        "sql": 0,
+        "rss_kib_process_peak": 411788
+      },
+      "complete_serial": {
+        "wall": 39.529395,
+        "cpu": 39.383858,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 41432765,
+        "logical_write": 0,
+        "sql": 247,
+        "rss_kib_process_peak": 1075920
+      },
+      "warm": {
+        "wall": 0.204054,
+        "cpu": 0.20403,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 114,
+        "logical_write": 0,
+        "sql": 13,
+        "rss_kib_process_peak": 1075920
+      }
+    },
+    {
+      "label": "A2mid",
+      "bytes_original": 50315264,
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "bytes_restore": 50503680,
+      "replay": {
+        "wall": 168.183741,
+        "cpu": 167.810487,
+        "physical_read": 0,
+        "physical_write": 99225600,
+        "logical_read": 109606154,
+        "logical_write": 99255565,
+        "sql": 847,
+        "rss_kib_process_peak": 930440
+      },
+      "restore": {
+        "wall": 6.541418,
+        "cpu": 6.539988,
+        "physical_read": 0,
+        "physical_write": 65536,
+        "logical_read": 11806331,
+        "logical_write": 24752,
+        "sql": 112,
+        "rss_kib_process_peak": 930440
+      },
+      "restart": {
+        "wall": 5.414716,
+        "cpu": 5.413803,
+        "physical_read": 0,
+        "physical_write": 61440,
+        "logical_read": 6346112,
+        "logical_write": 48240,
+        "sql": 0,
+        "rss_kib_process_peak": 412224
+      },
+      "complete_serial": {
+        "wall": 39.366775,
+        "cpu": 39.218316,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 41432765,
+        "logical_write": 0,
+        "sql": 247,
+        "rss_kib_process_peak": 1074848
+      },
+      "warm": {
+        "wall": 0.186918,
+        "cpu": 0.186787,
+        "physical_read": 0,
+        "physical_write": 0,
+        "logical_read": 114,
+        "logical_write": 0,
+        "sql": 13,
+        "rss_kib_process_peak": 1074848
+      }
+    }
+  ]
+}

@@ -1,6 +1,227 @@
 {
-  "at": "2026-12-15T00:36:03.444Z",
+  "at": "2026-12-15T08:07:23.849Z",
+  "method": "Snapshot by PR head. Counts include workflow and app checks returned from this head. Stacked PRs can have different baselines, skipped jobs do not count as passes. A head may include evidence from earlier base refs. No implied merge approval.",
   "pulls": {
+    "2169": {
+      "title": "Integrate native FAX prestart and sporting root with Gen II Saved Draw and direct W7 replay",
+      "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "base": "buuk",
+      "base_sha": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "draft": true,
+      "merged": false,
+      "mergeable": false,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          151780204330,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeQL",
+          151778383254,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151777927715,
+          "failure",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 32,
+        "skipped": 43,
+        "failure": 1
+      },
+      "workflows": [
+        [
+          "Internal Gen II migration and fallback",
+          49324906748,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49324906818,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49324907240,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Overlapping Cross-season Signed",
+          49324907418,
+          "success"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49324907064,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Groups Global Slots",
+          49324906846,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Global Slots",
+          49324907061,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Boundary Targets Browser",
+          49324907489,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Server Tasks Browser",
+          49324906822,
+          "skipped"
+        ],
+        [
+          "Pre-alpha FAX Reference Preparation",
+          49324906740,
+          "skipped"
+        ],
+        [
+          "Native career season and follow acceptance",
+          49324906969,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Week Transition Browser",
+          49324906742,
+          "skipped"
+        ],
+        [
+          "Native Calendar Season Boundary API",
+          49324906830,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Same Parent Restart Browser",
+          49324906774,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Shell Browser",
+          49324906946,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Week 61 Save Boundary Browser",
+          49324906823,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour API Acceptance",
+          49324906931,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49324906990,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Tour Browser",
+          49324906947,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Real Hybrid Second Week Browser",
+          49324906769,
+          "skipped"
+        ],
+        [
+          "Saved Revision Branch Review",
+          49324907323,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Saved Group Edition Browser",
+          49324906805,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Full Simulation Controls Browser",
+          49324906755,
+          "skipped"
+        ],
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49324907413,
+          "success"
+        ],
+        [
+          "Paired MatchEngine Scientific Evidence",
+          49324907428,
+          "success"
+        ],
+        [
+          "Edition Entry Timing",
+          49324906902,
+          "success"
+        ],
+        [
+          "Pre-alpha FAX Gold/Platinum Qualification Geometry",
+          49324907056,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49324906843,
+          "success"
+        ]
+      ],
+      "threads": 74
+    },
+    "2177": {
+      "title": "Gen II · předání fází 3–7, Admin, FAX, archiv kariér a Test Suite 2.2",
+      "head": "038348c85d13369fbbd9b2c5f1c0adb5c29e003b",
+      "base": "buuk",
+      "base_sha": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "draft": false,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152071190055,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeQL",
+          152070368445,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152069977003,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 8,
+        "skipped": 6
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49406518830,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
     "2189": {
       "title": "Phase 6 | Unified Gen II Admin, FAX Finals and private career restore (internal, do not merge)",
       "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
@@ -30,6 +251,36 @@
         "skipped": 42
       },
       "workflows": [
+        [
+          "Fast CI",
+          49352475009,
+          "success"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49352474844,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49352475391,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49352474849,
+          "success"
+        ],
+        [
+          "Gen II hybrid platform acceptance",
+          49352474868,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Overlapping Cross-season Signed",
+          49352474886,
+          "success"
+        ],
         [
           "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
           49352474874,
@@ -126,36 +377,6 @@
           "success"
         ],
         [
-          "Fast CI",
-          49352475009,
-          "success"
-        ],
-        [
-          "Internal Gen II migration and fallback",
-          49352474844,
-          "success"
-        ],
-        [
-          "Pre-alpha Native Two Signed Seasons",
-          49352475391,
-          "success"
-        ],
-        [
-          "Pre-alpha Native Four Editions Consecutive Weeks",
-          49352474849,
-          "success"
-        ],
-        [
-          "Gen II hybrid platform acceptance",
-          49352474868,
-          "success"
-        ],
-        [
-          "Pre-alpha Native Overlapping Cross-season Signed",
-          49352474886,
-          "success"
-        ],
-        [
           "Edition Entry Timing",
           49352475438,
           "success"
@@ -167,6 +388,115 @@
         ]
       ],
       "threads": 79
+    },
+    "2191": {
+      "title": "Gen II · technologická roadmapa, druhá sezona FAX a soukromé úložiště",
+      "head": "81548c45d1650e551aea5a1be91559d00361038b",
+      "base": "buuk",
+      "base_sha": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "draft": false,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152052769497,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeQL",
+          152051316445,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152050822133,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 8,
+        "skipped": 6
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49401110734,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2195": {
+      "title": "Saved inspection | Reduce defensive copy overhead of authenticated private projections",
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "base": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152053990791,
+          "success",
+          "Quality Gate passed"
+        ],
+        [
+          "CodeQL",
+          152053462651,
+          "success",
+          "No new alerts in code changed by this pull request"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          152053035595,
+          "success",
+          "CodeScene PR Check"
+        ]
+      ],
+      "jobs": {
+        "success": 23,
+        "skipped": 20
+      },
+      "workflows": [
+        [
+          "Native Calendar Season Boundary API",
+          49401722677,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Global Slots",
+          49401722548,
+          "skipped"
+        ],
+        [
+          "Saved Revision Branch Review",
+          49401722667,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Full Simulation",
+          49401722957,
+          "skipped"
+        ],
+        [
+          "Pre-alpha Native Groups Global Slots",
+          49401722535,
+          "skipped"
+        ],
+        [
+          "Fast CI",
+          49401722908,
+          "success"
+        ]
+      ],
+      "threads": 0
     },
     "2196": {
       "title": "Gen II Phase 8 · Stream authenticated tournament bytes in cold Admin history",
@@ -278,6 +608,11 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49411351188,
+          "success"
+        ],
+        [
           "Gen II hybrid platform acceptance",
           49411351197,
           "success"
@@ -285,11 +620,6 @@
         [
           "Internal Gen II migration and fallback",
           49411351202,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49411351188,
           "success"
         ]
       ],
@@ -418,6 +748,11 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49413516587,
+          "success"
+        ],
+        [
           "Internal Gen II migration and fallback",
           49413516589,
           "success"
@@ -425,11 +760,6 @@
         [
           "Gen II hybrid platform acceptance",
           49413516605,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49413516587,
           "success"
         ]
       ],
@@ -470,13 +800,13 @@
       },
       "workflows": [
         [
-          "Edition Entry Timing",
-          49412159371,
+          "Fast CI",
+          49412159384,
           "success"
         ],
         [
-          "Fast CI",
-          49412159384,
+          "Edition Entry Timing",
+          49412159371,
           "success"
         ]
       ],
@@ -505,13 +835,13 @@
       },
       "workflows": [
         [
-          "Internal Gen II migration and fallback",
-          49412351767,
+          "Fast CI",
+          49412351771,
           "success"
         ],
         [
-          "Fast CI",
-          49412351771,
+          "Internal Gen II migration and fallback",
+          49412351767,
           "success"
         ]
       ],
@@ -540,6 +870,16 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49412649508,
+          "success"
+        ],
+        [
+          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
+          49412649456,
+          "success"
+        ],
+        [
           "Pre-alpha FAX Reference Preparation",
           49412649428,
           "skipped"
@@ -552,16 +892,6 @@
         [
           "Internal Gen II migration and fallback",
           49412649419,
-          "success"
-        ],
-        [
-          "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
-          49412649456,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49412649508,
           "success"
         ]
       ],
@@ -590,6 +920,11 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49413423896,
+          "success"
+        ],
+        [
           "Gen II hybrid platform acceptance",
           49413423771,
           "success"
@@ -597,11 +932,6 @@
         [
           "Internal Gen II migration and fallback",
           49413423788,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49413423896,
           "success"
         ]
       ],
@@ -630,6 +960,11 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49414781352,
+          "success"
+        ],
+        [
           "Internal Gen II migration and fallback",
           49414781361,
           "success"
@@ -637,11 +972,6 @@
         [
           "Gen II hybrid platform acceptance",
           49414781380,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49414781352,
           "success"
         ]
       ],
@@ -682,6 +1012,11 @@
       },
       "workflows": [
         [
+          "Fast CI",
+          49414839702,
+          "success"
+        ],
+        [
           "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
           49414839722,
           "success"
@@ -689,11 +1024,6 @@
         [
           "Pre-alpha FAX Gold/Platinum Qualification Geometry",
           49414839667,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49414839702,
           "success"
         ]
       ],
@@ -721,6 +1051,11 @@
         "skipped": 32
       },
       "workflows": [
+        [
+          "Fast CI",
+          49415171408,
+          "success"
+        ],
         [
           "Pre-alpha FAX Native 80-Edition Playability Gap Audit",
           49415171247,
@@ -770,11 +1105,6 @@
           "Internal Gen II migration and fallback",
           49415171327,
           "success"
-        ],
-        [
-          "Fast CI",
-          49415171408,
-          "success"
         ]
       ],
       "threads": 0
@@ -797,20 +1127,19 @@
         ]
       ],
       "jobs": {
-        "queued": 1,
-        "skipped": 4,
-        "success": 18
+        "success": 19,
+        "skipped": 4
       },
       "workflows": [
+        [
+          "Fast CI",
+          49415601615,
+          "success"
+        ],
         [
           "Internal Gen II migration and fallback",
           49415601695,
           "success"
-        ],
-        [
-          "Fast CI",
-          49415601615,
-          "queued"
         ]
       ],
       "threads": 0
@@ -833,11 +1162,15 @@
         ]
       ],
       "jobs": {
-        "skipped": 11,
-        "in_progress": 8,
-        "success": 9
+        "success": 18,
+        "skipped": 11
       },
       "workflows": [
+        [
+          "Fast CI",
+          49415775309,
+          "success"
+        ],
         [
           "Pre-alpha Full Simulation Controls Browser",
           49415775268,
@@ -872,11 +1205,6 @@
           "Pre-alpha Full Simulation Boundary Targets Browser",
           49415775188,
           "skipped"
-        ],
-        [
-          "Fast CI",
-          49415775309,
-          "in_progress"
         ]
       ],
       "threads": 0
@@ -899,11 +1227,20 @@
         ]
       ],
       "jobs": {
-        "in_progress": 1,
-        "success": 20,
+        "success": 22,
         "skipped": 18
       },
       "workflows": [
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49416084136,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49416084185,
+          "success"
+        ],
         [
           "Pre-alpha Full Simulation Boundary Targets Browser",
           49416084184,
@@ -943,16 +1280,6 @@
           "Pre-alpha Native Overlapping Cross-season Signed",
           49416084252,
           "success"
-        ],
-        [
-          "Pre-alpha Native Four Editions Consecutive Weeks",
-          49416084136,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49416084185,
-          "in_progress"
         ]
       ],
       "threads": 0
@@ -987,11 +1314,25 @@
         ]
       ],
       "jobs": {
-        "in_progress": 2,
-        "skipped": 14,
-        "success": 23
+        "success": 26,
+        "skipped": 14
       },
       "workflows": [
+        [
+          "Pre-alpha Native Four Editions Consecutive Weeks",
+          49416186538,
+          "success"
+        ],
+        [
+          "Pre-alpha Native Two Signed Seasons",
+          49416186342,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49416186396,
+          "success"
+        ],
         [
           "Native Calendar Season Boundary API",
           49416186212,
@@ -1006,21 +1347,6 @@
           "Pre-alpha Native Tour API Acceptance",
           49416186280,
           "skipped"
-        ],
-        [
-          "Pre-alpha Native Four Editions Consecutive Weeks",
-          49416186538,
-          "success"
-        ],
-        [
-          "Pre-alpha Native Two Signed Seasons",
-          49416186342,
-          "success"
-        ],
-        [
-          "Fast CI",
-          49416186396,
-          "in_progress"
         ]
       ],
       "threads": 0
@@ -1043,9 +1369,8 @@
         ]
       ],
       "jobs": {
-        "skipped": 4,
-        "in_progress": 7,
-        "success": 11
+        "success": 19,
+        "skipped": 4
       },
       "workflows": [
         [
@@ -1056,14 +1381,14 @@
         [
           "Fast CI",
           49420541422,
-          "in_progress"
+          "success"
         ]
       ],
       "threads": 0
     },
     "2218": {
       "title": "Phase 8 · Revalidate closed ranking and submission evidence after SQLite changes",
-      "head": "819d433d357fc3ce72f7c052ec1fb86c925a6eb8",
+      "head": "6926b38db4e91406b55a102b03d08158c1b95186",
       "base": "work/phase8-history-ownership-20261214",
       "base_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
       "draft": true,
@@ -1073,33 +1398,30 @@
       "external": [
         [
           "SonarCloud Code Analysis",
-          152141651226,
-          "failure",
-          "Quality Gate failed"
+          152157969431,
+          "success",
+          "Quality Gate passed"
         ]
       ],
       "jobs": {
-        "queued": 9,
-        "in_progress": 4,
-        "skipped": 4,
-        "success": 7,
-        "failure": 1
+        "success": 22,
+        "skipped": 4
       },
       "workflows": [
         [
-          "Gen II hybrid platform acceptance",
-          49426686057,
+          "Fast CI",
+          49431315060,
           "success"
         ],
         [
           "Internal Gen II migration and fallback",
-          49426686040,
+          49431314898,
           "success"
         ],
         [
-          "Fast CI",
-          49426686042,
-          "queued"
+          "Gen II hybrid platform acceptance",
+          49431314951,
+          "success"
         ]
       ],
       "threads": 0
@@ -1113,24 +1435,110 @@
       "merged": false,
       "mergeable": true,
       "state": "open",
-      "external": [],
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152155170990,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
       "jobs": {
-        "queued": 5
+        "success": 22,
+        "skipped": 4
       },
       "workflows": [
         [
-          "Fast CI",
-          49430511665,
-          "queued"
-        ],
-        [
           "Internal Gen II migration and fallback",
           49430511709,
-          "queued"
+          "success"
         ],
         [
           "Gen II hybrid platform acceptance",
           49430511762,
+          "success"
+        ],
+        [
+          "Fast CI",
+          49430511665,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2230": {
+      "title": "Phase 8 · Ověřit uzavřené edice po Save bez opakovaného výpočtu celé historie",
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "base": "work/phase8-admin-overlap-20261214",
+      "base_sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152360041165,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 4,
+        "in_progress": 13,
+        "success": 5
+      },
+      "workflows": [
+        [
+          "Fast CI",
+          49491509347,
+          "in_progress"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49491509420,
+          "success"
+        ]
+      ],
+      "threads": 0
+    },
+    "2232": {
+      "title": "Phase 8 · Svázat přihlášky W2 s původním potvrzením W1 a oběma uzávěrkami Main",
+      "head": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+      "base": "work/phase8-fax-s2-20261214",
+      "base_sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "state": "open",
+      "external": [
+        [
+          "SonarCloud Code Analysis",
+          152365400400,
+          "success",
+          "Quality Gate passed"
+        ]
+      ],
+      "jobs": {
+        "skipped": 6,
+        "queued": 13,
+        "success": 4,
+        "in_progress": 1
+      },
+      "workflows": [
+        [
+          "Pre-alpha FAX Reference Preparation",
+          49493077524,
+          "skipped"
+        ],
+        [
+          "Internal Gen II migration and fallback",
+          49493077488,
+          "in_progress"
+        ],
+        [
+          "Fast CI",
+          49493077546,
           "queued"
         ]
       ],

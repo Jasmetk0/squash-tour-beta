@@ -33,7 +33,7 @@
   "pair": {
     "run": 49412062325,
     "sha": "9eb05b23e23dc901180f3fa845068329c17be404",
-    "status": "W61 headless and browser passed. Entered S2 W2 after seven matches, unanchored replay running."
+    "status": "Earlier precursor job finished successfully. Results are not acceptance for the later combination."
   },
   "merged": false,
   "authority": {
@@ -100,7 +100,7 @@
     "First W52 profile 49412530153 omitted driver mode. Corrected diagnostic 49413586435.",
     "Saved overlap between 2202 and 2208 in runtime_l5.execute. Both paths required, see 49414325009."
   ],
-  "as_of_utc": "2026-12-15T00:36:54.682Z",
+  "as_of_utc": "2026-12-15T08:05:51.035Z",
   "expanded": {
     "diagnostics": "4c46368e8c1c686f87d425602db9df4a51e0ab69",
     "run": 49416803741,
@@ -131,7 +131,7 @@
         "c55f9b23071dc9417a2f8160ca363ea79d30b29d"
       ]
     },
-    "status": "Combined tests passed. W26 restore passed. In progress.",
+    "status": "Passed. Nine recoveries, W61 Chrome through restart and S2 W1, command line through S2 W2. Independent replay and native/ledger/commands all passed.",
     "resolution": "Keep the 2202 transaction guard and remove the 2208 bypass in runtime_l5.execute. Both exact preimages are checked in the diagnostic.",
     "excludes": [
       2197,
@@ -140,7 +140,12 @@
       2215,
       2194,
       2207
-    ]
+    ],
+    "tree": "395423ebd161cb7407b575d9cfd1efdf4a087dfb",
+    "tests": {
+      "focused": 127,
+      "combined": 250
+    }
   },
   "evidence_sources": {
     "sonar.json": "5d8c0b6f196d3dd59bd791a8afa4cc283f5dfb77",
@@ -204,7 +209,68 @@
     ],
     "notes": [
       "No remote merges. P8_CONTROL and P8_COMBINED are detached trees. Additional compressed verification C only in P8_FRAMES on separate copies.",
-      "Sonar reliability C at 819d433d on #2218 check 152141651226 is under investigation. Distinct from the security finding on buuk."
-    ]
+      "Sonar reliability failed at 819d433d. Test-only change at 6926b38d passed its new check. The separate buuk security rating remains C."
+    ],
+    "status": "Failed (two separately recorded failures). The paired browser and local trials, nine restores, S2 W2 headless and independent replay passed. See acceptance.json.",
+    "tree": "70fc74bd1ce9a05b0d58484e3db55a38e655f686",
+    "recheck": {
+      "run": 49431433000,
+      "job": 152157301358,
+      "sha": "c1caf25d9105af9aae6fffc6ac2b2913b5bbdc5f",
+      "head": "6926b38db4e91406b55a102b03d08158c1b95186",
+      "sonar_check": 152157969431,
+      "combined_tree": "c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+      "files_changed": [
+        "tests/experiment_gen2/test_closed_ranking.py"
+      ],
+      "isolated": 30,
+      "combined": 306,
+      "optional_page": {
+        "pr": 2215,
+        "head": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+        "passed": 32,
+        "tree": "8876b58927d9137b283748add163cb973fc3f083"
+      },
+      "reran_season": false
+    }
+  },
+  "followup": {
+    "admin": {
+      "pr": 2230,
+      "base_pr": 2204,
+      "head": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "contracts": 49491378865,
+      "checks": [
+        45,
+        7
+      ],
+      "migration": 49491509420,
+      "migration_checks": [
+        11,
+        24
+      ],
+      "season_trial": {
+        "run": 49491685286,
+        "driver": "7c3cd7ee950702a283f2ec5ee24ed1e294344159",
+        "status": "in_progress"
+      }
+    },
+    "entry": {
+      "pr": 2232,
+      "base_pr": 2205,
+      "head": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+      "early_trial": {
+        "run": 49492977226,
+        "driver": "2efa08cce0ff60d620134bdfbc3063f110ae81cc",
+        "status": "in_progress"
+      }
+    },
+    "cold_validation_experiment": {
+      "run": 49493691883,
+      "driver": "e46e530657a3bd4cc84c1db35e3551232a60650f",
+      "code": "a4353e1221c4cd50089c6acc84454886727eab67",
+      "status": "pending",
+      "production": false
+    }
   }
 }

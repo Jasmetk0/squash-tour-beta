@@ -39,15 +39,18 @@ CASE = "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_
 JUNCTION = "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction"
 
 
+def subtest_reports(node):
+    for key in sorted(REVIEWED_SUBTESTS.get(node, ())):
+        yield {"kind": "subtest", "node_id": node, "outcome": "passed",
+               "xfail": False, "reviewed_input": key}
+
+
 def reports(node):
     phase, reason = PLANNED_SKIPS.get(node, (None, None))
-    for name in ("setup", "call", "teardown"):
-        if name == "call" and phase == "setup":
-            continue
+    phases = ("setup", "teardown") if phase == "setup" else ("setup", "call", "teardown")
+    for name in phases:
         if name == "call":
-            for key in sorted(REVIEWED_SUBTESTS.get(node, ())):
-                yield {"kind": "subtest", "node_id": node, "outcome": "passed",
-                       "xfail": False, "reviewed_input": key}
+            yield from subtest_reports(node)
         yield {
             "kind": "phase", "phase": name, "node_id": node, "xfail": False,
             "outcome": "skipped" if name == phase else "passed",

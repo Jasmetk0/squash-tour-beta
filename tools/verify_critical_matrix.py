@@ -377,10 +377,7 @@ class CriticalRun:
             if list(phases) != raw_nodes:
                 raise ValueError(f"Incomplete or reordered execution in {path.name}")
         elif self.proof:
-            check_fields(summary, {"cases_with_teardown_report": 0})
-            if phases:
-                raise ValueError("Unexpected execution in the unpartitioned collection")
-            check_collection(nodes)
+            check_collection_report(summary, phases, nodes)
         return raw_nodes, phases, summary
 
     def verify(self, directory, partitions):
@@ -401,6 +398,13 @@ class CriticalRun:
             add_partition(results, nodes, phases)
         compare_selection(set(audit), results)
         return results
+
+
+def check_collection_report(summary, phases, nodes):
+    check_fields(summary, {"cases_with_teardown_report": 0})
+    if phases:
+        raise ValueError("Unexpected execution in the unpartitioned collection")
+    check_collection(nodes)
 
 
 def valid_count(value):

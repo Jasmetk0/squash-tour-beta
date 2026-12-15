@@ -1,0 +1,1493 @@
+{
+  "phase": 8,
+  "level": "L2",
+  "pr": 2204,
+  "base_pr": 2189,
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "candidate": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+  "diagnostic": "d67c7cd5e538eea93d6cadedf0b96ee7d52a89d7",
+  "run": 49420852496,
+  "job": 152120562476,
+  "purpose": "Odlišit cenu samotného potvrzení od čekání při souběhu s ověřením historie. Nezávislá kontrola k běhu 49412263918 na jiném runneru.",
+  "driver": "tools/phase8_admin_overlap.py",
+  "environment": {
+    "os": "Ubuntu 26.04",
+    "python": "3.11.16",
+    "cpu": "Intel Xeon 6973P-C",
+    "logical_cpu": 4,
+    "ram_mib": 15982,
+    "max_readers": 1,
+    "match_workers": 0,
+    "pythonhashseed": 0
+  },
+  "inputs": {
+    "scenario": "FAX S1 W5 → W6 resolve-live-entry",
+    "players": 1000,
+    "closed_editions": 7,
+    "closed_events": 42,
+    "through_revision_rows": 23,
+    "through_commands": 48,
+    "population_seed": 200001,
+    "command_seed": 231,
+    "calendar_weeks": 61,
+    "reference": "docs/diagnostics/gen2_phase6/reference.json",
+    "saved_root": "fff893fb525338faa82b35ff20dcd0513ef4297a126098fffbe444335dd07838",
+    "input_bytes": 50315264,
+    "saved_bytes": 50499584,
+    "live_wal_bytes": 238992
+  },
+  "method": "Skutečné handlery FastAPI bez sítě, nové procesy nad kopiemi téhož SQLite backup. Pořadí A1/B1/B2/A2. V každé čtveřici plain, overlap, mid, warm. Profilování GC pouze během Execute. SQL trace na spojení po otevření. Pořadí příkazů a první příkaz W6 dle stávající fixní diagnostiky.",
+  "modes": {
+    "plain": "Samostatný Execute bez čtení.",
+    "overlap": "Potvrzení zařazeno při začátku dekódování první události.",
+    "mid": "Potvrzení zařazeno při začátku dekódování čtvrté události.",
+    "warm": "Potvrzení výslovně čeká na dokončení historie. Čas zahrnuje záměrné čekání."
+  },
+  "limitations": "Měření obsluhy na jednom runneru, dvě opakování na variantu a režim. Interval queue_plus_execute zahrnuje drobnou režii měření a gc.get_freeze_count mimo Execute, per-process ru_maxrss je dosavadní maximum procesu do konce daného úseku. Fyzické i logické I/O jsou rozdíly /proc/self/io. Tyto kontroly nekryjí nové přehrání ani nový Restore. Totožné údaje před restartem se shodují s prvním měřením obsahujícím replay a Restore.",
+  "proof_columns": "SHA-256 nad kanonickou reprezentací hodnot, source zahrnuje hash původní kopie souboru.",
+  "same_evidence_all_samples": true,
+  "same_evidence_as_first_job": true,
+  "same_sizes_all_samples": true,
+  "proof": {
+    "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+    "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+    "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+    "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+    "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2"
+  },
+  "mean_columns": [
+    "A",
+    "B",
+    "delta_percent"
+  ],
+  "means": {
+    "plain": {
+      "execute.wall": [
+        2.967734,
+        2.954094,
+        -0.46
+      ],
+      "execute.cpu": [
+        2.966057,
+        2.952349,
+        -0.46
+      ],
+      "gc": [
+        0.272322,
+        0.268161,
+        -1.53
+      ],
+      "queue_plus_execute.wall": [
+        3.008662,
+        2.996673,
+        -0.4
+      ],
+      "queue_plus_execute.cpu": [
+        3.006983,
+        2.994923,
+        -0.4
+      ]
+    },
+    "warm": {
+      "execute.wall": [
+        3.065397,
+        3.137272,
+        2.34
+      ],
+      "execute.cpu": [
+        3.06383,
+        3.135365,
+        2.33
+      ],
+      "gc": [
+        0.322555,
+        0.318657,
+        -1.21
+      ],
+      "queue_plus_execute.wall": [
+        28.095996,
+        29.139972,
+        3.72
+      ],
+      "queue_plus_execute.cpu": [
+        28.066935,
+        29.058065,
+        3.53
+      ]
+    },
+    "overlap": {
+      "execute.wall": [
+        3.070432,
+        4.117725,
+        34.11
+      ],
+      "execute.cpu": [
+        3.068577,
+        4.108022,
+        33.87
+      ],
+      "gc": [
+        0.326512,
+        1.201129,
+        267.87
+      ],
+      "queue_plus_execute.wall": [
+        28.479954,
+        4.970676,
+        -82.55
+      ],
+      "queue_plus_execute.cpu": [
+        28.435101,
+        4.960916,
+        -82.55
+      ]
+    },
+    "mid": {
+      "execute.wall": [
+        3.052856,
+        4.579757,
+        50.02
+      ],
+      "execute.cpu": [
+        3.050631,
+        4.572693,
+        49.89
+      ],
+      "gc": [
+        0.315569,
+        1.665213,
+        427.69
+      ],
+      "queue_plus_execute.wall": [
+        26.730731,
+        5.862317,
+        -78.07
+      ],
+      "queue_plus_execute.cpu": [
+        26.695722,
+        5.851618,
+        -78.08
+      ]
+    }
+  },
+  "sample_metric_columns": [
+    "wall",
+    "cpu",
+    "rss_kib_process_peak",
+    "sql",
+    "logical_read",
+    "logical_write",
+    "physical_read",
+    "physical_write"
+  ],
+  "sample_units": [
+    "s",
+    "s",
+    "KiB",
+    "statements",
+    "bytes",
+    "bytes",
+    "bytes",
+    "bytes"
+  ],
+  "gc": "Počty kolekcí generací 0,1,2 a součet trvání v sekundách. before/after obsahují počet objektů v permanentní generaci a přítomnost první historické události ve slabé referenci těsně před a po Execute. released označuje uvolnění sledovaného objektu po návratu z čtení, nikoliv důkaz absence jiných úniků.",
+  "samples": [
+    {
+      "label": "A1plain",
+      "outcome": "plain",
+      "before": [
+        415306,
+        false
+      ],
+      "after": [
+        432479,
+        false
+      ],
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.271335
+      ],
+      "released": true,
+      "active": [
+        0.497673,
+        0.497658,
+        475588,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.417982,
+        1.417907,
+        493028,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        0.000036,
+        0.000035,
+        493028,
+        0,
+        124,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        2.970437,
+        2.969123,
+        495092,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        3.01132,
+        3.010004,
+        495092,
+        26,
+        5258801,
+        5230092,
+        0,
+        5238784
+      ],
+      "save": [
+        0.052463,
+        0.051997,
+        495092,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A1overlap",
+      "outcome": "complete-before-execute",
+      "before": [
+        415342,
+        false
+      ],
+      "after": [
+        433600,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.325585
+      ],
+      "released": true,
+      "active": [
+        0.49668,
+        0.496659,
+        475848,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.412102,
+        1.412044,
+        492116,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        25.44336,
+        25.383363,
+        1084532,
+        54,
+        41337532,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.069773,
+        3.067544,
+        1084532,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        28.554694,
+        28.492464,
+        1084532,
+        80,
+        46596209,
+        5230107,
+        0,
+        5271552
+      ],
+      "save": [
+        0.04745,
+        0.046673,
+        1084532,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A1mid",
+      "outcome": "complete-before-execute",
+      "before": [
+        415342,
+        false
+      ],
+      "after": [
+        433600,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.318421
+      ],
+      "released": true,
+      "active": [
+        0.482951,
+        0.482934,
+        475292,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.396324,
+        1.396265,
+        492464,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        23.982903,
+        23.936322,
+        1086364,
+        51,
+        37622460,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.061487,
+        3.059058,
+        1086364,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        27.086616,
+        27.037603,
+        1086364,
+        77,
+        42881137,
+        5230100,
+        0,
+        5271552
+      ],
+      "save": [
+        0.053341,
+        0.052365,
+        1086364,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A1warm",
+      "outcome": "complete-before-execute",
+      "before": [
+        415338,
+        false
+      ],
+      "after": [
+        433593,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.327566
+      ],
+      "released": true,
+      "active": [
+        0.502884,
+        0.500206,
+        476068,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.417891,
+        1.41349,
+        492232,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        24.931966,
+        24.89814,
+        1087020,
+        54,
+        41337532,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.072417,
+        3.070965,
+        1087020,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        28.046812,
+        28.011531,
+        1087020,
+        80,
+        46596209,
+        5230101,
+        0,
+        5271552
+      ],
+      "save": [
+        0.047832,
+        0.047405,
+        1087020,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B1plain",
+      "outcome": "plain",
+      "before": [
+        415321,
+        false
+      ],
+      "after": [
+        432494,
+        false
+      ],
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.258198
+      ],
+      "released": true,
+      "active": [
+        0.544988,
+        0.541105,
+        478124,
+        7,
+        42120,
+        68296,
+        0,
+        73728
+      ],
+      "preview": [
+        1.429058,
+        1.425012,
+        495268,
+        21,
+        619280,
+        155272,
+        0,
+        167936
+      ],
+      "queue": [
+        0.000035,
+        0.000034,
+        495268,
+        0,
+        124,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        2.929083,
+        2.926985,
+        496300,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        2.971287,
+        2.969188,
+        496300,
+        26,
+        5258801,
+        5230092,
+        0,
+        5238784
+      ],
+      "save": [
+        0.052523,
+        0.051935,
+        496300,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B1overlap",
+      "outcome": "stale-rejected",
+      "before": [
+        415317,
+        true
+      ],
+      "after": [
+        706852,
+        true
+      ],
+      "gc": [
+        [
+          2041,
+          184,
+          15
+        ],
+        1.180386
+      ],
+      "released": true,
+      "active": [
+        0.485735,
+        0.482408,
+        475972,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.481014,
+        1.47763,
+        492176,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        0.847743,
+        0.847682,
+        520412,
+        1,
+        1806460,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        4.160861,
+        4.144991,
+        597880,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        5.060207,
+        5.044274,
+        597880,
+        27,
+        7065137,
+        5230102,
+        0,
+        5238784
+      ],
+      "save": [
+        0.058276,
+        0.053133,
+        597880,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B1mid",
+      "outcome": "stale-rejected",
+      "before": [
+        415317,
+        true
+      ],
+      "after": [
+        1295375,
+        true
+      ],
+      "gc": [
+        [
+          2043,
+          185,
+          7
+        ],
+        1.673292
+      ],
+      "released": true,
+      "active": [
+        0.484171,
+        0.484123,
+        475400,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.397643,
+        1.397487,
+        492848,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        1.22143,
+        1.22131,
+        754132,
+        1,
+        2265212,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        4.679659,
+        4.6725,
+        831028,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        5.977738,
+        5.97045,
+        831028,
+        27,
+        7523889,
+        5230090,
+        0,
+        5238784
+      ],
+      "save": [
+        0.050522,
+        0.049835,
+        831028,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B1warm",
+      "outcome": "complete-before-execute",
+      "before": [
+        416421,
+        false
+      ],
+      "after": [
+        433578,
+        false
+      ],
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.330522
+      ],
+      "released": true,
+      "active": [
+        0.491183,
+        0.48879,
+        474840,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.40806,
+        1.405341,
+        492092,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        26.057237,
+        25.964695,
+        1078416,
+        224,
+        41331776,
+        31163,
+        0,
+        32768
+      ],
+      "execute": [
+        3.235636,
+        3.234176,
+        1078416,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        29.335021,
+        29.24101,
+        1078416,
+        250,
+        46590453,
+        5261274,
+        0,
+        5304320
+      ],
+      "save": [
+        0.052277,
+        0.051688,
+        1078416,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B2plain",
+      "outcome": "plain",
+      "before": [
+        415321,
+        false
+      ],
+      "after": [
+        432494,
+        false
+      ],
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.278124
+      ],
+      "released": true,
+      "active": [
+        0.48953,
+        0.489528,
+        475440,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.427904,
+        1.427844,
+        492884,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        0.000034,
+        0.000033,
+        492884,
+        0,
+        124,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        2.979105,
+        2.977712,
+        494948,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        3.02206,
+        3.020658,
+        494948,
+        26,
+        5258801,
+        5230092,
+        0,
+        5238784
+      ],
+      "save": [
+        0.053316,
+        0.0528,
+        494948,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B2overlap",
+      "outcome": "stale-rejected",
+      "before": [
+        415317,
+        true
+      ],
+      "after": [
+        706852,
+        true
+      ],
+      "gc": [
+        [
+          2041,
+          184,
+          15
+        ],
+        1.221872
+      ],
+      "released": true,
+      "active": [
+        0.514461,
+        0.514431,
+        474936,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.432715,
+        1.432566,
+        492384,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        0.753812,
+        0.753783,
+        520332,
+        1,
+        1806460,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        4.074589,
+        4.071053,
+        597596,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        4.881145,
+        4.877557,
+        597596,
+        27,
+        7065137,
+        5230102,
+        0,
+        5238784
+      ],
+      "save": [
+        0.05281,
+        0.052215,
+        597596,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B2mid",
+      "outcome": "stale-rejected",
+      "before": [
+        415317,
+        true
+      ],
+      "after": [
+        1295375,
+        true
+      ],
+      "gc": [
+        [
+          2043,
+          185,
+          7
+        ],
+        1.657134
+      ],
+      "released": true,
+      "active": [
+        0.485151,
+        0.485115,
+        475272,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.404146,
+        1.399115,
+        492720,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        1.191631,
+        1.184493,
+        754096,
+        1,
+        2265212,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        4.479854,
+        4.472885,
+        830904,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        5.746895,
+        5.732786,
+        830904,
+        27,
+        7523889,
+        5230094,
+        0,
+        5238784
+      ],
+      "save": [
+        0.049565,
+        0.048802,
+        830904,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "B2warm",
+      "outcome": "complete-before-execute",
+      "before": [
+        416421,
+        false
+      ],
+      "after": [
+        433578,
+        false
+      ],
+      "gc": [
+        [
+          2037,
+          185,
+          19
+        ],
+        0.306792
+      ],
+      "released": true,
+      "active": [
+        0.481703,
+        0.481696,
+        476100,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.429624,
+        1.429556,
+        492204,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        25.863433,
+        25.795988,
+        1079508,
+        224,
+        41337532,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.038908,
+        3.036554,
+        1079508,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        28.944922,
+        28.87512,
+        1079508,
+        250,
+        46596209,
+        5230103,
+        0,
+        5271552
+      ],
+      "save": [
+        0.052653,
+        0.051881,
+        1079508,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A2plain",
+      "outcome": "plain",
+      "before": [
+        415306,
+        false
+      ],
+      "after": [
+        432479,
+        false
+      ],
+      "gc": [
+        [
+          2038,
+          184,
+          19
+        ],
+        0.273309
+      ],
+      "released": true,
+      "active": [
+        0.491833,
+        0.487956,
+        475868,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.406574,
+        1.406494,
+        492120,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        0.000037,
+        0.000036,
+        492120,
+        0,
+        124,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        2.965031,
+        2.962991,
+        495076,
+        26,
+        5258427,
+        5229711,
+        0,
+        5238784
+      ],
+      "queue_plus_execute": [
+        3.006004,
+        3.003962,
+        495076,
+        26,
+        5258801,
+        5230092,
+        0,
+        5238784
+      ],
+      "save": [
+        0.051987,
+        0.051553,
+        495076,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A2overlap",
+      "outcome": "complete-before-execute",
+      "before": [
+        415342,
+        false
+      ],
+      "after": [
+        433600,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.32744
+      ],
+      "released": true,
+      "active": [
+        0.487368,
+        0.487355,
+        476040,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.411511,
+        1.411404,
+        492164,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        25.291551,
+        25.265558,
+        1088280,
+        54,
+        41337532,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.071092,
+        3.06961,
+        1088280,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        28.405215,
+        28.377738,
+        1088280,
+        80,
+        46596209,
+        5230107,
+        0,
+        5271552
+      ],
+      "save": [
+        0.04864,
+        0.048212,
+        1088280,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A2mid",
+      "outcome": "complete-before-execute",
+      "before": [
+        415342,
+        false
+      ],
+      "after": [
+        433600,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.312716
+      ],
+      "released": true,
+      "active": [
+        0.488405,
+        0.488352,
+        476160,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.438861,
+        1.438556,
+        492276,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        23.289022,
+        23.27004,
+        1088244,
+        51,
+        37622460,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.044226,
+        3.042205,
+        1088244,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        26.374846,
+        26.35384,
+        1088244,
+        77,
+        42881137,
+        5230099,
+        0,
+        5271552
+      ],
+      "save": [
+        0.04727,
+        0.046472,
+        1088244,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    },
+    {
+      "label": "A2warm",
+      "outcome": "complete-before-execute",
+      "before": [
+        415338,
+        false
+      ],
+      "after": [
+        433593,
+        false
+      ],
+      "gc": [
+        [
+          2035,
+          184,
+          19
+        ],
+        0.317544
+      ],
+      "released": true,
+      "active": [
+        0.487011,
+        0.486986,
+        475948,
+        7,
+        70098,
+        0,
+        0,
+        0
+      ],
+      "preview": [
+        1.434689,
+        1.434637,
+        492368,
+        21,
+        667396,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        25.045319,
+        25.024198,
+        1087004,
+        54,
+        41337532,
+        0,
+        0,
+        0
+      ],
+      "execute": [
+        3.058378,
+        3.056696,
+        1087004,
+        26,
+        5258427,
+        5229711,
+        0,
+        5271552
+      ],
+      "queue_plus_execute": [
+        28.145181,
+        28.122338,
+        1087004,
+        80,
+        46596209,
+        5230102,
+        0,
+        5271552
+      ],
+      "save": [
+        0.053691,
+        0.053077,
+        1087004,
+        28,
+        4222,
+        230720,
+        0,
+        233472
+      ]
+    }
+  ],
+  "conclusion": "Bez souběhu čas Execute nevzrostl. Při souběhu se obsluha příkazu dostala na řadu výrazně dříve. Během Execute zůstaly živé modely rozpracované historie. Velká část dodatečné ceny samotného Execute časově odpovídá garbage collection. Ověřit přínos synchronního uvolnění pozastaveného skenu před zápisem, s kontrolou tokenu a odmítnutím částečné odpovědi."
+}

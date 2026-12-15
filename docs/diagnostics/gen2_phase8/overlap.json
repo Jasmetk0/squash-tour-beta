@@ -1,0 +1,1184 @@
+{
+  "run": 49412263918,
+  "job": 152090441315,
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "candidate": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+  "method": "Linux. FAX 1000 after W5, 42 closed events for 7 editions, one reader. Actual FastAPI handlers on a single event loop with SQLite, no network or Chrome. Queue starts at first event. A completes stale history, B cooperatively yields and rejects obsolete work. The separate complete_serial measurement after restart covers all entries on both arms. No claim of faster execution in isolation. Peak is process HWM.",
+  "units": {
+    "wall": "seconds",
+    "cpu": "seconds",
+    "rss_kib_process_peak": "KiB",
+    "physical_read": "bytes",
+    "physical_write": "bytes",
+    "logical_read": "rchar",
+    "logical_write": "wchar",
+    "sql": "statements"
+  },
+  "host": [
+    "Ubuntu",
+    "Mem: 15700 1251 11498 45 3332 14449",
+    "CPU(s): 4",
+    "Model name: Intel(R) Xeon(R) 6975P-C"
+  ],
+  "columns": [
+    "A",
+    "B",
+    "delta_percent"
+  ],
+  "table": {
+    "open": {
+      "wall": [
+        3.716384,
+        3.671041,
+        -1.220097
+      ],
+      "cpu": [
+        3.715376,
+        3.670144,
+        -1.217427
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        114688,
+        131072,
+        14.285714
+      ],
+      "logical_read": [
+        6216354,
+        6185847.5,
+        -0.490746
+      ],
+      "logical_write": [
+        96840.5,
+        108970.5,
+        12.525751
+      ],
+      "sql": [
+        0,
+        0,
+        null
+      ],
+      "rss_kib_process_peak": [
+        407404,
+        408596,
+        0.292584
+      ]
+    },
+    "active": {
+      "wall": [
+        0.555292,
+        0.552285,
+        -0.541606
+      ],
+      "cpu": [
+        0.553591,
+        0.550847,
+        -0.495493
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        0,
+        36864,
+        null
+      ],
+      "logical_read": [
+        70095,
+        56106,
+        -19.957201
+      ],
+      "logical_write": [
+        0,
+        34148,
+        null
+      ],
+      "sql": [
+        7,
+        7,
+        0
+      ],
+      "rss_kib_process_peak": [
+        476186,
+        476704,
+        0.108781
+      ]
+    },
+    "preview": {
+      "wall": [
+        1.669698,
+        1.653722,
+        -0.95682
+      ],
+      "cpu": [
+        1.669594,
+        1.652446,
+        -1.027076
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        0,
+        83968,
+        null
+      ],
+      "logical_read": [
+        667396,
+        643338,
+        -3.604756
+      ],
+      "logical_write": [
+        0,
+        77636,
+        null
+      ],
+      "sql": [
+        21,
+        21,
+        0
+      ],
+      "rss_kib_process_peak": [
+        492334,
+        493890,
+        0.316046
+      ]
+    },
+    "queue": {
+      "wall": [
+        27.942445,
+        0.839969,
+        -96.993933
+      ],
+      "cpu": [
+        27.901734,
+        0.839917,
+        -96.989732
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        0,
+        0,
+        null
+      ],
+      "logical_read": [
+        41337532,
+        1806460,
+        -95.629976
+      ],
+      "logical_write": [
+        0,
+        0,
+        null
+      ],
+      "sql": [
+        54,
+        1,
+        -98.148148
+      ],
+      "rss_kib_process_peak": [
+        1085870,
+        521860,
+        -51.94084
+      ]
+    },
+    "execute": {
+      "wall": [
+        3.614011,
+        4.565197,
+        26.3194
+      ],
+      "cpu": [
+        3.610456,
+        4.56006,
+        26.30148
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        5271552,
+        5238784,
+        -0.621601
+      ],
+      "logical_read": [
+        5258427,
+        5258427,
+        0
+      ],
+      "logical_write": [
+        5229711,
+        5229711,
+        0
+      ],
+      "sql": [
+        26,
+        26,
+        0
+      ],
+      "rss_kib_process_peak": [
+        1085870,
+        599498,
+        -44.790997
+      ]
+    },
+    "queue_plus_execute": {
+      "wall": [
+        31.556648,
+        5.405351,
+        -82.87096
+      ],
+      "cpu": [
+        31.512378,
+        5.400158,
+        -82.863374
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        5271552,
+        5238784,
+        -0.621601
+      ],
+      "logical_read": [
+        46596209,
+        7065137,
+        -84.837528
+      ],
+      "logical_write": [
+        5230093.5,
+        5230087,
+        -0.000124
+      ],
+      "sql": [
+        80,
+        27,
+        -66.25
+      ],
+      "rss_kib_process_peak": [
+        1085870,
+        599498,
+        -44.790997
+      ]
+    },
+    "save": {
+      "wall": [
+        0.050477,
+        0.055235,
+        9.425085
+      ],
+      "cpu": [
+        0.049991,
+        0.054866,
+        9.753853
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        233472,
+        233472,
+        0
+      ],
+      "logical_read": [
+        4222,
+        4222,
+        0
+      ],
+      "logical_write": [
+        230720,
+        230720,
+        0
+      ],
+      "sql": [
+        28,
+        28,
+        0
+      ],
+      "rss_kib_process_peak": [
+        1085870,
+        599498,
+        -44.790997
+      ]
+    },
+    "restart": {
+      "wall": [
+        3.702161,
+        3.67636,
+        -0.696931
+      ],
+      "cpu": [
+        3.698497,
+        3.675442,
+        -0.623361
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        61440,
+        61440,
+        0
+      ],
+      "logical_read": [
+        6340606,
+        6346495,
+        0.092878
+      ],
+      "logical_write": [
+        48623,
+        48623,
+        0
+      ],
+      "sql": [
+        0,
+        0,
+        null
+      ],
+      "rss_kib_process_peak": [
+        411816,
+        411616,
+        -0.048565
+      ]
+    },
+    "complete_serial": {
+      "wall": [
+        27.651396,
+        27.789606,
+        0.499832
+      ],
+      "cpu": [
+        27.606043,
+        27.704881,
+        0.358034
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        0,
+        16384,
+        null
+      ],
+      "logical_read": [
+        41434440,
+        41429887,
+        -0.010988
+      ],
+      "logical_write": [
+        0,
+        15581.5,
+        null
+      ],
+      "sql": [
+        79,
+        247,
+        212.658228
+      ],
+      "rss_kib_process_peak": [
+        1082988,
+        1075256,
+        -0.713951
+      ]
+    },
+    "warm": {
+      "wall": [
+        0.138479,
+        0.14529,
+        4.918796
+      ],
+      "cpu": [
+        0.138427,
+        0.145151,
+        4.858174
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        0,
+        0,
+        null
+      ],
+      "logical_read": [
+        114,
+        114,
+        0
+      ],
+      "logical_write": [
+        0,
+        0,
+        null
+      ],
+      "sql": [
+        13,
+        13,
+        0
+      ],
+      "rss_kib_process_peak": [
+        1082988,
+        1075256,
+        -0.713951
+      ]
+    },
+    "replay": {
+      "wall": [
+        120.280548,
+        120.580974,
+        0.249772
+      ],
+      "cpu": [
+        120.158497,
+        120.455582,
+        0.247244
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        99225600,
+        99237888,
+        0.012384
+      ],
+      "logical_read": [
+        109606537,
+        109602916.5,
+        -0.003303
+      ],
+      "logical_write": [
+        99255948,
+        99265229.5,
+        0.009351
+      ],
+      "sql": [
+        847,
+        847,
+        0
+      ],
+      "rss_kib_process_peak": [
+        930252,
+        931022,
+        0.082773
+      ]
+    },
+    "restore": {
+      "wall": [
+        4.559713,
+        4.615224,
+        1.217412
+      ],
+      "cpu": [
+        4.558891,
+        4.610883,
+        1.140453
+      ],
+      "physical_read": [
+        0,
+        0,
+        null
+      ],
+      "physical_write": [
+        65536,
+        65536,
+        0
+      ],
+      "logical_read": [
+        11806331,
+        11806331,
+        0
+      ],
+      "logical_write": [
+        24752,
+        24752,
+        0
+      ],
+      "sql": [
+        112,
+        112,
+        0
+      ],
+      "rss_kib_process_peak": [
+        930252,
+        931022,
+        0.082773
+      ]
+    }
+  },
+  "raw": [
+    {
+      "label": "A1",
+      "metrics": {
+        "open": {
+          "wall": 3.734163,
+          "cpu": 3.733175,
+          "physical_read": 0,
+          "physical_write": 167936,
+          "logical_read": 6231387,
+          "logical_write": 145058,
+          "sql": 0,
+          "rss_kib_process_peak": 407404
+        },
+        "active": {
+          "wall": 0.558881,
+          "cpu": 0.55549,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 70095,
+          "logical_write": 0,
+          "sql": 7,
+          "rss_kib_process_peak": 476168
+        },
+        "preview": {
+          "wall": 1.666735,
+          "cpu": 1.666649,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 667396,
+          "logical_write": 0,
+          "sql": 21,
+          "rss_kib_process_peak": 492372
+        },
+        "queue": {
+          "wall": 28.053204,
+          "cpu": 27.999762,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 41337532,
+          "logical_write": 0,
+          "sql": 54,
+          "rss_kib_process_peak": 1086784
+        },
+        "execute": {
+          "wall": 3.585688,
+          "cpu": 3.58447,
+          "physical_read": 0,
+          "physical_write": 5271552,
+          "logical_read": 5258427,
+          "logical_write": 5229711,
+          "sql": 26,
+          "rss_kib_process_peak": 1086784
+        },
+        "queue_plus_execute": {
+          "wall": 31.639099,
+          "cpu": 31.584434,
+          "physical_read": 0,
+          "physical_write": 5271552,
+          "logical_read": 46596209,
+          "logical_write": 5230093,
+          "sql": 80,
+          "rss_kib_process_peak": 1086784
+        },
+        "save": {
+          "wall": 0.05004,
+          "cpu": 0.049686,
+          "physical_read": 0,
+          "physical_write": 233472,
+          "logical_read": 4222,
+          "logical_write": 230720,
+          "sql": 28,
+          "rss_kib_process_peak": 1086784
+        },
+        "restart": {
+          "wall": 3.681356,
+          "cpu": 3.680421,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6340606,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 411752
+        },
+        "complete_serial": {
+          "wall": 27.500705,
+          "cpu": 27.455862,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 41434440,
+          "logical_write": 0,
+          "sql": 79,
+          "rss_kib_process_peak": 1082888
+        },
+        "warm": {
+          "wall": 0.135022,
+          "cpu": 0.134918,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 114,
+          "logical_write": 0,
+          "sql": 13,
+          "rss_kib_process_peak": 1082888
+        },
+        "replay": {
+          "wall": 120.604882,
+          "cpu": 120.474407,
+          "physical_read": 0,
+          "physical_write": 99225600,
+          "logical_read": 109606537,
+          "logical_write": 99255948,
+          "sql": 847,
+          "rss_kib_process_peak": 929788
+        },
+        "restore": {
+          "wall": 4.610935,
+          "cpu": 4.610015,
+          "physical_read": 0,
+          "physical_write": 65536,
+          "logical_read": 11806331,
+          "logical_write": 24752,
+          "sql": 112,
+          "rss_kib_process_peak": 929788
+        }
+      },
+      "proof": {
+        "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+        "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+        "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+        "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+        "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2",
+        "verified": "8f30580fc02e9abdfb9dcecf943edac5f025a504865e058a843be1949821bf2c",
+        "replay": "9da4ba49b39784256673541dbd6b926bdf7fbe32042df34f36dbd6a13c06d4bb",
+        "restored": "9025ac77c23151f983ab2edcf0aeafdffa1308f1b1fc5511ac8389f8d8395680"
+      },
+      "bytes_original": 50315264,
+      "outcome": "complete-before-execute",
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "sql": {
+        "measure": {
+          "SELECT": 171,
+          "PRAGMA": 12,
+          "BEGIN": 2,
+          "INSERT": 5,
+          "COMMIT": 2,
+          "UPDATE": 1,
+          "DELETE": 1
+        },
+        "reopen": {
+          "SELECT": 87,
+          "PRAGMA": 13
+        },
+        "restore": {
+          "SELECT": 1023,
+          "BEGIN": 1,
+          "INSERT": 1,
+          "UPDATE": 1,
+          "COMMIT": 1
+        }
+      },
+      "bytes_restore": 50503680
+    },
+    {
+      "label": "B1",
+      "metrics": {
+        "open": {
+          "wall": 3.631957,
+          "cpu": 3.631239,
+          "physical_read": 0,
+          "physical_write": 200704,
+          "logical_read": 6164485,
+          "logical_write": 169318,
+          "sql": 0,
+          "rss_kib_process_peak": 409880
+        },
+        "active": {
+          "wall": 0.556917,
+          "cpu": 0.554047,
+          "physical_read": 0,
+          "physical_write": 73728,
+          "logical_read": 42117,
+          "logical_write": 68296,
+          "sql": 7,
+          "rss_kib_process_peak": 477316
+        },
+        "preview": {
+          "wall": 1.665612,
+          "cpu": 1.663154,
+          "physical_read": 0,
+          "physical_write": 167936,
+          "logical_read": 619280,
+          "logical_write": 155272,
+          "sql": 21,
+          "rss_kib_process_peak": 495468
+        },
+        "queue": {
+          "wall": 0.843091,
+          "cpu": 0.843047,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 1806460,
+          "logical_write": 0,
+          "sql": 1,
+          "rss_kib_process_peak": 523324
+        },
+        "execute": {
+          "wall": 4.564946,
+          "cpu": 4.56003,
+          "physical_read": 0,
+          "physical_write": 5238784,
+          "logical_read": 5258427,
+          "logical_write": 5229711,
+          "sql": 26,
+          "rss_kib_process_peak": 601136
+        },
+        "queue_plus_execute": {
+          "wall": 5.40821,
+          "cpu": 5.403246,
+          "physical_read": 0,
+          "physical_write": 5238784,
+          "logical_read": 7065137,
+          "logical_write": 5230087,
+          "sql": 27,
+          "rss_kib_process_peak": 601136
+        },
+        "save": {
+          "wall": 0.054989,
+          "cpu": 0.054622,
+          "physical_read": 0,
+          "physical_write": 233472,
+          "logical_read": 4222,
+          "logical_write": 230720,
+          "sql": 28,
+          "rss_kib_process_peak": 601136
+        },
+        "restart": {
+          "wall": 3.644302,
+          "cpu": 3.643383,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6346495,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 411588
+        },
+        "complete_serial": {
+          "wall": 27.850496,
+          "cpu": 27.762787,
+          "physical_read": 0,
+          "physical_write": 32768,
+          "logical_read": 41427009,
+          "logical_write": 31163,
+          "sql": 247,
+          "rss_kib_process_peak": 1073552
+        },
+        "warm": {
+          "wall": 0.146671,
+          "cpu": 0.146393,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 114,
+          "logical_write": 0,
+          "sql": 13,
+          "rss_kib_process_peak": 1073552
+        },
+        "replay": {
+          "wall": 120.986749,
+          "cpu": 120.86151,
+          "physical_read": 0,
+          "physical_write": 99250176,
+          "logical_read": 109599296,
+          "logical_write": 99274511,
+          "sql": 847,
+          "rss_kib_process_peak": 931440
+        },
+        "restore": {
+          "wall": 4.641937,
+          "cpu": 4.634075,
+          "physical_read": 0,
+          "physical_write": 65536,
+          "logical_read": 11806331,
+          "logical_write": 24752,
+          "sql": 112,
+          "rss_kib_process_peak": 931440
+        }
+      },
+      "proof": {
+        "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+        "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+        "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+        "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+        "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2",
+        "verified": "8f30580fc02e9abdfb9dcecf943edac5f025a504865e058a843be1949821bf2c",
+        "replay": "9da4ba49b39784256673541dbd6b926bdf7fbe32042df34f36dbd6a13c06d4bb",
+        "restored": "9025ac77c23151f983ab2edcf0aeafdffa1308f1b1fc5511ac8389f8d8395680"
+      },
+      "bytes_original": 50315264,
+      "outcome": "stale-rejected",
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "sql": {
+        "measure": {
+          "SELECT": 121,
+          "PRAGMA": 10,
+          "BEGIN": 2,
+          "INSERT": 5,
+          "COMMIT": 2,
+          "UPDATE": 1,
+          "DELETE": 1
+        },
+        "reopen": {
+          "SELECT": 199,
+          "PRAGMA": 69
+        },
+        "restore": {
+          "SELECT": 1023,
+          "BEGIN": 1,
+          "INSERT": 1,
+          "UPDATE": 1,
+          "COMMIT": 1
+        }
+      },
+      "bytes_restore": 50503680
+    },
+    {
+      "label": "B2",
+      "metrics": {
+        "open": {
+          "wall": 3.710124,
+          "cpu": 3.709048,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6207210,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 407312
+        },
+        "active": {
+          "wall": 0.547653,
+          "cpu": 0.547648,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 70095,
+          "logical_write": 0,
+          "sql": 7,
+          "rss_kib_process_peak": 476092
+        },
+        "preview": {
+          "wall": 1.641832,
+          "cpu": 1.641738,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 667396,
+          "logical_write": 0,
+          "sql": 21,
+          "rss_kib_process_peak": 492312
+        },
+        "queue": {
+          "wall": 0.836846,
+          "cpu": 0.836787,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 1806460,
+          "logical_write": 0,
+          "sql": 1,
+          "rss_kib_process_peak": 520396
+        },
+        "execute": {
+          "wall": 4.565448,
+          "cpu": 4.56009,
+          "physical_read": 0,
+          "physical_write": 5238784,
+          "logical_read": 5258427,
+          "logical_write": 5229711,
+          "sql": 26,
+          "rss_kib_process_peak": 597860
+        },
+        "queue_plus_execute": {
+          "wall": 5.402492,
+          "cpu": 5.397071,
+          "physical_read": 0,
+          "physical_write": 5238784,
+          "logical_read": 7065137,
+          "logical_write": 5230087,
+          "sql": 27,
+          "rss_kib_process_peak": 597860
+        },
+        "save": {
+          "wall": 0.05548,
+          "cpu": 0.055111,
+          "physical_read": 0,
+          "physical_write": 233472,
+          "logical_read": 4222,
+          "logical_write": 230720,
+          "sql": 28,
+          "rss_kib_process_peak": 597860
+        },
+        "restart": {
+          "wall": 3.708418,
+          "cpu": 3.707501,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6346495,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 411644
+        },
+        "complete_serial": {
+          "wall": 27.728717,
+          "cpu": 27.646976,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 41432765,
+          "logical_write": 0,
+          "sql": 247,
+          "rss_kib_process_peak": 1076960
+        },
+        "warm": {
+          "wall": 0.14391,
+          "cpu": 0.14391,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 114,
+          "logical_write": 0,
+          "sql": 13,
+          "rss_kib_process_peak": 1076960
+        },
+        "replay": {
+          "wall": 120.1752,
+          "cpu": 120.049654,
+          "physical_read": 0,
+          "physical_write": 99225600,
+          "logical_read": 109606537,
+          "logical_write": 99255948,
+          "sql": 847,
+          "rss_kib_process_peak": 930604
+        },
+        "restore": {
+          "wall": 4.588511,
+          "cpu": 4.587691,
+          "physical_read": 0,
+          "physical_write": 65536,
+          "logical_read": 11806331,
+          "logical_write": 24752,
+          "sql": 112,
+          "rss_kib_process_peak": 930604
+        }
+      },
+      "proof": {
+        "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+        "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+        "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+        "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+        "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2",
+        "verified": "8f30580fc02e9abdfb9dcecf943edac5f025a504865e058a843be1949821bf2c",
+        "replay": "9da4ba49b39784256673541dbd6b926bdf7fbe32042df34f36dbd6a13c06d4bb",
+        "restored": "9025ac77c23151f983ab2edcf0aeafdffa1308f1b1fc5511ac8389f8d8395680"
+      },
+      "bytes_original": 50315264,
+      "outcome": "stale-rejected",
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "sql": {
+        "measure": {
+          "SELECT": 121,
+          "PRAGMA": 10,
+          "BEGIN": 2,
+          "INSERT": 5,
+          "COMMIT": 2,
+          "UPDATE": 1,
+          "DELETE": 1
+        },
+        "reopen": {
+          "SELECT": 199,
+          "PRAGMA": 69
+        },
+        "restore": {
+          "SELECT": 1023,
+          "BEGIN": 1,
+          "INSERT": 1,
+          "UPDATE": 1,
+          "COMMIT": 1
+        }
+      },
+      "bytes_restore": 50503680
+    },
+    {
+      "label": "A2",
+      "metrics": {
+        "open": {
+          "wall": 3.698605,
+          "cpu": 3.697576,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6201321,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 407404
+        },
+        "active": {
+          "wall": 0.551704,
+          "cpu": 0.551691,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 70095,
+          "logical_write": 0,
+          "sql": 7,
+          "rss_kib_process_peak": 476204
+        },
+        "preview": {
+          "wall": 1.672661,
+          "cpu": 1.672539,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 667396,
+          "logical_write": 0,
+          "sql": 21,
+          "rss_kib_process_peak": 492296
+        },
+        "queue": {
+          "wall": 27.831685,
+          "cpu": 27.803707,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 41337532,
+          "logical_write": 0,
+          "sql": 54,
+          "rss_kib_process_peak": 1084956
+        },
+        "execute": {
+          "wall": 3.642334,
+          "cpu": 3.636443,
+          "physical_read": 0,
+          "physical_write": 5271552,
+          "logical_read": 5258427,
+          "logical_write": 5229711,
+          "sql": 26,
+          "rss_kib_process_peak": 1084956
+        },
+        "queue_plus_execute": {
+          "wall": 31.474197,
+          "cpu": 31.440322,
+          "physical_read": 0,
+          "physical_write": 5271552,
+          "logical_read": 46596209,
+          "logical_write": 5230094,
+          "sql": 80,
+          "rss_kib_process_peak": 1084956
+        },
+        "save": {
+          "wall": 0.050914,
+          "cpu": 0.050295,
+          "physical_read": 0,
+          "physical_write": 233472,
+          "logical_read": 4222,
+          "logical_write": 230720,
+          "sql": 28,
+          "rss_kib_process_peak": 1084956
+        },
+        "restart": {
+          "wall": 3.722967,
+          "cpu": 3.716573,
+          "physical_read": 0,
+          "physical_write": 61440,
+          "logical_read": 6340606,
+          "logical_write": 48623,
+          "sql": 0,
+          "rss_kib_process_peak": 411880
+        },
+        "complete_serial": {
+          "wall": 27.802087,
+          "cpu": 27.756223,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 41434440,
+          "logical_write": 0,
+          "sql": 79,
+          "rss_kib_process_peak": 1083088
+        },
+        "warm": {
+          "wall": 0.141936,
+          "cpu": 0.141935,
+          "physical_read": 0,
+          "physical_write": 0,
+          "logical_read": 114,
+          "logical_write": 0,
+          "sql": 13,
+          "rss_kib_process_peak": 1083088
+        },
+        "replay": {
+          "wall": 119.956213,
+          "cpu": 119.842587,
+          "physical_read": 0,
+          "physical_write": 99225600,
+          "logical_read": 109606537,
+          "logical_write": 99255948,
+          "sql": 847,
+          "rss_kib_process_peak": 930716
+        },
+        "restore": {
+          "wall": 4.508492,
+          "cpu": 4.507767,
+          "physical_read": 0,
+          "physical_write": 65536,
+          "logical_read": 11806331,
+          "logical_write": 24752,
+          "sql": 112,
+          "rss_kib_process_peak": 930716
+        }
+      },
+      "proof": {
+        "source": "96797a62691b409e4de752e8dcd6ce5a99c702ecf1632c5a40aa6a9a125356ec",
+        "preview": "54329ec7eeb9c006100d41860cc7222f40b95625c801291e985fcb3a97a0e7f0",
+        "result": "5fcef9b1243f9de31d463d2dfb208913f8817613c61f0e4bb0eceab226ae1b10",
+        "committed": "d890e3efe4109119ba26bc4c4944772ae7e4db57df603e5301d1afa54bd9a8e4",
+        "lineage": "3becc1ef9c2acf26157f38529c9ba267c77a639cea8af96c1630099e0e22faf2",
+        "verified": "8f30580fc02e9abdfb9dcecf943edac5f025a504865e058a843be1949821bf2c",
+        "replay": "9da4ba49b39784256673541dbd6b926bdf7fbe32042df34f36dbd6a13c06d4bb",
+        "restored": "9025ac77c23151f983ab2edcf0aeafdffa1308f1b1fc5511ac8389f8d8395680"
+      },
+      "bytes_original": 50315264,
+      "outcome": "complete-before-execute",
+      "bytes_wal": 238992,
+      "bytes_saved": 50499584,
+      "sql": {
+        "measure": {
+          "SELECT": 171,
+          "PRAGMA": 12,
+          "BEGIN": 2,
+          "INSERT": 5,
+          "COMMIT": 2,
+          "UPDATE": 1,
+          "DELETE": 1
+        },
+        "reopen": {
+          "SELECT": 87,
+          "PRAGMA": 13
+        },
+        "restore": {
+          "SELECT": 1023,
+          "BEGIN": 1,
+          "INSERT": 1,
+          "UPDATE": 1,
+          "COMMIT": 1
+        }
+      },
+      "bytes_restore": 50503680
+    }
+  ]
+}

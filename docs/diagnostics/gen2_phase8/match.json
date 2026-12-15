@@ -1,0 +1,1520 @@
+{
+  "phase": 8,
+  "area": "MatchEngine / L5 slot encoding",
+  "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "pr": 2199,
+  "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+  "production_files": [
+    "src/beta_engine/experiment_gen2/slot_encoding.py"
+  ],
+  "tests": {
+    "short_linux": {
+      "run": 49411060908,
+      "job": 152086165826,
+      "passed": 34,
+      "seconds": 172.42
+    },
+    "portability": {
+      "run": 49411760845,
+      "harness": "eb04fe38f508372de253f8ec3142fb41469519e4",
+      "windows": {
+        "job": 152088676834,
+        "host": "Windows Server 2022 AMD64 guest, AMD EPYC 9V45, 2 cores / 4 logical, RAM and disk not established, not the reference PC",
+        "python": "3.12.10",
+        "passed": [
+          13,
+          1,
+          5
+        ]
+      },
+      "arm": {
+        "job": 152088677428,
+        "host": "Ubuntu 24.04 ARM64",
+        "python": "3.11.16",
+        "passed": [
+          13,
+          1,
+          5
+        ]
+      },
+      "checks": [
+        "canonical writer ABI and parity",
+        "recovery, hybrid handoff and audit",
+        "internal HTTP, slot checks, Save, restart and full audit with writer verify"
+      ]
+    },
+    "internal": {
+      "run": 49411491643,
+      "job": 152087710534,
+      "passed": [
+        11,
+        25
+      ]
+    },
+    "fast": {
+      "run": 49411491691,
+      "status": "success",
+      "successful_shards": 13,
+      "aggregate": 152119467110,
+      "distinct_nodes": 5396,
+      "passed": 5391,
+      "skipped": 5,
+      "overlaps": 0,
+      "outcomes_sha256": "02c427697a30fb61a09442e98e43de6b5a938482c87ec4950c5d0e71ddd4758b"
+    }
+  },
+  "change": "Join verified canonical fragments once per checkpoint or ledger pass. No changes to match simulation, validation, seeds, default runtime, native writer or persistent format.",
+  "profiling": [
+    {
+      "level": "L5",
+      "run": 49410111634,
+      "job": 152082765122,
+      "harness": "7d2196171ce6a662feb24a4bbb590216080c59e2",
+      "python": "3.11.16",
+      "writer": "off",
+      "work": "scripts/benchmark_match_engine.py set (24 production snapshots)",
+      "wall_s": [
+        2.403,
+        2.615
+      ],
+      "cpu_s": [
+        2.403,
+        2.614
+      ],
+      "profiled_wall_s": 3.968,
+      "created_events": 6667,
+      "canonical_hash_calls": 13334,
+      "rng_derive_calls": 81959,
+      "profiled_match_engine_s": 3.683,
+      "digest": "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4"
+    },
+    {
+      "level": "L5",
+      "run": 49410324180,
+      "job": 152083500504,
+      "harness": "4d8af86a6477ad1a1677500b883a051caab5ab45",
+      "python": "3.11.16",
+      "writer": "on",
+      "work": "256 players, W52, 8 × 8, 3 weeks. cProfile on segment process, no replay",
+      "commands": 66,
+      "saves": 50,
+      "matches": 62,
+      "slots": 5,
+      "compositions": 10,
+      "wall_inside_weeks_s": 21.461,
+      "profiled_slot_apply_s": 14.718,
+      "profiled_match_engine_s": 11.414,
+      "profiled_control_rally_s": 4.581,
+      "profiled_composition_s": 1.557,
+      "profiled_json_guards_s": 1.168,
+      "native_writer_calls": 44946,
+      "peak_parent_kib": 582764,
+      "notes": "Nested, instrumented costs. Guard total includes capture. Different runners and workloads. Initial host metadata probe 49409978835 stopped before measurement because no cgroup v2 files existed."
+    }
+  ],
+  "ipc": {
+    "level": "L2",
+    "run": 49411347595,
+    "job": 152087183758,
+    "harness": "8a6171adb8f54eec355ada012fc0b1a82bbd21ba",
+    "host": [
+      "Successfully set up CPython (3.11.16)",
+      "CPU(s):                                  4",
+      "Model name:                              Intel(R) Xeon(R) 6975P-C",
+      "Thread(s) per core:                      2",
+      "Core(s) per socket:                      2",
+      "MemTotal:       16077528 kB"
+    ],
+    "order": [
+      0,
+      2,
+      4,
+      4,
+      2,
+      0
+    ],
+    "batch_sizes": [
+      24,
+      1,
+      2,
+      8,
+      24
+    ],
+    "writer": "on",
+    "scope": "Fresh processes per trial, pool reused across five batches. First 24 include spawn. Exact MatchInputSnapshot and MatchResult JSON. End-to-end CPU includes startup, input preparation and proof hashing. Batch wall excludes proof, setup and shutdown. Sampled tree RSS at ~100 ms may miss peaks and count shared pages twice. Payload excludes framing. No SQLite or L5 commands in IPC experiment.",
+    "fingerprints": [
+      "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4",
+      "7eb7e46f6d7c725b63216e731ebd290267e3ae6ac04228418562b606ee6a03a8",
+      "957bb40c53ba132a76ebd48ee5ea586f6c9908372af3e09bb042a09519507a6d",
+      "0243f344469606b5e0a91c3dc214ccc54e8acb136df70be3cd9aa01aef89215c",
+      "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4"
+    ],
+    "tx_per_batch": [
+      207657,
+      8644,
+      17301,
+      69131,
+      207657
+    ],
+    "rx_per_batch": [
+      18571356,
+      898821,
+      2047327,
+      6939431,
+      18571356
+    ],
+    "means": [
+      {
+        "workers": 0,
+        "wall_per_batch": [
+          2.233074,
+          0.090033,
+          0.204022,
+          0.76532,
+          2.15135
+        ],
+        "parent_cpu_per_batch": [
+          2.232942,
+          0.089933,
+          0.203957,
+          0.765195,
+          2.150892
+        ],
+        "validation_cpu_per_batch": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_parent_mib": 170.94140625,
+        "peak_tree_mib": 169.4375,
+        "total_cpu": 7.0605787079999995
+      },
+      {
+        "workers": 2,
+        "wall_per_batch": [
+          1.974599,
+          0.126305,
+          0.170279,
+          0.537827,
+          1.59002
+        ],
+        "parent_cpu_per_batch": [
+          1.379217,
+          0.029998,
+          0.069125,
+          0.362944,
+          1.244486
+        ],
+        "validation_cpu_per_batch": [
+          1.355159,
+          0.028197,
+          0.065726,
+          0.354073,
+          1.222312
+        ],
+        "peak_parent_mib": 201.25390625,
+        "peak_tree_mib": 326.96875,
+        "total_cpu": 11.566245481500001
+      },
+      {
+        "workers": 4,
+        "wall_per_batch": [
+          2.007944,
+          0.127484,
+          0.173614,
+          0.526376,
+          1.5282
+        ],
+        "parent_cpu_per_batch": [
+          1.341517,
+          0.030036,
+          0.073915,
+          0.332841,
+          1.284858
+        ],
+        "validation_cpu_per_batch": [
+          1.328032,
+          0.028227,
+          0.070386,
+          0.324773,
+          1.277604
+        ],
+        "peak_parent_mib": 202.236328125,
+        "peak_tree_mib": 441.48828125,
+        "total_cpu": 14.4430628215
+      }
+    ],
+    "raw": [
+      {
+        "n": 0,
+        "peak_parent_kib": 175072,
+        "tree_peak_kib": 173456,
+        "parent_cpu": 7.207435875,
+        "worker_cpu": 0,
+        "batches_wall": [
+          2.316038,
+          0.089917,
+          0.203455,
+          0.76675,
+          2.158574
+        ]
+      },
+      {
+        "n": 2,
+        "peak_parent_kib": 205644,
+        "tree_peak_kib": 335288,
+        "parent_cpu": 4.635345368,
+        "worker_cpu": 6.860024,
+        "batches_wall": [
+          1.96856,
+          0.12495,
+          0.170231,
+          0.55344,
+          1.530996
+        ]
+      },
+      {
+        "n": 4,
+        "peak_parent_kib": 205804,
+        "tree_peak_kib": 452992,
+        "parent_cpu": 4.713187297,
+        "worker_cpu": 9.651627,
+        "batches_wall": [
+          1.961125,
+          0.127328,
+          0.172557,
+          0.533263,
+          1.512561
+        ]
+      },
+      {
+        "n": 4,
+        "peak_parent_kib": 208376,
+        "tree_peak_kib": 451176,
+        "parent_cpu": 4.854443346,
+        "worker_cpu": 9.666868,
+        "batches_wall": [
+          2.054763,
+          0.12764,
+          0.174672,
+          0.519489,
+          1.543839
+        ]
+      },
+      {
+        "n": 2,
+        "peak_parent_kib": 206524,
+        "tree_peak_kib": 334344,
+        "parent_cpu": 4.951106595,
+        "worker_cpu": 6.686015,
+        "batches_wall": [
+          1.980637,
+          0.127661,
+          0.170327,
+          0.522214,
+          1.649045
+        ]
+      },
+      {
+        "n": 0,
+        "peak_parent_kib": 175016,
+        "tree_peak_kib": 173552,
+        "parent_cpu": 6.913721541,
+        "worker_cpu": 0,
+        "batches_wall": [
+          2.150111,
+          0.090149,
+          0.204589,
+          0.763891,
+          2.144126
+        ]
+      }
+    ],
+    "decision": "Do not enable a match pool globally. The warm 24-match batch accelerated but aggregate CPU and simultaneous RSS rose. One-match latency worsened. Original #2189 has no active match pool."
+  },
+  "benchmarks": {
+    "method": "Pinned tools/gen2_controlled_bench/matrix.py and segment.py with diagnostic child and Restore wrapper. B = #2189, S = #2199. BSSB. Prepare a single native HTTP/SQLite source per scenario. Verify every private copy by SHA-256. One process for play and Save, another for restart and replay_audit(from_anchor=False). Separate Restore to penultimate week and reopen. Both runtimes G2_L5/G2_SHARE/G2_INCR/G2_K27/G2_SERIAL_RESULT_BYTES=1, G2_CPP_CANONICAL=on, PYTHONHASHSEED=0, no slot pool or row sharing. W52 synthetic schedule from #2096, seed 231. Technical Run IDs belong to the prepared fixture; do not compare absolute times across scenarios.",
+    "integrity": "matrix.compare(roots=True) compares all ordered command, preview and result digests, match JSON, inspection and logical history, every Saved identity and root. After Restore, reopen and compare checkpoint, Tour, lifecycle and health and new root against all arms. Database lengths are not evidence of physical file equality.",
+    "metrics": "Means are [B, S, percent change]. Seconds and MiB, bytes elsewhere. Total includes process startup, cold reopen, Save, replay, proof and timing instrumentation, excludes source prep and Restore. Parent/child CPU from process_time and reaped descendants. Peak tree RSS sampled ~100ms, shared pages counted repeatedly, parent high water from getrusage. DB+WAL sampled at week boundaries. /proc/self/io includes interpreter, file cache and harness I/O. Logical OS char counters are separate from logical L5Store blob counters. Store counters sampled before Driver.close and exclude separate audit store. Zero physical read means kernel did not charge storage reads, not absence of database reads.",
+    "short": {
+      "level": "L2",
+      "run": 49411060908,
+      "job": 152086165826,
+      "harness": "0667b2176f0a7db0f9504bf30b313d32f7f9b9be",
+      "input": {
+        "args": {
+          "order": "BSSB",
+          "population": 64,
+          "width": 52,
+          "editions": 4,
+          "size": 8,
+          "weeks": 3,
+          "block": 3
+        },
+        "pins": {
+          "original": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "integrated": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e"
+        },
+        "sha256": "e3a66584da34116fb5bca4b6fe7a07bcd6575c97e2cda66ec9adfaabbc90fd95",
+        "bytes": 557056,
+        "harness": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+        "segment": "8c1cccc290137b38c68534f996589021df2dd8d744e5507242337e7ce1b2d1b2",
+        "native_fixture": "b0d0ba7ecf23e2d77d8f951a808f741fa348eb6f203e30fd9fef8cf17d1b8dbc",
+        "python": "3.11.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "sqlite": "3.46.1",
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_model": "model name\t: AMD EPYC 9V45 96-Core Processor",
+        "deps": {
+          "sqlalchemy": "2.1.6",
+          "pydantic": "2.14.2",
+          "pydantic-core": "2.50.2",
+          "fastapi": "0.162.0",
+          "pytest": "9.2.0"
+        }
+      },
+      "means": {
+        "total": [
+          17.51023,
+          17.34676,
+          -0.934
+        ],
+        "cpu": [
+          15.44911,
+          15.25847,
+          -1.234
+        ],
+        "opening": [
+          0.84332,
+          0.78286,
+          -7.169
+        ],
+        "restart": [
+          0.80832,
+          0.80262,
+          -0.706
+        ],
+        "play": [
+          4.09638,
+          3.9357,
+          -3.923
+        ],
+        "slots": [
+          3.0891,
+          2.9435,
+          -4.713
+        ],
+        "preview": [
+          0.26617,
+          0.27028,
+          1.545
+        ],
+        "execute": [
+          3.36501,
+          3.21463,
+          -4.469
+        ],
+        "inspect": [
+          0.02208,
+          0.01992,
+          -9.796
+        ],
+        "save": [
+          0.31041,
+          0.30603,
+          -1.41
+        ],
+        "replay": [
+          4.37937,
+          4.38038,
+          0.023
+        ],
+        "restore": [
+          1.15359,
+          1.15661,
+          0.262
+        ],
+        "restore_cpu": [
+          1.15272,
+          1.15551,
+          0.242
+        ],
+        "parent_hwm_mib": [
+          403.08984,
+          403.91016,
+          0.204
+        ],
+        "tree_peak_mib": [
+          403.25781,
+          404.30078,
+          0.259
+        ],
+        "play_tree_mib": [
+          379.72461,
+          376.67969,
+          -0.802
+        ],
+        "db_wal": [
+          8152344,
+          8152344,
+          0
+        ],
+        "db": [
+          3993600,
+          3993600,
+          0
+        ],
+        "read": [
+          0,
+          0,
+          null
+        ],
+        "write": [
+          9242624,
+          9179136,
+          -0.687
+        ],
+        "logical_read": [
+          64804346.5,
+          64822834,
+          0.029
+        ],
+        "logical_write": [
+          8968883,
+          8913425,
+          -0.618
+        ],
+        "blobs_read": [
+          58,
+          58,
+          0
+        ],
+        "blobs_written": [
+          261,
+          261,
+          0
+        ],
+        "compositions": [
+          10,
+          10,
+          0
+        ]
+      },
+      "raw": [
+        {
+          "trial": "1B",
+          "arm": "B",
+          "times": {
+            "inspect": 0.021935618000043178,
+            "preview": 0.267612523999901,
+            "execute": 3.362198139000043,
+            "next-slot": 3.0922599729999547,
+            "save": 0.30762208200025043,
+            "confirm-result": 0.13977364899994882,
+            "create-edition": 0.03931954000006499,
+            "transition": 0.20106266499988124,
+            "submit": 0.10427892199999178,
+            "approve": 0.024500205000094866,
+            "draw": 0.028615709000007428
+          },
+          "replay": 4.305147515999977,
+          "total_wall": 17.321572496999977,
+          "parent_cpu": 15.257399027999998,
+          "child_cpu": 0.001367,
+          "parent_hwm_kib": 412732,
+          "tree_peak_kib": 412960,
+          "initial_open": 0.8668862260000196,
+          "cold_reopen": [
+            0.7912977080000019
+          ],
+          "play_wall": 4.093576001999963,
+          "io": {
+            "rchar": 64785706,
+            "wchar": 9024346,
+            "syscr": 6401,
+            "syscw": 3488,
+            "read_bytes": 0,
+            "write_bytes": 9306112,
+            "cancelled_write_bytes": 98304
+          },
+          "restore": {
+            "wall": 1.1678956160000098,
+            "cpu": 1.1669618860000002
+          }
+        },
+        {
+          "trial": "2S",
+          "arm": "S",
+          "times": {
+            "inspect": 0.020034154000086346,
+            "preview": 0.28958595300025536,
+            "execute": 3.234052269999893,
+            "next-slot": 2.9561468170000467,
+            "save": 0.31026986499995246,
+            "confirm-result": 0.14443944499998906,
+            "create-edition": 0.04676112900011731,
+            "transition": 0.226729166000041,
+            "submit": 0.09887573599996813,
+            "approve": 0.02327782100002196,
+            "draw": 0.027408108999964043
+          },
+          "replay": 4.3761803029999555,
+          "total_wall": 17.33113250399998,
+          "parent_cpu": 15.255380551,
+          "child_cpu": 0.00136,
+          "parent_hwm_kib": 413472,
+          "tree_peak_kib": 413980,
+          "initial_open": 0.7618115119999516,
+          "cold_reopen": [
+            0.7945332609999696
+          ],
+          "play_wall": 3.9808559480000554,
+          "io": {
+            "rchar": 64822834,
+            "wchar": 8913424,
+            "syscr": 6401,
+            "syscw": 3481,
+            "read_bytes": 0,
+            "write_bytes": 9179136,
+            "cancelled_write_bytes": 98304
+          },
+          "restore": {
+            "wall": 1.1204980530000057,
+            "cpu": 1.11928822
+          }
+        },
+        {
+          "trial": "3S",
+          "arm": "S",
+          "times": {
+            "inspect": 0.019800978999967356,
+            "preview": 0.2509788989997901,
+            "execute": 3.1952012590000436,
+            "next-slot": 2.930846178999957,
+            "save": 0.3017912600000727,
+            "confirm-result": 0.13281280499995773,
+            "create-edition": 0.03851413199993203,
+            "transition": 0.1958639099999573,
+            "submit": 0.09841533900004151,
+            "approve": 0.02250525900001321,
+            "draw": 0.027222533999974985
+          },
+          "replay": 4.384585077999986,
+          "total_wall": 17.36237884199994,
+          "parent_cpu": 15.258815463000001,
+          "child_cpu": 0.001375,
+          "parent_hwm_kib": 413736,
+          "tree_peak_kib": 414028,
+          "initial_open": 0.8039120480000292,
+          "cold_reopen": [
+            0.8106995489999917
+          ],
+          "play_wall": 3.890540761000011,
+          "io": {
+            "rchar": 64822834,
+            "wchar": 8913426,
+            "syscr": 6401,
+            "syscw": 3481,
+            "read_bytes": 0,
+            "write_bytes": 9179136,
+            "cancelled_write_bytes": 98304
+          },
+          "restore": {
+            "wall": 1.192723466000018,
+            "cpu": 1.1917292670000001
+          }
+        },
+        {
+          "trial": "4B",
+          "arm": "B",
+          "times": {
+            "inspect": 0.02222532900003671,
+            "preview": 0.2647267720003015,
+            "execute": 3.3678227890000016,
+            "next-slot": 3.0859413080000877,
+            "save": 0.3131911620000096,
+            "confirm-result": 0.14669786799998974,
+            "create-edition": 0.04167009900015728,
+            "transition": 0.20550124399989045,
+            "submit": 0.10227503400005844,
+            "approve": 0.023521099000049617,
+            "draw": 0.026942909000069903
+          },
+          "replay": 4.4535981520000405,
+          "total_wall": 17.698879965000003,
+          "parent_cpu": 15.638033773,
+          "child_cpu": 0.001425,
+          "parent_hwm_kib": 412796,
+          "tree_peak_kib": 412912,
+          "initial_open": 0.8197589149999658,
+          "cold_reopen": [
+            0.8253492800000117
+          ],
+          "play_wall": 4.099191140000016,
+          "io": {
+            "rchar": 64822987,
+            "wchar": 8913420,
+            "syscr": 6401,
+            "syscw": 3481,
+            "read_bytes": 0,
+            "write_bytes": 9179136,
+            "cancelled_write_bytes": 98304
+          },
+          "restore": {
+            "wall": 1.1392815350000092,
+            "cpu": 1.138487803
+          }
+        }
+      ],
+      "prepare_s": 49.026,
+      "interpretation": "Both slot time pairs improved. One total wall time pair was marginally slower. Peak RSS including replay rose 0.26%.",
+      "shared": {
+        "first": [
+          0,
+          4
+        ],
+        "end": [
+          0,
+          7
+        ],
+        "commands": 38,
+        "saves": 30,
+        "matches": 34,
+        "db_bytes": 3993600,
+        "peak_db_wal_bytes": 8152344,
+        "proof": "6d89652d7cf7eb3f224facb7b665ad7637909b88a9dac88034d32d0f1032f19e",
+        "db": [
+          {
+            "blobs_read": 58,
+            "blobs_written": 261,
+            "bloom_positive": 0,
+            "bytes_read": 3216359,
+            "bytes_written": 3148474,
+            "headers_read": 31,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 5
+          },
+          {
+            "blobs_read": 50,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 3258516,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        ],
+        "writer": {
+          "calls": 22312,
+          "bytes": 96669063,
+          "composed_slots": 10,
+          "reused_results": 68
+        },
+        "restore_root": "1e845e80068372290998ff6dbf6a0409d2ee3867874d68ace538b15f6d37622b",
+        "restore_logical": {
+          "head": "phase8-restore",
+          "cp": "b3e10613acf1d6dc54f172d1de6032814ca6dfe5be6230b52bf6d9669b6d5225",
+          "tour": "b712f3926920131a5f64f4fbdbbf9d22d617e24081a610ff3d2d5ac6662caaa6",
+          "week": [
+            0,
+            6
+          ],
+          "events": 6,
+          "receipts": 25,
+          "history": {
+            "lifecycle.states": [
+              6,
+              "d4195d3f5d72a2ed77c9c1e1697e6e1a4b8c36867880777ad7e93927b9c926b8"
+            ],
+            "health.states": [
+              6,
+              "3fab0b31b40504f81c6ca503a1ae3dd919a7199079eec29ddb475a095ee8273f"
+            ]
+          }
+        }
+      }
+    },
+    "dense": {
+      "level": "L2",
+      "run": 49412221448,
+      "job": 152090287872,
+      "harness": "8a7af5bff3adf3c58a887df44b25ed7e92c3f4c9",
+      "input": {
+        "args": {
+          "order": "BSSB",
+          "population": 1040,
+          "width": 52,
+          "editions": 16,
+          "size": 8,
+          "weeks": 5,
+          "block": 5
+        },
+        "pins": {
+          "original": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "integrated": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+          "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+          "candidate": "da8e9fc46f86ef4dda902adf30bc416d9361572e"
+        },
+        "sha256": "340ba187d8d1913e4bd8f86c1a6ba71d4cdc3be2c9289f93ad58bee4e6a92751",
+        "bytes": 3559424,
+        "harness": "a489b4077b66b1b55441bc4a2075aab392355ef573d35261a802cac33ec89a6f",
+        "segment": "50f20a41fe1744c13b5885f98663be239a96f76b7916446231683905dfc49447",
+        "native_fixture": "b0d0ba7ecf23e2d77d8f951a808f741fa348eb6f203e30fd9fef8cf17d1b8dbc",
+        "python": "3.11.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "sqlite": "3.46.1",
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_model": "model name\t: AMD EPYC 7763 64-Core Processor",
+        "deps": {
+          "sqlalchemy": "2.1.6",
+          "pydantic": "2.14.2",
+          "pydantic-core": "2.50.2",
+          "fastapi": "0.162.0",
+          "pytest": "9.2.0"
+        }
+      },
+      "means": {
+        "total": [
+          203.9655,
+          200.88756,
+          -1.509
+        ],
+        "cpu": [
+          201.83733,
+          198.68614,
+          -1.561
+        ],
+        "opening": [
+          2.07816,
+          2.14882,
+          3.4
+        ],
+        "restart": [
+          2.25346,
+          2.30087,
+          2.104
+        ],
+        "play": [
+          99.57001,
+          97.58623,
+          -1.992
+        ],
+        "slots": [
+          69.90027,
+          67.94998,
+          -2.79
+        ],
+        "preview": [
+          8.08616,
+          8.0709,
+          -0.189
+        ],
+        "execute": [
+          82.32738,
+          80.34534,
+          -2.408
+        ],
+        "inspect": [
+          0.38687,
+          0.40542,
+          4.795
+        ],
+        "save": [
+          6.27115,
+          6.26023,
+          -0.174
+        ],
+        "replay": [
+          89.65594,
+          87.63964,
+          -2.249
+        ],
+        "restore": [
+          3.54286,
+          3.54125,
+          -0.045
+        ],
+        "restore_cpu": [
+          3.5375,
+          3.5369,
+          -0.017
+        ],
+        "parent_hwm_mib": [
+          1107.70508,
+          1094.98438,
+          -1.148
+        ],
+        "tree_peak_mib": [
+          1107.00781,
+          1094.92188,
+          -1.092
+        ],
+        "play_tree_mib": [
+          1027.10742,
+          1019.91797,
+          -0.7
+        ],
+        "db_wal": [
+          58491256,
+          58491256,
+          0
+        ],
+        "db": [
+          49291264,
+          49291264,
+          0
+        ],
+        "read": [
+          4096,
+          0,
+          -100
+        ],
+        "write": [
+          110360576,
+          117200896,
+          6.198
+        ],
+        "logical_read": [
+          118801191.5,
+          117484853.5,
+          -1.108
+        ],
+        "logical_write": [
+          108026164,
+          114236143,
+          5.749
+        ],
+        "blobs_read": [
+          148,
+          148,
+          0
+        ],
+        "blobs_written": [
+          1763,
+          1763,
+          0
+        ],
+        "compositions": [
+          22,
+          22,
+          0
+        ]
+      },
+      "raw": [
+        {
+          "trial": "1B",
+          "arm": "B",
+          "times": {
+            "inspect": 0.3862566569999899,
+            "preview": 8.104081052999618,
+            "execute": 82.47774465099951,
+            "next-slot": 69.955177972,
+            "save": 6.267218757999558,
+            "confirm-result": 2.72322172799943,
+            "create-edition": 0.5969988820003209,
+            "transition": 7.500400943999921,
+            "submit": 6.551650187999371,
+            "approve": 1.585207328000024,
+            "draw": 1.669168662000061
+          },
+          "replay": 89.67406785200001,
+          "total_wall": 204.16399233200002,
+          "parent_cpu": 202.120728315,
+          "child_cpu": 0.001586,
+          "parent_hwm_kib": 1133828,
+          "tree_peak_kib": 1132316,
+          "initial_open": 2.087261074999901,
+          "cold_reopen": [
+            2.2671436570000196
+          ],
+          "play_wall": 99.75227460600001,
+          "io": {
+            "rchar": 118782551,
+            "wchar": 108081613,
+            "syscr": 19587,
+            "syscw": 41036,
+            "read_bytes": 8192,
+            "write_bytes": 110424064,
+            "cancelled_write_bytes": 65536
+          },
+          "restore": {
+            "wall": 3.538354484000024,
+            "cpu": 3.536799053
+          },
+          "slot_wall": [
+            0.872114,
+            0.489856,
+            10.85821,
+            5.762428,
+            4.986151,
+            11.604016,
+            5.338759,
+            5.349726,
+            12.506512,
+            6.296064,
+            5.891342
+          ],
+          "first_64_peak_kib": 799876
+        },
+        {
+          "trial": "2S",
+          "arm": "S",
+          "times": {
+            "inspect": 0.3997698320001746,
+            "preview": 8.062500937999744,
+            "execute": 79.7013762889992,
+            "next-slot": 67.3514625370002,
+            "save": 6.255266925000228,
+            "confirm-result": 2.7008283439998877,
+            "create-edition": 0.5948443689989062,
+            "transition": 7.479660188000025,
+            "submit": 6.386287366000374,
+            "approve": 1.582647268000187,
+            "draw": 1.6681471549993603
+          },
+          "replay": 87.72325022399991,
+          "total_wall": 200.86822339700007,
+          "parent_cpu": 198.630744264,
+          "child_cpu": 0.001444,
+          "parent_hwm_kib": 1121164,
+          "tree_peak_kib": 1121448,
+          "initial_open": 2.1469216049999886,
+          "cold_reopen": [
+            2.238957762000041
+          ],
+          "play_wall": 96.92062598900009,
+          "io": {
+            "rchar": 116150028,
+            "wchar": 120501580,
+            "syscr": 19587,
+            "syscw": 41653,
+            "read_bytes": 0,
+            "write_bytes": 124104704,
+            "cancelled_write_bytes": 57344
+          },
+          "restore": {
+            "wall": 3.5767515629999025,
+            "cpu": 3.5688976439999998
+          },
+          "slot_wall": [
+            0.871616,
+            0.487416,
+            10.372329,
+            5.660539,
+            4.871914,
+            10.902829,
+            5.173673,
+            5.013214,
+            11.960659,
+            6.286431,
+            5.750843
+          ],
+          "first_64_peak_kib": 716468
+        },
+        {
+          "trial": "3S",
+          "arm": "S",
+          "times": {
+            "inspect": 0.4110698349999211,
+            "preview": 8.079304820998914,
+            "execute": 80.9893100159967,
+            "next-slot": 68.54849114899969,
+            "save": 6.265183451001803,
+            "confirm-result": 2.708488352998984,
+            "create-edition": 0.5889668349998374,
+            "transition": 7.481858902000226,
+            "submit": 6.455166574998771,
+            "approve": 1.6029508129987562,
+            "draw": 1.6826922099993453
+          },
+          "replay": 87.55603685300002,
+          "total_wall": 200.90690486100004,
+          "parent_cpu": 198.738441168,
+          "child_cpu": 0.001645,
+          "parent_hwm_kib": 1121364,
+          "tree_peak_kib": 1120952,
+          "initial_open": 2.150716932000023,
+          "cold_reopen": [
+            2.3627902850000737
+          ],
+          "play_wall": 98.25182850099986,
+          "io": {
+            "rchar": 118819679,
+            "wchar": 107970706,
+            "syscr": 19586,
+            "syscw": 41029,
+            "read_bytes": 0,
+            "write_bytes": 110297088,
+            "cancelled_write_bytes": 65536
+          },
+          "restore": {
+            "wall": 3.5057522380000137,
+            "cpu": 3.5049121919999995
+          },
+          "slot_wall": [
+            0.859063,
+            0.495786,
+            10.546204,
+            5.708956,
+            4.976373,
+            11.204289,
+            5.323403,
+            5.128088,
+            12.174691,
+            6.267743,
+            5.863894
+          ],
+          "first_64_peak_kib": 711828
+        },
+        {
+          "trial": "4B",
+          "arm": "B",
+          "times": {
+            "inspect": 0.3874794019998262,
+            "preview": 8.068230539002343,
+            "execute": 82.17701914300096,
+            "next-slot": 69.84536966100018,
+            "save": 6.275084087997811,
+            "confirm-result": 2.7277974290009297,
+            "create-edition": 0.5850520000012693,
+            "transition": 7.481486193000137,
+            "submit": 6.3352216089997455,
+            "approve": 1.5870807169994805,
+            "draw": 1.6832420730015656
+          },
+          "replay": 89.63781542900006,
+          "total_wall": 203.76700912699994,
+          "parent_cpu": 201.550901699,
+          "child_cpu": 0.001441,
+          "parent_hwm_kib": 1134752,
+          "tree_peak_kib": 1134836,
+          "initial_open": 2.0690557049999825,
+          "cold_reopen": [
+            2.239770255999929
+          ],
+          "play_wall": 99.38774704399998,
+          "io": {
+            "rchar": 118819832,
+            "wchar": 107970715,
+            "syscr": 19586,
+            "syscw": 41029,
+            "read_bytes": 0,
+            "write_bytes": 110297088,
+            "cancelled_write_bytes": 65536
+          },
+          "restore": {
+            "wall": 3.5473594569998568,
+            "cpu": 3.538209537
+          },
+          "slot_wall": [
+            0.854466,
+            0.486314,
+            10.874997,
+            5.811494,
+            5.001125,
+            11.416651,
+            5.319677,
+            5.130008,
+            12.612712,
+            6.39132,
+            5.946606
+          ],
+          "first_64_peak_kib": 800172
+        }
+      ],
+      "first64_parent_hwm_mib": [
+        781.2734375,
+        697.41015625,
+        -10.734177974660764
+      ],
+      "notes": "Slot high-water mark refers to maximum process RSS up to and including that command. Checkpoint size in Restore record refers to the measured final HEAD before Restore, excluding directory, root and metadata overhead from the unique event subtotal. Extra OS writes concentrated in first S. B preparation imported its own source modules first. Follow-up import-only control is separate.",
+      "prepare_s": 223.066,
+      "interpretation": "Two paired wins on slot time and elapsed time with lower RSS. Reopen, initial opening and Inspect showed small increases. First candidate process OS write outlier is consistent with cold imports but not separately proven inside that process. No change to physical format or logical L5Store write count or bytes.",
+      "shared": {
+        "first": [
+          0,
+          4
+        ],
+        "end": [
+          0,
+          9
+        ],
+        "commands": 290,
+        "saves": 194,
+        "matches": 342,
+        "db_bytes": 49291264,
+        "peak_db_wal_bytes": 58491256,
+        "proof": "66588a2328d90d98006eb60879cfdc5331b25306a9a54005435e7f645697b90c",
+        "db": [
+          {
+            "blobs_read": 148,
+            "blobs_written": 1763,
+            "bloom_positive": 0,
+            "bytes_read": 15620012,
+            "bytes_written": 43842990,
+            "headers_read": 195,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 9
+          },
+          {
+            "blobs_read": 84,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 15559219,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        ],
+        "writer": {
+          "calls": 264224,
+          "bytes": 1180402527,
+          "composed_slots": 22,
+          "reused_results": 684
+        },
+        "restore_root": "eefcb8e5b0bcd9250fd8fff12c7b2d19890f9f7d4bd9cbd303af489e45bb0756",
+        "restore_logical": {
+          "head": "phase8-restore",
+          "cp": "80b9d9fde0724c7fe32436443cf7112fdfe83fea07496e572787236290537aab",
+          "tour": "7a2e320509382a0c7a297538f6706930d765e60c774d3be26db63afc180ef66e",
+          "week": [
+            0,
+            8
+          ],
+          "events": 14,
+          "receipts": 217,
+          "history": {
+            "lifecycle.states": [
+              8,
+              "8df9abcc463034291dbf88812b28bd413019abff5ad18ace7229d41f46605153"
+            ],
+            "health.states": [
+              8,
+              "1f756e0e0c9ebae255993a873a68f42aecc68df2c3f07d6c627a10f61f761ec4"
+            ]
+          }
+        },
+        "checkpoint_before_restore": {
+          "manifest_stored": 375,
+          "manifest_raw": 564,
+          "event_count": 18,
+          "unique_events_stored": 40794926,
+          "ordered_event_digest": "bc5379e7d65870a0bb6ab20226fabe0fafc242d7c71cd13c9af2c8f7a17bc19b"
+        },
+        "slot_matches": [
+          4,
+          2,
+          64,
+          32,
+          16,
+          64,
+          32,
+          16,
+          64,
+          32,
+          16
+        ]
+      }
+    },
+    "initial_imports": {
+      "harness": "9b38aa815a84fa56322c53909114b4b99ba313f8",
+      "run": 49416560137,
+      "job": 152105534630,
+      "status": "success",
+      "raw": [
+        {
+          "arm": "integrated",
+          "flag": true,
+          "io": {
+            "rchar": 27284129,
+            "wchar": 0,
+            "syscr": 2541,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 3.718618933,
+          "files": 0,
+          "pyc_bytes": 0,
+          "rounded_4k_bytes": 0
+        },
+        {
+          "arm": "integrated",
+          "flag": false,
+          "io": {
+            "rchar": 27284132,
+            "wchar": 12855590,
+            "syscr": 2541,
+            "syscw": 632,
+            "read_bytes": 0,
+            "write_bytes": 14155776,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 3.772775153,
+          "files": 632,
+          "pyc_bytes": 12855590,
+          "rounded_4k_bytes": 14155776
+        },
+        {
+          "arm": "integrated",
+          "flag": false,
+          "io": {
+            "rchar": 29426850,
+            "wchar": 0,
+            "syscr": 2493,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 2.636842792,
+          "files": 0,
+          "pyc_bytes": 0,
+          "rounded_4k_bytes": 0
+        },
+        {
+          "arm": "candidate",
+          "flag": true,
+          "io": {
+            "rchar": 26847567,
+            "wchar": 0,
+            "syscr": 2493,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 3.5936213919999997,
+          "files": 0,
+          "pyc_bytes": 0,
+          "rounded_4k_bytes": 0
+        },
+        {
+          "arm": "candidate",
+          "flag": false,
+          "io": {
+            "rchar": 26847567,
+            "wchar": 12271248,
+            "syscr": 2493,
+            "syscw": 608,
+            "read_bytes": 0,
+            "write_bytes": 13520896,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 3.711824943,
+          "files": 608,
+          "pyc_bytes": 12271248,
+          "rounded_4k_bytes": 13520896
+        },
+        {
+          "arm": "candidate",
+          "flag": false,
+          "io": {
+            "rchar": 29426237,
+            "wchar": 0,
+            "syscr": 2493,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "cancelled_write_bytes": 0
+          },
+          "cpu": 2.630002224,
+          "files": 0,
+          "pyc_bytes": 0,
+          "rounded_4k_bytes": 0
+        }
+      ],
+      "method": "No SQLite. Import runtime and existing test helper, first with -B, then ordinary cold import, then warm import. CPython audit hook records .pyc creation. Separate runner and partially shared installed dependencies. Do not subtract these independent figures from trial times or OS writes.",
+      "interpretation": "Each cold import produced exactly as many logical writes as .pyc files, and physical writes equal to cache sizes rounded independently to 4 KiB. 13,520,896 physical bytes for candidate cold import alone vs 13,680,640 extra physical bytes in the first dense pair. Original input prep imported the control only. The second dense pair wrote exactly 110,297,088 physical bytes per arm. Unmatched startup conditions explain likely source, not a byte-level attribution within the dense run."
+    }
+  },
+  "guard": {
+    "pr": 2208,
+    "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "candidate": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+    "change": "Check point-in-time slot bytes before journalling even when no serial results are reusable. Scope the evidence to one Execute and clear it on every exit. Disabled result reuse now takes the same Execute lock as normal mode.",
+    "files": [
+      "src/beta_engine/experiment_gen2/runtime_l5.py",
+      "src/beta_engine/experiment_gen2/slot_encoding.py",
+      "tests/api/test_gen2_internal.py"
+    ],
+    "probe": {
+      "run": 49412510995,
+      "job": 152091329794,
+      "harness": "09616363f2277c8fb6da59f8431a0245d0848049",
+      "method": "Same #2189 runtime, synthetic internal late score mutation on a fresh native W52 SQLite source. This does not demonstrate ordinary UI failure, compromise of Saved data or an external attack.",
+      "fields": [
+        "action",
+        "reuse",
+        "partial",
+        "pending",
+        "draft_rows",
+        "saved_head_unchanged"
+      ],
+      "rows": [
+        [
+          "next-slot",
+          true,
+          false,
+          0,
+          0,
+          true
+        ],
+        [
+          "next-slot",
+          false,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          true,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          false,
+          false,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-slot",
+          true,
+          true,
+          1,
+          1,
+          true
+        ],
+        [
+          "next-match",
+          true,
+          true,
+          1,
+          1,
+          true
+        ]
+      ]
+    },
+    "checks": {
+      "focused": {
+        "run": 49413331362,
+        "job": 152094234606,
+        "harness": "c9144f1b8cdbf683af802283c4368a5a97d486f9",
+        "standalone_step": "success",
+        "standalone_tests": 5,
+        "standalone_seconds": 216.89,
+        "job_result": "failure",
+        "old_combined": {
+          "finals": "a566d2bd472266ab6a00e9e6d1486a64a8e1f320",
+          "tree": "a779946ee2428645d9ed39ba3521c74fbbee20fd",
+          "passed": 3,
+          "failed": 1,
+          "cause": "Old Finals hook accessed state before checking request type and action. Reproduced in mock-only failure path."
+        }
+      },
+      "combined": {
+        "run": 49414325009,
+        "job": 152097751366,
+        "harness": "607893d0a5526d98cf1cae2644f013e573b4cea4",
+        "finals": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+        "status": "success",
+        "tree": "528395b149a9a1f9089f4fd1b6e4929c2cd8d58d",
+        "tests": 41,
+        "seconds": 145.28,
+        "composition": "Temporary worktree from #2202 (includes #2198), #2199, #2208. One runtime_l5.py conflict. Keep #2202 confirming block then remove the disabled reuse early return per #2208. See tools/gen2_controlled_bench/phase8_compose.py on harness."
+      },
+      "fast": {
+        "run": 49414781352,
+        "aggregate": 152144484503,
+        "status": "success",
+        "successful_shards": 13,
+        "distinct_nodes": 5395,
+        "passed": 5390,
+        "skipped": 5,
+        "overlaps": 0,
+        "outcomes_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908"
+      },
+      "internal": {
+        "run": 49414781361,
+        "job": 152099354811,
+        "status": "success",
+        "tests": [
+          11,
+          24
+        ]
+      },
+      "hybrid": {
+        "run": 49414781380,
+        "status": "success",
+        "jobs": [
+          {
+            "id": 152099355515,
+            "name": "verify (windows-2022, 3.12.10, windows-preview-win-amd64, src;.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          },
+          {
+            "id": 152099355947,
+            "name": "verify (ubuntu-24.04, 3.11.16, fast-ci-linux, src:.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          },
+          {
+            "id": 152099356210,
+            "name": "verify (ubuntu-24.04-arm, 3.11.16, gen2-linux-arm64, src:.)",
+            "status": "success",
+            "tests": [
+              13,
+              1,
+              4
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "provisional": false,
+  "review": "Candidates for internal review only. Both stacked on the exact #2189 base, unmerged Drafts as of 2026-12-15 00:24 UTC. No passed acceptance claim for a merged tree, release, owner or reference Windows hardware. External check-runs not visible through combined status. Check them before integration.",
+  "recommendation": "Prioritize #2208 consistency over #2199 modest savings. Preserve the Finals confirmation guard in #2202. Recheck all current heads and the resolved combined tree. No default worker pool. Equalize both source tree bytecode caches in future measurements.",
+  "detailed_record": "6d43dd90845ea5984754f533e73d834e5298a7c7:docs/diagnostics/gen2_phase8/match.json (prior checkpoint including full per-run counters before final CI and import control)"
+}

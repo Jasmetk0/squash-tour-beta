@@ -1,0 +1,621 @@
+{
+  "source": "SonarQube Cloud public new-code issues",
+  "project": "Jasmetk0_squash-tour-beta",
+  "branch": "buuk",
+  "head": "642e209574408af660c8c44713e6e6133812aad9",
+  "analysis": "b1a852b6-5524-40a6-9b3c-749144fc9efe",
+  "github_check": 152032191759,
+  "completed_utc": "2026-12-14T21:21:30Z",
+  "captured_utc": "2026-12-14T22:35:44Z",
+  "metric": "new_security_rating",
+  "rating": "C",
+  "required": "A",
+  "dashboard": "https://sonarcloud.io/dashboard?id=Jasmetk0_squash-tour-beta&branch=buuk",
+  "query": "https://sonarcloud.io/api/issues/search?componentKeys=Jasmetk0_squash-tour-beta&branch=buuk&sinceLeakPeriod=true&types=VULNERABILITY&resolved=false",
+  "issue_url_prefix": "https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&branch=buuk&open=",
+  "evidence": [
+    {
+      "sha": "65f85af5dad6f20b9317fec4e3bc37196dd74789",
+      "run": 49409996312,
+      "job": 152082354771
+    },
+    {
+      "sha": "15a54f06c615feab25fbc04d5baf2dc81e49a2b0",
+      "run": 49410302264,
+      "job": 152083423920
+    }
+  ],
+  "method": "Read-only public API. The latest analysis reports the exact pinned revision. Matched SHA-256 of repository paths and path:line to the tree at that revision. Null denotes a file-level report. Counts are reports, not a count of confirmed exploits.",
+  "summary": {
+    "open": 30,
+    "MAJOR": 29,
+    "MINOR": 1,
+    "distinct_files": 20,
+    "in_2192_diff": 0,
+    "under_src": 0
+  },
+  "rule_names": {
+    "githubactions:S8544": "Python dependencies should be locked to verified versions",
+    "pythonsecurity:S8707": "Agentic workflows should not be vulnerable to path injection attacks",
+    "pythonsecurity:S8705": "Agentic workflows should not be vulnerable to argument injection attacks",
+    "text:S8565": "Python dependency lock file should be committed to source control",
+    "githubactions:S8541": "Python package manager scripts should not be executed during installation",
+    "githubactions:S6505": "Unrestricted JavaScript package manager scripts should not be executed during installation",
+    "python:S5332": "Clear-text protocols should not be used",
+    "pythonsecurity:S7044": "Server-side requests should not be vulnerable to traversing attacks"
+  },
+  "candidate": {
+    "pr": 2197,
+    "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+    "tree": "610ede34343ce880c6dc7ec92228cd47df1d9d20",
+    "scope": "pythonsecurity:S7044 in two acceptance clients. Only the PR has been reanalyzed. The buuk gate remains C until the owner merges and a new branch analysis reports otherwise.",
+    "proof": {
+      "ref": "51da0596ecf12b536c7e4e1d5036fd3d9d9404d5",
+      "run": 49411222180,
+      "job": 152086734318,
+      "command": "python -m pytest tools/tests/test_desktop_preview.py -k 'bad_identity or portable_created or loopback or unsupported_write' -o addopts=''",
+      "environment": "Linux x86_64, CPython 3.12",
+      "passed": 16,
+      "deselected": 10,
+      "seconds": 0.27,
+      "comparison": "Original desktop client built an extra path segment with a two-word ID containing a slash. Candidate rejected the same ID before connection. Transport intercepted in both cases. Local HTTP fixture exercised JSON methods, redirects, encoding, errors and timeouts."
+    },
+    "checks": {
+      "codescene": {
+        "id": 152086695446,
+        "result": "success",
+        "gates_passed": 3
+      },
+      "sonar": {
+        "id": 152087447911,
+        "result": "success",
+        "introduced": 0,
+        "accepted": 0,
+        "hotspots": 0,
+        "rating": "A",
+        "numeric": 1,
+        "open_vulnerabilities": 0,
+        "run": 49411480714,
+        "job": 152087669462
+      },
+      "codeql": {
+        "id": 152087034010,
+        "result": "success"
+      },
+      "windows": {
+        "run": 49411221661,
+        "job": 152086782257,
+        "result": "success",
+        "tests": 95,
+        "scope": "Hosted Windows build, frozen application exercise, backup and restart. Not the reference performance machine."
+      },
+      "cross_run": {
+        "run": 49411221666,
+        "job": 152086731860,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49411221691,
+        "result": "success",
+        "frontend_tests": 254,
+        "backend_matrix": "not selected"
+      }
+    },
+    "synthetic_merge": {
+      "commit": "3b1c981d148baca46ee7f730ae873062fab7d54f",
+      "tree": "610ede34343ce880c6dc7ec92228cd47df1d9d20",
+      "parents": [
+        "642e209574408af660c8c44713e6e6133812aad9",
+        "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f"
+      ]
+    }
+  },
+  "handoff": [
+    "Route the 18 workflow and one lock-file findings to Test Suite/dependency owners. Preserve all test coverage and review existing platform-specific locks before changing installation.",
+    "Two S8707 reads remain owner-supplied local paths. The archive profiler hashes the chosen SQLite input. The report comparator parses the chosen JSON report. Neither defines an approved root for an untrusted caller. Enforce an operator-authorized file list at any future agent invocation boundary, not a current-directory restriction on the CLI.",
+    "Review the single desktop cleartext flag against the intentionally local-only transport and explicit binding contract. Do not silently change the desktop protocol or suppress reports.",
+    "Recheck all prior issue keys against the next buuk analysis. The three independent candidate PRs are based directly on the same buuk revision. PR-only success does not prove that earlier records are closed.",
+    "Do not treat input collision checks in three report generators as authority to write arbitrary paths on behalf of untrusted instructions. No new path policy or sandbox is introduced.",
+    "No live report is suppressed. Two loopback, three CLI argument and three report-destination sites were changed. Each PR has zero introduced Sonar issues. This does not imply 22 open issues after integration. The live buuk report still contains the original 30 as of the pinned analysis."
+  ],
+  "columns": [
+    "rule",
+    "severity",
+    "path",
+    "line",
+    "issue_key",
+    "status"
+  ],
+  "findings": [
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/ab_match_engine.py",
+      26,
+      "AaITWEn_-NmHzZ5HeJJT",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/benchmark_match_engine.py",
+      439,
+      "AaITWEoO-NmHzZ5HeJJU",
+      "OPEN"
+    ],
+    [
+      "text:S8565",
+      "MAJOR",
+      "pyproject.toml",
+      null,
+      "AaItqhL-2mVAkOzn-xDU",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "scripts/profile_native_season_archive.py",
+      63,
+      "AaHrwHGJ8nodp6sONUSb",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-tour-api.yml",
+      195,
+      "AaG1i9VqWrHHQUT4iicc",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-tour-api.yml",
+      195,
+      "AaG1i9VqWrHHQUT4iicd",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "scripts/compare_run_storage_profiles.py",
+      142,
+      "AaGwwoTNE2mbM83NIRQl",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/preview_fax_reference_brackets.py",
+      65,
+      "AaGwwoY6E2mbM83NIRQo",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/audit_fax_native_playability.py",
+      273,
+      "AaGwwY4alJ-RQzbvH9PY",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml",
+      38,
+      "AaGwwY3nlJ-RQzbvH9PU",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-overlapping-cross-season-signed.yml",
+      38,
+      "AaGwwY3nlJ-RQzbvH9PV",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml",
+      38,
+      "AaGwwNrZKSs22VtmL_Ym",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-four-editions-consecutive-weeks.yml",
+      38,
+      "AaGwwNrZKSs22VtmL_Yn",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-signed-seasons.yml",
+      37,
+      "AaGwwNq3KSs22VtmL_Yk",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-signed-seasons.yml",
+      37,
+      "AaGwwNq3KSs22VtmL_Yl",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8707",
+      "MAJOR",
+      "tools/audit_native_signed_seasons.py",
+      384,
+      "AaGwwNsIKSs22VtmL_Yo",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-editions-restart.yml",
+      30,
+      "AaGwvxwnJYaxXa4UddYx",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-two-editions-restart.yml",
+      30,
+      "AaGwvxwnJYaxXa4UddYy",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/prealpha-native-one-edition-operator.yml",
+      30,
+      "AaGwvnzHXQyTdzVjASPN",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/prealpha-native-one-edition-operator.yml",
+      30,
+      "AaGwvnzHXQyTdzVjASPO",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      48,
+      "AaGW4nY6drPoPt2lJEOu",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      48,
+      "AaGW4nY6drPoPt2lJEOv",
+      "OPEN"
+    ],
+    [
+      "githubactions:S6505",
+      "MAJOR",
+      ".github/workflows/cross-run-saved-compare.yml",
+      51,
+      "AaGW4nY6drPoPt2lJEOw",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S7044",
+      "MAJOR",
+      "web/acceptance/cross_run_saved_compare_browser.py",
+      27,
+      "AaGW4nQvdrPoPt2lJEOt",
+      "OPEN"
+    ],
+    [
+      "python:S5332",
+      "MINOR",
+      "tools/desktop/launcher.py",
+      199,
+      "AaGWRYWhYJKVmQ5dRMWH",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S7044",
+      "MAJOR",
+      "tools/desktop/acceptance.py",
+      20,
+      "AaItqhK52mVAkOzn-xDP",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8541",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      44,
+      "AaItqhKT2mVAkOzn-xCr",
+      "OPEN"
+    ],
+    [
+      "githubactions:S8544",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      44,
+      "AaItqhKT2mVAkOzn-xCs",
+      "OPEN"
+    ],
+    [
+      "githubactions:S6505",
+      "MAJOR",
+      ".github/workflows/edition-entry-timing.yml",
+      45,
+      "AaItqhKT2mVAkOzn-xCt",
+      "OPEN"
+    ],
+    [
+      "pythonsecurity:S8705",
+      "MAJOR",
+      "scripts/edition_entry_timing_browser.py",
+      112,
+      "AaItqhBu2mVAkOzn-xAC",
+      "OPEN"
+    ]
+  ],
+  "diagnostic_arguments": {
+    "pr": 2203,
+    "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+    "tree": "ef3b163202c3cabb3290ab0b8b89c993faa00f84",
+    "scope": "S8705. Approved CLI selectors, single-scenario sampling, positive integer repeats/rounds, fixed interpreter argument position, validated numeric entry ports. Worktrees remain explicitly trusted executable inputs and can be selected using relative or absolute paths. AB 'all' expands to one result per registered scenario.",
+    "proof": {
+      "ref": "0710bf2bbc76fc762966ece508f49db54cf9c557",
+      "run": 49411938514,
+      "job": 152089311011,
+      "tests": 34,
+      "seconds": 4.44,
+      "description": "Intercepted parent forwarded an unknown scenario and duplicated the relative root. Fixed child invocation used a relative script path and operator-selected cwd. Real single-match ABBA compared parent and candidate using fresh Python processes with PYTHONHASHSEED=0. Only an identity check. No performance claim. Seconds, MiB. No disk or joint RSS observations.",
+      "sample": {
+        "scenario": "single",
+        "fingerprint": "7ef71261c0027218d76b9bc507bb637634871d73138382bbf29e2f424fca29cc",
+        "n": 2,
+        "wall": {
+          "A_median": 0.162,
+          "B_median": 0.166,
+          "change": 0.0279,
+          "A": [
+            0.157,
+            0.166
+          ],
+          "B": [
+            0.164,
+            0.168
+          ]
+        },
+        "cpu": {
+          "A_median": 0.162,
+          "B_median": 0.166,
+          "change": 0.0279,
+          "A": [
+            0.157,
+            0.166
+          ],
+          "B": [
+            0.164,
+            0.168
+          ]
+        },
+        "engine": {
+          "A_median": 0.136,
+          "B_median": 0.141,
+          "change": 0.0369,
+          "A": [
+            0.134,
+            0.137
+          ],
+          "B": [
+            0.14,
+            0.141
+          ]
+        },
+        "infrastructure": {
+          "A_median": 0.026,
+          "B_median": 0.026,
+          "change": 0.0196,
+          "A": [
+            0.023,
+            0.028
+          ],
+          "B": [
+            0.025,
+            0.027
+          ]
+        },
+        "peak_rss_mb": {
+          "A_median": 52.6,
+          "B_median": 52.05,
+          "change": -0.0105,
+          "A": [
+            53.3,
+            51.9
+          ],
+          "B": [
+            52,
+            52.1
+          ]
+        }
+      }
+    },
+    "checks": {
+      "sonar": {
+        "id": 152091432761,
+        "result": "success",
+        "introduced": 0,
+        "accepted": 0,
+        "hotspots": 0
+      },
+      "codescene": {
+        "id": 152090051691,
+        "result": "success",
+        "gates_passed": 3
+      },
+      "entry_timing": {
+        "run": 49412159371,
+        "job": 152090066652,
+        "result": "success",
+        "scope": "Repository PR integration workflow on temporary merge, real CS/EN Chromium Save, restart and retry."
+      },
+      "codeql": {
+        "id": 152092941574,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49412159384,
+        "result": "success",
+        "final_job": 152142067824,
+        "shards": 13,
+        "successful_shards": 13,
+        "coverage": [
+          "Critical coverage: 5178 distinct nodes, 0 overlaps, {'passed': 5173, 'skipped': 5}",
+          "Node and outcome SHA-256: 64ad8d201e105a24c355494666d103e87fc51437851cfe0bbeb487d785753a7d"
+        ],
+        "longest_shard_sec": 1064,
+        "longest_shard_queue_sec": 3604,
+        "sum_shard_runtime_sec": 11484,
+        "verification_queue_sec": 59,
+        "workflow_conclusion": "success",
+        "workflow_elapsed_sec": 5336,
+        "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc"
+      }
+    },
+    "synthetic_merge": {
+      "commit": "45ef8d4550193ddc32fe6297c2fa79049eb7d9f6",
+      "tree": "ef3b163202c3cabb3290ab0b8b89c993faa00f84",
+      "parents": [
+        "642e209574408af660c8c44713e6e6133812aad9",
+        "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc"
+      ]
+    }
+  },
+  "report_destinations": {
+    "pr": 2209,
+    "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+    "tree": "fcae5ffd58e5488bed6d86ad35c18d777201287e",
+    "synthetic_merge": {
+      "commit": "be63a6a9bd45bc3527a419161457a845c73536e5",
+      "tree": "fcae5ffd58e5488bed6d86ad35c18d777201287e",
+      "parents": [
+        "642e209574408af660c8c44713e6e6133812aad9",
+        "af929bcb4a899af0e2e4933b860847d81f7e70fd"
+      ]
+    },
+    "scope": "S8707-related protection of three report writers against accidental input overwrite. A caller-selected destination may still replace unrelated files. No claim of confinement or resolution of branch findings.",
+    "proof": {
+      "ref": "5bc39df6c41a0d388a56590283f18f6ff5a9a62c",
+      "run": 49412549558,
+      "job": 152091465807,
+      "passed": 68,
+      "seconds": 1.93,
+      "description": "Real FAX preview with a disposable points registry. Original followed the output symlink and replaced the input. Candidate rejected the same destination with the original bytes intact. Tests also cover an absent optional registry, relative paths, hard links and a destination switched before open, replacing a longer unrelated report, and the Signed expected plan."
+    },
+    "checks": {
+      "sonar": {
+        "id": 152101031384,
+        "result": "success",
+        "introduced": 0,
+        "accepted": 0,
+        "hotspots": 0
+      },
+      "codescene": {
+        "id": 152099529594,
+        "result": "success",
+        "gates_passed": 3
+      },
+      "codeql": {
+        "id": 152103549585,
+        "result": "success"
+      },
+      "fast": {
+        "run": 49414839702,
+        "result": "success",
+        "final_job": 152135141010,
+        "shards": 13,
+        "successful_shards": 13,
+        "coverage": [
+          "Critical coverage: 5165 distinct nodes, 0 overlaps, {'passed': 5160, 'skipped': 5}",
+          "Node and outcome SHA-256: 75b85d230dcb791723330c0d24cd46602611acaf2905a9f62a970e2140dccc25"
+        ],
+        "longest_shard_sec": 1190,
+        "longest_shard_queue_sec": 2401,
+        "sum_shard_runtime_sec": 11380,
+        "verification_queue_sec": 251,
+        "workflow_conclusion": "success",
+        "workflow_elapsed_sec": 3886,
+        "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd"
+      },
+      "fax_80_geometry": {
+        "run": 49414839667,
+        "job": 152099546084,
+        "result": "success"
+      },
+      "fax_80_operability": {
+        "run": 49414839722,
+        "job": 152099545236,
+        "result": "success"
+      }
+    }
+  },
+  "check_scope": "External and scoped checks are recorded for the specific heads shown. Consult live status before review. Synthetic merge trees match each standalone head. These are not joint integration checks. No file overlaps among these three candidate diffs or with #2189 at 60c378bf209b559c3809a7a6c0225aba5ee52089. No claim that passing the FAX audit means 80 editions are playable.",
+  "as_of_utc": "2026-12-15T00:18:38.024Z",
+  "final_checks": {
+    "2197": {
+      "head": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 11,
+        "skipped": 6
+      }
+    },
+    "2203": {
+      "head": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 25,
+        "skipped": 4
+      }
+    },
+    "2209": {
+      "head": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "mergeable": true,
+      "active_unresolved_threads": 0,
+      "checks": {
+        "success": 26,
+        "skipped": 4
+      }
+    }
+  },
+  "final_base": {
+    "head": "642e209574408af660c8c44713e6e6133812aad9",
+    "sonar_check": 152032191759,
+    "result": "failure"
+  }
+}

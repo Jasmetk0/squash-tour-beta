@@ -1,0 +1,1125 @@
+{
+  "observed_at": "2026-12-15T08:20:08.550Z",
+  "mode": "Review only. No PRs merged. Each parent identifies the submitted PR base. Recheck all heads after a change. The workflow only built temporary trees from the exact pins.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "foundation": [
+    {
+      "pr": 2183,
+      "head": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "base_ahead_by": 24,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2178,
+      "head": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "base_ahead_by": 33,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2179,
+      "head": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "base_ahead_by": 33,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2182,
+      "head": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "base_ahead_by": 33,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2174,
+      "head": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "base_ahead_by": 27,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2171,
+      "head": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "base_ahead_by": 31,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2185,
+      "head": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "base_ahead_by": 32,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2186,
+      "head": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "base_ahead_by": 28,
+      "base_behind_by": 0
+    },
+    {
+      "pr": 2187,
+      "head": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "base_ahead_by": 22,
+      "base_behind_by": 0
+    }
+  ],
+  "unified_parent": {
+    "pr": 2169,
+    "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+    "descendant": 2189,
+    "ahead_by": 42,
+    "behind_by": 0,
+    "merge_separately": false
+  },
+  "pr_count_including_2189": 25,
+  "pr_count_after_2189": 24,
+  "paths_after_2189": 84,
+  "overlap_with_2189": 30,
+  "shared_paths_after_2189": {
+    "src/beta_engine/experiment_gen2/edition_inspection.py": [
+      2196,
+      2204,
+      2230
+    ],
+    "src/beta_engine/experiment_gen2/fax_finals_race.py": [
+      2198,
+      2202,
+      2210
+    ],
+    "src/beta_engine/experiment_gen2/history_lookup.py": [
+      2198,
+      2202,
+      2220
+    ],
+    "src/beta_engine/experiment_gen2/runtime_l5.py": [
+      2198,
+      2202,
+      2206,
+      2208,
+      2218,
+      2220
+    ],
+    "tests/experiment_gen2/test_fax_finals_publication.py": [
+      2198,
+      2210
+    ],
+    "src/beta_engine/experiment_gen2/slot_encoding.py": [
+      2199,
+      2208
+    ],
+    "tests/api/test_gen2_internal.py": [
+      2199,
+      2208
+    ],
+    "src/beta_engine/application/automatic_entry_validation.py": [
+      2201,
+      2212
+    ],
+    "src/beta_engine/api/gen2_admin.py": [
+      2204,
+      2213
+    ],
+    "src/beta_engine/experiment_gen2/active_read.py": [
+      2204,
+      2215,
+      2230
+    ],
+    "src/beta_engine/domain/tournaments/opening_main.py": [
+      2205,
+      2232
+    ],
+    "src/beta_engine/experiment_gen2/fax_regular_sources.py": [
+      2205,
+      2232
+    ],
+    "tests/experiment_gen2/test_fax_second_season.py": [
+      2205,
+      2232
+    ]
+  },
+  "heads": [
+    {
+      "pr": 2189,
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 166
+    },
+    {
+      "pr": 2195,
+      "sha": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 2,
+      "paths": [
+        "src/beta_engine/infrastructure/db/native_fork_source_projection.py",
+        "tests/infrastructure/test_native_fork_source_projection.py"
+      ]
+    },
+    {
+      "pr": 2196,
+      "sha": "8af2555fd2e0f85a69352ac83a9bcb27031ec72a",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/domain/tournaments/inspection_inputs.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "tests/api/test_gen2_inspection_workers.py"
+      ]
+    },
+    {
+      "pr": 2197,
+      "sha": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 4,
+      "paths": [
+        "tools/desktop/acceptance.py",
+        "tools/desktop/acceptance_http.py",
+        "tools/tests/test_desktop_preview.py",
+        "web/acceptance/cross_run_saved_compare_browser.py"
+      ]
+    },
+    {
+      "pr": 2198,
+      "sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 6,
+      "paths": [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/api/test_gen2_history_restore.py",
+        "tests/experiment_gen2/test_fax_finals_publication.py",
+        "tests/experiment_gen2/test_history_lookup.py"
+      ]
+    },
+    {
+      "pr": 2199,
+      "sha": "da8e9fc46f86ef4dda902adf30bc416d9361572e",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 2,
+      "paths": [
+        "src/beta_engine/experiment_gen2/slot_encoding.py",
+        "tests/api/test_gen2_internal.py"
+      ]
+    },
+    {
+      "pr": 2200,
+      "sha": "007fcb8c23fb70b6dcddd2ee201cea4bd910d604",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/application/fax_first_live_qualification.py",
+        "src/beta_engine/application/fax_opening_draw.py",
+        "tests/api/test_fax_opening_ledger.py"
+      ]
+    },
+    {
+      "pr": 2201,
+      "sha": "05f599fa8f58d7370dfb031e5e7d1a90e6389582",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/application/automatic_entry_validation.py",
+        "src/beta_engine/domain/tournaments/prestart_participation.py",
+        "tests/api/test_prestart_public_evidence.py"
+      ]
+    },
+    {
+      "pr": 2202,
+      "sha": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "parent": 2198,
+      "parent_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "changes": 5,
+      "paths": [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "src/beta_engine/experiment_gen2/finals_execution.py",
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/experiment_gen2/test_finals_execution.py"
+      ]
+    },
+    {
+      "pr": 2203,
+      "sha": "1f6a178d7be41f9a7a5c4a3747c11d452da7efbc",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 4,
+      "paths": [
+        "scripts/ab_match_engine.py",
+        "scripts/benchmark_match_engine.py",
+        "scripts/edition_entry_timing_browser.py",
+        "tests/tools/test_diagnostic_arguments.py"
+      ]
+    },
+    {
+      "pr": 2204,
+      "sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 10,
+      "paths": [
+        "docs/GEN2_ACTIVE_WEB.md",
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/experiment_gen2/active_read.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "src/beta_engine/experiment_gen2/snapshot_scan.py",
+        "tests/api/test_gen2_cooperative_history.py",
+        "web/src/pages/gen2/ActiveTour.tsx",
+        "web/src/pages/gen2/TourHistory.tsx",
+        "web/src/pages/gen2/active.test.tsx",
+        "web/src/pages/gen2/api.ts"
+      ]
+    },
+    {
+      "pr": 2205,
+      "sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 11,
+      "paths": [
+        "src/beta_engine/application/fax_reference_entry_schedule.py",
+        "src/beta_engine/application/fax_second_season.py",
+        "src/beta_engine/application/pre_alpha_fax_acceptance_calendar_source.py",
+        "src/beta_engine/application/pre_alpha_fax_reference_finals.py",
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        "src/beta_engine/experiment_gen2/fax_finals_draw.py",
+        "src/beta_engine/experiment_gen2/fax_regular_entry.py",
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        "src/beta_engine/experiment_gen2/fax_second_preview.py",
+        "tests/experiment_gen2/test_fax_second_season.py",
+        "tests/support/fax_reference_second_season_v1.json"
+      ]
+    },
+    {
+      "pr": 2206,
+      "sha": "035ac929f3ef9250922310291663be6db131c1bf",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/experiment_gen2/l5store.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/api/test_gen2_branch_ownership.py"
+      ]
+    },
+    {
+      "pr": 2208,
+      "sha": "241f8bda435fbcc14e6ca7b215f2c65bbe35abdb",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "src/beta_engine/experiment_gen2/slot_encoding.py",
+        "tests/api/test_gen2_internal.py"
+      ]
+    },
+    {
+      "pr": 2209,
+      "sha": "af929bcb4a899af0e2e4933b860847d81f7e70fd",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 6,
+      "paths": [
+        "tests/tools/test_native_signed_season_evidence.py",
+        "tests/tools/test_report_output.py",
+        "tools/audit_fax_native_playability.py",
+        "tools/audit_native_signed_seasons.py",
+        "tools/preview_fax_reference_brackets.py",
+        "tools/report_output.py"
+      ]
+    },
+    {
+      "pr": 2210,
+      "sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "parent": 2202,
+      "parent_sha": "ffc0d4a5d2a97f589d8600bb2b2cf27d4ddfb5d4",
+      "changes": 5,
+      "paths": [
+        "src/beta_engine/domain/tournaments/calendar_tour.py",
+        "src/beta_engine/experiment_gen2/fax_finals_entry.py",
+        "src/beta_engine/experiment_gen2/fax_finals_notice.py",
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        "tests/experiment_gen2/test_fax_finals_publication.py"
+      ]
+    },
+    {
+      "pr": 2211,
+      "sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "parent": 2205,
+      "parent_sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "changes": 2,
+      "paths": [
+        "src/beta_engine/experiment_gen2/fax_w61_overlap.py",
+        "tests/experiment_gen2/test_fax_w61_overlap.py"
+      ]
+    },
+    {
+      "pr": 2212,
+      "sha": "8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 5,
+      "paths": [
+        "src/beta_engine/application/authoritative_run_simulation_driver.py",
+        "src/beta_engine/application/automatic_entry_validation.py",
+        "src/beta_engine/application/prestart_entry_commit.py",
+        "src/beta_engine/infrastructure/db/tournament_application_submissions.py",
+        "tests/api/test_prestart_entry_retry.py"
+      ]
+    },
+    {
+      "pr": 2213,
+      "sha": "2b676f9aa73dd7faddd8913d08e78df44992b8f7",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 5,
+      "paths": [
+        "src/beta_engine/api/gen2_admin.py",
+        "src/beta_engine/api/routers/admin_calendar_tour.py",
+        "src/beta_engine/api/tour_contract.py",
+        "src/beta_engine/main.py",
+        "tests/api/test_gen2_startup.py"
+      ]
+    },
+    {
+      "pr": 2214,
+      "sha": "5930010650a2b7ae5192f34dbc58e1e84027f3a3",
+      "parent": "buuk",
+      "parent_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/domain/calendar/run_calendar.py",
+        "src/beta_engine/domain/rankings/calendar_official.py",
+        "tests/domain/test_calendar_official_ranking.py"
+      ]
+    },
+    {
+      "pr": 2215,
+      "sha": "a0c6df7ea378ea212d8561e53a326764fcb9b399",
+      "parent": 2189,
+      "parent_sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "changes": 2,
+      "paths": [
+        "src/beta_engine/experiment_gen2/active_read.py",
+        "tests/api/test_phase8_contribution_batch.py"
+      ]
+    },
+    {
+      "pr": 2218,
+      "sha": "6926b38db4e91406b55a102b03d08158c1b95186",
+      "parent": 2198,
+      "parent_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/experiment_gen2/closed_ranking.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/experiment_gen2/test_closed_ranking.py"
+      ]
+    },
+    {
+      "pr": 2220,
+      "sha": "7d041fd47b5222b609b4a44e19b71bebaf8ba284",
+      "parent": 2210,
+      "parent_sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+      "changes": 3,
+      "paths": [
+        "src/beta_engine/experiment_gen2/history_lookup.py",
+        "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "tests/experiment_gen2/test_match_membership.py"
+      ]
+    },
+    {
+      "pr": 2230,
+      "sha": "ff84826ed881a7b401d427fcad280312e02c5330",
+      "parent": 2204,
+      "parent_sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+      "changes": 4,
+      "paths": [
+        "src/beta_engine/experiment_gen2/active_read.py",
+        "src/beta_engine/experiment_gen2/edition_inspection.py",
+        "src/beta_engine/experiment_gen2/inspection_transfer.py",
+        "tests/api/test_gen2_inspection_transfer.py"
+      ]
+    },
+    {
+      "pr": 2232,
+      "sha": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+      "parent": 2205,
+      "parent_sha": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "changes": 8,
+      "paths": [
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        "src/beta_engine/experiment_gen2/fax_regular_draw.py",
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        "src/beta_engine/experiment_gen2/fax_week_two.py",
+        "tests/application/test_native_entry_qualification.py",
+        "tests/application/test_opening_main.py",
+        "tests/experiment_gen2/test_fax_entry_lineage.py",
+        "tests/experiment_gen2/test_fax_second_season.py"
+      ]
+    }
+  ],
+  "selection": [
+    "tests/experiment_gen2/test_fax_finals_publication.py",
+    "tests/experiment_gen2/test_history_lookup.py",
+    "tests/experiment_gen2/test_finals_execution.py",
+    "tests/experiment_gen2/test_closed_ranking.py",
+    "tests/experiment_gen2/test_match_membership.py",
+    "tests/experiment_gen2/test_fax_second_season.py",
+    "tests/api/test_prestart_entry_retry.py",
+    "tests/experiment_gen2/test_fax_w61_overlap.py",
+    "tests/api/test_gen2_startup.py",
+    "tests/api/test_gen2_branch_ownership.py",
+    "tests/api/test_gen2_cooperative_history.py",
+    "tests/api/test_gen2_history_restore.py",
+    "tests/api/test_phase5_overlap.py",
+    "tests/api/test_phase5_active.py",
+    "tests/api/test_gen2_internal.py",
+    "tests/api/test_gen2_inspection_workers.py",
+    "tests/api/test_gen2_closed_editions.py",
+    "tests/api/test_gen2_inspection_integrity.py",
+    "tests/api/test_phase6_host.py",
+    "tests/api/test_prestart_public_evidence.py",
+    "tests/api/test_fax_opening_ledger.py",
+    "tests/domain/test_calendar_official_ranking.py",
+    "tests/application/test_fax_saved_authorities.py",
+    "tests/domain/test_native_canonical_knockout_contracts.py",
+    "tests/infrastructure/test_gen2_history_directory.py",
+    "tests/experiment_gen2/test_fax_entry_lineage.py",
+    "tests/application/test_fax_reference_entry_schedule.py",
+    "tests/application/test_pre_alpha_fax_acceptance_calendar_source.py",
+    "tests/application/test_pre_alpha_fax_reference_finals.py",
+    "tests/application/test_opening_main.py",
+    "tests/experiment_gen2/test_fax_regular_cutoffs.py",
+    "tests/application/test_native_entry_qualification.py",
+    "tests/application/test_saved_fax_finals_replacements.py",
+    "tests/infrastructure/test_finals_entry_field_authority_bridge.py",
+    "tests/infrastructure/test_fax_reference_player_draw.py",
+    "tests/application/test_fax_opening_receipt_boundary.py",
+    "tests/application/test_fax_opening_windows.py",
+    "tests/api/test_gen2_inspection_transfer.py",
+    "tests/api/test_phase8_contribution_batch.py",
+    "tests/experiment_gen2/test_phase6_checkpoint.py",
+    "tests/infrastructure/test_native_fork_source_projection.py",
+    "tests/tools/test_diagnostic_arguments.py",
+    "tests/tools/test_report_output.py",
+    "tests/tools/test_native_signed_season_evidence.py",
+    "tools/tests/test_desktop_preview.py"
+  ],
+  "stages": [
+    "P8_UNIFIED fdfbb63e2f63b77333fb778e349cec45630c5d37",
+    "P8_TREE finals 0d03e4b8b432517d38436e838887ffdec8cdec4b a771533bdc9d34d8491153e40383d6518d1e4c64 5be7ed37e4855069c9c601c017353893fd6c1de4",
+    "P8_TREE rank 5930010650a2b7ae5192f34dbc58e1e84027f3a3 87d829c96d2d7dc22856b9a691270ef37b92341b 0bd1fbe72a7b9a127b4c8f7c5c4bc2c5119adc1e",
+    "P8_TREE boot 2b676f9aa73dd7faddd8913d08e78df44992b8f7 5a34d287d73ff44e380d9a352abddb751788e88c 5c8f365c55f3bdee981aeedbd7e94ad27cc5a5c5",
+    "P8_TREE pr2196 8af2555fd2e0f85a69352ac83a9bcb27031ec72a 2930c050a979446be54420d327f90f6abe20ce99 35a5ba69b8a50a45d74be8fcacf0f55cb25c9add",
+    "P8_TREE pr2199 da8e9fc46f86ef4dda902adf30bc416d9361572e 35cd637bd58d1f519973a1f9b1070dd723ce7b6a a2cc1c07c900b631614c5c1bd16101c536b105c4",
+    "P8_TREE pr2200 007fcb8c23fb70b6dcddd2ee201cea4bd910d604 cc1f5c118ae9d7dc91e92b9e851cb69ba8a54e5e 9a858aa967a9d5551db3f1630560766bcda16069",
+    "P8_TREE pr2201 05f599fa8f58d7370dfb031e5e7d1a90e6389582 87c279bb00a0c0fbb5ff524b998b3b4be101d2ce 0397f041503465218044b741e755109082dc2776",
+    "P8_TREE pr2204 7e726802ab09f596d27d478dd8e96bfdfecf45ad 80b6f2cc4cea5f797d2f941919fc53d42d71097c 6bf863d0dec2f855c38afce77e0072f25a537371",
+    "P8_TREE pr2206 035ac929f3ef9250922310291663be6db131c1bf f8aa3f787192d2ee33b8b40ba0dfe1e241defaea 640585f5a72dfacb6eedfa0a68f9b48248830de7",
+    "P8_TREE pr2211 8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04 1fa52ce388f0b4029f6ab3b5edda1dcf062f2745 e6b3c149be4070f4332488af82892189872aa758",
+    "P8_TREE pr2212 8d6b2d11eab209c9538e4550d4fa1d22e4c35a8b 37b2655189e1e2be64d517cde2157b7f8a7dad38 846cdf748fc513748ad6be0ebdfa0cb92f028f95",
+    "P8_TREE pr2208_nonoverlap 4866383b1c410daf24148251033a41dfa437b412 632d14dd364f31eb337f8c93bbc78840610b791b 7142ae0f55d8935f85d45f300eb971b6d307f9ac",
+    "P8_TREE pr2208 241f8bda435fbcc14e6ca7b215f2c65bbe35abdb 8a84b6753f781de4c53f82fc77d2d55dda095f98 395423ebd161cb7407b575d9cfd1efdf4a087dfb",
+    "P8_CONTROL 8a84b6753f781de4c53f82fc77d2d55dda095f98 395423ebd161cb7407b575d9cfd1efdf4a087dfb",
+    "P8_TREE membership 7d041fd47b5222b609b4a44e19b71bebaf8ba284 98b10a314ba6160ec17ad9400521531bf4f35144 4aa589eee17032cb279f3dfee3b03b0bbd38cc68",
+    "P8_TREE closed_ranking 819d433d357fc3ce72f7c052ec1fb86c925a6eb8 17f27483df25ef882c303eba0efd953bb0d14f61 72fb0e0129982d1d3fc4b26005b9e4b9a862a558",
+    "P8_TREE pr2208_nonoverlap 4866383b1c410daf24148251033a41dfa437b412 ac7961685fac7067737d7fba64097c16623298c2 191e15fc0e02d93261038ac0c6fdaf8c7dfeb887",
+    "P8_TREE pr2208 241f8bda435fbcc14e6ca7b215f2c65bbe35abdb 25f6d33d8fd781411b0d4994ac4b8d79039a8ee3 70fc74bd1ce9a05b0d58484e3db55a38e655f686",
+    "P8_COMBINED 25f6d33d8fd781411b0d4994ac4b8d79039a8ee3 70fc74bd1ce9a05b0d58484e3db55a38e655f686",
+    "P8_RECHECK e5b0dd01f004916331419fd6d9b94f44c3b43087 c20c823b13b4a260a783df3cc5087cf6cfbf95cc",
+    "P8_TRANSFER f02cc544d64f0f6733b0544af9dc0bb02e3d4085 ea84c73ae81867f655c9121fc16dd20d32eb9ac3",
+    "P8_LINKED cc570c4cccfe977d9a30ca8eb898767712dc9e7c 2afae0fc52e398caf10390124756d5fb79249435",
+    "P8_REVIEW pr2195 174781d2baf9b674802393a8b3c27f4b661f887f f64afc20004e51fbf400c374e38ebed598649ab8 9a3385f6468442fa79e2f72263959ddab3ebba46",
+    "P8_REVIEW pr2197 0edbb88cdce2cd2d668aa751ad908dcce5b4b44f 98011ce397dfb6b8aaefb795218c86904ff30e7c a85b8a26d9d7893c3ed243f8ec64a950dd7477ec",
+    "P8_REVIEW pr2203 1f6a178d7be41f9a7a5c4a3747c11d452da7efbc 80eee4bd41d2f4bde286aa705ccceae860536415 b72b892e944b2a214ef2a59791f809b1cf763917",
+    "P8_REVIEW pr2209 af929bcb4a899af0e2e4933b860847d81f7e70fd ec6d3f178dc6ecd735f983e9c7e0c46771627915 3b8ae2e832ea8c224bea4f1999e853def4857ed6",
+    "P8_REVIEW pr2215 a0c6df7ea378ea212d8561e53a326764fcb9b399 44a99a8d89a9b652b61e1e2a10342a5dcf94b4c3 24eda80c621086344e36d0f1d6c92c221c5ea0d4",
+    "P8_REVIEW_TREE 44a99a8d89a9b652b61e1e2a10342a5dcf94b4c3 24eda80c621086344e36d0f1d6c92c221c5ea0d4"
+  ],
+  "observed_25": {
+    "run": 49496132054,
+    "job": 152374513584,
+    "driver": "5a8054d96c43b058a65c27f84efb5ce8bb5954d7",
+    "sha": "44a99a8d89a9b652b61e1e2a10342a5dcf94b4c3",
+    "tree": "24eda80c621086344e36d0f1d6c92c221c5ea0d4",
+    "ubuntu": true,
+    "vs_buuk": {
+      "files": 220,
+      "insertions": 28144,
+      "deletions": 592
+    },
+    "backend": {
+      "passed": 651,
+      "seconds": 304.22,
+      "warnings": 1210,
+      "modules": 45
+    },
+    "web": {
+      "suite": "src/pages/gen2",
+      "passed": 12,
+      "build": true
+    },
+    "precursor": {
+      "run": 49495865830,
+      "issue": "The original setup failed while fetching repositories. The verified driver fetches the complete pin list before building its temporary trees."
+    },
+    "excluded": [
+      "Storage",
+      "Test Suite 2.2",
+      "original serial-release experiment",
+      "validator-only trial",
+      "W61 selection guard"
+    ],
+    "targets": "integration-map.json",
+    "distinct_paths_from_inventory": 220
+  },
+  "shared_critical": [
+    {
+      "path": "src/beta_engine/api/gen2_admin.py",
+      "area": "admin",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2204,
+        2213
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/application/automatic_entry_validation.py",
+      "area": "entry",
+      "critical": false,
+      "n": 9,
+      "proposals": [
+        2201,
+        2212
+      ],
+      "affected": [
+        "_require_distinct_actions",
+        "freeze_current_context",
+        "_historical_authority",
+        "_current_authority",
+        "",
+        "_SlotAuthority.check_window",
+        "stage_audit"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/fax_opening_draw.py",
+      "area": "draw",
+      "critical": false,
+      "n": 8,
+      "proposals": [
+        2200
+      ],
+      "affected": [
+        "build_draws",
+        "_require_complete_windows",
+        "require_document",
+        "_require_matching_submission",
+        "",
+        "_OpeningRoster.awards",
+        "_draw_record"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/fax_opening_history.py",
+      "area": "opening",
+      "critical": false,
+      "n": 13,
+      "proposals": [],
+      "affected": [
+        "regular_entry_sources",
+        "_require_original_population",
+        "_available_profiles",
+        "",
+        "_event_timing",
+        "participation",
+        "_eligible_decisions",
+        "window_choices",
+        "_OpeningSimulation.window",
+        "_window_parameters",
+        "_recorded_actions",
+        "generate_history"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/fax_opening_play.py",
+      "area": "opening",
+      "critical": false,
+      "n": 8,
+      "proposals": [],
+      "affected": [
+        "_match_log",
+        "_publish",
+        "play_opening",
+        "_reviewed_draw",
+        "_play",
+        "_opening_records"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/fax_opening_population.py",
+      "area": "opening",
+      "critical": false,
+      "n": 4,
+      "proposals": [],
+      "affected": [
+        "_reviewed_packages",
+        "_population_request",
+        "prepare_opening_population"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/fax_opening_service.py",
+      "area": "opening",
+      "critical": false,
+      "n": 4,
+      "proposals": [],
+      "affected": [
+        "FaxOpeningService._checked_revision",
+        "FaxOpeningService._saved_sources",
+        "FaxOpeningService._install",
+        "FaxOpeningService._stage_timings"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/native_canonical_draw_adoption.py",
+      "area": "draw",
+      "critical": true,
+      "n": 1,
+      "proposals": [],
+      "affected": [
+        "adopt_saved_draw"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/pre_alpha_fax_acceptance_profile.py",
+      "area": "opening",
+      "critical": true,
+      "n": 1,
+      "proposals": [],
+      "affected": [
+        "PreAlphaFaxAcceptanceProfileService.inspect"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/pre_alpha_fax_reference_opening.py",
+      "area": "opening",
+      "critical": false,
+      "n": 2,
+      "proposals": [],
+      "affected": [
+        "guard_current_week_bootstrap",
+        ""
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/prestart_draw.py",
+      "area": "draw",
+      "critical": false,
+      "n": 9,
+      "proposals": [],
+      "affected": [
+        "verify_saved_participation",
+        "_verify_crossing_entry",
+        "_saved_history",
+        "",
+        "_verify_live_draw",
+        "inspect_saved_action"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/prestart_entry_timing.py",
+      "area": "entry",
+      "critical": false,
+      "n": 5,
+      "proposals": [],
+      "affected": [
+        "_checked_binding",
+        "",
+        "historical_preview"
+      ]
+    },
+    {
+      "path": "src/beta_engine/application/saved_fax_finals_replacements.py",
+      "area": "finals",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/domain/players/prestart_turn_pro.py",
+      "area": "entry",
+      "critical": false,
+      "n": 1,
+      "proposals": [],
+      "affected": [
+        "PrestartTurnPro._require_effective_week"
+      ]
+    },
+    {
+      "path": "src/beta_engine/domain/tournaments/fax_reference_player_draw.py",
+      "area": "draw",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/domain/tournaments/opening_main.py",
+      "area": "calendar",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2205,
+        2232
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/domain/tournaments/prestart_entry.py",
+      "area": "entry",
+      "critical": false,
+      "n": 6,
+      "proposals": [],
+      "affected": [
+        "OfficialPublication._require_consistent_rows",
+        "PrestartBinding._check_sources",
+        "PrestartBinding.verify",
+        "_require_historical_draw",
+        ""
+      ]
+    },
+    {
+      "path": "src/beta_engine/domain/tournaments/prestart_participation.py",
+      "area": "entry",
+      "critical": false,
+      "n": 1,
+      "proposals": [
+        2201
+      ],
+      "affected": [
+        "require_prestart_draw"
+      ]
+    },
+    {
+      "path": "src/beta_engine/experiment_gen2/fax_finals_race.py",
+      "area": "finals",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2198,
+        2202,
+        2210
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/experiment_gen2/fax_regular_draw.py",
+      "area": "draw",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2232
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+      "area": "opening",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2205,
+        2232
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/experiment_gen2/fax_week_two.py",
+      "area": "calendar",
+      "critical": true,
+      "n": 0,
+      "proposals": [
+        2232
+      ],
+      "affected": []
+    },
+    {
+      "path": "src/beta_engine/experiment_gen2/saved_draw.py",
+      "area": "draw",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    },
+    {
+      "path": "tests/api/test_automatic_prestart_validation.py",
+      "area": "tests",
+      "critical": false,
+      "n": 2,
+      "proposals": [],
+      "affected": [
+        "test_complete_frozen_slot_validation",
+        "_reject_invalid_history"
+      ]
+    },
+    {
+      "path": "tests/api/test_fax_opening_competition.py",
+      "area": "tests",
+      "critical": false,
+      "n": 4,
+      "proposals": [],
+      "affected": [
+        "_verify_prestart",
+        "_qualification_results",
+        "_prepared_pair",
+        ""
+      ]
+    },
+    {
+      "path": "tests/api/test_prestart_entry.py",
+      "area": "tests",
+      "critical": false,
+      "n": 1,
+      "proposals": [],
+      "affected": [
+        "examples"
+      ]
+    },
+    {
+      "path": "tools/gen2_fax_regular.py",
+      "area": "evidence",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    },
+    {
+      "path": "tools/phase5_fax_chain.py",
+      "area": "evidence",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    },
+    {
+      "path": "tools/phase6_checkpoint_verify.py",
+      "area": "evidence",
+      "critical": true,
+      "n": 0,
+      "proposals": [],
+      "affected": []
+    }
+  ],
+  "critical_method": "Starting points of the 14 critical files and the 79 active threads in the inventory of #2189. Overlaps are counts of paths, not resolved comments. #2189 retains all findings pending new analysis. See inventory.json and checks.json.",
+  "scope": "The 25-input stage includes #2189 and 24 further PRs. Across those 24, 84 distinct paths change, of which 30 also occur in #2189. The union contains exactly 220 paths. The 13 entries in shared_paths_after_2189 are files touched by more than one of those 24 proposals. The earlier smaller temporary trees used for Windows, replay and full seasons are distinct.",
+  "after_2234": {
+    "extra_input": {
+      "pr": 2234,
+      "sha": "3226224eff237186dce135729e43902e2689b5b6",
+      "parent": 2211,
+      "parent_sha": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+      "changes": 4,
+      "paths": [
+        "src/beta_engine/application/fax_finals_receipt.py",
+        "src/beta_engine/application/native_canonical_draw_adoption.py",
+        "src/beta_engine/experiment_gen2/fax_finals_entry.py",
+        "tests/experiment_gen2/test_fax_w61_overlap.py"
+      ]
+    },
+    "paths_after_2189": 86,
+    "overlap_with_2189": 31,
+    "all_paths": 221,
+    "shared_paths_after_2189": {
+      "src/beta_engine/experiment_gen2/edition_inspection.py": [
+        2196,
+        2204,
+        2230
+      ],
+      "src/beta_engine/experiment_gen2/fax_finals_race.py": [
+        2198,
+        2202,
+        2210
+      ],
+      "src/beta_engine/experiment_gen2/history_lookup.py": [
+        2198,
+        2202,
+        2220
+      ],
+      "src/beta_engine/experiment_gen2/runtime_l5.py": [
+        2198,
+        2202,
+        2206,
+        2208,
+        2218,
+        2220
+      ],
+      "tests/experiment_gen2/test_fax_finals_publication.py": [
+        2198,
+        2210
+      ],
+      "src/beta_engine/experiment_gen2/slot_encoding.py": [
+        2199,
+        2208
+      ],
+      "tests/api/test_gen2_internal.py": [
+        2199,
+        2208
+      ],
+      "src/beta_engine/application/automatic_entry_validation.py": [
+        2201,
+        2212
+      ],
+      "src/beta_engine/api/gen2_admin.py": [
+        2204,
+        2213
+      ],
+      "src/beta_engine/experiment_gen2/active_read.py": [
+        2204,
+        2215,
+        2230
+      ],
+      "src/beta_engine/domain/tournaments/opening_main.py": [
+        2205,
+        2232
+      ],
+      "src/beta_engine/experiment_gen2/fax_regular_sources.py": [
+        2205,
+        2232
+      ],
+      "tests/experiment_gen2/test_fax_second_season.py": [
+        2205,
+        2232
+      ],
+      "src/beta_engine/experiment_gen2/fax_finals_entry.py": [
+        2210,
+        2234
+      ],
+      "tests/experiment_gen2/test_fax_w61_overlap.py": [
+        2211,
+        2234
+      ]
+    },
+    "critical_by_file": [
+      [
+        "src/beta_engine/api/gen2_admin.py",
+        [
+          2204,
+          2213
+        ]
+      ],
+      [
+        "src/beta_engine/application/native_canonical_draw_adoption.py",
+        [
+          2234
+        ]
+      ],
+      [
+        "src/beta_engine/application/pre_alpha_fax_acceptance_profile.py",
+        []
+      ],
+      [
+        "src/beta_engine/application/saved_fax_finals_replacements.py",
+        []
+      ],
+      [
+        "src/beta_engine/domain/tournaments/fax_reference_player_draw.py",
+        []
+      ],
+      [
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        [
+          2205,
+          2232
+        ]
+      ],
+      [
+        "src/beta_engine/experiment_gen2/fax_finals_race.py",
+        [
+          2198,
+          2202,
+          2210
+        ]
+      ],
+      [
+        "src/beta_engine/experiment_gen2/fax_regular_draw.py",
+        [
+          2232
+        ]
+      ],
+      [
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        [
+          2205,
+          2232
+        ]
+      ],
+      [
+        "src/beta_engine/experiment_gen2/fax_week_two.py",
+        [
+          2232
+        ]
+      ],
+      [
+        "src/beta_engine/experiment_gen2/saved_draw.py",
+        []
+      ],
+      [
+        "tools/gen2_fax_regular.py",
+        []
+      ],
+      [
+        "tools/phase5_fax_chain.py",
+        []
+      ],
+      [
+        "tools/phase6_checkpoint_verify.py",
+        []
+      ]
+    ],
+    "total_threads_in_touched_files": 19,
+    "untouched_threads": 60,
+    "stages": [
+      "P8_REVIEW w61 3226224eff237186dce135729e43902e2689b5b6 2e9fe50d957195e263ac2abec88691f296a2801f c2e71cd8385af04333ff938f872b80f5f4f79861",
+      "P8_REVIEW_TREE 2e9fe50d957195e263ac2abec88691f296a2801f c2e71cd8385af04333ff938f872b80f5f4f79861"
+    ],
+    "observed_26": {
+      "run": 49498049776,
+      "job": 152381068118,
+      "driver": "6c58108b4ced6b124a73757c458638e3cc5b4166",
+      "sha": "2e9fe50d957195e263ac2abec88691f296a2801f",
+      "tree": "c2e71cd8385af04333ff938f872b80f5f4f79861",
+      "ubuntu": true,
+      "vs_buuk": {
+        "files": 221,
+        "insertions": 28259,
+        "deletions": 592
+      },
+      "backend": {
+        "passed": 684,
+        "seconds": 293.17,
+        "warnings": 1210,
+        "modules": 45
+      },
+      "web": {
+        "suite": "src/pages/gen2",
+        "passed": 12,
+        "build": true
+      },
+      "excluded": [
+        "Storage",
+        "Test Suite 2.2",
+        "serial-release experiment",
+        "validator-only trial"
+      ],
+      "targets": "integration-map.json"
+    }
+  }
+}

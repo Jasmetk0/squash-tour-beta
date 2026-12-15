@@ -1,0 +1,222 @@
+{
+  "run": 49415350332,
+  "job": 152101329989,
+  "sha": "fbe51d02aa7571ff957df5661db4d16d3426ee90",
+  "input": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "host": [
+    "Ubuntu",
+    "Architecture: x86_64",
+    "CPU(s): 4",
+    "Model name: Intel(R) Xeon(R) 6975P-C"
+  ],
+  "rows": [
+    {
+      "mode": "off",
+      "arm": "A",
+      "seconds": 3.6316729360000295,
+      "cpu": 3.80112038,
+      "wall": 3.8013524819999986,
+      "count": {},
+      "writer": {},
+      "peak": 72592,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "off",
+      "arm": "B",
+      "seconds": 3.3774133710001024,
+      "cpu": 3.540022681,
+      "wall": 3.540381037000003,
+      "count": {
+        "first": 10556,
+        "repeated": 10556
+      },
+      "writer": {},
+      "peak": 72708,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "off",
+      "arm": "C",
+      "seconds": 3.387631115999966,
+      "cpu": 3.551759109,
+      "wall": 3.5519554389999826,
+      "count": {
+        "created": 10556,
+        "same": 10556
+      },
+      "writer": {},
+      "peak": 72892,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "off",
+      "arm": "C",
+      "seconds": 3.4010132859999658,
+      "cpu": 3.5655045690000002,
+      "wall": 3.565685170999984,
+      "count": {
+        "created": 10556,
+        "same": 10556
+      },
+      "writer": {},
+      "peak": 72852,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "off",
+      "arm": "B",
+      "seconds": 3.400180209000041,
+      "cpu": 3.561767059,
+      "wall": 3.561976288000011,
+      "count": {
+        "first": 10556,
+        "repeated": 10556
+      },
+      "writer": {},
+      "peak": 72724,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "off",
+      "arm": "A",
+      "seconds": 3.478158267000083,
+      "cpu": 3.6409860299999997,
+      "wall": 3.6412617310000144,
+      "count": {},
+      "writer": {},
+      "peak": 72096,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "A",
+      "seconds": 3.122238619000001,
+      "cpu": 3.2864622139999997,
+      "wall": 3.286649620999981,
+      "count": {},
+      "writer": {
+        "calls": 21112,
+        "bytes": 56372922
+      },
+      "peak": 73860,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "B",
+      "seconds": 3.1968221449999987,
+      "cpu": 3.361607277,
+      "wall": 3.3617885749999914,
+      "count": {
+        "first": 10556,
+        "repeated": 10556
+      },
+      "writer": {
+        "calls": 10556,
+        "bytes": 28186461
+      },
+      "peak": 74480,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "C",
+      "seconds": 3.182206507999979,
+      "cpu": 3.3464962209999998,
+      "wall": 3.346657181000012,
+      "count": {
+        "created": 10556,
+        "same": 10556
+      },
+      "writer": {
+        "calls": 10556,
+        "bytes": 28186461
+      },
+      "peak": 74732,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "C",
+      "seconds": 3.1819428899999878,
+      "cpu": 3.345603299,
+      "wall": 3.345765569000008,
+      "count": {
+        "created": 10556,
+        "same": 10556
+      },
+      "writer": {
+        "calls": 10556,
+        "bytes": 28186461
+      },
+      "peak": 74528,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "B",
+      "seconds": 3.1443139440001175,
+      "cpu": 3.30876875,
+      "wall": 3.309066429000012,
+      "count": {
+        "first": 10556,
+        "repeated": 10556
+      },
+      "writer": {
+        "calls": 10556,
+        "bytes": 28186461
+      },
+      "peak": 74488,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    },
+    {
+      "mode": "on",
+      "arm": "A",
+      "seconds": 3.0851698149999436,
+      "cpu": 3.246463921,
+      "wall": 3.246653321999986,
+      "count": {},
+      "writer": {
+        "calls": 21112,
+        "bytes": 56372922
+      },
+      "peak": 73860,
+      "proof": "623a9b2d84def1b2d8a59d1c3096f9d045c00026b0c7fcea6620bf2c89ee5dda"
+    }
+  ],
+  "method": "Isolated ABC/CBA on 32 BO5 seeds 4242 to 4273 per process. A unmodified. B value memo of JSON trees. C exact snapshot of freshly constructed event objects. Run once with Python and once with the optional native writer. Timings for simulation alone vs total CPU including full output digest. No gameplay, DB or recovery claim. Off-tree diagnostic wrappers only.",
+  "means": {
+    "offA": {
+      "seconds": 3.5549156015000563,
+      "cpu": 3.7210532049999996,
+      "peak": 72344
+    },
+    "offB": {
+      "seconds": 3.3887967900000717,
+      "cpu": 3.55089487,
+      "peak": 72716
+    },
+    "offC": {
+      "seconds": 3.394322200999966,
+      "cpu": 3.5586318390000002,
+      "peak": 72872
+    },
+    "onA": {
+      "seconds": 3.1037042169999722,
+      "cpu": 3.2664630675,
+      "peak": 73860
+    },
+    "onB": {
+      "seconds": 3.170568044500058,
+      "cpu": 3.3351880135,
+      "peak": 74484
+    },
+    "onC": {
+      "seconds": 3.1820746989999833,
+      "cpu": 3.3460497599999997,
+      "peak": 74630
+    }
+  },
+  "outcome": "Reject both extra memo designs. The modest isolated Python benefit reverses under the existing native writer. No production changes or event validation exceptions."
+}

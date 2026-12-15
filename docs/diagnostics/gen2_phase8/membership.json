@@ -1,0 +1,993 @@
+{
+  "run": 49423033234,
+  "job": 152128122596,
+  "diagnostics": "574bda154461fb4047cc93cb68966ba9de67c67a",
+  "host": [
+    "Ubuntu",
+    "Architecture: x86_64",
+    "CPU(s): 4",
+    "Model name: AMD EPYC 7763 64-Core Processor",
+    "Mem: 15983 1018 11875 47 3480 14964"
+  ],
+  "tests": [
+    "72 passed, 206 warnings in 87.00s (0:01:26)"
+  ],
+  "combination": [],
+  "verification": [
+    "MATCHED_PREFIX 23 48",
+    "ABSENCE8 []",
+    "ABSENCE8 [7, 8]",
+    "ABSENCE8_REJECT B1",
+    "ABSENCE8 [7, 8]",
+    "ABSENCE8_REJECT B2",
+    "ABSENCE8 []",
+    "PARITY8 5 e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085"
+  ],
+  "w5": {
+    "through": 5,
+    "order": [
+      "A0",
+      "B1",
+      "B2",
+      "A3"
+    ],
+    "identical": true,
+    "proofs": {
+      "copy": [
+        "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5"
+      ],
+      "proof": [
+        "e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085"
+      ],
+      "state": [
+        "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182"
+      ]
+    },
+    "comparisons": {
+      "open": {
+        "wall": [
+          5.275735,
+          5.212587,
+          -1.196942
+        ],
+        "cpu": [
+          5.274709,
+          5.207924,
+          -1.266127
+        ],
+        "rss_kib": [
+          380846,
+          380042,
+          -0.211109
+        ],
+        "rchar": [
+          6028310,
+          6054997,
+          0.442695
+        ],
+        "wchar": [
+          131272.5,
+          48224,
+          -63.264202
+        ],
+        "syscr": [
+          1457,
+          1457,
+          0
+        ],
+        "syscw": [
+          16.5,
+          12,
+          -27.272727
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          94208,
+          0,
+          -100
+        ],
+        "blobs_read": [
+          47,
+          47,
+          0
+        ],
+        "bytes_read": [
+          36714910,
+          36714910,
+          0
+        ]
+      },
+      "receipts": {
+        "wall": [
+          0.06856,
+          0.065314,
+          -4.73381
+        ],
+        "cpu": [
+          0.068567,
+          0.065315,
+          -4.741382
+        ],
+        "rss_kib": [
+          380846,
+          380042,
+          -0.211109
+        ],
+        "rchar": [
+          1237115.5,
+          1237114,
+          -0.000121
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          304,
+          304,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ],
+        "blobs_read": [
+          67,
+          67,
+          0
+        ],
+        "bytes_read": [
+          8183019,
+          8183019,
+          0
+        ]
+      },
+      "ranking": {
+        "wall": [
+          0.003512,
+          0.003389,
+          -3.516014
+        ],
+        "cpu": [
+          0.003515,
+          0.003392,
+          -3.499289
+        ],
+        "rss_kib": [
+          380846,
+          380042,
+          -0.211109
+        ],
+        "rchar": [
+          123.5,
+          122,
+          -1.214575
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          2,
+          2,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ]
+      },
+      "awards": {
+        "wall": [
+          0.348326,
+          0.343746,
+          -1.315002
+        ],
+        "cpu": [
+          0.348306,
+          0.343735,
+          -1.312208
+        ],
+        "rss_kib": [
+          445456,
+          446276,
+          0.184081
+        ],
+        "rchar": [
+          139387.5,
+          139386,
+          -0.001076
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          36,
+          36,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ],
+        "blobs_read": [
+          16,
+          16,
+          0
+        ],
+        "bytes_read": [
+          676401,
+          676401,
+          0
+        ]
+      },
+      "winners": {
+        "wall": [
+          8.336113,
+          8.249924,
+          -1.033911
+        ],
+        "cpu": [
+          8.330219,
+          8.24555,
+          -1.016408
+        ],
+        "rss_kib": [
+          550004,
+          546322,
+          -0.66945
+        ],
+        "rchar": [
+          14117940.5,
+          14117939,
+          -0.000011
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          3449,
+          3449,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ],
+        "blobs_read": [
+          23,
+          23,
+          0
+        ],
+        "bytes_read": [
+          113825235,
+          113825235,
+          0
+        ]
+      },
+      "winners_repeat": {
+        "wall": [
+          8.191738,
+          0.670772,
+          -91.811604
+        ],
+        "cpu": [
+          8.188338,
+          0.670743,
+          -91.808564
+        ],
+        "rss_kib": [
+          551076,
+          546322,
+          -0.862676
+        ],
+        "rchar": [
+          14081076.5,
+          14081075,
+          -0.000011
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          3440,
+          3440,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ],
+        "blobs_read": [
+          23,
+          23,
+          0
+        ],
+        "bytes_read": [
+          113825235,
+          113825235,
+          0
+        ]
+      },
+      "reopen": {
+        "wall": [
+          3.189064,
+          3.185067,
+          -0.12535
+        ],
+        "cpu": [
+          3.185712,
+          3.184769,
+          -0.02957
+        ],
+        "rss_kib": [
+          584370,
+          568716,
+          -2.678782
+        ],
+        "rchar": [
+          5802875.5,
+          5802874,
+          -0.000026
+        ],
+        "wchar": [
+          0,
+          0,
+          null
+        ],
+        "syscr": [
+          1419,
+          1419,
+          0
+        ],
+        "syscw": [
+          0,
+          0,
+          null
+        ],
+        "read_bytes": [
+          0,
+          0,
+          null
+        ],
+        "write_bytes": [
+          0,
+          0,
+          null
+        ],
+        "blobs_read": [
+          47,
+          47,
+          0
+        ],
+        "bytes_read": [
+          36714910,
+          36714910,
+          0
+        ]
+      }
+    },
+    "rows": [
+      {
+        "through": 5,
+        "code": "A0",
+        "sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+        "initial": [
+          50315264,
+          0,
+          0
+        ],
+        "copy": "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5",
+        "data": {
+          "open": {
+            "wall": 5.279822,
+            "cpu": 5.27885,
+            "rss_kib": 381852,
+            "rchar": 6001603,
+            "wchar": 214321,
+            "syscr": 1457,
+            "syscw": 21,
+            "read_bytes": 0,
+            "write_bytes": 188416,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          },
+          "receipts": {
+            "wall": 0.062413,
+            "cpu": 0.06242,
+            "rss_kib": 381852,
+            "rchar": 1237115,
+            "wchar": 0,
+            "syscr": 304,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 67,
+            "bytes_read": 8183019
+          },
+          "ranking": {
+            "wall": 0.003474,
+            "cpu": 0.003476,
+            "rss_kib": 381852,
+            "rchar": 123,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "awards": {
+            "wall": 0.343314,
+            "cpu": 0.343309,
+            "rss_kib": 448264,
+            "rchar": 139387,
+            "wchar": 0,
+            "syscr": 36,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 16,
+            "bytes_read": 676401,
+            "index_hits": 7
+          },
+          "winners": {
+            "wall": 7.927729,
+            "cpu": 7.920905,
+            "rss_kib": 553064,
+            "rchar": 14117940,
+            "wchar": 0,
+            "syscr": 3449,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "winners_repeat": {
+            "wall": 7.918368,
+            "cpu": 7.916739,
+            "rss_kib": 553084,
+            "rchar": 14081076,
+            "wchar": 0,
+            "syscr": 3440,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "reopen": {
+            "wall": 3.157299,
+            "cpu": 3.152701,
+            "rss_kib": 586640,
+            "rchar": 5802877,
+            "wchar": 0,
+            "syscr": 1419,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          }
+        },
+        "during": [
+          50315264,
+          0,
+          32768
+        ],
+        "proof": "e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085",
+        "state": "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182",
+        "final": [
+          50315264,
+          0,
+          0
+        ]
+      },
+      {
+        "through": 5,
+        "code": "B1",
+        "sha": "56fd0c540f0dac0261f221aa3a466d34ec0f58df",
+        "initial": [
+          50315264,
+          0,
+          0
+        ],
+        "copy": "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5",
+        "data": {
+          "open": {
+            "wall": 5.17158,
+            "cpu": 5.163403,
+            "rss_kib": 379900,
+            "rchar": 6054999,
+            "wchar": 48224,
+            "syscr": 1457,
+            "syscw": 12,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          },
+          "receipts": {
+            "wall": 0.063017,
+            "cpu": 0.063023,
+            "rss_kib": 379900,
+            "rchar": 1237116,
+            "wchar": 0,
+            "syscr": 304,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 67,
+            "bytes_read": 8183019
+          },
+          "ranking": {
+            "wall": 0.003368,
+            "cpu": 0.003371,
+            "rss_kib": 379900,
+            "rchar": 124,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "awards": {
+            "wall": 0.340489,
+            "cpu": 0.340495,
+            "rss_kib": 446600,
+            "rchar": 139388,
+            "wchar": 0,
+            "syscr": 36,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 16,
+            "bytes_read": 676401,
+            "index_hits": 7
+          },
+          "winners": {
+            "wall": 8.00625,
+            "cpu": 7.998371,
+            "rss_kib": 546272,
+            "rchar": 14117941,
+            "wchar": 0,
+            "syscr": 3449,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "winners_repeat": {
+            "wall": 0.668449,
+            "cpu": 0.668407,
+            "rss_kib": 546272,
+            "rchar": 14081077,
+            "wchar": 0,
+            "syscr": 3440,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "reopen": {
+            "wall": 3.172903,
+            "cpu": 3.17263,
+            "rss_kib": 567668,
+            "rchar": 5802874,
+            "wchar": 0,
+            "syscr": 1419,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          }
+        },
+        "during": [
+          50315264,
+          0,
+          32768
+        ],
+        "proof": "e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085",
+        "state": "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182",
+        "final": [
+          50315264,
+          0,
+          0
+        ]
+      },
+      {
+        "through": 5,
+        "code": "B2",
+        "sha": "56fd0c540f0dac0261f221aa3a466d34ec0f58df",
+        "initial": [
+          50315264,
+          0,
+          0
+        ],
+        "copy": "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5",
+        "data": {
+          "open": {
+            "wall": 5.253595,
+            "cpu": 5.252445,
+            "rss_kib": 380184,
+            "rchar": 6054995,
+            "wchar": 48224,
+            "syscr": 1457,
+            "syscw": 12,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          },
+          "receipts": {
+            "wall": 0.067612,
+            "cpu": 0.067608,
+            "rss_kib": 380184,
+            "rchar": 1237112,
+            "wchar": 0,
+            "syscr": 304,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 67,
+            "bytes_read": 8183019
+          },
+          "ranking": {
+            "wall": 0.00341,
+            "cpu": 0.003413,
+            "rss_kib": 380184,
+            "rchar": 120,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "awards": {
+            "wall": 0.347003,
+            "cpu": 0.346976,
+            "rss_kib": 445952,
+            "rchar": 139384,
+            "wchar": 0,
+            "syscr": 36,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 16,
+            "bytes_read": 676401,
+            "index_hits": 7
+          },
+          "winners": {
+            "wall": 8.493599,
+            "cpu": 8.492729,
+            "rss_kib": 546372,
+            "rchar": 14117937,
+            "wchar": 0,
+            "syscr": 3449,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "winners_repeat": {
+            "wall": 0.673095,
+            "cpu": 0.673078,
+            "rss_kib": 546372,
+            "rchar": 14081073,
+            "wchar": 0,
+            "syscr": 3440,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "reopen": {
+            "wall": 3.197231,
+            "cpu": 3.196909,
+            "rss_kib": 569764,
+            "rchar": 5802874,
+            "wchar": 0,
+            "syscr": 1419,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          }
+        },
+        "during": [
+          50315264,
+          0,
+          32768
+        ],
+        "proof": "e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085",
+        "state": "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182",
+        "final": [
+          50315264,
+          0,
+          0
+        ]
+      },
+      {
+        "through": 5,
+        "code": "A3",
+        "sha": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+        "initial": [
+          50315264,
+          0,
+          0
+        ],
+        "copy": "9f20d2fbf45b46023a6907e826cbf2ff20a0a37000f376b1fdfff5476d49ccf5",
+        "data": {
+          "open": {
+            "wall": 5.271648,
+            "cpu": 5.270567,
+            "rss_kib": 379840,
+            "rchar": 6055017,
+            "wchar": 48224,
+            "syscr": 1457,
+            "syscw": 12,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          },
+          "receipts": {
+            "wall": 0.074707,
+            "cpu": 0.074713,
+            "rss_kib": 379840,
+            "rchar": 1237116,
+            "wchar": 0,
+            "syscr": 304,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 67,
+            "bytes_read": 8183019
+          },
+          "ranking": {
+            "wall": 0.003551,
+            "cpu": 0.003554,
+            "rss_kib": 379840,
+            "rchar": 124,
+            "wchar": 0,
+            "syscr": 2,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "awards": {
+            "wall": 0.353339,
+            "cpu": 0.353303,
+            "rss_kib": 442648,
+            "rchar": 139388,
+            "wchar": 0,
+            "syscr": 36,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 16,
+            "bytes_read": 676401,
+            "index_hits": 7
+          },
+          "winners": {
+            "wall": 8.744496,
+            "cpu": 8.739533,
+            "rss_kib": 546944,
+            "rchar": 14117941,
+            "wchar": 0,
+            "syscr": 3449,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "winners_repeat": {
+            "wall": 8.465109,
+            "cpu": 8.459937,
+            "rss_kib": 549068,
+            "rchar": 14081077,
+            "wchar": 0,
+            "syscr": 3440,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 23,
+            "bytes_read": 113825235,
+            "index_hits": 4
+          },
+          "reopen": {
+            "wall": 3.22083,
+            "cpu": 3.218722,
+            "rss_kib": 582100,
+            "rchar": 5802874,
+            "wchar": 0,
+            "syscr": 1419,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "blobs_read": 47,
+            "bytes_read": 36714910,
+            "headers_read": 1
+          }
+        },
+        "during": [
+          50315264,
+          0,
+          32768
+        ],
+        "proof": "e5a4acbc4bd72699eaab5af90299f07b41b0ae4a4ad375a71efaa08eb44f0085",
+        "state": "466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182",
+        "final": [
+          50315264,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "w61": null,
+  "seals": [
+    "FAX5_SEAL 1 0 0 saved-revision-11974f2b2c6f57e4ab9a1cc3724728df e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+    "FAX5_SEAL 2 5 11 gen2-saved-3f02e1d3b1df5e408ef982564fbc41a4 b2f1a5e05385ef24ae5929946879bb9cd85439e145e420b0e40a19d9ade49a2b",
+    "FAX5_SEAL 3 11 24 gen2-saved-266c8bbcd1aa5c358d6c6d4c3fdc5c42 5509d0124b47237218d461d1c796159011f1a6a25acf8caccd26930fedd61567",
+    "FAX5_SEAL 4 17 37 gen2-saved-f8a66a8b5b3655989eaead2ad2599400 e52c9f383cc6e9aba0cc240d0db793b0274ac44fe4bce0e6bf78d1439010a0f0",
+    "FAX5_SEAL 5 22 48 gen2-saved-ea89ac41582e5e2196e9d779273a6072 466b700bb6f2b103f1f91eccd2c7e1db9c76dcfc88632bb1c444c8c980639182"
+  ],
+  "restores": [
+    "PHASE6_RESTORED prestart saved-revision-82266873a5f054de92cd143398855100 a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03 {'sha256': '8ed08dd15fede75d6f8a706a28a4173164bad1e5e9a4e149cf8b64d852352226', 'size': 145711104} 4384466b626600cd847bef28bccd5ec2be269339c7fcada6c39fcd5958feecfd",
+    "PHASE6_RESTORED W2-open saved-revision-11974f2b2c6f57e4ab9a1cc3724728df e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014 {'sha256': 'a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9', 'size': 15933440} 38b6bc9df02b7618528423112a903344dad30b7bd83e13b156ab0c064a91a7b7"
+  ],
+  "audit": [],
+  "comparison": [],
+  "established": [],
+  "rss": [],
+  "open": [],
+  "actions": [],
+  "reports": [],
+  "web": [],
+  "end": [],
+  "cost_columns": [
+    "phase",
+    "elapsed_s",
+    "user_s",
+    "system_s",
+    "max_rss_kib",
+    "blocks_in",
+    "blocks_out"
+  ],
+  "cost": [],
+  "steps": [
+    [
+      "Set up job",
+      "success",
+      "2026-12-14T23:52:09Z",
+      "2026-12-14T23:52:10Z"
+    ],
+    [
+      "Install locked dependencies",
+      "success",
+      "2026-12-14T23:52:20Z",
+      "2026-12-14T23:52:27Z"
+    ],
+    [
+      "Check member proofs and Windows-independent SQLite history guards",
+      "success",
+      "2026-12-14T23:52:36Z",
+      "2026-12-14T23:54:05Z"
+    ],
+    [
+      "Prepare verified W5 on pinned engine",
+      "success",
+      "2026-12-14T23:54:05Z",
+      "2026-12-15T00:31:21Z"
+    ],
+    [
+      "Verify identical copies and actual title results before deliberate damage",
+      "success",
+      "2026-12-15T00:31:21Z",
+      "2026-12-15T00:33:21Z"
+    ],
+    [
+      "Complete job",
+      "success",
+      "2026-12-15T00:33:21Z",
+      "2026-12-15T00:33:22Z"
+    ]
+  ],
+  "method": "A/B/B/A, 1000-player W5, same sealed input, one new process and SQLite backup per sample, two title lookups twice at the same clean position. First fully checks both champions. Second still authenticates all 23 blobs and rebuilds both positive matches. After a successful repeat and reopen, rewarm, delete one earlier event in a second connection and require rejection. Negative proof counts 7 and 8. Not an HTTP or browser measurement.",
+  "units": "Each vector is mean A, mean B, percent change. Wall and process CPU in seconds. RSS KiB, process high water to end of stage. Physical and logical bytes from /proc/self/io. DB vectors are main, WAL and SHM bytes.",
+  "heads": {
+    "base": "0d03e4b8b432517d38436e838887ffdec8cdec4b",
+    "measured": "56fd0c540f0dac0261f221aa3a466d34ec0f58df",
+    "successor": "7d041fd47b5222b609b4a44e19b71bebaf8ba284"
+  },
+  "limit": "The later 7d041fd4 also guards concurrent changes on draft lookups and tests the 65th preceding event and transaction rollback. Its acceptance is separate."
+}

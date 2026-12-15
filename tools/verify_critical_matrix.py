@@ -34,10 +34,27 @@ PLANNED_SKIPS = {
         ("call", "bounded_tmpfs"),
 }
 
+# pytest collects these unittest loops as three parents. Their 17 different
+# inputs are separate contracts even when the parent IDs stay unchanged.
+# Values are the repr strings in SubtestReport.context.kwargs on locked pytest.
+COUNTRY_HISTORY = "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::"
+REVIEWED_SUBTESTS = {
+    COUNTRY_HISTORY + "test_new_scale_rejects_false_precision_and_non_numbers": {
+        "value=0", "value=10.1", "value=7.41", "value=True", "value='7.4'", "value=nan", "value=inf",
+    },
+    COUNTRY_HISTORY + "test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": {
+        "year=1990", "year=1991", "year=1992", "year=1995", "year=1999", "year=2000", "year=1954", "year=2050",
+    },
+    COUNTRY_HISTORY + "test_both_builders_roundtrip_complete_history_and_preserve_base": {
+        "world_id='fifa_earth'", "world_id='atp_earth'",
+    },
+}
+
 # Sentinels catch coordinated losses from both the collection and execution.
 # Never use this subset as the set of tests to run.
 REQUIRED_CRITICAL = {
     *PLANNED_SKIPS,
+    *REVIEWED_SUBTESTS,
     "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
     "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
     "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
@@ -145,6 +162,7 @@ def validate_report(row, strict):
 
 def read_events(path, summary, strict):
     phases = defaultdict(list)
+    nested = defaultdict(set)
     digest = sha256()
     with path.open("rb") as events:
         first = events.readline()
@@ -156,12 +174,31 @@ def read_events(path, summary, strict):
             row = json.loads(line)
             if row["kind"] != "fixture_setup":
                 record_report(row, phases, strict)
+                if strict and row["kind"] == "subtest":
+                    record_nested_input(row, nested)
             elif strict and row.keys() != {"kind", "fixture", "scope", "owner_node_id", "seconds"}:
                 raise ValueError("Malformed fixture timing record")
     if strict:
         outcomes = Counter(f"{phase}:{status}" for reports in phases.values() for phase, status in reports)
         check_fields(summary, {"events_sha256": digest.hexdigest(), "phase_outcomes": dict(outcomes)})
+        for node in REVIEWED_SUBTESTS.keys() & phases.keys():
+            missing = REVIEWED_SUBTESTS[node] - nested[node]
+            if missing:
+                raise ValueError(f"Missing reviewed nested inputs for {node}: {sorted(missing)}")
     return selection["node_ids"], phases
+
+
+def record_nested_input(row, nested):
+    # Reordering and new passing inputs are valid. A different input, or
+    # another copy of a known one, cannot stand in for a missing contract.
+    node, key = row["node_id"], row.get("reviewed_input")
+    if key is None:
+        return
+    if not isinstance(key, str) or key not in REVIEWED_SUBTESTS.get(node, ()):
+        raise ValueError(f"Invalid reviewed nested input for {node}")
+    if key in nested[node]:
+        raise ValueError(f"Duplicate reviewed nested input for {node}")
+    nested[node].add(key)
 
 
 def record_report(row, phases, strict):

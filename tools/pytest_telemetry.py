@@ -104,6 +104,25 @@ def skip_reason(report):
     return "unplanned"
 
 
+def reviewed_input(report):
+    """Emit only reviewed synthetic inputs. Never publish arbitrary subtest values."""
+    if __package__:
+        from .verify_critical_matrix import REVIEWED_SUBTESTS
+    else:
+        # python tools/run_pr_critical_shard.py puts tools/ on sys.path.
+        from verify_critical_matrix import REVIEWED_SUBTESTS
+
+    approved = REVIEWED_SUBTESTS.get(report.nodeid)
+    args = getattr(getattr(report, "context", None), "kwargs", None)
+    if not approved or not isinstance(args, dict) or len(args) != 1:
+        return None
+    name, value = next(iter(args.items()))
+    if not isinstance(name, str) or not isinstance(value, str):
+        return None
+    key = f"{name}={value}"
+    return key if key in approved else None
+
+
 class PytestTelemetry:
     def __init__(self, path, *, partition, partitions, audit):
         self.path = path
@@ -164,8 +183,9 @@ class PytestTelemetry:
         # pytest creates the outer report first, then labels unittest subtests
         # before logreport. Their durations are already in the enclosing call.
         if isinstance(report, getattr(pytest, "SubtestReport", ())):
+            extra = {"reviewed_input": reviewed_input(report)} if self.identity else {}
             self.event("subtest", node_id=report.nodeid, outcome=report.outcome,
-                       seconds=report.duration, xfail=hasattr(report, "wasxfail"))
+                       seconds=report.duration, xfail=hasattr(report, "wasxfail"), **extra)
             if report.failed:
                 self.failure()
             return

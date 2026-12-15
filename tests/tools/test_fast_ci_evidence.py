@@ -15,11 +15,18 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from tools.pytest_telemetry import EXTERNAL_INPUTS, fast_ci_identity, skip_reason
+from tools.pytest_telemetry import (
+    EXTERNAL_INPUTS,
+    fast_ci_identity,
+    reviewed_input,
+    skip_reason,
+)
 from tools.verify_critical_matrix import (
+    COUNTRY_HISTORY,
     MIN_CRITICAL,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
+    REVIEWED_SUBTESTS,
     WITNESS,
     Proof,
     check_collection,
@@ -46,6 +53,10 @@ def reports(node):
     for name in ("setup", "call", "teardown"):
         if name == "call" and phase == "setup":
             continue
+        if name == "call":
+            for key in sorted(REVIEWED_SUBTESTS.get(node, ())):
+                yield {"kind": "subtest", "node_id": node, "outcome": "passed",
+                       "xfail": False, "reviewed_input": key}
         yield {
             "kind": "phase", "phase": name, "node_id": node, "xfail": False,
             "outcome": "skipped" if name == phase else "passed",
@@ -121,6 +132,64 @@ def test_retry_retains_matching_partitions_without_falling_back_to_schema_one(ma
     assert {node for node, status in results.items() if status == "skipped"} == PLANNED_SKIPS.keys()
     with pytest.raises(ValueError, match="schema_version"):
         verify(matrix.parent, RUN, HEAD, [0, 1])
+
+
+@pytest.mark.parametrize("parent, field, values", [
+    ("test_new_scale_rejects_false_precision_and_non_numbers", "value",
+     (0, 10.1, 7.41, True, "7.4", float("nan"), float("inf"))),
+    ("test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence", "year",
+     (1990, 1991, 1992, 1995, 1999, 2000, 1954, 2050)),
+    ("test_both_builders_roundtrip_complete_history_and_preserve_base", "world_id",
+     ("fifa_earth", "atp_earth")),
+])
+def test_nested_inputs_use_only_the_reviewed_parent_and_pytest_representations(parent, field, values):
+    node = COUNTRY_HISTORY + parent
+    expected = {f"{field}={value!r}" for value in values}
+    assert REVIEWED_SUBTESTS[node] == expected
+
+    def captured(args, source=node):
+        return reviewed_input(SimpleNamespace(nodeid=source, context=SimpleNamespace(kwargs=args)))
+
+    assert {captured({field: repr(v)}) for v in values} == expected
+    assert captured({field: repr(values[0])}, "another::test") is None
+    assert captured({field: repr(values[0]), "path": "/private/source"}) is None
+    assert captured({field: "/private/source"}) is None
+    assert captured({field: 0}) is None
+    assert captured({}) is None
+    assert reviewed_input(SimpleNamespace(nodeid=node)) is None
+
+
+@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
+def test_reviewed_subtests_can_reorder_and_gain_passing_inputs(matrix, node):
+    summary, rows = load(matrix)
+    positions = [i for i, row in enumerate(rows) if row.get("node_id") == node and row["kind"] == "subtest"]
+    start, stop = positions[0], positions[-1] + 1
+    rows[start:stop] = [{**rows[start], "reviewed_input": None}, *reversed(rows[start:stop])]
+    write_trace(matrix, summary, rows)
+    assert run_matrix(matrix.parent)[node] == "passed"
+
+
+@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
+@pytest.mark.parametrize("damage", ["drop", "drop all", "replacement", "duplicate", "other parent", "type"])
+def test_rehashed_nested_loss_or_replacement_is_rejected(matrix, node, damage):
+    summary, rows = load(matrix)
+    inputs = [row for row in rows if row.get("node_id") == node and row["kind"] == "subtest"]
+    if damage == "drop":
+        rows.remove(inputs[0])
+    elif damage == "drop all":
+        rows = [row for row in rows if row not in inputs]
+    elif damage == "replacement":
+        inputs[0]["reviewed_input"] = None
+    elif damage == "duplicate":
+        inputs[0]["reviewed_input"] = inputs[1]["reviewed_input"]
+    elif damage == "other parent":
+        inputs[0]["reviewed_input"] = next(row["reviewed_input"] for row in rows
+                                            if row["kind"] == "subtest" and row["node_id"] != node)
+    else:
+        inputs[0]["reviewed_input"] = [inputs[0]["reviewed_input"]]
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError, match="reviewed nested input"):
+        run_matrix(matrix.parent)
 
 
 def test_critical_minimum_is_independent_of_named_sentinels():

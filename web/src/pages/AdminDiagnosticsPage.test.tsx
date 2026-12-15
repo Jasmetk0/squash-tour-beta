@@ -14,11 +14,12 @@ const pathname = '/admin/diagnostics'
 
 function isolateKey(storage: Storage, key: string) {
   const previous = storage.getItem(key)
-  storage.removeItem(key)
-  return () => {
+  // Register before the first write so a later setup error cannot leak state.
+  onTestFinished(() => {
     if (previous === null) storage.removeItem(key)
     else storage.setItem(key, previous)
-  }
+  })
+  storage.removeItem(key)
 }
 
 function mount() {
@@ -69,25 +70,23 @@ function expectCzechHeadings(areas: string[]) {
 
 describe('AdminDiagnosticsPage launcher', () => {
   beforeEach(() => {
-    const restore = [
-      isolateKey(localStorage, languageKey),
-      isolateKey(localStorage, LAST_RUN_ID_STORAGE_KEY),
-      isolateKey(localStorage, VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY),
-      isolateKey(localStorage, VIEWER_ACTIVE_RUN_STORAGE_KEY),
-      isolateKey(sessionStorage, 'squash-engine-simulation-monitor-v1'),
-      isolateKey(sessionStorage, 'squash-engine-simulation-monitor-notices-v1'),
-    ]
+    isolateKey(localStorage, languageKey)
+    isolateKey(localStorage, LAST_RUN_ID_STORAGE_KEY)
+    isolateKey(localStorage, VIEWER_ACTIVE_PRODUCT_RUN_STORAGE_KEY)
+    isolateKey(localStorage, VIEWER_ACTIVE_RUN_STORAGE_KEY)
+    isolateKey(sessionStorage, 'squash-engine-simulation-monitor-v1')
+    isolateKey(sessionStorage, 'squash-engine-simulation-monitor-notices-v1')
     localStorage.setItem(languageKey, 'cs')
     // Neither launcher navigation nor a language change opts in to polling.
-    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected launcher request'))
-    return () => {
+    const request = vi.spyOn(globalThis, 'fetch')
+    onTestFinished(() => {
       try {
         expect(request).not.toHaveBeenCalled()
       } finally {
         request.mockRestore()
-        restore.forEach(reset => reset())
       }
-    }
+    })
+    request.mockRejectedValue(new Error('Unexpected launcher request'))
   })
 
   it('does not invent a last Run link when there is no remembered Run', () => {

@@ -21,10 +21,11 @@ from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_calendar_cup import check_cup_source, check_restart_cup
+from tools.release_calendar_retention import check_retention, record_retention, retained_copy
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
 from tools.release_w30_setup import copy_world_sources
 
-SCHEMA = "prealpha_calendar_restart.v1"
+SCHEMA = "prealpha_calendar_restart.v2"
 CONTRACTS = {
     "worker": {"database": "matrix.db", "offset": 80, "edition": "worker-cup",
                "edition_week": 79, "tasks": {"native-full": ("target_reached", 2, 1, 1)}},
@@ -169,19 +170,29 @@ def database_identity(database, kind):
             "tasks": tasks, "saved_revision_hashes": saved_hashes}
 
 
-def discover_database(pytest_root, kind):
+def _is_w80(database):
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as connection:
+        rows = connection.execute("SELECT metadata_json FROM runs").fetchall()
+    return any(_parse_document(row[0]).get("run_calendar", {}).get("weeks_per_year") == 80 for row in rows)
+
+
+def _inspect_retained(pytest_root, kind, manifest=None):
     require(kind in CONTRACTS, "Unknown restart kind")
     require(pytest_root.is_dir() and not pytest_root.is_symlink(), "Missing or symlink pytest root")
     candidates = []
     for path in pytest_root.rglob(CONTRACTS[kind]["database"]):
         checked = safe_path(pytest_root, path.relative_to(pytest_root).as_posix())
-        with closing(sqlite3.connect(checked.as_uri() + "?mode=ro", uri=True)) as connection:
-            rows = connection.execute("SELECT metadata_json FROM runs").fetchall()
-        if any(json.loads(row[0]).get("run_calendar", {}).get("weeks_per_year") == 80 for row in rows):
-            candidates.append(checked)
+        with retained_copy(checked, pytest_root.parent, manifest) as (database, files):
+            if _is_w80(database):
+                identity = database_identity(database, kind)
+                lineage = _retained_lineage(database, identity["run_id"])
+                candidates.append((checked, identity, lineage, files))
     require(len(candidates) == 1, "Expected exactly one retained fixture database")
-    database_identity(candidates[0], kind)
     return candidates[0]
+
+
+def discover_database(pytest_root, kind):
+    return _inspect_retained(pytest_root, kind)[0]
 
 
 def paths_for(identity):
@@ -352,9 +363,9 @@ def require_loopback_base_url(value):
     require(parts.geturl() == value, "Process URL is not loopback")
 
 
-def validate_restart_report(path: Path, expected_sha: str, kind: str) -> dict:
+def validate_restart_report(path: Path, expected_sha: str, kind: str, *, manifest=None) -> dict:
     try:
-        return _validate_report(Path(path), expected_sha, kind)
+        return _validate_report(Path(path), expected_sha, kind, manifest)
     except (KeyError, TypeError, IndexError, sqlite3.Error) as exc:
         raise ValueError(f"Malformed restart evidence: {exc}") from exc
 
@@ -423,7 +434,7 @@ def _verify_lineage(state, identity, lineage):
             _verify_entry(state["revision:" + bid + ":" + rid], branch, lineage[rid])
 
 
-def _check_retained_database(root, report, kind):
+def _check_retained_database(root, report, kind, manifest):
     dbref = report["database_source"]
     require(Path(dbref["path"]).parts[0] == "pytest", "Database is outside retained pytest evidence")
     database = read_reference(root.parent, dbref, json_value=False)
@@ -432,11 +443,12 @@ def _check_retained_database(root, report, kind):
     relative_parts = Path(dbref["path"]).parts
     require(executed_database.is_absolute() and executed_database.parts[-len(relative_parts):] == relative_parts,
             "Recorded database path is not the retained fixture")
-    require(discover_database(root.parent / "pytest", kind) == database, "Ambiguous database provenance")
+    found, identity, lineage, files = _inspect_retained(root.parent / "pytest", kind, manifest)
+    require(found == database, "Ambiguous database provenance")
     require(report["database_before_sha256"] == report["database_after_sha256"] == dbref["sha256"], "Probe modified SQLite bytes")
-    identity = database_identity(database, kind)
     require(_same_json(report["identities"], identity), "Retained database identity differs")
-    return identity, executed_database, _retained_lineage(database, identity["run_id"])
+    check_retention(report, files)
+    return identity, executed_database, lineage
 
 
 def _check_process_identity(process, index, executed_database):
@@ -500,14 +512,15 @@ def _read_process_snapshot(root, process, identity, kind):
     return state
 
 
-def _validate_report(path, expected_sha, kind):
+def _validate_report(path, expected_sha, kind, manifest):
     root, report = _read_report(path, expected_sha, kind)
-    identity, executed_database, lineage = _check_retained_database(root, report, kind)
+    identity, executed_database, lineage = _check_retained_database(root, report, kind, manifest)
     processes = report["processes"]
     require(len(processes) == 2 and len({p["pid"] for p in processes}) == 2, "Two distinct processes required")
     phases, previous_stop, source_manifest = [], None, None
     for index, process in enumerate(processes):
         _check_process_identity(process, index, executed_database)
+        check_retention(process, report["sqlite"])
         previous_stop = _check_process_chronology(process, previous_stop)
         source_manifest = _check_process_sources(root, process, index, source_manifest)
         phases.append(_read_process_snapshot(root, process, identity, kind))
@@ -595,13 +608,15 @@ def run(expected_sha, pytest_root, kind, output):
     probe = Probe(output, report)
     try:
         report["source_before"] = _verify_source(expected_sha)
-        database = discover_database(pytest_root, kind)
+        database, identity, _, files = _inspect_retained(pytest_root, kind)
+        report["sqlite"] = files
         report["database_source"] = reference(database, output.parent)
         report["database_path_at_execution"] = str(database)
         report["database_before_sha256"] = digest(database)
-        report["identities"] = database_identity(database, kind)
+        report["identities"] = identity
         for index in range(2):
             probe.process(database, report["identities"], index)
+            record_retention(database, output.parent, report["processes"][index], files)
         report["database_after_sha256"] = digest(database)
         report["source_after"] = _verify_source(expected_sha)
         report["status"] = "passed"

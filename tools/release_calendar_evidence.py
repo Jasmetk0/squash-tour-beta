@@ -235,7 +235,7 @@ class CalendarEvidence:
         reference = self.report["evidence"]["restart"]
         require(reference["path"] == "restart/result.json", "Wrong process-restart evidence role")
         result = validate_restart_report(
-            self.root / reference["path"], self.sha, self.plan["restart_kind"],
+            self.root / reference["path"], self.sha, self.plan["restart_kind"], manifest=self.files,
         )
         self.observed["restart"] = {
             "status": result["status"], "kind": self.plan["restart_kind"],

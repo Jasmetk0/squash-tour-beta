@@ -1,4 +1,5 @@
 """Adversarial restart-report guards. Synthetic documents are not runtime proof."""
+from contextlib import closing
 from copy import deepcopy
 import hashlib
 import json
@@ -10,6 +11,8 @@ import pytest
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_calendar_cup import check_cup_source, check_restart_cup
+from tools.release_calendar_evidence import CalendarEvidence
+from tools.release_calendar_retention import record_retention
 from tools.release_calendar_restart import (
     discover_database, validate_restart_report,
 )
@@ -258,12 +261,14 @@ def fixture_snapshot(identities, clock, task_views, kind):
 
 def fixture_report(root, database, identities, kind):
     database_hash = hashlib.sha256(database.read_bytes()).hexdigest()
-    return {"schema_version": "prealpha_calendar_restart.v1", "tested_sha": SHA,
+    return {"schema_version": "prealpha_calendar_restart.v2", "tested_sha": SHA,
             "kind": kind, "status": "passed", "release_approved": False, "error": None,
             "source_before": SHA, "source_after": SHA,
             "configuration": {"calendar": fixture_clock(kind), "http_timeout_seconds": 120,
                               "scope": "post_pytest_read_only_process_reopening"},
             "database_source": {"path": database.relative_to(root.parent).as_posix(), "sha256": database_hash},
+            "sqlite": {"main": {"path": database.relative_to(root.parent).as_posix(),
+                                "sha256": database_hash, "bytes": database.stat().st_size}, "wal": None},
             "database_before_sha256": database_hash, "database_after_sha256": database_hash,
             "database_path_at_execution": str(database), "identities": identities, "processes": []}
 
@@ -316,6 +321,7 @@ def fixture(tmp_path, kind="worker"):
     report = fixture_report(root, database, identities, kind)
     for index in range(2):
         process = fixture_process(root, database, index, state)
+        process["sqlite"] = deepcopy(report["sqlite"])
         fixture_captures(root, process, state, routes)
         report["processes"].append(process)
     persist(root, report)
@@ -871,6 +877,195 @@ def test_frozen_sources_are_separate_from_order_independent_role_derivation(chan
     tour = state["tour:branch-alt"]
     selected = state["season"]["selected"]
     change(detail["payload"]["content"]["native_fork_runtime"]["state"]["tournaments"][0])
+    check_restart_cup(detail, tour, selected)
+    with pytest.raises(ValueError, match=message):
+        check_cup_source(detail, tour, selected, state["seasons"])
+
+
+def _side(database, suffix):
+    return database.with_name(database.name + suffix)
+
+
+def _bundle(component, database):
+    def identify(path):
+        return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "path": path.relative_to(component).as_posix(), "bytes": path.stat().st_size}
+
+    return {suffix: identify(_side(database, suffix))
+            for suffix in ("", "-wal", "-shm") if _side(database, suffix).exists()}
+
+
+def _with_wal(tmp_path, kind="worker"):
+    root, report = fixture(tmp_path, kind)
+    database = root.parent / report["database_source"]["path"]
+    writer = tmp_path / "source.db"
+    shutil.copyfile(database, writer)
+    # Retain exactly one closed, coherent snapshot. Closing the writer
+    # directly on the retained file could checkpoint the WAL on exit.
+    with closing(sqlite3.connect(writer)) as db:
+        assert db.execute("PRAGMA journal_mode=WAL").fetchone() == ("wal",)
+        db.execute("PRAGMA wal_autocheckpoint=0")
+        db.execute("PRAGMA user_version=7")
+        for suffix in ("", "-wal", "-shm"):
+            shutil.copyfile(_side(writer, suffix), _side(database, suffix))
+        db.execute("PRAGMA user_version=8")
+        shutil.copyfile(_side(writer, "-wal"), tmp_path / "later.wal")
+    files = _bundle(root.parent, database)
+    assert files["-wal"]["bytes"] > 0
+    report["sqlite"] = {"main": files[""], "wal": files["-wal"]}
+    for process in report["processes"]:
+        process["sqlite"] = deepcopy(report["sqlite"])
+    changed = files[""]["sha256"]
+    report["database_source"]["sha256"] = changed
+    report["database_before_sha256"] = report["database_after_sha256"] = changed
+    persist(root, report)
+    return root, report, database, files
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind", ["worker", "extension"])
+def test_wal_replay_is_repeatable_and_keeps_each_retained_file_unchanged(tmp_path, kind):
+    root, report, database, files = _with_wal(tmp_path, kind)
+    manifest = {row["path"]: row for row in files.values()}
+    for _ in range(2):
+        result = validate_restart_report(root / "result.json", SHA, kind, manifest=manifest)
+        assert result == report
+        assert _bundle(root.parent, database) == files
+
+
+@pytest.mark.pr_critical
+def test_same_main_and_later_wal_cannot_prove_a_read_only_reopen(tmp_path):
+    root, report, database, files = _with_wal(tmp_path)
+    shutil.copyfile(tmp_path / "later.wal", _side(database, "-wal"))
+    newer = _bundle(root.parent, database)
+    assert files[""] == newer[""] and files["-wal"]["sha256"] != newer["-wal"]["sha256"]
+    manifest = {row["path"]: row for row in newer.values()}
+    with pytest.raises(ValueError, match="main file or WAL"):
+        validate_restart_report(root / "result.json", SHA, "worker", manifest=manifest)
+    with pytest.raises(ValueError, match="main file or WAL"):
+        record_retention(database, root.parent, {}, report["sqlite"])
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("missing", ["", "-wal", "-shm"])
+def test_restart_entrypoint_must_use_component_manifest(tmp_path, missing):
+    root, _, _, files = _with_wal(tmp_path)
+    path = persist(root.parent, {"evidence": {"restart": {"path": "restart/result.json"}}})
+    reader = CalendarEvidence(path, SHA)
+    reader.plan = {"restart_kind": "worker"}
+    reader.files = {row["path"]: row for row in files.values()}
+    reader.restart()
+    assert reader.observed["restart"]["status"] == "passed"
+    del reader.files[files[missing]["path"]]
+    with pytest.raises(ValueError, match="component manifest"):
+        reader.restart()
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("phase", [0, 1])
+def test_wal_must_be_accounted_for_after_each_process(tmp_path, phase):
+    root, report, _, _ = _with_wal(tmp_path)
+    report["processes"][phase]["sqlite"]["wal"] = None
+    with pytest.raises(ValueError, match="main file or WAL"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+def test_missing_shm_may_be_rebuilt_only_on_a_private_copy(tmp_path):
+    root, report, database, _ = _with_wal(tmp_path)
+    _side(database, "-shm").rename(tmp_path / "saved-index")
+    assert validate_restart_report(root / "result.json", SHA, "worker") == report
+    assert not _side(database, "-shm").exists()
+
+
+@pytest.mark.pr_critical
+def test_mixed_versions_and_unknown_journals_are_not_restart_proof(tmp_path):
+    root, report = fixture(tmp_path)
+    older = dict(report, schema_version="prealpha_calendar_restart.v1")
+    with pytest.raises(ValueError, match="identity"):
+        validate_restart_report(persist(root, older), SHA, "worker")
+    database = root.parent / report["database_source"]["path"]
+    _side(database, "-journal").write_bytes(b"unfinished")
+    with pytest.raises(ValueError, match="rollback journal"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+def test_same_size_wal_for_another_commit_is_not_interchangeable(tmp_path):
+    root, _, database, files = _with_wal(tmp_path)
+    replacement = tmp_path / "other.db"
+    shutil.copyfile(database, replacement)
+    with closing(sqlite3.connect(replacement)) as db:
+        db.execute("PRAGMA wal_autocheckpoint=0")
+        db.execute("PRAGMA user_version=9")
+        for suffix in ("-wal", "-shm"):
+            shutil.copyfile(_side(replacement, suffix), _side(database, suffix))
+    newer = _bundle(root.parent, database)
+    assert files[""] == newer[""]
+    assert files["-wal"]["bytes"] == newer["-wal"]["bytes"]
+    assert files["-wal"]["sha256"] != newer["-wal"]["sha256"]
+    with pytest.raises(ValueError, match="main file or WAL"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+@pytest.mark.pr_critical
+def test_resealed_sqlite_receipts_still_require_integer_byte_counts(tmp_path):
+    root, report, _, _ = _with_wal(tmp_path)
+    for row in [report, *report["processes"]]:
+        row["sqlite"]["wal"]["bytes"] = float(row["sqlite"]["wal"]["bytes"])
+    with pytest.raises(ValueError, match="main file or WAL"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
+def test_restart_refuses_linked_companions_even_before_discovery(tmp_path, suffix):
+    root, report = fixture(tmp_path)
+    database = root.parent / report["database_source"]["path"]
+    _side(database, suffix).symlink_to(tmp_path / "unavailable")
+    with pytest.raises(ValueError, match="Symlink SQLite"):
+        validate_restart_report(root / "result.json", SHA, "worker")
+
+
+def _wrong_branch(event, tour):
+    for obj in [event, *event["matches"]]:
+        obj["branch_id"] = "branch"
+
+
+def _wrong_week(event, tour):
+    for obj in [event, *event["matches"]]:
+        obj["week"]["week"] = 80
+
+
+def _reseal_cup(event, tour, selected, archive):
+    source = sporting_hash({k: v for k, v in event.items() if k != "prepared_awards"})
+    for award in event["prepared_awards"]:
+        award["source_tournament_fingerprint"] = source
+    selected["editions"][0]["source_tournament_fingerprint"] = sporting_hash(event)
+    for item in tour["state"]["editions"]:
+        item["tournament_fingerprint"] = sporting_hash(event)
+    for row in [selected, archive, archive["seasons"][0]]:
+        row["source_tour_fingerprint"] = sporting_hash(tour["state"])
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change, message", [
+    (_wrong_branch, "tournament scope"),
+    (_wrong_week, "cup week"),
+    (lambda e, t: e.update(scope="sporting_exhibition_knockout_not_official"), "tournament authority"),
+    (lambda e, t: t["state"]["editions"][0].update(result_confirmed=1), "uniquely confirmed"),
+    (lambda e, t: t["state"]["editions"].extend(deepcopy(t["state"]["editions"])), "uniquely confirmed"),
+    (lambda e, t: t["state"].update(branch_id="branch"), "Tour scope"),
+])
+def test_internal_consistency_is_insufficient_for_another_edition(change, message):
+    state, _ = fixture_snapshot(fixture_identities(), fixture_clock("worker"), [], "worker")
+    detail = state["revision:branch-alt:active-head"]
+    tour, selected = state["tour:branch-alt"], state["season"]["selected"]
+    source = detail["payload"]["content"]["native_fork_runtime"]["state"]
+    event = source["tournaments"][0]
+    change(event, tour)
+    _reseal_cup(event, tour, selected, state["seasons"])
+    source["tour"] = deepcopy(tour["state"])
     check_restart_cup(detail, tour, selected)
     with pytest.raises(ValueError, match=message):
         check_cup_source(detail, tour, selected, state["seasons"])

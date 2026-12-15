@@ -6,9 +6,18 @@ import { code, nodes, viewerSource, withoutRanges } from './viewerSource'
 
 const browser = 'ViewerRunBrowserPage.tsx'
 const roster = 'ViewerRunPlayersCountriesPage.tsx'
-const reviewedForms: Record<string, string> = {
-  [browser]: '<form className="stacked-form" onSubmit={submit} role="search" aria-label={t.queryLabel}>',
-  [roster]: '<form onSubmit={submitJump}>',
+
+interface LocalForm {
+  opening: string
+  handler: string
+}
+
+const reviewedForms: Record<string, LocalForm> = {
+  [browser]: {
+    opening: '<form className="stacked-form" onSubmit={submit} role="search" aria-label={t.queryLabel}>',
+    handler: 'submit',
+  },
+  [roster]: { opening: '<form onSubmit={submitJump}>', handler: 'submitJump' },
 }
 
 function owner(element: ts.JsxElement): string {
@@ -26,8 +35,9 @@ function checkForm(name: string, elements: ts.JsxElement[], buttons: ts.JsxEleme
   const forms = elements.filter(el => code(el.openingElement.tagName) === 'form')
   const submits = buttons.filter(el => buttonSignature(el).startsWith('type="submit"'))
   const expected = reviewedForms[name]
-  expect(forms.map(el => code(el.openingElement)), name).toEqual(expected ? [expected] : [])
-  expect(submits, name).toHaveLength(expected ? 1 : 0)
+  const openings = expected ? [expected.opening] : []
+  expect(forms.map(el => code(el.openingElement)), name).toEqual(openings)
+  expect(submits, name).toHaveLength(openings.length)
   if (expected) {
     const parent = ts.findAncestor(submits[0], node =>
       ts.isJsxElement(node) && code(node.openingElement.tagName) === 'form')
@@ -60,6 +70,7 @@ export function expectLocalViewerActions(file: ts.SourceFile): void {
   for (const button of buttons) (actual[owner(button)] ??= []).push(buttonSignature(button))
   expect(actual, `${name} local button, handler and copy`).toEqual(plan.buttons)
   checkForm(name, elements, buttons)
+  checkInputs(file)
   checkExtraEvents(file, buttons)
 
   const rest = withoutRanges(source, buttons.map(node => ({ pos: node.getStart(), end: node.end })))
@@ -71,23 +82,28 @@ export function expectLocalViewerActions(file: ts.SourceFile): void {
   expect(source, name).not.toMatch(/\.(?:post|put|patch|save)\s*\(|\bmethod\s*:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/i)
 }
 
-function checkExtraEvents(file: ts.SourceFile, buttons: ts.JsxElement[]) {
-  const attrs = nodes(file, ts.isJsxAttribute)
-  const inputs = nodes(file, (node): node is ts.JsxOpeningLikeElement =>
-    ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)).filter(el => code(el.tagName) === 'input')
-  for (const input of inputs) {
+function isInput(node: ts.Node): node is ts.JsxOpeningLikeElement {
+  return (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && code(node.tagName) === 'input'
+}
+
+function checkInputs(file: ts.SourceFile) {
+  for (const input of nodes(file, isInput)) {
     const fields = input.attributes.properties
     expect(fields.some(ts.isJsxSpreadAttribute), file.fileName).toBe(false)
     const types = fields.filter(ts.isJsxAttribute).filter(attr => attr.name.getText() === 'type')
     for (const type of types) expect(code(type), file.fileName).toMatch(/^type="(?:search|checkbox)"$/)
   }
+}
+
+function checkExtraEvents(file: ts.SourceFile, buttons: ts.JsxElement[]) {
+  const attrs = nodes(file, ts.isJsxAttribute)
   const click = attrs.filter(attr => attr.name.getText() === 'onClick')
   const form = reviewedForms[file.fileName]
-  expect(click.length, file.fileName).toBe(buttons.length - Number(Boolean(form)))
-  expect(attrs.filter(attr => attr.name.getText() === 'onSubmit').length, file.fileName).toBe(Number(Boolean(form)))
+  const submitCount = Number(Boolean(form))
+  expect(click.length, file.fileName).toBe(buttons.length - submitCount)
+  expect(attrs.filter(attr => attr.name.getText() === 'onSubmit').length, file.fileName).toBe(submitCount)
   if (!form) return
-  const handler = file.fileName === browser ? 'submit' : 'submitJump'
-  const declaration = nodes(file, ts.isFunctionDeclaration).find(node => node.name?.text === handler)
+  const declaration = nodes(file, ts.isFunctionDeclaration).find(node => node.name?.text === form.handler)
   const first = declaration?.body?.statements[0]
   expect(first && code(first), file.fileName).toBe('event.preventDefault()')
 }

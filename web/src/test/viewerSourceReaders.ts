@@ -45,8 +45,8 @@ export function sourceWithoutRankingValidators(file: ts.SourceFile): string {
   return withoutRanges(source, imports.map(node => ({ pos: node.getStart(), end: node.end })))
 }
 
-export function expectRankingHelper(name: string, source: string): void {
-  const file = viewerSource(name, source)
+export function expectRankingHelper(file: ts.SourceFile): void {
+  const { fileName: name, text: source } = file
   checkStaticImports(file)
   const imports = nodes(file, ts.isImportDeclaration)
   expect(imports.filter(node => node.importClause?.isTypeOnly).map(node => code(node.moduleSpecifier)), name)
@@ -58,9 +58,8 @@ export function expectRankingHelper(name: string, source: string): void {
   expect(source, name).not.toMatch(/\b(?:fetch|request|use[A-Z]\w*|require)\s*\(|\/admin\b|<button\b/)
 }
 
-export function expectTourDispatcher(source: string): void {
-  expect(source).not.toContain('useActiveViewerRunId')
-  const file = viewerSource('ViewerTourDeferredPage.tsx', source)
+export function expectTourDispatcher(file: ts.SourceFile): void {
+  expect(file.text).not.toContain('useActiveViewerRunId')
   expect(file.statements.map(code), 'Tour routes must reach both verified Saved readers').toEqual([
     "import { ViewerTourArchivePage } from './ViewerTourArchivePage'",
     "import { ViewerSavedMatchCenterPage } from './ViewerSavedMatchCenterPage'",
@@ -70,7 +69,13 @@ export function expectTourDispatcher(source: string): void {
   ])
 }
 
-function component(file: ts.SourceFile, name: string, exported = true): ts.Block {
+interface ComponentContract {
+  name: string
+  exported: boolean
+}
+
+function component(file: ts.SourceFile, contract: ComponentContract): ts.Block {
+  const { name, exported } = contract
   const matches = file.statements.filter(ts.isFunctionDeclaration).filter(fn => fn.name?.text === name)
   expect(matches.length, name).toBe(1)
   const fn = matches[0]
@@ -83,34 +88,38 @@ function directBindings(body: ts.Block): string[] {
   return body.statements.filter(ts.isVariableStatement).map(code)
 }
 
-function productReader(source: string, name: string, binding: string, exported = true) {
-  expect(source).not.toContain('useActiveViewerRunId')
-  const file = viewerSource(name + '.tsx', source)
+interface ReaderContract extends ComponentContract {
+  binding: string
+}
+
+function productReader(file: ts.SourceFile, contract: ReaderContract): ts.Block {
+  expect(file.text).not.toContain('useActiveViewerRunId')
   expect(nodes(file, ts.isImportDeclaration).map(code))
     .toContain("import { useActiveViewerProductRunId } from '../../../viewer/useActiveViewerProductRunId'")
-  const body = component(file, name, exported)
-  expect(directBindings(body), name).toContain(binding)
-  return { file, body }
+  const body = component(file, contract)
+  expect(directBindings(body), contract.name).toContain(contract.binding)
+  return body
 }
 
 const sharedReaders = {
-  prediction: 'ViewerPredictionDeferredPage',
-  ranking: 'OtherRankingDeferredPage',
-  stats: 'ViewerOtherStatsDeferredPage',
-  'records-stats': 'ViewerRecordsStatsLandingPage',
+  prediction: { name: 'ViewerPredictionDeferredPage', exported: true },
+  ranking: { name: 'OtherRankingDeferredPage', exported: false },
+  stats: { name: 'ViewerOtherStatsDeferredPage', exported: false },
+  'records-stats': { name: 'ViewerRecordsStatsLandingPage', exported: true },
 }
 
 export function expectSharedProductRun(source: string, scope: keyof typeof sharedReaders): void {
-  const { file, body } = productReader(source, sharedReaders[scope], 'const productRunId = useActiveViewerProductRunId()',
-    scope !== 'ranking' && scope !== 'stats')
+  const reader = sharedReaders[scope]
+  const file = viewerSource(reader.name + '.tsx', source)
+  const body = productReader(file, { ...reader, binding: 'const productRunId = useActiveViewerProductRunId()' })
   if (scope === 'ranking') {
-    expect(component(file, 'ViewerRankingDeferredPage').statements.map(code)).toEqual([
+    expect(component(file, { name: 'ViewerRankingDeferredPage', exported: true }).statements.map(code)).toEqual([
       "if (kind === 'no1-history') return <ViewerNo1PublishedHistoryPage />",
       'return <OtherRankingDeferredPage kind={kind} />',
     ])
   }
   if (scope === 'stats') {
-    expect(component(file, 'ViewerStatsDeferredPage').statements.map(code)).toEqual([
+    expect(component(file, { name: 'ViewerStatsDeferredPage', exported: true }).statements.map(code)).toEqual([
       "if (kind === 'title-leaders') return <ViewerPublishedTitleLeadersPage />",
       "if (kind === 'tournament-stats') return <ViewerPublishedTournamentStatsPage />",
       "if (kind === 'country-stats') return <ViewerSavedCountryStatsPage />",
@@ -126,14 +135,31 @@ export function expectSharedProductRun(source: string, scope: keyof typeof share
   expect(queries.map(code), scope).toEqual([`useViewerDeferredSourceQueries({ productRunId, kind, scope: '${scope}', })`])
 }
 
-export function expectPublishedProductRun(source: string, name: string, domain: 'player' | 'tournament') {
-  const { body } = productReader(source, name, "const runId = useActiveViewerProductRunId()?.trim() ?? ''")
+const runBinding = "const runId = useActiveViewerProductRunId()?.trim() ?? ''"
+
+interface PublishedReader {
+  name: string
+  domain: 'player' | 'tournament'
+}
+
+export function expectPublishedProductRun(source: string, reader: PublishedReader) {
+  const { name, domain } = reader
+  const file = viewerSource(name + '.tsx', source)
+  const body = productReader(file, { name, exported: true, binding: runBinding })
   const statements = directBindings(body)
   expect(statements, name).toContain('const context = useViewerOfficialRunContext(runId)')
   expect(statements, name).toContain(`const branchId = ${domain}ViewerBranch(context.data, runId)`)
 }
 
-function expectQuery(body: ts.Block, name: string, key: string, read: string, enabled: string) {
+interface QueryContract {
+  name: string
+  key: string
+  read: string
+  enabled: string
+}
+
+function expectQuery(body: ts.Block, contract: QueryContract) {
+  const { name, key, read, enabled } = contract
   const variables = body.statements.filter(ts.isVariableStatement).flatMap(stmt => [...stmt.declarationList.declarations])
   const queries = variables.filter(decl => code(decl.name) === name).map(decl => decl.initializer)
   expect(queries.length, key).toBe(1)
@@ -148,17 +174,22 @@ function expectQuery(body: ts.Block, name: string, key: string, read: string, en
 }
 
 function expectMatchResult(file: ts.SourceFile) {
-  const result = component(file, 'ResultMatches', false)
+  const result = component(file, { name: 'ResultMatches', exported: false })
   expect(directBindings(result)).toContain("const invalidMatchScope = hasMatchScope && (!hasMatch || " +
     "uniqueParam(params, 'matchRun') !== runId || uniqueParam(params, 'matchBranch') !== branchId)")
-  expectQuery(result, 'query', "['viewer-saved-match-result', runId, branchId, entry.event.event_id]",
-    '() => getViewerTournamentResult(runId, entry.event.event_id)', '!invalidMatchScope')
+  expectQuery(result, {
+    name: 'query',
+    key: "['viewer-saved-match-result', runId, branchId, entry.event.event_id]",
+    read: '() => getViewerTournamentResult(runId, entry.event.event_id)',
+    enabled: '!invalidMatchScope',
+  })
 }
 
 export function expectTourProductRun(source: string, kind: 'matches' | 'archive'): void {
   const matches = kind === 'matches'
-  const { file, body } = productReader(source, matches ? 'ViewerSavedMatchCenterPage' : 'ViewerTourArchivePage',
-    "const runId = useActiveViewerProductRunId()?.trim() ?? ''")
+  const name = matches ? 'ViewerSavedMatchCenterPage' : 'ViewerTourArchivePage'
+  const file = viewerSource(name + '.tsx', source)
+  const body = productReader(file, { name, exported: true, binding: runBinding })
   const statements = directBindings(body)
   const ready = matches ? 'ready' : 'validSource'
   const result = matches ? 'query' : 'archive'
@@ -167,9 +198,13 @@ export function expectTourProductRun(source: string, kind: 'matches' | 'archive'
   expect(statements, kind).toContain(
     `const ${ready} = Boolean(runId && branchId && !context.isPending && !context.isFetching && !context.isError)`)
   const key = matches ? 'viewer-saved-match-center-catalog' : 'viewer-tour-public-archive'
-  expectQuery(body, result, `['${key}', runId, branchId]`,
-    'async () => { const [calendar, history] = await Promise.all([ getViewerRunCalendar(runId), ' +
-      'getViewerTournamentHistory(runId), ]) return { calendar, history } }', ready)
+  expectQuery(body, {
+    name: result,
+    key: `['${key}', runId, branchId]`,
+    read: 'async () => { const [calendar, history] = await Promise.all([ getViewerRunCalendar(runId), ' +
+      'getViewerTournamentHistory(runId), ]) return { calendar, history } }',
+    enabled: ready,
+  })
   if (matches) expectMatchResult(file)
   const calls = nodes(file, ts.isCallExpression).filter(call =>
     /^getViewer|^listViewer|^verifiedTournamentCatalog$/.test(code(call.expression)))

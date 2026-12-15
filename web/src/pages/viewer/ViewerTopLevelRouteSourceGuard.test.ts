@@ -236,9 +236,9 @@ describe('Viewer top-level route source guard', () => {
   })
 
   it('keeps top-level target pages from importing completed run-scoped production modules directly', () => {
-    expectRankingHelper('currentOfficialRanking.ts', currentOfficialRankingSource)
-    expectRankingHelper('rankingHistoryBrowsing.ts', rankingHistoryBrowsingSource)
-    expectRankingHelper('rankingSnapshotDetailBrowsing.ts', rankingDetailSource)
+    expectRankingHelper(viewerSource('currentOfficialRanking.ts', currentOfficialRankingSource))
+    expectRankingHelper(viewerSource('rankingHistoryBrowsing.ts', rankingHistoryBrowsingSource))
+    expectRankingHelper(viewerSource('rankingSnapshotDetailBrowsing.ts', rankingDetailSource))
     for (const file of viewerPages) expectNoRunScopedProductionImports(file)
   })
 

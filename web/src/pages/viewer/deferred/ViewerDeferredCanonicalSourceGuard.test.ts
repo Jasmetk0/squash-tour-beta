@@ -3,6 +3,7 @@ import predictionSource from './ViewerPredictionDeferredPage.tsx?raw'
 import rankingSource from './ViewerRankingDeferredPage.tsx?raw'
 import statsSource from './ViewerStatsDeferredPage.tsx?raw'
 import recordsStatsSource from '../stats/ViewerRecordsStatsLandingPage.tsx?raw'
+import { viewerSource } from '../../../test/viewerSource'
 import { expectSharedProductRun, expectTourDispatcher, expectTourProductRun } from '../../../test/viewerSourceReaders'
 import archiveSource from './ViewerTourArchivePage.tsx?raw'
 import matchCenterSource from './ViewerSavedMatchCenterPage.tsx?raw'
@@ -38,7 +39,7 @@ describe('Viewer deferred canonical source guard', () => {
     expectSharedProductRun(rankingSource, 'ranking')
     expectSharedProductRun(statsSource, 'stats')
     expectSharedProductRun(recordsStatsSource, 'records-stats')
-    expectTourDispatcher(tourSource)
+    expectTourDispatcher(viewerSource('ViewerTourDeferredPage.tsx', tourSource))
     expectTourProductRun(matchCenterSource, 'matches')
     expectTourProductRun(archiveSource, 'archive')
   })

@@ -82,6 +82,12 @@ class Proof:
     attempt: int
     lock: str
 
+    def __post_init__(self):
+        if not valid_attempt(self.attempt) or not all(map(valid_sha, (self.base, self.checkout))):
+            raise ValueError("Invalid proof identity")
+        if not isinstance(self.lock, str) or not re.fullmatch(r"[a-f0-9]{64}", self.lock):
+            raise ValueError("Invalid proof lock digest")
+
 
 def commit_parents():
     # git rev-list can suppress parents at a shallow boundary.
@@ -96,6 +102,17 @@ def valid_sha(value):
 
 def valid_attempt(value):
     return type(value) is int and value > 0
+
+
+def action_id(value):
+    """Keep the original spelling. A retry number like 01 must not become 1."""
+    if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]*", value):
+        raise ValueError("Expected a canonical positive GitHub Actions identifier")
+    return value
+
+
+def attempt_number(value):
+    return int(action_id(value))
 
 
 def checkout_proof(head, base, checkout, attempt):
@@ -334,6 +351,12 @@ class CriticalRun:
     head: str
     proof: Proof | None
 
+    def __post_init__(self):
+        if self.proof is not None:
+            action_id(self.run)
+            if not valid_sha(self.head):
+                raise ValueError("Invalid PR head digest")
+
     def attempt_for(self, path, audit_only):
         if not self.proof:
             return None
@@ -484,11 +507,11 @@ def compare_selection(reference, results):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--run", required=True)
+    parser.add_argument("--run", type=action_id, required=True)
     parser.add_argument("--head", required=True)
     parser.add_argument("--base", required=True)
     parser.add_argument("--checkout", required=True)
-    parser.add_argument("--attempt", type=int, required=True)
+    parser.add_argument("--attempt", type=attempt_number, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--partitions", type=json.loads)
     mode.add_argument("--audit-only", action="store_true")

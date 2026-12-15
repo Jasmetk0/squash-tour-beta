@@ -15,7 +15,9 @@ from tools.pytest_telemetry import (
     fast_ci_identity,
 )
 from tools.verify_critical_matrix import (
+    CriticalRun,
     Proof,
+    attempt_number,
     check_plan,
     checkout_proof,
     outcome,
@@ -220,3 +222,23 @@ def test_hidden_or_missing_tracked_inputs_fail_even_when_git_diff_is_clean(check
 def test_invalid_attempt_cannot_authenticate_a_checkout(attempt):
     with pytest.raises(ValueError, match="invalid PR identity"):
         checkout_proof("a" * 40, "b" * 40, "c" * 40, attempt)
+
+
+@pytest.mark.parametrize("invalid", ["", "0", "01", "+1", "-1", " 1", "1 ", "1\n", "1_0", "１", True, 1])
+def test_strict_identity_rejects_ambiguous_run_and_attempt_ids(invalid):
+    with pytest.raises(ValueError, match="canonical positive"):
+        CriticalRun(invalid, "a" * 40, PROOF)
+    with pytest.raises(ValueError, match="canonical positive"):
+        attempt_number(invalid)
+    assert attempt_number("11") == 11
+
+
+def test_a_directly_constructed_proof_must_also_have_a_real_identity():
+    with pytest.raises(ValueError, match="proof identity"):
+        Proof(PROOF.base, PROOF.checkout, True, PROOF.lock)
+    with pytest.raises(ValueError, match="proof identity"):
+        Proof(PROOF.base, "stale", 1, PROOF.lock)
+    with pytest.raises(ValueError, match="lock digest"):
+        Proof(PROOF.base, PROOF.checkout, 1, "a" * 63)
+    with pytest.raises(ValueError, match="PR head digest"):
+        CriticalRun("1", "a" * 39, PROOF)

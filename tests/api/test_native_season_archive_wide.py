@@ -155,11 +155,18 @@ def _read_at_head(server, path, head):
 
 
 def closed_season_reads(server, head):
+    first = _read_at_head(server, "/seasons/0", head)
+    second = _read_at_head(server, "/seasons/1", head)
+    forward = _read_at_head(server, "/seasons/1?compare_to=0", head)
+    backward = _read_at_head(server, "/seasons/0?compare_to=1", head)
+    for single in (first, second):
+        assert single["comparison"] is None
+        assert single["country_deltas"] == []
+    _check_comparison(forward, second, first)
+    _check_comparison(backward, first, second)
     return {
-        "s0": _read_at_head(server, "/seasons/0", head)["selected"],
-        "s1": _read_at_head(server, "/seasons/1", head)["selected"],
-        "s1_vs_0": without_head(_read_at_head(server, "/seasons/1?compare_to=0", head)),
-        "s0_vs_1": without_head(_read_at_head(server, "/seasons/0?compare_to=1", head)),
+        "s0": first["selected"], "s1": second["selected"],
+        "s1_vs_0": without_head(forward), "s0_vs_1": without_head(backward),
     }
 
 
@@ -302,19 +309,90 @@ def _check_closed_seasons(server, width, head):
     return archive, before
 
 
-def _check_extension(server, before, prior_head):
+def _check_archive_owner(archive, snapshot, fingerprint):
+    assert isinstance(fingerprint, str) and fingerprint
+    assert archive["source_tour_fingerprint"] == fingerprint
+    for key, entry in zip(("s0", "s1"), archive["seasons"], strict=True):
+        assert entry["source_tour_fingerprint"] == snapshot[key]["source_tour_fingerprint"] == fingerprint
+
+
+def _only_branch(response):
+    assert response["run_id"] == "run"
+    assert response["branch_count"] == 1
+    branch, = response["branches"]
+    assert branch["branch_id"] == "branch"
+    return branch
+
+
+def _check_review(review, previous):
+    assert review["can_save"] is True
+    assert review["read_only"] is True and review["save_performed"] is False
+    assert review["simulation_started"] is False
+    assert _only_branch(review)["saved_head_revision_id"] == previous["saved_head_revision_id"]
+    _assert_same_json(review["original_calendar"], previous["run_calendar"])
+    _assert_same_json(review["proposed_calendar"], previous["run_calendar"] | {"season_count": 4})
+
+
+def _extension_head(review, receipt):
+    # A command ID can generate the same new revision ID on different input
+    # databases. Require its predecessor, reviewed inputs and actual calendar.
+    assert receipt["command_id"] == "extend-wide-archive"
+    assert receipt["saved"] is True
+    assert receipt["simulation_started"] is False
+    assert receipt["sporting_execution_unlocked"] is False
+    assert receipt["review_fingerprint"] == review["review_fingerprint"]
+    _assert_same_json(receipt["previous_calendar"], review["original_calendar"])
+    _assert_same_json(receipt["current_calendar"], review["proposed_calendar"])
+    branch = _only_branch(receipt)
+    prior_head = _only_branch(review)["saved_head_revision_id"]
+    assert branch["previous_saved_head_revision_id"] == prior_head
+    head = branch["saved_revision_id"]
+    assert isinstance(head, str) and head and head != prior_head
+    return head
+
+
+def _check_extension(server, before, previous):
     # Continuing (explicit extension) leaves both closed seasons untouched.
     status, review = extension(server, 4)
-    assert status == 200 and review["can_save"], review
+    assert status == 200, review
+    _check_review(review, previous)
     status, receipt = extend(server, review, "extend-wide-archive")
-    assert status == 200 and receipt["simulation_started"] is False, receipt
-    head, = (b["saved_revision_id"] for b in receipt["branches"] if b["branch_id"] == "branch")
-    assert head != prior_head
+    assert status == 200, receipt
+    head = _extension_head(review, receipt)
     extended = closed_season_reads(server, head)
     _assert_same_json(tour_fingerprint_free(extended), tour_fingerprint_free(before))
     extended_archive = _read_at_head(server, "/seasons", head)
     _assert_same_json([s["season_index"] for s in extended_archive["seasons"]], [0, 1])
     return extended, extended_archive
+
+
+@pytest.mark.pr_critical
+def test_same_extension_id_does_not_prove_the_same_review_or_input():
+    calendar = {"season_count": 3, "weeks_per_year": 6}
+    proposed = calendar | {"season_count": 4}
+    previous = {"saved_head_revision_id": "prior", "run_calendar": calendar}
+    branch = {"branch_id": "branch", "previous_saved_head_revision_id": "prior", "saved_revision_id": "new"}
+    common = {"run_id": "run", "branch_count": 1, "review_fingerprint": "review", "simulation_started": False}
+    review = common | {
+        "branches": [{"branch_id": "branch", "saved_head_revision_id": "prior"}],
+        "can_save": True, "read_only": True, "save_performed": False,
+        "original_calendar": calendar, "proposed_calendar": proposed,
+    }
+    receipt = common | {
+        "command_id": "extend-wide-archive", "sporting_execution_unlocked": False, "saved": True,
+        "previous_calendar": calendar, "current_calendar": proposed, "branches": [branch],
+    }
+    _check_review(review, previous)
+    assert _extension_head(review, receipt) == "new"
+    with pytest.raises(AssertionError):
+        _check_review(review, previous | {"saved_head_revision_id": "other"})
+    for change in (
+        {"review_fingerprint": "other"}, {"current_calendar": proposed | {"weeks_per_year": 52}},
+        {"branches": [branch | {"previous_saved_head_revision_id": "other"}]},
+        {"run_id": "other"}, {"command_id": "other"}, {"saved": False}, {"simulation_started": True},
+    ):
+        with pytest.raises(AssertionError):
+            _extension_head(review, receipt | change)
 
 
 @pytest.mark.pr_critical
@@ -416,7 +494,8 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
 
         head = saved["saved_head_revision_id"]
         archive, before = _check_closed_seasons(server, width, head)
-        extended, extended_archive = _check_extension(server, before, head)
+        _check_archive_owner(archive, before, saved["tour_fingerprint"])
+        extended, extended_archive = _check_extension(server, before, saved)
 
     with ApiServer(database_url=db) as restarted:
         reopened = inspect(restarted)
@@ -429,5 +508,7 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
                 _assert_same_json(old[key], new[key])
         # The new application instance reads exactly the same Saved history as before the restart.
         _assert_same_json(again, extended_archive)
-        _assert_same_json(closed_season_reads(restarted, head), extended)
+        snapshot = closed_season_reads(restarted, head)
+        _assert_same_json(snapshot, extended)
+        _check_archive_owner(again, snapshot, reopened["tour_fingerprint"])
         assert raw(restarted, "/seasons/2")[0] == 409

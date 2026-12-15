@@ -224,12 +224,18 @@ class EditionInspection:
         trusted = not db.in_transaction and self._same_source(runtime, self.version)
         scan, self.scanning = self.scanning, None
         observed = scan is not None and scan.matches(runtime)
-        yield
-        if observed and not db.in_transaction:
-            scan.changes = db.total_changes
-            self.scanning = scan
-        if trusted and self.source is runtime.closed and not db.in_transaction:
-            self.local_writes = db.total_changes
+        completed = False
+        try:
+            yield
+            completed = True
+        finally:
+            # Failed appends must not restore a scan or acknowledge local writes.
+            if completed and not db.in_transaction:
+                if observed:
+                    scan.changes = db.total_changes
+                    self.scanning = scan
+                if trusted and self.source is runtime.closed:
+                    self.local_writes = db.total_changes
 
     def install(self, runtime, version, editions, events, rows):
         self.editions, self.events, self.rows = editions, events, rows

@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from typing import ClassVar
 
 from pydantic import Field
 
@@ -239,7 +240,7 @@ class _HistoricalAuthority:
     life: object
     actions: dict
     pros: dict
-    prestart = True
+    prestart: ClassVar[bool] = True
 
     def edition(self, packages, event_id, clock):
         entity, play = _edition(packages, event_id, clock)
@@ -264,7 +265,7 @@ class _CurrentAuthority:
     slot: RunEntryDecisionSlotAuthority
     life: object
     current: RunWeekPosition
-    prestart = False
+    prestart: ClassVar[bool] = False
 
     def edition(self, packages, event_id, clock):
         entity, play = _edition(packages, event_id, clock)

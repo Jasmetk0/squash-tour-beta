@@ -1,6 +1,7 @@
 """Private experimental Admin reads, never mounted on a Viewer or stock server."""
 import asyncio
 from collections import OrderedDict
+from contextlib import suppress
 import json
 
 from fastapi import HTTPException, Query
@@ -130,18 +131,18 @@ def _locate(rt, eid, digest):
 
 async def _dispatch(source, parts, count):
     task = asyncio.create_task(asyncio.to_thread(workers.run_segments, source, parts, count))
-    # A second cancellation during drain must not release reader admission.
-    cancelled = False
-    while not task.done():
-        try:
-            await asyncio.shield(task)
-        except asyncio.CancelledError:
-            cancelled = True
-    if cancelled:
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # Keep reader admission until the thread stops, even if cancellation
+        # is requested again or the worker fails during the drain. asyncio.wait
+        # observes completion without propagating the worker's exception.
+        while not task.done():
+            with suppress(asyncio.CancelledError):
+                await asyncio.wait((task,))
         if not task.cancelled():
             task.exception()
-        raise asyncio.CancelledError
-    return task.result()
+        raise
 
 
 async def _lookup(rt, eid, digest, version, token):

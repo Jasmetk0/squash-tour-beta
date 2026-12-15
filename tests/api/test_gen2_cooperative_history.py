@@ -104,13 +104,18 @@ def test_local_sqlite_mutation_invalidates_detail_and_complete_history(tmp_path,
         asyncio.run(_local_change(_runtime(store), rollback))
 
 
-def test_repeated_cancellation_keeps_reader_admission_until_drain(tmp_path, monkeypatch):
+@pytest.mark.parametrize("worker_failure", [False, True])
+def test_repeated_cancellation_keeps_reader_admission_until_drain(
+    tmp_path, monkeypatch, worker_failure
+):
     running, release, stopped = threading.Event(), threading.Event(), threading.Event()
 
     def hold(*args):
         running.set()
         try:
             assert release.wait(5)
+            if worker_failure:
+                raise RuntimeError("worker failed during cancellation")
             return {}
         finally:
             stopped.set()
@@ -136,3 +141,12 @@ def test_repeated_cancellation_keeps_reader_admission_until_drain(tmp_path, monk
     monkeypatch.setattr(workers, "run_segments", hold)
     with closing(L5Store(tmp_path / "source.db", create=True)) as store:
         asyncio.run(cancel(_runtime(store)))
+
+
+def test_worker_error_without_cancellation_is_propagated(monkeypatch):
+    def fail(*args):
+        raise RuntimeError("worker failed without cancellation")
+
+    monkeypatch.setattr(workers, "run_segments", fail)
+    with pytest.raises(RuntimeError, match="worker failed without cancellation"):
+        asyncio.run(reads._dispatch(None, (), 1))

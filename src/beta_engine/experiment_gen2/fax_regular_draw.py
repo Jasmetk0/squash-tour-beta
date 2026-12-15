@@ -21,6 +21,18 @@ from beta_engine.experiment_gen2.fax_week_two import close_pair, historical_main
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
+def _announced_edition(entry, dates):
+    if dates.announcement.ordinal == 0:
+        item = entry["opening_public_event"]
+        if item["announced_edition_ids"] != [dates.event_id]:
+            raise G2IntegrityError("Wrong W1 announcement")
+        return item, entry["announcement_edition_version"]
+    matches = [a for a in entry["announcements"] if a["event_id"] == dates.event_id]
+    if len(matches) != 1:
+        raise G2IntegrityError("Missing or repeated FAX announcement")
+    return matches[0], matches[0]["edition_version"]
+
+
 def _notice(rt, packages, entity, dates):
     if isinstance(dates.announcement, PrestartWeek):
         binding, play = confirmed_opening_mains(packages, rt.clock)[dates.event_id]
@@ -28,14 +40,7 @@ def _notice(rt, packages, entity, dates):
             raise G2IntegrityError("Foreign prestart announcement")
         return binding.announcement.fingerprint
     entry = previous(rt, dates.announcement).result["entry"]
-    if dates.announcement.ordinal == 0:
-        item = entry["opening_public_event"]
-        if item["announced_edition_ids"] != [dates.event_id]:
-            raise G2IntegrityError("Wrong W1 announcement")
-        version = entry["announcement_edition_version"]
-    else:
-        item, = [a for a in entry["announcements"] if a["event_id"] == dates.event_id]
-        version = item["edition_version"]
+    item, version = _announced_edition(entry, dates)
     if (version != edition_version(entity) or item["week"] != dates.announcement.model_dump(mode="json")
             or item["play_week"] != dates.play.model_dump(mode="json")
             or item["main_open"] != dates.main_open.model_dump(mode="json")

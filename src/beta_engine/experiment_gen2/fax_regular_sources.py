@@ -82,32 +82,61 @@ def entry_obligation(week, operations, *, supported):
 
 
 def _second(runtime):
-    # W2 predates deterministic regular command identities. Resolve its
-    # actual signed receipt from the original prefix, including after closure.
-    for digest in runtime.closed["tour.receipts"].element_digests(runtime.sink):
-        receipt = CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(digest))
-        if receipt.result.get("entry", {}).get("schema_version") == "fax_second_week.v1":
-            return receipt
-    raise G2IntegrityError("Missing simultaneous W2 receipt")
+    """W2 has no fixed command ID. Check the authenticated sequence for a unique source."""
+    from beta_engine.experiment_gen2 import k27
+    from beta_engine.experiment_gen2.l5store import digest_text
+
+    selected = None
+    for digest in k27._ids(runtime, "tour.receipts"):
+        body = runtime.sink.get_blob(digest)
+        if digest in runtime.sink.pending and digest_text(body) != digest:
+            raise G2IntegrityError("Changed staged FAX receipt")
+        receipt = CalendarTourReceipt.model_validate_json(body)
+        if receipt.result.get("entry", {}).get("schema_version") != "fax_second_week.v1":
+            continue
+        if selected is not None:
+            raise G2IntegrityError("Repeated simultaneous W2 receipt")
+        selected = receipt
+    if selected is None:
+        raise G2IntegrityError("Missing simultaneous W2 receipt")
+    return selected
+
+
+def _opening(runtime):
+    from beta_engine.experiment_gen2.saved_draw import first_receipt
+
+    state = runtime.signed
+    first = first_receipt(runtime)
+    notice = opening_publication(state.model_copy(update={"receipts": (first,)}))
+    if not notice or notice["week"] != entry_position(state.week.calendar, 0).model_dump(mode="json"):
+        raise G2IntegrityError("Missing or mistimed W1 notice")
+    return first
+
+
+def _linked_second(runtime):
+    """The W2 command ID is user-chosen. Its stored link must name the actual W1."""
+    receipt = _second(runtime)
+    state = runtime.signed.model_copy(update={"receipts": (receipt, *runtime.signed.receipts)})
+    if second_week_receipt(state) is None:
+        raise G2IntegrityError("Missing signed W2 operation")
+    first = _opening(runtime)
+    digest = canonical_hash(first.model_dump(mode="json"))
+    if receipt.result["entry"].get("opening_receipt") != digest:
+        raise G2IntegrityError("W2 differs from its original W1 receipt")
+    return receipt
 
 
 def previous(runtime, week):
-    from beta_engine.experiment_gen2.saved_draw import first_receipt
-
     state = runtime.signed
     if week.ordinal >= state.week.ordinal or week.calendar != state.week.calendar:
         raise ValueError("Prior FAX entry evidence must predate the current slot")
     if week.ordinal == 0:
-        receipt = first_receipt(runtime)
-        if not opening_publication(state.model_copy(update={"receipts": (receipt,)})):
-            raise ValueError("Missing the W1 notice")
-    elif week.ordinal == 1:
-        receipt = _second(runtime)
-        second_week_receipt(state.model_copy(update={"receipts": (receipt,)}))
-    else:
-        receipt = runtime.history_receipt(regular_command(week))
-        if receipt is None or regular_receipt(state.model_copy(update={"receipts": (receipt,)}), week) is None:
-            raise G2IntegrityError("Missing signed FAX Entry receipt")
+        return _opening(runtime)
+    if week.ordinal == 1:
+        return _linked_second(runtime)
+    receipt = runtime.history_receipt(regular_command(week))
+    if receipt is None or regular_receipt(state.model_copy(update={"receipts": (receipt,)}), week) is None:
+        raise G2IntegrityError("Missing signed FAX Entry receipt")
     return receipt
 
 
@@ -151,6 +180,18 @@ def batch_from(receipt, week, run_id, branch_id):
     return batch
 
 
+def _empty_decision(entry, owner):
+    resolved = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    slot = resolved.slot
+    if (slot.run_id, slot.branch_id, slot.week) != owner or slot.decision_slot_ordinal != 1:
+        raise G2IntegrityError("Foreign post-Qualification decision")
+    empty = canonical_hash([])
+    if (slot.decisions or resolved.validations or slot.source_entry_batch_fingerprint != empty
+            or slot.source_application_decisions_fingerprint != empty
+            or resolved.to_validated_entry_slot().to_submission_batch() is not None):
+        raise G2IntegrityError("Unexpected post-Qualification decision")
+
+
 def no_application_slot(receipt, week, run_id, branch_id, plans):
     """Validate a post-Qualification bulletin. It has no application batch to consume."""
     due = reviewed_week(plans, week)
@@ -160,14 +201,7 @@ def no_application_slot(receipt, week, run_id, branch_id, plans):
     if (entry["main_opened"] or entry["main_closed"] or entry["fields"] or entry["announcements"]
             or entry["draws"] != list(due["draw"]) or entry["submission_batch_fingerprint"] is not None):
         raise G2IntegrityError("Unexpected post-Qualification application evidence")
-    resolved = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
-    slot = resolved.slot
-    if ((slot.run_id, slot.branch_id, slot.week) != (run_id, branch_id, week)
-            or slot.decision_slot_ordinal != 1 or slot.decisions or resolved.validations
-            or slot.source_entry_batch_fingerprint != canonical_hash([])
-            or slot.source_application_decisions_fingerprint != canonical_hash([])
-            or resolved.to_validated_entry_slot().to_submission_batch() is not None):
-        raise G2IntegrityError("Unexpected post-Qualification decision")
+    _empty_decision(entry, (run_id, branch_id, week))
 
 
 def mains_from(life, receipt, ids):

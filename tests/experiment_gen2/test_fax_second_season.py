@@ -322,7 +322,7 @@ def receipt(at_week, payload):
     command_id = regular_command(at_week)
     command = {"command_id": command_id, "action": "resolve-live-entry", "data": REGULAR_SCOPE}
     return CalendarTourReceipt(
-        command_id=command_id, request={"command": command},
+        command_id=command_id, request={"command": command, "explicit_confirmation": True},
         result={"command_id": command_id, "action": "resolve-live-entry", "entry": payload},
     )
 

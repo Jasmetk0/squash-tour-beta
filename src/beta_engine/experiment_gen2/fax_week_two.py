@@ -11,7 +11,7 @@ from beta_engine.application.fax_first_live_qualification import nominate_next_b
 from beta_engine.application.fax_opening_history import (
     HISTORY, OPENING_MAIN, confirmed_opening_mains, regular_entry_sources, window_choices,
 )
-from beta_engine.application.fax_opening_main_review import _verified_main_submissions
+from beta_engine.application.fax_opening_main_review import _reviewed_yw36
 from beta_engine.application.fax_opening_week import restore_main_cuts
 from beta_engine.application.native_entry_validation import (
     NativeEntryResolution, field_applications, require_active_professional, validate_native_decisions,
@@ -29,42 +29,49 @@ from beta_engine.domain.tournaments.prestart_entry import edition_version
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2.saved_draw import first_receipt, pending_entry
-from beta_engine.infrastructure.db.application_validation_slots import load_saved_application_validation_slots
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
-from beta_engine.infrastructure.db.tournament_application_submissions import load_saved_application_submissions
 
 SCOPE = {"scope": "fax-second-week.v1"}
 NEW_MAIN = "FAX-ACCEPT-WT-012"
 
 
+def _main_players(life, players, pros, rows):
+    for row in rows:
+        require_professional_for_entry(life, row.player_id, row.submission_week,
+                                       historical=pros[row.player_id])
+        player = require_active_professional(life, players, row.player_id)
+        if row.nr_tie_break_token != player.tie_break_token:
+            raise ValueError("Historical NR identity changed")
+
+
+def _main_rows(closure, binding, play, week, original):
+    if binding.timing.resolve(play)["qualification_close"] != week:
+        raise ValueError("Wrong Qualification clock")
+    rows = [s for s in original if s.event_id == closure["event_id"]]
+    if (not rows or len(rows) != closure["archived_main_count"]
+            or canonical_hash(sorted(s.fingerprint for s in rows)) != closure["archived_main_fingerprint"]):
+        raise ValueError("Wrong archived Main source")
+    return rows
+
+
 def historical_mains(rt, opening, packages, life):
     """Match complete decisions to frozen submissions, with no second Main application."""
+    closures = opening["main_closures"]
+    if tuple(item["event_id"] for item in closures) != OPENING_MAIN[:2]:
+        raise ValueError("Missing or repeated opening Main closure")
     scope = dict(run_id=rt.run_id, branch_id=rt.branch_id)
-    slots = load_saved_application_validation_slots(rt.payload, **scope) or ()
-    final, = [s for s in slots if s.slot.week.ordinal == -1]
+    final, original = _reviewed_yw36(rt.payload, scope)
     if final.fingerprint != opening["historical_slot_fingerprint"]:
         raise ValueError("Historical W1 validation source changed")
-    submissions = load_saved_application_submissions(rt.payload, **scope) or ()
-    original = _verified_main_submissions(final, submissions)
     pros = historical_professionals(packages)
     bindings = confirmed_opening_mains(packages, life.week.calendar)
     players = {p.player_id: p for p in life.players}
     mains = {}
-    for closure in opening["main_closures"]:
+    for closure in closures:
         eid = closure["event_id"]
         binding, play = bindings[eid]
-        if binding.timing.resolve(play)["qualification_close"] != life.week:
-            raise ValueError("Wrong Qualification clock")
-        rows = [s for s in original if s.event_id == eid]
-        if (len(rows) != closure["archived_main_count"] or
-                canonical_hash(sorted(s.fingerprint for s in rows)) != closure["archived_main_fingerprint"]):
-            raise ValueError("Wrong archived Main source")
-        for row in rows:
-            require_professional_for_entry(life, row.player_id, row.submission_week,
-                                           historical=pros[row.player_id])
-            player = require_active_professional(life, players, row.player_id)
-            if row.nr_tie_break_token != player.tie_break_token:
-                raise ValueError("Historical NR identity changed")
+        rows = _main_rows(closure, binding, play, life.week, original)
+        _main_players(life, players, pros, rows)
         mains[eid] = rows
     return mains, pros
 
@@ -162,25 +169,47 @@ def close_pair(cuts, mains, batch, life, entities):
     return fields
 
 
-def resolve(rt, command):
+def _review_opening(rt, command):
     state = rt.signed
     pending = pending_entry(rt).get("pending_opening_entry")
     if not pending or rt.pending or rt.state != state or rt.branch_id != rt.pointer_id:
         raise ValueError("Expected the clean v5 W2 Saved opening")
     if command.data != SCOPE or command.edition_id is not None:
         raise ValueError("The opening slot accepts no client-supplied decisions")
-    first = first_receipt(rt)
-    full = state.model_copy(update={"receipts": (first,)})
-    opening = first.result["entry"]
     life, _ = rt._native_inputs()
     if life.week != state.week or life.fingerprint != state.lifecycle_fingerprint:
         raise ValueError("W2 roster differs from its Saved identity")
+    return pending, life
+
+
+def _main_notice(full, opening, entity):
+    notice = opening_publication(full)
+    if (not notice or notice["announced_edition_ids"] != [NEW_MAIN] or notice["main_open"] != pending_week(full)
+            or opening["announcement_edition_version"] != edition_version(entity)):
+        raise ValueError("Unannounced or modified 012")
+    return notice
+
+
+def _announcements(state, pending, entities, plans):
+    return [
+        {"event_id": plan.event_id, "week": pending_week(state),
+         "edition_version": edition_version(entities[plan.event_id][0]),
+         "main_open": plan.main_open.model_dump(mode="json"),
+         "play_week": plan.play.model_dump(mode="json"),
+         "host_country": entities[plan.event_id][1].host_country}
+        for plan in plans if plan.event_id in pending["operations"]["announcement"]
+    ]
+
+
+def resolve(rt, command):
+    state = rt.signed
+    pending, life = _review_opening(rt, command)
+    first = first_receipt(rt)
+    full = state.model_copy(update={"receipts": (first,)})
+    opening = first.result["entry"]
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     entities, plans = regular_entry_sources(packages, state.week.calendar)
-    notice = opening_publication(full)
-    if (notice["announced_edition_ids"] != [NEW_MAIN] or notice["main_open"] != pending_week(state)
-            or opening["announcement_edition_version"] != edition_version(entities[NEW_MAIN][0])):
-        raise ValueError("Unannounced or modified 012")
+    notice = _main_notice(full, opening, entities[NEW_MAIN][0])
     cuts = restore_main_cuts(full)
     mains, pros = historical_mains(rt, opening, packages, life)
     roster = live_roster(pros, state, life)
@@ -196,14 +225,7 @@ def resolve(rt, command):
         raise ValueError("Missing live Entry decisions")
     fields = close_pair(cuts, mains, batch, life, entities)
     # The next announcements cannot inform this slot's choices.
-    announcements = [
-        {"event_id": plan.event_id, "week": pending_week(state),
-         "edition_version": edition_version(entities[plan.event_id][0]),
-         "main_open": plan.main_open.model_dump(mode="json"),
-         "play_week": plan.play.model_dump(mode="json"),
-         "host_country": entities[plan.event_id][1].host_country}
-        for plan in plans if plan.event_id in pending["operations"]["announcement"]
-    ]
+    announcements = _announcements(state, pending, entities, plans)
     return dict(schema_version="fax_second_week.v1", week=pending_week(state), fields=fields,
                 main_closed=closing, main_opened=NEW_MAIN, announcements=announcements,
                 prior_notices=[*opening["preannounced_hosts"], notice],

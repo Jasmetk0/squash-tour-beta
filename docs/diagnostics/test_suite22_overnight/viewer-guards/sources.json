@@ -1,0 +1,295 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "source_for_deferred_glob": "web/src/pages/viewer/deferred/*.tsx excluding *.test.tsx",
+  "deferred_files": [
+    "pages/viewer/deferred/ViewerAllCountriesPage.tsx",
+    "pages/viewer/deferred/ViewerCountriesDeferredPage.tsx",
+    "pages/viewer/deferred/ViewerCountryRankingPage.tsx",
+    "pages/viewer/deferred/ViewerDeferredSourceCard.tsx",
+    "pages/viewer/deferred/ViewerDeferredSourceMetadataRender.tsx",
+    "pages/viewer/deferred/ViewerH2HSubroutePage.tsx",
+    "pages/viewer/deferred/ViewerHostingNationsPage.tsx",
+    "pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+    "pages/viewer/deferred/ViewerPlayersDeferredPage.tsx",
+    "pages/viewer/deferred/ViewerPredictionDeferredPage.tsx",
+    "pages/viewer/deferred/ViewerPublishedTitleLeadersPage.tsx",
+    "pages/viewer/deferred/ViewerPublishedTournamentStatsPage.tsx",
+    "pages/viewer/deferred/ViewerRankingDeferredPage.tsx",
+    "pages/viewer/deferred/ViewerSavedCountryStatsPage.tsx",
+    "pages/viewer/deferred/ViewerSavedMatchCenterPage.tsx",
+    "pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+    "pages/viewer/deferred/ViewerSelectedPublishedH2HPage.tsx",
+    "pages/viewer/deferred/ViewerStatsDeferredPage.tsx",
+    "pages/viewer/deferred/ViewerTourArchivePage.tsx",
+    "pages/viewer/deferred/ViewerTourDeferredPage.tsx"
+  ],
+  "approved_controls": {
+    "web/src/pages/viewer/ViewerRunBrowserPage.tsx": {
+      "sha256": "17f559f0454b30df0f420d1bed2e667df105cef71b1a002b2698bccda2048e1d",
+      "buttons": 5,
+      "by_component": {
+        "ViewerRunBrowserPage": 5
+      },
+      "forms": [
+        153
+      ],
+      "client": [
+        "import { listRunContainers } from '../../api/client'"
+      ]
+    },
+    "web/src/pages/ViewerRunPlayersCountriesPage.tsx": {
+      "sha256": "673a13e7f230b3ce0b039491530607166b9ad3aafba8f1dbbb07ae7937f28b8a",
+      "buttons": 23,
+      "by_component": {
+        "ViewerRunPlayersPage": 9,
+        "ViewerRunPlayerCareerPage": 3,
+        "ViewerRunCountriesPage": 3,
+        "ViewerRunCountryDetailPage": 8
+      },
+      "forms": [
+        537
+      ],
+      "client": [
+        "import { getViewerCountries, getViewerPlayers } from '../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerAllCountriesPage.tsx": {
+      "sha256": "87def0e0dad70ebbcc563132553ab7ad35b61271ffc710d37a0eb6370308036c",
+      "buttons": 6,
+      "by_component": {
+        "CountryDirectory": 3,
+        "ViewerAllCountriesPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerCountries } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerHostingNationsPage.tsx": {
+      "sha256": "9393832fc0adc0c990040d675906d53f8d4c0c5970574c4067b702e95ba18d7e",
+      "buttons": 6,
+      "by_component": {
+        "HostingDirectory": 3,
+        "ViewerHostingNationsPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx": {
+      "sha256": "9db28200f5217dbca1bf33ce0db6f2bf2e6c5d56e83d0fba0ead018ecf7b71f2",
+      "buttons": 9,
+      "by_component": {
+        "PublishedLeader": 3,
+        "PublishedNo1Browser": 2,
+        "No1VerifiedHistory": 3,
+        "ViewerNo1PublishedHistoryPage": 1
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerOfficialRankingHistoryDetail, listViewerOfficialRankingHistory, } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.tsx": {
+      "sha256": "23a669ed08f4c320f47f8d7682b0adb1d70234ee51857239df8490a879fba464",
+      "buttons": 6,
+      "by_component": {
+        "Leaderboard": 3,
+        "ViewerPublishedTitleLeadersPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar, getViewerTournamentHistory } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.tsx": {
+      "sha256": "83ac88f947ea1caa8f59ebb4d76fa50dd4fb2b92f68484be6e518ac57d98179e",
+      "buttons": 6,
+      "by_component": {
+        "TournamentStats": 3,
+        "ViewerPublishedTournamentStatsPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar, getViewerTournamentHistory } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerSavedCountryStatsPage.tsx": {
+      "sha256": "a1b7f40b649cb21abe71a0a57c350434f137190407dda66f36729733eeadd0b0",
+      "buttons": 6,
+      "by_component": {
+        "CountryStatsDirectory": 3,
+        "ViewerSavedCountryStatsPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerCountries } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerSavedMatchCenterPage.tsx": {
+      "sha256": "c88049c805f8faf58bc8d70ff9bed23b3b39dedd76f13da899b188565f46fd6e",
+      "buttons": 17,
+      "by_component": {
+        "ResultMatches": 4,
+        "SavedMatchRows": 4,
+        "MatchCenterCatalog": 6,
+        "ViewerSavedMatchCenterPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar, getViewerTournamentHistory, getViewerTournamentResult } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx": {
+      "sha256": "161cb7a134a5b3584615da135706f9f03968c0fdb0c772eeea3325759f4935a5",
+      "buttons": 6,
+      "by_component": {
+        "VerifiedPlayerDirectory": 3,
+        "ViewerSavedPlayerDirectoriesPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerPlayers } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.tsx": {
+      "sha256": "f251875a7dfa530aeb7a76d229ca0b81760038d43c53ffb189a1fc55f8aae9a5",
+      "buttons": 10,
+      "by_component": {
+        "H2HReport": 2,
+        "PublishedH2HCatalog": 5,
+        "ViewerSelectedPublishedH2HPage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar, getViewerTournamentHistory, getViewerTournamentResult, } from '../../../api/client'"
+      ]
+    },
+    "web/src/pages/viewer/deferred/ViewerTourArchivePage.tsx": {
+      "sha256": "e95caef0ab52ccd43c26a483de7de638da6c1fc3a7cd21e216447eb0f8c0d06c",
+      "buttons": 6,
+      "by_component": {
+        "ArchiveView": 3,
+        "ViewerTourArchivePage": 3
+      },
+      "forms": [],
+      "client": [
+        "import { getViewerRunCalendar, getViewerTournamentHistory } from '../../../api/client'"
+      ]
+    }
+  },
+  "prior_guard_and_runtime_history": {
+    "columns": [
+      "path",
+      "base_line_or_null_for_last_guard_change",
+      "commit",
+      "subject"
+    ],
+    "rows": [
+      [
+        "web/src/pages/ViewerRunPlayersCountriesPage.tsx",
+        537,
+        "1a5831d45dc7cd3c2fc8c99ab46bc6a4502940da",
+        "feat(viewer): verified paginated Run roster and localized current player profile"
+      ],
+      [
+        "web/src/pages/ViewerRunPlayersCountriesPage.tsx",
+        455,
+        "1a5831d45dc7cd3c2fc8c99ab46bc6a4502940da",
+        "feat(viewer): verified paginated Run roster and localized current player profile"
+      ],
+      [
+        "web/src/pages/ViewerRunPlayersCountriesPage.tsx",
+        492,
+        "1a5831d45dc7cd3c2fc8c99ab46bc6a4502940da",
+        "feat(viewer): verified paginated Run roster and localized current player profile"
+      ],
+      [
+        "web/src/pages/viewer/ViewerRunBrowserPage.tsx",
+        112,
+        "d5f1332ba73b22dc08830b9bfd2338bddf29dcdb",
+        "feat(viewer): searchable, URL-shareable paged Run Browser in CS/EN"
+      ],
+      [
+        "web/src/pages/viewer/ViewerRunBrowserPage.tsx",
+        159,
+        "d5f1332ba73b22dc08830b9bfd2338bddf29dcdb",
+        "feat(viewer): searchable, URL-shareable paged Run Browser in CS/EN"
+      ],
+      [
+        "web/src/components/ViewerTopbar.tsx",
+        24,
+        "a1dc7d9308682ab3b179729033b70b4b24e46286",
+        "feat(viewer): focus existing navbar search with Ctrl+K"
+      ],
+      [
+        "web/src/pages/viewer/ViewerHomePage.tsx",
+        15,
+        "0c767e668c278025019b49909f07ac4ecf27609d",
+        "fix(viewer): gate Home previews on one authenticated Saved Viewer Branch"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+        18,
+        "af12731c2d61d5540a62151b6e1d9e8a35f5f2fe",
+        "feat(viewer): browse source-verified published No.1 ranking leaders on demand"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+        19,
+        "af12731c2d61d5540a62151b6e1d9e8a35f5f2fe",
+        "feat(viewer): browse source-verified published No.1 ranking leaders on demand"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerTourDeferredPage.tsx",
+        10,
+        "0a57ebdaa8e5f90904d415747de19e12126083c5",
+        "feat(viewer): activate public Match Center alongside tournament categories and champions"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerSavedMatchCenterPage.tsx",
+        407,
+        "31326205380014ef2cc2a1bc5415353e3b499f09",
+        "feat(viewer): implement real Saved Match Center with on-demand published tournament matches"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerTourArchivePage.tsx",
+        251,
+        "845f3f1f5a040bd79eee07f1b2f905154d9e400e",
+        "feat(viewer): add real saved Tour category and champion archives"
+      ],
+      [
+        "web/src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+        null,
+        "2bf53084ad14ce4897a7efe1c4283c69787ca1f5",
+        "Add viewer player country final guards"
+      ],
+      [
+        "web/src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+        null,
+        "df4f1f0c89991af8879ddad0065b40844d51e368",
+        "Teach Viewer source guards nested Product Run routes"
+      ],
+      [
+        "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+        null,
+        "a03e3beebfd7dee23b7e49c311f53ddf5bc8f3d5",
+        "test(web): restore full regression coverage over canonical Saved sources"
+      ],
+      [
+        "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+        null,
+        "05106814078dcf9023919388e3593500fbf5ac4d",
+        "Teach Viewer source guards nested Product Run routes"
+      ],
+      [
+        "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+        null,
+        "510e46f64c0a660533fa26f881bf2321e9682c9d",
+        "Guard Records and Stats landing Product Run sources"
+      ]
+    ]
+  },
+  "independent_sha256": "3ad40ae6494feeef696ef72ebb016a484c240fdf99a90d5f00e02e186a42ea32"
+}

@@ -1,0 +1,311 @@
+{
+  "original_failure_columns": [
+    "path",
+    "ordinal",
+    "first_failure_line_excerpt"
+  ],
+  "base_on_clean_sources": [
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      4,
+      "AssertionError: expected 'import { compareCodeUnits } from \\'..…' not to match /<button|type=\\\"submit\\\"/i"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      3,
+      "AssertionError: expected 'import { compareCodeUnits } from \\'..…' not to contain '<button'"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      2,
+      "AssertionError: ViewerTopbar.tsx must not mix Admin labels into Viewer navigation: expected 'import { useEffect, useRef, useState …' not to match /(?:Viewer|MSA|active run|hub|topb"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      5,
+      "AssertionError: ViewerRunBrowserPage.tsx must not match /\\b(?:post|put|patch|delete)(?:Json|Data|Run|Season|Tournament|Player|Country)?\\s*\\(/i: expected 'import { useEffect, useSta"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      5,
+      "AssertionError: ViewerRunBrowserPage.tsx must not match /<button\\b/i: expected 'import { useEffect, useState, type Fo…' not to match /<button\\b/i"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      7,
+      "AssertionError: ./deferred/ViewerNo1PublishedHistoryPage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|history-finals)\\//: expected 'impor"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      8,
+      "AssertionError: ViewerHomePage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|history-finals)\\//: expected 'import { useQuery } from \\'@tan"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      2,
+      "AssertionError: expected 'import { ViewerTourArchivePage } from…' to contain 'useActiveViewerProductRunId'"
+    ]
+  ],
+  "simultaneous_viewer_faults": [
+    {
+      "path": "web/src/pages/ViewerRunPlayersCountriesPage.tsx",
+      "before": "onSubmit={submitJump}",
+      "after": "method=\"post\" onSubmit={submitJump}",
+      "source_sha256": "673a13e7f230b3ce0b039491530607166b9ad3aafba8f1dbbb07ae7937f28b8a",
+      "fault_sha256": "fb385771c09658ec2666fefb692fcc53950a91404dfdfe1c0faa251c9bc8d9b7"
+    },
+    {
+      "path": "web/src/components/ViewerTopbar.tsx",
+      "before": "aria-label=\"Viewer search\"",
+      "after": "aria-label=\"Viewer Admin\"",
+      "source_sha256": "13514d81082845896ffb51c1f5cb0e806044f094287169db9f22980795555674",
+      "fault_sha256": "72b19f2bac49c9a16185df1940ffa7daa67b4b92e13552dfeabe884e57136ee7"
+    },
+    {
+      "path": "web/src/pages/viewer/ViewerRunBrowserPage.tsx",
+      "before": "useEffect(() => setDraft(query), [query])",
+      "after": "useEffect(() => { setDraft(query); apiClient.delete(PAGE_KEY) }, [query])",
+      "source_sha256": "17f559f0454b30df0f420d1bed2e667df105cef71b1a002b2698bccda2048e1d",
+      "fault_sha256": "82174b9b7bbeb8c4593c701fd4864f9733545f78e88a9540d692d090a33a5836"
+    },
+    {
+      "path": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.tsx",
+      "before": "onClick={() => void context.refetch()}",
+      "after": "onClick={() => void context.reset()}",
+      "source_sha256": "87def0e0dad70ebbcc563132553ab7ad35b61271ffc710d37a0eb6370308036c",
+      "fault_sha256": "3722f5f982476a83f2c88ccc647c7af075e108507382235868d93e57a21c08d4"
+    },
+    {
+      "path": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+      "before": "import { validViewerRankingDetail } from '../rankings/rankingSnapshotDetailBrowsing'",
+      "after": "import { legacySeasonLabel as validViewerRankingDetail } from '../rankings/rankingSnapshotDetailBrowsing'",
+      "source_sha256": "9db28200f5217dbca1bf33ce0db6f2bf2e6c5d56e83d0fba0ead018ecf7b71f2",
+      "fault_sha256": "fc6149a85d23a9ae38a82faa547e019e1c81d33df0444ebc0e6d9a8f105aa408"
+    },
+    {
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx",
+      "before": "currentRankingViewerBranch(contextQuery.data, normalizedActiveProductRunId)",
+      "after": "currentRankingViewerBranch(contextQuery.data, activeRunId ?? '')",
+      "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+      "fault_sha256": "e45fdcfdf1230b40af40f02c2a3ad57d8170f791cf2af2cfa90e94081b2e81f4"
+    },
+    {
+      "path": "web/src/pages/viewer/deferred/ViewerTourArchivePage.tsx",
+      "before": "enabled: validSource",
+      "after": "enabled: true",
+      "source_sha256": "e95caef0ab52ccd43c26a483de7de638da6c1fc3a7cd21e216447eb0f8c0d06c",
+      "fault_sha256": "1e26e0f2143b64230a03f2dc5db4f227a5417d4a8f4b501b750090b4320ee347"
+    }
+  ],
+  "base_after_faults": [
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      4,
+      "AssertionError: expected 'import { compareCodeUnits } from \\'..…' not to match /<button|type=\\\"submit\\\"/i"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      3,
+      "AssertionError: expected 'import { compareCodeUnits } from \\'..…' not to contain '<button'"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      2,
+      "AssertionError: ViewerTopbar.tsx must not mix Admin labels into Viewer navigation: expected 'import { useEffect, useRef, useState …' not to match /(?:Viewer|MSA|active run|hub|topbar|…/i"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      5,
+      "AssertionError: ViewerRunBrowserPage.tsx must not match /\\bapiClient\\.(?:post|put|patch|delete)\\s*\\(/i: expected 'import { useEffect, useState, type Fo…' not to match /\\bapiClient\\.(?:post|p"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      5,
+      "AssertionError: ViewerRunBrowserPage.tsx must not match /<button\\b/i: expected 'import { useEffect, useState, type Fo…' not to match /<button\\b/i"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      7,
+      "AssertionError: ./deferred/ViewerNo1PublishedHistoryPage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|history-finals)\\//: expected 'import { useMem"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      8,
+      "AssertionError: ViewerHomePage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|history-finals)\\//: expected 'import { useQuery } from \\'@tanstack/…' n"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      2,
+      "AssertionError: expected 'import { ViewerTourArchivePage } from…' to contain 'useActiveViewerProductRunId'"
+    ]
+  ],
+  "qualified_after_faults": [
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      4,
+      "AssertionError: ViewerRunPlayersCountriesPage.tsx: expected [ Array(1) ] to deeply equal [ '<form onSubmit={submitJump}>' ]"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      3,
+      "AssertionError: ViewerRunPlayersCountriesPage.tsx: expected [ Array(1) ] to deeply equal [ '<form onSubmit={submitJump}>' ]"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      2,
+      "AssertionError: ViewerTopbar.tsx must not mix Admin labels into Viewer navigation: expected 'import { useEffect, useRef, useState …' not to match /(?:Viewer|MSA|active run|hub|topbar|…/i"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      5,
+      "AssertionError: ViewerRunBrowserPage.tsx: expected 'import { useEffect, useState, type Fo…' not to match /\\.\\s*delete\\s*\\(/i"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      5,
+      "AssertionError: deferred/ViewerAllCountriesPage.tsx local button, handler and copy: expected { CountryDirectory: [ …(3) ], …(1) } to deeply equal { CountryDirectory: [ …(3) ], …(1) }"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      7,
+      "AssertionError: deferred/ViewerNo1PublishedHistoryPage.tsx run-scoped imports: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      8,
+      "AssertionError: ViewerHomePage.tsx: expected [ Array(1) ] to deeply equal [ Array(1) ]"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      2,
+      "AssertionError: ['viewer-tour-public-archive', runId, branchId]: expected [ …(5) ] to deeply equal [ …(5) ]"
+    ]
+  ],
+  "interrupted_setup": {
+    "test_filter": "listRunContainers sends one bodyless GET|checks the original fetch after failed setup",
+    "probe": "Append a second test comparing globalThis.fetch === savedFetch to the imported module baseline. Force the Response constructor to reject status 199. Both commands must exit 1 for the intended RangeError.",
+    "appended": "\nconst savedFetch = globalThis.fetch\nit('checks the original fetch after failed setup', () => {\n  expect(globalThis.fetch === savedFetch, 'fetch spy leaked after failed setup').toBe(true)\n})\n",
+    "columns": [
+      "path",
+      "ordinal",
+      "full_name",
+      "outcome"
+    ],
+    "before": {
+      "pin": "07297eaa3e21cc9da3b40d5671586b02d8ad6306",
+      "inputs": [
+        {
+          "path": "web/src/test/viewerSource.test.ts",
+          "before": "new Response('{}', { status: 200 })",
+          "after": "new Response('{}', { status: 199 })",
+          "source_sha256": "268ea74425b0ee3584fa789f6fa7f096f64ddb1f97b38239a518a50cc77ef8c0",
+          "fault_sha256": "2052f4f96f312263d21457e43772b26838ed6ed96a90d4e7c11fda4f9d373c70"
+        }
+      ],
+      "reviewed": [
+        [
+          "src/test/viewerSource.test.ts",
+          58,
+          "Viewer local action transport listRunContainers sends one bodyless GET",
+          "failed"
+        ],
+        [
+          "src/test/viewerSource.test.ts",
+          66,
+          "checks the original fetch after failed setup",
+          "failed"
+        ]
+      ],
+      "failures": [
+        [
+          "src/test/viewerSource.test.ts",
+          58,
+          "RangeError: init[\"status\"] must be in the range of 200 to 599, inclusive."
+        ],
+        [
+          "src/test/viewerSource.test.ts",
+          66,
+          "AssertionError: fetch spy leaked after failed setup: expected false to be true // Object.is equality"
+        ]
+      ]
+    },
+    "after": {
+      "pin": "74924e2a2683c0dd84041a75d39561d572825800",
+      "inputs": [
+        {
+          "path": "web/src/test/viewerSource.test.ts",
+          "before": "new Response('{}', { status: 200 })",
+          "after": "new Response('{}', { status: 199 })",
+          "source_sha256": "5ae41c4425ad3db836dce89e9fd8fb04a1466726aa997706fa3275d0e490b57f",
+          "fault_sha256": "5428a9d892a326eb7189c1b0a1a2f0a18910b760f780423e268b4e795dd6a719"
+        }
+      ],
+      "reviewed": [
+        [
+          "src/test/viewerSource.test.ts",
+          58,
+          "Viewer local action transport listRunContainers sends one bodyless GET",
+          "failed"
+        ],
+        [
+          "src/test/viewerSource.test.ts",
+          68,
+          "checks the original fetch after failed setup",
+          "passed"
+        ]
+      ],
+      "failures": [
+        [
+          "src/test/viewerSource.test.ts",
+          58,
+          "RangeError: init[\"status\"] must be in the range of 200 to 599, inclusive."
+        ]
+      ]
+    }
+  },
+  "transport_only": {
+    "input": {
+      "path": "web/src/api/client.ts",
+      "before": "return request(`/viewer/runs/${encodeURIComponent(productRunId)}/countries`)",
+      "after": "return request(`/viewer/runs/${encodeURIComponent(productRunId)}/countries`, { method: 'POST' })",
+      "source_sha256": "4518481d63c4a9f2b71441c3a55e7fb9385aab5123061255a1d4337b0a9be9be",
+      "fault_sha256": "e99f17afc21fc181ef485e1ffa89ad2f758f6deffa2d9cf18117f15c7ddcae4c"
+    },
+    "test_filter": "reads canonical Countries from the encoded Product Run route|getViewerCountries sends one bodyless GET",
+    "columns": [
+      "path",
+      "ordinal",
+      "full_name",
+      "outcome"
+    ],
+    "base": [
+      [
+        "src/api/client.test.ts",
+        5,
+        "Viewer canonical people client reads canonical Countries from the encoded Product Run route",
+        "passed"
+      ]
+    ],
+    "qualified": [
+      [
+        "src/api/client.test.ts",
+        5,
+        "Viewer canonical people client reads canonical Countries from the encoded Product Run route",
+        "passed"
+      ],
+      [
+        "src/test/viewerSource.test.ts",
+        61,
+        "Viewer local action transport getViewerCountries sends one bodyless GET",
+        "failed"
+      ]
+    ],
+    "qualified_failure": [
+      [
+        "src/test/viewerSource.test.ts",
+        61,
+        "AssertionError: expected 'POST' to be 'GET' // Object.is equality"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "prior_full_run": {
+    "tree": "cdd7b6bb6c9ef2fda373d87f8676c1c1e31ec746",
+    "checkout": "447e47646e4e479c71e36cedf6ec430a8d599cd9",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "064d0116713430f77d94274954935c4521d5a99a",
+    "files": [
+      ".github/workflows/ci.yml",
+      "web/scripts/ciFrontendStable.json",
+      "web/scripts/ciFrontendTests.mjs",
+      "web/scripts/ciFrontendTests.test.mjs",
+      "web/src/App.module17.test.tsx",
+      "web/src/App.viewerPhase1A.test.tsx"
+    ],
+    "affinity": [
+      1
+    ],
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "started": "2026-12-15T02:44:45.676302+00:00",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+  },
+  "files": 415,
+  "all_cases": 4175,
+  "passed": 4162,
+  "failures": [
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher does not invent a last Run link when there is no remembered Run"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher escapes the trimmed last Run ID as one route segment in both diagnostic shortcuts and keeps raw ID"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher renders Czech diagnostics copy and keeps available vs planned separation"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher switches to English without resetting the selected diagnostics filter"
+    ],
+    [
+      "src/pages/AdminDiagnosticsPage.test.tsx",
+      "AdminDiagnosticsPage launcher treats a whitespace-only remembered Run ID as absent"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      "Player/country preview route source guard keeps player/country list and target page source read-only without Admin controls or mutation calls"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      "Viewer run-scoped module final source guard keeps completed run-scoped Viewer sources Viewer-only and read-only"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "Viewer shell/navigation source guard keeps Viewer navigation and link builder sources Viewer-only"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "Viewer shell/navigation source guard keeps shell/navigation/top-level sources read-only and free of backend mutation affordances"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "Viewer top-level route source guard keeps deferred page sources conservative and free of unsafe route templates"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "Viewer top-level route source guard keeps top-level and deferred Viewer sources read-only"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "Viewer top-level route source guard keeps top-level target pages from importing completed run-scoped production modules directly"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      "Viewer deferred canonical source guard uses Product Run identity on all shared deferred pages"
+    ]
+  ],
+  "case_table_sha256": "f54be49b13b77a1c4b416d7d2e9996e8035a4499fd7d994d5d470b9cda755917",
+  "same_viewer_guards_same_case_status_on_base": 30,
+  "unchanged_context_suites_from_prior_run_only": {
+    "src/components/ViewerTopbar.test.tsx": {
+      "total": 13,
+      "passed": 13
+    },
+    "src/pages/ViewerRunPlayersCountriesPage.test.tsx": {
+      "total": 40,
+      "passed": 40
+    },
+    "src/pages/viewer/ViewerHomeSourceGuard.test.ts": {
+      "total": 4,
+      "passed": 4
+    },
+    "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts": {
+      "total": 4,
+      "passed": 4
+    },
+    "src/pages/viewer/ViewerReadModelRouteIntegration.test.tsx": {
+      "total": 11,
+      "passed": 11
+    },
+    "src/pages/viewer/ViewerRunBrowserPage.browse.test.tsx": {
+      "total": 13,
+      "passed": 13
+    },
+    "src/pages/viewer/ViewerRunBrowserPage.test.tsx": {
+      "total": 6,
+      "passed": 6
+    },
+    "src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.test.tsx": {
+      "total": 14,
+      "passed": 14
+    },
+    "src/pages/viewer/deferred/ViewerSavedMatchCenterPage.test.tsx": {
+      "total": 28,
+      "passed": 28
+    },
+    "src/pages/viewer/deferred/ViewerTourArchivePage.test.tsx": {
+      "total": 10,
+      "passed": 10
+    }
+  }
+}

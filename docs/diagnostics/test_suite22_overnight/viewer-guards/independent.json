@@ -1,0 +1,114 @@
+{
+  "review": "Independent source comparison of five legacy Viewer guard suites. Counts cover literal static it titles and ?raw imports. No runtime or mutation execution.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "pin": "74924e2a2683c0dd84041a75d39561d572825800",
+  "files": [
+    {
+      "path": "web/src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      "matching_test_titles": 7,
+      "original_raw_sources": 4,
+      "additional_raw_sources": []
+    },
+    {
+      "path": "web/src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      "matching_test_titles": 5,
+      "original_raw_sources": 7,
+      "additional_raw_sources": []
+    },
+    {
+      "path": "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "matching_test_titles": 7,
+      "original_raw_sources": 15,
+      "additional_raw_sources": []
+    },
+    {
+      "path": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "matching_test_titles": 9,
+      "original_raw_sources": 10,
+      "additional_raw_sources": [
+        "./rankings/currentOfficialRanking.ts?raw",
+        "./rankings/rankingHistoryBrowsing.ts?raw",
+        "./rankings/rankingSnapshotDetailBrowsing.ts?raw"
+      ]
+    },
+    {
+      "path": "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      "matching_test_titles": 2,
+      "original_raw_sources": 6,
+      "additional_raw_sources": [
+        "./ViewerSavedMatchCenterPage.tsx?raw",
+        "./ViewerTourArchivePage.tsx?raw"
+      ]
+    }
+  ],
+  "matching_test_titles": 30,
+  "static_findings": [
+    "All prior route, fake data, label and forbidden operation families are still represented. The local-selection label waiver was removed. The one exact topbar comment is excluded only from the navigation-label check.",
+    "Button signatures, owning components, click handlers and GET imports are now reviewed with positive lists. No broad deferred glob exemption was introduced. Missing planned files and malformed source fail.",
+    "Kept both shared validators and their imports under review with exact import specifications. The Tour dispatcher covers the two actual Product Run readers.",
+    "The original query-delete exception at 003ebd17 allowed shadowing URLSearchParams or replacing the delete method in the same block. Requested exact block and constructor checks.",
+    "Suggested anchoring Product Run bindings and enabled flags to the actual component/query, plus checking run/branch cache keys. Existing branch-switch behavior tests complement this source guard."
+  ],
+  "scope_limit": "Source checks alone do not prove runtime read-only behavior or arbitrary alias and dependency effects.",
+  "closure": [
+    "Six reviewed query-edit blocks now retain the exact statement sequences. Each URLSearchParams identifier must be the constructor of a new expression. This catches the identified same-block member reassignment and shadowed constructor.",
+    "The actual exported components must own direct Product Run declarations. Query objects must retain the exact run, branch, event and enabled fields. ResultMatches has a separate scope gate.",
+    "These are stronger checks than the baseline substring guard. Additional unexamined calls and indirect changes still require behavioral tests and human review.",
+    "At d8860964, TypeScript removed the leading ./ from deferred file names. Filtering by the original Vite key could silently skip all 20 pages when the isolated scope ran.",
+    "The revised parser rejects altered identities. The suite strips the expected prefix once and compares the full parsed set with the raw Vite directory keys before checking deferred contracts. Confirmed by independent TypeScript parsing of the 20 real production sources at the recorded pin.",
+    "Whole-file extra Viewer reader counts and hook checks are present alongside the direct binding checks.",
+    "Final pin retains byte-identical original guard test files relative to the previous closure. All named control signatures and their page mapping are unchanged. Additional checks reject spread attributes and submit inputs.",
+    "Transport tests map all eight approved imported readers to exact single bodyless GET expectations. Read the real client implementations and their request wrapper. The mocked HTTP boundary and default API origin assumption match the existing client test environment. A custom VITE_API_BASE_URL may change that assumption.",
+    "At 74924e2a, only viewerSource.test.ts changed from 07297eaa. Response creation and awaited client calls are now inside try/finally. Both interruption and client rejection exercise restoration, with a separate assertion that the interrupted setup did not call the client."
+  ],
+  "deferred_path_probe": {
+    "pin": "ebb8e3d640d37e324569befdd8197ead4e52646a",
+    "typescript": "5.9.3",
+    "normalized_away_leading_dot": 20,
+    "canonical_files": 20,
+    "matched_vite_keys": [
+      "./deferred/ViewerAllCountriesPage.tsx",
+      "./deferred/ViewerCountriesDeferredPage.tsx",
+      "./deferred/ViewerCountryRankingPage.tsx",
+      "./deferred/ViewerDeferredSourceCard.tsx",
+      "./deferred/ViewerDeferredSourceMetadataRender.tsx",
+      "./deferred/ViewerH2HSubroutePage.tsx",
+      "./deferred/ViewerHostingNationsPage.tsx",
+      "./deferred/ViewerNo1PublishedHistoryPage.tsx",
+      "./deferred/ViewerPlayersDeferredPage.tsx",
+      "./deferred/ViewerPredictionDeferredPage.tsx",
+      "./deferred/ViewerPublishedTitleLeadersPage.tsx",
+      "./deferred/ViewerPublishedTournamentStatsPage.tsx",
+      "./deferred/ViewerRankingDeferredPage.tsx",
+      "./deferred/ViewerSavedCountryStatsPage.tsx",
+      "./deferred/ViewerSavedMatchCenterPage.tsx",
+      "./deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+      "./deferred/ViewerSelectedPublishedH2HPage.tsx",
+      "./deferred/ViewerStatsDeferredPage.tsx",
+      "./deferred/ViewerTourArchivePage.tsx",
+      "./deferred/ViewerTourDeferredPage.tsx"
+    ],
+    "syntax_errors": 0
+  },
+  "final_static_checks": {
+    "previous": "ebb8e3d640d37e324569befdd8197ead4e52646a",
+    "unchanged_control_signatures": 56,
+    "approved_clients": [
+      "getViewerCountries",
+      "getViewerOfficialRankingHistoryDetail",
+      "getViewerPlayers",
+      "getViewerRunCalendar",
+      "getViewerTournamentHistory",
+      "getViewerTournamentResult",
+      "listRunContainers",
+      "listViewerOfficialRankingHistory"
+    ],
+    "literal_negative_fixtures": 37,
+    "assertions": "Read-only static checks. The independent reviewer did not run production or test code.",
+    "followup": {
+      "prior": "07297eaa3e21cc9da3b40d5671586b02d8ad6306",
+      "unchanged_guard_titles": 30,
+      "restoration_probes": 2
+    }
+  }
+}

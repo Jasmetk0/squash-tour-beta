@@ -1,0 +1,719 @@
+{
+  "columns": [
+    "path",
+    "ordinal",
+    "full_name",
+    "base",
+    "qualified",
+    "base_with_seven_faults",
+    "qualified_with_seven_faults"
+  ],
+  "original": [
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      1,
+      "Player/country preview route source guard keeps Ranking and Race preview tables on Viewer route helpers without Admin or mutation controls",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      2,
+      "Player/country preview route source guard keeps all player/country module target and list pages exported",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      3,
+      "Player/country preview route source guard keeps scalar-safe normalization helpers present before player/country rendering",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      4,
+      "Player/country preview route source guard keeps player/country list and target page source read-only without Admin controls or mutation calls",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      5,
+      "Player/country preview route source guard keeps player/country list and target page source free of fake profile and source claims",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      6,
+      "Player/country preview route source guard keeps player/country list links backed by encoded Viewer route helpers",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      7,
+      "Player/country preview route source guard keeps player/country Viewer route helper names exported from viewerRoutes",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      1,
+      "Viewer run-scoped module final source guard keeps all expected run-scoped route patterns registered in App",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      2,
+      "Viewer run-scoped module final source guard keeps all expected run-scoped route helper exports available",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      3,
+      "Viewer run-scoped module final source guard keeps completed run-scoped Viewer sources Viewer-only and read-only",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      4,
+      "Viewer run-scoped module final source guard keeps completed run-scoped Viewer sources free of unsafe hardcoded route templates",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      5,
+      "Viewer run-scoped module final source guard keeps completed run-scoped Viewer production sources free of fake or invented claim language",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      1,
+      "Viewer shell/navigation source guard keeps source coverage focused on shell/navigation and top-level Viewer sources",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      2,
+      "Viewer shell/navigation source guard keeps Viewer navigation and link builder sources Viewer-only",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      3,
+      "Viewer shell/navigation source guard keeps top-level hub and active-run quick link destinations registered in App routes",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      4,
+      "Viewer shell/navigation source guard keeps selector normalization and active-run storage source paths scalar-safe and local",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      5,
+      "Viewer shell/navigation source guard keeps shell/navigation/top-level sources read-only and free of backend mutation affordances",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      6,
+      "Viewer shell/navigation source guard keeps shell/navigation/top-level sources free of fake or invented claims",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      7,
+      "Viewer shell/navigation source guard keeps this shell/navigation guard scoped away from completed run-scoped production modules",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      1,
+      "Viewer top-level route source guard keeps top-level Viewer route registration locked",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      2,
+      "Viewer top-level route source guard keeps top-level Viewer link builders Viewer-only",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      3,
+      "Viewer top-level route source guard keeps top-level link and display helper exports wired into source",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      4,
+      "Viewer top-level route source guard keeps run browser and selector list rendering behind scalar-safe normalization",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      5,
+      "Viewer top-level route source guard keeps top-level and deferred Viewer sources read-only",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      6,
+      "Viewer top-level route source guard keeps top-level and deferred Viewer sources free of fake or invented hub claims",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      7,
+      "Viewer top-level route source guard keeps deferred page sources conservative and free of unsafe route templates",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      8,
+      "Viewer top-level route source guard keeps top-level target pages from importing completed run-scoped production modules directly",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ],
+    [
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      9,
+      "Viewer top-level route source guard keeps this guard scoped away from run-scoped production module inspection",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      1,
+      "Viewer deferred canonical source guard uses only Saved-Revision/publication readers in the shared deferred hook",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      2,
+      "Viewer deferred canonical source guard uses Product Run identity on all shared deferred pages",
+      "failed",
+      "passed",
+      "failed",
+      "failed"
+    ]
+  ],
+  "added_columns": [
+    "path",
+    "ordinal",
+    "full_name",
+    "qualified"
+  ],
+  "added": [
+    [
+      "src/test/viewerSource.test.ts",
+      1,
+      "Viewer guard regressions on real source accepts the unmodified runControl source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      2,
+      "Viewer guard regressions on real source accepts the unmodified runQuery source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      3,
+      "Viewer guard regressions on real source accepts the unmodified playerControl source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      4,
+      "Viewer guard regressions on real source accepts the unmodified playerQuery source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      5,
+      "Viewer guard regressions on real source accepts the unmodified homeImports source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      6,
+      "Viewer guard regressions on real source accepts the unmodified no1Imports source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      7,
+      "Viewer guard regressions on real source accepts the unmodified ranking source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      8,
+      "Viewer guard regressions on real source accepts the unmodified publishedNo1 source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      9,
+      "Viewer guard regressions on real source accepts the unmodified titles source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      10,
+      "Viewer guard regressions on real source accepts the unmodified tournaments source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      11,
+      "Viewer guard regressions on real source accepts the unmodified countries source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      12,
+      "Viewer guard regressions on real source accepts the unmodified prediction source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      13,
+      "Viewer guard regressions on real source accepts the unmodified dispatcher source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      14,
+      "Viewer guard regressions on real source accepts the unmodified matches source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      15,
+      "Viewer guard regressions on real source accepts the unmodified archive source",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      16,
+      "Viewer guard regressions on real source rejects added control",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      17,
+      "Viewer guard regressions on real source rejects changed click",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      18,
+      "Viewer guard regressions on real source rejects changed visible label",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      19,
+      "Viewer guard regressions on real source rejects spread override",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      20,
+      "Viewer guard regressions on real source rejects input submit",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      21,
+      "Viewer guard regressions on real source rejects extra form target",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      22,
+      "Viewer guard regressions on real source rejects native POST",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      23,
+      "Viewer guard regressions on real source rejects unreachable preventDefault",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      24,
+      "Viewer guard regressions on real source rejects hidden handler call",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      25,
+      "Viewer guard regressions on real source rejects client delete",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      26,
+      "Viewer guard regressions on real source rejects query type swap",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      27,
+      "Viewer guard regressions on real source rejects constructor import",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      28,
+      "Viewer guard regressions on real source rejects constructor alias",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      29,
+      "Viewer guard regressions on real source rejects receiver reassignment",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      30,
+      "Viewer guard regressions on real source rejects extra client write",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      31,
+      "Viewer guard regressions on real source rejects roster jump posts",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      32,
+      "Viewer guard regressions on real source rejects roster GET alias",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      33,
+      "Viewer guard regressions on real source rejects roster URL alias",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      34,
+      "Viewer guard regressions on real source rejects validator alias",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      35,
+      "Viewer guard regressions on real source rejects wrong Home Run",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      36,
+      "Viewer guard regressions on real source rejects wrong published branch",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      37,
+      "Viewer guard regressions on real source rejects wrong validator",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      38,
+      "Viewer guard regressions on real source rejects run page import",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      39,
+      "Viewer guard regressions on real source rejects dynamic page import",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      40,
+      "Viewer guard regressions on real source rejects transitive client",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      41,
+      "Viewer guard regressions on real source rejects wrong shared Run",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      42,
+      "Viewer guard regressions on real source rejects wrong Tour branch",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      43,
+      "Viewer guard regressions on real source rejects legacy Run",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      44,
+      "Viewer guard regressions on real source rejects dead binding",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      45,
+      "Viewer guard regressions on real source rejects extra stale reader",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      46,
+      "Viewer guard regressions on real source rejects missing branch identity",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      47,
+      "Viewer guard regressions on real source rejects stale cache",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      48,
+      "Viewer guard regressions on real source rejects stale history",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      49,
+      "Viewer guard regressions on real source rejects query override",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      50,
+      "Viewer guard regressions on real source rejects cross-Run result",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      51,
+      "Viewer guard regressions on real source rejects wrong result scope",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      52,
+      "Viewer guard regressions on real source rejects cross-branch prop",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      53,
+      "Viewer guard regressions on real source keeps comment-like Admin text in visible navigation copy",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      54,
+      "Viewer guard regressions on real source keeps the raw control ban for unreviewed pages",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      55,
+      "Viewer guard regressions on real source rejects an unnormalized deferred alias instead of silently losing the page",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      56,
+      "Viewer guard regressions on real source rejects malformed source before reading partial controls",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      57,
+      "Viewer local action transport exercises every approved client binding",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      58,
+      "Viewer local action transport listRunContainers sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      59,
+      "Viewer local action transport getViewerRunCalendar sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      60,
+      "Viewer local action transport getViewerPlayers sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      61,
+      "Viewer local action transport getViewerCountries sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      62,
+      "Viewer local action transport getViewerTournamentHistory sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      63,
+      "Viewer local action transport getViewerTournamentResult sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      64,
+      "Viewer local action transport listViewerOfficialRankingHistory sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      65,
+      "Viewer local action transport getViewerOfficialRankingHistoryDetail sends one bodyless GET",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      66,
+      "Viewer local action transport restores fetch even when preparing the response fails",
+      "passed"
+    ],
+    [
+      "src/test/viewerSource.test.ts",
+      67,
+      "Viewer local action transport restores fetch when the client rejects a response",
+      "passed"
+    ]
+  ],
+  "downstream_same_columns": [
+    [
+      "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts",
+      1,
+      "Viewer Phase 1 final release guard keeps the final guard structure wired through raw source imports",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts",
+      2,
+      "Viewer Phase 1 final release guard keeps final guard sources covering expected release-gate invariant themes",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts",
+      3,
+      "Viewer Phase 1 final release guard keeps Viewer Phase 1 manual QA notes present in chronological final-release order",
+      "passed"
+    ],
+    [
+      "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts",
+      4,
+      "Viewer Phase 1 final release guard keeps App core Viewer route groups registered for Viewer Phase 1",
+      "passed"
+    ]
+  ]
+}

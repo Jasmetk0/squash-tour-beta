@@ -134,6 +134,13 @@ def _check_shutdown(worker):
     assert not worker.thread.is_alive()
 
 
+def _run_isolated(coroutine):
+    # A caller may own an idle loop. The explicit factory leaves that binding
+    # intact while the runner closes the loop used by this test.
+    with asyncio.Runner(loop_factory=asyncio.new_event_loop) as runner:
+        return runner.run(coroutine)
+
+
 async def _normal_start(app, calls, path):
     async with _running(app, calls, path) as worker:
         assert not worker.queue
@@ -146,7 +153,7 @@ def test_create_app_builds_runtime_on_startup_with_passed_database_url(monkeypat
     url = "sqlite:///custom.db"
     with _observe_builder(monkeypatch, url) as calls:
         app = create_app(database_url=url)
-        asyncio.run(_normal_start(app, calls, tmp_path / "custom.db"))
+        _run_isolated(_normal_start(app, calls, tmp_path / "custom.db"))
         assert [argument for argument, _ in calls] == [url]
 
 
@@ -165,7 +172,7 @@ def test_module_level_app_runtime_built_only_when_lifespan_starts(monkeypatch, t
             assert not hasattr(fresh.app.state, "runtime")
             reloaded = importlib.reload(fresh)
             assert hasattr(reloaded, "app")
-            asyncio.run(_normal_start(reloaded.app, calls, tmp_path / "beta_engine.db"))
+            _run_isolated(_normal_start(reloaded.app, calls, tmp_path / "beta_engine.db"))
             assert [argument for argument, _ in calls] == [None]
     assert sys.modules["beta_engine.main"] is original is beta_engine.main
 
@@ -176,7 +183,7 @@ def test_lifespan_context_runs_startup_and_sets_runtime(monkeypatch, tmp_path) -
     url = _absolute_url(path)
     with _observe_builder(monkeypatch, url) as calls:
         app = create_app(database_url=url)
-        asyncio.run(_normal_start(app, calls, path))
+        _run_isolated(_normal_start(app, calls, path))
         assert [argument for argument, _ in calls] == [url]
 
 
@@ -196,7 +203,7 @@ def test_lifespan_also_closes_the_real_worker_when_the_body_raises(monkeypatch, 
         _check_shutdown(worker)
 
     with _observe_builder(monkeypatch, url) as calls:
-        asyncio.run(interrupt(create_app(database_url=url), calls))
+        _run_isolated(interrupt(create_app(database_url=url), calls))
         assert [argument for argument, _ in calls] == [url]
 
 
@@ -206,15 +213,23 @@ def test_cancelling_a_running_lifespan_joins_its_worker(monkeypatch, tmp_path):
     path = tmp_path / "cancelled.db"
     url = _absolute_url(path)
 
+    cancellations = []
+
     async def cancel(app, calls):
         async with _running(app, calls, path) as worker:
             task = asyncio.current_task()
             assert task.cancel("lifespan cancellation")
-            await asyncio.sleep(0)
+            try:
+                await asyncio.sleep(0)
+            except asyncio.CancelledError as exc:
+                cancellations.append(exc)
+                raise
         pytest.fail(f"cancellation swallowed by {worker!r}")
 
     with _observe_builder(monkeypatch, url) as calls:
         with pytest.raises(asyncio.CancelledError) as caught:
-            asyncio.run(cancel(create_app(database_url=url), calls))
+            _run_isolated(cancel(create_app(database_url=url), calls))
+        [interrupted] = cancellations
+        assert caught.value is interrupted
         assert caught.value.args == ("lifespan cancellation",)
         assert [argument for argument, _ in calls] == [url]

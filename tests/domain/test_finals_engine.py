@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.finals import FinalsEngine, FinalsGroup, FinalsGroupMatch, FinalsGroupSlot
 from beta_engine.domain.matches import MatchResult, MatchTerminationReason, SetResult
@@ -185,3 +187,68 @@ def test_knockout_progression_uses_a1_vs_b2_b1_vs_a2_then_final() -> None:
     }
     assert result.placements[0].finish == "CHAMPION"
     assert result.placements[1].finish == "FINALIST"
+
+
+@pytest.mark.pr_critical
+def test_finals_two_way_ties_follow_direct_wins_despite_worse_rally_margins() -> None:
+    engine = FinalsEngine(rng=DeterministicRng(5))
+    qualification = engine.build_qualification(
+        race_table=_race_table(),
+        players_by_id={f"p{i}": _player(player_id=f"p{i}", base=80) for i in range(1, 11)},
+    )
+    group = engine.seed_groups(qualification=qualification)[0]
+    # Every match ends 3-0. Both pairs tie on wins and on group points
+    # (12 each at the top, six each below) under the BO5 scoring table.
+    # The direct winner has the later seed in one pair and the earlier in the other.
+    scores = [
+        ("p1", "p4", "p4", 9),
+        ("p5", "p7", "p5", 9),
+        ("p1", "p5", "p1", 0),
+        ("p4", "p7", "p7", 0),
+        ("p1", "p7", "p1", 0),
+        ("p4", "p5", "p4", 9),
+    ]
+    matches = []
+    for number, (a, b, winner, loser_points) in enumerate(scores, 1):
+        loser = b if winner == a else a
+        identities = {
+            "match_id": f"group-{number}",
+            "player_a_id": a,
+            "player_b_id": b,
+            "winner_player_id": winner,
+            "loser_player_id": loser,
+        }
+        result = MatchResult(
+            **identities,
+            best_of=5,
+            games_to=11,
+            win_by=2,
+            sets=[
+                SetResult(
+                    set_number=i,
+                    winner_player_id=winner,
+                    loser_player_id=loser,
+                    winner_games=11,
+                    loser_games=loser_points,
+                )
+                for i in range(1, 4)
+            ],
+            sets_won={winner: 3, loser: 0},
+            termination_reason=MatchTerminationReason.COMPLETED,
+        )
+        matches.append(
+            FinalsGroupMatch(
+                **identities,
+                group_id=group.group_id,
+                match_number=number,
+                match_result=result,
+            )
+        )
+
+    rows = engine._build_group_standings(group=group, matches=matches)
+
+    assert [(row.rank, row.player_id, row.match_wins) for row in rows] == [
+        (1, "p4", 2), (2, "p1", 2), (3, "p5", 1), (4, "p7", 1),
+    ]
+    assert [row.set_differential for row in rows] == [3, 3, -3, -3]
+    assert [row.game_differential for row in rows] == [-21, 60, -33, -6]

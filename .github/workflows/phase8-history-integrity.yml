@@ -1,7 +1,7 @@
-name: Phase 8 closed history W52 short adversarial prefix
+name: Phase 8 exact pairs on the W52 closed history validators
 on:
   push:
-    branches: ['diagnostic/phase8-history-integrity-20261214']
+    branches: ['diagnostic/phase8-closed-validator-pair-20261215']
 permissions: {}
 jobs:
   prefix:
@@ -32,20 +32,32 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 8af2555fd2e0f85a69352ac83a9bcb27031ec72a
+          ref: a4353e1221c4cd50089c6acc84454886727eab67
           path: candidate
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 60c378bf209b559c3809a7a6c0225aba5ee52089
+          ref: 8af2555fd2e0f85a69352ac83a9bcb27031ec72a
           path: baseline
+      - name: Compare original and optimized validation contracts before timings
+        run: |
+          set -euo pipefail
+          cp candidate/tests/domain/test_match_validation_orders.py baseline/tests/domain/
+          for variant in baseline candidate; do
+            (
+             cd "$variant"
+             python -m pytest -o addopts="" -q --tb=short tests/domain/test_match_validation_orders.py
+            )
+          done
+          cd candidate
+          python -m pytest -o addopts="" -q --tb=short tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_match_rally_log.py tests/domain/test_match_stamina.py tests/domain/test_rally_control.py tests/domain/test_match_result_outcome_integrity.py
       - name: Controlled W52 prefix with eight editions and 256 players
         run: |
           set -euo pipefail
           for variant in baseline candidate; do
             (cd "$variant" && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
           done
-          cd candidate
+          cd baseline
           export PYTHONPATH=$PWD/src:$PWD:$PWD/../schedule/scripts
           export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1 G2_CPP_CANONICAL=on
           seg=tools/gen2_controlled_bench/segment.py
@@ -60,7 +72,7 @@ jobs:
           export PYTHONPATH=src:. SQUASH_GEN2_MAX_READERS=1
           export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 G2_PARALLEL=0 G2_SLOT_RANKING=0 G2_SERIAL_RESULT_BYTES=1
           for mode in off on verify; do
-            for variant in baseline candidate candidate baseline; do
+            for variant in baseline candidate candidate baseline candidate baseline baseline candidate; do
               if [ "$mode" = verify ] && [ "$variant" != candidate ]; then continue; fi
               target="$RUNNER_TEMP/copy.db"
               cp "$RUNNER_TEMP/control.sqlite" "$target"
@@ -72,7 +84,7 @@ jobs:
           python -I - <<'PY'
           import json,os,pathlib
           rows=[json.loads(s[8:]) for s in (pathlib.Path(os.environ["RUNNER_TEMP"])/"pairs.txt").read_text().splitlines() if s.startswith("P8SMALL ")]
-          assert len(rows)==9 and len(set(r[6] for r in rows))==1
+          assert len(rows)==17 and len(set(r[6] for r in rows))==1
           print("P8PARITY",len(rows),rows[0][6])
           PY
       - name: Fresh mutation controls with real closed data and validated writer
@@ -93,3 +105,42 @@ jobs:
             cp "$RUNNER_TEMP/control.sqlite" "$RUNNER_TEMP/copy.db"
             (cd "$variant" && python -u ../tools/phase8_integrity.py profile)
           done
+      - name: Identify the outstanding public maintainability rule for the Admin pilot
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+
+          project = "Jasmetk0_squash-tour-beta"
+
+          def report(name, **params):
+              url = "https://sonarcloud.io/api/" + name + "?" + urlencode(params)
+              try:
+                  with urlopen(url, timeout=15) as result:
+                      body = json.load(result)
+                      print(name, result.status)
+                      return body
+              except HTTPError as exc:
+                  print(name, "http", exc.code)
+              except (ValueError, URLError, TimeoutError) as exc:
+                  print(name, type(exc).__name__)
+              return {}
+
+          def slug(x):
+              return x if isinstance(x,str) and re.fullmatch(r"[a-zA-Z0-9_:.-]{1,70}",x) else "unknown"
+
+          def digest(x):
+              return hashlib.sha256(x.encode("utf8")).hexdigest()
+
+          for pr in ("2230", "2232"):
+              result = report("issues/search", componentKeys=project, pullRequest=pr, resolved="false", ps=100)
+              for issue in result.get("issues", []):
+                  path = issue.get("component","").removeprefix(project + ":")
+                  print("quality", pr, slug(issue.get("rule")), digest(path), int(issue.get("line",0)))
+          PY

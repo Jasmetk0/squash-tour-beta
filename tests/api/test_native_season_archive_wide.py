@@ -145,12 +145,21 @@ def without_head(value):
     return {k: v for k, v in value.items() if k != "saved_head_revision_id"}
 
 
-def closed_season_reads(server):
+def _read_at_head(server, path, head):
+    """Check the response identity before normalizing a legitimate extension."""
+    response = get(server, path)
+    assert isinstance(head, str) and head
+    assert response["saved_head_revision_id"] == head
+    assert (response["run_id"], response["branch_id"]) == ("run", "branch")
+    return response
+
+
+def closed_season_reads(server, head):
     return {
-        "s0": get(server, "/seasons/0")["selected"],
-        "s1": get(server, "/seasons/1")["selected"],
-        "s1_vs_0": without_head(get(server, "/seasons/1?compare_to=0")),
-        "s0_vs_1": without_head(get(server, "/seasons/0?compare_to=1")),
+        "s0": _read_at_head(server, "/seasons/0", head)["selected"],
+        "s1": _read_at_head(server, "/seasons/1", head)["selected"],
+        "s1_vs_0": without_head(_read_at_head(server, "/seasons/1?compare_to=0", head)),
+        "s0_vs_1": without_head(_read_at_head(server, "/seasons/0?compare_to=1", head)),
     }
 
 
@@ -234,22 +243,58 @@ def _check_direction(detail, selected, comparison):
             _check_pair(row, left.get(row[key]), right.get(row[key]))
 
 
-def _check_closed_seasons(server, width):
+def _check_single(response, entry):
+    assert response["comparison"] is None
+    assert response["country_deltas"] == []
+    selected = response["selected"]
+    assert (selected["run_id"], selected["branch_id"]) == ("run", "branch")
+    for key in ("season_index", "season_label", "boundary_command_id", "source_tour_fingerprint"):
+        _assert_same_json(selected[key], entry[key])
+    _assert_same_json(response["overview"], entry["overview"])
+    return selected
+
+
+def _compact_delta(row):
+    # The compact projection treats a missing side as zero. In the detailed
+    # comparison the distinction between absent and zero must remain explicit.
+    values = {"country_code": row["country_code"]}
+    for name in ("titles", "finals", "awarded_points"):
+        left = (row["selected"] or {}).get(name, 0)
+        right = (row["comparison"] or {}).get(name, 0)
+        values[name + "_delta"] = left - right
+    return values
+
+
+def _check_comparison(response, first, second):
+    _check_direction(response["detail"], first["selected"], second["selected"])
+    _assert_same_json(response["selected"], first["selected"])
+    _assert_same_json(response["comparison"], second["selected"])
+    _assert_same_json(response["overview"], first["overview"])
+    _assert_same_json(response["detail"]["selected_overview"], first["overview"])
+    _assert_same_json(response["detail"]["comparison_overview"], second["overview"])
+    expected = [_compact_delta(row) for row in response["detail"]["countries"]]
+    _assert_same_json(response["country_deltas"], sorted(expected, key=lambda row: row["country_code"]))
+
+
+def _check_closed_seasons(server, width, head):
     """Check ranking, both point tables, country deltas and both archive directions."""
-    archive = get(server, "/seasons")
+    archive = _read_at_head(server, "/seasons", head)
     _check_rules_and_ranking(archive, width)
     # Season 2 awards are exactly double (same field, doubled point table).
-    s0, s1 = get(server, "/seasons/0")["selected"], get(server, "/seasons/1")["selected"]
+    first = _read_at_head(server, "/seasons/0", head)
+    second = _read_at_head(server, "/seasons/1", head)
+    s0 = _check_single(first, archive["seasons"][0])
+    s1 = _check_single(second, archive["seasons"][1])
     assert (s0["season_index"], s1["season_index"]) == (0, 1)
     assert sum(p["awarded_points"] for p in s0["players"]) > 0
     assert sum(p["awarded_points"] for p in s1["players"]) == 2 * sum(p["awarded_points"] for p in s0["players"])
 
-    forward = get(server, "/seasons/1?compare_to=0")
-    backward = get(server, "/seasons/0?compare_to=1")
-    _check_direction(forward["detail"], s1, s0)
-    _check_direction(backward["detail"], s0, s1)
+    forward = _read_at_head(server, "/seasons/1?compare_to=0", head)
+    backward = _read_at_head(server, "/seasons/0?compare_to=1", head)
+    _check_comparison(forward, second, first)
+    _check_comparison(backward, first, second)
     _check_country_mirror(forward["detail"], backward["detail"])
-    before = closed_season_reads(server)
+    before = closed_season_reads(server, head)
     _assert_same_json(before, {
         "s0": s0, "s1": s1,
         "s1_vs_0": without_head(forward), "s0_vs_1": without_head(backward),
@@ -257,17 +302,30 @@ def _check_closed_seasons(server, width):
     return archive, before
 
 
-def _check_extension(server, before):
+def _check_extension(server, before, prior_head):
     # Continuing (explicit extension) leaves both closed seasons untouched.
     status, review = extension(server, 4)
     assert status == 200 and review["can_save"], review
     status, receipt = extend(server, review, "extend-wide-archive")
     assert status == 200 and receipt["simulation_started"] is False, receipt
-    extended = closed_season_reads(server)
+    head, = (b["saved_revision_id"] for b in receipt["branches"] if b["branch_id"] == "branch")
+    assert head != prior_head
+    extended = closed_season_reads(server, head)
     _assert_same_json(tour_fingerprint_free(extended), tour_fingerprint_free(before))
-    extended_archive = get(server, "/seasons")
+    extended_archive = _read_at_head(server, "/seasons", head)
     _assert_same_json([s["season_index"] for s in extended_archive["seasons"]], [0, 1])
     return extended, extended_archive
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field", ["saved_head_revision_id", "run_id", "branch_id"])
+def test_archive_checks_identity_before_ignoring_a_legitimate_head_change(monkeypatch, field):
+    body = {"run_id": "run", "branch_id": "branch", "saved_head_revision_id": "head"}
+    monkeypatch.setattr(__name__ + ".get", lambda server, path: body.copy())
+    assert _read_at_head(None, "/seasons", "head") == body
+    body[field] = "other"
+    with pytest.raises(AssertionError):
+        _read_at_head(None, "/seasons", "head")
 
 
 @pytest.mark.pr_critical
@@ -356,17 +414,20 @@ def test_two_closed_seasons_archive_compare_extend_and_restart(tmp_path, width):
         run_clock = _read_again(server, saved)["run_calendar"]
         assert run_clock["weeks_per_year"] == width
 
-        archive, before = _check_closed_seasons(server, width)
-
-        extended, extended_archive = _check_extension(server, before)
+        head = saved["saved_head_revision_id"]
+        archive, before = _check_closed_seasons(server, width, head)
+        extended, extended_archive = _check_extension(server, before, head)
 
     with ApiServer(database_url=db) as restarted:
-        assert inspect(restarted)["saved_completed_seasons"] == [0, 1]
-        again = get(restarted, "/seasons")
+        reopened = inspect(restarted)
+        assert reopened["saved_completed_seasons"] == [0, 1]
+        head = extended_archive["saved_head_revision_id"]
+        assert reopened["saved"] and reopened["saved_head_revision_id"] == head
+        again = _read_at_head(restarted, "/seasons", head)
         for old, new in zip(archive["seasons"], again["seasons"], strict=True):
             for key in ("rules", "leading_player", "leading_country", "boundary_command_id"):
                 _assert_same_json(old[key], new[key])
-        # A cold process reads exactly the same Saved history as before the restart.
+        # The new application instance reads exactly the same Saved history as before the restart.
         _assert_same_json(again, extended_archive)
-        _assert_same_json(closed_season_reads(restarted), extended)
+        _assert_same_json(closed_season_reads(restarted, head), extended)
         assert raw(restarted, "/seasons/2")[0] == 409

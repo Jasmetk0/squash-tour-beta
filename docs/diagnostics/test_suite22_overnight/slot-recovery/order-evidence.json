@@ -1,0 +1,379 @@
+{
+  "purpose": "Review of test-only recovery and the additional two-event digest assertions.",
+  "scope": "Legacy application driver using SQLite. The prior report defines case IDs in matrix.legend and contains control history through C.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "prior_C": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+  "revisions": {
+    "order-C": {
+      "pin": "b70f696c3815f7e519e621878ab182d1445b7dbd",
+      "tree": "dc7372a2960a6ecd743a54262305afcaefc3db41",
+      "parent": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+      "manifest_sha256": "7e57a65245bfcc20dbb492a7c2ff3f5d5448df2edeead002adbd03a492be62d6",
+      "test_module_sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6"
+    },
+    "order-D": {
+      "pin": "20c884c972ceb75b7c652cbe12ed3f260faf08af",
+      "tree": "0d12cff61781be0912799211d16de4404f19137c",
+      "parent": "b70f696c3815f7e519e621878ab182d1445b7dbd",
+      "manifest_sha256": "daf4f82fc30d2c449a66a058d980a13ed0c3728f65f540d682252732293ec2bb",
+      "test_module_sha256": "0182e766bd18beffed0e1009c4495c9dc1d7f9ae858e7433299081d2e61dc86f"
+    }
+  },
+  "historical_digest_source": {
+    "pin": "fcb42eaf4bf0fe718e58e49166cd3acbfd4f7c5e",
+    "driver": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+    "lines": [
+      709,
+      726
+    ],
+    "encoding": "src/beta_engine/domain/simulation_slots.py",
+    "encoding_lines": [
+      19,
+      22
+    ],
+    "limit": "The earlier digest construction is applied to current JSON model dumps with a populated point authority and no owned Draw. No byte comparison against a saved historical payload was made."
+  },
+  "production_src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "archive_sha256": {
+    "evidence.json": "467e6dc98f747a36537c862396db0c71f6d1b856830dae56781ec72907ed56c2",
+    "order-runs.jsonl": "538e59f5062ea786fc4be55641a5368739670a5e9d459ce8a873b472e244a9ba"
+  },
+  "clean_controls": {
+    "order-C-control": [
+      "3"
+    ],
+    "order-C-recheck": [
+      "3"
+    ],
+    "order-D-control": [
+      "3"
+    ],
+    "order-D-recheck": [
+      "3"
+    ],
+    "order-D-open": [
+      "2",
+      "6",
+      "7"
+    ],
+    "order-D-full": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+    ],
+    "order-D-reverse": [
+      "N6",
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1",
+      "5",
+      "4",
+      "3",
+      "1"
+    ]
+  },
+  "original_failures": {
+    "order-D-open": [
+      "2",
+      "6",
+      "7"
+    ],
+    "status": "Each exception matched the historical type, value, source and terminal line. All three are still failures.",
+    "test_lines": {
+      "2": [
+        1842,
+        1864
+      ],
+      "6": [
+        4291,
+        4362
+      ],
+      "7": [
+        4691,
+        4824
+      ]
+    },
+    "test_module": "tests/application/test_authoritative_slot_matches.py"
+  },
+  "recovered": {
+    "ids": [
+      "1",
+      "3",
+      "4",
+      "5"
+    ],
+    "forward": "order-D-full",
+    "reverse": "order-D-reverse",
+    "adjacent": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+    ]
+  },
+  "case_3_faults_detected": {
+    "order-C": 2,
+    "order-D": 10,
+    "per_revision": 10
+  },
+  "method": {
+    "order": "Rows follow start time. Each label names one invocation in an independent export. The first 25 were logged together. Two later before-revision clean controls were recorded separately.",
+    "counting": "Only an assertion at the recorded case 3 test line counts as detection. Null is a surviving mutation. Each fault is counted once per revision.",
+    "models": "The two prefixes identify the before and after commits in revisions. Label order-C is the documentation child of the earlier C pin.",
+    "export_roots": [
+      "src",
+      "tests",
+      "pyproject.toml",
+      "config/points/mvp_points.json",
+      "config/balance/entry_tuning.json",
+      "docs/diagnostics/test_suite22_overnight/slot-recovery/README.md",
+      "docs/diagnostics/test_suite22_overnight/slot-recovery/reproduce.md",
+      "docs/diagnostics/test_suite22_overnight/slot-recovery/runs.jsonl",
+      "docs/diagnostics/test_suite22_overnight/slot-recovery/evidence.json"
+    ],
+    "exported_file_count": 1509,
+    "sha256": "For each complete row, serialize with Python json.dumps using indent=2 and ensure_ascii=False, retain key order and append a single LF before hashing UTF-8 bytes.",
+    "source_checks": "The preparation review independently reconstructed every export manifest, reported source hash and mutation in memory. The offline verifier checks the records and their digests without a source checkout.",
+    "hunks": "One-based LF line numbers in the unmodified production file. Apply all hunks of one fault from the bottom up in memory. recorded_edit_line is the beginning of the longer replacement context used by the runner."
+  },
+  "excluded_launch": {
+    "label": "order-C-clean.log",
+    "reason": "The input guard rejected the environment before export or pytest. The runner checks PYTHONPATH and PYTHONHASHSEED together.",
+    "executed_tests": 0
+  },
+  "runner_sha256": {
+    "order_check.py": "f25b18370974826313a24a04eb6d9fc45539e40c06c3227deb68c78808fa9f27",
+    "trial_extended.py": "8eb114f61e58df499bc7b90d21e13fb72d1ef5d757f2b782fc48a6a41151f94c",
+    "observe.py": "a329c6824a62d2f88daf844770770509130cc250e0b08e3ad73dcd7e58868eee",
+    "order-D.log": "c8a65415c22c42422c3d7e0da92a281cba9351a587ad6a0e46f06457cf550948",
+    "order_baseline.py": "62472e853fabb4152d2371bfb7c01106653dfb4f93c674394d529b3755c0964a",
+    "order-C-clean.log": "fa80dfe2a4089e5cb397af64c2efa287393a2491de3bb671fa3658f65f1a444f",
+    "order-C-clean2.log": "9861dd8c31323d5bd47e3701ea91663245d284dabc4493f869d6c87fb2c477e5"
+  },
+  "common_clean_sources_sha256": {
+    "src/beta_engine/application/authoritative_run_simulation_driver.py": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+    "src/beta_engine/application/authoritative_slot_matches.py": "fad6959612a9a3f61e4ac8ed7902601df84ba76827ff727a86957db2e1d6b652",
+    "src/beta_engine/infrastructure/db/player_health_state.py": "091694cb1152825214ed85eaaf8e1bc1cf269ac5bbdb348aee352ad73b605bb7",
+    "src/beta_engine/infrastructure/db/authoritative_group_state.py": "8fe6ecbc3c8c0ab84197f747b5f837b717e84629e1e04e249743b9374ba6c513",
+    "src/beta_engine/infrastructure/db/tournament_walkover_authority.py": "212b8b203aa08cc9c44fdb8c3ce4278727b8bff9317ec87e1ec6d8e130d5b62a",
+    "src/beta_engine/application/season_match_service.py": "b669b3d9664da5adaa69f7a61d59a1b6578619a23a38943f85473d2333078528",
+    "tests/application/test_authoritative_simulation_stabilization.py": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913"
+  },
+  "faults": {
+    "normalized_order": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10189,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "ead2e99af33e8c84ec7cf4dc383eab4d73a0b58721ab79b556c19705c6e4e1b9",
+      "hunks": [
+        {
+          "line": 10190,
+          "removed": "        for item in sorted(normalized, key=lambda item: item.event_id):\n",
+          "added": "        for item in normalized:\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "registry_order": {
+      "path": "src/beta_engine/application/season_match_service.py",
+      "recorded_edit_line": 1317,
+      "original_sha256": "b669b3d9664da5adaa69f7a61d59a1b6578619a23a38943f85473d2333078528",
+      "changed_sha256": "bc6b6258a5066310e9334dbb2ddaf67f1e26d313caa7d8df11a3a6bd239dcca2",
+      "hunks": [
+        {
+          "line": 1320,
+          "removed": "        tmp_path.write_text(json.dumps(registry.model_dump(mode=\"json\"), indent=2) + \"\\n\", encoding=\"utf-8\")\n",
+          "added": "        tmp_path.write_text(json.dumps(registry.model_dump(mode=\"json\"), indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": 2967,
+        "order-D": 2983
+      }
+    },
+    "package_order": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 9490,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "9fd2cdd1be60f7ddd984c80a12a0d78e3740dce531c3da5427387f2c78774cef",
+      "hunks": [
+        {
+          "line": 9502,
+          "removed": "                    key=lambda package: package.event_id,\n",
+          "added": "                    key=lambda package: 0,\n"
+        },
+        {
+          "line": 9528,
+          "removed": "                key=lambda package: package.event_id,\n",
+          "added": "                key=lambda package: 0,\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": 2988,
+        "order-D": 2998
+      }
+    },
+    "descending": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "094f6f1dd30efc947379ea52a5c7dd2b2dd27c2fa3a47c95fdd8ea11a5095b24",
+      "hunks": [
+        {
+          "line": 10190,
+          "removed": "        for item in sorted(normalized, key=lambda item: item.event_id):\n",
+          "added": "        for item in sorted(normalized, key=lambda item: item.event_id, reverse=True):\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "first_only": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "2e5ee4434574468fc61bf72c3fc544165c63f91157ad4848d8be85db537a96b3",
+      "hunks": [
+        {
+          "line": 10239,
+          "removed": "            {\"scope\": [run_id, branch_id, week.ordinal], \"tournaments\": bodies}\n",
+          "added": "            {\"scope\": [run_id, branch_id, week.ordinal], \"tournaments\": bodies[:1]}\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "drop_points": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "70fddd1fdd43aaf4ecd1c6e1c134586835d64c95a5ebc1d680dfc918bdd4bd31",
+      "hunks": [
+        {
+          "line": 10196,
+          "removed": "                    \"point_award_authority\": (\n                        item.point_award_authority.model_dump(mode=\"json\")\n                        if item.point_award_authority\n                        else None\n                    ),\n",
+          "added": "                    \"point_award_authority\": None,\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "scope_dropped": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "7569ad3d9709b73e5ce0f96ea9a458cc886a5821cd15931fde4c2ad7c0117903",
+      "hunks": [
+        {
+          "line": 10239,
+          "removed": "            {\"scope\": [run_id, branch_id, week.ordinal], \"tournaments\": bodies}\n",
+          "added": "            {\"scope\": [run_id, week.ordinal], \"tournaments\": bodies}\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "null_draw": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "ca0392fb650b9b2552ec1db54e0c006709a7aff105c373e04c9b9e9da7d75231",
+      "hunks": [
+        {
+          "line": 10207,
+          "removed": "",
+          "added": "                else:\n                    body[\"draw_authority_fingerprint\"] = None\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "no_tournaments": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "6b681253e559b81535ab2b0611c555d331a1af5f74d6c57b2b5e342dbb2ea532",
+      "hunks": [
+        {
+          "line": 10237,
+          "removed": "            bodies.append(body)\n",
+          "added": "            pass\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    },
+    "constant": {
+      "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+      "recorded_edit_line": 10174,
+      "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+      "changed_sha256": "1d0b6fc1f579e8d9e048f784b4c92a936b6ca7ab129798fb25a3cb19e0930ad2",
+      "hunks": [
+        {
+          "line": 10238,
+          "removed": "        return fingerprint(\n            {\"scope\": [run_id, branch_id, week.ordinal], \"tournaments\": bodies}\n        )\n",
+          "added": "        return \"0\" * 64\n"
+        }
+      ],
+      "expected_failure_line": {
+        "order-C": null,
+        "order-D": 3000
+      }
+    }
+  },
+  "report_sha256": {
+    "order-D-control": "3e0c536ca111e485bf1cf1f8dc7fd4262a2ac0ea302161137287779be53ec854",
+    "order-C-normalized_order": "d310f762f05f5b3b2949b6635b2b10bf9c5a50f9e88b05cc2eeb83d43101f281",
+    "order-D-normalized_order": "bba2733aa7fe7a7b19e056d3d223c73d0627d1fce0d3403cf57a34dc92c5b63d",
+    "order-C-registry_order": "75b6aa169cfdf11741029819bae257461287355c83ae50ce170704ea334115f0",
+    "order-D-registry_order": "cef971e87da5889ca0399f27cc0b803e7853630e6dea253a2a5cffcb9a084fb2",
+    "order-C-package_order": "516d9baf012648d35c79bc556f2d8d8e47c08405a8adc8df671563aa2533c0b3",
+    "order-D-package_order": "aad98cff6eda1442769a0b06e9e6046d65cdcd7bd2d291212638e2be231034d0",
+    "order-C-descending": "c63a103c5f15005020ddd1175cf7716cb9c1239437824f0c4079bcd05ad11ef6",
+    "order-D-descending": "7460c12c376dc15b51a4e07e195fb587f6ed0ba1055652ffb31e9f5305595908",
+    "order-C-first_only": "1e5a627a06c8b3e38bfb385c92422512adbd679263272e908d7c9256806c9278",
+    "order-D-first_only": "67ae751da2aa6d984fb4aabdb727230fd2dbfcb955840f49a39dc4a97303ecdc",
+    "order-C-drop_points": "3fb4e219f87add49b554091b3a30ad5693f8385934a2046236d4b635e3ea61bd",
+    "order-D-drop_points": "fb2d037b519900f95f16631f132f5dfccea4cf24812e51906eb8b06400b38e1f",
+    "order-C-scope_dropped": "3163aab23dd84218d91e96b6d87a703883bf8334398d78267e8f615e92441cf5",
+    "order-D-scope_dropped": "3ea31d115fd25d13fdcd7084273b0f688fe6d684273856092c20c917fd7e6f3d",
+    "order-C-null_draw": "f89edab013172ec00b30992e0cbef83406e3ef360575a612d1f9fc69c7aad3f5",
+    "order-D-null_draw": "730dd0c5b3e715958e6681987aff03f6ba6bea5c18db0c8e846ab83469b8761d",
+    "order-C-no_tournaments": "c9308857dd5ef15614bedb00897a526103df2a22d64cfa199b6b2a25741efd4a",
+    "order-D-no_tournaments": "ed31a1e12a171bb3a52a87eb36a7b794f4980423118917b7a2a580cb9e2f1339",
+    "order-C-constant": "18355b1536db97849c5c6d8141b76ade6843db5686b70d28ad2d58319d5a0426",
+    "order-D-constant": "e0feac2975e28e1234b65bccced0e1cff449a3f2fa6b96b2f0adc5a7fa5f48af",
+    "order-D-recheck": "42a12a0c57144b452ced1965a2146a335378e1eb6f8470eff6efa52d504a8a4c",
+    "order-D-open": "6ea66dc98512c6b169a40512bbc880dfc280cd828fd7099e0744e534933258dc",
+    "order-D-full": "068dd1d347360a4e72dbe73c2bc109324065d5993e1fb0261c409d09f827f8c7",
+    "order-D-reverse": "c9ff9bda5b4cb90c5faa8fc6d0a5951e4ad2331338b4eff0513e173aa1f90134",
+    "order-C-control": "15e198fedf289774815397be5a4eda3be1dfd0f091e5499b7acb8ec6bc1a277b",
+    "order-C-recheck": "45ab6acb4dad8060047d5f205b7a2febf735b9feadc1a12a2e26a5653609cee5"
+  }
+}

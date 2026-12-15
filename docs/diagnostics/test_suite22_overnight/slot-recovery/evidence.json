@@ -1,0 +1,1558 @@
+{
+  "purpose": "Recover four pre-existing legacy application test contracts through setup changes only.",
+  "scope": "Two modules on the legacy SQLite authoritative-slot driver. No changes to production, workflow, selection, markers, sport rules or release gate. No Gen II, Saved v2, browser or API acceptance is inferred.",
+  "decision": "Local measurements only. No push, merge, CI run or approval was part of this experiment. Three failures retained.",
+  "branch": "suite22/overnight-slot-recovery",
+  "anchors": "Physical LF lines. Prefix A or C identifies the source test revision. All unprefixed cited files have identical content at A and C.",
+  "index": {
+    "S": "tests/application/test_authoritative_simulation_stabilization.py",
+    "T": "tests/application/test_authoritative_slot_matches.py",
+    "D": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+    "X": "src/beta_engine/application/authoritative_slot_matches.py",
+    "H": "src/beta_engine/infrastructure/db/player_health_state.py",
+    "G": "src/beta_engine/infrastructure/db/authoritative_group_state.py",
+    "W": "src/beta_engine/infrastructure/db/tournament_walkover_authority.py",
+    "R": "src/beta_engine/application/season_match_service.py",
+    "P": "src/beta_engine/application/canonical_tournament_preparation.py",
+    "K": "src/beta_engine/application/run_owned_match_package.py",
+    "L": "src/beta_engine/domain/players/lifecycle.py",
+    "Q": "src/beta_engine/domain/rankings/official.py",
+    "F": "src/beta_engine/domain/tournaments/entry_field.py",
+    "N": "src/beta_engine/domain/tournaments/draw_authority.py",
+    "U": "src/beta_engine/infrastructure/db/tournament_draw_authority.py",
+    "E": "src/beta_engine/application/initial_world.py",
+    "I": "src/beta_engine/domain/players/health.py",
+    "J": "tests/application/test_season_entry_list_service.py",
+    "Y": "tests/application/test_season_event_results_service.py",
+    "Z": "tests/application/test_season_point_awards_service.py",
+    "M": "SQUASH_ENGINE_MASTER_VISION.md",
+    "MD": "docs/MATCH_DAY_SCHEDULE_V1.md",
+    "PH": "docs/PLAYER_HEALTH_V1.md",
+    "SE": "docs/AUTHORITATIVE_SIMULATION_SLOT_MATCH_EFFECTS_V1.md",
+    "DI": "src/beta_engine/domain/tournaments/draw_input_authority.py",
+    "DS": "src/beta_engine/infrastructure/db/tournament_draw_input_authority.py",
+    "PM": "src/beta_engine/domain/tournaments/prize_money_award_authority.py"
+  },
+  "case_assessment": {
+    "1": {
+      "status": "restored_at_C",
+      "origin": "PR 786 exercised terminal walkover closure, then added a synthetic Draw. PR 788 required the v5 prize source. PR 806 shared the stub with the cutoff resolver. PR 873 had already marked this test smoke. PR 919 now requires a Match Day schedule even for a single small canonical Draw.",
+      "failure": "The original fixture injected one synthetic Draw through three monkeypatches and a fabricated request and input digest. Position failed before semifinal play. Asking for an actual schedule without changing that setup exposed missing Ranking authority.",
+      "repair": "Keep the original legacy fixture, event, W2, run, branch, revision, eight-place calendar with four qualification places, four direct entrants, bracket shape and exact ordered P1/P4 then P2/P7 pairings. Read the actual lifecycle roster. Calculate the W2 ranking for four just-entered, still NR players. Persist its real fingerprint and payload as the published ranking fixture. Adopt it. Stage one provided main application per player. Commit Draw Input using seed 1802. Generate an owned four-place Draw without qualification. Verify source binding, slots and correspondence to legacy round positions. Propose and adopt schedule v2 with both expected fingerprints. Execute both semifinal slots with fresh command positions.",
+      "contract": "All original final-position, withdrawal, W/O score, terminal completion, source count, schema v5, canonical result, stage points, unconfigured prize and competition-count assertions retained. The final 90 source lines of the function match exactly. The new generated node IDs differ from the old synthetic aliases. Physical pairings and bracket coordinates agree. No claim that a particular player or score must win a simulated semifinal.",
+      "limits": "The published ranking is a calculated SQLite input fixture, following the sixteen-player test precedent. Upstream publication commands, entry decisions, eligibility, Turn Pro, default calendar timing, qualification and UI are outside scope. Application ordinal 10 orders caller-provided NR evidence. It does not simulate a global entry-decision slot. This legacy event's template remains larger than the owned bracket. No claim that such mixed geometry is product policy.",
+      "anchors": [
+        "A/S:97-318",
+        "A/T:1171-1231",
+        "C/S:97-330",
+        "C/T:3252-3469",
+        "J:28-31",
+        "J:51-67",
+        "Y:12-23",
+        "Y:42-65",
+        "Z:18-30",
+        "M:1134-1144",
+        "M:1559-1563",
+        "M:2682-2699",
+        "M:2969-2971",
+        "M:3175-3187",
+        "MD:10-20",
+        "MD:32-52",
+        "D:11208-11278",
+        "D:12563-12594",
+        "D:8650-8656",
+        "P:449-527",
+        "L:146-165",
+        "Q:339-343",
+        "F:31-49",
+        "F:630-651",
+        "N:970-1000",
+        "K:132-166",
+        "U:78-126",
+        "DI:40-47",
+        "DI:1787-1844",
+        "DS:483-500",
+        "PM:209-227",
+        "PM:269-274",
+        "PM:361-368"
+      ],
+      "geometry": "A combined an eight-place legacy calendar with four qualification places and seeds_count=4 with a synthetic four-player bracket carrying seed_positions=(). C leaves that calendar intact and generates a real four-place main bracket with no qualification. Tournament Draw Input v2 derives one seed, P1 at position 1. Physical pairings and positions match. Seed metadata, digests and node IDs differ. Tournament Draw Input v2 and Week Schedule v2 are independent of Saved v2.",
+      "money": "The legacy aggregate prize_money is 100000. The separate canonical prize_money_table is empty. Stage payouts and the total pool therefore remain not_configured, and total_prize_pool_amount remains None.",
+      "node": "tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points",
+      "preexisting_exception": {
+        "type": "ValueError",
+        "value": "tournaments lack authoritative cross-event or general-draw Simulation Slot chronology",
+        "source": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+        "line": 12591
+      }
+    },
+    "2": {
+      "status": "unchanged_red_diagnostic_precedence",
+      "origin": "PR 731 required a cross-event chronology blocker and no authoritative mutation. PR 733 tightened the diagnostic to cross-event identity. PR 750 limited eager topology validation in the package reader to sessionless reads.",
+      "failure": "The copied registry item owns another event ID and still contains the original match identities. Position first blocks an unscheduled multi-event week. The two-package condition short-circuits topology validation.",
+      "diagnosis": "In a separately named scratch probe, position refused chronology and inspect_schedule refused cross-event identity on the same malformed input. Both left the originally observed slot, group, adopted authority, command and ranking-source history empty. The adjacent sessionless package test passed.",
+      "decision": "Adding a schedule removes the original missing-chronology input. Changing methods or broadening the required message would change the negative contract. Keep the case red pending a decision on validation precedence and whether to specify separate diagnostics.",
+      "anchors": [
+        "A/T:1812-1862",
+        "C/T:1842-1864",
+        "D:9533-9535",
+        "D:11025-11052",
+        "D:11827-11832",
+        "D:12563-12594",
+        "M:1134-1144"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation",
+      "preexisting_exception": {
+        "type": "AssertionError",
+        "value": "Regex pattern did not match.\n  Expected regex: 'cross-event identity'\n  Actual message: 'tournaments lack authoritative cross-event or general-draw Simulation Slot chronology'",
+        "source": "<env>/lib/python3.11/site-packages/_pytest/raises.py",
+        "line": 711
+      }
+    },
+    "3": {
+      "status": "restored_at_O",
+      "origin": "PR 732 compared multi-event authority across opposite registry orders. PR 750 introduced the Draw-fingerprint triple at fc4a90863d678ae37267b7b1d903713aad9d3ecf and omitted draw_authority_fingerprint when absent at a30e870169d255178e6ca4eb20dadb24ee667464. PR 755 retained this behavior as it normalized triples and adopted evidence at 78f6c05c947c71c916ed007d81bf5a3cf5db0296.",
+      "failure": "A pair could no longer be unpacked by the authority fingerprint helper.",
+      "repair": "Verify the two persisted registry orders and exact ID set. Query both event IDs through the real Draw store before passing None as the absent Draw fingerprint. Keep the same frozen point authority, package order, fingerprint and inspected event and group comparisons.",
+      "limits": "The two upstream package sorts already normalize order. A private helper-only sort loss survived on this public path. A separate direct reverse-input probe distinguishes that private helper behavior. No helper-level reordering assertion was added to the candidate.",
+      "anchors": [
+        "A/T:2953-2977",
+        "C/T:2955-2988",
+        "D:9490-9536",
+        "D:10174-10239",
+        "D:12951-12989",
+        "R:1308-1321"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order",
+      "preexisting_exception": {
+        "type": "ValueError",
+        "value": "not enough values to unpack (expected 3, got 2)",
+        "source": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+        "line": 10180
+      }
+    },
+    "4": {
+      "status": "restored_at_B",
+      "origin": "PR 728 used two separately constructed worlds, one event and one immutable legacy registry. PR 1123 made exact-week branch Health mandatory and seeded the original branch.",
+      "failure": "The second branch had a world, lifecycle and sporting state but no W2 Health.",
+      "repair": "Bootstrap Health from the second real world at W1 and run the actual W1-to-W2 transition. Require the exact target identity, week and world provenance, the same healthy profiles as the source and an independent fingerprint. Keep both tournament executions at seeds 810 and 910, the original branch-specific result and source history checks, and byte-for-byte registry protection. Verify both independently reloaded ranking sources and their exact match-result references. This case does not call match replay.",
+      "limits": "Both new branch fixtures represent fresh worlds. A remapped Saved component would retain source world provenance. No shared mutable Health, Saved fork, restore, L5 or Saved v2 contract is inferred.",
+      "anchors": [
+        "A/T:3762-3867",
+        "C/T:3773-3908",
+        "M:1264-1268",
+        "PH:29-44",
+        "PH:120-123",
+        "SE:9-21",
+        "E:124-131",
+        "I:165-208",
+        "I:213-253",
+        "H:68-135",
+        "H:159-181",
+        "H:490-530",
+        "X:743-758"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only",
+      "preexisting_exception": {
+        "type": "ValueError",
+        "value": "Simulation Slot requires authoritative Health state",
+        "source": "src/beta_engine/application/authoritative_slot_matches.py",
+        "line": 747
+      }
+    },
+    "5": {
+      "status": "restored_at_B",
+      "origin": "PR 728 constructed two W1 worlds and isolated their match histories. PR 1123 made branch-owned Health a slot prerequisite.",
+      "failure": "The second manually constructed branch lacked W1 Health.",
+      "repair": "Run the second-world bootstrap without a transition. Preserve the empty target checkpoint before its match, both real executions at seeds 1 and 2, the historical source replay and distinct fingerprints. This is the direct source-match replay case.",
+      "limits": "The baseline could detect checkpoint leakage before reaching its missing Health error. The candidate restores the second execution and replay. No new credit is claimed for a previously reachable assertion.",
+      "anchors": [
+        "A/T:4137-4220",
+        "C/T:3773-3799",
+        "C/T:4178-4262",
+        "X:743-758",
+        "X:1216-1232",
+        "M:1264-1268",
+        "PH:29-44",
+        "PH:120-123"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories",
+      "preexisting_exception": {
+        "type": "ValueError",
+        "value": "Simulation Slot requires authoritative Health state",
+        "source": "src/beta_engine/application/authoritative_slot_matches.py",
+        "line": 747
+      }
+    },
+    "6": {
+      "status": "unchanged_red_exact_message",
+      "origin": "PR 728 required a complete predecessor before slot two. PR 870 generalized sparse global ordinals and changed the rejection text.",
+      "failure": "The incomplete first slot is rejected. The original complete predecessor wording is absent. The proposed final refers to feeders g and other with only g listed in dependencies.",
+      "diagnosis": "A separate scratch declaration verified the exact current predecessor rejection and absent early final, then executed the original three rollback injections, exact retry, changed-seed conflict, wrong fingerprint and branch checks. After the first slot completed, the same premature-final request failed the separate exact feeder/dependency guard.",
+      "decision": "A fixture change cannot restore the required wording. Keep the negative case intact. Seek owner or runtime agreement on stable diagnostics and a separate valid-dependency predecessor case.",
+      "anchors": [
+        "A/T:4223-4295",
+        "C/T:4265-4336",
+        "X:634-648",
+        "X:700-728",
+        "M:1140-1144"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults",
+      "preexisting_exception": {
+        "type": "AssertionError",
+        "value": "Regex pattern did not match.\n  Expected regex: 'complete predecessor'\n  Actual message: 'later match slot requires the previous match slot to be complete'",
+        "source": "<env>/lib/python3.11/site-packages/_pytest/raises.py",
+        "line": 711
+      }
+    },
+    "7": {
+      "status": "unchanged_red_executor_defect",
+      "origin": "PR 769 requires a played command against a completed W/O to fail as a conflict. PR 1123 reads played-match Health before checking command identity.",
+      "failure": "The group decoder returns a typed TournamentWalkoverAuthority. The existing-group path unconditionally accesses engine_input before raising the expected conflict.",
+      "diagnosis": "A separate export appended a case using the full restored W/O fixture, disposed the pool and reopened the SQLite database. It verified three groups, the completed final and the W/O receipt, then supplied the true final participants in feeder order and seed 999. The unchanged executor failed at X:909 with the same AttributeError, without the original Draw monkeypatch. The finally checks found no new pending ORM changes or SQLite total_changes delta on that connection, and replay retained the same fingerprint and empty effects.",
+      "decision": "Runtime owner should check the stored group type before played-match Health lookup, preserve exact retry and require a typed conflict for the incompatible command. Keep the original assertion. No product change, public API reachability, physical process restart or general database-corruption claim.",
+      "anchors": [
+        "A/T:4624-4756",
+        "C/T:4666-4798",
+        "G:23-55",
+        "X:827-879",
+        "X:903-925",
+        "M:1142-1144",
+        "M:3175-3187"
+      ],
+      "node": "tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects",
+      "preexisting_exception": {
+        "type": "AttributeError",
+        "value": "'TournamentWalkoverAuthority' object has no attribute 'engine_input'",
+        "source": "<env>/lib/python3.11/site-packages/pydantic/main.py",
+        "line": 1110
+      }
+    }
+  },
+  "history": [
+    {
+      "pin": "2a39e331aa76e8108178cecdc29f52ca0f0ccd28",
+      "pr": 728,
+      "merge": "fbcb54d3ccea8f1c0c2b61c56a94a85767f36b84",
+      "role": "6. Original predecessor, rollback, exact retry, conflicts and isolation."
+    },
+    {
+      "pin": "623a8f047086952a45ea205302f6e268b9358452",
+      "pr": 728,
+      "merge": "fbcb54d3ccea8f1c0c2b61c56a94a85767f36b84",
+      "role": "5. Independent real slot histories on two worlds."
+    },
+    {
+      "pin": "4ed8b8a690cb794d2b1ad23b14d438bff03de8f1",
+      "pr": 728,
+      "merge": "fbcb54d3ccea8f1c0c2b61c56a94a85767f36b84",
+      "role": "4. Same event from one read-only registry across branches."
+    },
+    {
+      "pin": "8076fb0e42b4456f3dcc006966195c31fb77cb7e",
+      "pr": 731,
+      "merge": "1f34db2e0cff159c4146e73f9039dc67061399f9",
+      "role": "2. Multi-event blocker, original cross-event wording and no writes."
+    },
+    {
+      "pin": "fdc0937f9f165230cfa29688b5d5795f1016e93a",
+      "pr": 732,
+      "merge": "6c71012281326cfe1865f402cb25a8e0fb1684b0",
+      "role": "3. Compare authority across opposite registry orders."
+    },
+    {
+      "pin": "df403f69ac27745800a844c2672fa02b1d884a33",
+      "pr": 733,
+      "merge": "2fa9517ea3a3d89c0b2e0e2d32f2eb487e34284d",
+      "role": "2. Generalized topology guard and chronology wording."
+    },
+    {
+      "pin": "0742feec8236f3110cead3e4e22f4fe1cebeebc1",
+      "pr": 733,
+      "merge": "2fa9517ea3a3d89c0b2e0e2d32f2eb487e34284d",
+      "role": "2. Narrowed the expected failure to cross-event identity."
+    },
+    {
+      "pin": "fc4a90863d678ae37267b7b1d903713aad9d3ecf",
+      "pr": 750,
+      "merge": "3f3151afa7838c9aeb7e324c700f89f5e6112515",
+      "role": "3. First adoption of three-part Draw evidence."
+    },
+    {
+      "pin": "a30e870169d255178e6ca4eb20dadb24ee667464",
+      "pr": 750,
+      "merge": "3f3151afa7838c9aeb7e324c700f89f5e6112515",
+      "role": "2 and 3. Preserve historical fingerprints by omitting absent Draw evidence. Eager topology in the package reader limited to sessionless reads."
+    },
+    {
+      "pin": "78f6c05c947c71c916ed007d81bf5a3cf5db0296",
+      "pr": 755,
+      "merge": "16f2801d7349ca90ebe798a87f2d3bd3def6ae38",
+      "role": "3. Normalize existing triples alongside adopted evidence and retain historical omission."
+    },
+    {
+      "pin": "cb65a05610a644ac731f4a0330f041c3c90bc302",
+      "pr": 769,
+      "merge": "59d9a71e504c5cded428607a022950ff8789d733",
+      "role": "7. W/O followed by conflicting played command."
+    },
+    {
+      "pin": "0038225e2618e7adc04dc80ce90763e79a463a5d",
+      "pr": 786,
+      "merge": "9308c7b43ba9a104647c69f4badbf2dd532d9edc",
+      "role": "1. Added terminal W/O closure and stage-point evidence."
+    },
+    {
+      "pin": "885eeb2dd5fadafc496a252ea91d68a36bbee1b5",
+      "pr": 786,
+      "merge": "9308c7b43ba9a104647c69f4badbf2dd532d9edc",
+      "role": "1. Introduced synthetic canonical Draw setup."
+    },
+    {
+      "pin": "966f46d5948ba50c7941a298c33132752f044843",
+      "pr": 788,
+      "merge": "726f94110133e214cd9314940381f60a16d69c76",
+      "role": "1. Required v5 source and prize evidence."
+    },
+    {
+      "pin": "8e138ea8840880e56c409eff5f5771916cdee0ca",
+      "pr": 806,
+      "merge": "cc1273e72bf01eca818be3fb6ca57541f734286a",
+      "role": "1. Shared synthetic Draw with cutoff resolver."
+    },
+    {
+      "pin": "37e8c6a6728074f2efc85e8e4b97bdefe23e96b2",
+      "pr": 870,
+      "merge": "ba3afb6f3f0fe5cab93d7bcfbafda63ba9232fc0",
+      "role": "6. Prior match guard now follows sparse global ordinals."
+    },
+    {
+      "pin": "7a8f12a64fab783c6f429efcacb1d81ede2172d7",
+      "pr": 873,
+      "merge": "69a29e90c095c328169ccfc7a969a1f44c3481b4",
+      "role": "1. Pre-existing move to smoke."
+    },
+    {
+      "pin": "70fe046c4f53d51108848c811ca77f5af32b6c86",
+      "pr": 919,
+      "merge": "0af8f0ab9357e1163bd7664cd7943effa6e16a17",
+      "role": "1. Required Match Day chronology even with one small canonical Draw."
+    },
+    {
+      "pin": "98a82830ddf5d495bcf46d18d94c7c55362dc26c",
+      "pr": 1123,
+      "merge": "b63e030fc1be7b9c439dbb8d305bd66bb11acf8f",
+      "role": "4,5. Required branch Health at slot start."
+    },
+    {
+      "pin": "e33d0bbd6ee64f6eeb6212b80ac9031e6b72f1cc",
+      "pr": 1123,
+      "merge": "b63e030fc1be7b9c439dbb8d305bd66bb11acf8f",
+      "role": "4,5. Primary branch fixtures seed Health."
+    },
+    {
+      "pin": "78fcc2879120dc4acbc6417b625361e16e7d6d6e",
+      "pr": 1123,
+      "merge": "b63e030fc1be7b9c439dbb8d305bd66bb11acf8f",
+      "role": "7. Conflict path assumes a played-match Health payload."
+    }
+  ],
+  "history_check": "Each cited commit first enters the first-parent history of A through the stated merge, absent from its first parent and present in its second.",
+  "candidate": {
+    "pins": {
+      "A": {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+        "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "paths": [],
+        "files": {
+          "tests/application/test_authoritative_simulation_stabilization.py": {
+            "test_declarations": 6,
+            "old_top_level_functions": 6,
+            "added_helpers": {},
+            "old_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+            "sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012"
+          },
+          "tests/application/test_authoritative_slot_matches.py": {
+            "test_declarations": 95,
+            "old_top_level_functions": 102,
+            "added_helpers": {},
+            "old_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+            "sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210"
+          }
+        },
+        "cases": {
+          "1": {
+            "definition": 98,
+            "byte_identical": true,
+            "original_assertions": 25,
+            "assertions": 25,
+            "old_assertions_ast_sha256": "ebfeef1dc8ae0ffd5161d74d9c8da97e841de8a03388826afbfc785aaed88f7f",
+            "unchanged_suffix_lines": 90,
+            "unchanged_suffix_sha256": "b8996671e0ce962e3c93aa8b2783395daf7f7bde94aa7fcae642ad5818be8ccb"
+          },
+          "2": {
+            "definition": 1840,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "cca96e71160d7353ab6012e11b5f4db845538a6b95c079ba2106f6b7a19494aa",
+            "unchanged_suffix_lines": 23,
+            "unchanged_suffix_sha256": "2fa3a879d1fe1c33bd268249f18e54a4b47f74f339c423644d51f03566f5235f"
+          },
+          "3": {
+            "definition": 2953,
+            "byte_identical": true,
+            "original_assertions": 1,
+            "assertions": 1,
+            "old_assertions_ast_sha256": "377babd28bf9120b7004007b47ed408f3922c450fb3bbedba1cbe103b07910dc",
+            "unchanged_suffix_lines": 10,
+            "unchanged_suffix_sha256": "1eab1a783c948a70cda3c1188791a7e068080596929bd4acf0885ea33712c0b6"
+          },
+          "4": {
+            "definition": 3762,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "0c2866fe38da87c51e8f5ed64a3df692a07ccaf69b79e88899c60f8adf395f5f",
+            "unchanged_suffix_lines": 63,
+            "unchanged_suffix_sha256": "5322fee35b9dd97a399a6cb593dd61fc352bffdb6d4eadf7fa760b9b36f167af"
+          },
+          "5": {
+            "definition": 4137,
+            "byte_identical": true,
+            "original_assertions": 2,
+            "assertions": 2,
+            "old_assertions_ast_sha256": "a4daefa865444cd2fad14513d42d5f67e4cb9eff08a689c837f58e7ba9539f59",
+            "unchanged_suffix_lines": 59,
+            "unchanged_suffix_sha256": "2b985238e14b4f9a1b138fbdc2f530c431f19ab19869cd95dab1c18a701f035e"
+          },
+          "6": {
+            "definition": 4223,
+            "byte_identical": true,
+            "original_assertions": 3,
+            "assertions": 3,
+            "old_assertions_ast_sha256": "b5a13f4cdd719f25c448b0764f87e80d9c011977489dee1d888234f3f8bbb3d7",
+            "unchanged_suffix_lines": 72,
+            "unchanged_suffix_sha256": "3bca0ece86f60b636d8afdc113b1d74e9f34898f64ec58aad11ee1f9584848ee"
+          },
+          "7": {
+            "definition": 4624,
+            "byte_identical": true,
+            "original_assertions": 18,
+            "assertions": 18,
+            "old_assertions_ast_sha256": "e60585005e84d3d302edac6939054efdfbf33b0c5a33f3b803ce08d4d6d096e6",
+            "unchanged_suffix_lines": 133,
+            "unchanged_suffix_sha256": "4a1f98db7c5ea41775971ac36900e61974664166158e7678d39fd1cc0e5cb798"
+          }
+        },
+        "changed_ids": []
+      },
+      "O": {
+        "pin": "dca7f7e0f19b588b40e7a598489c656f07da79ac",
+        "tree": "e21d82e27b3ea9434622b57727bb147f08749bcc",
+        "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "paths": [
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        "files": {
+          "tests/application/test_authoritative_simulation_stabilization.py": {
+            "test_declarations": 6,
+            "old_top_level_functions": 6,
+            "added_helpers": {},
+            "old_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+            "sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012"
+          },
+          "tests/application/test_authoritative_slot_matches.py": {
+            "test_declarations": 95,
+            "old_top_level_functions": 102,
+            "added_helpers": {},
+            "old_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+            "sha256": "f9031e7cae9498f38207d78deffde5c802465a58a20f4b3deb9f9fbdb3a7ae0c"
+          }
+        },
+        "cases": {
+          "1": {
+            "definition": 98,
+            "byte_identical": true,
+            "original_assertions": 25,
+            "assertions": 25,
+            "old_assertions_ast_sha256": "ebfeef1dc8ae0ffd5161d74d9c8da97e841de8a03388826afbfc785aaed88f7f",
+            "unchanged_suffix_lines": 90,
+            "unchanged_suffix_sha256": "b8996671e0ce962e3c93aa8b2783395daf7f7bde94aa7fcae642ad5818be8ccb"
+          },
+          "2": {
+            "definition": 1840,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "cca96e71160d7353ab6012e11b5f4db845538a6b95c079ba2106f6b7a19494aa",
+            "unchanged_suffix_lines": 23,
+            "unchanged_suffix_sha256": "2fa3a879d1fe1c33bd268249f18e54a4b47f74f339c423644d51f03566f5235f"
+          },
+          "3": {
+            "definition": 2953,
+            "byte_identical": false,
+            "original_assertions": 1,
+            "assertions": 4,
+            "old_assertions_ast_sha256": "377babd28bf9120b7004007b47ed408f3922c450fb3bbedba1cbe103b07910dc",
+            "unchanged_suffix_lines": 10,
+            "unchanged_suffix_sha256": "1eab1a783c948a70cda3c1188791a7e068080596929bd4acf0885ea33712c0b6"
+          },
+          "4": {
+            "definition": 3771,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "0c2866fe38da87c51e8f5ed64a3df692a07ccaf69b79e88899c60f8adf395f5f",
+            "unchanged_suffix_lines": 63,
+            "unchanged_suffix_sha256": "5322fee35b9dd97a399a6cb593dd61fc352bffdb6d4eadf7fa760b9b36f167af"
+          },
+          "5": {
+            "definition": 4146,
+            "byte_identical": true,
+            "original_assertions": 2,
+            "assertions": 2,
+            "old_assertions_ast_sha256": "a4daefa865444cd2fad14513d42d5f67e4cb9eff08a689c837f58e7ba9539f59",
+            "unchanged_suffix_lines": 59,
+            "unchanged_suffix_sha256": "2b985238e14b4f9a1b138fbdc2f530c431f19ab19869cd95dab1c18a701f035e"
+          },
+          "6": {
+            "definition": 4232,
+            "byte_identical": true,
+            "original_assertions": 3,
+            "assertions": 3,
+            "old_assertions_ast_sha256": "b5a13f4cdd719f25c448b0764f87e80d9c011977489dee1d888234f3f8bbb3d7",
+            "unchanged_suffix_lines": 72,
+            "unchanged_suffix_sha256": "3bca0ece86f60b636d8afdc113b1d74e9f34898f64ec58aad11ee1f9584848ee"
+          },
+          "7": {
+            "definition": 4633,
+            "byte_identical": true,
+            "original_assertions": 18,
+            "assertions": 18,
+            "old_assertions_ast_sha256": "e60585005e84d3d302edac6939054efdfbf33b0c5a33f3b803ce08d4d6d096e6",
+            "unchanged_suffix_lines": 133,
+            "unchanged_suffix_sha256": "4a1f98db7c5ea41775971ac36900e61974664166158e7678d39fd1cc0e5cb798"
+          }
+        },
+        "changed_ids": [
+          "3"
+        ]
+      },
+      "B": {
+        "pin": "ca628fd7a0f7f970587dad59aded2ef4a510ecff",
+        "tree": "9ffb777bf4475ab2020117a7d3abc294e7520870",
+        "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "paths": [
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        "files": {
+          "tests/application/test_authoritative_simulation_stabilization.py": {
+            "test_declarations": 6,
+            "old_top_level_functions": 6,
+            "added_helpers": {},
+            "old_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+            "sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012"
+          },
+          "tests/application/test_authoritative_slot_matches.py": {
+            "test_declarations": 95,
+            "old_top_level_functions": 102,
+            "added_helpers": {
+              "_bootstrap_second_branch_health": 5
+            },
+            "old_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+            "sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6"
+          }
+        },
+        "cases": {
+          "1": {
+            "definition": 98,
+            "byte_identical": true,
+            "original_assertions": 25,
+            "assertions": 25,
+            "old_assertions_ast_sha256": "ebfeef1dc8ae0ffd5161d74d9c8da97e841de8a03388826afbfc785aaed88f7f",
+            "unchanged_suffix_lines": 90,
+            "unchanged_suffix_sha256": "b8996671e0ce962e3c93aa8b2783395daf7f7bde94aa7fcae642ad5818be8ccb"
+          },
+          "2": {
+            "definition": 1842,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "cca96e71160d7353ab6012e11b5f4db845538a6b95c079ba2106f6b7a19494aa",
+            "unchanged_suffix_lines": 23,
+            "unchanged_suffix_sha256": "2fa3a879d1fe1c33bd268249f18e54a4b47f74f339c423644d51f03566f5235f"
+          },
+          "3": {
+            "definition": 2955,
+            "byte_identical": false,
+            "original_assertions": 1,
+            "assertions": 4,
+            "old_assertions_ast_sha256": "377babd28bf9120b7004007b47ed408f3922c450fb3bbedba1cbe103b07910dc",
+            "unchanged_suffix_lines": 10,
+            "unchanged_suffix_sha256": "1eab1a783c948a70cda3c1188791a7e068080596929bd4acf0885ea33712c0b6"
+          },
+          "4": {
+            "definition": 3802,
+            "byte_identical": false,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "0c2866fe38da87c51e8f5ed64a3df692a07ccaf69b79e88899c60f8adf395f5f",
+            "unchanged_suffix_lines": 63,
+            "unchanged_suffix_sha256": "5322fee35b9dd97a399a6cb593dd61fc352bffdb6d4eadf7fa760b9b36f167af"
+          },
+          "5": {
+            "definition": 4178,
+            "byte_identical": false,
+            "original_assertions": 2,
+            "assertions": 2,
+            "old_assertions_ast_sha256": "a4daefa865444cd2fad14513d42d5f67e4cb9eff08a689c837f58e7ba9539f59",
+            "unchanged_suffix_lines": 59,
+            "unchanged_suffix_sha256": "2b985238e14b4f9a1b138fbdc2f530c431f19ab19869cd95dab1c18a701f035e"
+          },
+          "6": {
+            "definition": 4265,
+            "byte_identical": true,
+            "original_assertions": 3,
+            "assertions": 3,
+            "old_assertions_ast_sha256": "b5a13f4cdd719f25c448b0764f87e80d9c011977489dee1d888234f3f8bbb3d7",
+            "unchanged_suffix_lines": 72,
+            "unchanged_suffix_sha256": "3bca0ece86f60b636d8afdc113b1d74e9f34898f64ec58aad11ee1f9584848ee"
+          },
+          "7": {
+            "definition": 4666,
+            "byte_identical": true,
+            "original_assertions": 18,
+            "assertions": 18,
+            "old_assertions_ast_sha256": "e60585005e84d3d302edac6939054efdfbf33b0c5a33f3b803ce08d4d6d096e6",
+            "unchanged_suffix_lines": 133,
+            "unchanged_suffix_sha256": "4a1f98db7c5ea41775971ac36900e61974664166158e7678d39fd1cc0e5cb798"
+          }
+        },
+        "changed_ids": [
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      "C": {
+        "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+        "tree": "9a5a0e0905d51caac8f80133f6ebc70bbe51cb67",
+        "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+        "paths": [
+          "tests/application/test_authoritative_simulation_stabilization.py",
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        "files": {
+          "tests/application/test_authoritative_simulation_stabilization.py": {
+            "test_declarations": 6,
+            "old_top_level_functions": 6,
+            "added_helpers": {
+              "_stage_walkover_draw": 5
+            },
+            "old_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+            "sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913"
+          },
+          "tests/application/test_authoritative_slot_matches.py": {
+            "test_declarations": 95,
+            "old_top_level_functions": 102,
+            "added_helpers": {
+              "_bootstrap_second_branch_health": 5
+            },
+            "old_sha256": "ec87eae2ea7e0dca19cb76fca957f65686faaa27b5f930bc910000c1db1ec210",
+            "sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6"
+          }
+        },
+        "cases": {
+          "1": {
+            "definition": 181,
+            "byte_identical": false,
+            "original_assertions": 25,
+            "assertions": 32,
+            "old_assertions_ast_sha256": "ebfeef1dc8ae0ffd5161d74d9c8da97e841de8a03388826afbfc785aaed88f7f",
+            "unchanged_suffix_lines": 90,
+            "unchanged_suffix_sha256": "b8996671e0ce962e3c93aa8b2783395daf7f7bde94aa7fcae642ad5818be8ccb"
+          },
+          "2": {
+            "definition": 1842,
+            "byte_identical": true,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "cca96e71160d7353ab6012e11b5f4db845538a6b95c079ba2106f6b7a19494aa",
+            "unchanged_suffix_lines": 23,
+            "unchanged_suffix_sha256": "2fa3a879d1fe1c33bd268249f18e54a4b47f74f339c423644d51f03566f5235f"
+          },
+          "3": {
+            "definition": 2955,
+            "byte_identical": false,
+            "original_assertions": 1,
+            "assertions": 4,
+            "old_assertions_ast_sha256": "377babd28bf9120b7004007b47ed408f3922c450fb3bbedba1cbe103b07910dc",
+            "unchanged_suffix_lines": 10,
+            "unchanged_suffix_sha256": "1eab1a783c948a70cda3c1188791a7e068080596929bd4acf0885ea33712c0b6"
+          },
+          "4": {
+            "definition": 3802,
+            "byte_identical": false,
+            "original_assertions": 5,
+            "assertions": 5,
+            "old_assertions_ast_sha256": "0c2866fe38da87c51e8f5ed64a3df692a07ccaf69b79e88899c60f8adf395f5f",
+            "unchanged_suffix_lines": 63,
+            "unchanged_suffix_sha256": "5322fee35b9dd97a399a6cb593dd61fc352bffdb6d4eadf7fa760b9b36f167af"
+          },
+          "5": {
+            "definition": 4178,
+            "byte_identical": false,
+            "original_assertions": 2,
+            "assertions": 2,
+            "old_assertions_ast_sha256": "a4daefa865444cd2fad14513d42d5f67e4cb9eff08a689c837f58e7ba9539f59",
+            "unchanged_suffix_lines": 59,
+            "unchanged_suffix_sha256": "2b985238e14b4f9a1b138fbdc2f530c431f19ab19869cd95dab1c18a701f035e"
+          },
+          "6": {
+            "definition": 4265,
+            "byte_identical": true,
+            "original_assertions": 3,
+            "assertions": 3,
+            "old_assertions_ast_sha256": "b5a13f4cdd719f25c448b0764f87e80d9c011977489dee1d888234f3f8bbb3d7",
+            "unchanged_suffix_lines": 72,
+            "unchanged_suffix_sha256": "3bca0ece86f60b636d8afdc113b1d74e9f34898f64ec58aad11ee1f9584848ee"
+          },
+          "7": {
+            "definition": 4666,
+            "byte_identical": true,
+            "original_assertions": 18,
+            "assertions": 18,
+            "old_assertions_ast_sha256": "e60585005e84d3d302edac6939054efdfbf33b0c5a33f3b803ce08d4d6d096e6",
+            "unchanged_suffix_lines": 133,
+            "unchanged_suffix_sha256": "4a1f98db7c5ea41775971ac36900e61974664166158e7678d39fd1cc0e5cb798"
+          }
+        },
+        "changed_ids": [
+          "1",
+          "3",
+          "4",
+          "5"
+        ]
+      }
+    },
+    "static_method": "Compared module-level functions in both files at each pin. All earlier pytest function names and order retained. Every other function body is byte-identical. Original AST assertions are a multiset subset of the changed functions. Every original terminal assertion block was compared byte for byte. Only one bootstrap call was inserted in each branch test.",
+    "lint": "git diff --check passed. Ruff 0.16.10 under suite_delta reported no new findings. Existing counts S 3 to 2, T 22 to 20. This is a delta check.",
+    "rollback": "Review O, B and C independently in order. Discard unapplied commits or revert individual setup changes in reverse order. No data migration."
+  },
+  "collection": {
+    "modules": [
+      "tests/application/test_authoritative_simulation_stabilization.py",
+      "tests/application/test_authoritative_slot_matches.py"
+    ],
+    "count": 104,
+    "pr_critical_marker_count": 55,
+    "normal_order_sha256": "2b18c8c81fff09d7ccf5c2cef1130674762f62753176718d1d542f531073d1c5",
+    "reverse_order_sha256": "0e1c06ada10cb835b8ecf586d084fdb7b7c60f75582081f5a57233b474486b64",
+    "fixture_delta": {
+      "tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points": {
+        "from": [
+          "tmp_path_factory",
+          "tmp_path",
+          "request",
+          "monkeypatch"
+        ],
+        "to": [
+          "tmp_path_factory",
+          "tmp_path",
+          "request"
+        ]
+      }
+    },
+    "checks": "Exact node order and IDs within each invocation. Equal markers and fixtures across pins except explicit monkeypatch removal in case 1. Both module orders yield the same ID-to-marker and fixture map within each pin.",
+    "record_sha256": "af409f0d8fffcb9db18c173cc519ef329d14f0c5b4cd3f95b0cd3c97cb851504",
+    "record_kind": "Collection only on both complete modules in both orders. Count of pr_critical markers is descriptive. No critical matrix execution.",
+    "runs": [
+      {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "argv": [
+          "-o",
+          "addopts=",
+          "-p",
+          "no:cacheprovider",
+          "--tb=short",
+          "--color=no",
+          "-q",
+          "--collect-only",
+          "tests/application/test_authoritative_simulation_stabilization.py",
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        "manifest_sha256": "c4e0c194093aac112373e23253a0aac0bff1fbec75f1f19ca50bafab60102bfa",
+        "process_wall_s": 12.116837419998774,
+        "measure": {
+          "pytest_main_wall_s": 10.195540767999773,
+          "pytest_main_cpu_s": 4.848890763,
+          "phase_seconds": 0,
+          "process_user_s": 4.703697,
+          "process_system_s": 0.333265,
+          "process_peak_rss_kib": 154520,
+          "process_inblock": 0,
+          "process_oublock": 8,
+          "affinity": [
+            0
+          ],
+          "nice": 8
+        },
+        "warnings": {},
+        "loaded_sha256": "2660577196514de8b925c8ca5ff7f67655ebfd995d7ef9f111f18c2f005af271"
+      },
+      {
+        "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+        "argv": [
+          "-o",
+          "addopts=",
+          "-p",
+          "no:cacheprovider",
+          "--tb=short",
+          "--color=no",
+          "-q",
+          "--collect-only",
+          "tests/application/test_authoritative_simulation_stabilization.py",
+          "tests/application/test_authoritative_slot_matches.py"
+        ],
+        "manifest_sha256": "a81e2ab051945d8200134e94b465a50a8b4557dd6bae8ae91845753cb7a1d8a2",
+        "process_wall_s": 12.698709805001272,
+        "measure": {
+          "pytest_main_wall_s": 10.4783916209999,
+          "pytest_main_cpu_s": 4.974730957999999,
+          "phase_seconds": 0,
+          "process_user_s": 4.61627,
+          "process_system_s": 0.575858,
+          "process_peak_rss_kib": 155088,
+          "process_inblock": 0,
+          "process_oublock": 8,
+          "affinity": [
+            0
+          ],
+          "nice": 8
+        },
+        "warnings": {},
+        "loaded_sha256": "85ac9a36d14a1fa65aab8b7399db6b64bd453cc17a4240ad5432934a9601fbab"
+      },
+      {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "argv": [
+          "-o",
+          "addopts=",
+          "-p",
+          "no:cacheprovider",
+          "--tb=short",
+          "--color=no",
+          "-q",
+          "--collect-only",
+          "tests/application/test_authoritative_slot_matches.py",
+          "tests/application/test_authoritative_simulation_stabilization.py"
+        ],
+        "manifest_sha256": "c4e0c194093aac112373e23253a0aac0bff1fbec75f1f19ca50bafab60102bfa",
+        "process_wall_s": 21.087311636998493,
+        "measure": {
+          "pytest_main_wall_s": 17.227341564997914,
+          "pytest_main_cpu_s": 5.208065657,
+          "phase_seconds": 0,
+          "process_user_s": 5.046437,
+          "process_system_s": 0.49218999999999996,
+          "process_peak_rss_kib": 136756,
+          "process_inblock": 0,
+          "process_oublock": 8,
+          "affinity": [
+            0
+          ],
+          "nice": 8
+        },
+        "warnings": {},
+        "loaded_sha256": "2660577196514de8b925c8ca5ff7f67655ebfd995d7ef9f111f18c2f005af271"
+      },
+      {
+        "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+        "argv": [
+          "-o",
+          "addopts=",
+          "-p",
+          "no:cacheprovider",
+          "--tb=short",
+          "--color=no",
+          "-q",
+          "--collect-only",
+          "tests/application/test_authoritative_slot_matches.py",
+          "tests/application/test_authoritative_simulation_stabilization.py"
+        ],
+        "manifest_sha256": "a81e2ab051945d8200134e94b465a50a8b4557dd6bae8ae91845753cb7a1d8a2",
+        "process_wall_s": 23.13745857000322,
+        "measure": {
+          "pytest_main_wall_s": 18.693897218996426,
+          "pytest_main_cpu_s": 5.530511396,
+          "phase_seconds": 0,
+          "process_user_s": 5.318717,
+          "process_system_s": 0.544794,
+          "process_peak_rss_kib": 136768,
+          "process_inblock": 0,
+          "process_oublock": 8,
+          "affinity": [
+            0
+          ],
+          "nice": 8
+        },
+        "warnings": {},
+        "loaded_sha256": "85ac9a36d14a1fa65aab8b7399db6b64bd453cc17a4240ad5432934a9601fbab"
+      }
+    ]
+  },
+  "method": {
+    "baseline_supplement_sha256": "61023c9bdad7ce8a08ccd13e981a930316aeb895d523b4751806219208580a7b",
+    "prior_observation": {
+      "group": "extended/application-1",
+      "start_sha256": "21541d20e52c222c2c84ab7337e64d78e996673747ed15bf441ae48770de36e6",
+      "events_prefix_lines": 722,
+      "prefix_sha256": "30ae51456118d7f789bab5e35bc87f6983562b18f5ae40751e65d0e06f6c3439",
+      "phases": "Each setup and teardown passed. All seven calls failed without xfail.",
+      "call_s": 12.408395
+    },
+    "platform": "Linux x86_64",
+    "versions": {
+      "python": "3.11.16",
+      "sqlite": "3.53.1",
+      "pytest": "9.2.0",
+      "SQLAlchemy": "2.1.6",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0"
+    },
+    "lock": ".github/requirements/fast-ci-linux.lock.txt",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "version_readback_and_lint": {
+      "requirements": ".github/requirements/fast-ci-linux.lock.txt",
+      "sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "installed": {
+        "annotated-doc": "0.0.5",
+        "annotated-types": "0.8.0",
+        "anyio": "4.15.1",
+        "click": "8.5.0",
+        "fastapi": "0.162.0",
+        "h11": "0.16.0",
+        "httptools": "0.9.0",
+        "idna": "3.20",
+        "iniconfig": "2.3.1",
+        "opentelemetry-api": "1.45.2",
+        "packaging": "26.3",
+        "pluggy": "1.7.0",
+        "pydantic": "2.14.2",
+        "pydantic-core": "2.50.2",
+        "pygments": "2.21.0",
+        "pytest": "9.2.0",
+        "python-dotenv": "1.2.4",
+        "pyyaml": "6.0.3",
+        "sqlalchemy": "2.1.6",
+        "starlette": "1.10.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.4",
+        "uvicorn": "0.54.0",
+        "uvloop": "0.23.0",
+        "watchfiles": "1.3.0",
+        "websockets": "17.4"
+      },
+      "package_count": 26,
+      "limits": "Post-run installed metadata matched every pinned package version. Wheel bytes and additional installed packages were not independently audited here.",
+      "ruff": "ruff 0.16.10",
+      "delta_check": "Compared code, message, column and SHA-256 of the physical LF line where each diagnostic starts. The candidate multiset is a subset of A. No remaining diagnostic starts on an inserted or changed line. Existing import-order diagnostics can cover wider blocks.",
+      "modules": {
+        "tests/application/test_authoritative_simulation_stabilization.py": {
+          "original": 3,
+          "candidate": 2,
+          "remaining": [
+            [
+              "I001",
+              1
+            ],
+            [
+              "I001",
+              395
+            ]
+          ],
+          "modified_or_inserted_lines": 114
+        },
+        "tests/application/test_authoritative_slot_matches.py": {
+          "original": 22,
+          "candidate": 20,
+          "remaining": [
+            [
+              "I001",
+              3
+            ],
+            [
+              "BLE001",
+              1118
+            ],
+            [
+              "RUF059",
+              1843
+            ],
+            [
+              "RUF059",
+              1994
+            ],
+            [
+              "RUF059",
+              2831
+            ],
+            [
+              "I001",
+              3048
+            ],
+            [
+              "I001",
+              3254
+            ],
+            [
+              "I001",
+              3548
+            ],
+            [
+              "I001",
+              3597
+            ],
+            [
+              "RUF059",
+              3973
+            ],
+            [
+              "C408",
+              4300
+            ],
+            [
+              "C408",
+              4355
+            ],
+            [
+              "RUF059",
+              4955
+            ],
+            [
+              "F841",
+              7520
+            ],
+            [
+              "F841",
+              7527
+            ],
+            [
+              "F841",
+              8268
+            ],
+            [
+              "F841",
+              8274
+            ],
+            [
+              "I001",
+              8481
+            ],
+            [
+              "RUF059",
+              8823
+            ],
+            [
+              "I001",
+              9445
+            ]
+          ],
+          "modified_or_inserted_lines": 44
+        }
+      }
+    },
+    "export": [
+      "src",
+      "tests",
+      "pyproject.toml",
+      "config/points/mvp_points.json",
+      "config/balance/entry_tuning.json"
+    ],
+    "export_files": 1505,
+    "config": {
+      "config/points/mvp_points.json": {
+        "git_blob": "a408315af2c23b86f9714f4d5aa73dac786a36a5",
+        "bytes": 592
+      },
+      "config/balance/entry_tuning.json": {
+        "git_blob": "02fd58856ca05ca248c20373fa8a296c72d4c797",
+        "bytes": 958
+      }
+    },
+    "manifest_sha256": {
+      "A": "c4e0c194093aac112373e23253a0aac0bff1fbec75f1f19ca50bafab60102bfa",
+      "O": "d76264081d671472995598086284f115edd478b644379cade882cef48da2e3f8",
+      "B": "003cf878a8a265abfa1f499a3c03b427de4fa6b3ea2daae069462afc44e63536",
+      "C": "a81e2ab051945d8200134e94b465a50a8b4557dd6bae8ae91845753cb7a1d8a2"
+    },
+    "harness_sha256": {
+      "trial.py": "04973371f305127a35afa004efefd7f6c929bce77851729d584c8a5e1d0fee9a",
+      "observe.py": "a329c6824a62d2f88daf844770770509130cc250e0b08e3ad73dcd7e58868eee"
+    },
+    "process": "Fresh git archive for every invocation. Confirm each file digest before and after the run. Fresh Python -B and per-export HOME, TMPDIR, XDG_CACHE_HOME. PYTHONNOUSERSITE=1 PYTHONPATH=src:. PYTHONHASHSEED=0. CPU 0 at nice +8. Observer verifies production and test module origins, exact requested IDs, phase sequence, result and exit. Failures are pytest call failures. No setup, teardown, skipped or xfail outcomes.",
+    "pytest_flags": [
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short",
+      "--color=no",
+      "-q"
+    ],
+    "node_metrics": [
+      "logstart_to_logfinish_wall_s",
+      "logstart_to_logfinish_cpu_s",
+      "setup_s",
+      "call_s",
+      "teardown_s"
+    ],
+    "units": "wall_s spans the Python subprocess and excludes archive and audit overhead. pytest_main spans the in-process pytest.main call. phase_seconds sums setup, call and teardown reports. RUSAGE_SELF was read just before serialization. Peak RSS is process high-water KiB. inblock and oublock are OS resource counters, not byte counts. Varying shared-CPU contention and deeper execution make these coverage costs unsuitable as speedups.",
+    "warnings": "SADeprecationWarning counts retained per process. No warning filters added.",
+    "outages": [
+      {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "ids_in_source_order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "scripts_sha256": {
+          "trial.py": "32d1dc6e7ca592773b77d5c59927f0f4c4044ccb88f8e16de70342e6ecc83aa9",
+          "observe.py": "2abb3abc5ff57a1bf51a8d3c2cf439e7a82d9566c06e30357af84a1830aa69fa"
+        },
+        "result": "The initial export omitted config files. The privacy check rejected an absolute path in the observer output, and no test result was retained. No credit. The next export includes the exact two small Git objects used by season-category points and entry tuning, with external library paths redacted."
+      },
+      {
+        "experiment": "probe-protocol",
+        "outcome": "Malformed scratch recipe from shifted source line offsets failed compilation before pytest. Corrected against A and rerun as probe-protocol-v2."
+      },
+      {
+        "experiment": "fault-C-reversed_awards",
+        "launcher_stopped_resumed_utc": [
+          "2026-12-15T11:55:52Z",
+          "2026-12-15T12:01:03Z"
+        ],
+        "outcome": "The launcher was paused to protect another job. Discard this process wall time. repeat-C-reversed_awards uses the same content and ran uninterrupted."
+      }
+    ],
+    "github_actions_run_id": null,
+    "queue_time_s": null,
+    "runner_minutes": null,
+    "billable_minutes": null,
+    "time_savings": null
+  },
+  "matrix": {
+    "legend": {
+      "1": "tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points",
+      "2": "tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation",
+      "3": "tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order",
+      "4": "tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only",
+      "5": "tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories",
+      "6": "tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults",
+      "7": "tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects",
+      "N1": "tests/application/test_authoritative_simulation_stabilization.py::test_adopted_tournament_freezes_point_authority",
+      "N2": "tests/application/test_authoritative_slot_matches.py::test_authoritative_match_freezes_canonical_health_without_numeric_penalty",
+      "N3": "tests/application/test_authoritative_slot_matches.py::test_same_slot_health_freeze_allows_completed_retry_but_blocks_new_group_after_edit",
+      "N4": "tests/application/test_authoritative_slot_matches.py::test_driver_rejects_qualification_and_insufficient_multi_event_chronology",
+      "N5": "tests/application/test_authoritative_slot_matches.py::test_topological_schedule_proposal_adoption_is_atomic_and_idempotent",
+      "N6": "tests/application/test_authoritative_slot_matches.py::test_slot_creation_exact_retry_and_changed_request_conflict",
+      "S2": "tests/application/test_authoritative_simulation_stabilization.py::test_simulation_rejects_non_writable_scope_before_any_write[run]",
+      "S3": "tests/application/test_authoritative_simulation_stabilization.py::test_simulation_rejects_non_writable_scope_before_any_write[branch]",
+      "S4": "tests/application/test_authoritative_simulation_stabilization.py::test_simulation_rejects_non_writable_scope_before_any_write[archived]",
+      "S6": "tests/application/test_authoritative_simulation_stabilization.py::test_pending_next_slot_accepts_matching_close_by_other_commands",
+      "S7": "tests/application/test_authoritative_simulation_stabilization.py::test_pending_next_slot_still_fails_closed_on_mismatching_owned_source",
+      "S8": "tests/application/test_authoritative_simulation_stabilization.py::test_legacy_replay_reader_accepts_v10_snapshot",
+      "D1": "tests/application/test_authoritative_slot_matches.py::test_probe_position_and_inspect",
+      "D2": "tests/application/test_authoritative_slot_matches.py::test_probe_prior_and_dependency",
+      "D3": "tests/application/test_authoritative_slot_matches.py::test_probe_direct_reverse",
+      "D4": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_real_walkover_conflict",
+      "D5": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_reopened_walkover[metadata]",
+      "D6": "tests/application/test_authoritative_simulation_stabilization.py::test_probe_reopened_walkover[conflict]"
+    },
+    "pin_legend": "A original, O legacy tuple, B both branch bootstraps, C real W/O chronology.",
+    "paired_legacy": "All seven exact original IDs in both orders. A 0/7, B 3/7, C 4/7 pass in each order. Four recovered IDs also passed at C in isolation, together and reversed. Unresolved IDs 2, 6 and 7 kept their original exception type, text and terminal location.",
+    "nearby": "Six targeted neighbors passed at A, B and C. Whole S module checked in both orders at A and C. T was collected completely and exercised selectively.",
+    "short_tests": "Rows starting with probe are separate disposable diagnostics. No diagnostic result is credited as a repaired original test. Fault rows describe intentionally changed disposable sources. Clean candidate evidence comes only from the rows without edits.",
+    "records": {
+      "file": "runs.jsonl",
+      "count": 63,
+      "sha256": "da3daa3936bf6d64d5e416f902817410cf0b51b59b07d62761007f7cb7513ade",
+      "resources": [
+        "pytest_main_wall_s",
+        "pytest_main_cpu_s",
+        "phase_seconds",
+        "process_user_s",
+        "process_system_s",
+        "process_peak_rss_kib",
+        "process_inblock",
+        "process_oublock"
+      ],
+      "nodes": "Same order as ids. Each entry uses method.node_metrics. All omitted setup and teardown outcomes passed. IDs missing from failed passed.",
+      "failed": "Keys are IDs in legend. Values reference exceptions. Lines are local to the tested export. The reversed-awards fixture inserts five lines before the failing check, moving C line 328 to export line 333.",
+      "exceptions": {
+        "E1": {
+          "exception": "ValueError",
+          "line": 12591,
+          "file": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "detail": "tournaments lack authoritative cross-event or general-draw Simulation Slot chronology"
+        },
+        "E2": {
+          "exception": "AssertionError",
+          "line": 711,
+          "file": "<env>/lib/python3.11/site-packages/_pytest/raises.py",
+          "detail": "Regex pattern did not match.\n  Expected regex: 'cross-event identity'\n  Actual message: 'tournaments lack authoritative cross-event or general-draw Simulation Slot chronology'"
+        },
+        "E3": {
+          "exception": "ValueError",
+          "line": 10180,
+          "file": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "detail": "not enough values to unpack (expected 3, got 2)"
+        },
+        "E4": {
+          "exception": "ValueError",
+          "line": 747,
+          "file": "src/beta_engine/application/authoritative_slot_matches.py",
+          "detail": "Simulation Slot requires authoritative Health state"
+        },
+        "E5": {
+          "exception": "AttributeError",
+          "line": 1110,
+          "file": "<env>/lib/python3.11/site-packages/pydantic/main.py",
+          "detail": "'TournamentWalkoverAuthority' object has no attribute 'engine_input'"
+        },
+        "E6": {
+          "exception": "ValueError",
+          "line": 11274,
+          "file": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "detail": "Week Schedule requires canonical tournament preparation draw_ready: EVT-2000-W02-wt_a:ranking_snapshot_required"
+        },
+        "E7": {
+          "exception": "AssertionError",
+          "line": 9681,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert '94416649b545...d06f14ca3c6a4' == '81360722d474...240adebb04007'"
+        },
+        "E8": {
+          "exception": "AssertionError",
+          "line": 2988,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert (('EVT-2000-W...:MAIN:R2:M1')) == (('EVT-2000-W...:MAIN:R2:M1'))"
+        },
+        "E9": {
+          "exception": "AssertionError",
+          "line": 2967,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert ('EVT-2000-W0...-wt_a-SECOND') == ('EVT-2000-W0...000-W02-wt_a')"
+        },
+        "E10": {
+          "exception": "AssertionError",
+          "line": 3797,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert 'eeeeeeeeeeee...eeeeeeeeeeeee' == 'f622055bcc09...82cc09d89c522'"
+        },
+        "E11": {
+          "exception": "AssertionError",
+          "line": 3797,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert 'eeeeeeeeeeee...eeeeeeeeeeeee' == '93bf12311b3e...52230e70245d5'"
+        },
+        "E12": {
+          "exception": "AssertionError",
+          "line": 3794,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert ('run', 'bran...ex=0, week=2)) == ('run', 'bran...ex=0, week=2))"
+        },
+        "E13": {
+          "exception": "AssertionError",
+          "line": 3794,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert ('run', 'bran...ex=0, week=1)) == ('run', 'bran...ex=0, week=1))"
+        },
+        "E14": {
+          "exception": "AssertionError",
+          "line": 3892,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert 'e987709fa028...905d29781d77a' == '41c26ea59406...c34914f5d48c8'"
+        },
+        "E15": {
+          "exception": "AssertionError",
+          "line": 3892,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert 'c3a3fb300b71...4cb72d7802335' == '4799a4144c3f...5bf635bf6a690'"
+        },
+        "E16": {
+          "exception": "AssertionError",
+          "line": 4231,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert PlayerSportingCheckpoint(schema_version='player_sporting_checkpoint.v1', run_id='run', branch_id='branch', week=Rankin...ar"
+        },
+        "E17": {
+          "exception": "AssertionError",
+          "line": 275,
+          "file": "tests/application/test_authoritative_simulation_stabilization.py",
+          "detail": "assert 'P1' == 'P2'"
+        },
+        "E18": {
+          "exception": "AssertionError",
+          "line": 276,
+          "file": "tests/application/test_authoritative_simulation_stabilization.py",
+          "detail": "assert False is True"
+        },
+        "E19": {
+          "exception": "AssertionError",
+          "line": 285,
+          "file": "tests/application/test_authoritative_simulation_stabilization.py",
+          "detail": "assert 'owned_tourna...ing_source.v4' == 'owned_tourna...ing_source.v5'"
+        },
+        "E20": {
+          "exception": "AssertionError",
+          "line": 333,
+          "file": "tests/application/test_authoritative_simulation_stabilization.py",
+          "detail": "assert 60 > 100"
+        },
+        "E21": {
+          "exception": "ValueError",
+          "line": 11671,
+          "file": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "detail": "simulation position is stale"
+        },
+        "E22": {
+          "exception": "AssertionError",
+          "line": 176,
+          "file": "tests/application/test_authoritative_simulation_stabilization.py",
+          "detail": "assert ('P1', 'P4', 'P7', 'P2') == ('P1', 'P4', 'P2', 'P7')"
+        },
+        "E23": {
+          "exception": "AssertionError",
+          "line": 4189,
+          "file": "tests/application/test_authoritative_slot_matches.py",
+          "detail": "assert PlayerSportingCheckpoint(schema_version='player_sporting_checkpoint.v1', run_id='run', branch_id='branch', week=Rankin...ar"
+        },
+        "E24": {
+          "exception": "AssertionError",
+          "line": 711,
+          "file": "<env>/lib/python3.11/site-packages/_pytest/raises.py",
+          "detail": "Regex pattern did not match.\n  Expected regex: 'complete predecessor'\n  Actual message: 'later match slot requires the previous match slot to be complete'"
+        }
+      },
+      "substitutions": {
+        "request_real_schedule": {
+          "id": "request_real_schedule",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 226,
+          "original_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+          "changed_sha256": "a05cb083d008ce266bbba740ba53bf1f9019cb634a6b810ee312853ed0de832e"
+        },
+        "stage_real_canonical_stores": {
+          "id": "stage_real_canonical_stores",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 104,
+          "original_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+          "changed_sha256": "e225112f52946bd03412b83b14f76c40747dce8cffba1bf387096e89efd70be9"
+        },
+        "stage_real_canonical_stores-a42581968889": {
+          "id": "stage_real_canonical_stores",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 104,
+          "original_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+          "changed_sha256": "a42581968889cec7dabefeabfeb4141d55a097d7c5eb1e4b0ecc57596ab589b8"
+        },
+        "stage_lifecycle_and_adopt": {
+          "id": "stage_lifecycle_and_adopt",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 97,
+          "original_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+          "changed_sha256": "681304bdc49930f5f2e220e8322069ac8d4e5669cca3cdbbe8c19b6679bb81bd"
+        },
+        "stage_lifecycle_and_adopt-890e81c146a0": {
+          "id": "stage_lifecycle_and_adopt",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 97,
+          "original_sha256": "b67ad89d405dc4cdc31fd6af4648fee2d4e377798457ea11fef7a7ff03bcd012",
+          "changed_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913"
+        },
+        "append_position_and_inspect_prior_and_dependency": {
+          "id": "append_position_and_inspect_prior_and_dependency",
+          "path": "tests/application/test_authoritative_slot_matches.py",
+          "line": 9643,
+          "original_sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6",
+          "changed_sha256": "8a437addf6924a44f534a508cf53cd20c6aaa5ab8052cba14afdde605b52dbfd"
+        },
+        "append_direct_reverse": {
+          "id": "append_direct_reverse",
+          "path": "tests/application/test_authoritative_slot_matches.py",
+          "line": 9643,
+          "original_sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6",
+          "changed_sha256": "9a341f5b1bbab1e5e87c3581405ca7a237ff7d514dddf051fd7e8e20f3cd4aa1"
+        },
+        "normalized_order": {
+          "id": "normalized_order",
+          "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "line": 10189,
+          "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+          "changed_sha256": "ead2e99af33e8c84ec7cf4dc383eab4d73a0b58721ab79b556c19705c6e4e1b9"
+        },
+        "append_real_walkover_conflict": {
+          "id": "append_real_walkover_conflict",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 435,
+          "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+          "changed_sha256": "114c243dbfc10919a1a5f93dc37a86ad59b9df541052fdd70d5f52a0274ff410"
+        },
+        "append_metadata_conflict": {
+          "id": "append_metadata_conflict",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 435,
+          "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+          "changed_sha256": "e324bc1712849b13fda7ba15a3fea05926b0006a522b04fcf4139ef850457055"
+        },
+        "package_order": {
+          "id": "package_order",
+          "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "line": 9490,
+          "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+          "changed_sha256": "9fd2cdd1be60f7ddd984c80a12a0d78e3740dce531c3da5427387f2c78774cef"
+        },
+        "registry_order": {
+          "id": "registry_order",
+          "path": "src/beta_engine/application/season_match_service.py",
+          "line": 1317,
+          "original_sha256": "b669b3d9664da5adaa69f7a61d59a1b6578619a23a38943f85473d2333078528",
+          "changed_sha256": "bc6b6258a5066310e9334dbb2ddaf67f1e26d313caa7d8df11a3a6bd239dcca2"
+        },
+        "health_provenance": {
+          "id": "health_provenance",
+          "path": "src/beta_engine/infrastructure/db/player_health_state.py",
+          "line": 129,
+          "original_sha256": "091694cb1152825214ed85eaaf8e1bc1cf269ac5bbdb348aee352ad73b605bb7",
+          "changed_sha256": "f18ad40612d377431ec9701822a329cc74a33a01564edd7550d6d6af6db4a48f"
+        },
+        "health_owner": {
+          "id": "health_owner",
+          "path": "tests/application/test_authoritative_slot_matches.py",
+          "line": 3784,
+          "original_sha256": "b052a421248e0d1bd77f40cd99dcaea9fc6383083281d8c429af487ce2d96dc6",
+          "changed_sha256": "cd3017bb3cf912c5810ccb147b5f025e026c95db64b296ac4df1e7e688de40a6"
+        },
+        "registry_write": {
+          "id": "registry_write",
+          "path": "src/beta_engine/application/season_match_service.py",
+          "line": 1315,
+          "original_sha256": "b669b3d9664da5adaa69f7a61d59a1b6578619a23a38943f85473d2333078528",
+          "changed_sha256": "63850c1a88454bee09679d1815bc3472d92ac2047b042e480ed1b9c0cab1f450"
+        },
+        "checkpoint_scope": {
+          "id": "checkpoint_scope",
+          "path": "src/beta_engine/application/authoritative_slot_matches.py",
+          "line": 1216,
+          "original_sha256": "fad6959612a9a3f61e4ac8ed7902601df84ba76827ff727a86957db2e1d6b652",
+          "changed_sha256": "306c82534d6843d63b5b782926dbec5516eb60b36d489f326d01cc1dac52c2ab"
+        },
+        "wrong_withdrawal": {
+          "id": "wrong_withdrawal",
+          "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "line": 8730,
+          "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+          "changed_sha256": "a3940baaf96e3f275adfb3920726b52b154ac77656199a8d959034e054171251"
+        },
+        "without_close": {
+          "id": "without_close",
+          "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "line": 8717,
+          "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+          "changed_sha256": "d18c31246ad96ff74d9e1627151520628c31ded796f23c7342cdefa4e58bfad1"
+        },
+        "prize_fallback": {
+          "id": "prize_fallback",
+          "path": "src/beta_engine/application/authoritative_run_simulation_driver.py",
+          "line": 13516,
+          "original_sha256": "b61a9611c12f68582997610c81aa6cf76d53519e87aad76c3e7f1a9bb13eab37",
+          "changed_sha256": "4dd85632e32f3ee95fd8d07139e552f4aa9ce26ce095e480342b02d501d6dea8"
+        },
+        "reversed_awards": {
+          "id": "reversed_awards",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 207,
+          "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+          "changed_sha256": "24303baae185782d6657d87f9c1180c383185d49c3b381e7705c4392eafc585b"
+        },
+        "stale_position": {
+          "id": "stale_position",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 231,
+          "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+          "changed_sha256": "ece39cf09900f980a188e63bcaa527b4b36cec122689a3ac6d481f814b8dabdd"
+        },
+        "draw_pairing": {
+          "id": "draw_pairing",
+          "path": "tests/application/test_authoritative_simulation_stabilization.py",
+          "line": 170,
+          "original_sha256": "890e81c146a07597fd35a6a47b63085fe597442aa2619a7f182af1b52907e913",
+          "changed_sha256": "9c202e741012dbffac9f78d7ae0961cbd27686438fa3136cd42749e37d3faf0b"
+        }
+      },
+      "interrupted_wall_time": "The launcher pause in fault-C-reversed_awards is excluded from all timing comparisons. See repeat-C-reversed_awards for the same input without a pause."
+    }
+  },
+  "challenge_counts": {
+    "C_distinct": 13,
+    "C_through_production_substitution": 9,
+    "C_through_fixture_or_request_substitution": 4,
+    "C_observed": 12,
+    "C_survived": 1,
+    "counting": "Count each single-fault variant once on C. A surviving private helper sort change is disclosed. A real production rejection of a deliberately stale request is distinct from a failed assertion. The repeat of one paused sample is not counted twice."
+  },
+  "fault_review": {
+    "identity": "A fresh export for each mutation. Each source span and file checksum verified. Original runtime tree identical at all four pins. All seven B faults were repeated from C. Five faults also applied to A with identical source substitutions.",
+    "package_order": "Replace both event-name sort keys with a constant. A fails before the original equality. B and C expose differing package order in that equality.",
+    "normalized_order": "Remove only fingerprint helper sorting. Survives on B and C because the package input is already sorted. An appended diagnostic supplies reversed triples directly. It passes cleanly and fails on the same mutation. No new dependency on the private helper order contract.",
+    "registry_order": "Force JSON key sorting in the registry writer. The new readback assertion detects loss of the intended reversed input.",
+    "health_provenance": "Bind bootstrapped Health to an unrelated digest. A never bootstraps the second branch. Both restored scenarios detect bad provenance.",
+    "health_owner": "Point the second fixture's bootstrap and transition back at the source world. Both restored fixtures reject the wrong branch.",
+    "registry_write": "Append one whitespace byte when reading legacy matches. The old second-branch blocker masks the final check. The original byte-digest comparison now catches the write.",
+    "checkpoint_scope": "Drop the branch predicate on terminal checkpoint lookup. The original absent-target assertion catches this even on A. It remains effective.",
+    "wrong_withdrawal": "Replace only the withdrawn player field by the winner in the W/O response. The transaction still receives the original loser. A never reaches the command. The unchanged assertion catches the wrong participant at C.",
+    "without_close": "Omit final advancement and closure after W/O. The original complete-tournament assertion rejects it.",
+    "prize_fallback": "Force the old v4 ranking source path when prize authority exists. The original schema v5 assertion rejects it.",
+    "reversed_awards": "Swap champion and finalist points in the scratch calendar before adoption. The original stage value inequality fails with 60 > 100.",
+    "stale_position": "Change the proposal position fingerprint to zeros. Real stale-position production guard rejects the setup. This is a production precondition check.",
+    "draw_pairing": "Change only the Draw seed. Seed 1803 gives P1/P4 then P7/P2 instead of P1/P4 then P2/P7. The setup guard checks exact order."
+  },
+  "open_runtime_case": {
+    "key": "D4",
+    "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+    "production_pin": "642e209574408af660c8c44713e6e6133812aad9",
+    "diagnostic": "probe-persisted-conflict",
+    "private_raw_patch_sha256": "0ad03a3f611e97d0951edb445b2b9321a0f001d47369ff5aae7ab9c82cc3a728",
+    "patched_test_source_sha256": "114c243dbfc10919a1a5f93dc37a86ad59b9df541052fdd70d5f52a0274ff410",
+    "note": "D4 appended a test declaration in a private export. Its raw unapplied diagnostic patch reproduced the measured source hash, with a trailing blank line warning. No such patch is part of the candidate. D5 and D6 below provide the standalone reproduction.",
+    "metadata_control": "D5",
+    "reopened_conflict": "D6",
+    "reproduction": "reproduce.md",
+    "reproduction_test_source_sha256": "e324bc1712849b13fda7ba15a3fea05926b0006a522b04fcf4139ef850457055",
+    "cli": {
+      "pin": "73d04b342fb6c12a924b3583e5d0ae8b8287b226",
+      "markdown_sha256": "d90e5037d3c3c3aa0f5dfa365a9d7b3fd685c6aef22bf818f91c44ce4b7e6bd4",
+      "command_sha256": "4095807cc9c49354b79c2ae448fb5ea8c7a2caac2d176c9378e71a0c5b182bd1",
+      "expanded_source_sha256": "e324bc1712849b13fda7ba15a3fea05926b0006a522b04fcf4139ef850457055",
+      "cli_exit": 1,
+      "started_utc": "2026-12-15T12:14:05.080697+00:00",
+      "ended_utc": "2026-12-15T12:14:38.568232+00:00",
+      "process_wall_s": 33.487565,
+      "launcher_children_user_s": 17.871748,
+      "launcher_children_system_s": 1.018764,
+      "launcher_children_peak_rss_kib": 169232,
+      "launcher_children_inblock": 24,
+      "launcher_children_oublock": 80592,
+      "result": "Exact Bash block replayed in a private outer directory. Both content checks succeeded. Metadata passed. Reopened conflict reached the same AttributeError at authoritative_slot_matches.py line 909.",
+      "pytest_summary": "1 failed, 1 passed, 40 warnings in 28.01s"
+    }
+  }
+}

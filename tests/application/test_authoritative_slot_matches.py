@@ -149,6 +149,7 @@ from beta_engine.infrastructure.db.initial_world_state import (
 )
 from beta_engine.infrastructure.db.player_health_state import (
     PLAYER_HEALTH_COMPONENT_KEY,
+    bootstrap_health,
     capture_saved_health,
     get_health,
     load_saved_health,
@@ -156,6 +157,7 @@ from beta_engine.infrastructure.db.player_health_state import (
     remap_saved_health_component,
     replace_health_head,
     restore_saved_health,
+    transition_health,
 )
 from beta_engine.infrastructure.db.player_lifecycle_state import (
     get_lifecycle,
@@ -2950,26 +2952,61 @@ def test_multi_event_same_slot_technical_order_is_authoritatively_irrelevant(tmp
     assert snapshots[0] == snapshots[1]
 
 
+def _legacy_multi_event_digest(week, items):
+    """Reconstruct the original package-only wire format before Draw binding."""
+    bodies = [
+        {
+            "package": package.model_dump(
+                mode="json", exclude={"metadata": {"persistence_path"}}
+            ),
+            "point_award_authority": points.model_dump(mode="json"),
+        }
+        for package, points, _ in items
+    ]
+    payload = {"scope": ["run", "branch", week.ordinal], "tournaments": bodies}
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def test_multi_event_authority_is_canonical_across_registry_insertion_order(tmp_path):
     evidence = []
     for label, reverse in (("normal", False), ("reversed", True)):
-        driver, _, week, first, second = _multi_driver_fixture(tmp_path / label)
+        driver, factory, week, first, second = _multi_driver_fixture(tmp_path / label)
         registry = driver.match_service._load_registry()
         if reverse:
             registry.matches_by_event_id = dict(
                 reversed(tuple(registry.matches_by_event_id.items()))
             )
             driver.match_service._save_registry(registry)
+        event_ids = (first.event_id, second.event_id)
+        stored = driver.match_service._load_registry()
+        assert tuple(stored.matches_by_event_id) == (event_ids[::-1] if reverse else event_ids)
         packages = driver._packages(week)
+        assert {package.event_id for package in packages} == set(event_ids)
+        # These legacy packages have no Run-owned Draw fingerprint.
+        with factory() as session:
+            draws = TournamentDrawAuthorityStore(session)
+            for event_id in event_ids:
+                assert draws.get(run_id="run", branch_id="branch", event_id=event_id) is None
         items = tuple(
-            (package, driver.awards_service.freeze_point_award_authority(package))
+            (package, driver.awards_service.freeze_point_award_authority(package), None)
             for package in packages
         )
+        # _packages already sorts the registry. Independently reverse the input
+        # to the authority itself, using the original event then its -SECOND copy
+        # as the fixed order for the historical digest.
+        assert tuple(package.event_id for package in packages) == event_ids
+        expected = _legacy_multi_event_digest(week, items)
+        assert driver._tournament_authority_fingerprint(
+            "run", "branch", week, tuple(reversed(items))
+        ) == expected
         inspected = driver.inspect_schedule(run_id="run", branch_id="branch")
+        observed = driver._tournament_authority_fingerprint("run", "branch", week, items)
+        assert observed == expected
         evidence.append(
             (
                 tuple(package.event_id for package in packages),
-                driver._tournament_authority_fingerprint("run", "branch", week, items),
+                observed,
                 tuple(inspected["event_ids"]),
                 tuple(inspected["group_ids"]),
             )
@@ -3759,6 +3796,35 @@ def test_tournament_close_fault_retry_is_exactly_once(tmp_path, fault):
         )
 
 
+def _bootstrap_second_branch_health(
+    session: Session,
+    world_a: InitialWorldState,
+    world_b: InitialWorldState,
+    week: RankingWeek,
+) -> None:
+    """Give the second fresh world its own Health history for these W1 and W2 fixtures."""
+    source = get_health(
+        session, run_id=world_a.run_id, branch_id=world_a.branch_id, week=week
+    )
+    assert source is not None
+    health = bootstrap_health(session, world_b)
+    if week != health.week:
+        health = transition_health(
+            session,
+            run_id=world_b.run_id,
+            branch_id=world_b.branch_id,
+            completed=health.week,
+            target=week,
+            target_player_ids=tuple(player.player_id for player in world_b.players),
+        )
+    assert (health.run_id, health.branch_id, health.week) == (
+        world_b.run_id, world_b.branch_id, week
+    )
+    assert health.source_initial_world_fingerprint == world_b.fingerprint
+    assert health.players == source.players
+    assert health.fingerprint != source.fingerprint
+
+
 def test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only(tmp_path):
     from test_season_point_awards_service import make_points_service
 
@@ -3802,6 +3868,7 @@ def test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only(tmp_
             }
         ),
     )
+    _bootstrap_second_branch_health(session, world_a, world_b, week)
     session.commit()
 
     owned_sources = []
@@ -4159,6 +4226,7 @@ def test_two_real_owned_branches_keep_independent_slot_histories(tmp_path):
             }
         ),
     )
+    _bootstrap_second_branch_health(session, world_a, world_b, WEEK)
     session.commit()
     executor = AuthoritativeSlotMatchExecutor(session)
     event = SimulationMatchEventPlan(

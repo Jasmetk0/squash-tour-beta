@@ -28,6 +28,11 @@ def path_pattern(pattern: str) -> re.Pattern | None:
     return re.compile("".join(wildcards.get(p, re.escape(p)) for p in parts))
 
 
+def indexed_paths(glob: str, regex: re.Pattern, paths: set[str]):
+    candidates = paths if "*" in glob else paths.intersection({glob})
+    return ((path, glob) for path in candidates if regex.fullmatch(path))
+
+
 def matching_paths(spec: dict, paths: set[str]):
     pr = spec["on"].get("pull_request") or {}
     for glob in pr.get("paths", []):
@@ -35,8 +40,7 @@ def matching_paths(spec: dict, paths: set[str]):
         if not regex:
             spec.setdefault("unindexed_paths", []).append(glob)
             continue
-        candidates = paths if "*" in glob else paths.intersection({glob})
-        yield from ((path, glob) for path in candidates if regex.fullmatch(path))
+        yield from indexed_paths(glob, regex, paths)
 
 
 def watches(workflows: dict, paths: set[str]) -> dict:
@@ -57,23 +61,30 @@ JOB_KEYS = ("name", "if", "strategy", "runs-on", "uses", "timeout-minutes", "nee
 WITH_KEYS = ("ref", "repository", "path", "python-version", "node-version", "cache", "cache-dependency-path")
 
 
+def visible_environment(environment: dict) -> dict:
+    return {
+        k: v
+        for k, v in environment.items()
+        if not re.search("TOKEN|SECRET|PASSWORD|KEY", k) and "secrets." not in v
+    }
+
+
 def subset(source: dict, keys: tuple[str, ...]) -> dict:
     result = {k: source[k] for k in keys if k in source}
     if "env" in source:
-        result["env"] = {
-            k: v
-            for k, v in source["env"].items()
-            if not re.search("TOKEN|SECRET|PASSWORD|KEY", k) and "secrets." not in v
-        }
+        result["env"] = visible_environment(source["env"])
     return result
+
+
+def project_path(path: str) -> str:
+    if path.startswith("src/") and path.endswith((".ts", ".tsx")):
+        return "web/" + path
+    return path
 
 
 def target_paths(command: str, matrix: dict) -> set[str]:
     paths = {m.replace(".", "/") + ".py" for m in MODULE.findall(command)}
-    paths.update(
-        "web/" + p if p.startswith("src/") and p.endswith((".ts", ".tsx")) else p
-        for p in PATH.findall(command)
-    )
+    paths.update(project_path(path) for path in PATH.findall(command))
     if "scripts/${SCRIPT}_browser_acceptance.py" in command:
         paths.update(f"scripts/{s}_browser_acceptance.py" for s in matrix.get("script", []))
     return paths
@@ -95,24 +106,42 @@ COMMAND_PATTERNS = (
 )
 
 
+def direct_driver(line: str) -> bool:
+    if "scripts/${SCRIPT}_browser_acceptance.py" in line:
+        return True
+    interpreter = PY.search(line) or "node " in line
+    return bool(interpreter and PATH.search(line))
+
+
 def kind(line: str) -> str | None:
     for label, pattern in COMMAND_PATTERNS:
         if pattern.search(line):
             return label
-    if (PY.search(line) or "node " in line) and PATH.search(line):
-        return "driver"
-    if "scripts/${SCRIPT}_browser_acceptance.py" in line:
-        return "driver"
-    return None
+    return "driver" if direct_driver(line) else None
+
+
+def command_lines(run: str):
+    for number, line in enumerate(run.replace("\\\n", " ").splitlines(), 1):
+        text = line.strip()
+        if text and not text.startswith("#"):
+            yield number, text
+
+
+def target_scope(paths: set[str], tracked: set[str]) -> dict:
+    return {"paths": sorted(paths & tracked), "outside_tree": sorted(paths - tracked)}
+
+
+def collection_hint(line: str, paths: set[str]) -> bool:
+    if "--collect-only" in line:
+        return True
+    return "tools/run_pr_critical_shard.py" in paths and "--audit" in line
 
 
 def commands(run: str, matrix: dict, tracked: set[str]) -> list[dict]:
     """Inventory literal command sites, leave control flow and shell expansion visible."""
     results = []
     remaining = set()
-    for number, line in enumerate(run.replace("\\\n", " ").splitlines(), 1):
-        if not (line := line.strip()) or line.startswith("#"):
-            continue
+    for number, line in command_lines(run):
         paths = target_paths(line, matrix)
         category = kind(line)
         if not category:
@@ -123,22 +152,14 @@ def commands(run: str, matrix: dict, tracked: set[str]) -> list[dict]:
                 "kind": category,
                 "line": line,
                 "logical_line": number,
-                "collect_only_hint": "--collect-only" in line
-                or ("tools/run_pr_critical_shard.py" in paths and "--audit" in line),
-                "paths": sorted(paths & tracked),
-                "outside_tree": sorted(paths - tracked),
+                "collect_only_hint": collection_hint(line, paths),
+                **target_scope(paths, tracked),
             }
         )
     if remaining:
         # Inline Python, argv assembled by a loop, or a probed path. Keep these out
         # of direct execution counts even if the same job has other literal commands.
-        results.append(
-            {
-                "kind": "reference",
-                "paths": sorted(remaining & tracked),
-                "outside_tree": sorted(remaining - tracked),
-            }
-        )
+        results.append({"kind": "reference", **target_scope(remaining, tracked)})
     return results
 
 

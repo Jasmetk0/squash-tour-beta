@@ -21,7 +21,6 @@ from .catalog import (
     CLASSES,
     RETAIN,
     CaseIndex,
-    build_modules,
     collection_sites,
     critical_nodes,
     index_pytest,
@@ -37,9 +36,7 @@ HERE = Path(__file__).resolve().parent
 VERSION = "squash.test-inventory.v1"
 
 
-def checkout(root: Path) -> dict:
-    if Path(git(root, "rev-parse", "--show-toplevel")).resolve() != root:
-        raise ValueError("Point --root at the repository root")
+def verify_clean_index(root: Path) -> None:
     # A locally clean-looking status can conceal a changed assertion. Recheck
     # both the index visibility and status before and after the collectors.
     flags = subprocess.check_output(["git", "ls-files", "-v", "-z"], cwd=root)
@@ -47,6 +44,12 @@ def checkout(root: Path) -> dict:
         raise ValueError("Use a full checkout without hidden Git index entries")
     if git(root, "status", "--porcelain", "--untracked-files=normal"):
         raise ValueError("Use a clean checkout for reproducible collection")
+
+
+def checkout(root: Path) -> dict:
+    if Path(git(root, "rev-parse", "--show-toplevel")).resolve() != root:
+        raise ValueError("Point --root at the repository root")
+    verify_clean_index(root)
     return {"sha": git(root, "rev-parse", "HEAD"), "tree": git(root, "rev-parse", "HEAD^{tree}")}
 
 
@@ -71,9 +74,8 @@ def check_frontend_tools(root: Path) -> None:
             raise ValueError(f"Install the locked frontend dependencies inside this checkout: {package}")
 
 
-def inspect_sources(root: Path, tracked: set[str]) -> tuple[dict, dict]:
+def inspect_web(root: Path, tracked: set[str], index: Modules) -> tuple[dict, dict]:
     check_frontend_tools(root)
-    index = Modules(tracked)
     inputs = sorted(path for path in tracked if path.endswith((".ts", ".tsx", ".mjs")))
     web = json.loads(
         subprocess.check_output(
@@ -84,26 +86,35 @@ def inspect_sources(root: Path, tracked: set[str]) -> tuple[dict, dict]:
         )
     )
     graph = {path: web_facts(path, row, index) for path, row in web.pop("modules").items()}
+    return graph, web
+
+
+def shell_facts(source: str, index: Modules) -> dict:
+    return {
+        "imports": [],
+        "possible_files": sorted(index.candidates(shell_references(source))),
+        "opaque_shell": True,
+    }
+
+
+def native_facts(source: str, index: Modules) -> dict:
+    local = re.findall(r'^#include "(.*?)"', source, re.MULTILINE)
+    return {
+        "imports": sorted(index.candidates(set(local))),
+        "native_includes_only": True,
+    }
+
+
+def inspect_sources(root: Path, tracked: set[str]) -> tuple[dict, dict]:
+    index = Modules(tracked)
+    graph, web = inspect_web(root, tracked, index)
     for path in sorted(tracked):
         if path.endswith((".py", ".spec")):
             graph[path] = python_facts(root, path, index)
-        elif path.endswith((".bat", ".sh")):
-            literals = shell_references(read_regular(root, Path(path)).decode("utf-8"))
-            graph[path] = {
-                "imports": [],
-                "possible_files": sorted(index.candidates(literals)),
-                "opaque_shell": True,
-            }
-        elif path.endswith((".cpp", ".hpp")):
-            local = re.findall(
-                r'^#include "(.*?)"',
-                read_regular(root, Path(path)).decode("utf-8"),
-                re.MULTILINE,
-            )
-            graph[path] = {
-                "imports": sorted(index.candidates(set(local))),
-                "native_includes_only": True,
-            }
+        if path.endswith((".bat", ".sh")):
+            graph[path] = shell_facts(read_regular(root, Path(path)).decode("utf-8"), index)
+        if path.endswith((".cpp", ".hpp")):
+            graph[path] = native_facts(read_regular(root, Path(path)).decode("utf-8"), index)
     return graph, web
 
 
@@ -187,21 +198,25 @@ def valid_review(row: dict) -> bool:
     return roles == "".join(sorted(set(roles))) and set(roles) <= (CLASSES.keys() - {"G"})
 
 
+def check_annotation(name: str, row: dict, graph: dict, workflows: dict) -> None:
+    if name not in graph and name not in workflows:
+        raise ValueError(f"Unknown reviewed path {name}")
+    if not valid_review(row):
+        raise ValueError(f"Missing retention reason or invalid classification for {name}")
+    imports = graph.get(name, {}).get("imports", [])
+    if "C" not in row["roles"] and any(
+        p.startswith("src/beta_engine/infrastructure/db/saved_v2_") for p in imports
+    ):
+        raise ValueError(f"Saved v2 classification must retain legacy compatibility for {name}")
+
+
 def read_review(review: dict | None, revision: dict, graph: dict, workflows: dict) -> dict:
     if review is None:
         return {}
     if review["revision"] != revision:
         raise ValueError("Review notes refer to a different source revision")
     for name, row in review["records"].items():
-        if name not in graph and name not in workflows:
-            raise ValueError(f"Unknown reviewed path {name}")
-        if not valid_review(row):
-            raise ValueError(f"Missing retention reason or invalid classification for {name}")
-        imports = graph.get(name, {}).get("imports", [])
-        if "C" not in row["roles"] and any(
-            p.startswith("src/beta_engine/infrastructure/db/saved_v2_") for p in imports
-        ):
-            raise ValueError(f"Saved v2 classification must retain legacy compatibility for {name}")
+        check_annotation(name, row, graph, workflows)
     return review["records"]
 
 
@@ -219,21 +234,30 @@ def versions(root: Path, runtime: dict, collection: dict) -> dict:
     }
 
 
-def build(root: Path, timings: dict | None, review: dict | None, scratch: Path) -> dict:
-    revision = checkout(root)
+def tracked_files(root: Path) -> set[str]:
     paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
     tracked = set(paths.decode().rstrip("\0").split("\0"))
     if any((root / p).is_symlink() or not (root / p).is_file() for p in tracked):
         raise ValueError("A complete checkout of regular files is required")
-    workflows = {
+    return tracked
+
+
+def inspect_workflows(root: Path, tracked: set[str]) -> dict:
+    return {
         p: describe_workflow(read_regular(root, Path(p)).decode("utf-8"), tracked)
         for p in sorted(tracked)
         if p.startswith(".github/workflows/") and p.endswith((".yml", ".yaml"))
     }
+
+
+def build(root: Path, timings: dict | None, review: dict | None, scratch: Path) -> dict:
+    revision = checkout(root)
+    tracked = tracked_files(root)
+    workflows = inspect_workflows(root, tracked)
     graph, runtime = inspect_sources(root, tracked)
     notes = read_review(review, revision, graph, workflows)
     collection, cases, critical = collect_cases(root, tracked, graph, scratch)
-    modules = build_modules(graph, workflows, collection, cases, notes)
+    modules = cases.build_modules(graph, workflows, collection, notes)
     result = {
         "schema": VERSION,
         "revision": revision,
@@ -297,29 +321,45 @@ def role_counts(rows) -> dict:
     return dict(Counter(role for row in rows for role in row["roles"]))
 
 
-def summary(data: dict) -> dict:
-    rows = data["modules"].values()
-    pytest_rows = [row for row in rows if row["kind"] == "pytest"]
+def workflow_counts(workflows: dict) -> dict:
     return {
-        **collection_counts(rows),
-        **duration_counts(rows),
-        "graph_paths": len(data["graph"]),
-        "reviewed_modules": sum(bool(row["review"]) for row in rows),
-        "reviewed_workflows": sum(bool(row["review"]) for row in data["workflows"].values()),
-        "fixture_providers": len(data["fixtures"]),
-        "vitest_repeated_label_locations": repeated_vitest_labels(data),
+        "workflows": len(workflows),
+        "reviewed_workflows": sum(bool(row["review"]) for row in workflows.values()),
+        "jobs_before_matrix": sum(len(row["jobs"]) for row in workflows.values()),
+    }
+
+
+def outside_default(data: dict) -> int:
+    return sum(
+        len(row["cases"])
+        for path, row in data["modules"].items()
+        if data["graph"][path].get("default_testpath") is False
+    )
+
+
+def pytest_counts(data: dict) -> dict:
+    pytest_rows = [row for row in data["modules"].values() if row["kind"] == "pytest"]
+    return {
         "nodes_with_possible_fixtures": sum(
             "possible_fixtures" in case for row in pytest_rows for case in row["cases"]
         ),
-        "module_roles": role_counts(rows),
         "pytest_roles": role_counts(pytest_rows),
-        "outside_default": sum(
-            len(row["cases"])
-            for path, row in data["modules"].items()
-            if data["graph"][path].get("default_testpath") is False
-        ),
-        "workflows": len(data["workflows"]),
-        "jobs_before_matrix": sum(len(w["jobs"]) for w in data["workflows"].values()),
+        "outside_default": outside_default(data),
+    }
+
+
+def summary(data: dict) -> dict:
+    rows = data["modules"].values()
+    return {
+        **collection_counts(rows),
+        **duration_counts(rows),
+        **workflow_counts(data["workflows"]),
+        **pytest_counts(data),
+        "graph_paths": len(data["graph"]),
+        "reviewed_modules": sum(bool(row["review"]) for row in rows),
+        "fixture_providers": len(data["fixtures"]),
+        "vitest_repeated_label_locations": repeated_vitest_labels(data),
+        "module_roles": role_counts(rows),
         "uncollected_definitions": len(data["overlap"]["uncollected_definitions"]),
         "repeated_body_groups": len(data["overlap"]["repeated_bodies"]),
     }
@@ -381,12 +421,17 @@ def retention_reasons(data: dict, module: dict | None) -> list:
     return [data["retention_basis"][role] for role in module["roles"]]
 
 
-def show(directory: Path, path: str, *, workspace: Workspace = LOCAL) -> dict:
+def verified_archive(directory: Path, workspace: Workspace) -> dict:
     report, archive = workspace.load(directory)
     raw = gzip.decompress(archive)
     data = parse_json(raw)
     if report["schema"] != VERSION or report != manifest(data, raw):
         raise ValueError("Inventory digest or version mismatch")
+    return data
+
+
+def show(directory: Path, path: str, *, workspace: Workspace = LOCAL) -> dict:
+    data = verified_archive(directory, workspace)
     if "::" in path:
         return case_details(data, path)
     if path in data["workflows"]:

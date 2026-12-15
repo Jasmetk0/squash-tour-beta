@@ -26,17 +26,20 @@ def location(value) -> tuple[str, str]:
     return "@" + module, name
 
 
-def fixture_argument(node: ast.AST) -> tuple[str, str] | None:
-    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
-        return None
-    if node.func.attr != "getfixturevalue" or not node.args:
-        return None
-    name = node.args[0]
+def fixture_token(name: ast.expr) -> tuple[str, str] | None:
     if isinstance(name, ast.Constant) and isinstance(name.value, str):
         return "literal", name.value
     if isinstance(name, ast.Name):
         return "parameter", name.id
     return None
+
+
+def fixture_argument(node: ast.AST) -> tuple[str, str] | None:
+    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        return None
+    if node.func.attr != "getfixturevalue" or not node.args:
+        return None
+    return fixture_token(node.args[0])
 
 
 @cache
@@ -63,6 +66,10 @@ class Collection:
         self.providers = {}
         self.skipped = []
         self.deselected = []
+
+    def has_full_selection(self) -> bool:
+        # Skipped collectors are reported separately for validation by the parent.
+        return bool(self.nodes) and not self.deselected
 
     def pytest_collectreport(self, report):
         if report.skipped:
@@ -125,24 +132,26 @@ class Collection:
         }
 
 
-def collect(roots: list[str]) -> dict:
-    plugin = Collection()
-    result = pytest.main(["--collect-only", "-q", *roots], plugins=[plugin])
-    if result != pytest.ExitCode.OK or not plugin.nodes or plugin.deselected:
-        raise ValueError(f"Incomplete pytest inventory ({result}, {len(plugin.deselected)} deselected)")
+def calendar_plan() -> dict:
     # This pinned plan builds selectors in loops. Consume its actual component map
     # without invoking the runners or attempting to reproduce its rules.
     from tools.release_calendar_plan import COMPONENTS
 
     fields = ("kind", "selectors", "row_id", "source_paths", "restart_kind", "collect_only")
+    return {name: {key: spec[key] for key in fields if key in spec} for name, spec in COMPONENTS.items()}
+
+
+def collect(roots: list[str]) -> dict:
+    plugin = Collection()
+    result = pytest.main(["--collect-only", "-q", *roots], plugins=[plugin])
+    if result != pytest.ExitCode.OK or not plugin.has_full_selection():
+        raise ValueError(f"Incomplete pytest inventory ({result}, {len(plugin.deselected)} deselected)")
     return {
         "pytest": pytest.__version__,
         "nodes": plugin.nodes,
         "providers": plugin.providers,
         "skipped_collectors": plugin.skipped,
-        "calendar_plan": {
-            name: {key: spec[key] for key in fields if key in spec} for name, spec in COMPONENTS.items()
-        },
+        "calendar_plan": calendar_plan(),
     }
 
 

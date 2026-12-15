@@ -63,28 +63,59 @@ def recovery_module(target: str) -> bool:
     return any(s in target for s in ("_restore", "_recovery", "verified_backup"))
 
 
-def source_roles(path: str, facts: dict, marks: set[str]) -> dict[str, list[str]]:
-    """Module-level reference evidence, not a claim that every route ran."""
-    clues = defaultdict(set)
-    sources = set(facts["imports"] + facts.get("module_literals", []))
+def referenced_modules(facts: dict) -> set[str]:
+    return set(facts["imports"]).union(facts.get("module_literals", []))
+
+
+def imported_roles(facts: dict) -> dict[str, set[str]]:
+    sources = referenced_modules(facts)
+    clues = {
+        role: {target for target in sources if target.startswith(prefixes)}
+        for role, prefixes in PREFIXES.items()
+    }
+    clues["D"] = {target for target in sources if recovery_module(target)}
+    return clues
+
+
+def diagnostic_signals(path: str, facts: dict) -> set[str]:
     # A path literal in an audit or a workflow-wiring test cannot establish
     # that the corresponding production runtime was even imported.
-    clues["F"].update(target for target in facts.get("references", []) if target.startswith(PREFIXES["F"]))
-    calls = set(facts.get("calls", []))
-    for role, prefixes in PREFIXES.items():
-        clues[role].update(target for target in sources if target.startswith(prefixes))
-    clues["D"].update(target for target in sources if recovery_module(target))
-    clues["C"].update(calls.intersection({"ApiServer", "save_tour", "create_app", "build_runtime"}))
-    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in facts.get("environment", []):
-        clues["C"].add("stock storage switch")
-    clues["D"].update(c for c in calls if recovery_call(c))
-    clues["D"].update(route for route in facts.get("routes", []) if "/restore" in route)
-    clues["E"].update(calls.intersection({"sync_playwright", "async_playwright"}))
-    if "long_season" in marks:
-        clues["E"].add("long_season")
+    signals = {target for target in facts.get("references", []) if target.startswith(PREFIXES["F"])}
     if path.startswith(("scripts/", "tools/", "docs/diagnostics/")) and not path.startswith("tools/tests/"):
-        clues["F"].add("tooling or historical script")
+        signals.add("tooling or historical script")
+    return signals
+
+
+def recovery_signals(calls: set[str], routes: list[str]) -> set[str]:
+    recovery = {call for call in calls if recovery_call(call)}
+    recovery.update(route for route in routes if "/restore" in route)
+    return recovery
+
+
+def runtime_signals(facts: dict, marks: set[str]) -> dict[str, set[str]]:
+    calls = set(facts.get("calls", []))
+    stock = calls.intersection({"ApiServer", "save_tour", "create_app", "build_runtime"})
+    if "BETA_ENGINE_NEW_RUN_SAVED_STORAGE" in facts.get("environment", []):
+        stock.add("stock storage switch")
+    recovery = recovery_signals(calls, facts.get("routes", []))
+    extended = calls.intersection({"sync_playwright", "async_playwright"})
+    if "long_season" in marks:
+        extended.add("long_season")
+    return {"C": stock, "D": recovery, "E": extended}
+
+
+def source_roles(path: str, facts: dict, marks: set[str]) -> dict[str, list[str]]:
+    """Module-level reference evidence, not a claim that every route ran."""
+    clues = imported_roles(facts)
+    clues["F"].update(diagnostic_signals(path, facts))
+    for role, signals in runtime_signals(facts, marks).items():
+        clues[role].update(signals)
     return {role: sorted(values) for role, values in clues.items() if values}
+
+
+def provider_paths(facts: dict) -> list[str]:
+    providers = set(facts["imports"] + facts.get("definitions", []) + facts.get("fixtures", []))
+    return sorted(p for p in providers if p.startswith("tests/"))
 
 
 def role_evidence(path: str, graph: dict, marks: set[str]) -> dict:
@@ -94,11 +125,17 @@ def role_evidence(path: str, graph: dict, marks: set[str]) -> dict:
         return evidence
     # Some suites import only a server helper or re-export test functions.
     # Do not traverse all app imports, which would mark stock tests Gen II.
-    providers = set(facts["imports"] + facts.get("definitions", []) + facts.get("fixtures", []))
-    for provider in sorted(p for p in providers if p.startswith("tests/")):
+    for provider in provider_paths(facts):
         for role in source_roles(provider, graph[provider], set()):
             evidence.setdefault(role, []).append("via " + provider)
     return evidence
+
+
+def check_calendar_plan(plan: dict, ids: set[str]) -> None:
+    for name, component in plan.items():
+        missing = set(component["selectors"]) - ids
+        if missing:
+            raise ValueError(f"Calendar component {name} has uncollected selectors {sorted(missing)}")
 
 
 def validate_collection(collection: dict, ids: set[str]) -> None:
@@ -108,10 +145,7 @@ def validate_collection(collection: dict, ids: set[str]) -> None:
         )
     if not ids:
         raise ValueError("Empty pytest inventory")
-    for name, component in collection["calendar_plan"].items():
-        missing = set(component["selectors"]) - ids
-        if missing:
-            raise ValueError(f"Calendar component {name} has uncollected selectors {sorted(missing)}")
+    check_calendar_plan(collection["calendar_plan"], ids)
 
 
 def fixture_paths(group: list, field: str, owner: str) -> list[str]:
@@ -129,16 +163,21 @@ def pytest_links(path: str, group: list, roots: list[str]) -> dict:
     }
 
 
+def pytest_module(node: dict, graph: dict, seen: set[str]) -> str:
+    """Check the defining symbol, but group re-exported cases by their collected ID."""
+    identity = node["id"]
+    source, symbol = node["definition"].split("::")
+    if identity in seen or symbol not in graph[source]["contracts"]:
+        raise ValueError(f"Duplicate or unresolved pytest identity {identity}")
+    return identity.partition("::")[0]
+
+
 def index_pytest(collection: dict, graph: dict, roots: list[str]) -> dict:
     by_module = defaultdict(list)
     ids = set()
     for node in collection["nodes"]:
-        identity = node["id"]
-        path = identity.partition("::")[0]
-        source, symbol = node["definition"].split("::")
-        if identity in ids or symbol not in graph[source]["contracts"]:
-            raise ValueError(f"Duplicate or unresolved pytest identity {identity}")
-        ids.add(identity)
+        path = pytest_module(node, graph, ids)
+        ids.add(node["id"])
         by_module[path].append(node)
     validate_collection(collection, ids)
     for path, group in by_module.items():
@@ -146,25 +185,34 @@ def index_pytest(collection: dict, graph: dict, roots: list[str]) -> dict:
     return by_module
 
 
+def critical_ids(nodes: list[dict]) -> list[str]:
+    return [node["id"] for node in nodes if "pr_critical" in node["marks"]]
+
+
 def critical_nodes(by_module: dict, graph: dict) -> dict[str, list[str]]:
     selection = {}
     for path, nodes in by_module.items():
-        ids = [node["id"] for node in nodes if "pr_critical" in node["marks"]]
+        ids = critical_ids(nodes)
         if ids and graph[path]["default_testpath"]:
             selection[path] = ids
     return selection
 
 
+def vitest_module(row: dict, web_root, tracked: set[str]) -> str:
+    path = "web/" + PurePosixPath(row["file"]).relative_to(web_root).as_posix()
+    if path not in tracked:
+        raise ValueError(f"Untracked Vitest module {path}")
+    if not row.get("location") or not row["name"]:
+        raise ValueError(f"Missing Vitest source identity in {path}")
+    return path
+
+
 def index_vitest(rows: list, web_root, tracked: set[str]) -> dict:
     by_module = defaultdict(list)
     for row in rows:
-        path = "web/" + PurePosixPath(row["file"]).relative_to(web_root).as_posix()
-        if path not in tracked:
-            raise ValueError(f"Untracked Vitest module {path}")
         # A mixed it.each table can print the same label at the same line for
         # different inputs. Preserve the ordinal even when the titles match.
-        if not row.get("location") or not row["name"]:
-            raise ValueError(f"Missing Vitest source identity in {path}")
+        path = vitest_module(row, web_root, tracked)
         group = by_module[path]
         group.append({"ordinal": len(group) + 1, "name": row["name"], "location": row["location"]})
     if not by_module:
@@ -178,8 +226,7 @@ def contract_bodies(graph: dict):
             yield path + "::" + symbol, decl["body_sha256"]
 
 
-def overlap(graph: dict, collection: dict) -> dict:
-    used = {n["definition"] for n in collection["nodes"]}
+def grouped_bodies(graph: dict, used: set[str]) -> tuple[dict, list[str]]:
     by_body = defaultdict(list)
     inactive = []
     for key, digest in contract_bodies(graph):
@@ -187,14 +234,34 @@ def overlap(graph: dict, collection: dict) -> dict:
             by_body[digest].append(key)
         else:
             inactive.append(key)
+    repeated = {digest: sorted(group) for digest, group in by_body.items() if len(group) > 1}
+    return repeated, sorted(inactive)
+
+
+def overlap(graph: dict, collection: dict) -> dict:
+    used = {n["definition"] for n in collection["nodes"]}
+    repeated, inactive = grouped_bodies(graph, used)
     return {
-        "uncollected_definitions": sorted(inactive),
+        "uncollected_definitions": inactive,
         "scenario_calls": {
             path: calls for path, facts in graph.items() if (calls := facts.get("test_calls"))
         },
-        "repeated_bodies": {digest: sorted(group) for digest, group in by_body.items() if len(group) > 1},
+        "repeated_bodies": repeated,
         "proven_redundant": [],
     }
+
+
+def declaration_sites(facts: dict, path: str) -> tuple[str, list, str]:
+    """Report source sites separately from collected, parameterized instances."""
+    if path.endswith(".test.mjs"):
+        return "node:test declaration sites", facts["tests"], facts["tests"][0]["title"]
+    declarations = facts.get("unittest_declarations")
+    if not declarations:
+        return "support or driver", [], ""
+    instances = [
+        {"definition": f"{path}::{symbol}", "line": decl["line"]} for symbol, decl in declarations.items()
+    ]
+    return "unittest declaration sites", instances, next(iter(declarations))
 
 
 def module_cases(facts: dict, py_nodes: list, web_nodes: list, path: str) -> dict:
@@ -204,18 +271,8 @@ def module_cases(facts: dict, py_nodes: list, web_nodes: list, path: str) -> dic
     elif web_nodes:
         kind, instances = "vitest", web_nodes
         fallback = web_nodes[0]["name"]
-    elif path.endswith(".test.mjs"):
-        kind, instances = "node:test declaration sites", facts["tests"]
-        fallback = facts["tests"][0]["title"]
-    elif declarations := facts.get("unittest_declarations"):
-        kind = "unittest declaration sites"
-        instances = [
-            {"definition": f"{path}::{symbol}", "line": decl["line"]} for symbol, decl in declarations.items()
-        ]
-        fallback = next(iter(declarations))
     else:
-        kind, instances = "support or driver", []
-        fallback = ""
+        kind, instances, fallback = declaration_sites(facts, path)
     return {"kind": kind, "title_hint": facts.get("description") or fallback, "cases": instances}
 
 
@@ -232,14 +289,18 @@ def storage_hint(path: str) -> str | None:
     return None
 
 
-def technology_hints(facts: dict, roles: list[str], kind: str) -> list[str]:
-    """Keep broad review roles and specific source signals separate."""
+def runtime_labels(roles: list[str]) -> set[str]:
     labels = {"A": "Gen II", "C": "stock Gen I or legacy interface"}
     hints = {labels[role] for role in roles if role in labels}
-    if not hints:
-        hints.add("shared product surface" if "B" in roles else "runtime unspecified")
-    targets = facts["imports"] + facts.get("module_literals", [])
-    hints.update(label for path in targets if (label := storage_hint(path)))
+    if hints:
+        return hints
+    return {"shared product surface" if "B" in roles else "runtime unspecified"}
+
+
+def technology_hints(facts: dict, roles: list[str], kind: str) -> list[str]:
+    """Keep broad review roles and specific source signals separate."""
+    hints = runtime_labels(roles)
+    hints.update(label for path in referenced_modules(facts) if (label := storage_hint(path)))
     if kind == "vitest":
         hints.add("frontend Vitest")
     if facts.get("mock_lines"):
@@ -248,15 +309,14 @@ def technology_hints(facts: dict, roles: list[str], kind: str) -> list[str]:
 
 
 def collection_kind(command: dict) -> str | None:
-    if command["kind"] == "driver" and "tools/run_pr_critical_shard.py" in command["paths"]:
+    kind = command["kind"]
+    if kind == "driver" and "tools/run_pr_critical_shard.py" in command["paths"]:
         return "critical driver"
-    if (
-        command["kind"] in {"pytest", "vitest", "embedded pytest"}
-        and not command["paths"]
-        and not command["outside_tree"]
-    ):
-        return command["kind"]
-    return None
+    if kind not in {"pytest", "vitest", "embedded pytest"}:
+        return None
+    if command["paths"] or command["outside_tree"]:
+        return None
+    return kind
 
 
 def collection_sites(workflows: dict) -> list:
@@ -284,7 +344,9 @@ class CaseIndex:
     def includes(self, path: str) -> bool:
         if path.startswith("src/"):
             return False
-        return path in self.vitest or path.startswith("web/src/test/") or not path.startswith("web/src/")
+        if path.startswith("web/src/"):
+            return path in self.vitest or path.startswith("web/src/test/")
+        return True
 
     def describe(self, path: str, graph: dict, reviewed: dict | None) -> dict:
         facts = graph[path]
@@ -305,20 +367,20 @@ class CaseIndex:
             "recommendation": "retain",
         }
 
-
-def build_modules(graph: dict, workflows: dict, collection: dict, cases: CaseIndex, annotations: dict):
-    triggers = watches(workflows, set(graph))
-    commands = command_index(workflows)
-    plan = plan_index(collection)
-    rows = {}
-    for path in graph:
-        if cases.includes(path):
+    def build_modules(self, graph: dict, workflows: dict, collection: dict, annotations: dict) -> dict:
+        triggers = watches(workflows, set(graph))
+        commands = command_index(workflows)
+        plan = plan_index(collection)
+        rows = {}
+        for path in graph:
+            if not self.includes(path):
+                continue
             rows[path] = {
-                **cases.describe(path, graph, annotations.get(path)),
+                **self.describe(path, graph, annotations.get(path)),
                 "pr_path_watches": triggers[path],
                 "command_sites": commands[path],
                 "calendar_components": sorted(plan[path]),
             }
-    for path, record in workflows.items():
-        record["review"] = annotations.get(path)
-    return rows
+        for path, record in workflows.items():
+            record["review"] = annotations.get(path)
+        return rows

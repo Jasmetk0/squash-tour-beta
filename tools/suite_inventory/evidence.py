@@ -17,12 +17,18 @@ def git(root: Path, *args: str) -> str:
 
 
 def valid_time(value) -> bool:
-    return type(value) in (float, int) and math.isfinite(value) and value >= 0
+    if type(value) not in (float, int):
+        return False
+    return math.isfinite(value) and value >= 0
+
+
+def valid_run_id(value) -> bool:
+    return type(value) is int and value > 0
 
 
 def observation_source(root: Path, raw: dict) -> dict:
     checkout = raw["checkout"]
-    if not re.fullmatch(r"[a-f0-9]{40}", checkout) or type(raw["run_id"]) is not int or raw["run_id"] <= 0:
+    if not re.fullmatch(r"[a-f0-9]{40}", checkout) or not valid_run_id(raw["run_id"]):
         raise ValueError("Invalid run identity")
     if git(root, "cat-file", "-t", checkout) != "commit":
         raise ValueError("Observed checkout must identify a commit")
@@ -32,19 +38,40 @@ def observation_source(root: Path, raw: dict) -> dict:
     return {"run_id": raw["run_id"], "checkout": checkout, "tree": tree}
 
 
+def measured_seconds(module: str, row: dict, nodeids: list[str]) -> float:
+    if row["nodeids"] != nodeids or not valid_time(row["phase_seconds"]):
+        raise ValueError(f"Different nodes or invalid timing for {module}")
+    return row["phase_seconds"]
+
+
 def observations(root: Path, raw: dict, critical: dict) -> tuple[dict, dict]:
     """Accept historical costs only for identical trees and complete ordered IDs."""
     source = observation_source(root, raw)
     values = raw["modules"]
     if not critical or set(values) != set(critical):
         raise ValueError("Incomplete or unexpected timing modules")
-    seconds = {}
-    for module, nodeids in critical.items():
-        row = values[module]
-        if row["nodeids"] != nodeids or not valid_time(row["phase_seconds"]):
-            raise ValueError(f"Different nodes or invalid timing for {module}")
-        seconds[module] = row["phase_seconds"]
+    seconds = {path: measured_seconds(path, values[path], nodes) for path, nodes in critical.items()}
     return source, seconds
+
+
+def valid_estimate_row(version: int, row) -> bool:
+    if version not in (1, 2) or not isinstance(row, list):
+        return False
+    return len(row) == version + 1
+
+
+def node_digest(nodes: list[str]) -> str:
+    wire = json.dumps(nodes, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    return sha256(wire).hexdigest()
+
+
+def matching_estimate(row: list, version: int, nodes: list[str]) -> bool:
+    count = row[0]
+    if type(count) is not int or count != len(nodes):
+        return False
+    if not valid_time(row[1]):
+        return False
+    return version != 2 or row[2] == node_digest(nodes)
 
 
 def estimate_for(weights: dict, path: str, nodes: list[str]) -> tuple:
@@ -52,16 +79,9 @@ def estimate_for(weights: dict, path: str, nodes: list[str]) -> tuple:
     if row is None:
         return None, None
     version = weights.get("schema_version", 1)
-    if version not in (1, 2) or not isinstance(row, list) or len(row) != version + 1:
+    if not valid_estimate_row(version, row):
         raise ValueError(f"Unknown estimate format for {path}")
-    count, value = row[:2]
-    if type(count) is not int or count != len(nodes) or not valid_time(value):
-        return count, None
-    if version == 2:
-        wire = json.dumps(nodes, ensure_ascii=True, separators=(",", ":")).encode("ascii")
-        if row[2] != sha256(wire).hexdigest():
-            return count, None
-    return count, value
+    return row[0], row[1] if matching_estimate(row, version, nodes) else None
 
 
 def attach_durations(root: Path, modules: dict, critical: dict, timings: dict | None) -> dict:

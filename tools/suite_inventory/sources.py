@@ -55,11 +55,14 @@ class Modules:
             return [alias.name for alias in node.names]
         base = self.base(path, node)
         # From may bind a module, an exported symbol, or both via __init__.
-        children = [base + "." + alias.name for alias in node.names]
-        resolved = [name for name in children if name in self.names]
-        if base in self.names or len(resolved) != len(children):
+        resolved = self.child_modules(base, node.names)
+        if base in self.names or len(resolved) != len(node.names):
             resolved.append(base)
         return resolved
+
+    def child_modules(self, base: str, aliases: list[ast.alias]) -> list[str]:
+        children = (base + "." + alias.name for alias in aliases)
+        return [name for name in children if name in self.names]
 
     def imported_symbol(self, path: str, base: str, alias: ast.alias) -> str | None:
         if child := self.resolve(path, base + "." + alias.name):
@@ -70,16 +73,17 @@ class Modules:
     def bindings(self, path: str, node: ast.stmt):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             yield node.name, path + "::" + node.name
-        elif isinstance(node, ast.ImportFrom):
-            base = self.base(path, node)
-            for alias in node.names:
-                yield (
-                    alias.asname or alias.name,
-                    self.imported_symbol(path, base, alias),
-                )
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                yield alias.asname or alias.name, self.resolve(path, alias.name)
+            return
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            return
+        base = self.base(path, node) if isinstance(node, ast.ImportFrom) else None
+        for alias in node.names:
+            origin = (
+                self.imported_symbol(path, base, alias)
+                if base is not None
+                else self.resolve(path, alias.name)
+            )
+            yield alias.asname or alias.name, origin
 
     def symbols(self, path: str, tree: ast.Module) -> dict:
         """Simple top-level names only. Locals and monkeypatching may shadow them."""
@@ -111,14 +115,20 @@ def call_name(node: ast.Call) -> str:
     return ""
 
 
+def raises_guard(node: ast.AST) -> bool:
+    return isinstance(node, ast.Call) and call_name(node) in {"raises", "assertRaises", "assertRaisesRegex"}
+
+
 def anchors(nodes: list[ast.AST]) -> dict:
     assertions = [node.lineno for node in nodes if isinstance(node, ast.Assert)]
-    raises = [
-        node.lineno
-        for node in nodes
-        if isinstance(node, ast.Call) and call_name(node) in {"raises", "assertRaises", "assertRaisesRegex"}
-    ]
+    raises = [node.lineno for node in nodes if raises_guard(node)]
     return {"assertions": sorted(assertions), "raises": sorted(raises)}
+
+
+def attribute_origin(module: str, member: str) -> str:
+    """Distinguish a module member from a method on an imported class."""
+    separator = "." if "::" in module else "::"
+    return module + separator + member
 
 
 def bound_name(function: ast.expr, bindings: dict) -> str | None:
@@ -127,10 +137,7 @@ def bound_name(function: ast.expr, bindings: dict) -> str | None:
     if not isinstance(function, ast.Attribute) or not isinstance(function.value, ast.Name):
         return None
     module = bindings.get(function.value.id)
-    if not module:
-        return None
-    separator = "." if "::" in module else "::"
-    return module + separator + function.attr
+    return attribute_origin(module, function.attr) if module else None
 
 
 def possible_callees(nodes: list[ast.AST], bindings: dict) -> list[str]:
@@ -169,8 +176,11 @@ def literal(node: ast.AST) -> str:
 def joined_path(node: ast.BinOp) -> str:
     """Resolve the literal tail of ROOT / 'scripts' / 'driver.py' without eval."""
     parts = []
-    while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and literal(node.right):
-        parts.append(literal(node.right))
+    while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        part = literal(node.right)
+        if not part:
+            break
+        parts.append(part)
         node = node.left
     return "/".join(reversed(parts))
 
@@ -181,8 +191,8 @@ def import_names(nodes: list[ast.AST], path: str, index: Modules):
             yield from index.imports(path, node)
 
 
-def python_links(path: str, index: Modules, nodes: list[ast.AST], values: set[str]) -> dict:
-    imports, external, unresolved, references = set(), set(), set(), set()
+def import_links(path: str, index: Modules, nodes: list[ast.AST]) -> dict:
+    imports, external, unresolved = set(), set(), set()
     for name in import_names(nodes, path, index):
         if resolved := index.resolve(path, name):
             imports.add(resolved)
@@ -190,14 +200,26 @@ def python_links(path: str, index: Modules, nodes: list[ast.AST], values: set[st
             unresolved.add(name)
         else:
             external.add(name.partition(".")[0])
-    for node in nodes:
-        value = joined_path(node) if isinstance(node, ast.BinOp) else literal(node)
-        if value and value in index.tracked:
-            references.add(value)
     return {
         "imports": sorted(imports - {path}),
         "external": sorted(external - {""}),
         "unresolved": sorted(unresolved),
+    }
+
+
+def tracked_references(nodes: list[ast.AST], tracked: set[str]) -> set[str]:
+    references = set()
+    for node in nodes:
+        value = joined_path(node) if isinstance(node, ast.BinOp) else literal(node)
+        if value and value in tracked:
+            references.add(value)
+    return references
+
+
+def python_links(path: str, index: Modules, nodes: list[ast.AST], values: set[str]) -> dict:
+    references = tracked_references(nodes, index.tracked)
+    return {
+        **import_links(path, index, nodes),
         "references": sorted(references - {path}),
         "possible_files": sorted(index.candidates(values) - references - {path}),
     }
@@ -214,19 +236,21 @@ DYNAMIC_CALLS = LITERAL_TARGETS | {
 }
 
 
-def dynamic_links(index: Modules, path: str, calls: list[ast.Call], values: set[str]) -> dict:
-    dynamic, module_strings = [], set()
+def dynamic_calls(calls: list[ast.Call]):
     for call in calls:
         name = call_name(call)
         if name in DYNAMIC_CALLS:
             target = literal(call.args[0]) if name in LITERAL_TARGETS and call.args else ""
-            dynamic.append([name, call.lineno, target])
+            yield [name, call.lineno, target]
+
+
+def dynamic_links(index: Modules, path: str, calls: list[ast.Call], values: set[str]) -> dict:
     # Include direct module literals, e.g. sys.executable -m beta_engine.experiment_gen2.internal.
     # This is deliberately separate from imports. A string does not prove execution.
-    module_strings.update(index.names[v] for v in values if "." in v and v in index.names)
+    module_strings = {index.names[v] for v in values if "." in v and v in index.names}
     return {
         "module_literals": sorted(module_strings - {path}),
-        "dynamic": sorted(dynamic),
+        "dynamic": sorted(dynamic_calls(calls)),
     }
 
 
@@ -281,6 +305,12 @@ def unittest_class(node: ast.stmt) -> bool:
     return any(name in {"TestCase", "IsolatedAsyncioTestCase"} for name in names)
 
 
+def standalone_tests(tree: ast.Module, bindings: dict, classes: set[str]) -> dict:
+    return {
+        name: decl for name, decl in contracts(tree, bindings).items() if name.partition(".")[0] in classes
+    }
+
+
 def contract_evidence(tree: ast.Module, bindings: dict, path: str) -> dict:
     if path.startswith(TEST_DIRECTORIES):
         return {"contracts": contracts(tree, bindings)}
@@ -288,26 +318,30 @@ def contract_evidence(tree: ast.Module, bindings: dict, path: str) -> dict:
     classes = {node.name for node in tree.body if unittest_class(node)}
     facts = {"contracts": {}}
     if classes:
-        facts["unittest_declarations"] = {
-            name: decl
-            for name, decl in contracts(tree, bindings).items()
-            if name.partition(".")[0] in classes
-        }
+        facts["unittest_declarations"] = standalone_tests(tree, bindings, classes)
     return facts
+
+
+def route_literals(values: set[str]) -> list[str]:
+    return sorted(v for v in values if len(v) < 160 and ROUTE.match(v))
 
 
 def literal_evidence(values: set[str]) -> dict:
     return {
         "format_literals": sorted(values.intersection(STORAGE_FORMATS)),
         "environment": sorted(v for v in values if ENVIRONMENT.fullmatch(v)),
-        "routes": sorted(v for v in values if len(v) < 160 and ROUTE.match(v)),
+        "routes": route_literals(values),
     }
 
 
-def call_evidence(calls: list[ast.Call], bindings: dict) -> dict:
+def runtime_signals(calls: list[ast.Call]) -> list[str]:
     names = {call_name(node) for node in calls}
+    return sorted(name for name in names if name in SIGNALS or recovery_call(name))
+
+
+def call_evidence(calls: list[ast.Call], bindings: dict) -> dict:
     return {
-        "calls": sorted(name for name in names if name in SIGNALS or recovery_call(name)),
+        "calls": runtime_signals(calls),
         "test_calls": [
             {"line": call.lineno, "targets": possible_callees([call], bindings)}
             for call in calls
@@ -339,21 +373,30 @@ def python_facts(root: Path, path: str, index: Modules) -> dict:
     }
 
 
-def web_facts(path: str, row: dict, index: Modules) -> dict:
+def web_edges(path: str, edges: list, index: Modules) -> dict:
     imports, mocks, external, missing = set(), set(), set(), set()
-    for kind, name in row["edges"]:
+    for kind, name in edges:
         if not name.startswith("."):
             external.add(name)
-        elif resolved := index.web(path, name):
-            (mocks if kind == "mock" else imports).add(resolved)
-        else:
+            continue
+        resolved = index.web(path, name)
+        if not resolved:
             missing.add(name)
-    references = {posixpath.normpath("web/" + name) for name in row["files"]}
+            continue
+        targets = mocks if kind == "mock" else imports
+        targets.add(resolved)
     return {
         "imports": sorted(imports),
         "external": sorted(external),
         "unresolved": sorted(missing),
         "mock_targets": sorted(mocks),
+    }
+
+
+def web_facts(path: str, row: dict, index: Modules) -> dict:
+    references = {posixpath.normpath("web/" + name) for name in row["files"]}
+    return {
+        **web_edges(path, row["edges"], index),
         "mock_lines": row["mocks"],
         "dynamic": row["dynamic"],
         "references": sorted(references & index.tracked - {path}),

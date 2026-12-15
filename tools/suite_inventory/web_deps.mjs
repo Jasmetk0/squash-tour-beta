@@ -9,10 +9,13 @@ const dynamicImports = new Set(['import', 'require', 'vi.importActual', 'vi.impo
 const mocks = new Set(['vi.mock', 'vi.doMock'])
 const fileReads = new Set(['import.meta.glob', 'readFileSync', 'readdirSync'])
 
+function projectRelative(path) {
+  if (isAbsolute(path) || path.includes('\\')) return false
+  return !path.split('/').includes('..')
+}
+
 function sourceFile(path) {
-  if (isAbsolute(path) || path.includes('\\') || path.split('/').includes('..')) {
-    throw Error('Expected a tracked project-relative path')
-  }
+  if (!projectRelative(path)) throw Error('Expected a tracked project-relative path')
   if (realpathSync(path) !== resolve(path) || !lstatSync(path).isFile()) {
     throw Error('Expected a regular tracked source file')
   }
@@ -21,27 +24,41 @@ function sourceFile(path) {
   return file
 }
 
+function literalText(value) {
+  return value && ts.isStringLiteralLike(value) ? value.text : null
+}
+
 function dependency(facts, kind, value, line) {
-  if (value && ts.isStringLiteralLike(value)) facts.edges.push([kind, value.text])
-  else facts.dynamic.push([kind, line])
+  const text = literalText(value)
+  if (text === null) facts.dynamic.push([kind, line])
+  else facts.edges.push([kind, text])
 }
 
 function callSite(facts, file, node, line) {
   const callee = node.expression.getText(file)
   const value = node.arguments[0]
   if (dynamicImports.has(callee)) {
-    dependency(facts, 'dynamic-import', value, line)
-  } else if (mocks.has(callee)) {
+    return dependency(facts, 'dynamic-import', value, line)
+  }
+  if (mocks.has(callee)) {
     facts.mocks.push(line)
-    dependency(facts, 'mock', value, line)
-  } else if (fileReads.has(callee)) {
-    facts.dynamic.push([callee, line, value && ts.isStringLiteralLike(value) ? value.text : ''])
-  } else if (callee === 'expect' || /^assert(\.|$)/.test(callee)) {
+    return dependency(facts, 'mock', value, line)
+  }
+  if (fileReads.has(callee)) {
+    facts.dynamic.push([callee, line, literalText(value) ?? ''])
+    return
+  }
+  if (callee === 'expect' || /^assert(\.|$)/.test(callee)) {
     facts.assertions.push(line)
   } else if (/^(it|test)(\.(todo|skip|only))?$/.test(callee)) {
     // A node:test call site inside a loop can register many test instances.
     facts.tests.push({line, title: value?.getText(file)})
   }
+}
+
+function moduleReference(node) {
+  if (ts.isImportDeclaration(node)) return true
+  return ts.isExportDeclaration(node) && Boolean(node.moduleSpecifier)
 }
 
 function inspect(path) {
@@ -52,7 +69,7 @@ function inspect(path) {
     if (ts.isStringLiteralLike(node) && /^(src|\.\.\/docs)\//.test(node.text)) {
       facts.files.push(node.text)
     }
-    if (ts.isImportDeclaration(node) || (ts.isExportDeclaration(node) && node.moduleSpecifier)) {
+    if (moduleReference(node)) {
       dependency(facts, 'import', node.moduleSpecifier, line(node))
     } else if (ts.isCallExpression(node)) {
       callSite(facts, file, node, line(node))

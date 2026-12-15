@@ -26,7 +26,6 @@ from tools.suite_inventory.catalog import (
     CLASSES,
     RETAIN,
     CaseIndex,
-    build_modules,
     collection_sites,
     critical_nodes,
     index_pytest,
@@ -495,7 +494,7 @@ def test_archive_rejects_tampering_and_retains_uncertain_paths(tmp_path):
     path = "scripts/manual.py"
     other = "web/unknown.mjs"
     graph = {path: {"imports": []}, other: {"imports": []}}
-    modules = build_modules(graph, {}, {"calendar_plan": {}}, CaseIndex({}, {}), {})
+    modules = CaseIndex({}, {}).build_modules(graph, {}, {"calendar_plan": {}}, {})
     assert modules[other]["roles"] == ["U"]
     assert modules[other]["recommendation"] == "retain"
     data = {

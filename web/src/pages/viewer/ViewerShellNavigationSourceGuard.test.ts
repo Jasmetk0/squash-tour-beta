@@ -4,6 +4,8 @@ import appSource from '../../App.tsx?raw'
 import { viewerAppRouteExists, viewerAppRoutePaths } from '../../test/viewerAppRouteSource'
 import layoutSource from '../../components/Layout.tsx?raw'
 import viewerTopbarSource from '../../components/ViewerTopbar.tsx?raw'
+import { viewerSource } from '../../test/viewerSource'
+import { navigationCopy, sourceForWriteCheck } from '../../test/viewerSourceControls'
 import viewerRunSelectorSource from '../../components/ViewerRunSelector.tsx?raw'
 import viewerShellPageSource from '../../components/viewer/ViewerShellPage.tsx?raw'
 import viewerLandingComponentsSource from '../../components/viewer/ViewerLandingComponents.tsx?raw'
@@ -94,7 +96,6 @@ const forbiddenMutationSource = [
   /\b(?:post|put|patch|delete)(?:Json|Data|Run|Season|Tournament|Player|Country)?\s*\(/i
 ]
 const forbiddenVisibleMutationLabels = /(?:>\s*|['"`])(?:Simulate|Generate|Persist|Apply|Execute|Delete|Edit|Import|Rollover|Rebuild|Override|Save changes|Commit|Regenerate|Repair|Merge|Overwrite)(?:\s*<|['"`])/i
-const allowedLocalSelectionLabels = /Set active run|Viewer selection is stored locally|This only changes local Viewer context/
 const forbiddenFakeNavClaims = /(?:fake champion|fake winner|invented champion|invented winner|fake standings|invented standings|fake prediction|invented prediction|fake odds|invented odds|fake ranking|invented ranking|fake stat|invented stat|fake H2H|invented H2H|world champion|grand slam|career high no\. 1|Team Championship|medals|Top 100|standings table)/i
 
 const forbiddenRunScopedProductionModuleNames = [
@@ -146,7 +147,7 @@ describe('Viewer shell/navigation source guard', () => {
 
     for (const [sourceName, source] of Object.entries(viewerLinkSources)) {
       expect(source, `${sourceName} must not expose Admin destinations`).not.toMatch(forbiddenAdminDestination)
-      expect(source, `${sourceName} must not mix Admin labels into Viewer navigation`).not.toMatch(forbiddenAdminViewerNavLabel)
+      expect(navigationCopy(sourceName, source), `${sourceName} must not mix Admin labels into Viewer navigation`).not.toMatch(forbiddenAdminViewerNavLabel)
       expect(source, `${sourceName} must not hardcode unsafe active-run templates`).not.toMatch(forbiddenUnsafeRunTemplates)
     }
 
@@ -216,12 +217,12 @@ describe('Viewer shell/navigation source guard', () => {
 
   it('keeps shell/navigation/top-level sources read-only and free of backend mutation affordances', () => {
     for (const [sourceName, source] of Object.entries(shellNavigationSources)) {
+      const checked = sourceName === 'ViewerRunBrowserPage.tsx'
+        ? sourceForWriteCheck(viewerSource(sourceName, source)) : source
       for (const forbiddenPattern of forbiddenMutationSource) {
-        expect(source, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
+        expect(checked, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
       }
-      if (!allowedLocalSelectionLabels.test(source)) {
-        expect(source, `${sourceName} must not expose visible mutation labels`).not.toMatch(forbiddenVisibleMutationLabels)
-      }
+      expect(source, `${sourceName} must not expose visible mutation labels`).not.toMatch(forbiddenVisibleMutationLabels)
     }
   })
 

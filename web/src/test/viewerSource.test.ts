@@ -1,0 +1,172 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import {
+  getViewerCountries, getViewerOfficialRankingHistoryDetail, getViewerPlayers, getViewerRunCalendar,
+  getViewerTournamentHistory, getViewerTournamentResult, listRunContainers, listViewerOfficialRankingHistory,
+} from '../api/client'
+import topbar from '../components/ViewerTopbar.tsx?raw'
+import roster from '../pages/ViewerRunPlayersCountriesPage.tsx?raw'
+import home from '../pages/viewer/ViewerHomePage.tsx?raw'
+import browser from '../pages/viewer/ViewerRunBrowserPage.tsx?raw'
+import no1 from '../pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx?raw'
+import titles from '../pages/viewer/deferred/ViewerPublishedTitleLeadersPage.tsx?raw'
+import tournaments from '../pages/viewer/deferred/ViewerPublishedTournamentStatsPage.tsx?raw'
+import countries from '../pages/viewer/deferred/ViewerSavedCountryStatsPage.tsx?raw'
+import prediction from '../pages/viewer/deferred/ViewerPredictionDeferredPage.tsx?raw'
+import matches from '../pages/viewer/deferred/ViewerSavedMatchCenterPage.tsx?raw'
+import archive from '../pages/viewer/deferred/ViewerTourArchivePage.tsx?raw'
+import dispatcher from '../pages/viewer/deferred/ViewerTourDeferredPage.tsx?raw'
+import ranking from '../pages/viewer/rankings/currentOfficialRanking.ts?raw'
+import { localActions } from './viewerLocalActions'
+import { viewerSource } from './viewerSource'
+import { expectLocalViewerActions, navigationCopy, sourceForWriteCheck } from './viewerSourceControls'
+import {
+  expectPublishedProductRun, expectRankingHelper, expectSharedProductRun, expectTourDispatcher, expectTourProductRun,
+  sourceWithoutRankingValidators,
+} from './viewerSourceReaders'
+
+const actions = (name: string) => (source: string) => expectLocalViewerActions(viewerSource(name, source))
+const edits = (name: string) => (source: string) => sourceForWriteCheck(viewerSource(name, source))
+const imports = (name: string) => (source: string) => sourceWithoutRankingValidators(viewerSource(name, source))
+
+type Check = readonly [source: string, inspect: (source: string) => void]
+const guards = {
+  runControl: [browser, actions('ViewerRunBrowserPage.tsx')],
+  runQuery: [browser, edits('ViewerRunBrowserPage.tsx')],
+  playerControl: [roster, actions('ViewerRunPlayersCountriesPage.tsx')],
+  playerQuery: [roster, edits('ViewerRunPlayersCountriesPage.tsx')],
+  homeImports: [home, imports('ViewerHomePage.tsx')],
+  no1Imports: [no1, imports('deferred/ViewerNo1PublishedHistoryPage.tsx')],
+  ranking: [ranking, source => expectRankingHelper('currentOfficialRanking.ts', source)],
+  publishedNo1: [no1, source => expectPublishedProductRun(source, 'ViewerNo1PublishedHistoryPage', 'player')],
+  titles: [titles, source => expectPublishedProductRun(source, 'ViewerPublishedTitleLeadersPage', 'tournament')],
+  tournaments: [tournaments, source => expectPublishedProductRun(source, 'ViewerPublishedTournamentStatsPage', 'tournament')],
+  countries: [countries, source => expectPublishedProductRun(source, 'ViewerSavedCountryStatsPage', 'player')],
+  prediction: [prediction, source => expectSharedProductRun(source, 'prediction')],
+  dispatcher: [dispatcher, expectTourDispatcher],
+  matches: [matches, source => expectTourProductRun(source, 'matches')],
+  archive: [archive, source => expectTourProductRun(source, 'archive')],
+} satisfies Record<string, Check>
+
+type Mutation = [name: string, guard: keyof typeof guards, from: string, to: string]
+// Mutate only in-memory copies of the current checked-in sources. Every anchor
+// must still be unique. Only assertion failures count as a detected regression.
+const mutations: Mutation[] = [
+  ['added control', 'runControl', '{t.search}', '{t.search}<button type="button">Delete</button>'],
+  ['changed click', 'runControl', 'onClick={clear}', 'onClick={saveRun}'],
+  ['changed visible label', 'runControl', '{t.clear}', 'Save changes'],
+  ['spread override', 'runControl', 'onClick={clear}', 'onClick={clear} {...other}'],
+  ['input submit', 'runControl', 'type="search"', "type={'submit'}"],
+  ['extra form target', 'runControl', 'type="search"', 'type="search" {...other}'],
+  ['native POST', 'runControl', 'onSubmit={submit}', 'method="post" onSubmit={submit}'],
+  ['unreachable preventDefault', 'runControl', 'event.preventDefault()', 'return; event.preventDefault()'],
+  ['hidden handler call', 'runControl', "setDraft('')", "setDraft(''); persist()"],
+  ['client delete', 'runQuery', 'next.delete(QUERY_KEY)', 'apiClient.delete(QUERY_KEY)'],
+  ['query type swap', 'runQuery', 'new URLSearchParams(previous)', 'apiClient'],
+  ['constructor import', 'runQuery', 'import { useEffect,',
+    "import { Writer as URLSearchParams } from './writer'; import { useEffect,"],
+  ['constructor alias', 'runQuery', 'const next = new URLSearchParams(previous)',
+    'const URLSearchParams = Writer; const next = new URLSearchParams(previous)'],
+  ['receiver reassignment', 'runQuery', 'if (nextQuery)', 'next.delete = writer.remove; if (nextQuery)'],
+  ['extra client write', 'runQuery', 'next.delete(PAGE_KEY)', 'next.delete(PAGE_KEY); writer.delete(PAGE_KEY)'],
+  ['roster jump posts', 'playerControl', 'onSubmit={submitJump}', 'onSubmit={postJump}'],
+  ['roster GET alias', 'playerControl', 'getViewerCountries,', 'save as getViewerCountries,'],
+  ['roster URL alias', 'playerQuery', "next.delete('country')", "writer.delete('country')"],
+  ['validator alias', 'homeImports', '{ currentRankingViewerBranch }', '{ unsafe as currentRankingViewerBranch }'],
+  ['wrong Home Run', 'homeImports', 'currentRankingViewerBranch(contextQuery.data, normalizedActiveProductRunId)',
+    'currentRankingViewerBranch(contextQuery.data, activeRunId)'],
+  ['wrong published branch', 'publishedNo1', 'playerViewerBranch(context.data, runId)', 'playerViewerBranch(context.data, old)'],
+  ['wrong validator', 'no1Imports', '../rankings/rankingHistoryBrowsing', '../rankings/other'],
+  ['run page import', 'no1Imports', 'const PAGE_SIZE = 10', "import '../../ViewerRunCalendarPage'; const PAGE_SIZE = 10"],
+  ['dynamic page import', 'no1Imports', 'const PAGE_SIZE = 10', "void import('../../ViewerRunCalendarPage'); const PAGE_SIZE = 10"],
+  ['transitive client', 'ranking', "from '../../../api/types'", "from '../../../api/client'"],
+  ['wrong shared Run', 'prediction', 'productRunId,\n    kind,', 'productRunId: legacy,\n    kind,'],
+  ['wrong Tour branch', 'dispatcher', "kind === 'matches'", "kind !== 'matches'"],
+  ['legacy Run', 'matches', "runId = useActiveViewerProductRunId()", "runId = useActiveViewerRunId()"],
+  ['dead binding', 'archive', "const runId = useActiveViewerProductRunId()?.trim() ?? ''",
+    "const runId = old; function unused() { const runId = useActiveViewerProductRunId()?.trim() ?? '' }"],
+  ['extra stale reader', 'archive', 'const validSource =', 'getViewerRunCalendar(previous); const validSource ='],
+  ['missing branch identity', 'archive', 'enabled: validSource', 'enabled: true'],
+  ['stale cache', 'archive', "'viewer-tour-public-archive', runId, branchId", "'viewer-tour-public-archive', oldRun, branchId"],
+  ['stale history', 'matches', 'getViewerTournamentHistory(runId)', 'getViewerTournamentHistory(previous)'],
+  ['query override', 'matches', 'enabled: ready', 'enabled: ready, ...other'],
+  ['cross-Run result', 'matches', 'getViewerTournamentResult(runId,', 'getViewerTournamentResult(other,'],
+  ['wrong result scope', 'matches', 'enabled: !invalidMatchScope', 'enabled: true'],
+  ['cross-branch prop', 'matches', 'entry={selected} runId={runId} branchId={branchId}',
+    'entry={selected} runId={runId} branchId={other}'],
+]
+
+describe('Viewer guard regressions on real source', () => {
+  it.each(Object.entries(guards))('accepts the unmodified %s source', (_, [source, inspect]) => {
+    inspect(source)
+  })
+
+  it.each(mutations)('rejects %s', (_, guard, from, to) => {
+    const [source, inspect] = guards[guard]
+    expect(source.split(from)).toHaveLength(2)
+    const changed = source.replace(from, to)
+    expect(changed).not.toBe(source)
+    expect(() => inspect(changed)).toThrow(expect.objectContaining({ name: 'AssertionError' }))
+  })
+
+  it('keeps comment-like Admin text in visible navigation copy', () => {
+    const comment = '// navbar search, without adding another search page or affecting Admin.'
+    expect(topbar).toContain(comment)
+    expect(navigationCopy('ViewerTopbar.tsx', topbar)).not.toContain(comment)
+    const label = '<span>Viewer ' + comment + '</span>'
+    const changed = topbar.replace(comment, 'const label = ' + label)
+    expect(navigationCopy('ViewerTopbar.tsx', changed)).toContain(label)
+  })
+
+  it('keeps the raw control ban for unreviewed pages', () => {
+    expect(() => actions('NewPage.tsx')(browser)).toThrow()
+  })
+
+  it('rejects an unnormalized deferred alias instead of silently losing the page', () => {
+    expect(() => viewerSource('./deferred/ViewerNo1PublishedHistoryPage.tsx', no1)).toThrow('Non-canonical')
+  })
+
+  it('rejects malformed source before reading partial controls', () => {
+    expect(() => viewerSource('broken.tsx', browser + '<button')).toThrow('must parse completely')
+  })
+})
+
+// The eight allowlisted reader names are useful only while their implementations
+// remain reads. Exercise the installed client, intercepting just its HTTP boundary.
+const run = 'run/a #1'
+const prefix = '/viewer/runs/run%2Fa%20%231'
+const readers: [string, string, () => Promise<unknown>][] = [
+  ['listRunContainers', '/run-containers', listRunContainers],
+  ['getViewerRunCalendar', prefix + '/calendar', () => getViewerRunCalendar(run)],
+  ['getViewerPlayers', prefix + '/players', () => getViewerPlayers(run)],
+  ['getViewerCountries', prefix + '/countries', () => getViewerCountries(run)],
+  ['getViewerTournamentHistory', prefix + '/tournaments', () => getViewerTournamentHistory(run)],
+  ['getViewerTournamentResult', prefix + '/tournaments/E%2F1/result', () => getViewerTournamentResult(run, 'E/1')],
+  ['listViewerOfficialRankingHistory', prefix + '/rankings/history', () => listViewerOfficialRankingHistory(run)],
+  ['getViewerOfficialRankingHistoryDetail', prefix + '/rankings/history/6', () => getViewerOfficialRankingHistoryDetail(run, 6)],
+]
+
+describe('Viewer local action transport', () => {
+  it('exercises every approved client binding', () => {
+    const bindings = Object.values(localActions).flatMap(page => {
+      const names = page.readers.match(/^import \{ (.+) \} from /)?.[1] ?? ''
+      return names.split(',').map(name => name.trim()).filter(Boolean)
+    })
+    expect([...new Set(bindings)].sort()).toEqual(readers.map(([name]) => name).sort())
+  })
+
+  it.each(readers)('%s sends one bodyless GET', async (_, path, read) => {
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
+    try {
+      await read()
+      expect(request).toHaveBeenCalledTimes(1)
+      const [url, options] = request.mock.calls[0]
+      const sent = new Request(url, options)
+      expect(sent.url).toBe('http://127.0.0.1:8000' + path)
+      expect(sent.method).toBe('GET')
+      expect(sent.body).toBeNull()
+    } finally {
+      request.mockRestore()
+    }
+  })
+})

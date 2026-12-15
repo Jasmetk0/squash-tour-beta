@@ -3,6 +3,9 @@ import predictionSource from './ViewerPredictionDeferredPage.tsx?raw'
 import rankingSource from './ViewerRankingDeferredPage.tsx?raw'
 import statsSource from './ViewerStatsDeferredPage.tsx?raw'
 import recordsStatsSource from '../stats/ViewerRecordsStatsLandingPage.tsx?raw'
+import { expectSharedProductRun, expectTourDispatcher, expectTourProductRun } from '../../../test/viewerSourceReaders'
+import archiveSource from './ViewerTourArchivePage.tsx?raw'
+import matchCenterSource from './ViewerSavedMatchCenterPage.tsx?raw'
 import tourSource from './ViewerTourDeferredPage.tsx?raw'
 
 import { describe, expect, it } from 'vitest'
@@ -31,9 +34,12 @@ describe('Viewer deferred canonical source guard', () => {
   })
 
   it('uses Product Run identity on all shared deferred pages', () => {
-    for (const source of [predictionSource, rankingSource, statsSource, tourSource, recordsStatsSource]) {
-      expect(source).toContain('useActiveViewerProductRunId')
-      expect(source).not.toContain('useActiveViewerRunId')
-    }
+    expectSharedProductRun(predictionSource, 'prediction')
+    expectSharedProductRun(rankingSource, 'ranking')
+    expectSharedProductRun(statsSource, 'stats')
+    expectSharedProductRun(recordsStatsSource, 'records-stats')
+    expectTourDispatcher(tourSource)
+    expectTourProductRun(matchCenterSource, 'matches')
+    expectTourProductRun(archiveSource, 'archive')
   })
 })

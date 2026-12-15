@@ -2,16 +2,30 @@ import { describe, expect, it } from 'vitest'
 
 import appSource from '../../App.tsx?raw'
 import viewerRunSelectorSource from '../../components/ViewerRunSelector.tsx?raw'
+import { localActions } from '../../test/viewerLocalActions'
+import { viewerSource } from '../../test/viewerSource'
+import { expectLocalViewerActions } from '../../test/viewerSourceControls'
+import { expectRankingHelper, sourceWithoutRankingValidators } from '../../test/viewerSourceReaders'
 import activeRunDisplaySource from '../../viewer/activeRunDisplay.ts?raw'
 import runBrowserDisplaySource from '../../viewer/runBrowserDisplay.ts?raw'
 import viewerHomeDisplaySource from '../../viewer/viewerHomeDisplay.ts?raw'
 import viewerHubLinksSource from '../../viewer/viewerHubLinks.ts?raw'
 import viewerRoutesSource from '../../viewer/viewerRoutes.ts?raw'
+import currentOfficialRankingSource from './rankings/currentOfficialRanking.ts?raw'
+import rankingHistoryBrowsingSource from './rankings/rankingHistoryBrowsing.ts?raw'
+import rankingDetailSource from './rankings/rankingSnapshotDetailBrowsing.ts?raw'
 import guardSource from './ViewerTopLevelRouteSourceGuard.test.ts?raw'
 import viewerHomePageSource from './ViewerHomePage.tsx?raw'
 import viewerRunBrowserPageSource from './ViewerRunBrowserPage.tsx?raw'
 
-const deferredViewerPageSources = import.meta.glob(['./deferred/*.tsx', '!./deferred/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const deferredFiles = import.meta.glob(['./deferred/*.tsx', '!./deferred/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+// Vite uses './deferred/…' keys. TypeScript normalizes away the leading './'.
+// Normalize once and compare the complete identity list before inspecting the trees.
+const deferredViewerPageSources = Object.fromEntries(Object.entries(deferredFiles).map(([name, source]) => {
+  if (!/^\.\/deferred\/[^/]+\.tsx$/.test(name)) throw new Error('Unexpected deferred page ' + name)
+  return [name.slice(2), source]
+}))
 
 const linkBuilderSources: Record<string, string> = {
   'viewerRoutes.ts': viewerRoutesSource,
@@ -33,10 +47,13 @@ const topLevelAndDeferredViewerSources: Record<string, string> = {
   ...deferredViewerPageSources
 }
 
+// These raw imports are fixed for this Vitest module. Parse them once and reuse
+// each exact tree across the read-only, deferred and direct-import checks.
+const viewerPages = Object.entries(topLevelAndDeferredViewerSources)
+  .map(([name, source]) => viewerSource(name, source))
+
 const forbiddenMutationSource = [
   /\/admin(?:\/|['"`]|$)/,
-  /<button\b/i,
-  /type=["']submit["']/i,
   /\buseMutation\b/,
   /\bmutate\s*\(/,
   /\bmethod\s*:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/i,
@@ -52,9 +69,11 @@ const forbiddenRunScopedProductionImportPatterns = [
   /from ['"][^'"]*\/(?:rankings|players-countries|calendar|tournaments|history-finals)\//
 ]
 
-function expectNoRunScopedProductionImports(sourceName: string, source: string): void {
+function expectNoRunScopedProductionImports(file: ReturnType<typeof viewerSource>): void {
+  const sourceName = file.fileName
+  const checked = sourceWithoutRankingValidators(file)
   for (const forbiddenPattern of forbiddenRunScopedProductionImportPatterns) {
-    expect(source, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
+    expect(checked, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
   }
 }
 
@@ -184,7 +203,12 @@ describe('Viewer top-level route source guard', () => {
   })
 
   it('keeps top-level and deferred Viewer sources read-only', () => {
-    for (const [sourceName, source] of Object.entries(topLevelAndDeferredViewerSources)) {
+    for (const page of Object.keys(localActions).filter(key => key.startsWith('deferred/'))) {
+      expect(deferredViewerPageSources[page], page).toBeTruthy()
+    }
+    for (const file of viewerPages) {
+      const { fileName: sourceName, text: source } = file
+      expectLocalViewerActions(file)
       for (const forbiddenPattern of forbiddenMutationSource) {
         expect(source, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
       }
@@ -201,17 +225,21 @@ describe('Viewer top-level route source guard', () => {
   it('keeps deferred page sources conservative and free of unsafe route templates', () => {
     expect(Object.keys(deferredViewerPageSources).length).toBeGreaterThan(0)
 
-    for (const [sourceName, source] of Object.entries(deferredViewerPageSources)) {
+    const deferred = viewerPages.filter(page => page.fileName.startsWith('deferred/'))
+    expect(deferred.map(file => './' + file.fileName).sort()).toEqual(Object.keys(deferredFiles).sort())
+    for (const file of deferred) {
+      const { fileName: sourceName, text: source } = file
       expect(source, `${sourceName} should expose conservative deferred copy`).toMatch(/deferred|unavailable|not available|read-only/i)
       expect(source, `${sourceName} must not hardcode unsafe run-scoped route templates`).not.toMatch(forbiddenUnsafeRunTemplates)
-      expectNoRunScopedProductionImports(sourceName, source)
+      expectNoRunScopedProductionImports(file)
     }
   })
 
   it('keeps top-level target pages from importing completed run-scoped production modules directly', () => {
-    for (const [sourceName, source] of Object.entries(topLevelAndDeferredViewerSources)) {
-      expectNoRunScopedProductionImports(sourceName, source)
-    }
+    expectRankingHelper('currentOfficialRanking.ts', currentOfficialRankingSource)
+    expectRankingHelper('rankingHistoryBrowsing.ts', rankingHistoryBrowsingSource)
+    expectRankingHelper('rankingSnapshotDetailBrowsing.ts', rankingDetailSource)
+    for (const file of viewerPages) expectNoRunScopedProductionImports(file)
   })
 
   it('keeps this guard scoped away from run-scoped production module inspection', () => {

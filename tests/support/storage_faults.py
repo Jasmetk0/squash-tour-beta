@@ -19,7 +19,7 @@ from pathlib import Path
 from sqlalchemy import event
 
 from tests.support.sqlite_reader import read_only_database
-from tests.support.sqlite_seed import SQLiteSeed
+from tests.support.sqlite_seed import SQLiteSeed, _require_standalone
 
 UNLIMITED_PAGES = 4294967294
 
@@ -98,18 +98,33 @@ def _check_storage_seed(connection):
         raise AssertionError("SQLite fault injection requires a compacted database")
 
 
+def _open_copy(target: Path):
+    return closing(sqlite3.connect(target.resolve(strict=True).as_uri() + "?mode=rw", uri=True))
+
+
+def _backup_live(source: Path, target: Path) -> None:
+    # A per-test Working Draft may have committed pages in its WAL. Never
+    # create a missing origin or overwrite evidence from an earlier attempt.
+    with read_only_database(source) as origin:
+        if origin.execute("PRAGMA page_count").fetchone() == (0,):
+            raise ValueError("Empty SQLite fault source")
+        _require_standalone(target)
+        with target.open("xb"):
+            pass
+        _require_standalone(target)
+        with _open_copy(target) as copy:
+            origin.backup(copy)
+
+
 def compact_copy(source: Path | SQLiteSeed, target: Path) -> None:
     """Copy and compact every private fault target so writes must grow the file."""
+    target = Path(target)
     if isinstance(source, SQLiteSeed):
-        target = Path(target)
         source.clone(target)
-        connection = sqlite3.connect(target.resolve(strict=True).as_uri() + "?mode=rw", uri=True)
     else:
-        # Unsaved and other per-test inputs can still have a live WAL.
-        with closing(sqlite3.connect(source)) as origin, closing(sqlite3.connect(target)) as copy:
-            origin.backup(copy)
-        connection = sqlite3.connect(target)
-    with closing(connection):
+        _backup_live(source, target)
+    _require_standalone(target)
+    with _open_copy(target) as connection:
         connection.execute("VACUUM")
         if isinstance(source, SQLiteSeed):
             _check_storage_seed(connection)

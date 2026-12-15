@@ -30,6 +30,7 @@ from tests.api.gen2_season_pair import (
 from tests.api.gen2_season_ranking import (
     check_publication,
     check_republished,
+    check_saved_evidence,
     ranking_chain,
 )
 from tests.api.test_calendar_global_slots import copy_database
@@ -157,6 +158,7 @@ def _compare_restored(restored, target):
             assert actual[key] == expected[key], key
         assert actual["edition_evidence"] == expected["edition_evidence"]
         assert actual["contributions"] == expected["contributions"]
+        check_saved_evidence(expected, actual)
 
 
 def _continue_from_week5(pair, target, new_heads, completed):

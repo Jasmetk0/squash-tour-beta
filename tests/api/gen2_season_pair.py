@@ -20,6 +20,7 @@ from tests.api.gen2_season_awards import (
     check_rallies,
 )
 from tests.api.gen2_season_ranking import (
+    check_award_sources,
     check_confirmation,
     check_publication,
     check_saved_evidence,
@@ -369,6 +370,8 @@ def _verify_checkpoint(runtime, content, edition_evidence):
         # Full replay inputs, rallies, results and provenance, beyond UI evidence.
         assert runtime.match_detail(match["match_id"]).model_dump(mode="json") == match
     check_rallies(matches, edition_evidence)
+    editions = content["calendar_tour_authority"]["state"]["editions"]
+    check_award_sources(cp["state"]["events"], editions, edition_evidence)
     return report, len(matches)
 
 

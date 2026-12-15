@@ -14,7 +14,7 @@ POLICY = {
 
 def _encode(value):
     # JSON numbers and booleans must remain distinct even if Python considers them equal.
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
 def fingerprint(value):
@@ -25,11 +25,55 @@ def _same(actual, expected, field):
     assert _encode(actual) == _encode(expected), field
 
 
+def _require_award(row):
+    assert row["ranked"] is True
+    assert type(row["main_points"]) is int
+    assert type(row["qualification_points"]) is int
+    assert type(row["validity_weeks"]) is int
+    _same(row["completed_week"], {"season_index": 0, "week": 4}, "completion")
+    _same(row["first_publication_week"], {"season_index": 0, "week": 5}, "first publication")
+
+
 def _results(view, edition):
     evidence = view["edition_evidence"][edition]["results"]
     assert len(evidence) == 4 and len({row["player_id"] for row in evidence}) == 4
     assert all(row["edition_id"] == edition for row in evidence)
+    for row in evidence:
+        _require_award(row)
     return [{key: value for key, value in row.items() if key != "stage"} for row in evidence]
+
+
+def _check_sources(event, authority, rows):
+    # Rebuild the input of the ranking source hash from the played event,
+    # including matches and prepared awards. Do not copy it from the ranking.
+    source = {key: fingerprint(authority[key]) for key in ("edition", "field", "draw")}
+    source["played"] = fingerprint(event)
+    assert source["played"] == authority["tournament_fingerprint"]
+    awards = {award["player_id"]: award for award in event["prepared_awards"]}
+    assert len(awards) == len(event["prepared_awards"]) == len(rows) == 4
+    assert set(awards) == {row["player_id"] for row in rows}
+    for row in rows:
+        award = awards[row["player_id"]]
+        assert row["stage"] == award["reached_stage"]
+        assert row["main_points"] == award["main_points"]
+        assert row["source_fingerprint"] == fingerprint(dict(source, award=award))
+
+
+def check_award_sources(events, editions, evidence):
+    """Use the sporting projection of the two Saved slots, before the ranking calculation."""
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        completed_tournaments,
+    )
+
+    slots = [event for event in events if event["schema_version"] == "calendar_global_slot.v1"]
+    assert [slot["number"] for slot in slots] == [4, 5]
+    played = completed_tournaments(tuple(GlobalSlot.model_validate_json(_encode(slot)) for slot in slots))
+    assert tuple(event.tournament_id for event in played) == EDITIONS
+    saved = {item["edition"]["edition_id"]: item for item in editions}
+    for event in played:
+        name = event.tournament_id
+        _check_sources(event.model_dump(mode="json"), saved[name], evidence[name]["results"])
 
 
 def _contributions(results, status):
@@ -169,9 +213,24 @@ def _check_event(saved, target, command_id, digest):
     assert transition["ranking_fingerprint"] == event["ranking_fingerprint"] == digest
 
 
+def _check_source_week(source, step, week):
+    previous = {(0, 5): 4, (0, 6): 5, (1, 1): 6}
+    prior = {"season_index": 0, "week": previous[week["season_index"], week["week"]]}
+    expected = dict(prior, calendar=source["run_calendar"])
+    _same(source["state"]["week"], expected, "source week")
+    _same(source["state"]["rankings"][-1]["week"], prior, "previous ranking week")
+    _same(step.preview["week"], expected, "preview week")
+    _same(step.preview["impact"]["completed_week"], expected, "preview completion")
+    _same(step.result["impact"]["completed_week"], expected, "result completion")
+    transition = step.saved["state"]["transitions"][-1]
+    _same(transition["completed_week"], expected, "Saved completion")
+
+
 def check_publication(before, steps, command_id, week):
     """Use the verified earlier awards even after L5 prunes the active editions."""
     for source, step in zip(before, steps, strict=True):
+        _check_source_week(source, step, week)
+        _same(step.saved["edition_evidence"], source["edition_evidence"], "publication awards")
         results = [row for eid in EDITIONS for row in _results(source, eid)]
         players = _players(source, results)
         expected = _snapshot(source, week, players, results)
@@ -190,7 +249,8 @@ def check_publication(before, steps, command_id, week):
 
 def check_saved_evidence(draft, saved):
     _same(saved["contributions"], draft["contributions"], "Saved contributions")
-    for field in ("rankings", "transitions"):
+    _same(saved["edition_evidence"], draft["edition_evidence"], "Saved awards")
+    for field in ("week", "rankings", "transitions"):
         _same(saved["state"][field], draft["state"][field], "Saved " + field)
 
 

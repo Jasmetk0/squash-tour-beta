@@ -45,6 +45,91 @@ def test_audit_rejects_a_missing_root_and_each_same_count_earth_case_replacement
             audit(changed)
 
 
+def planned():
+    nodes = [EARTH_AUDIT + "::" + case for case in sorted(REQUIRED_EARTH_CASES)]
+    runner = CriticalPartition(partition=0, partitions=1, audit=True)
+    runner.pytest_collection_finish(SimpleNamespace(items=[SimpleNamespace(nodeid=n) for n in nodes]))
+    return runner
+
+
+@pytest.mark.parametrize("damage", ["remove", "order", "rename", "replace"])
+def test_a_late_collection_hook_cannot_change_a_published_plan(damage):
+    runner = planned()
+    items = runner.session.items
+    runner.pytest_runtestloop(runner.session)
+    if damage == "remove":
+        items.pop()
+    elif damage == "order":
+        items.reverse()
+    elif damage == "rename":
+        items[-1].nodeid = EARTH_AUDIT + "::test_substituted"
+    else:
+        items[-1] = SimpleNamespace(nodeid=items[-1].nodeid)
+    with pytest.raises(RuntimeError, match="after planning"):
+        runner.pytest_runtestloop(runner.session)
+    with pytest.raises(RuntimeError, match="after planning"):
+        runner.checked_result(pytest.ExitCode.OK, None)
+
+
+def test_partial_or_mismatched_selection_cannot_publish_even_if_items_are_restored(tmp_path):
+    runner = planned()
+    event = {"kind": "selection", "node_ids": runner.planned_ids}
+    path = tmp_path / "events.jsonl"
+    path.write_text(json.dumps(event) + "\n", encoding="utf-8")
+    assert runner.checked_result(pytest.ExitCode.OK, tmp_path) == 0
+    assert runner.checked_result(pytest.ExitCode.NO_TESTS_COLLECTED, tmp_path) == 5
+    for bad in ([], [event, event], [event | {"node_ids": runner.planned_ids[::-1]}]):
+        path.write_text("".join(json.dumps(row) + "\n" for row in bad), encoding="utf-8")
+        with pytest.raises(RuntimeError, match="Recorded selection"):
+            runner.checked_result(pytest.ExitCode.OK, tmp_path)
+
+
+def test_empty_partition_and_missing_planner_are_distinct():
+    runner = CriticalPartition(partition=1, partitions=2, audit=False)
+    with pytest.raises(RuntimeError, match="did not receive"):
+        runner.checked_result(pytest.ExitCode.OK, None)
+    assert runner.checked_result(pytest.ExitCode.TESTS_FAILED, None) == 1
+    hook = SimpleNamespace(pytest_deselected=lambda **_: None)
+    session = SimpleNamespace(items=[SimpleNamespace(nodeid="a::x")], config=SimpleNamespace(hook=hook))
+    runner.pytest_collection_finish(session)
+    assert runner.selection_size == 1 and not session.items
+    assert runner.checked_result(pytest.ExitCode.NO_TESTS_COLLECTED, None) == 0
+
+
+def test_planned_item_must_start_once_in_the_same_order():
+    hook = SimpleNamespace(pytest_deselected=lambda **_: None)
+    items = [SimpleNamespace(nodeid="a::one"), SimpleNamespace(nodeid="a::two")]
+    session = SimpleNamespace(items=items, config=SimpleNamespace(hook=hook))
+    runner = CriticalPartition(partition=0, partitions=1, audit=False)
+    runner.pytest_collection_finish(session)
+    runner.pytest_runtestloop(session)
+    with pytest.raises(RuntimeError, match="Incomplete critical"):
+        runner.checked_result(pytest.ExitCode.OK, None)
+    with pytest.raises(RuntimeError, match="planned items"):
+        runner.pytest_runtest_protocol(items[1])
+    items[0].nodeid = "a::replacement"
+    with pytest.raises(RuntimeError, match="planned IDs"):
+        runner.pytest_runtest_protocol(items[0])
+    items[0].nodeid = "a::one"
+    for item in items:
+        runner.pytest_runtest_protocol(item)
+    assert runner.checked_result(pytest.ExitCode.OK, None) == 0
+    with pytest.raises(RuntimeError, match="planned items"):
+        runner.pytest_runtest_protocol(items[-1])
+
+
+def test_duplicate_ids_and_no_original_collection_are_failures():
+    hook = SimpleNamespace(pytest_deselected=lambda **_: None)
+    session = SimpleNamespace(items=[], config=SimpleNamespace(hook=hook))
+    runner = CriticalPartition(partition=0, partitions=1, audit=False)
+    runner.pytest_collection_finish(session)
+    with pytest.raises(RuntimeError, match="Empty original"):
+        runner.checked_result(pytest.ExitCode.NO_TESTS_COLLECTED, None)
+    session.items.extend([SimpleNamespace(nodeid="a::one")] * 2)
+    with pytest.raises(RuntimeError, match="Duplicate critical"):
+        runner.pytest_collection_finish(session)
+
+
 def test_reviewed_cost_hints_round_trip(tmp_path):
     hints = {"tests/api.py": (2, 1.125, module_ids_digest(["tests/api.py::test[ž]", "tests/api.py::test[0]"]))}
     path = tmp_path / "weights.json"

@@ -222,10 +222,30 @@ class CriticalPartition:
         self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
+        self.session = None
+        self.planned_items = ()
+        self.planned_ids = ()
+        self.started = 0
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
+        allocation = self.plan(session)
+        self.session = session
+        self.planned_items = tuple(session.items)
+        if not self.audit:
+            group = allocation[self.partition]
+            self.planned_items = tuple(
+                item for item in session.items if item.nodeid.split("::", 1)[0] in group
+            )
+        self.planned_ids = tuple(item.nodeid for item in self.planned_items)
+        if not self.audit:
+            apply_partition(session, group)
+        self.verify_items()
+
+    def plan(self, session):
+        if len({item.nodeid for item in session.items}) != len(session.items):
+            raise RuntimeError("Duplicate critical test ID before planning")
         cases = defaultdict(list)
         for item in session.items:
             cases[item.nodeid.split("::", 1)[0]].append(item.nodeid)
@@ -244,8 +264,53 @@ class CriticalPartition:
         self.selection_size = len(session.items)
         self.partition_counts = totals
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
-        if not self.audit:
-            apply_partition(session, allocation[self.partition])
+        return allocation
+
+    def verify_items(self):
+        if self.session is None:
+            raise RuntimeError("The critical planner did not receive a selection")
+        items = self.session.items
+        if tuple(item.nodeid for item in items) != self.planned_ids:
+            raise RuntimeError("Critical cases or order changed after planning")
+        if any(old is not new for old, new in zip(self.planned_items, items)):
+            raise RuntimeError("Critical test item replaced after planning")
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtestloop(self, session):
+        # A later collection_finish hook could replace cases without changing
+        # the count. Detect drift before pytest starts any expensive work.
+        self.verify_items()
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtest_protocol(self, item):
+        # Also defend against temporary replacement inside the test loop.
+        if self.started >= len(self.planned_items) or self.planned_items[self.started] is not item:
+            raise RuntimeError("Critical test execution differs from the planned items")
+        if item.nodeid != self.planned_ids[self.started]:
+            raise RuntimeError("Critical test execution differs from the planned IDs")
+        self.started += 1
+
+    def checked_result(self, status, telemetry_dir):
+        if status not in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED):
+            return int(status)
+        self.verify_items()
+        if not self.selection_size:
+            raise RuntimeError("Empty original critical selection")
+        if self.started != (0 if self.audit else len(self.planned_items)):
+            raise RuntimeError("Incomplete critical execution")
+        if telemetry_dir is not None:
+            verify_recorded_ids(telemetry_dir, self.planned_ids)
+        # Only an intentionally empty partition may report no tests.
+        if status == pytest.ExitCode.NO_TESTS_COLLECTED and not self.audit and not self.planned_ids:
+            return 0
+        return int(status)
+
+
+def verify_recorded_ids(directory, planned_ids):
+    with (directory / "events.jsonl").open(encoding="utf-8") as events:
+        selections = [tuple(row["node_ids"]) for row in map(json.loads, events) if row["kind"] == "selection"]
+    if selections != [planned_ids]:
+        raise RuntimeError("Recorded selection differs from the critical plan")
 
 
 def apply_partition(session: pytest.Session, modules: set[str]) -> None:
@@ -300,11 +365,9 @@ def main() -> int:
             audit=args.audit,
         )
         result = telemetry.run(pytest_args, plugins=[plugin])
+    result = plugin.checked_result(result, args.telemetry_dir)
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
-    if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:
-        # Keep pytest's no-tests error for an empty original selection.
-        return 0
     return int(result)
 
 

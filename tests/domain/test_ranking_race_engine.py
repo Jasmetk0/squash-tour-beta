@@ -304,13 +304,8 @@ def test_point_awards_infer_round_based_finishes_when_rounds_are_provided() -> N
     assert finishes[("p15", "ROUND_OF_16")] == 270
 
 
-@pytest.mark.pr_critical
-def test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results() -> None:
-    # This read-only report has its own default. Official Ranking uses a separate policy.
-    engine = RankingRaceEngine(
-        point_distributions_by_ref={"cup": {"champion": 100, "finalist": 60}},
-    )
-    tournaments = [
+def _season_with_one_final_loss() -> list[CompletedTournamentPointsInput]:
+    return [
         _tournament(
             event_id=f"cup-{week}", season=2027, week=week, point_distribution_ref="cup",
             placements=[
@@ -320,8 +315,15 @@ def test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results(
         for week in range(1, 14)
     ]
 
+
+@pytest.mark.pr_critical
+def test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results() -> None:
+    # This read-only report has its own default. Official Ranking uses a separate policy.
+    engine = RankingRaceEngine(
+        point_distributions_by_ref={"cup": {"champion": 100, "finalist": 60}},
+    )
     report = engine.build_report(
-        completed_tournaments=tournaments, as_of_season=2027, as_of_week=13,
+        completed_tournaments=_season_with_one_final_loss(), as_of_season=2027, as_of_week=13,
         target_season=2027,
     )
 
@@ -329,13 +331,14 @@ def test_legacy_report_counts_the_best_twelve_and_keeps_all_season_race_results(
     assert report.ranking.best_of_results == 12
     assert (ranking.counted_results, ranking.ranking_points) == (12, 1200)
     assert len(ranking.contributions) == 13
-    assert {c.event_id for c in ranking.contributions if c.counted_in_best_12} == {
-        f"cup-{week}" for week in range(1, 14) if week != 7
-    }
+    all_events = {f"cup-{week}" for week in range(1, 14)}
+    counted = {c.event_id for c in ranking.contributions if c.counted_in_best_12}
+    assert counted == all_events - {"cup-7"}
     assert [
         (c.event_id, c.active_in_rolling_window, c.counted_in_race)
         for c in ranking.contributions if not c.counted_in_best_12
     ] == [("cup-7", True, True)]
     race = report.race.standings[0]
     assert (race.counted_results, race.race_points) == (13, 1260)
-    assert {c.event_id for c in race.contributions} == {f"cup-{week}" for week in range(1, 14)}
+    assert len(race.contributions) == 13
+    assert {c.event_id for c in race.contributions} == all_events

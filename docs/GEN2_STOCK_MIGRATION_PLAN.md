@@ -403,12 +403,12 @@ rejection. This remains a scoped pilot, not ordinary Admin routing or a
 new eligibility/points policy.
 
 
-### Initial absence epoch for a late first prospect-source Save (unverified candidate)
+### Initial absence epoch for a late first prospect-source Save (focused acceptance)
 
 A Saved global v5 Tour may have actual history before the first explicitly
 signed Run prospect source. Its earlier birth events used the existing
 in-memory empty source identity, not a persisted v1 source spanning all
-ordinals. The proposed v3 source-epoch format stores exactly one explicit
+ordinals. The v3 source-epoch format stores exactly one explicit
 null absence marker at ordinal zero and canonical immutable v1 snapshots
 only from the first authenticated next ordinal onward. Reconstruct the
 same historical empty-source fingerprint for that interval. First sources
@@ -420,9 +420,32 @@ A missing old source can extend only to the explicit absence epoch;
 downgrade, forged/reordered marker, and retroactive birth are rejected.
 Do not enable Restore of a pre-source Saved target that existing
 shared-Run source checks already refuse. Native fork source-publication
-remains unsupported. The prepared separate generated four-week HTTP
-oracle signs after actual W2–W4 Tour transitions and six matches; it
-must preserve old hashes and show the next-season birth after migration
-through the existing scoped Gen II chain and cold read. Until the new
-test and existing unit checks actually pass, this is a review candidate,
-not accepted behavior.
+remains unsupported. The separate generated four-week HTTP oracle signs after actual W2–W4
+Tour transitions and six matches, preserves the old hashes, and proves
+the next-season birth after migration through the scoped Gen II chain
+and cold read. Focused source-epoch units and actual HTTP test passed in
+[49848621212](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49848621212)
+on exact diagnostic `31cb338bd4c5954549868c1c2a7752bab749385e`; the latter
+took 364.32 s and preserved the six matches. This verifies the synthetic
+late-first-source boundary, not the protected actual FAX W6 acceptance.
+
+
+### Scoped Saved Viewer Tour projection (focused acceptance)
+
+The stock Viewer and separately authenticated native Gen II chain now use
+one read-only Saved Tour publication projection. The local scoped GET
+`/viewer/runs/{run_id}/calendar-tour` supports the same historical ordinal
+and DTO as stock; it authenticates the current HEAD/root and pending tail
+but projects only the immutable Saved runtime. It refuses to publish a
+foreign Viewer Branch, does not select or mutate Viewer, and retains the
+existing loopback Host/Origin and capability boundary. The normal product
+router and non-fork Gen II pilot remain unchanged.
+
+[49850329917](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49850329917)
+completed SUCCESS on exact diagnostic `208d932db870b70a3d9a3a694d559787d7eddc43`.
+The real stock/Gen II S0W4→S1W1 HTTP test took 336.10 s, demonstrating
+Saved ordinal 3 during a dirty transition, ordinal 4 only after Save,
+historical equality, future/foreign/unauthorized rejection, cold reopen
+and unchanged read rows/source inputs. The existing two-week stock Viewer
+regression also passed. Scoped career-record and season-summary publication,
+ordinary product UI/selection and protected FAX W6 remain separate gates.

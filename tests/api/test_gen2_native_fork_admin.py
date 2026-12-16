@@ -16,7 +16,7 @@ from beta_engine.domain.run_revisions import saved_revision_content_hash, saved_
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text
-from beta_engine.experiment_gen2.native_fork_chain import MULTI_STEP_SCHEMA, inspect_native_chain, save_native_chain_draft
+from beta_engine.experiment_gen2.native_fork_chain import MULTI_STEP_SCHEMA, inspect_native_chain, save_native_chain_draft, restore_native_chain
 from beta_engine.experiment_gen2.l5store import L5Store, digest_text
 from beta_engine.experiment_gen2.native_fork_staging import _get_record
 from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
@@ -69,7 +69,8 @@ def _serve(path, args, current, tail, capability, *, with_process=False, crash_a
         # The production CLI intentionally strips G2_* at supported runtime
         # configuration. Use the existing test-only post-config injection
         # convention in a disposable child, never a production CLI override.
-        assert crash_at in {"native_chain_save_before_commit", "native_chain_save_after_commit"}
+        assert crash_at in {"native_chain_save_before_commit", "native_chain_save_after_commit",
+                            "native_chain_restore_before_commit", "native_chain_restore_after_commit"}
         pins = dict(zip(args[::2], args[1::2], strict=True))
         settings = {"run_id": pins["--run"], "branch_id": pins["--branch"],
                     "expected_head": pins["--saved-head"], "expected_content_hash": pins["--source-content-hash"],
@@ -849,3 +850,177 @@ def test_native_fork_admin_http_save_intent_crash_recovery(tmp_path, monkeypatch
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_SAVE_INTENT_PASS", "precommit-91", "postcommit-91",
           len(matches), sr["draft_version"], planned_root, flush=True)
+
+
+def test_native_fork_admin_http_restore_intent_crash_recovery(tmp_path, monkeypatch):
+    """Retain the exact future Restore root/checkpoint before touching HEAD."""
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "source.sqlite", "staged.sqlite", "native.sqlite", "oracle.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready(stock, 52, population=8)
+        execute(stock, command(inspect(stock), "next-match", name="original-partial"))
+        source_head = save_tour(stock)["revision_id"]
+        branch = fork(stock, source_head, name="Native retained Restore intent")["branch_id"]
+        tour = Tour(stock, branch)
+        tour.execute("next-match", "fork-partial")
+        head = tour.save()["revision_id"]
+        record = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, record)
+        cmd = command(initial, "next-slot", name="restore-intent-slot")
+        assert len(before) == 2 and initial["saved"]
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", record.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope = {"run_id": "run", "branch_id": branch, "expected_head": head,
+             "expected_content_hash": record.content_hash, "expected_root": stage["root"]}
+    prefix = f"/admin/runs/run/branches/{branch}/calendar-tour/native-fork"
+    capability, nonce = secrets.token_hex(32), secrets.token_hex(32)
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        status, preview = _request("POST", tour.url + "/preview", cmd)
+        assert status == 200
+        commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        status, result = _request("POST", tour.url + "/execute", commit)
+        assert status == 201
+        stock_saved = tour.save()
+        stock_repo = stock.app.state.runtime.repository
+        stock_saved_record = stock_repo.get_branch_saved_revision(revision_id=stock_saved["revision_id"])
+        matches = _matches(stock_repo, stock_saved_record)
+        path = stock.base_url + f"/run-containers/run/branches/{branch}/saved-revisions/{head}"
+        status, stock_review = _request("GET", path + "/restore-preflight")
+        assert status == 200 and stock_review["can_restore"]
+        status, stock_restore = _request("POST", path + "/restore", {
+            "expected_head_saved_revision_id": stock_review["saved_head_revision_id"],
+            "expected_draft_version": stock_review["draft_version"],
+            "expected_current_viewer_branch_id": stock_review["current_viewer_branch_id"],
+            "explicit_confirmation": True,
+        })
+        assert status == 201
+        stock_restored = stock_repo.get_branch_saved_revision(revision_id=stock_restore["saved_revision"]["revision_id"])
+        stock_view = tour.view()
+        with stock_repo._session_factory() as session:
+            audit_row = session.get(BranchRevisionAuditEventModel, stock_restore["audit_event_id"])
+            cp_row = session.get(BranchSavedRevisionCheckpointModel, stock_restore["safety_checkpoint"]["checkpoint_id"])
+            audit = {key: getattr(audit_row, key) for key in
+                     ("audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
+            audit["payload"] = json.loads(audit_row.payload_json)
+            checkpoint = {key: getattr(cp_row, key) for key in (
+                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
+                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
+                "content_hash_algorithm", "content_hash")}
+    assert len(matches) == 4
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    with _serve(native, args, current, GENESIS, capability) as base:
+        url = base + prefix
+        clean = call("GET", url, 200)
+        assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        dirty = call("GET", url, 200)
+        saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
+        sr = saved["report"]
+        assert sr["matches"] == matches and sr["verified_revisions"] == 2
+        target_path = url + f"/saved-revisions/{head}"
+        review = call("GET", target_path + "/restore-preflight", 200, snapshot=saved["snapshot"])
+        assert review["can_restore"] and review["target_root"] == current[1]
+        assert review["draft_id"] == checkpoint["draft_id"] and review["draft_version"] == stock_review["draft_version"]
+        request_intent = {**review["review"], "nonce": nonce}
+        rows = _rows(native)
+        plan = call("POST", target_path + "/restore-intent", 200, body=request_intent, snapshot=saved["snapshot"])
+        assert plan["schema_version"] == "gen2_native_fork_restore_intent.v1"
+        assert call("POST", target_path + "/restore-intent", 200, body=request_intent, snapshot=saved["snapshot"]) == plan
+        alternate = call("POST", target_path + "/restore-intent", 200,
+                         body={**request_intent, "nonce": secrets.token_hex(32)}, snapshot=saved["snapshot"])
+        assert alternate["intent"]["expected_new_root"] != plan["intent"]["expected_new_root"]
+        call("POST", target_path + "/restore-intent", 409,
+             body={**request_intent, "expected_target_root": "0"*64}, snapshot=saved["snapshot"])
+        reviewed = {**plan["intent"], "explicit_confirmation": True}
+        call("POST", target_path + "/restore-intent/commit", 409,
+             body={**reviewed, "explicit_confirmation": False}, snapshot=saved["snapshot"])
+        call("POST", target_path + "/restore-intent/commit", 409,
+             body={**reviewed, "expected_new_root": "0"*64}, snapshot=saved["snapshot"])
+        call("POST", target_path + "/restore-intent/commit", 409, body=reviewed, snapshot=clean["snapshot"])
+        assert _rows(native) == rows
+    planned_head, planned_root = reviewed["expected_new_head"], reviewed["expected_new_root"]
+    assert plan["expected_new_draft_version"] == stock_view["draft_version"]
+    summary = {**stock_restored.change_summary, "previous_head_revision_id": sr["saved_head"]}
+    assert plan["expected_stock_content_hash"] == _translated_hash(
+        stock_restored, revision_id=planned_head, parent_revision_id=sr["saved_head"], change_summary=summary)
+    binding = ["gen2_native_fork_restore_intent.v1", saved["snapshot"], head, nonce]
+    planned_checkpoint = "gen2-native-checkpoint-" + canonical_hash([binding, "checkpoint"])
+    planned_audit = "gen2-native-audit-" + canonical_hash([binding, "audit"])
+    expected_checkpoint = {**checkpoint, "checkpoint_id": planned_checkpoint, "saved_revision_id": sr["saved_head"],
+                           "restore_saved_revision_id": planned_head}
+    inputs = {k: v for k, v in expected_checkpoint.items() if k not in {"content_hash_algorithm", "content_hash"}}
+    expected_checkpoint["content_hash"] = saved_revision_checkpoint_content_hash(**inputs)
+    assert plan["expected_safety_checkpoint_hash"] == expected_checkpoint["content_hash"]
+    old_pins = (sr["saved_head"], sr["saved_root"])
+    old_scope = {**scope, "expected_current_head": old_pins[0], "expected_current_root": old_pins[1]}
+    planned_scope = {**scope, "expected_current_head": planned_head, "expected_current_root": planned_root}
+    with pytest.raises(G2ConflictError, match="intent root"):
+        restore_native_chain(
+            native, target_saved_head=head, expected_draft_version=reviewed["expected_draft_version"],
+            expected_current_viewer_branch_id=reviewed["expected_current_viewer_branch_id"], explicit_confirmation=True,
+            restore_revision_id=planned_head, checkpoint_id=planned_checkpoint, audit_event_id=planned_audit,
+            expected_new_root="0"*64, **old_scope)
+    assert _rows(native) == rows
+
+    precommit = tmp_path / "precommit-restore.sqlite"
+    shutil.copyfile(native, precommit)
+    with _serve(precommit, args, old_pins, GENESIS, capability, with_process=True,
+                crash_at="native_chain_restore_before_commit") as (base, child):
+        with pytest.raises(OSError):
+            call("POST", base + prefix + f"/saved-revisions/{head}/restore-intent/commit", 201,
+                 body=reviewed, snapshot=saved["snapshot"])
+        assert child.wait(timeout=10) == 91
+    assert inspect_native_chain(precommit, expected_tail=GENESIS, **old_scope) == sr
+    assert _rows(precommit) == rows
+    with pytest.raises(ValueError, match="external review anchor"):
+        inspect_native_chain(precommit, expected_tail=GENESIS, **planned_scope)
+
+    with _serve(native, args, old_pins, GENESIS, capability, with_process=True,
+                crash_at="native_chain_restore_after_commit") as (base, child):
+        with pytest.raises(OSError):
+            call("POST", base + prefix + f"/saved-revisions/{head}/restore-intent/commit", 201,
+                 body=reviewed, snapshot=saved["snapshot"])
+        assert child.wait(timeout=10) == 91
+    with pytest.raises(ValueError, match="external review anchor"):
+        inspect_native_chain(native, expected_tail=GENESIS, **old_scope)
+    with _serve(native, args, (planned_head, planned_root), GENESIS, capability) as base:
+        url = base + prefix
+        rr = call("GET", url, 200)["report"]
+        assert rr["saved_head"] == planned_head and rr["saved_root"] == planned_root
+        assert rr["stock_content_hash"] == plan["expected_stock_content_hash"]
+        assert rr["draft_version"] == stock_view["draft_version"]
+        assert rr["tour_fingerprint"] == stock_view["tour_fingerprint"]
+        assert rr["matches"] == before and rr["previous_matches"] == matches and rr["verified_revisions"] == 3
+        assert rr["safety_checkpoint"] == expected_checkpoint
+        assert rr["audit_event"] == {**audit, "audit_event_id": planned_audit,
+                                     "saved_revision_id": planned_head, "payload": summary}
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, rr["record_root"])
+            assert actual.payload == stock_restored.payload and actual.change_summary == summary
+            assert store.revision_root(head) == current[1]
+            assert store.revision_root(sr["saved_head"]) == sr["saved_root"]
+            assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (3,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (2,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (1,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert call("GET", url + "/inspection", 200) == {**stock_view, "saved_head_revision_id": planned_head}
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_RESTORE_INTENT_PASS", "precommit-91", "postcommit-91",
+          len(matches), len(before), rr["draft_version"], planned_root, expected_checkpoint["content_hash"], flush=True)

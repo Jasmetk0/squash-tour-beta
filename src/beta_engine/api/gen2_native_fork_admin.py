@@ -25,7 +25,8 @@ from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, read_native_chain_projection, prepare_native_chain_next_match, prepare_native_chain_next_slot,
     prepare_native_chain_week_command, execute_native_chain_next_match,
     execute_native_chain_next_slot, execute_native_chain_week_command,
-    save_native_chain_draft, preview_native_chain_save_intent, preview_native_chain_restore, restore_native_chain,
+    save_native_chain_draft, preview_native_chain_save_intent, preview_native_chain_restore,
+    preview_native_chain_restore_intent, restore_native_chain,
 )
 
 _ID = r"^[A-Za-z0-9._-]{1,128}$"
@@ -68,7 +69,7 @@ class NativeForkSaveIntentCommit(NativeForkSaveIntent):
     explicit_confirmation: StrictBool
 
 
-class NativeForkRestore(BaseModel):
+class NativeForkRestoreReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_head_revision_id: str = Field(pattern=_ID)
     expected_head_root: str = Field(pattern=_HASH)
@@ -76,6 +77,20 @@ class NativeForkRestore(BaseModel):
     expected_draft_version: int = Field(ge=0, strict=True)
     expected_current_viewer_branch_id: str = Field(pattern=_ID)
     expected_review_fingerprint: str = Field(pattern=_HASH)
+
+
+class NativeForkRestore(NativeForkRestoreReview):
+    explicit_confirmation: StrictBool
+
+
+class NativeForkRestoreIntent(NativeForkRestoreReview):
+    nonce: str = Field(pattern=_HASH)
+
+
+class NativeForkRestoreIntentCommit(NativeForkRestoreIntent):
+    expected_new_head: str = Field(pattern=_ID)
+    expected_new_root: str = Field(pattern=_HASH)
+    expected_intent_fingerprint: str = Field(pattern=_HASH)
     explicit_confirmation: StrictBool
 
 
@@ -328,6 +343,52 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     async def restore_preflight(request: Request, target_id: str):
         check_position(request)
         return reviewed_restore(target_id)
+
+    def restore_intent_ids(target, nonce):
+        binding = ["gen2_native_fork_restore_intent.v1", snapshot(), target, nonce]
+        return ("gen2-native-restore-" + canonical_hash([binding, "revision"]),
+                "gen2-native-checkpoint-" + canonical_hash([binding, "checkpoint"]),
+                "gen2-native-audit-" + canonical_hash([binding, "audit"]))
+
+    def reviewed_restore_intent(target, payload):
+        reviewed = reviewed_restore(target)
+        if payload.model_dump(include=set(NativeForkRestoreReview.model_fields)) != reviewed["review"]:
+            raise conflict(ValueError("Native Restore intent does not match the reviewed target"))
+        rid, checkpoint, audit = restore_intent_ids(target, payload.nonce)
+        plan = _safe_call(
+            preview_native_chain_restore_intent, path, target_saved_head=target,
+            expected_target_root=payload.expected_target_root, expected_draft_version=payload.expected_draft_version,
+            expected_current_viewer_branch_id=payload.expected_current_viewer_branch_id,
+            restore_revision_id=rid, checkpoint_id=checkpoint, audit_event_id=audit, **anchor())
+        intent = {**reviewed["review"], "nonce": payload.nonce, "expected_new_head": plan["saved_head"],
+                  "expected_new_root": plan["saved_root"]}
+        intent["expected_intent_fingerprint"] = canonical_hash([snapshot(), target, intent])
+        return {"schema_version": "gen2_native_fork_restore_intent.v1", "snapshot": snapshot(), "intent": intent,
+                "expected_new_draft_version": plan["draft_version"], "expected_stock_content_hash": plan["stock_content_hash"],
+                "expected_safety_checkpoint_hash": plan["safety_checkpoint_hash"]}
+
+    @app.post(restore_path + "/restore-intent")
+    async def restore_intent(request: Request, target_id: str, payload: NativeForkRestoreIntent):
+        check_position(request)
+        return reviewed_restore_intent(target_id, payload)
+
+    @app.post(restore_path + "/restore-intent/commit", status_code=201)
+    async def commit_restore_intent(request: Request, target_id: str, payload: NativeForkRestoreIntentCommit):
+        nonlocal current
+        check_position(request)
+        if not payload.explicit_confirmation:
+            raise conflict(ValueError("Restore intent requires explicit confirmation"))
+        review = reviewed_restore_intent(target_id, payload)
+        if payload.model_dump(exclude={"explicit_confirmation"}) != review["intent"]:
+            raise conflict(ValueError("Native Restore intent differs from the reviewed future root"))
+        rid, checkpoint, audit = restore_intent_ids(target_id, payload.nonce)
+        current = _safe_call(
+            restore_native_chain, path, target_saved_head=target_id,
+            expected_draft_version=payload.expected_draft_version,
+            expected_current_viewer_branch_id=payload.expected_current_viewer_branch_id,
+            explicit_confirmation=True, restore_revision_id=rid, checkpoint_id=checkpoint, audit_event_id=audit,
+            expected_new_root=payload.expected_new_root, **anchor())
+        return envelope("gen2_native_fork_restore_receipt.v1")
 
     @app.post(restore_path + "/restore", status_code=201)
     async def restore(request: Request, target_id: str, payload: NativeForkRestore):

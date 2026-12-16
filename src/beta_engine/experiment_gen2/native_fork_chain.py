@@ -549,9 +549,44 @@ def preview_native_chain_restore(path, *, expected_current_head, expected_curren
         return review
 
 
+def preview_native_chain_restore_intent(path, *, expected_current_head, expected_current_root, target_saved_head,
+                                        expected_target_root, expected_draft_version, expected_current_viewer_branch_id,
+                                        restore_revision_id, checkpoint_id, audit_event_id,
+                                        expected_file_identity=None, **scope):
+    """Cold, read-only derivation of the exact future Restore identity/root."""
+    with closing(_reader(path, scope, expected_file_identity)) as store:
+        store.db.execute("BEGIN")
+        state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
+        _pending_chain(store, state, expected_tail=GENESIS)
+        review = _restore_review(state, prior, history, target_saved_head, origin)
+        if (type(expected_draft_version) is not int or expected_draft_version != review["draft_version"]
+                or expected_current_viewer_branch_id != review["current_viewer_branch_id"]
+                or expected_target_root != review["target_root"]):
+            raise G2ConflictError("Native Restore intent review is stale")
+        _require_new_identity(store, scope, restore_revision_id)
+        if restore_revision_id in history or store.revision_root(restore_revision_id) is not None:
+            raise G2ConflictError("Native Restore revision ID already exists in history")
+        if store.db.execute("SELECT 1 FROM l5_native_fork_audit WHERE audit_event_id=?", (audit_event_id,)).fetchone():
+            raise G2ConflictError("Native Restore audit ID already exists in history")
+        if (_table_count(store.db, "l5_native_fork_restore_checkpoint") is not None
+                and store.db.execute("SELECT 1 FROM l5_native_fork_restore_checkpoint WHERE checkpoint_id=?",
+                                     (checkpoint_id,)).fetchone()):
+            raise G2ConflictError("Native Restore checkpoint ID already exists in history")
+        previous, _, _, _, parent_header, _ = state
+        header, report = _build_restore(
+            _HashOnlyProofSink(), (history[target_saved_head], parent_header, prior, previous), review,
+            restore_revision_id=restore_revision_id, checkpoint_id=checkpoint_id, audit_event_id=audit_event_id,
+            sequence=parent_header["sequence"] + 1, migration_root=prior["migration_root"])
+        store.assert_same_file()
+        return {"saved_head": report["saved_head"], "saved_root": report["saved_root"],
+                "draft_version": report["draft_version"], "stock_content_hash": header["stock_content_hash"],
+                "safety_checkpoint_hash": report["safety_checkpoint"]["content_hash"]}
+
+
 def restore_native_chain(path, *, expected_current_head, expected_current_root, target_saved_head,
                          expected_draft_version, expected_current_viewer_branch_id, explicit_confirmation,
-                         restore_revision_id, checkpoint_id, audit_event_id, expected_file_identity=None, **scope):
+                         restore_revision_id, checkpoint_id, audit_event_id, expected_new_root=None,
+                         expected_file_identity=None, **scope):
     if explicit_confirmation is not True:
         raise ValueError("Native Restore requires explicit confirmation")
     with closing(_writer(path, scope, expected_file_identity)) as store:
@@ -579,6 +614,8 @@ def restore_native_chain(path, *, expected_current_head, expected_current_root, 
                 store, (history[target_saved_head], parent_header, prior, previous), review,
                 restore_revision_id=restore_revision_id, checkpoint_id=checkpoint_id, audit_event_id=audit_event_id,
                 sequence=parent_header["sequence"] + 1, migration_root=prior["migration_root"])
+            if expected_new_root is not None and report["saved_root"] != expected_new_root:
+                raise G2ConflictError("Native Restore result differs from the externally retained intent root")
             db.execute("INSERT INTO l5_native_fork_restore_checkpoint VALUES (?,?,?,?,?)",
                        (checkpoint_id, previous.run_id, previous.branch_id, restore_revision_id, header["safety_checkpoint_root"]))
             db.execute("INSERT INTO l5_native_fork_audit VALUES (?,?,?,?,?)",
@@ -593,6 +630,7 @@ def restore_native_chain(path, *, expected_current_head, expected_current_root, 
             _fault("native_chain_restore_before_commit")
             store.assert_same_file()
             db.execute("COMMIT")
+            _fault("native_chain_restore_after_commit")
             return {**report, "verified_revisions": header["sequence"]}
         except BaseException:
             if db.in_transaction:

@@ -333,3 +333,18 @@ after SQLite COMMIT, without ever obtaining a post-commit receipt, verifies
 rollback or exact planned new root, compares stock Saved payload/hash/audit
 and proves no duplicate Save. Existing direct Save remains the preceding
 pilot contract; equivalent Restore intent is a separate next concern.
+
+
+### Externally retained native Restore intent candidate
+Symmetric explicit Restore intent preflight independently verifies the current
+clean head and earlier reachable owned target/root, unchanged Viewer and
+persistent draft identity/version. The existing immutable Restore builder and
+hash-only sink predict the exact new root, including the safety checkpoint and
+audit from distinct nonce-derived server identities. The caller retains the
+old and proposed new pins before commit. The write repeats the review and
+transactionally requires the identical proposed root. The separate small stock
+HTTP oracle compares the complete restored payload, stock content hash, audit
+and safety checkpoint; actual process death before/after COMMIT must preserve
+the old exact or precomputed new exact position without transport receipt.
+No Viewer changes, pre-migration ancestry, actual FAX checkpoint or ordinary
+Admin/browser integration is implied.

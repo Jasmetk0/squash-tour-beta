@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/phase9-gen2-native-fork-staging
+      - work/phase9-gen2-native-fork-staging-fixed
   workflow_dispatch:
 permissions:
   contents: read

@@ -213,5 +213,8 @@ def inspect_snapshot(path, run_id, *, capture=None):
             ],
         }
         report["plan_fingerprint"] = canonical_hash(report)
-        # Internal-only capture while authenticated records and the disposable\n        # repository are live. Normal plan callers still receive just the report.\n        return report if capture is None else capture(report, records)\n    finally:
+        # Internal-only capture while authenticated records and the disposable
+        # repository are live. Normal plan callers still receive just the report.
+        return report if capture is None else capture(report, records)
+    finally:
         stock.repository._engine.dispose()

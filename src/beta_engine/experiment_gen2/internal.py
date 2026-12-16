@@ -140,6 +140,18 @@ def main():
     plan.add_argument("source", type=Path)
     plan.add_argument("--run", required=True)
 
+    stage_fork = subcommands.add_parser("stage-fork-inputs", help="Stage exact stock fork inputs; NOT a playable migration.")
+    stage_fork.add_argument("source", type=Path)
+    stage_fork.add_argument("target", type=Path)
+    inspect_fork = subcommands.add_parser("inspect-fork-inputs", help="Read an externally anchored, unplayable fork input bundle.")
+    inspect_fork.add_argument("database", type=Path)
+    inspect_fork.add_argument("--root", required=True)
+    for command in (stage_fork, inspect_fork):
+        command.add_argument("--run", required=True)
+        command.add_argument("--branch", required=True)
+        command.add_argument("--saved-head", required=True)
+        command.add_argument("--source-content-hash", required=True)
+
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
@@ -162,6 +174,23 @@ def main():
                          branch_id=args.branch, expected_head=args.saved_head,
                          saved_draw_events=args.saved_draw or ())
         print(json.dumps(report, indent=2))
+        return
+
+    if args.action in {"stage-fork-inputs", "inspect-fork-inputs"}:
+        configure_internal_runtime()
+        from beta_engine.domain.run_packages import canonical_hash
+        from beta_engine.experiment_gen2.native_fork_staging import stage_stock_fork, open_staged_fork
+
+        scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
+                 "expected_content_hash": args.source_content_hash}
+        if args.action == "stage-fork-inputs":
+            print(json.dumps(stage_stock_fork(args.source, args.target, **scope), indent=2))
+        else:
+            view = open_staged_fork(args.database, expected_root=args.root, **scope)
+            print(json.dumps({"playable": False, "checkpoint_fingerprint": view.fingerprint,
+                              "matches": [{"match_id": m.match_id, "branch_id": m.branch_id,
+                                           "content_hash": canonical_hash(m.model_dump(mode="json"))}
+                                          for m in view.played_continuations]}, indent=2))
         return
 
     database = args.database.resolve(strict=True)

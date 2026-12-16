@@ -47,3 +47,26 @@ once per Saved revision. This is diagnostic metadata on the stable copy,
 not a serialization of playable Gen II state or a migration transaction.
 An additional generated eight-player test materially advances the source
 and the fork after a nested fork binds their historical revisions.
+
+## Physical input staging (not an operable Branch)
+`stage-fork-inputs SOURCE TARGET --run RUN --branch BRANCH --saved-head HEAD
+--source-content-hash HASH` authenticates a clean actual stock native fork
+on a consistent disposable copy and atomically stages only that fork's bound
+Saved inputs in the existing compressed content-addressed L5 blob store.
+Long stock and native fork authority components are partitioned into frames
+and referenced canonical elements/subcomponents; immutable parts can share
+one stored digest. Every complete stock Saved envelope hash is checked.
+
+The returned root must be retained independently; `inspect-fork-inputs TARGET
+--run RUN --branch BRANCH --saved-head HEAD --source-content-hash HASH --root ROOT`
+cold-reopens exact inputs, verifies their Saved hashes, dependency binding,
+and reconstructs the original-vs-owned competition match evidence without
+accessing stock SQLite. No normal L5 Branch, revision or Working Draft pointer
+is installed, so normal serving, Save, replay, global Viewer and execution
+remain unavailable. This is a staged input representation, not a complete
+lineage export, new trust anchor or supported product migration. The existing
+stock repository authenticity proof is required at capture. An independently
+anchored root, not merely a self-rehashed bundle, is required on reopen.
+The targeted synthetic fixture tests a real nested fork, independently advanced
+ancestors, exact unchanged historical match ownership and content hashes,
+source-independent cold read, and missing-source / wrong-root rejection.

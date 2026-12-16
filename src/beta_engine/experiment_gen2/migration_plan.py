@@ -94,7 +94,7 @@ def _fork_dependencies(revision, records, rows, manifests, visiting):
     return manifest, required
 
 
-def inspect_snapshot(path, run_id):
+def inspect_snapshot(path, run_id, *, capture=None):
     """Use actual stock repository verification on a disposable stable copy."""
     from beta_engine.api.deps import build_runtime
     from beta_engine.experiment_gen2.l2 import CP_KEY, TOUR_KEY
@@ -213,6 +213,5 @@ def inspect_snapshot(path, run_id):
             ],
         }
         report["plan_fingerprint"] = canonical_hash(report)
-        return report
-    finally:
+        # Internal-only capture while authenticated records and the disposable\n        # repository are live. Normal plan callers still receive just the report.\n        return report if capture is None else capture(report, records)\n    finally:
         stock.repository._engine.dispose()

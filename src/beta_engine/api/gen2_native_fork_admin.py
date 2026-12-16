@@ -25,7 +25,7 @@ from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, read_native_chain_projection, prepare_native_chain_next_match, prepare_native_chain_next_slot,
     prepare_native_chain_week_command, execute_native_chain_next_match,
     execute_native_chain_next_slot, execute_native_chain_week_command,
-    save_native_chain_draft, preview_native_chain_restore, restore_native_chain,
+    save_native_chain_draft, preview_native_chain_save_intent, preview_native_chain_restore, restore_native_chain,
 )
 
 _ID = r"^[A-Za-z0-9._-]{1,128}$"
@@ -55,6 +55,17 @@ class NativeForkSave(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_draft_version: int = Field(ge=0, strict=True)
     expected_calendar_tour_fingerprint: str = Field(pattern=_HASH)
+
+
+class NativeForkSaveIntent(NativeForkSave):
+    nonce: str = Field(pattern=_HASH)
+
+
+class NativeForkSaveIntentCommit(NativeForkSaveIntent):
+    expected_new_head: str = Field(pattern=_ID)
+    expected_new_root: str = Field(pattern=_HASH)
+    expected_intent_fingerprint: str = Field(pattern=_HASH)
+    explicit_confirmation: StrictBool
 
 
 class NativeForkRestore(BaseModel):
@@ -247,6 +258,53 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
             expected_viewer_branch_id=current["viewer_branch_id"],
             revision_id="gen2-native-saved-" + uuid4().hex,
             audit_event_id="gen2-native-audit-" + uuid4().hex, **anchor())
+        return envelope("gen2_native_fork_save_receipt.v1")
+
+    def save_intent_ids(nonce):
+        # The caller retains the random nonce externally; the server computes
+        # distinct scoped identities, never accepts raw caller revision IDs.
+        binding = ["gen2_native_fork_save_intent.v1", snapshot(), nonce]
+        return ("gen2-native-saved-" + canonical_hash([binding, "revision"]),
+                "gen2-native-audit-" + canonical_hash([binding, "audit"]))
+
+    def reviewed_save_intent(payload):
+        if current["draft_link"] == GENESIS:
+            raise conflict(ValueError("Save intent requires a confirmed Working Draft"))
+        revision_id, audit_event_id = save_intent_ids(payload.nonce)
+        plan = _safe_call(
+            preview_native_chain_save_intent, path, expected_tail=current["draft_link"],
+            expected_draft_version=payload.expected_draft_version,
+            expected_tour_fingerprint=payload.expected_calendar_tour_fingerprint,
+            expected_viewer_branch_id=current["viewer_branch_id"], revision_id=revision_id,
+            audit_event_id=audit_event_id, **anchor())
+        intent = {"nonce": payload.nonce, "expected_draft_version": payload.expected_draft_version,
+                  "expected_calendar_tour_fingerprint": payload.expected_calendar_tour_fingerprint,
+                  "expected_new_head": plan["saved_head"], "expected_new_root": plan["saved_root"]}
+        intent["expected_intent_fingerprint"] = canonical_hash([snapshot(), intent])
+        return {"schema_version": "gen2_native_fork_save_intent.v1", "snapshot": snapshot(), "intent": intent,
+                "expected_new_draft_version": plan["draft_version"], "expected_stock_content_hash": plan["stock_content_hash"]}
+
+    @app.post(prefix + "/save-intent")
+    async def save_intent(request: Request, payload: NativeForkSaveIntent):
+        check_position(request)
+        return reviewed_save_intent(payload)
+
+    @app.post(prefix + "/save-intent/commit", status_code=201)
+    async def commit_save_intent(request: Request, payload: NativeForkSaveIntentCommit):
+        nonlocal current
+        check_position(request)
+        if not payload.explicit_confirmation:
+            raise conflict(ValueError("Save intent requires explicit confirmation"))
+        review = reviewed_save_intent(payload)
+        if payload.model_dump(exclude={"explicit_confirmation"}) != review["intent"]:
+            raise conflict(ValueError("Native Save intent differs from the reviewed future root"))
+        revision_id, audit_event_id = save_intent_ids(payload.nonce)
+        current = _safe_call(
+            save_native_chain_draft, path, expected_tail=current["draft_link"],
+            expected_draft_version=payload.expected_draft_version,
+            expected_tour_fingerprint=payload.expected_calendar_tour_fingerprint,
+            expected_viewer_branch_id=current["viewer_branch_id"], revision_id=revision_id,
+            audit_event_id=audit_event_id, expected_new_root=payload.expected_new_root, **anchor())
         return envelope("gen2_native_fork_save_receipt.v1")
 
     def reviewed_restore(target):

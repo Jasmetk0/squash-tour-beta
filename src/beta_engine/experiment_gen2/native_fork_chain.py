@@ -453,9 +453,48 @@ def execute_native_chain_week_command(path, request_json, **scope):
                                  required_action=("confirm-result", "transition"), **scope)
 
 
+class _HashOnlyProofSink:
+    """Compute exactly the content addresses of a proposed Save, write nothing."""
+
+    @staticmethod
+    def put_blob(text):
+        return digest_text(text)
+
+
+def _require_save_review(state, steps, expected_draft_version, expected_tour_fingerprint):
+    if not steps:
+        raise G2ConflictError("Native continuation Save requires a confirmed Working Draft")
+    if (type(expected_draft_version) is not int or expected_draft_version != state[2] + len(steps)
+            or expected_tour_fingerprint != steps[-1][1]["tour_fingerprint"]):
+        raise G2ConflictError("Native continuation Save review is stale")
+
+
+def preview_native_chain_save_intent(path, *, expected_current_head, expected_current_root, expected_tail,
+                                     expected_draft_version, expected_tour_fingerprint, expected_viewer_branch_id,
+                                     revision_id, audit_event_id, expected_file_identity=None, **scope):
+    """Cold, read-only derivation of the exact future Saved identity/root."""
+    with closing(_reader(path, scope, expected_file_identity)) as store:
+        store.db.execute("BEGIN")
+        state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
+        _require_save_review(state, steps, expected_draft_version, expected_tour_fingerprint)
+        _require_new_identity(store, scope, revision_id)
+        if store.revision_root(revision_id) is not None:
+            raise G2ConflictError("Native continuation Save revision ID is already in history")
+        if (_table_count(store.db, "l5_native_fork_audit") is not None
+                and store.db.execute("SELECT 1 FROM l5_native_fork_audit WHERE audit_event_id=?", (audit_event_id,)).fetchone()):
+            raise G2ConflictError("Native continuation Save audit ID is already in history")
+        header, report = _build_chain_saved(
+            _HashOnlyProofSink(), state, steps, signed, revision_id=revision_id, audit_event_id=audit_event_id,
+            viewer=expected_viewer_branch_id, migration_root=prior["migration_root"])
+        store.assert_same_file()
+        return {"saved_head": report["saved_head"], "saved_root": report["saved_root"],
+                "draft_version": report["draft_version"], "stock_content_hash": header["stock_content_hash"]}
+
+
 def save_native_chain_draft(path, *, expected_current_head, expected_current_root, expected_tail,
                             expected_draft_version, expected_tour_fingerprint, expected_viewer_branch_id,
-                            revision_id, audit_event_id, expected_file_identity=None, **scope):
+                            revision_id, audit_event_id, expected_new_root=None, expected_file_identity=None, **scope):
     with closing(_writer(path, scope, expected_file_identity)) as store:
         db = store.db
         db.execute("BEGIN IMMEDIATE")
@@ -464,11 +503,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, version, _, _, parent_root = state
             steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
-            if not steps:
-                raise G2ConflictError("Native continuation Save requires a confirmed Working Draft")
-            if (type(expected_draft_version) is not int or expected_draft_version != version + len(steps)
-                    or expected_tour_fingerprint != steps[-1][1]["tour_fingerprint"]):
-                raise G2ConflictError("Native continuation Save review is stale")
+            _require_save_review(state, steps, expected_draft_version, expected_tour_fingerprint)
             _require_new_identity(store, scope, revision_id)
             if store.revision_root(revision_id) is not None:
                 raise G2ConflictError("Native continuation Save revision ID is already in history")
@@ -478,6 +513,8 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             header, report = _build_chain_saved(
                 store, state, steps, signed, revision_id=revision_id, audit_event_id=audit_event_id,
                 viewer=expected_viewer_branch_id, migration_root=prior["migration_root"])
+            if expected_new_root is not None and report["saved_root"] != expected_new_root:
+                raise G2ConflictError("Native Save result differs from the externally retained intent root")
             db.execute("INSERT INTO l5_native_fork_audit VALUES (?,?,?,?,?)",
                        (audit_event_id, previous.run_id, previous.branch_id, revision_id, header["audit_root"]))
             root = store.put_revision(header)
@@ -493,6 +530,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             _fault("native_chain_save_before_commit")
             store.assert_same_file()
             db.execute("COMMIT")
+            _fault("native_chain_save_after_commit")
             return {**report, "verified_revisions": header["sequence"]}
         except BaseException:
             if db.in_transaction:

@@ -316,3 +316,20 @@ separately retained new HEAD/root. A cold process with only the old external
 position and an unreceived new root still refuses startup. Recovery from that
 distinct crash window requires an externally retained intent and proof of
 exactly its unique committed child, not trust in a local pointer.
+
+
+### Externally retained native Save intent candidate
+A separate explicitly reviewed Save path computes the exact future Saved ID
+and root in a read-only authenticated transaction, using the existing canonical
+builder and a hash-only sink. A caller-generated random nonce and exact
+scoped snapshot derive distinct server-allocated revision/audit IDs; the caller
+retains the old current HEAD/root/tail and proposed new HEAD/root before
+confirming. The write repeats the runtime/draft review and checks the proposed
+root transactionally before advancing the pointer. Thus a crash leaves either
+the externally held old exact position (not committed) or the independently
+precomputed exact future position (committed); neither may be inferred from a
+local pointer. The targeted two-pending-command test kills actual server processes both before and
+after SQLite COMMIT, without ever obtaining a post-commit receipt, verifies
+rollback or exact planned new root, compares stock Saved payload/hash/audit
+and proves no duplicate Save. Existing direct Save remains the preceding
+pilot contract; equivalent Restore intent is a separate next concern.

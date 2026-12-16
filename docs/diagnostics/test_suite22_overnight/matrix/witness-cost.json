@@ -1,0 +1,189 @@
+{
+  "scope": "Offline check_collection(set(ids)) only. Selection parsing and process startup excluded, stdout captured in memory. The perf_counter_ns elapsed interval surrounds process_time_ns CPU timing. User and system resource deltas also include the timer calls. Peak RSS covers each entire process. Six alternating AB/BA pairs, fresh Python process per observation, shared contended CPU 4 at nice +10. Warm filesystem cache possible.",
+  "pins": {
+    "control": "9454494831054960ed19ead190751998cded13a4",
+    "witness": "3186be485c11ad2a00c8a9a778a36d160a75ca4a"
+  },
+  "python": "3.11.16",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+  "distinct_ids": 5159,
+  "hosted_runner_minutes": null,
+  "summary": {
+    "control": {
+      "call_cpu": {
+        "median_ms": 0.0231,
+        "range_ms": [
+          0.009313,
+          0.779625
+        ]
+      },
+      "call_elapsed": {
+        "median_ms": 0.032169,
+        "range_ms": [
+          0.015694,
+          0.891785
+        ]
+      },
+      "peak_process_rss_kib_range": [
+        16680,
+        16688
+      ]
+    },
+    "witness": {
+      "call_cpu": {
+        "median_ms": 6.817276,
+        "range_ms": [
+          5.373941,
+          7.812544
+        ]
+      },
+      "call_elapsed": {
+        "median_ms": 331.375563,
+        "range_ms": [
+          153.89823,
+          375.121818
+        ]
+      },
+      "peak_process_rss_kib_range": [
+        18888,
+        18928
+      ]
+    }
+  },
+  "observations": [
+    {
+      "pair": 1,
+      "variant": "control",
+      "wall_ns": 15694,
+      "cpu_ns": 9313,
+      "user_seconds": 1.9e-05,
+      "system_seconds": 9e-06,
+      "peak_process_rss_kib": 16688,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 1,
+      "variant": "witness",
+      "wall_ns": 360670851,
+      "cpu_ns": 7812544,
+      "user_seconds": 0.008432,
+      "system_seconds": 0.000946,
+      "peak_process_rss_kib": 18928,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 2,
+      "variant": "witness",
+      "wall_ns": 153898230,
+      "cpu_ns": 5877086,
+      "user_seconds": 0.005401,
+      "system_seconds": 0.000545,
+      "peak_process_rss_kib": 18888,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 2,
+      "variant": "control",
+      "wall_ns": 63856,
+      "cpu_ns": 56043,
+      "user_seconds": 8e-05,
+      "system_seconds": 3.9e-05,
+      "peak_process_rss_kib": 16684,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 3,
+      "variant": "control",
+      "wall_ns": 17497,
+      "cpu_ns": 10275,
+      "user_seconds": 2.2e-05,
+      "system_seconds": 8e-06,
+      "peak_process_rss_kib": 16684,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 3,
+      "variant": "witness",
+      "wall_ns": 375121818,
+      "cpu_ns": 7059830,
+      "user_seconds": 0.00346,
+      "system_seconds": 0.003679,
+      "peak_process_rss_kib": 18924,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 4,
+      "variant": "witness",
+      "wall_ns": 366522294,
+      "cpu_ns": 7456639,
+      "user_seconds": 0.006711,
+      "system_seconds": 0.0008,
+      "peak_process_rss_kib": 18924,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 4,
+      "variant": "control",
+      "wall_ns": 36595,
+      "cpu_ns": 26810,
+      "user_seconds": 0.00012,
+      "system_seconds": 4e-05,
+      "peak_process_rss_kib": 16680,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 5,
+      "variant": "control",
+      "wall_ns": 27742,
+      "cpu_ns": 19389,
+      "user_seconds": 6.3e-05,
+      "system_seconds": 2.3e-05,
+      "peak_process_rss_kib": 16684,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 5,
+      "variant": "witness",
+      "wall_ns": 302080276,
+      "cpu_ns": 6574721,
+      "user_seconds": 0.006028,
+      "system_seconds": 0.000651,
+      "peak_process_rss_kib": 18928,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 6,
+      "variant": "witness",
+      "wall_ns": 249973011,
+      "cpu_ns": 5373941,
+      "user_seconds": 0.005957,
+      "system_seconds": 0.000196,
+      "peak_process_rss_kib": 18928,
+      "block_inputs": 0,
+      "block_outputs": 0
+    },
+    {
+      "pair": 6,
+      "variant": "control",
+      "wall_ns": 891785,
+      "cpu_ns": 779625,
+      "user_seconds": 0.004329,
+      "system_seconds": 0.000392,
+      "peak_process_rss_kib": 16688,
+      "block_inputs": 0,
+      "block_outputs": 0
+    }
+  ]
+}

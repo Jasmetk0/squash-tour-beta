@@ -36,3 +36,14 @@ read-only source planning, incompatible-fork refusal before publication,
 selected direct native migration and scoped real HTTP parity, and a negative
 copy with corrupt Viewer pointer. No pre-migration history, full FAX/native
 fork migration, browser, or release claim.
+
+The dependency inventory of each actual stock native fork identifies its
+immutable original Saved revision and complete component binding, fork
+installation root, previous journal Saved heads, and current checkpoint,
+tour, lifecycle and Health fingerprints. It resolves the historical
+original source, not the current source Branch HEAD. Nested forks add
+the recursive original source manifests and union exact dependency metadata
+once per Saved revision. This is diagnostic metadata on the stable copy,
+not a serialization of playable Gen II state or a migration transaction.
+An additional generated eight-player test materially advances the source
+and the fork after a nested fork binds their historical revisions.

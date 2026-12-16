@@ -18,6 +18,82 @@ def _state_schema(content, key):
     return state.get("schema_version") if isinstance(state, dict) else None
 
 
+def _fork_dependencies(revision, records, rows, manifests, visiting):
+    """Describe the real stock overlay's immutable input closure, not an L5 conversion."""
+    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
+
+    rid = revision.revision_id
+    if rid in manifests:
+        return manifests[rid]
+    if rid in visiting:
+        raise ValueError("Cycle in native fork migration source dependencies")
+    visiting.add(rid)
+    runtime = load_runtime(revision.payload)
+    if (runtime.run_id, runtime.branch_id) != (revision.run_id, revision.branch_id):
+        raise ValueError("Native fork migration dependency has a foreign owner")
+    binding = runtime.baseline.source_binding
+    required = {}
+
+    def add(rid, owner, expected_hash=None):
+        row = rows.get(rid)
+        if row is None or row["branch_id"] != owner or (
+                expected_hash is not None and row["content_hash"] != expected_hash):
+            raise ValueError("Native fork migration dependency differs from its actual Saved row")
+        required[rid] = row
+        return row
+
+    source = binding.source
+    add(source.revision_id, source.branch_id, source.content_hash)
+    original = records(source.revision_id)
+    if (original.run_id, original.branch_id, original.content_hash) != (
+            revision.run_id, source.branch_id, source.content_hash):
+        raise ValueError("Native fork historical source is not authenticated")
+    # Explicitly compare each COMPLETE component to the verified original
+    # Saved row; never substitute the source Branch's newer current HEAD.
+    for component in binding.components:
+        value = original.payload["content"].get(component.key)
+        if value is None or canonical_hash(value) != component.content_hash:
+            raise ValueError("Native fork migration source component differs")
+    if original.payload_schema_version == SAVED_SCHEMA:
+        _, inherited = _fork_dependencies(original, records, rows, manifests, visiting)
+        required.update(inherited)
+    for item in binding.historical_sources:
+        add(item.revision_id, item.branch_id, item.content_hash)
+    root = add(runtime.root_saved_revision_id, revision.branch_id)
+    if (root["kind"], root["payload_schema_version"]) != ("branch_fork_materialized", SAVED_SCHEMA):
+        raise ValueError("Native fork migration root is not its actual installation")
+    journal = []
+    for event in runtime.journal:
+        past = event.request["command"]["expected_saved_head"]
+        add(past, revision.branch_id)
+        journal.append(past)
+
+    # The stock repository has already validated the aggregate, actual source
+    # and root/journal lineage, including any inherited source dependencies.
+    # This inventory records exact required inputs; it does not re-execute
+    # the journal or expose an installable/operable Gen II fork.
+    manifest = {
+        "revision_id": rid, "branch_id": revision.branch_id,
+        "source_binding": binding.model_dump(mode="json"),
+        "source_binding_fingerprint": binding.fingerprint,
+        "baseline_fingerprint": runtime.baseline.fingerprint,
+        "runtime_fingerprint": runtime.fingerprint,
+        "root_saved_revision_id": runtime.root_saved_revision_id,
+        "root_content_hash": root["content_hash"],
+        "checkpoint_fingerprint": runtime.checkpoint_fingerprint,
+        "tour_fingerprint": runtime.tour.fingerprint,
+        "lifecycle_fingerprint": runtime.lifecycle.fingerprint,
+        "health_fingerprint": runtime.health.fingerprint,
+        "inherited_transition_count": runtime.tour.inherited_transition_count,
+        "journal_command_count": len(journal),
+        "journal_saved_heads": journal,
+        "required_saved_revision_ids": sorted(required),
+    }
+    manifests[rid] = (manifest, required)
+    visiting.remove(rid)
+    return manifest, required
+
+
 def inspect_snapshot(path, run_id):
     """Use actual stock repository verification on a disposable stable copy."""
     from beta_engine.api.deps import build_runtime
@@ -34,6 +110,15 @@ def inspect_snapshot(path, run_id):
                     "FROM branch_working_drafts WHERE run_id=?", (run_id,)
                 )
             }
+            # Metadata only, never load every historical payload merely to
+            # build the plan. Actual fork aggregate validation resolves its
+            # historical rows using the stock repository.
+            rows = {r[0]: {"revision_id": r[0], "branch_id": r[1], "content_hash": r[2],
+                           "kind": r[3], "payload_schema_version": r[4], "sequence": r[5]}
+                    for r in db.execute(
+                        "SELECT revision_id, branch_id, content_hash, kind, payload_schema_version, sequence "
+                        "FROM branch_saved_revisions WHERE run_id=?", (run_id,))}
+
         except sqlite3.DatabaseError as exc:
             raise ValueError("Migration plan requires a stock Run database") from exc
 
@@ -46,6 +131,16 @@ def inspect_snapshot(path, run_id):
             raise ValueError("Stock Run has no valid saved Viewer Branch")
         if set(drafts) - {b.branch_id for b in branches}:
             raise ValueError("Stock Run has a draft with no owned Branch")
+
+        verified, dependencies, manifests = {}, {}, {}
+
+        def records(rid):
+            if rid not in verified:
+                value = repo.get_branch_saved_revision(revision_id=rid)
+                if value is None or value.run_id != run_id:
+                    raise ValueError("Stock Branch has a missing or foreign Saved HEAD")
+                verified[rid] = value
+            return verified[rid]
 
         entries = []
         for branch in branches:
@@ -71,9 +166,7 @@ def inspect_snapshot(path, run_id):
             if head is None:
                 blockers.append("missing_saved_head")
             else:
-                revision = repo.get_branch_saved_revision(revision_id=head)
-                if revision is None or revision.run_id != run_id:
-                    raise ValueError("Stock Branch has a missing or foreign Saved HEAD")
+                revision = records(head)
                 entry.update(revision_branch_id=revision.branch_id,
                              source_content_hash=revision.content_hash,
                              payload_schema_version=revision.payload_schema_version)
@@ -89,6 +182,9 @@ def inspect_snapshot(path, run_id):
                 if revision.payload_schema_version == SAVED_SCHEMA or KEY in content:
                     entry["migration_format"] = "stock_native_fork_overlay"
                     blockers.append("stock_native_fork_adapter_required")
+                    manifest, required = _fork_dependencies(revision, records, rows, manifests, set())
+                    entry["stock_native_fork_dependencies"] = manifest
+                    dependencies.update(required)
                 elif (entry["checkpoint_schema_version"], entry["tour_schema_version"]) == (
                     "calendar_sporting_checkpoint.v13", "calendar_tour_authority.v5"
                 ):
@@ -106,6 +202,8 @@ def inspect_snapshot(path, run_id):
             "run_id": run_id,
             "source_current_viewer_branch_id": run.viewer_branch_id,
             "branches": entries,
+            "native_fork_required_saved_rows": [dependencies[rid] for rid in sorted(dependencies)],
+            "native_fork_dependency_manifests": [manifests[rid][0] for rid in sorted(manifests)],
             "global_viewer_migration_supported": False,
             "full_run_migration_supported": False,
             "full_run_blockers": [

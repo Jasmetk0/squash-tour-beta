@@ -16,6 +16,7 @@ from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
 )
+from tools.release_calendar_shell import SHELL_ID, shell_services
 from tools.release_evidence import (
     ROOT, CommandSpec, artifact, environment, prepare_output, run_command,
     source_identity, utc_now, write_json,
@@ -146,6 +147,9 @@ class CalendarComponent:
 
     def execute_main(self) -> bool:
         argv = build_argv(self.component_id, sys.executable, self.output)
+        if self.component_id == SHELL_ID:
+            with shell_services(self.output):
+                return self.command("main", argv, self.plan["timeout_seconds"])
         if self.component_id not in BROWSERS:
             return self.command("main", argv, self.plan["timeout_seconds"])
         # Both archive drivers insist on creating their own direct work/ child.

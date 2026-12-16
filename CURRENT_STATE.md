@@ -1,3 +1,14 @@
+# Admin Shell at checkpoint scale — 12 December 2026 (candidate)
+
+The [previous collection](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48987934173)
+on #2113 at `e36f72c001a64e4d2a228dc24ce3b11de9a7958d` recorded 14 passed,
+nine pending, seven blocked and one failed (#2107). These results stay with
+that SHA. The [Shell check](docs/SHELL_INTERNAL_ACCEPTANCE.md) adds a dedicated
+1,000-player Chromium job and verifies the retained Saved populations, Health,
+sporting Week 2 and fork ancestry. Routine Shell scale stays at 64. No
+production, Gen II or package work changes. The PR records the actual candidate
+results. Manual-pair browser acceptance and the wider release gate remain open.
+
 # Export and independent recovery evidence — 12 December 2026 (candidate)
 
 Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and

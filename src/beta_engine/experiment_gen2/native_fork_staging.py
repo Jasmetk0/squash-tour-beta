@@ -258,7 +258,7 @@ def open_staged_fork(path, **scope):
 def prepare_staged_next_match(path, command_json, **scope):
     """Pure next-match preparation only; cannot confirm, persist or serve a fork."""
     from beta_engine.application.calendar_tour_service import CalendarTourCommand
-    from beta_engine.application.native_fork_runtime_reducer import prepare_command, tour_fingerprint
+    from beta_engine.application.native_fork_runtime_reducer import prepare_command
     from beta_engine.application.native_full_simulation_closure import saved_native_closure
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
@@ -291,7 +291,7 @@ def prepare_staged_next_match(path, command_json, **scope):
             "preview": preview, "result": result,
             "candidate_checkpoint_fingerprint": candidate.checkpoint_fingerprint,
             "candidate_runtime_fingerprint": candidate.fingerprint,
-            "candidate_tour_fingerprint_at_next_draft_version": tour_fingerprint(candidate, version + 1),
+            "candidate_tour_fingerprint": candidate.tour.fingerprint,
             "matches": new_matches}
 
 

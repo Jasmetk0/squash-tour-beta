@@ -90,6 +90,6 @@ preparation preview/result with candidate fingerprints and match hashes,
 not explicit confirmation, draft update, Save, or a normal L5 Branch.
 The acceptance independently runs stock HTTP preview/execute/Save on a
 disposable oracle copy of the exact source, compares the full prepared
-preview/result, entire sporting runtime fingerprint (before journal append),
+preview/result, entire sporting runtime fingerprint (before explicit confirmation appends its receipt and journal entry; the confirmed stock Tour/version is verified separately),
 draft version and old/new match-owner/content hashes. The original source
 and staged L5 file must remain byte-identical.

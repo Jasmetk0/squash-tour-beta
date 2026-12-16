@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from beta_engine.application.native_fork_runtime_reducer import source_inputs
+from beta_engine.application.native_fork_runtime_reducer import source_inputs, tour_fingerprint
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
@@ -182,15 +182,24 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         view = tour.view()
         assert view["draft_version"] == clean_version + 1 and not view["saved"]
         assert view["checkpoint_fingerprint"] == prepared["candidate_checkpoint_fingerprint"]
-        assert view["tour_fingerprint"] == prepared["candidate_tour_fingerprint_at_next_draft_version"]
         saved = tour.save()
         stock_repo = server.app.state.runtime.repository
         stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
         signed = load_runtime(stock_record.payload)
         assert signed.journal[:-1] == original_runtime.journal
         assert signed.journal[-1].request == commit and signed.journal[-1].result == result
-        assert signed.model_copy(update={"journal": original_runtime.journal}).fingerprint == (
-            prepared["candidate_runtime_fingerprint"])
+        assert signed.journal[-1].draft_version_before == clean_version
+        assert signed.tour.receipts[:-1] == original_runtime.tour.receipts
+        receipt = signed.tour.receipts[-1]
+        assert receipt.command_id == next_command["command_id"]
+        assert receipt.request == commit and receipt.result == result
+        before_confirmation = signed.model_copy(update={
+            "journal": original_runtime.journal,
+            "tour": signed.tour.model_copy(update={"receipts": signed.tour.receipts[:-1]}),
+        })
+        assert before_confirmation.tour.fingerprint == prepared["candidate_tour_fingerprint"]
+        assert before_confirmation.fingerprint == prepared["candidate_runtime_fingerprint"]
+        assert view["tour_fingerprint"] == tour_fingerprint(signed, clean_version + 1)
         with stock_repo._session_factory() as session, native_read_proof_scope():
             stock_cp = source_inputs(stock_record, stock_repo, session).checkpoint
             stock_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,

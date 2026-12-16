@@ -1,0 +1,28 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "b4218661a10a265780e449f35dfe2a8e6bde144c",
+  "method": "Read every tracked web/src name at the base and verify the identical tree on the candidate. Materialize empty regular placeholders with those exact names in a disposable directory. For each input independently, compare the baseline literal Bash for-loop over one path with the candidate same-extension target helper. Restrict both to TypeScript as in CI. No git status, application source content, npm or test execution is inferred from these fixtures.",
+  "source_paths": 884,
+  "types": {
+    "direct": 415,
+    "no_same_extension_target": 155,
+    "colocated": 310,
+    "other": 4
+  },
+  "unique_targets": 415,
+  "missing_or_extra_targets": 0,
+  "per_input_mismatches": 0,
+  "ordered_utf8_json_sha256": {
+    "before": "862d8e9754af86757ee1b9bd0df7c3f77327cace06a62d4e6dd0acadf6f3732f",
+    "after": "862d8e9754af86757ee1b9bd0df7c3f77327cace06a62d4e6dd0acadf6f3732f",
+    "sorted_unique_test_paths": "d58e40aa0dc847290b85f06e74c7831256c669457c70f0151fff57951ae66fb1"
+  },
+  "hash_definition": "Compact UTF-8 JSON, no trailing LF. Before and after each contain Git ls-tree ordered [repository input, web-relative npm argument or empty string] pairs. Sorted unique test paths are repository-relative.",
+  "local": {
+    "wall_s": 0.2587205689997063,
+    "child_cpu_s": 0.074506,
+    "max_child_rss_kib": 28336,
+    "inblock": 0,
+    "oublock": 0
+  }
+}

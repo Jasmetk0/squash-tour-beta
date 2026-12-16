@@ -1,0 +1,1041 @@
+{
+  "code": "5a09ba65b4251ff5ce6aad80f22cbbb64a102db9",
+  "tree": "6b3fd446df10f86397a57d035cbd1894f5cecd81",
+  "files": [
+    "tests/tools/test_fast_ci_evidence.py",
+    "tools/verify_critical_matrix.py"
+  ],
+  "verifier_sha256": "e14c7533365c95c391d3ea9d0ebac15a2c16b17e1cb9bd8be3243696beebaeff",
+  "local_checks": "336 passed in 128.33s (0:02:08)",
+  "log_sha256": "f5e053f4eeca099c603e365022e29b2742f7ccaf7ccec9fa156adfe92f80dd80",
+  "identity_probes": {
+    "commit": "5a09ba65b4251ff5ce6aad80f22cbbb64a102db9",
+    "verifier_sha256": "e14c7533365c95c391d3ea9d0ebac15a2c16b17e1cb9bd8be3243696beebaeff",
+    "scope": "A single strict execution shard with one real node ID and synthetic event rows. The event digest is refreshed except for the stale digest control. This checks only unambiguous decoding at artifact intake, not a hosted run or end-to-end aggregate. A standard Python JSON emitter cannot generate duplicate keys.",
+    "accepted": {
+      "clean": true,
+      "explicit_failure": false,
+      "duplicate_outcome_failed_first": false,
+      "duplicate_outcome_failed_last": false,
+      "duplicate_xfail_true_first": false,
+      "duplicate_checkout_first": false,
+      "duplicate_event_kind_first": false,
+      "boolean_phase_count": false,
+      "duplicate_exit_failure_first": false,
+      "stale_digest_control": false
+    }
+  },
+  "schema_1": {
+    "reader": "5a09ba65b4251ff5ce6aad80f22cbbb64a102db9",
+    "verifier_sha256": "e14c7533365c95c391d3ea9d0ebac15a2c16b17e1cb9bd8be3243696beebaeff",
+    "archived_schema": 1,
+    "authoritative_for_current_head": false,
+    "archives": [
+      {
+        "run": "49327686198",
+        "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+        "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+        "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+        "tree": "dd2203ca19dd2dad760645b6275d954c2f2da75a",
+        "sha256": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5116,
+        "outcomes": {
+          "passed": 5111,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49352475009",
+        "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+        "checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+        "tree": "fdfbb63e2f63b77333fb778e349cec45630c5d37",
+        "sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5395,
+        "outcomes": {
+          "passed": 5390,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49381009552",
+        "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+        "base": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+        "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+        "sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5159,
+        "outcomes": {
+          "passed": 5154,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49399212682",
+        "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+        "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+        "sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5159,
+        "outcomes": {
+          "passed": 5154,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49400903818",
+        "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+        "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+        "tree": "41ccb9bc477b3080d2e93ddcf48b84dfdf3338ba",
+        "sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5395,
+        "outcomes": {
+          "passed": 5390,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49401722908",
+        "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+        "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+        "sha256": "803e2ba456a4ab282af7ec8b9e9259e779c68aa9ac35791296a71f084facf596",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5161,
+        "outcomes": {
+          "passed": 5156,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49423440632",
+        "head": "c827548a1d7ebf9b60070289402df972a00acf34",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "0d30a095ddb5122bebffb06c506c4d95dfdef6da",
+        "tree": "0031b4ec9bfa902e0684436f62612f137a713036",
+        "sha256": "736a4f046fc75734b8664fac3364b013016bf8d748a0134023b05932a1559055",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5213,
+        "outcomes": {
+          "passed": 5208,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49425682271",
+        "head": "e276d4d82d52b9d33035219471c52c5db9589f9f",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "af71238e1b65a85b03bfeb0448fc2f88492e6f48",
+        "tree": "835f8f1b3250a6c80f08b1062d2d73f4c327b686",
+        "sha256": "fde20362a5e2cf9d29d4a2e56704887d6aaf193e8b249fe76f3c332c05f8d45c",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5172,
+        "outcomes": {
+          "passed": 5167,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49429857718",
+        "head": "30ed133d70cfcc8ab58703c21caf72fc8f3cbc50",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "b9ac5a3d9c48fa1e5704df8fbd6dc4ca73ab38c0",
+        "tree": "4af062876368d225a4e02c4386c62c42fe4addb2",
+        "sha256": "16a39d13319c6c7cf018297ff169045b8e1afcb1e9fc331ed1c0ad299994c3ec",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5161,
+        "outcomes": {
+          "passed": 5156,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49432802783",
+        "head": "944c7439a5705a848cdde7b443e202aa556470a7",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "d3773cca99131a1033a2678a25e56a579e541e1d",
+        "tree": "969b4fc9cc9b1afc01488c246419539a772c6882",
+        "sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5159,
+        "outcomes": {
+          "passed": 5154,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49437489470",
+        "head": "ca31157c40089b640e1fb576ac2564d9650bfa23",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "d29ea768fd6536c1c5862bc621864580bacea52c",
+        "tree": "b018a9005d7bb6c1643493d453e19c86df604676",
+        "sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5162,
+        "outcomes": {
+          "passed": 5157,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49437913670",
+        "head": "df5a956bafc74fe29140478be41625345d303da3",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "a7d5af465a2255df7822e1ca5ff5cdbefb13310d",
+        "tree": "9b412ac763350084b01b44b31de0543a692be326",
+        "sha256": "9e8591e1db6cebbe36652ff8dbc03bd81491bbe1261db201b48ed5579d4612bb",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5222,
+        "outcomes": {
+          "passed": 5217,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49442603371",
+        "head": "34df273b734e388b6dc448965169290df0871e0d",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "42d918634085e35d8280c6df41aea835b0ec3af7",
+        "tree": "5f2fc84401bd121a93b74800c22f479113f04803",
+        "sha256": "9e8591e1db6cebbe36652ff8dbc03bd81491bbe1261db201b48ed5579d4612bb",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5222,
+        "outcomes": {
+          "passed": 5217,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49442781674",
+        "head": "5bc8b8d77e5b43a30eba12d361520235072a6c69",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "007a98efe026f7edac9976ba7141e2d529abdbfd",
+        "tree": "6e715111ecd7bdd4e6dd6dc1e37c694c12e2cf82",
+        "sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5162,
+        "outcomes": {
+          "passed": 5157,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49446037790",
+        "head": "85b6f12f55146ba3b64c7633d386f4e7418b9f5a",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "616e3dda2bc8e9e548133b449225d03f0e241f90",
+        "tree": "8f64832815cb944e7ce3971a13e072184976c7ec",
+        "sha256": "1bb5b520b122a25ccf910afaa770f0efaddd47091e8391367ba0a383a334a61d",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5176,
+        "outcomes": {
+          "passed": 5171,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49446443566",
+        "head": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "602353af3b542b719aa9004117a1a9a61d5771a1",
+        "tree": "cdc7213682d02ce3e635a3bfe3d3f60fb4e269a0",
+        "sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5159,
+        "outcomes": {
+          "passed": 5154,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49446679201",
+        "head": "36aa51646bf5535e6edd20989f4116c82826eb0f",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "1233412e9830ab7d659896c8b8a167acd3a374a6",
+        "tree": "7097b5f97dd54c007e944df97191b61e78de8ac5",
+        "sha256": "27a7c82555be4c3ecc5a4c58baca9e93ce4a528b8b91f6cf2ebdb0e397d81612",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5223,
+        "outcomes": {
+          "passed": 5218,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49450205468",
+        "head": "88183153d8500db939694cfd4dc533dd6a28a6fd",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "6442fbb71925034b0a765045b2a2fd535b393426",
+        "tree": "db8c1ed630a102139d72fa61299483cd7e8fb288",
+        "sha256": "59220dbf36158408e760fbe07324c287dda9d4425c6683b8ce0656ea5aab02be",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5176,
+        "outcomes": {
+          "passed": 5171,
+          "skipped": 5
+        }
+      },
+      {
+        "run": "49450566871",
+        "head": "f686d5bdd7d376c8250d3ca20371ed25baf463e7",
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "checkout": "188da7889d8b43462360c03dc0ab7d06a0c9863b",
+        "tree": "d9814072365d2cccd014c4fd9ba3df3541ecc4d0",
+        "sha256": "27a7c82555be4c3ecc5a4c58baca9e93ce4a528b8b91f6cf2ebdb0e397d81612",
+        "attempt": 1,
+        "partitions": 13,
+        "cases": 5223,
+        "outcomes": {
+          "passed": 5218,
+          "skipped": 5
+        }
+      }
+    ]
+  },
+  "hosted_replay": {
+    "run_id": 49452636569,
+    "schema": 2,
+    "head": "726f278e2602c3cc4150fc7da548f079c7f2ab6d",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "checkout": "6a1934f4ab44b9bb422de95f9f2c317ed90f4dc9",
+    "tree": "45994257a17fb6901f3a466db0aff2665a2e27f9",
+    "attempt": 1,
+    "image": "20261129.15.1",
+    "python": "3.11.18",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "cases": 5202,
+    "passed": 5197,
+    "skips": [
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause",
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction"
+    ],
+    "ordered_ids_sha256": "2840a3fca5a6f8cd9549cccbbe08e2ffe6eaf60f50a6cc97a51b27b66b177eaa",
+    "results_sha256": "89a7152c8ec7c3fe961c3569628c99150998368d2cebcece8186c99f6b4993be",
+    "evidence_sha256": "f4c5f8c252c550907eb9b0b5e75d56fc5ef5e3dbae443b6f8e11335df5635b85",
+    "created": "2026-12-15T03:09:00Z",
+    "completed": "2026-12-15T03:30:19Z",
+    "elapsed_s": 1279.0,
+    "billed_minutes": null,
+    "preflight_collection_seconds": 26.896670006999997,
+    "sum_all_job_s": 11817.0,
+    "sum_all_wait_s": 42.0,
+    "shard_sums": {
+      "job_s": 11476.0,
+      "wait_s": 28.0,
+      "phases_s": 10706.719495950992,
+      "process_s": 11111.419905574001,
+      "collection_s": 369.15762405600003,
+      "install_s": 145.0
+    },
+    "critical_path": {
+      "pre_shards_s": 156.0,
+      "final_partition": 8,
+      "wait_s": 2.0,
+      "job_s": 1109.0,
+      "tail_s": 12.0
+    },
+    "max_shard_job_s": 1109.0,
+    "phase_population_stddev_s": 142.36236293776514,
+    "modules": 574,
+    "session_setups": [
+      [
+        3,
+        "tests/api/conftest.py:99::storage_fault_seed",
+        38.447732353999996
+      ],
+      [
+        8,
+        "tests/api/conftest.py:33::prepared_slots",
+        49.08094198599997
+      ],
+      [
+        4,
+        "tests/api/conftest.py:33::prepared_slots",
+        33.90872024800001
+      ]
+    ],
+    "assigned_slots": {
+      "tests/api/test_gen2_internal.py": 8,
+      "tests/api/test_calendar_global_slots.py": 4,
+      "tests/api/test_native_working_checkpoint_fingerprint.py": 4
+    },
+    "jobs": [
+      {
+        "name": "changes",
+        "id": 152229645028,
+        "created": "2026-12-15T03:09:01Z",
+        "started": "2026-12-15T03:09:04Z",
+        "ended": "2026-12-15T03:09:16Z",
+        "wait_s": 3.0,
+        "job_s": 12.0
+      },
+      {
+        "name": "Backend preflight",
+        "id": 152229762858,
+        "created": "2026-12-15T03:09:16Z",
+        "started": "2026-12-15T03:09:18Z",
+        "ended": "2026-12-15T03:10:44Z",
+        "wait_s": 2.0,
+        "job_s": 86.0
+      },
+      {
+        "name": "Frontend build + critical tests",
+        "id": 152229762861,
+        "created": "2026-12-15T03:09:16Z",
+        "started": "2026-12-15T03:09:19Z",
+        "ended": "2026-12-15T03:10:30Z",
+        "wait_s": 3.0,
+        "job_s": 71.0
+      },
+      {
+        "name": "World Package security / Python 3.12",
+        "id": 152229762902,
+        "created": "2026-12-15T03:09:16Z",
+        "started": "2026-12-15T03:09:18Z",
+        "ended": "2026-12-15T03:09:42Z",
+        "wait_s": 2.0,
+        "job_s": 24.0
+      },
+      {
+        "name": "Focused backend preflight / Focused native and deterministic contracts",
+        "id": 152229763035,
+        "created": "2026-12-15T03:09:16Z",
+        "started": "2026-12-15T03:09:18Z",
+        "ended": "2026-12-15T03:11:36Z",
+        "wait_s": 2.0,
+        "job_s": 138.0
+      },
+      {
+        "name": "Backend critical shard 0",
+        "id": 152230822053,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:29:12Z",
+        "wait_s": 2.0,
+        "job_s": 1054.0,
+        "partition": 0,
+        "count": 2,
+        "collection_s": 32.66339988200001,
+        "process_s": 1029.032161886,
+        "phases_s": 993.8689361049999,
+        "install_s": 12.0
+      },
+      {
+        "name": "Backend critical shard 3",
+        "id": 152230822054,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:27:28Z",
+        "wait_s": 2.0,
+        "job_s": 950.0,
+        "partition": 3,
+        "count": 421,
+        "collection_s": 27.843052405999998,
+        "process_s": 919.0182781230001,
+        "phases_s": 888.3132883120012,
+        "install_s": 13.0
+      },
+      {
+        "name": "Backend critical shard 11",
+        "id": 152230822065,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:28:01Z",
+        "wait_s": 2.0,
+        "job_s": 983.0,
+        "partition": 11,
+        "count": 536,
+        "collection_s": 34.31403319300003,
+        "process_s": 952.5096305349999,
+        "phases_s": 915.0311951339926,
+        "install_s": 12.0
+      },
+      {
+        "name": "Backend critical shard 5",
+        "id": 152230822086,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:26:33Z",
+        "wait_s": 2.0,
+        "job_s": 895.0,
+        "partition": 5,
+        "count": 274,
+        "collection_s": 29.32079293000004,
+        "process_s": 866.772332734,
+        "phases_s": 834.1939674740024,
+        "install_s": 11.0
+      },
+      {
+        "name": "Backend critical shard 2",
+        "id": 152230822103,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:26:09Z",
+        "wait_s": 2.0,
+        "job_s": 871.0,
+        "partition": 2,
+        "count": 363,
+        "collection_s": 26.202963754999985,
+        "process_s": 846.130980788,
+        "phases_s": 816.8048232730018,
+        "install_s": 9.0
+      },
+      {
+        "name": "Backend critical shard 8",
+        "id": 152230822108,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:30:07Z",
+        "wait_s": 2.0,
+        "job_s": 1109.0,
+        "partition": 8,
+        "count": 427,
+        "collection_s": 35.06253254399999,
+        "process_s": 1081.656743433,
+        "phases_s": 1043.998366168994,
+        "install_s": 13.0
+      },
+      {
+        "name": "Backend critical shard 4",
+        "id": 152230822121,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:24:22Z",
+        "wait_s": 2.0,
+        "job_s": 764.0,
+        "partition": 4,
+        "count": 373,
+        "collection_s": 26.751975370999958,
+        "process_s": 742.647338904,
+        "phases_s": 713.6877300979994,
+        "install_s": 7.0
+      },
+      {
+        "name": "Backend critical shard 1",
+        "id": 152230822174,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:28:32Z",
+        "wait_s": 2.0,
+        "job_s": 1014.0,
+        "partition": 1,
+        "count": 300,
+        "collection_s": 27.168680305000002,
+        "process_s": 988.365812643,
+        "phases_s": 959.0053258110011,
+        "install_s": 12.0
+      },
+      {
+        "name": "Backend critical shard 9",
+        "id": 152230822205,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:39Z",
+        "ended": "2026-12-15T03:24:22Z",
+        "wait_s": 3.0,
+        "job_s": 763.0,
+        "partition": 9,
+        "count": 721,
+        "collection_s": 24.572747325,
+        "process_s": 727.510638574,
+        "phases_s": 700.0623007219978,
+        "install_s": 10.0
+      },
+      {
+        "name": "Backend critical shard 6",
+        "id": 152230822208,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:39Z",
+        "ended": "2026-12-15T03:22:45Z",
+        "wait_s": 3.0,
+        "job_s": 666.0,
+        "partition": 6,
+        "count": 356,
+        "collection_s": 20.96200055,
+        "process_s": 630.1610923630001,
+        "phases_s": 606.3594449520006,
+        "install_s": 10.0
+      },
+      {
+        "name": "Backend critical shard 10",
+        "id": 152230822292,
+        "created": "2026-12-15T03:11:36Z",
+        "started": "2026-12-15T03:11:38Z",
+        "ended": "2026-12-15T03:25:31Z",
+        "wait_s": 2.0,
+        "job_s": 833.0,
+        "partition": 10,
+        "count": 337,
+        "collection_s": 25.119141127000002,
+        "process_s": 807.654479115,
+        "phases_s": 779.9123669950008,
+        "install_s": 10.0
+      },
+      {
+        "name": "Backend critical shard 7",
+        "id": 152230826196,
+        "created": "2026-12-15T03:11:37Z",
+        "started": "2026-12-15T03:11:39Z",
+        "ended": "2026-12-15T03:27:47Z",
+        "wait_s": 2.0,
+        "job_s": 968.0,
+        "partition": 7,
+        "count": 744,
+        "collection_s": 32.403738776000004,
+        "process_s": 936.969963031,
+        "phases_s": 901.0063326450019,
+        "install_s": 13.0
+      },
+      {
+        "name": "Backend critical shard 12",
+        "id": 152230828372,
+        "created": "2026-12-15T03:11:37Z",
+        "started": "2026-12-15T03:11:39Z",
+        "ended": "2026-12-15T03:21:45Z",
+        "wait_s": 2.0,
+        "job_s": 606.0,
+        "partition": 12,
+        "count": 348,
+        "collection_s": 26.772565892000003,
+        "process_s": 582.9904534450001,
+        "phases_s": 554.4754182610003,
+        "install_s": 13.0
+      },
+      {
+        "name": "Backend PR critical",
+        "id": 152239295502,
+        "created": "2026-12-15T03:30:07Z",
+        "started": "2026-12-15T03:30:09Z",
+        "ended": "2026-12-15T03:30:19Z",
+        "wait_s": 2.0,
+        "job_s": 10.0
+      }
+    ],
+    "added": [
+      "tests/tools/test_selector_collection.py::test_finish_records_all_paths_and_order_without_exposing_fixture_values",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate0]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate1]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate2]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate3]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate4]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate5]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate6]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate7]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate8]",
+      "tests/tools/test_selector_collection.py::test_comparison_rejects_reductions_replacements_ambiguity_and_fixture_drift[candidate9]",
+      "tests/tools/test_selector_collection.py::test_nonzero_pytest_exit_never_supplies_a_selection[1]",
+      "tests/tools/test_selector_collection.py::test_nonzero_pytest_exit_never_supplies_a_selection[2]",
+      "tests/tools/test_selector_collection.py::test_nonzero_pytest_exit_never_supplies_a_selection[3]",
+      "tests/tools/test_selector_collection.py::test_nonzero_pytest_exit_never_supplies_a_selection[4]",
+      "tests/tools/test_selector_collection.py::test_nonzero_pytest_exit_never_supplies_a_selection[5]",
+      "tests/tools/test_selector_collection.py::test_tools_cannot_disappear_from_both_default_selections_after_root_expansion",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[None]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows1]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows2]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows3]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows4]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows5]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows6]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows7]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows8]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows9]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows10]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows11]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows12]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows13]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows14]",
+      "tests/tools/test_selector_collection.py::test_json_cannot_coerce_malformed_cases_into_matching_signatures[rows15]",
+      "tests/tools/test_selector_collection.py::test_raw_log_must_be_one_utf8_selection",
+      "tests/tools/test_selector_collection.py::test_collection_skip_cannot_be_hidden_by_a_successful_pytest_exit",
+      "tests/tools/test_selector_collection.py::test_standalone_collection_permits_platform_skips_but_never_failed_collectors",
+      "tests/tools/test_selector_collection.py::test_linux_default_rejects_same_count_replacement_and_marker_demotion_in_both_runs",
+      "tests/tools/test_selector_collection.py::test_unmarked_config_cases_survive_an_implicit_marker_filter_on_both_runs",
+      "tests/tools/test_selector_collection.py::test_even_matching_selections_cannot_hide_a_lost_seed",
+      "tests/tools/test_selector_collection.py::test_each_shared_history_seed_must_still_resolve_on_its_reviewed_cases",
+      "tests/tools/test_selector_collection.py::test_each_explicit_storage_module_matches_its_default_sequence_and_fixtures",
+      "tests/tools/test_selector_collection.py::test_earth_probe_preserves_all_17_marked_cases_even_before_root_expansion",
+      "tests/tools/test_selector_collection.py::test_only_the_original_tests_root_can_omit_earth_from_the_default"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 16837939742,
+      "digest": "sha256:8e0a0e921b2624f9a3b54d5cc3a4098d5e90cc12ccfdc7a1bdbffc68bf989b5f",
+      "name": "pytest-collection-attempt-1",
+      "size_in_bytes": 91216
+    },
+    {
+      "id": 16838823872,
+      "digest": "sha256:d3924cc51653fe66043cfe766ac0e9bebe32e02ee8699be77b795609e38240c2",
+      "name": "critical-results-attempt-1",
+      "size_in_bytes": 90802
+    },
+    {
+      "id": 16840411442,
+      "digest": "sha256:079c261323f93753941f17bb88f611cc31e7b91de7d138124ad434b95d23eb86",
+      "name": "pytest-shard-0-attempt-1",
+      "size_in_bytes": 1998
+    },
+    {
+      "id": 16840037158,
+      "digest": "sha256:1dc47d48728dabd65b13f1a39b643c56bba2bddd08a2c8d98e84cc5925078325",
+      "name": "pytest-shard-1-attempt-1",
+      "size_in_bytes": 35378
+    },
+    {
+      "id": 16839238683,
+      "digest": "sha256:3db00a1235922ba4094ca26f744f15eb4eeeff8c58560e9543a3670665857be4",
+      "name": "pytest-shard-2-attempt-1",
+      "size_in_bytes": 44134
+    },
+    {
+      "id": 16839828013,
+      "digest": "sha256:2e3e5d1ad20d2c539c83d938d39164cbf5203b674f3c2c76b66efdeb502a2e12",
+      "name": "pytest-shard-3-attempt-1",
+      "size_in_bytes": 51075
+    },
+    {
+      "id": 16838937816,
+      "digest": "sha256:478f14dcd164e011338b0d70d7aca42855930d9f72d91cb792a8c79b69b9f7f3",
+      "name": "pytest-shard-4-attempt-1",
+      "size_in_bytes": 47121
+    },
+    {
+      "id": 16840341317,
+      "digest": "sha256:785c437133a56ba62583a95b591f748d501c6a692a532e0e4bd28c8fb3ebaa61",
+      "name": "pytest-shard-5-attempt-1",
+      "size_in_bytes": 33895
+    },
+    {
+      "id": 16839607105,
+      "digest": "sha256:c1996d72cb486ca1774db7de896d3588548fe89970ed708b944c3d3755719389",
+      "name": "pytest-shard-6-attempt-1",
+      "size_in_bytes": 41532
+    },
+    {
+      "id": 16840446081,
+      "digest": "sha256:3fe3b5d2e3b878562d8f8d49931740387e5bd2c6876847dc2beb3c3b6cbcdaa0",
+      "name": "pytest-shard-7-attempt-1",
+      "size_in_bytes": 72882
+    },
+    {
+      "id": 16838464314,
+      "digest": "sha256:364f3d44117df403b1f6f796f82d465ff28331866f219f6ae56cd5e3aec8d6f0",
+      "name": "pytest-shard-8-attempt-1",
+      "size_in_bytes": 49427
+    },
+    {
+      "id": 16838903732,
+      "digest": "sha256:55496f062daa70d8347bdc3f5bcb5f475ed66a4073197d7e42365cd3d8351616",
+      "name": "pytest-shard-9-attempt-1",
+      "size_in_bytes": 81981
+    },
+    {
+      "id": 16839253551,
+      "digest": "sha256:4b3685fb555f2595006d2f2467ab39ade5425977a3144405b93d2a1983bf9dc6",
+      "name": "pytest-shard-10-attempt-1",
+      "size_in_bytes": 42165
+    },
+    {
+      "id": 16840106761,
+      "digest": "sha256:95cdfbc3ce0954c9035ec05eb623edb8526daa7ac95a1cfc8dbf23d70adcb634",
+      "name": "pytest-shard-11-attempt-1",
+      "size_in_bytes": 59784
+    },
+    {
+      "id": 16839861890,
+      "digest": "sha256:3778764eaeaee2d4c17084eaff9c437bb86235d37e72f1472652830090e89134",
+      "name": "pytest-shard-12-attempt-1",
+      "size_in_bytes": 41382
+    }
+  ],
+  "selector": {
+    "checkout": "6a1934f4ab44b9bb422de95f9f2c317ed90f4dc9",
+    "contracts_sha256": {
+      "critical-reference": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+      "critical-production-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+      "critical-mixed-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+      "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+      "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+      "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+      "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+      "critical-test-only-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+      "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+      "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+      "critical-invalid-base-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a"
+    },
+    "critical_production_pr": 5202,
+    "critical_invalid_base_pr": 5202,
+    "explicit_tools": 17,
+    "testpaths": [
+      "tests"
+    ],
+    "tools_in_critical": 0,
+    "critical_reference": 5202,
+    "critical_mixed_pr": 5202,
+    "critical_test_only_pr": 5202,
+    "shared_fixture_consumers": 3,
+    "explicit_reference": 27,
+    "explicit_mixed_pr": 27,
+    "explicit_critical_reference": 33,
+    "explicit_critical_test_only_pr": 33
+  },
+  "selector_conforms_to": "5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df",
+  "workflows": [
+    {
+      "id": 49452636692,
+      "name": "Test Suite 2.0 selector audit",
+      "path": ".github/workflows/test-suite-selector-audit.yml",
+      "attempt": 1,
+      "created": "2026-12-15T03:09:00Z",
+      "run_started": "2026-12-15T03:09:00Z",
+      "updated": "2026-12-15T03:10:56Z",
+      "head": "726f278e2602c3cc4150fc7da548f079c7f2ab6d",
+      "status": "success",
+      "count": 1,
+      "jobs": [
+        {
+          "id": 152229645326,
+          "name": "collect",
+          "created": "2026-12-15T03:09:01Z",
+          "started": "2026-12-15T03:09:03Z",
+          "completed": "2026-12-15T03:10:55Z",
+          "status": "success",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            [
+              "Set up job",
+              "2026-12-15T03:09:04Z",
+              "2026-12-15T03:09:05Z",
+              "success"
+            ],
+            [
+              "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:09:05Z",
+              "2026-12-15T03:09:09Z",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:09:09Z",
+              "2026-12-15T03:09:09Z",
+              "success"
+            ],
+            [
+              "Install locked dependencies",
+              "2026-12-15T03:09:09Z",
+              "2026-12-15T03:09:33Z",
+              "success"
+            ],
+            [
+              "Compare critical and explicit node IDs on disposable PR changes",
+              "2026-12-15T03:09:33Z",
+              "2026-12-15T03:10:50Z",
+              "success"
+            ],
+            [
+              "Upload the exact node IDs and counts",
+              "2026-12-15T03:10:50Z",
+              "2026-12-15T03:10:52Z",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:10:52Z",
+              "2026-12-15T03:10:52Z",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:10:52Z",
+              "2026-12-15T03:10:52Z",
+              "success"
+            ],
+            [
+              "Complete job",
+              "2026-12-15T03:10:52Z",
+              "2026-12-15T03:10:52Z",
+              "success"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 49452636376,
+      "name": "Test Suite 2.0 preflight pilot",
+      "path": ".github/workflows/test-suite-preflight.yml",
+      "attempt": 1,
+      "created": "2026-12-15T03:09:00Z",
+      "run_started": "2026-12-15T03:09:00Z",
+      "updated": "2026-12-15T03:13:14Z",
+      "head": "726f278e2602c3cc4150fc7da548f079c7f2ab6d",
+      "status": "success",
+      "count": 2,
+      "jobs": [
+        {
+          "id": 152229644076,
+          "name": "Focused native and deterministic contracts",
+          "created": "2026-12-15T03:09:01Z",
+          "started": "2026-12-15T03:09:03Z",
+          "completed": "2026-12-15T03:11:07Z",
+          "status": "success",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            [
+              "Set up job",
+              "2026-12-15T03:09:03Z",
+              "2026-12-15T03:09:04Z",
+              "success"
+            ],
+            [
+              "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:09:04Z",
+              "2026-12-15T03:09:08Z",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:09:08Z",
+              "2026-12-15T03:09:14Z",
+              "success"
+            ],
+            [
+              "Install locked dependencies",
+              "2026-12-15T03:09:14Z",
+              "2026-12-15T03:09:19Z",
+              "success"
+            ],
+            [
+              "Validate inputs, result integrity and deterministic replay",
+              "2026-12-15T03:09:19Z",
+              "2026-12-15T03:09:22Z",
+              "success"
+            ],
+            [
+              "Check real migration, Save, restart and fallback",
+              "2026-12-15T03:09:22Z",
+              "2026-12-15T03:11:03Z",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:11:03Z",
+              "2026-12-15T03:11:04Z",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:11:04Z",
+              "2026-12-15T03:11:04Z",
+              "success"
+            ],
+            [
+              "Complete job",
+              "2026-12-15T03:11:04Z",
+              "2026-12-15T03:11:04Z",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 152230599971,
+          "name": "Detect the stale Save regression on an isolated checkout",
+          "created": "2026-12-15T03:11:07Z",
+          "started": "2026-12-15T03:11:09Z",
+          "completed": "2026-12-15T03:13:14Z",
+          "status": "success",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            [
+              "Set up job",
+              "2026-12-15T03:11:10Z",
+              "2026-12-15T03:11:11Z",
+              "success"
+            ],
+            [
+              "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:11:11Z",
+              "2026-12-15T03:11:15Z",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:11:15Z",
+              "2026-12-15T03:11:23Z",
+              "success"
+            ],
+            [
+              "Install locked dependencies",
+              "2026-12-15T03:11:23Z",
+              "2026-12-15T03:11:28Z",
+              "success"
+            ],
+            [
+              "Verify the known failure signature",
+              "2026-12-15T03:11:28Z",
+              "2026-12-15T03:13:11Z",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "2026-12-15T03:13:11Z",
+              "2026-12-15T03:13:11Z",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "2026-12-15T03:13:11Z",
+              "2026-12-15T03:13:11Z",
+              "success"
+            ],
+            [
+              "Complete job",
+              "2026-12-15T03:13:11Z",
+              "2026-12-15T03:13:11Z",
+              "success"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "stale_save_failure": "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback",
+  "limit": "The hosted proof is for the preceding head. This verifier reproduced the result bytes from it. No admission for a new head, base or run."
+}

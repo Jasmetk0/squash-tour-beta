@@ -1,0 +1,91 @@
+{
+  "candidate": "b4218661a10a265780e449f35dfe2a8e6bde144c",
+  "method": "Literal Fast CI changed-test step over local, disposable two-parent Git repositories. One real change per tree. npm records arguments and returns zero. Symlinks only reference disposable tracked files. No external commands reach the network.",
+  "cases": [
+    {
+      "case": "new direct regular test",
+      "git_status": "A",
+      "shell_succeeded": true,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "src/clean.test.ts"
+        ]
+      ]
+    },
+    {
+      "case": "new direct symlink to tracked test",
+      "git_status": "A",
+      "shell_succeeded": false,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ]
+    },
+    {
+      "case": "new source symlink to tracked source",
+      "git_status": "A",
+      "shell_succeeded": false,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ]
+    },
+    {
+      "case": "replace tracked source with symlink",
+      "git_status": "T",
+      "shell_succeeded": false,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ]
+    },
+    {
+      "case": "line break in direct test name",
+      "git_status": "A",
+      "shell_succeeded": false,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ]
+    },
+    {
+      "case": "literal leading option in basename",
+      "git_status": "A",
+      "shell_succeeded": true,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "src/--flag.test.ts"
+        ]
+      ]
+    }
+  ],
+  "local": {
+    "wall_s": 0.7657671889974154,
+    "cpu_s": 0.5192910000000001,
+    "max_child_rss_kib": 27384,
+    "inblock": 0,
+    "oublock": 2888
+  }
+}

@@ -2,6 +2,8 @@
 
 **Stav 16. 12. 2026: HOLD – žádný ze čtyř balíčků nemá doložený celý požadovaný průchod od nového, přímo založeného Gen II Runu.** Tento závěr není tvrzení, že současné sportovní funkce nefungují. Odděluje již fungující dílčí cesty od nové cílové topologie. FAX je první technologická integrační priorita; ATP je paralelní kritická cesta dat a pravidel první pre-alphy (nově celý rozsah 2000–2026); FIFA a PSA jsou následné oddělené piloty. Všechny simulují squash (nikoli tenis či fotbal).
 
+**Navazující checkpoint 16. 12. 2026:** [ATP shared rule model a integrační fronta](ATP_GEN2_RULE_MODEL_AND_INTEGRATION.md) a [přesný stabilní crosswalk 2000–26 / 127 moderních edic](ATP_GEN2_RESEARCH_CROSSWALK.md) upřesňují stav. #2256 už obsahuje aktualizovaný Master §31.41/§25.6.2 na svém samostatném draftu. #2259 má první doložený native L5 root bez zápasů, sportovní průchod stále pending. 1 742/1 743 potenciálních edic mají existující výzkumný shard (pouze počet souborů, ne hratelnost / dokončení). Pro 2024–25: 125 nominálně HOTOVO s omezeními, 2 otevřené gates, všech 127 má source shard. Žádná edice zde nebyla schválena ani publikována.
+
 ## 1. Rozsah a autorita
 
 - Ověřený živý buuk: [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68), merge #2248. Dokument je založen přímo na něm.

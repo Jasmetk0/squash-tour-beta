@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/phase9-gen2-native-fork-season-boundary
+      - work/phase9-gen2-native-fork-season-stage-diagnostic
   workflow_dispatch:
 permissions:
   contents: read

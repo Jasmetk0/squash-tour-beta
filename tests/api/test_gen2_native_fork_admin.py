@@ -1055,7 +1055,9 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
         src.backup(dst)
     args = ("--run", "run", "--branch", branch, "--saved-head", head,
             "--source-content-hash", record.content_hash)
-    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    staging = run_cli("stage-fork-inputs", source, staged, *args, check=False)
+    assert staging.returncode == 0, staging.stderr
+    stage = json.loads(staging.stdout)
     args = (*args, "--root", stage["root"])
     staged_digest = _digest(staged)
     shutil.copyfile(staged, native)

@@ -207,3 +207,19 @@ preparation stays executable. Scope limitation: one first Saved successor
 and Restore to its pinned migration base only, no branch-wide product routing,
 arbitrary/repeated descendants, cross-Viewer Restore, task migration, real
 checkpoint/FAX scale or full pre-migration ancestry.
+
+
+### Native continuation after Restore (internal candidate)
+
+The dedicated native chain reader replays the pinned v3 input boundary,
+first Save, Restore and every subsequent typed Save. A single confirmed
+`next-match` may be staged against the independently pinned current Saved
+HEAD/root and tail, then atomically Saved with its distinct audit event.
+Restore's earlier Saved revision and safety checkpoint remain immutable.
+The eight-player synthetic independent stock HTTP oracle exercises one
+additional cycle after Restore, exact payload/hash/ sporting parity,
+rollback and tamper rejection. Cold replay walks the complete chain and
+is not a FAX performance result; arbitrary extra Restore, slot/week actions,
+multi-command drafts and ordinary product HTTP authority remain out of scope.
+No private checkpoint is uploaded; native typed headers continue to be
+rejected by the ordinary L5 reader.

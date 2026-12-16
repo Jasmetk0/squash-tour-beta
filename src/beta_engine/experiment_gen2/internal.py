@@ -197,6 +197,23 @@ def main():
     restore_saved.add_argument("--audit-event-id", required=True)
     restore_saved.add_argument("--explicit-confirmation", action="store_true", required=True)
 
+    inspect_chain = subcommands.add_parser("inspect-native-chain", help="Cold replay a pinned native continuation chain.")
+    prepare_chain = subcommands.add_parser("prepare-native-chain-next-match", help="Prepare next-match after anchored Restore.")
+    execute_chain = subcommands.add_parser("execute-native-chain-next-match", help="Persist a confirmed next-match after Restore.")
+    save_chain = subcommands.add_parser("save-native-chain-draft", help="Save a confirmed continuation after Restore.")
+    for command in (inspect_chain, prepare_chain, execute_chain, save_chain):
+        command.add_argument("database", type=Path)
+        for option in ("root", "run", "branch", "saved-head", "source-content-hash",
+                       "current-saved-head", "current-saved-root"):
+            command.add_argument("--" + option, required=True)
+    for command in (inspect_chain, execute_chain, save_chain):
+        command.add_argument("--expected-tail", required=True)
+    for command in (prepare_chain, execute_chain):
+        command.add_argument("--command-file", type=Path, required=True)
+    save_chain.add_argument("--expected-draft-version", type=int, required=True)
+    for option in ("expected-tour-fingerprint", "expected-viewer-branch-id", "revision-id", "audit-event-id"):
+        save_chain.add_argument("--" + option, required=True)
+
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
@@ -298,6 +315,32 @@ def main():
                     expected_current_viewer_branch_id=args.expected_current_viewer_branch_id,
                     explicit_confirmation=args.explicit_confirmation, restore_revision_id=args.restore_revision_id,
                     checkpoint_id=args.checkpoint_id, audit_event_id=args.audit_event_id, **review)
+        print(json.dumps(report, indent=2))
+        return
+
+    if args.action in {"inspect-native-chain", "prepare-native-chain-next-match",
+                       "execute-native-chain-next-match", "save-native-chain-draft"}:
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_fork_chain import (
+            inspect_native_chain, prepare_native_chain_next_match,
+            execute_native_chain_next_match, save_native_chain_draft,
+        )
+        scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
+                 "expected_content_hash": args.source_content_hash, "expected_root": args.root,
+                 "expected_current_head": args.current_saved_head, "expected_current_root": args.current_saved_root}
+        if args.action == "inspect-native-chain":
+            report = inspect_native_chain(args.database, expected_tail=args.expected_tail, **scope)
+        elif args.action == "prepare-native-chain-next-match":
+            report = prepare_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"), **scope)
+        elif args.action == "execute-native-chain-next-match":
+            report = execute_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                     expected_tail=args.expected_tail, **scope)
+        else:
+            report = save_native_chain_draft(
+                args.database, expected_tail=args.expected_tail, expected_draft_version=args.expected_draft_version,
+                expected_tour_fingerprint=args.expected_tour_fingerprint,
+                expected_viewer_branch_id=args.expected_viewer_branch_id,
+                revision_id=args.revision_id, audit_event_id=args.audit_event_id, **scope)
         print(json.dumps(report, indent=2))
         return
 

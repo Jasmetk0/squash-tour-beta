@@ -21,6 +21,9 @@ from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft
 from beta_engine.experiment_gen2.native_fork_restore import (
     preview_native_fork_restore, restore_native_fork_saved, inspect_native_fork_restored,
 )
+from beta_engine.experiment_gen2.native_fork_chain import (
+    inspect_native_chain, execute_native_chain_next_match, save_native_chain_draft,
+)
 from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
@@ -269,6 +272,34 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
                 "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
                 "content_hash_algorithm", "content_hash")}
             assert {k: stock_restore_checkpoint[k] for k in stock_restored["safety_checkpoint"]} == stock_restored["safety_checkpoint"]
+
+        # An independent second stock HTTP cycle from the restored Saved HEAD.
+        continued_command = command(stock_restored_view, "next-match", name="after-restored-next-match")
+        status, continued_preview = _request("POST", tour.url + "/preview", continued_command)
+        assert status == 200, continued_preview
+        continued_commit = {"command": continued_command,
+                            "expected_preview_fingerprint": continued_preview["preview_fingerprint"],
+                            "explicit_confirmation": True}
+        status, continued_result = _request("POST", tour.url + "/execute", continued_commit)
+        assert status == 201, continued_result
+        continued_view = tour.view()
+        assert continued_view["draft_version"] == clean_version + 4 and not continued_view["saved"]
+        status, continued_stock_save = _request("POST", tour.url + "/save", {
+            "expected_draft_version": continued_view["draft_version"],
+            "expected_calendar_tour_fingerprint": continued_view["tour_fingerprint"],
+        })
+        assert status == 201, continued_stock_save
+        continued_saved = continued_stock_save["saved_revision"]
+        continued_saved_view = tour.view()
+        assert continued_saved_view["saved"] and continued_saved_view["draft_version"] == clean_version + 5
+        continued_record = stock_repo.get_branch_saved_revision(revision_id=continued_saved["revision_id"])
+        continued_signed = load_runtime(continued_record.payload)
+        with stock_repo._session_factory() as session, native_read_proof_scope():
+            continued_cp = source_inputs(continued_record, stock_repo, session).checkpoint
+            continued_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,
+                                  "content_hash": canonical_hash(m.model_dump(mode="json"))}
+                                 for m in continued_cp.played_continuations]
+        assert continued_matches[:-1] == expected_matches and len(continued_matches) == 4
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     with pytest.raises(ValueError, match="does not own"):
         check_store(target, "run", nested_id)
@@ -659,3 +690,125 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
     print("GEN2_NATIVE_FORK_RESTORE_PASS", len(stock_matches), len(restored["matches"]),
           gen2_saved["draft_version"], restored["draft_version"], restored["stock_content_hash"],
           restored["safety_checkpoint"]["content_hash"], flush=True)
+
+    # A continuation is a new confirmed command bound to the restored HEAD,
+    # not a mutation of either prior immutable Saved state.
+    chain_db = tmp_path / "native-chain.sqlite"
+    shutil.copyfile(restoredb, chain_db)
+    chain_args = {"expected_current_head": restored["saved_head"], "expected_current_root": restored["saved_root"]}
+    chain_cli = ("--current-saved-head", restored["saved_head"], "--current-saved-root", restored["saved_root"])
+    assert inspect_native_chain(chain_db, expected_tail=GENESIS, **chain_args, **scope) == {
+        **restored, "verified_revisions": 3,
+    }
+    request_file.write_text(json.dumps(continued_command), encoding="utf-8")
+    prepared_chain = json.loads(run_cli("prepare-native-chain-next-match", chain_db, *args, "--root", root,
+                                       *chain_cli, "--command-file", request_file).stdout)
+    assert prepared_chain["preview"] == continued_preview and prepared_chain["result"] == continued_result
+    assert prepared_chain["matches"] == continued_matches
+    assert prepared_chain["candidate_checkpoint_fingerprint"] == continued_view["checkpoint_fingerprint"]
+    assert prepared_chain["saved_head"] == restored["saved_head"]
+    assert prepared_chain["clean_draft_version"] == clean_version + 3
+    with pytest.raises(ValueError, match="external review anchor"):
+        inspect_native_chain(chain_db, expected_tail=GENESIS, **{**chain_args, "expected_current_root": "f" * 64}, **scope)
+    assert _digest(chain_db) == restored_digest
+
+    def execute_chain(request, tail=GENESIS):
+        return execute_native_chain_next_match(chain_db, json.dumps(request), expected_tail=tail, **chain_args, **scope)
+
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_chain_draft_before_commit")
+        with pytest.raises(RuntimeError, match="native_chain_draft_before_commit"):
+            execute_chain(continued_commit)
+    assert inspect_native_chain(chain_db, expected_tail=GENESIS, **chain_args, **scope)["verified_revisions"] == 3
+    request_file.write_text(json.dumps(continued_commit), encoding="utf-8")
+    chain_draft = json.loads(run_cli("execute-native-chain-next-match", chain_db, *args, "--root", root,
+                                    *chain_cli, "--expected-tail", GENESIS, "--command-file", request_file).stdout)
+    assert chain_draft["saved_root"] == restored["saved_root"]
+    assert chain_draft["migration_root"] == restored["migration_root"]
+    assert chain_draft["draft_version"] == continued_view["draft_version"]
+    assert chain_draft["matches"] == continued_matches and chain_draft["result"] == continued_result
+    assert chain_draft["runtime_fingerprint"] == continued_signed.fingerprint
+    assert chain_draft["tour_fingerprint"] == continued_view["tour_fingerprint"]
+    assert chain_draft["checkpoint_fingerprint"] == continued_view["checkpoint_fingerprint"]
+    assert execute_chain(continued_commit) == chain_draft
+    with pytest.raises(ValueError, match="pending command conflicts"):
+        execute_chain(dict(continued_commit, expected_preview_fingerprint="0" * 64))
+    chain_tail = chain_draft["draft_link"]
+    chain_review = {
+        "expected_tail": chain_tail, "expected_draft_version": chain_draft["draft_version"],
+        "expected_tour_fingerprint": chain_draft["tour_fingerprint"],
+        "expected_viewer_branch_id": continued_stock_save["viewer_branch_id"],
+        "revision_id": continued_saved["revision_id"],
+        "audit_event_id": continued_stock_save["audit_event"]["audit_event_id"],
+    }
+
+    def save_chain(**overrides):
+        return save_native_chain_draft(chain_db, **{**chain_review, **overrides}, **chain_args, **scope)
+
+    with pytest.raises(ValueError, match="already in history"):
+        save_chain(revision_id=saved["revision_id"])
+    with pytest.raises(ValueError, match="review is stale"):
+        save_chain(expected_draft_version=clean_version)
+    with closing(sqlite3.connect(chain_db)) as db:
+        chain_blobs = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_chain_save_before_commit")
+        with pytest.raises(RuntimeError, match="native_chain_save_before_commit"):
+            save_chain()
+    assert inspect_native_chain(chain_db, expected_tail=chain_tail, **chain_args, **scope) == chain_draft
+    with closing(sqlite3.connect(chain_db)) as db:
+        assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == chain_blobs
+        assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (3,)
+        assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (2,)
+    chain_saved = json.loads(run_cli("save-native-chain-draft", chain_db, *args, "--root", root, *chain_cli,
+                                    "--expected-tail", chain_tail,
+                                    "--expected-draft-version", str(chain_review["expected_draft_version"]),
+                                    "--expected-tour-fingerprint", chain_review["expected_tour_fingerprint"],
+                                    "--expected-viewer-branch-id", chain_review["expected_viewer_branch_id"],
+                                    "--revision-id", chain_review["revision_id"],
+                                    "--audit-event-id", chain_review["audit_event_id"]).stdout)
+    assert chain_saved["verified_revisions"] == 4
+    assert chain_saved["saved_head"] == continued_saved["revision_id"]
+    assert chain_saved["draft_version"] == continued_saved_view["draft_version"]
+    assert chain_saved["stock_sequence"] == continued_saved["sequence"]
+    assert chain_saved["stock_content_hash"] == continued_record.content_hash == continued_saved["content_hash"]
+    assert chain_saved["matches"] == continued_matches
+    assert chain_saved["tour_fingerprint"] == continued_saved_view["tour_fingerprint"]
+    assert chain_saved["checkpoint_fingerprint"] == continued_saved_view["checkpoint_fingerprint"]
+    assert chain_saved["audit_event"] == {k: v for k, v in continued_stock_save["audit_event"].items() if k != "created_at"}
+    with closing(L5Store(chain_db, run_id="run")) as store:
+        report_record = _get_record(store, chain_saved["record_root"])
+        assert report_record.payload == continued_record.payload
+        assert report_record.change_summary == continued_record.change_summary
+        assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (4,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (3,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (1,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert store.revision_root(restored["saved_head"]) == restored["saved_root"]
+        assert store.revision_root(gen2_saved["saved_head"]) == gen2_saved["saved_root"]
+    chain_digest = _digest(chain_db)
+    final_cli = ("--current-saved-head", chain_saved["saved_head"], "--current-saved-root", chain_saved["saved_root"])
+    assert json.loads(run_cli("inspect-native-chain", chain_db, *args, "--root", root, *final_cli,
+                              "--expected-tail", GENESIS).stdout) == chain_saved
+    assert _digest(chain_db) == chain_digest
+    forged_chain = tmp_path / "native-chain-forged.sqlite"
+    shutil.copyfile(chain_db, forged_chain)
+    with closing(sqlite3.connect(forged_chain)) as db:
+        header = json.loads(db.execute("SELECT header FROM l5_revisions WHERE sequence=4").fetchone()[0])
+        header["parent_root"] = "f" * 64
+        raw = u_text(header)
+        forged_root = sha(raw)
+        db.execute("UPDATE l5_revisions SET header=?,root=? WHERE sequence=4", (raw.encode("utf-8"), forged_root))
+        db.execute("UPDATE l5_branches SET head_root=?", (forged_root,))
+        db.commit()
+    with pytest.raises(ValueError, match="header does not match its bound root"):
+        inspect_native_chain(forged_chain, expected_tail=GENESIS, expected_current_head=chain_saved["saved_head"],
+                             expected_current_root=forged_root, **scope)
+    with pytest.raises(ValueError, match="Native fork migration needs"):
+        check_store(chain_db, "run", nested_id)
+    assert _digest(chain_db) == chain_digest and _digest(restoredb) == restored_digest
+    assert _digest(saveddb) == saved_db_digest and _digest(draftdb) == dirty_digest
+    assert _digest(target) == staged_digest and _digest(moved) == original_digest
+    print("GEN2_NATIVE_FORK_CHAIN_PASS", clean_version + 1, clean_version + 2, clean_version + 3,
+          chain_draft["draft_version"], chain_saved["draft_version"], chain_saved["verified_revisions"],
+          chain_saved["stock_content_hash"], flush=True)

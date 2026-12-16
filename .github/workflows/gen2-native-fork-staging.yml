@@ -1,5 +1,5 @@
 # Generated eight-player Saved-v2 fixture; no private artifacts.
-name: Gen II stock native fork Save and Restore acceptance
+name: Gen II stock native fork Save, Restore and continuation acceptance
 on:
   push:
     branches:
@@ -12,6 +12,7 @@ on:
       - work/phase9-gen2-native-fork-working-draft-profile
       - work/phase9-gen2-native-fork-saved
       - work/phase9-gen2-native-fork-restore
+      - work/phase9-gen2-native-fork-chain
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,8 +49,8 @@ jobs:
         run: |
           python -I tools/build_gen2_canonical.py
           python -I tools/build_gen2_canonical.py --check
-          python -m py_compile src/beta_engine/experiment_gen2/internal.py src/beta_engine/experiment_gen2/migration_plan.py src/beta_engine/experiment_gen2/native_fork_staging.py src/beta_engine/experiment_gen2/native_fork_draft.py src/beta_engine/experiment_gen2/native_fork_saved.py src/beta_engine/experiment_gen2/native_fork_restore.py src/beta_engine/experiment_gen2/runtime_l5.py src/beta_engine/experiment_gen2/l5store.py tests/api/test_gen2_native_fork_staging.py
-      - name: Native migration, confirmed draft, Save, Restore and independent parity
+          python -m py_compile src/beta_engine/experiment_gen2/internal.py src/beta_engine/experiment_gen2/migration_plan.py src/beta_engine/experiment_gen2/native_fork_staging.py src/beta_engine/experiment_gen2/native_fork_draft.py src/beta_engine/experiment_gen2/native_fork_saved.py src/beta_engine/experiment_gen2/native_fork_restore.py src/beta_engine/experiment_gen2/native_fork_chain.py src/beta_engine/experiment_gen2/runtime_l5.py src/beta_engine/experiment_gen2/l5store.py tests/api/test_gen2_native_fork_staging.py
+      - name: Native migration, confirmed draft, Save, Restore, continuation and independent parity
         env:
           GITHUB_EVENT_NAME: workflow_dispatch
         run: |

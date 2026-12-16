@@ -190,6 +190,37 @@ def restore_native_fork_saved(path, *, expected_current_head, expected_current_r
             raise
 
 
+def _replay_restored(store, scope, expected_saved_head, expected_saved_root):
+    """Prove the Restore node and its exact Save predecessor, even as ancestors."""
+    db = store.db
+    run_id, branch_id = scope["run_id"], scope["branch_id"]
+    header = store.read_header(run_id, expected_saved_head, expected_saved_root)
+    if (header.get("authority"), header.get("kind"), header.get("sequence"),
+            header.get("branch_id"), header.get("sporting_branch_id")) != (
+            NATIVE_FORK_AUTHORITY, NATIVE_FORK_RESTORE, 3, branch_id, branch_id):
+        raise G2IntegrityError("Native restored revision has foreign lineage")
+    _require_new_identity(store, scope, expected_saved_head)
+    parent = _replay_first_saved(store, scope, header["parent_revision_id"], header["parent_root"])
+    review = _review(store, scope, parent, header["target_revision_id"])
+    observed, report = _build_restore(
+        _ReadOnlyProofSink(store), parent, review, restore_revision_id=expected_saved_head,
+        checkpoint_id=header["checkpoint_id"], audit_event_id=header["audit_event_id"])
+    if observed != header or report["saved_root"] != expected_saved_root:
+        raise G2IntegrityError("Native restored header differs from complete replay")
+    audit = db.execute(
+        "SELECT audit_event_id,run_id,branch_id,saved_revision_id,event_digest FROM l5_native_fork_audit "
+        "WHERE saved_revision_id=?", (expected_saved_head,)).fetchall()
+    checkpoints = db.execute(
+        "SELECT checkpoint_id,run_id,branch_id,restore_saved_revision_id,checkpoint_digest "
+        "FROM l5_native_fork_restore_checkpoint WHERE restore_saved_revision_id=?", (expected_saved_head,)).fetchall()
+    if audit != [(header["audit_event_id"], run_id, branch_id, expected_saved_head, header["audit_root"])]:
+        raise G2IntegrityError("Native restored audit row differs from bound audit")
+    if checkpoints != [(header["checkpoint_id"], run_id, branch_id, expected_saved_head,
+                        header["safety_checkpoint_root"])]:
+        raise G2IntegrityError("Native Restore safety checkpoint differs from bound checkpoint")
+    return header, report
+
+
 def inspect_native_fork_restored(path, *, expected_saved_head, expected_saved_root, **scope):
     """Independently replay the prior Save and exact restored target/checkpoint."""
     path = Path(path).resolve(strict=True)
@@ -197,37 +228,14 @@ def inspect_native_fork_restored(path, *, expected_saved_head, expected_saved_ro
     with closing(L5Store.inspection_reader(str(path), scope["run_id"], (stat.st_dev, stat.st_ino))) as store:
         db = store.db
         db.execute("BEGIN")
-        run_id, branch_id = scope["run_id"], scope["branch_id"]
-        if store.branch_head(run_id, branch_id) != (expected_saved_head, expected_saved_root):
+        if store.branch_head(scope["run_id"], scope["branch_id"]) != (expected_saved_head, expected_saved_root):
             raise G2ConflictError("Native restored HEAD differs from external review anchor")
         if (db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() != (1,)
                 or db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() != (3,)
                 or db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() != (0,)
-                or db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() != (2,)):
+                or db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() != (2,)
+                or db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() != (1,)):
             raise G2IntegrityError("Native restored store contains foreign authority")
-        header = store.read_header(run_id, expected_saved_head, expected_saved_root)
-        if (header.get("authority"), header.get("kind"), header.get("sequence"),
-                header.get("branch_id"), header.get("sporting_branch_id")) != (
-                NATIVE_FORK_AUTHORITY, NATIVE_FORK_RESTORE, 3, branch_id, branch_id):
-            raise G2IntegrityError("Native restored revision has foreign lineage")
-        _require_new_identity(store, scope, expected_saved_head)
-        parent = _replay_first_saved(store, scope, header["parent_revision_id"], header["parent_root"])
-        review = _review(store, scope, parent, header["target_revision_id"])
-        observed, report = _build_restore(
-            _ReadOnlyProofSink(store), parent, review, restore_revision_id=expected_saved_head,
-            checkpoint_id=header["checkpoint_id"], audit_event_id=header["audit_event_id"])
-        if observed != header or report["saved_root"] != expected_saved_root:
-            raise G2IntegrityError("Native restored header differs from complete replay")
-        audit = db.execute(
-            "SELECT audit_event_id,run_id,branch_id,saved_revision_id,event_digest FROM l5_native_fork_audit "
-            "WHERE saved_revision_id=?", (expected_saved_head,)).fetchall()
-        checkpoints = db.execute(
-            "SELECT checkpoint_id,run_id,branch_id,restore_saved_revision_id,checkpoint_digest "
-            "FROM l5_native_fork_restore_checkpoint").fetchall()
-        if audit != [(header["audit_event_id"], run_id, branch_id, expected_saved_head, header["audit_root"])]:
-            raise G2IntegrityError("Native restored audit row differs from bound audit")
-        if checkpoints != [(header["checkpoint_id"], run_id, branch_id, expected_saved_head,
-                            header["safety_checkpoint_root"])]:
-            raise G2IntegrityError("Native Restore safety checkpoint differs from bound checkpoint")
+        _, report = _replay_restored(store, scope, expected_saved_head, expected_saved_root)
         store.assert_same_file()
         return report

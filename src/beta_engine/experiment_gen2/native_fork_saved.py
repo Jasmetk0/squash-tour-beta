@@ -80,8 +80,10 @@ def _stock_record(base, signed, *, revision_id, expected_viewer_branch_id, event
                            content_hash=saved_revision_content_hash(**details, payload=payload))
 
 
-def _build_saved(sink, base, event, signed, *, revision_id, audit_event_id, tail, viewer):
-    head, _, version, _, _, migration_root = base
+def _build_saved(sink, base, event, signed, *, revision_id, audit_event_id, tail, viewer, migration_root=None):
+    head, _, version, _, parent_header, parent_root = base
+    if migration_root is None:
+        migration_root = parent_root
     if not isinstance(audit_event_id, str) or not audit_event_id:
         raise ValueError("Native Save needs an explicit audit event ID")
     record = _stock_record(base, signed, revision_id=revision_id,
@@ -98,8 +100,8 @@ def _build_saved(sink, base, event, signed, *, revision_id, audit_event_id, tail
     header = {
         "format": HEADER_L5, "authority": NATIVE_FORK_AUTHORITY, "kind": NATIVE_FORK_SAVED,
         "run_id": head.run_id, "branch_id": head.branch_id, "sporting_branch_id": head.branch_id,
-        "revision_id": revision_id, "sequence": 2, "parent_revision_id": head.revision_id,
-        "parent_root": migration_root, "payload_schema_version": SAVED_SCHEMA,
+        "revision_id": revision_id, "sequence": parent_header["sequence"] + 1, "parent_revision_id": head.revision_id,
+        "parent_root": parent_root, "payload_schema_version": SAVED_SCHEMA,
         "stock_sequence": record.sequence, "stock_content_hash": record.content_hash,
         "record_root": record_root, "confirmed_step": step, "confirmed_draft_link": tail,
         "audit_root": audit_root, "audit_event_id": audit_event_id,

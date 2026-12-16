@@ -406,9 +406,10 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
                                            branch_id=head.branch_id)
         elif projection == "replay":
             result = native_fork_replay(signed, current, sources, match_id=identity)
-        elif projection == "viewer":
+        elif projection in {"viewer", "viewer-records", "viewer-season"}:
             from beta_engine.application.calendar_tour_viewer_projection import (
-                native_fork_publication_state, viewer_calendar_tour,
+                native_fork_career_world, native_fork_publication_state,
+                viewer_calendar_tour, viewer_season_summary, viewer_signed_records,
             )
 
             # The scoped copy cannot read or select a different Viewer Branch.
@@ -416,10 +417,30 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
             if (report["viewer_branch_id"], head.payload["run"].get("viewer_branch_id")) != (
                     head.branch_id, head.branch_id):
                 raise G2ConflictError("Scoped native fork is not the unchanged Saved Viewer Branch")
-            result = viewer_calendar_tour(
-                native_fork_publication_state(signed, sources), run_id=head.run_id,
-                saved_revision_id=head.revision_id, week_ordinal=identity,
-            )
+            publication = native_fork_publication_state(signed, sources)
+            if projection == "viewer":
+                result = viewer_calendar_tour(
+                    publication, run_id=head.run_id, saved_revision_id=head.revision_id,
+                    week_ordinal=identity,
+                )
+            else:
+                # The chain's authenticated command inputs prove the inherited
+                # source and the actual Saved prospect binding are identical.
+                # Neither the pending lifecycle nor a live catalog is consulted.
+                world = native_fork_career_world(signed, sources, sources.prospects)
+                if projection == "viewer-records":
+                    as_of, start, country, limit = identity
+                    result = viewer_signed_records(
+                        publication, world, saved_revision_id=head.revision_id,
+                        as_of_season_index=as_of, from_season_index=start,
+                        country_code=country, leaderboard_limit=limit,
+                    )
+                else:
+                    season_index, compare_to = identity
+                    result = viewer_season_summary(
+                        publication, world, saved_revision_id=head.revision_id,
+                        payload=head.payload, season_index=season_index, compare_to=compare_to,
+                    )
         elif projection == "save-status":
             from beta_engine.application.calendar_tour_save_status import (
                 SaveExpectation, native_save_summary_matches, project_save_status,

@@ -249,6 +249,20 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     async def viewer_calendar_tour(week_ordinal: int | None = Query(default=None, ge=0)):
         return project("viewer", week_ordinal)
 
+    @app.get(f"/viewer/runs/{run_id}/calendar-tour/records")
+    async def viewer_records(
+        as_of_season_index: int | None = Query(default=None, ge=0),
+        from_season_index: int = Query(default=0, ge=0),
+        country_code: str | None = Query(default=None),
+        leaderboard_limit: int = Query(default=20, ge=1, le=100),
+    ):
+        return project("viewer-records", (as_of_season_index, from_season_index,
+                                          country_code, leaderboard_limit))
+
+    @app.get(f"/viewer/runs/{run_id}/calendar-tour/seasons/{{season_index}}")
+    async def viewer_season(season_index: int, compare_to: int | None = Query(default=None, ge=0)):
+        return project("viewer-season", (season_index, compare_to))
+
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):
         check_position(request)

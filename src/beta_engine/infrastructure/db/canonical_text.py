@@ -398,6 +398,19 @@ def _span_digest_at(proof, node, path):
 def _span_digest(proof, node):
     if proof.text.find("\\u", node.start, node.end) != -1:
         return None
+    return _stored_span_digest(proof, node)
+
+
+def stored_span_sha256(proof, path):
+    """Digest the exact stored span, including escapes, or None without a span.
+
+    Only for comparing stored representations. This is NOT a domain fingerprint.
+    """
+    node = _span_node(proof, path)
+    return None if node is None else _stored_span_digest(proof, node)
+
+
+def _stored_span_digest(proof, node):
     digest = hashlib.sha256()
     sha256_update_text(digest, proof.text, node.start, node.end)
     return digest.hexdigest()

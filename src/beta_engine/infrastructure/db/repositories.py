@@ -578,6 +578,32 @@ def _content_hash_frame(revision) -> tuple[bytes, bytes]:
     return frame, b"".join(parts)
 
 
+def _validate_saved_packages(model, payload, proofs):
+    """Validate the package in the fresh decode of this exact model.payload_json.
+
+    Remember one successful check per lineage walk, never the mutable decoded
+    state. Bind the owner and the entire stored component (including its claimed
+    fingerprint). Standalone reads and unproven text take the ordinary path.
+    """
+    from beta_engine.infrastructure.db.canonical_text import PROOFS, stored_span_sha256
+
+    key = None
+    content = payload.get("content")
+    if (proofs is not None and isinstance(content, dict)
+            and RUN_PACKAGE_COMPONENT_KEY in content and isinstance(model.payload_json, str)):
+        # The revision content hash also uses this proof during a cold walk.
+        proof = PROOFS.prove(model.payload_json, scope=model.run_id)
+        if proof is not None:
+            digest = stored_span_sha256(proof, ("content", RUN_PACKAGE_COMPONENT_KEY))
+            if digest is not None:
+                key = (model.run_id, model.branch_id, digest)
+                if proofs.get("_verified_run_package") == key:
+                    return
+    load_saved_run_package_state(payload, run_id=model.run_id, branch_id=model.branch_id)
+    if key is not None:
+        proofs["_verified_run_package"] = key
+
+
 def _declared_global_identity(model: BranchSavedRevisionModel):
     """Declared (checkpoint, Tour) fingerprints from proven text; selection only."""
     from beta_engine.infrastructure.db.canonical_text import PROOFS, span
@@ -4644,9 +4670,7 @@ class SimulationPersistenceRepository:
                 load_saved_ranking_component(
                     payload, run_id=model.run_id, branch_id=model.branch_id
                 )
-                load_saved_run_package_state(
-                    payload, run_id=model.run_id, branch_id=model.branch_id
-                )
+                _validate_saved_packages(model, payload, sporting_component_proofs)
                 from beta_engine.infrastructure.db.calendar_native_competition import has_replayed_global_components
                 from beta_engine.infrastructure.db.canonical_text import PROOFS as _canonical_text_proofs
                 # ``payload`` was decoded from exactly these stored characters

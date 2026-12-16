@@ -28,7 +28,8 @@ from beta_engine.infrastructure.db.native_fork_runtime_state import commit_prepa
 DRAFT_SCHEMA = "g2.l5.native_fork_confirmed_draft.v1"
 
 
-def _base(store, scope):
+def _base_and_staged(store, scope):
+    """Authenticate the staged records once within the caller's transaction."""
     head, records, manifest = _read_staged_records(store, **scope)
     current, version, sources = _fork_command_inputs(head, records, manifest)
     # This is a typed migration boundary, not a replacement stock revision
@@ -45,7 +46,13 @@ def _base(store, scope):
         "checkpoint_fingerprint": current.checkpoint_fingerprint,
         "tour_fingerprint": tour_fingerprint(current, version),
     }
-    return head, current, version, sources, header, digest_text(u_text(header))
+    base = head, current, version, sources, header, digest_text(u_text(header))
+    return base, records, manifest
+
+
+def _base(store, scope):
+    base, _, _ = _base_and_staged(store, scope)
+    return base
 
 
 def _verified_base(store, scope):

@@ -10,6 +10,7 @@ import pytest
 
 from beta_engine.application.native_fork_runtime_reducer import source_inputs, tour_fingerprint
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2 import native_fork_chain
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fork_staging import _get_record, _restore_scope, open_staged_fork, prepare_staged_next_match
@@ -925,6 +926,19 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
     assert json.loads(run_cli("inspect-native-chain", later_db, *args, "--root", root,
                               "--current-saved-head", later["saved_head"], "--current-saved-root", later["saved_root"],
                               "--expected-tail", GENESIS).stdout) == later
+    # Reachable lineage has two distinct Restore targets: the migration
+    # boundary and a later actual Saved successor. Non-Restore readers need
+    # both during replay, but must not keep the other three complete states.
+    with closing(native_fork_chain._reader(later_db, scope)) as store:
+        store.db.execute("BEGIN")
+        state, report, history, _ = native_fork_chain._chain(
+            store, scope, later["saved_head"], later["saved_root"], retain_history=False)
+        steps, _ = native_fork_chain._pending_chain(store, state, expected_tail=GENESIS)
+        store.assert_same_file()
+        assert native_fork_chain._draft_report(state, report, steps) == later
+        assert set(history) == {nested_head, gen2_saved["saved_head"]}
+        assert all(history[rid][0].revision_id == rid for rid in history)
+    print("GEN2_NATIVE_CHAIN_RESTORE_RETENTION_PASS", later["verified_revisions"], len(history), flush=True)
     assert _digest(later_db) == later_digest and _digest(chain_db) == chain_digest
     broken_checkpoint = tmp_path / "native-chain-second-checkpoint-forged.sqlite"
     shutil.copyfile(later_db, broken_checkpoint)

@@ -241,7 +241,14 @@ def _build_chain_saved(sink, state, steps, signed, *, revision_id, audit_event_i
     return header, report
 
 
-def _chain(store, scope, expected_current_head, expected_current_root):
+def _chain(store, scope, expected_current_head, expected_current_root, *, retain_history=True):
+    """Replay every reachable immutable node in its original order.
+
+    Callers that do not select an arbitrary Restore target may retain only the
+    earlier states named by reachable Restore headers. This changes object
+    lifetime, not validation, reconstruction, or the current returned state.
+    Keep the complete history by default for Restore review/commit callers.
+    """
     db = store.db
     run_id, branch = scope["run_id"], scope["branch_id"]
     if store.branch_head(run_id, branch) != (expected_current_head, expected_current_root):
@@ -277,7 +284,16 @@ def _chain(store, scope, expected_current_head, expected_current_root):
     migration_root = root
     origin = _restore_scope(state[0], manifest)
     report = {**_report(state, GENESIS, None), "saved_root": root, "viewer_branch_id": origin["viewer_branch_id"]}
-    history = {rid: state}
+    # Each header was read by its exact bound root above. We still verify the
+    # entire sporting replay before trusting the resulting state. A malformed,
+    # foreign or forward Restore target cannot enter history before its own
+    # earlier reachable state has actually been verified.
+    restore_targets = set()
+    if not retain_history:
+        restore_targets = {header["target_revision_id"] for _, _, header in nodes
+                           if header["kind"] == NATIVE_FORK_RESTORE
+                           and isinstance(header.get("target_revision_id"), str)}
+    history = {rid: state} if retain_history or rid in restore_targets else {}
     restores = sum(header["kind"] == NATIVE_FORK_RESTORE for _, _, header in nodes)
     # The counts also refuse foreign rows that are not in the reachable chain.
     if (db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() != (1,)
@@ -332,7 +348,8 @@ def _chain(store, scope, expected_current_head, expected_current_root):
         # physical byte of this Saved envelope, not merely its stored hash.
         record = _get_record(store, report["record_root"])
         state = _state(record, header, report, records, manifest)
-        history[rid] = state
+        if retain_history or rid in restore_targets:
+            history[rid] = state
     return state, report, history, origin
 
 
@@ -376,7 +393,7 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
                          expected_file_identity=None, **scope):
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
-        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
         steps, _ = _pending_chain(store, state, expected_tail=expected_tail)
         store.assert_same_file()
         return _draft_report(state, report, steps)
@@ -392,7 +409,7 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
 
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
-        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
         steps, pending = _pending_chain(store, state, expected_tail=expected_tail)
         head, current, version, sources, _, _ = _after_pending(state, pending, len(steps))
         signed = state[1]
@@ -488,7 +505,7 @@ def _prepare_native_chain(path, command_json, *, required_action, expected_curre
         raise ValueError("Native chain command does not match the reviewed action")
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
-        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
         steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
         previous, current, version, sources, _, _ = _after_pending(state, signed, len(steps))
         preview, candidate, result, matches = _prepare_reviewed_command(
@@ -530,7 +547,7 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
-            state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+            state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
             previous, _, _, _, _, parent_root = state
             steps, signed = _pending_chain(store, state, expected_tail=expected_tail, retry=permit_genesis_retry)
             parent = steps[-1][0] if steps else GENESIS
@@ -600,7 +617,7 @@ def preview_native_chain_save_intent(path, *, expected_current_head, expected_cu
     """Cold, read-only derivation of the exact future Saved identity/root."""
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
-        state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
         steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
         _require_save_review(state, steps, expected_draft_version, expected_tour_fingerprint)
         _require_new_identity(store, scope, revision_id)
@@ -625,7 +642,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
-            state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+            state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root, retain_history=False)
             previous, _, version, _, _, parent_root = state
             steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
             _require_save_review(state, steps, expected_draft_version, expected_tour_fingerprint)

@@ -16,11 +16,15 @@ Radim 16. 12. oznámil stažení ZIPu. [Ověř původní ZIP](FAX_RETENTION.md) 
 
 ## 1 · První Codex se soukromým lokálním během
 
-**Předáno Radimem 16. 12. do Codex Desktop.** Výsledek dosud nepotvrzen. Nepřidělovat další diagnostiku stejného checkpointu souběžně.
+**Historické zadání, dokončená částečná akceptace 16. 12.** [Předání Codexu](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7786954197) ověřilo lokální ZIP/DB a menší Gen II obnovu; W6 převod zastaven bez L5 z bezpečnostních důvodů. Neopakovat historickou migraci pouze pro kompatibilitu. Následující původní zadání zůstává pro rozsah evidence, nikoliv další aktivní práce.
 
 **Astra Extra High ·** `verify/phase9-fax-recovery` z [#2254](https://github.com/Jasmetk0/squash-tour-beta/pull/2254) na 637396937bc13b21decb34bd37add27c84869f6f. Vlastníš pouze lokální diagnostiku a případný nový malý regresní test. Získané databáze nesmí do veřejného CI ani do Gitu.
 
 Ověř příčinu neúspěšného otevření po restartu z [49632520661](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49632520661). Porovnej W4 na history-four bez vytvoření přihlášek 005/006 a W6 na history-seven s platnými vstupy. Změř první aktivní odpověď, úplné ověření, teplé opakování a dobu v klientovi. Zachovej 120 s. Spusť trvalou regresi z tests/api/test_fax_native_opening.py a kontrolu tests/api/test_gen2_saved_seasons.py. Na kopii vyzkoušej W6 → Restore W4 → migraci → pokračování přes Save a nový proces až do W6. Ověř původní zdroj, čtyři složky obnovy, pořadí, body, udělené výsledky, větve a úplný replay bez kotvy. Pokud chybí důvěryhodný vstup, odděl syntetický výsledek a přesně pojmenuj chybějící důkaz. Nepřepisuj kvůli měření jádro. Vrať nejmenší reprodukci a návrh místa opravy.
+
+## 1b · Phase 10 – přímá tvorba a první skutečný sportovní průchod
+
+**Codex Desktop · Sol High.** [#2259](https://github.com/Jasmetk0/squash-tour-beta/pull/2259) `41a33dd113710d104c57c41f854c25b5fa1dbc5b` je první samostatný custom L5 kořen s doloženým malým průchodem bez zápasů. Další ohraničená práce `work/phase10b-native-sporting-playability`: skutečně odehraný turnaj od nativně založeného Runu, validní balíček/los, body, Save/restart/Restore/replay. Respektovat [review koordinátora](https://github.com/Jasmetk0/squash-tour-beta/pull/2259#issuecomment-7787671764); neprovádět další historickou migraci nebo plnou sezonu bez základního sportovního důkazu. Nezasahovat do CI ani dokumentačního PR.
 
 ## 2 · Souběžně s 1, specialista CI
 
@@ -46,7 +50,7 @@ Ověř příčinu neúspěšného otevření po restartu z [49632520661](https:/
 
 ## 7 · Balíčky a hranice první pre-alphy
 
-**Sol High ·** `acceptance/phase9-packages` z buuk. Pouze testovací matice v docs/coordination/packages. Srovnej #2044, #2059, #2064, #2066, #2067 a [#2107](https://github.com/Jasmetk0/squash-tour-beta/issues/2107) s Masterem 4.12 a 31.41. Ověř dva navazující ročníky, osm Slamů, přesné W52 hranice, body, restart a S3 W1. Doplň odmítnutí W58 importu do W52 bez zápisu, nezávislou variantu prázdného Runu a tři druhy exportu. U FIFA #2128 zachovej odhad versus doložený rok, u PSA #2102 syntetické vstupy. Zaznamenej spustitelné testy a chybějící důkazy. Žádná nová hromadná rešerše ani změny produkčních balíčků. Každý převod ATP vyžaduje souhlas s konkrétní edicí.
+**Sol High ·** `acceptance/phase9-packages` z buuk. Pouze testovací matice v docs/coordination/packages. Srovnej #2044, #2059, #2064, #2066, #2067 a [#2107](https://github.com/Jasmetk0/squash-tour-beta/issues/2107) s Masterem 4.12 a 31.41. #2258 doložil matici 41 kritérií a inventuru. Nový povinný ATP rozsah 2000–2026 (27 W52 sezon); dva sousední ročníky, osm konaných Slamů, přesné W52 hranice, body, restart a S3 W1 jsou mezikrok. Připrav sdílené dobové modely a mapu výjimek s původem, bez vymýšlení nebo automatického schvalování; respektuj odloženou konfiguraci dle §25.6.2.  Doplň odmítnutí W58 importu do W52 bez zápisu, nezávislou variantu prázdného Runu a tři druhy exportu. U FIFA #2128 zachovej odhad versus doložený rok, u PSA #2102 syntetické vstupy. Zaznamenej spustitelné testy a chybějící důkazy. Žádná nová hromadná rešerše ani změny produkčních balíčků. Každý převod ATP vyžaduje souhlas s konkrétní edicí.
 
 ## 8 · Samostatný archiv
 

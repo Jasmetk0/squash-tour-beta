@@ -100,6 +100,36 @@ the read-only Saved/history/task/season observations. These probes do not
 advance sport, rewrite hashes, repair SQLite or substitute for the original
 worker and browser assertions.
 
+Restart evidence uses `prealpha_calendar_restart.v2`. Both backend processes
+open the same retained database. The main file and WAL, including absence
+of a WAL, must agree before the first start and after each stop. The final
+component manifest must also cover any SHM file. SQLite verification reads
+a separate copy to avoid changing that index during repeated validation.
+Older reports remain evidence for their original checkout only.
+
+Each requested Saved detail must identify the requested Run, Branch and
+revision, including an ancestor shared across a fork. Both complete histories
+must agree with the retained lineage. The active Saved state binds the Tour,
+the confirmed four-player draw and the individual 100/60/30/30 awards. The
+closed-season archive and detail must agree with that same source. The last
+published weekly ranking may precede the final and is a distinct observation.
+The worker closes on a signed transition. The extension must retain its
+original terminal marker and closing ranking even after a later transition.
+The component verifier also compares the recorded database location with
+the execution root, checks Linux process provenance, checks probe and
+command times within one second for duration rounding and verifies that
+the component manifest accounts for every restart artifact. Each process
+must have its own port-specific log, sequential captures and separate
+source copies. Extra files, duplicate source paths and hard links invalidate
+the restart bundle. The retained SQLite files must also have one link each.
+Full component validation compares both World copies to the tracked files
+from the exact commit via Git tree and blob reads. Export attributes cannot
+substitute or exclude files. The commit and blobs must be available locally. The standalone restart reader checks the copies against
+each other and the included manifests. The recorded timers cover the restart command and its
+probe, with each process and its sequential GETs nested inside. Byte snapshots
+cannot exclude a transient write restored between observations.
+These fixture-specific checks do not define a general points policy.
+
 ## What extension proves
 
 An explicit reviewed extension affects every Branch in the Run. It preserves

@@ -17,6 +17,8 @@ from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
 )
+from tools.release_calendar_retention import check_execution, check_manifest
+from tools.release_calendar_world import check_pinned_world
 from tools.release_evidence import ROOT, artifact, json_digest, sha256_file, validate_sha
 
 SCHEMA = "prealpha_calendar_component.v1"
@@ -67,6 +69,8 @@ class CalendarEvidence:
         self.input()
         self.commands()
         self.execution()
+        if self.plan["restart_kind"]:
+            check_pinned_world(self.files, self.sha)
         return {**self.report, "verified_observations": self.observed}
 
     def envelope(self) -> None:
@@ -235,8 +239,10 @@ class CalendarEvidence:
         reference = self.report["evidence"]["restart"]
         require(reference["path"] == "restart/result.json", "Wrong process-restart evidence role")
         result = validate_restart_report(
-            self.root / reference["path"], self.sha, self.plan["restart_kind"],
+            self.root / reference["path"], self.sha, self.plan["restart_kind"], manifest=self.files,
         )
+        check_manifest(self.root, self.files)
+        check_execution(result, self.report["commands"][-1], self.execution_root)
         self.observed["restart"] = {
             "status": result["status"], "kind": self.plan["restart_kind"],
             "basis": "separate_real_OS_process_probe_after_pytest",

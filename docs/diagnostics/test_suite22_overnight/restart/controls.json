@@ -1,0 +1,1247 @@
+{
+  "release_approved": false,
+  "worker_readback": {
+    "original": "d9ce55da300e365a8f78dd9f95a319a295f35db3",
+    "reader": "fe444abbda0394a22e25be3e8d015a80edc79616",
+    "observed": "validate_component accepted the original worker report and retained files at its own SHA. No rerun or credit on the reading commit."
+  },
+  "attempts": [
+    {
+      "pin": "c23742fc7cd39ed944aa564e04f9b44ca87f53b7",
+      "tree": "4bbad98d12377b49973f8fceca96e938998194be",
+      "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "component": "w80-worker",
+      "attempt": "1",
+      "argv": [
+        "-m",
+        "tools.run_calendar_acceptance",
+        "--expected-sha",
+        "c23742fc7cd39ed944aa564e04f9b44ca87f53b7",
+        "--component",
+        "w80-worker",
+        "--output",
+        "ROOT/component",
+        "--environment-note",
+        "Local Linux Python 3.11.16, locked CI dependencies. Windows reference measurement pending."
+      ],
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "start": "2026-12-15T09:43:22.071204+00:00",
+      "affinity": [
+        2
+      ],
+      "finish": "2026-12-15T10:08:57.391068+00:00",
+      "exit_code": 0,
+      "wall_s": 1535.3197587350041,
+      "user_s": 1144.330981,
+      "sys_s": 60.83257,
+      "peak_kib": 3315536,
+      "inblock": 51464,
+      "oublock": 1441712,
+      "log_sha256": "cb2c3ffc0d704df6994d30fd15e8b638cb64fb9753ecb9ffadb2ea513c7354ae",
+      "report_sha256": "d1e8141b7542ab7396d9ebc6839ed02406261229439d4d7e542600873a22127b",
+      "status": "passed",
+      "error": null,
+      "approved": false,
+      "probe_status": "passed",
+      "reopened": 2,
+      "process_ids": [
+        311365,
+        312467
+      ],
+      "probe_sha256": "e3bde67b0f2ac8850d12e9118857a4b725c32fc104b0e41b84bc550d88b037ae",
+      "junit": {
+        "tests": 1,
+        "time_s": 1186.118,
+        "sha256": "6b9e33e2357b87b2480d32d3fd3cdf56d669cb40557bbe1eaac7fb0c77305a1e",
+        "passed": true,
+        "nodes": [
+          "tests.api.test_native_full_simulation_tasks::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+        ],
+        "pytest_summary": [
+          "1 passed, 1618 warnings in 1186.10s"
+        ]
+      },
+      "commands": [
+        {
+          "id": "main",
+          "started_at_utc": "2026-12-15T09:43:22.664385+00:00",
+          "finished_at_utc": "2026-12-15T10:03:15.886425+00:00",
+          "status": "passed",
+          "elapsed_seconds": 1193.222055866001,
+          "timeout_seconds": 4500,
+          "timed_out": false,
+          "returncode": 0
+        },
+        {
+          "id": "restart",
+          "started_at_utc": "2026-12-15T10:03:15.892256+00:00",
+          "finished_at_utc": "2026-12-15T10:08:49.442443+00:00",
+          "status": "passed",
+          "elapsed_seconds": 333.5501987430034,
+          "timeout_seconds": 600,
+          "timed_out": false,
+          "returncode": 0
+        }
+      ],
+      "probe": {
+        "kind": "worker",
+        "schema_version": "prealpha_calendar_restart.v1",
+        "status": "passed",
+        "started_at_utc": "2026-12-15T10:03:17.504708+00:00",
+        "finished_at_utc": "2026-12-15T10:08:48.216591+00:00",
+        "elapsed_seconds": 330.711921,
+        "error": null,
+        "database_before_sha256": "68930553540c67439f54b57239e5d8eb9c061bbb236e7f43981188e5b01797ed",
+        "database_after_sha256": "68930553540c67439f54b57239e5d8eb9c061bbb236e7f43981188e5b01797ed",
+        "sqlite": null,
+        "processes": [
+          {
+            "index": 0,
+            "pid": 311365,
+            "started_at_utc": "2026-12-15T10:03:29.242635+00:00",
+            "stopped_at_utc": "2026-12-15T10:06:05.944101+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": "6e21b0b6830f790b7dcead0218f9c13f694cda6d547b851a4b0849b5abea8e5b",
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": null,
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-1/http-0001.json",
+                "sha256": "49aa0a802f390b8062e4f65e6c9796955497c99afbf7c15b842931c7329d8532",
+                "elapsed_seconds": 0.333109,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-1/http-0002.json",
+                "sha256": "173655a95f2d0617a9b6a4af1b44b595a45b45d7fd53b6ea22ef933322a50f2a",
+                "elapsed_seconds": 0.011375,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-1/http-0003.json",
+                "sha256": "b2b528d3706bd9c856ad79ca10fdb691ae5cecc70d858a5c58898280784c48ad",
+                "elapsed_seconds": 2.134146,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-1/http-0004.json",
+                "sha256": "b1e6faa38dbadae0cc34a6e11ac4d8e58fa06c1a6a022e516a263794256557d9",
+                "elapsed_seconds": 0.006191,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-1/http-0005.json",
+                "sha256": "e512c8dcc2698fd45c547a5441b476a6aff4adbe4b590ef8c5be2a736998860a",
+                "elapsed_seconds": 0.024447,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-1/http-0006.json",
+                "sha256": "3fc04a9d1aaa926b675904e0a4f857ad243e97a7298e240bfb94322bdc4bd7cf",
+                "elapsed_seconds": 0.66121,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:saved-revision-860950ca501043c38d280cb5d23a1e5d",
+                "file": "process-1/http-0007.json",
+                "sha256": "bd9476979d533d5b3a17dfcd8d2d556c0a34e0803b82e1bbb4aa5b4441da175c",
+                "elapsed_seconds": 0.242206,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-1/http-0008.json",
+                "sha256": "fbffaef3f379d0d72276f166048f301b4fa370836c13160a5baf29932f0734a4",
+                "elapsed_seconds": 81.818925,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-1/http-0009.json",
+                "sha256": "e0ff1cc6700fccfbb6884d9d3cdf6f0b499f8e5d2ae13ebd6a96588add31442d",
+                "elapsed_seconds": 0.026664,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-1/http-0010.json",
+                "sha256": "dfc8bb62af6cbef67aac3f63476306c78173d67e5e17092c11462520cde64e5f",
+                "elapsed_seconds": 17.597722,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:r0",
+                "file": "process-1/http-0011.json",
+                "sha256": "49d3afc9b394a1c41619af85e44851e7ae216a5c0cd892ca112b9e5c55f007b1",
+                "elapsed_seconds": 12.829935,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:saved-revision-6ce8ba6ffdae42c5940ed7a76b067ab0",
+                "file": "process-1/http-0012.json",
+                "sha256": "f9e31fcf36462272750ad1eedd7b8f41762787ed12e9bebb7bc6cba28340ea75",
+                "elapsed_seconds": 10.917226,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:saved-revision-b6f2028251ea48a3860c012d7d3fc867",
+                "file": "process-1/http-0013.json",
+                "sha256": "020549f22ff96e42a349eaf2cbf7ab19eb9b1fc1ed126ea985250eb88297d840",
+                "elapsed_seconds": 14.329768,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "seasons",
+                "file": "process-1/http-0014.json",
+                "sha256": "c55ad10a9259425b5b6430714baf512930f6ea63eb209c71ff2c6e9766db6d5c",
+                "elapsed_seconds": 1.722247,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "season",
+                "file": "process-1/http-0015.json",
+                "sha256": "d874cbb097abed6baa11be8362f6612201fd393f3ebdfa07949e9c3e1a49b061",
+                "elapsed_seconds": 1.787239,
+                "status": 200,
+                "error": null
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "pid": 312467,
+            "started_at_utc": "2026-12-15T10:06:05.981375+00:00",
+            "stopped_at_utc": "2026-12-15T10:08:41.067772+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": "6e21b0b6830f790b7dcead0218f9c13f694cda6d547b851a4b0849b5abea8e5b",
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": null,
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-2/http-0001.json",
+                "sha256": "e4cca0041a8c9d6c99aad28f8a9658f400d6340251c14d61dbcda6eb3d93fba5",
+                "elapsed_seconds": 0.206883,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-2/http-0002.json",
+                "sha256": "206daf0baebd5d97975750ebec73ef4faea6bda850f38644051613631388457b",
+                "elapsed_seconds": 0.011131,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-2/http-0003.json",
+                "sha256": "7bfd5a2146dd055d90a5b0bb487190128ac8b735199b9bd07307b68753cfa676",
+                "elapsed_seconds": 2.931596,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-2/http-0004.json",
+                "sha256": "3c149a287d71d6f5dfd9daa65c773a5c1ac33652669bf2676265715cd5dec6f5",
+                "elapsed_seconds": 0.006938,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-2/http-0005.json",
+                "sha256": "2ba1eaf844dbb317ec60846624faa3964b1a284272cd688da83c87c4e332a3e3",
+                "elapsed_seconds": 0.034849,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-2/http-0006.json",
+                "sha256": "7580a97e9ec0641ef0684a0d4d447db2319ed48e64c084ef7e2e73b4895e9427",
+                "elapsed_seconds": 0.615628,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:saved-revision-860950ca501043c38d280cb5d23a1e5d",
+                "file": "process-2/http-0007.json",
+                "sha256": "2f4fc4e2a75bb96ecc76b1ab921db74307f675daee2f9d632f233373d20a08e0",
+                "elapsed_seconds": 0.468088,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-2/http-0008.json",
+                "sha256": "807f3ca109b27ea747d273475098c311c62260b2e8244cc8968a73e6b8ac17e0",
+                "elapsed_seconds": 78.352652,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-2/http-0009.json",
+                "sha256": "a5c137c4582e2499c93447ed4d9868facd21b71edbc34a703b4d398ece3294b0",
+                "elapsed_seconds": 0.022452,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch-354ccfe9d74e4f86b487c50b7495e0f9",
+                "file": "process-2/http-0010.json",
+                "sha256": "967569ee5a6ee642a62493e83a3ef4f9c7dc4299bbfc0295041be5f3d44f1c5f",
+                "elapsed_seconds": 19.586647,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:r0",
+                "file": "process-2/http-0011.json",
+                "sha256": "a5b57cfbbd23a066b0281e278efc25f4c4e2d30c97e80612adc516038cf14c72",
+                "elapsed_seconds": 13.671805,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:saved-revision-6ce8ba6ffdae42c5940ed7a76b067ab0",
+                "file": "process-2/http-0012.json",
+                "sha256": "49e39dc78779d38714af27956fbff1668b77585067645d91bd51d6f1cbb70ede",
+                "elapsed_seconds": 11.080025,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-354ccfe9d74e4f86b487c50b7495e0f9:saved-revision-b6f2028251ea48a3860c012d7d3fc867",
+                "file": "process-2/http-0013.json",
+                "sha256": "7cec8b6d1b1676b7c480d1efba191cef4b7e6575c5e60c5f51bd54ef0c872a85",
+                "elapsed_seconds": 11.54607,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "seasons",
+                "file": "process-2/http-0014.json",
+                "sha256": "9d6da550a7da74825a3425895d1d9d0529652cf6d7069dbb39a9f85c3a19a7c6",
+                "elapsed_seconds": 1.094577,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "season",
+                "file": "process-2/http-0015.json",
+                "sha256": "4f716f4e4ec4d2aaaeb7c64040e9cfc8f20dad7f46a7593018aac44a203cb4ef",
+                "elapsed_seconds": 1.381934,
+                "status": 200,
+                "error": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "pin": "c23742fc7cd39ed944aa564e04f9b44ca87f53b7",
+      "tree": "4bbad98d12377b49973f8fceca96e938998194be",
+      "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "component": "extension-final-w80",
+      "attempt": "1",
+      "argv": [
+        "-m",
+        "tools.run_calendar_acceptance",
+        "--expected-sha",
+        "c23742fc7cd39ed944aa564e04f9b44ca87f53b7",
+        "--component",
+        "extension-final-w80",
+        "--output",
+        "ROOT/component",
+        "--environment-note",
+        "Local Linux Python 3.11.16, locked CI dependencies. Windows reference measurement pending."
+      ],
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "start": "2026-12-15T10:08:57.574274+00:00",
+      "affinity": [
+        2
+      ],
+      "finish": "2026-12-15T10:41:27.370337+00:00",
+      "exit_code": 1,
+      "wall_s": 1949.7959951349985,
+      "user_s": 1468.426079,
+      "sys_s": 71.584354,
+      "peak_kib": 3864272,
+      "inblock": 770120,
+      "oublock": 1517320,
+      "log_sha256": "dedf4a941b059af278c16125981b5be2c356a1919c3c8ee6d77b340733dda000",
+      "report_sha256": "1dfc87404ff0de4d3dbb58b9381efff1abb45280d6ce91fc25e6db9ec05e02ed",
+      "status": "failed",
+      "error": "ValueError: Independent process reopen failed; inspect restart.log",
+      "approved": false,
+      "probe_status": "failed",
+      "reopened": 2,
+      "process_ids": [
+        330237,
+        334776
+      ],
+      "probe_sha256": "636f61d74ae4d2246f2312755845f830c09fecd97fe661fb518a93c0fc5a7c0d",
+      "junit": {
+        "tests": 1,
+        "time_s": 1450.004,
+        "sha256": "cd188aa26c2a5d0965b84742c4aaf80a79d849d94265d4952081f8771341fded",
+        "passed": true,
+        "nodes": [
+          "tests.api.test_native_final_week_closing::test_real_final_week_edition_closing_save_restart_and_extension[w80]"
+        ],
+        "pytest_summary": [
+          "1 passed, 1542 warnings in 1450.05s"
+        ]
+      },
+      "commands": [
+        {
+          "id": "main",
+          "started_at_utc": "2026-12-15T10:08:57.777081+00:00",
+          "finished_at_utc": "2026-12-15T10:33:13.037655+00:00",
+          "status": "passed",
+          "elapsed_seconds": 1455.2605942139999,
+          "timeout_seconds": 4500,
+          "timed_out": false,
+          "returncode": 0
+        },
+        {
+          "id": "restart",
+          "started_at_utc": "2026-12-15T10:33:13.049394+00:00",
+          "finished_at_utc": "2026-12-15T10:41:25.288035+00:00",
+          "status": "failed",
+          "elapsed_seconds": 492.2387548160041,
+          "timeout_seconds": 600,
+          "timed_out": false,
+          "returncode": 1
+        }
+      ],
+      "probe": {
+        "kind": "extension",
+        "schema_version": "prealpha_calendar_restart.v1",
+        "status": "failed",
+        "started_at_utc": "2026-12-15T10:33:13.633179+00:00",
+        "finished_at_utc": "2026-12-15T10:41:22.258928+00:00",
+        "elapsed_seconds": 488.625777,
+        "error": "TimeoutError: timed out",
+        "database_before_sha256": "07c7b39079c6b61ba141e1476ea652daafdd5c7996901eaa9c1a5799e32d412b",
+        "database_after_sha256": null,
+        "sqlite": null,
+        "processes": [
+          {
+            "index": 0,
+            "pid": 330237,
+            "started_at_utc": "2026-12-15T10:33:26.742772+00:00",
+            "stopped_at_utc": "2026-12-15T10:38:57.011194+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": "4b8fb4c2475ae3de13d335489486d09c924bb8a77d697a63d0e8c4e1a74f3a0b",
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": null,
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-1/http-0001.json",
+                "sha256": "23ec96aa5753e8eac9a666ef5b5192579793419932e53956333d78bc3f12fb2f",
+                "elapsed_seconds": 0.992185,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-1/http-0002.json",
+                "sha256": "86c67757a8f43cd4ea014c96089294eec1e47a0b33915dc367f58119d1c4f1fa",
+                "elapsed_seconds": 0.013681,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-1/http-0003.json",
+                "sha256": "ab26c1a14e9fdafa6cdad081620b94f85d47c365bf1e7075ec2f9353adea79fa",
+                "elapsed_seconds": 5.514785,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-1/http-0004.json",
+                "sha256": "84451fdc09e920727e83c1ed2e2eb77d811c0f45df87afe6960b7bd3688066fe",
+                "elapsed_seconds": 0.027574,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-1/http-0005.json",
+                "sha256": "dc4290c1b0c1c0dfec24a41f843b6e3eea708cbc5fee980d087f0e36b1f9efb9",
+                "elapsed_seconds": 0.042427,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:45f43542-2be4-5aed-8c46-47546c32f010",
+                "file": "process-1/http-0006.json",
+                "sha256": "148697fa2345b4691b175c4eda76a0c45056cd7ebd5be133e35c33b7d87d8987",
+                "elapsed_seconds": 0.979199,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-1/http-0007.json",
+                "sha256": "5787514382d5a7be5a1f4ac96c64fb035737776483bb88246521e54eb39ff707",
+                "elapsed_seconds": 0.24126,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-10c4d465456940e990f3401ad9735a24",
+                "file": "process-1/http-0008.json",
+                "sha256": "953f8fc55bc13ba6c6b7293735c8152cc04d83aa2454efd4fb6a26c9649dca93",
+                "elapsed_seconds": 119.673257,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch-10c4d465456940e990f3401ad9735a24",
+                "file": "process-1/http-0009.json",
+                "sha256": "afa5f59be081f4f00fc0ba72ed4fba0044bdd40edb6b3e8eae2cabc947abe6de",
+                "elapsed_seconds": 3.054977,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch-10c4d465456940e990f3401ad9735a24",
+                "file": "process-1/http-0010.json",
+                "sha256": "5bc73ddbc8fb51a839f361828be9629a66793c2c562601110aa41a4054f04079",
+                "elapsed_seconds": 37.142576,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-10c4d465456940e990f3401ad9735a24:a82a1560-71eb-5b34-adff-5bb788664f0d",
+                "file": "process-1/http-0011.json",
+                "sha256": "1e6424c229cc7ee24a20349e2b737c3f766ec3d79ca2c4a8ec097ff9644241b4",
+                "elapsed_seconds": 28.918669,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-10c4d465456940e990f3401ad9735a24:r0",
+                "file": "process-1/http-0012.json",
+                "sha256": "5686a42ca002a5aec91ce86f819aab33d9fe468276d105429979121eca7e38cc",
+                "elapsed_seconds": 24.911403,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-10c4d465456940e990f3401ad9735a24:saved-revision-25005606a4ad4e57bb1bdb61d9089f86",
+                "file": "process-1/http-0013.json",
+                "sha256": "357ac1fc5088529c89a25e5f5ad947d4e1376d194e9aa92c66430bc478273228",
+                "elapsed_seconds": 26.808842,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-10c4d465456940e990f3401ad9735a24:saved-revision-870c24ff653946728387563f409e9e27",
+                "file": "process-1/http-0014.json",
+                "sha256": "e377ede43b5a8e0b626be6f7d47450bb2d397148bf450fb6bba0adfabc613045",
+                "elapsed_seconds": 31.03041,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-10c4d465456940e990f3401ad9735a24:saved-revision-e40d831e070443c1a0466c5f62f58839",
+                "file": "process-1/http-0015.json",
+                "sha256": "d203f8575e2a4e94636c6152a7c8f246e018ce5169d058252422b61d92f5ff60",
+                "elapsed_seconds": 23.900194,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "seasons",
+                "file": "process-1/http-0016.json",
+                "sha256": "1b331c5b45f23be5586618a098fd56630b8f904d0d3709b411abbb84bc856d6c",
+                "elapsed_seconds": 3.490768,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "season",
+                "file": "process-1/http-0017.json",
+                "sha256": "9e5767b383b75c7bcac647c827e460d743ec712e1d362653b9d23a6480bfb633",
+                "elapsed_seconds": 3.726337,
+                "status": 200,
+                "error": null
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "pid": 334776,
+            "started_at_utc": "2026-12-15T10:38:57.091771+00:00",
+            "stopped_at_utc": "2026-12-15T10:41:22.244406+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": null,
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": null,
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-2/http-0001.json",
+                "sha256": "bed26a5456aac38f3a864c8825f966296d1845f4f1f6b1086336b804e49fa34e",
+                "elapsed_seconds": 0.363222,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-2/http-0002.json",
+                "sha256": "6d13698bf31034fce3cb368b47f6b9d183aeaa53520aa102f401c9a9ad1908de",
+                "elapsed_seconds": 0.014865,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-2/http-0003.json",
+                "sha256": "42beee84396d473abdc6a75d3b2d37a6e2b98e683259dba2a38d29b453ef248b",
+                "elapsed_seconds": 4.580537,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-2/http-0004.json",
+                "sha256": "0e670cf7fcab2de84aad74d2d95737fce225030130d28f19c5f80e1360c66380",
+                "elapsed_seconds": 0.008457,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-2/http-0005.json",
+                "sha256": "24934ec3f90f44664e624db6b57aa9c58136d362eb26982d72e87020d0b7911b",
+                "elapsed_seconds": 0.036732,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:45f43542-2be4-5aed-8c46-47546c32f010",
+                "file": "process-2/http-0006.json",
+                "sha256": "9af9d0b27d1b2f8f77e1be03f1c076bc59ca9ab4784887ed1eae02be5f331238",
+                "elapsed_seconds": 1.63069,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-2/http-0007.json",
+                "sha256": "57ea62542cc839a7e2f2409e2c34b8d5d66314ad573d56d13c0a5ecf6e30c522",
+                "elapsed_seconds": 0.235779,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-10c4d465456940e990f3401ad9735a24",
+                "file": "process-2/http-0008.json",
+                "sha256": "9eb839390c11a3ffb9c29873753fa58fc5292a658440435e8ba501963c1d1589",
+                "elapsed_seconds": 120.101157,
+                "status": null,
+                "error": "TimeoutError: timed out"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source_report": "636f61d74ae4d2246f2312755845f830c09fecd97fe661fb518a93c0fc5a7c0d",
+      "start": "2026-12-15T10:46:49.881368+00:00",
+      "before": {
+        "final-week.sqlite": [
+          "07c7b39079c6b61ba141e1476ea652daafdd5c7996901eaa9c1a5799e32d412b",
+          185298944
+        ],
+        "final-week.sqlite-shm": [
+          "78b0ea5206a57fac184b882920c47d0cd0e2945fa794a2407824b1572b69cd79",
+          32768
+        ],
+        "final-week.sqlite-wal": [
+          "cddff85f2a39514fa81b58ec64f144c301930f8e9ba04502675f7e76f931cd58",
+          9134072
+        ]
+      },
+      "pin": "c23742fc7cd39ed944aa564e04f9b44ca87f53b7",
+      "finish": "2026-12-15T10:49:19.532593+00:00",
+      "exit_code": 1,
+      "wall_s": 149.65134127499914,
+      "user_s": 107.580917,
+      "sys_s": 10.649687,
+      "peak_kib": 2752212,
+      "inblock": 3904,
+      "oublock": 12816,
+      "log_sha256": "6c3aa6daf7af1689d19f602f3f03866d28ad955d81fcba52cd505371a8c6823d",
+      "probe_status": "failed",
+      "reopened": 1,
+      "process_ids": [
+        338855
+      ],
+      "probe_sha256": "230589e44e7ee9373d5359f1d67eb8eea12b46ad69ec073b399fe1cce5cfd722",
+      "after": {
+        "final-week.sqlite": [
+          "07c7b39079c6b61ba141e1476ea652daafdd5c7996901eaa9c1a5799e32d412b",
+          185298944
+        ],
+        "final-week.sqlite-shm": [
+          "78b0ea5206a57fac184b882920c47d0cd0e2945fa794a2407824b1572b69cd79",
+          32768
+        ],
+        "final-week.sqlite-wal": [
+          "cddff85f2a39514fa81b58ec64f144c301930f8e9ba04502675f7e76f931cd58",
+          9134072
+        ]
+      },
+      "probe": {
+        "kind": "extension",
+        "schema_version": "prealpha_calendar_restart.v1",
+        "status": "failed",
+        "started_at_utc": "2026-12-15T10:46:50.640607+00:00",
+        "finished_at_utc": "2026-12-15T10:49:16.300145+00:00",
+        "elapsed_seconds": 145.659678,
+        "error": "TimeoutError: timed out",
+        "database_before_sha256": "07c7b39079c6b61ba141e1476ea652daafdd5c7996901eaa9c1a5799e32d412b",
+        "database_after_sha256": null,
+        "sqlite": null,
+        "processes": [
+          {
+            "index": 0,
+            "pid": 338855,
+            "started_at_utc": "2026-12-15T10:46:59.597570+00:00",
+            "stopped_at_utc": "2026-12-15T10:49:16.289107+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": null,
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": null,
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-1/http-0001.json",
+                "sha256": "4f61da944c942177f4a4bd6d567a52fc29683cac3abc1a69036bc21a974a668c",
+                "elapsed_seconds": 0.330751,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-1/http-0002.json",
+                "sha256": "bc83380e8668ece0166b0def98239f5444a34fb6ba8d57def2941d166ffd632c",
+                "elapsed_seconds": 0.015063,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-1/http-0003.json",
+                "sha256": "657ea7e0df6df2ffc7311899a30c8417f448a61689b353496be1e0e85b905e32",
+                "elapsed_seconds": 3.335547,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-1/http-0004.json",
+                "sha256": "3fdc73a05eed437204aeb085afa7cb9fc5ba53da7fff4efd1d5daa9079c4b7ce",
+                "elapsed_seconds": 0.007274,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-1/http-0005.json",
+                "sha256": "2d0aa128adb32050355bf88aa520daa9cf8c4f995336cd78e3a340945c03ab19",
+                "elapsed_seconds": 0.052147,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:45f43542-2be4-5aed-8c46-47546c32f010",
+                "file": "process-1/http-0006.json",
+                "sha256": "a9223cba7105896c2fab1d6ba859d48f0bbfff2c7603980f2587087427d71c37",
+                "elapsed_seconds": 1.024379,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-1/http-0007.json",
+                "sha256": "665a1c627eedc0294abec75524b568d8299ff996919d0ac1a1b5d98dcfa9415f",
+                "elapsed_seconds": 0.241093,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-10c4d465456940e990f3401ad9735a24",
+                "file": "process-1/http-0008.json",
+                "sha256": "25a15a2bdfa07fbc1a37ee29b104683eef20a5f72396aac6711ec9c8da768f9e",
+                "elapsed_seconds": 120.104143,
+                "status": null,
+                "error": "TimeoutError: timed out"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "pin": "d9ce55da300e365a8f78dd9f95a319a295f35db3",
+      "tree": "a969de21be5bf29d1d23a65c50bb7c4af21c6523",
+      "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "component": "w80-worker",
+      "attempt": "1",
+      "argv": [
+        "-m",
+        "tools.run_calendar_acceptance",
+        "--expected-sha",
+        "d9ce55da300e365a8f78dd9f95a319a295f35db3",
+        "--component",
+        "w80-worker",
+        "--output",
+        "ROOT/component",
+        "--environment-note",
+        "Local Linux Python 3.11.16, locked CI dependencies. Windows reference measurement pending."
+      ],
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "start": "2026-12-15T10:58:19.968013+00:00",
+      "affinity": [
+        2
+      ],
+      "finish": "2026-12-15T11:25:44.664788+00:00",
+      "exit_code": 0,
+      "wall_s": 1644.6966124820028,
+      "user_s": 1226.918606,
+      "sys_s": 81.7974,
+      "peak_kib": 3364036,
+      "inblock": 37784,
+      "oublock": 2493816,
+      "log_sha256": "76c07d39eb5ea8949dc909dc3bb4d6dda2f6dce4cf7d1834136e44d9b9273007",
+      "report_sha256": "16b607068949a69e596fda8c651d52faeca99020fb00062418a342be0743e7c0",
+      "status": "passed",
+      "error": null,
+      "approved": false,
+      "probe_status": "passed",
+      "reopened": 2,
+      "process_ids": [
+        361891,
+        363635
+      ],
+      "probe_sha256": "938097bbe3b6d734c3cfb05b903acd78192c5c24b14903e4f5406025bb422641",
+      "junit": {
+        "tests": 1,
+        "time_s": 1196.491,
+        "sha256": "6f7ab57ee7177ff6d3cef256e5446fd4e5ea15fd1db6c80453eb624e4b68f3d3",
+        "passed": true,
+        "nodes": [
+          "tests.api.test_native_full_simulation_tasks::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+        ],
+        "pytest_summary": [
+          "1 passed, 1623 warnings in 1196.50s"
+        ]
+      },
+      "commands": [
+        {
+          "id": "main",
+          "started_at_utc": "2026-12-15T10:58:20.353384+00:00",
+          "finished_at_utc": "2026-12-15T11:18:23.939773+00:00",
+          "status": "passed",
+          "elapsed_seconds": 1203.5872607409983,
+          "timeout_seconds": 4500,
+          "timed_out": false,
+          "returncode": 0
+        },
+        {
+          "id": "restart",
+          "started_at_utc": "2026-12-15T11:18:23.983257+00:00",
+          "finished_at_utc": "2026-12-15T11:25:34.961394+00:00",
+          "status": "passed",
+          "elapsed_seconds": 430.9780386659986,
+          "timeout_seconds": 600,
+          "timed_out": false,
+          "returncode": 0
+        }
+      ],
+      "probe": {
+        "kind": "worker",
+        "schema_version": "prealpha_calendar_restart.v2",
+        "status": "passed",
+        "started_at_utc": "2026-12-15T11:18:26.292151+00:00",
+        "finished_at_utc": "2026-12-15T11:25:33.577692+00:00",
+        "elapsed_seconds": 427.285577,
+        "error": null,
+        "database_before_sha256": "ee70208ac1d6e02edda410e6444fe79eea2b22fd1e11c9fa42e83fa1c6517406",
+        "database_after_sha256": "ee70208ac1d6e02edda410e6444fe79eea2b22fd1e11c9fa42e83fa1c6517406",
+        "sqlite": {
+          "main": {
+            "bytes": 171220992,
+            "path": "pytest/test_native_task_actual_match_0/matrix.db",
+            "sha256": "ee70208ac1d6e02edda410e6444fe79eea2b22fd1e11c9fa42e83fa1c6517406"
+          },
+          "wal": {
+            "bytes": 11585472,
+            "path": "pytest/test_native_task_actual_match_0/matrix.db-wal",
+            "sha256": "d556b15276acbd9fe10fd2195cd47f2cb1808ebe9216ae619766ded08490a404"
+          }
+        },
+        "processes": [
+          {
+            "index": 0,
+            "pid": 361891,
+            "started_at_utc": "2026-12-15T11:18:39.437612+00:00",
+            "stopped_at_utc": "2026-12-15T11:22:11.665406+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": "73ba2806587ca9d1334604ac29dada68ef049a19c1309fa1d48174ac0d8571e4",
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": {
+              "main": {
+                "bytes": 171220992,
+                "path": "pytest/test_native_task_actual_match_0/matrix.db",
+                "sha256": "ee70208ac1d6e02edda410e6444fe79eea2b22fd1e11c9fa42e83fa1c6517406"
+              },
+              "wal": {
+                "bytes": 11585472,
+                "path": "pytest/test_native_task_actual_match_0/matrix.db-wal",
+                "sha256": "d556b15276acbd9fe10fd2195cd47f2cb1808ebe9216ae619766ded08490a404"
+              }
+            },
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-1/http-0001.json",
+                "sha256": "73115880c11f87decb85de59dd6fd0861930cc4f1c3ba597758011e1bde96a4c",
+                "elapsed_seconds": 1.177383,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-1/http-0002.json",
+                "sha256": "f943e369c83fa564cdf84dccb3fabbcb7ba464eb21002dd619c69bd37ab1deb1",
+                "elapsed_seconds": 0.183172,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-1/http-0003.json",
+                "sha256": "30439e63cbaf1f81b55cf1bc0b106d289e3663cc32ebdba52a04bbdd0d025934",
+                "elapsed_seconds": 3.520772,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-1/http-0004.json",
+                "sha256": "78ddd5370fb143dc03e4e3d1a26d0c1e01b6369346bfed0fe23ed089a22b2068",
+                "elapsed_seconds": 0.008395,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-1/http-0005.json",
+                "sha256": "61ee0bca3a1fa542353b8fb827b18601f592f42f2ec63ce31262d2f071bca572",
+                "elapsed_seconds": 0.048648,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-1/http-0006.json",
+                "sha256": "e0f2aac93c4f749945fda3e72e56e17487d5f08319f6f06ffac3b7903b25f524",
+                "elapsed_seconds": 0.619802,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:saved-revision-3d120bde5c4d4e888343bff80c560044",
+                "file": "process-1/http-0007.json",
+                "sha256": "eb7fb1ab640e1ebc16885010877956516be10ff197a705033b207c98f47370aa",
+                "elapsed_seconds": 0.609433,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-1/http-0008.json",
+                "sha256": "705dc74cd5190cc2d2d8356d02a31108f48278000e24c41c1392a16fd90d75ac",
+                "elapsed_seconds": 106.933114,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-1/http-0009.json",
+                "sha256": "0d6f2db868140e7cb3c46529754b32c1739237e0728c96dac7c95ca0d90dae41",
+                "elapsed_seconds": 0.054476,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-1/http-0010.json",
+                "sha256": "8c5ee83cbf9f9b3db7814817ab5d9ccb4b298902732ae09346fbee58937a503e",
+                "elapsed_seconds": 23.077929,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:r0",
+                "file": "process-1/http-0011.json",
+                "sha256": "12b0083d13077641b5e3553540c576aaac4149084fa161ab69afc20ae588c431",
+                "elapsed_seconds": 20.327668,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:saved-revision-50377d8d6f5a4d418d16e355059a6d03",
+                "file": "process-1/http-0012.json",
+                "sha256": "cb07a8c098ddee73067ad8d291ec7d396c0b66ccdf2c0bc7ca2d6092a4e4571f",
+                "elapsed_seconds": 19.977698,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:saved-revision-56a68f98605f4ce486c669abe06de83d",
+                "file": "process-1/http-0013.json",
+                "sha256": "a051b870ae56db96742ff7d1360797ae35a4a65e6ff13aa7be3da989f7b5788e",
+                "elapsed_seconds": 14.856311,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "seasons",
+                "file": "process-1/http-0014.json",
+                "sha256": "612566f9592cbd75b51010edd4428134aaed2b7ef4b03580a69038326ca86fd8",
+                "elapsed_seconds": 1.646323,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "season",
+                "file": "process-1/http-0015.json",
+                "sha256": "25d4bd28cdfcf302a65beb0e9cf2e32c0cb1aefe32be989ad53d4c9368ce630f",
+                "elapsed_seconds": 2.337502,
+                "status": 200,
+                "error": null
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "pid": 363635,
+            "started_at_utc": "2026-12-15T11:22:12.042876+00:00",
+            "stopped_at_utc": "2026-12-15T11:25:22.081047+00:00",
+            "wait_succeeded": true,
+            "snapshot_sha256": "73ba2806587ca9d1334604ac29dada68ef049a19c1309fa1d48174ac0d8571e4",
+            "returncode": -15,
+            "platform": "linux",
+            "termination_method": "SIGTERM",
+            "sqlite": {
+              "main": {
+                "bytes": 171220992,
+                "path": "pytest/test_native_task_actual_match_0/matrix.db",
+                "sha256": "ee70208ac1d6e02edda410e6444fe79eea2b22fd1e11c9fa42e83fa1c6517406"
+              },
+              "wal": {
+                "bytes": 11585472,
+                "path": "pytest/test_native_task_actual_match_0/matrix.db-wal",
+                "sha256": "d556b15276acbd9fe10fd2195cd47f2cb1808ebe9216ae619766ded08490a404"
+              }
+            },
+            "verified_world_files": 58,
+            "world_bytes": 6396,
+            "world_manifest_sha256": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a",
+            "captures": [
+              {
+                "role": "run",
+                "file": "process-2/http-0001.json",
+                "sha256": "52e227ef091d6c01d654ae1a27436f317e61064ad010a71b17e8b026cde3b8cf",
+                "elapsed_seconds": 0.36195,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "branches",
+                "file": "process-2/http-0002.json",
+                "sha256": "ad7095e407a8037bee140384d4d1e109f275403a8fb30184e3fd1d06dc342406",
+                "elapsed_seconds": 0.015965,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch",
+                "file": "process-2/http-0003.json",
+                "sha256": "dc6a61b2eae52b5732648a04417a1bcf08bc51dca4895e6b616da700a2c31697",
+                "elapsed_seconds": 2.632425,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch",
+                "file": "process-2/http-0004.json",
+                "sha256": "a046a47d962cd2d4f85ffb59ba60ece0a0aade903931eb93afc5512b36e8b2d9",
+                "elapsed_seconds": 0.007337,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch",
+                "file": "process-2/http-0005.json",
+                "sha256": "b115d67585efc8d26cb7fc8c3c3397ac44a4f50d7fccf1a6c19c7cab2aee8ae7",
+                "elapsed_seconds": 0.044742,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:r0",
+                "file": "process-2/http-0006.json",
+                "sha256": "799ba463dfc6aad7f873262b78a9f796f4416ba770f770ebe9c6a787167d2467",
+                "elapsed_seconds": 0.72476,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch:saved-revision-3d120bde5c4d4e888343bff80c560044",
+                "file": "process-2/http-0007.json",
+                "sha256": "34d0c00c99bf8c006eea8d1937ae1aa8829039bf5f88ccec7e588bb147e86e38",
+                "elapsed_seconds": 1.081139,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tour:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-2/http-0008.json",
+                "sha256": "0bb3bad72cacf3cc8928c0476032796824d6fb51236b5846d070add6ff3f2f6b",
+                "elapsed_seconds": 102.814184,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "tasks:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-2/http-0009.json",
+                "sha256": "ec35cb62aa3198a6bd6b69df8bc3c218009fc1e2735985c9104e64523f7e41d0",
+                "elapsed_seconds": 0.072438,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "history:branch-5597639d988546aba8ee3dc8434cba8c",
+                "file": "process-2/http-0010.json",
+                "sha256": "634bc8464eec6718e509b272f3efd2911ff8f93bf2e9f770574eaad1905ade9b",
+                "elapsed_seconds": 23.16638,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:r0",
+                "file": "process-2/http-0011.json",
+                "sha256": "a01256650eaa8627c4131a2ba5d0aaadd54122b3c5adb96ab7366e29341bc0ab",
+                "elapsed_seconds": 14.888103,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:saved-revision-50377d8d6f5a4d418d16e355059a6d03",
+                "file": "process-2/http-0012.json",
+                "sha256": "f2692dd494a5e343b413a24476b3f1bae8584997839fab9f625c4db48b8ff634",
+                "elapsed_seconds": 14.05144,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "revision:branch-5597639d988546aba8ee3dc8434cba8c:saved-revision-56a68f98605f4ce486c669abe06de83d",
+                "file": "process-2/http-0013.json",
+                "sha256": "0128e7377cb960034495e8c38149317aaba64592aa0c5de5eb3d9c9472725361",
+                "elapsed_seconds": 11.341911,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "seasons",
+                "file": "process-2/http-0014.json",
+                "sha256": "0b55ad3848dda917e0e563203d34d35492a8bef29d6f5b4c1979707de1577b3c",
+                "elapsed_seconds": 1.535546,
+                "status": 200,
+                "error": null
+              },
+              {
+                "role": "season",
+                "file": "process-2/http-0015.json",
+                "sha256": "2ec938a428e8c3745cb61e6ea0f78481564f9746024c03ecacb8428debf15ad1",
+                "elapsed_seconds": 1.636059,
+                "status": 200,
+                "error": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

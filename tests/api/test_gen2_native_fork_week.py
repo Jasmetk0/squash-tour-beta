@@ -1,13 +1,17 @@
 """Focused native result confirmation and ordinary week-transition oracle."""
 from contextlib import closing
 import json
+import os
+from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
+import sys
 
 import pytest
 
 from beta_engine.experiment_gen2 import native_fork_chain, native_fork_draft
-from beta_engine.experiment_gen2.ledger import GENESIS
+from beta_engine.experiment_gen2.ledger import GENESIS, sha, u_text
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, prepare_native_chain_week_command, save_native_chain_draft,
@@ -24,6 +28,33 @@ from tests.api.test_native_fork_public_continuation import Tour, fork
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
 pytestmark = pytest.mark.smoke
+
+
+def _profile_snapshot(native, args, root, current, *, revisions, digest=None):
+    if os.environ.get("SQUASH_NATIVE_CHAIN_PROFILE") != "1":
+        return
+    script = Path(__file__).resolve().parents[2] / "tools" / "profile_gen2_native_chain.py"
+    modes = ("full", "targets", "targets", "full") if revisions > 1 else ("full", "targets")
+    samples = []
+    before = _digest(native)
+    for mode in modes:
+        invocation = [sys.executable, str(script), str(native), *args, "--root", root,
+                      "--current-saved-head", current["expected_current_head"],
+                      "--current-saved-root", current["expected_current_root"],
+                      "--expected-tail", GENESIS, "--retain", mode]
+        out = subprocess.run(invocation, check=True, capture_output=True, text=True, timeout=120)
+        sample = json.loads(out.stdout)
+        assert sample["schema_version"] == "gen2_native_chain_profile.v1"
+        assert sample["verified_revisions"] == revisions and sample["pending_steps"] == 0
+        assert sample["retained_history_states"] == (revisions if mode == "full" else 0)
+        if digest is None:
+            digest = sample["report_digest"]
+        assert sample["report_digest"] == digest
+        assert sample["database_bytes"] == native.stat().st_size
+        assert _digest(native) == before
+        samples.append(sample)
+    assert len({s["staged_manifest"]["calls"] for s in samples}) == 1
+    print("GEN2_NATIVE_CHAIN_PROFILE", json.dumps(samples, sort_keys=True), flush=True)
 
 
 def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, monkeypatch):
@@ -57,6 +88,7 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
     current = {"expected_current_head": head, "expected_current_root": activated["migration_root"]}
     request_file = tmp_path / "week-command.json"
     old_roots = [current.copy()]
+    _profile_snapshot(native, args, root, current, revisions=1)
     blocked = command(initial_view, "transition", name="before-confirmation")
     with pytest.raises(ValueError, match="Transition blocked"):
         prepare_native_chain_week_command(native, json.dumps(blocked), **current, **scope)
@@ -135,7 +167,19 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
     # Use the real persisted multi-revision chain and count physical staged
     # envelope reads, including the old alias if this test is run on the control.
     original_read = native_fork_draft._read_staged_records
-    staged_reads = []
+    original_chain = native_fork_chain._chain
+    staged_reads, requested_retention, retained_states = [], [], []
+
+    def compare_chain(store, scope, expected_current_head, expected_current_root, *, retain_history=True):
+        # Same immutable physical chain and independent transaction for each
+        # mode. First replay the full-history control; next use the real
+        # non-Restore caller's limited-history path. No validation is bypassed.
+        requested_retention.append(retain_history)
+        full = not retained_states
+        result = original_chain(store, scope, expected_current_head, expected_current_root,
+                                retain_history=full or retain_history)
+        retained_states.append(tuple(result[2]))
+        return result
 
     def counted_read(store, **kwargs):
         assert store.db.in_transaction
@@ -144,14 +188,20 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
 
     with monkeypatch.context() as patch:
         patch.setattr(native_fork_draft, "_read_staged_records", counted_read)
+        patch.setattr(native_fork_chain, "_chain", compare_chain)
         if hasattr(native_fork_chain, "_read_staged_records"):
             patch.setattr(native_fork_chain, "_read_staged_records", counted_read)
         for expected_reads in (1, 2):
             assert inspect_native_chain(native, expected_tail=GENESIS, **current, **scope) == saved
             assert staged_reads == [root] * expected_reads
+    assert requested_retention == [False, False]
+    assert retained_states == [tuple(prior["expected_current_head"] for prior in old_roots), ()]
+    print("GEN2_NATIVE_CHAIN_RETENTION_PASS", len(retained_states[0]), len(retained_states[1]), flush=True)
     # Neither a persistent cache nor a skipped integrity check may make a
     # later transaction appear faster.
     assert _digest(native) == digest and _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_STAGED_READS_PASS", len(staged_reads), "reads in 2 independent transactions", flush=True)
+    _profile_snapshot(native, args, root, current, revisions=saved["verified_revisions"],
+                      digest=sha(u_text(saved)))
     print("GEN2_NATIVE_FORK_WEEK_PASS", len(matches), saved["verified_revisions"],
           stock_view["state"]["week"]["week"], saved["stock_content_hash"], flush=True)

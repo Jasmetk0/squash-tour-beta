@@ -22,4 +22,19 @@ Metadata confirms not expired; no local terminal provisioned. The direct authori
 3. Review the exact prior stage-one extractor and original DB/point-table expectations from [handoff](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7760886437). Safely inspect archive members, extract only verified expected inputs to a new disposable directory. Compare original DB SHA, verify SQLite integrity, lineage and points. Retain source inputs and manifest independently. No private paths, raw payloads or credentials in GitHub evidence.
 4. Only after durable retention, perform the W6 → W4 Restore and Gen II migration/continued play on a separate copy. Use the exact supported candidate and validate independently. A verified ZIP retention is separate from completed Restore or sporting acceptance. Keep original untouched.
 
+## Additional historical FAX W7 input · 20 December
+
+A subsequent scan of direct diagnostic run references found the older 1,000-player FAX 008 checkpoint referenced by #2162. It predates the principal history-seven checkpoint and uses an experimental format; it is useful for source-format compatibility, not a replacement on the #2254 recovery path. Preserve it privately if possible before expiry without interrupting the main recovery task.
+
+| Property | Verified metadata |
+| --- | --- |
+| Source run | [49094498281](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49094498281) |
+| Artifact | 16667838283 · gen2-fax-008-play-checkpoint |
+| ZIP size | 57,562,509 bytes |
+| Expiry | 20 December 2026 10:50:13 CET |
+| ZIP digest | `sha256:1e1dae1093e7144c783e9911235788f649777352621259738b264f96fb2c234d` |
+| Source head | `686e45759b1d71a162334c5f402895cd5cbbf824` |
+
+Also retain the tiny numerical reports only if policy permits: artifact 16667798563 in the same source run, and the W5/W7 compatibility reports in [49137232902](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49137232902), [49134949636](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49134949636) and [49135633473](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49135633473). All were listed live on 16 December and expire 20 December. No retained-byte verification or new download claimed. Owner notified about the small checkpoint. Keep #2162 open pending preservation and contract review.
+
 Record actual retained byte count, digest equality and date with owner (private reference only), and update current state after verification. Review status before the expiry; do not wait for full Phase 9 or a new storage implementation.

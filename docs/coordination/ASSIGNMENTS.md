@@ -16,11 +16,15 @@ Radim 16. 12. oznámil stažení ZIPu. [Ověř původní ZIP](FAX_RETENTION.md) 
 
 ## 1 · První Codex se soukromým lokálním během
 
+**Předáno Radimem 16. 12. do Codex Desktop.** Výsledek dosud nepotvrzen. Nepřidělovat další diagnostiku stejného checkpointu souběžně.
+
 **Astra Extra High ·** `verify/phase9-fax-recovery` z [#2254](https://github.com/Jasmetk0/squash-tour-beta/pull/2254) na 637396937bc13b21decb34bd37add27c84869f6f. Vlastníš pouze lokální diagnostiku a případný nový malý regresní test. Získané databáze nesmí do veřejného CI ani do Gitu.
 
 Ověř příčinu neúspěšného otevření po restartu z [49632520661](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49632520661). Porovnej W4 na history-four bez vytvoření přihlášek 005/006 a W6 na history-seven s platnými vstupy. Změř první aktivní odpověď, úplné ověření, teplé opakování a dobu v klientovi. Zachovej 120 s. Spusť trvalou regresi z tests/api/test_fax_native_opening.py a kontrolu tests/api/test_gen2_saved_seasons.py. Na kopii vyzkoušej W6 → Restore W4 → migraci → pokračování přes Save a nový proces až do W6. Ověř původní zdroj, čtyři složky obnovy, pořadí, body, udělené výsledky, větve a úplný replay bez kotvy. Pokud chybí důvěryhodný vstup, odděl syntetický výsledek a přesně pojmenuj chybějící důkaz. Nepřepisuj kvůli měření jádro. Vrať nejmenší reprodukci a návrh místa opravy.
 
 ## 2 · Souběžně s 1, specialista CI
+
+**Převzato hlavním koordinátorem 16. 12.** Konsolidace #2223 a #2229 je v [draft #2257](https://github.com/Jasmetk0/squash-tour-beta/pull/2257). Nezakládat duplicitní implementaci; nezávislou kontrolu či opravu přidělit až podle výsledků kontrol přesného HEAD. Návrh univerzální závěrečné kontroly zůstává další samostatnou etapou.
 
 **Sol High ·** `ci/phase9-selection-evidence` z ověřeného buuk. Porovnej [#2223](https://github.com/Jasmetk0/squash-tour-beta/pull/2223) a [#2229](https://github.com/Jasmetk0/squash-tour-beta/pull/2229). Vlastníš izolované pomocné nástroje a jejich testy. Sdílený ci.yml předáš jako návrh změny koordinátorovi. Zachovej obě sady podmínek, nejužší doložený výběr a bezpečný postup pro neznámou cestu. Ověř [matici konečné kontroly](FAST_CI.md), selhání Git diff, chybějící SHA, starý artefakt, neúplné a překryté shardy, vynechaný test webu a kombinované PR. Porovnej seznamy ID a příkazy před a po. Neměň současně váhy, ruleset ani počty shardů.
 

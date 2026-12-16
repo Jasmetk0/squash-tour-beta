@@ -1024,3 +1024,126 @@ def test_native_fork_admin_http_restore_intent_crash_recovery(tmp_path, monkeypa
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_RESTORE_INTENT_PASS", "precommit-91", "postcommit-91",
           len(matches), len(before), rr["draft_version"], planned_root, expected_checkpoint["content_hash"], flush=True)
+
+
+def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, monkeypatch):
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from tests.api.test_calendar_native_birth_week_execution import sign_prospects
+    from tests.api.test_calendar_tour_flow import setup
+
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "season-source.sqlite", "season-staged.sqlite", "season-native.sqlite", "season-oracle.sqlite"))
+    clock = RunCalendar(2, 2, 2030, 3)
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo, _ = setup(stock, clock, 8)
+        source_head = sign_prospects(stock, repo, clock, target_week=1, target_season=1)["revision_id"]
+        branch = fork(stock, source_head, name="Native season boundary")["branch_id"]
+        tour = Tour(stock, branch)
+        initial = tour.view()
+        head = initial["saved_head_revision_id"]
+        record = repo.get_branch_saved_revision(revision_id=head)
+        initial_matches = _matches(repo, record)
+        assert initial["saved"] and initial["state"]["week"]["season_index"] == 0
+        assert initial["state"]["week"]["week"] == 2
+        assert initial["season_transition_blockers"] == []
+        assert "born-native-15" not in {row["player_id"] for row in initial["players"]}
+        cmd = command(initial, "season-transition", name="native-season-boundary")
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", record.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour"
+    capability = secrets.token_hex(32)
+
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        invalid = {**cmd, "action": "transition"}
+        status, _ = _request("POST", tour.url + "/preview", invalid)
+        assert status == 409
+        status, preview = _request("POST", tour.url + "/preview", cmd)
+        assert status == 200 and preview["impact"]["admitted_player_ids"] == ["born-native-15"]
+        commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        status, result = _request("POST", tour.url + "/execute", commit)
+        assert status == 201
+        dirty_view = tour.view()
+        assert dirty_view["state"]["week"]["season_index"] == 1
+        assert dirty_view["state"]["week"]["week"] == 1
+        assert not dirty_view["saved"]
+        assert "born-native-15" in {row["player_id"] for row in dirty_view["players"]}
+        status, _ = _request("POST", tour.url + "/preview",
+                             command(dirty_view, "transition", name="must-save-first"))
+        assert status == 409
+        saved = tour.save()
+        stock_record = stock.app.state.runtime.repository.get_branch_saved_revision(revision_id=saved["revision_id"])
+        stock_matches = _matches(stock.app.state.runtime.repository, stock_record)
+        stock_view = tour.view()
+        assert stock_matches == initial_matches
+        status, player = _request("GET", tour.url + "/players/born-native-15")
+        assert status == 200
+        status, readiness = _request("GET", tour.url + "/prospect-intake/transition-readiness")
+        assert status == 200
+        invalid_next = command(stock_view, "season-transition", name="not-last-week")
+        status, _ = _request("POST", tour.url + "/preview", invalid_next)
+        assert status == 409
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    with _serve(native, args, current, GENESIS, capability) as base:
+        url = base + scope_path + "/native-fork"
+        clean = call("GET", url, 200)
+        assert call("GET", url + "/inspection", 200) == initial
+        pristine = _rows(native)
+        call("POST", url + "/preview", 409, body=invalid, snapshot=clean["snapshot"])
+        assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
+        assert _rows(native) == pristine
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        dirty = call("GET", url, 200)
+        assert call("GET", url + "/inspection", 200) == dirty_view
+        dirty_rows = _rows(native)
+        call("POST", url + "/preview", 409, body=command(dirty_view, "transition", name="must-save-first"),
+             snapshot=dirty["snapshot"])
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        assert _rows(native) == dirty_rows
+        saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
+        sr = saved["report"]
+        assert sr["verified_revisions"] == 2 and sr["draft_link"] == GENESIS
+        assert sr["matches"] == initial_matches and sr["draft_version"] == stock_view["draft_version"]
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, sr["record_root"])
+            assert actual.payload == stock_record.payload and actual.change_summary == stock_record.change_summary
+            assert sr["stock_content_hash"] == _translated_hash(
+                stock_record, revision_id=sr["saved_head"], parent_revision_id=head,
+                change_summary=stock_record.change_summary)
+            assert store.revision_root(head) == current[1]
+            assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (2,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+    with _serve(native, args, (sr["saved_head"], sr["saved_root"]), GENESIS, capability) as base:
+        url = base + scope_path + "/native-fork"
+        observed = call("GET", url, 200)
+        assert observed["report"] == sr and observed["snapshot"] == saved["snapshot"]
+        pristine = _rows(native)
+        expected_view = {**stock_view, "saved_head_revision_id": sr["saved_head"]}
+        assert call("GET", url + "/inspection", 200) == expected_view
+        assert call("GET", url + "/players/born-native-15", 200) == {
+            **player, "saved_head_revision_id": sr["saved_head"]}
+        expected_readiness = {**readiness, "saved_head_revision_id": sr["saved_head"]}
+        expected_readiness["readiness_fingerprint"] = canonical_hash({
+            k: v for k, v in expected_readiness.items() if k != "readiness_fingerprint"})
+        assert call("GET", url + "/prospect-intake/transition-readiness", 200) == expected_readiness
+        call("POST", url + "/preview", 409, body=command(expected_view, "season-transition", name="not-last-week"),
+             snapshot=observed["snapshot"])
+        assert _rows(native) == pristine
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W2-to-S1W1", "born-native-15",
+          len(initial_matches), sr["draft_version"], sr["stock_content_hash"], flush=True)

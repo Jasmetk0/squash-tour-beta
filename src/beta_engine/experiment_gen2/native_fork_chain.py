@@ -35,7 +35,7 @@ from beta_engine.experiment_gen2.runtime_l2 import _fault
 def _prepare_reviewed_command(head, current, version, sources, command, *, is_saved=True):
     if command.action == "next-match":
         return _prepare_next_match(head, current, version, sources, command, is_saved=is_saved)
-    if command.action not in {"next-slot", "confirm-result", "transition"}:
+    if command.action not in {"next-slot", "confirm-result", "transition", "season-transition"}:
         raise ValueError("Native chain command is outside the reviewed sporting scope")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
@@ -50,7 +50,7 @@ def _prepare_reviewed_command(head, current, version, sources, command, *, is_sa
             raise G2IntegrityError("Native result confirmation or transition changed accepted sporting matches")
         if command.action == "confirm-result" and candidate.week != current.week:
             raise G2IntegrityError("Native result confirmation changed the sporting week")
-        if command.action == "transition" and candidate.week.ordinal != current.week.ordinal + 1:
+        if command.action in {"transition", "season-transition"} and candidate.week.ordinal != current.week.ordinal + 1:
             raise G2IntegrityError("Native transition did not advance exactly one sporting week")
         return preview, candidate, result, new
     # Explicitly fail closed on walkovers until a distinct actual stock
@@ -396,7 +396,7 @@ def prepare_native_chain_next_slot(path, command_json, **scope):
 
 def prepare_native_chain_week_command(path, command_json, **scope):
     return _prepare_native_chain(path, command_json,
-                                 required_action=("confirm-result", "transition"), **scope)
+                                 required_action=("confirm-result", "transition", "season-transition"), **scope)
 
 
 def _execute_native_chain(path, request_json, *, required_action, expected_current_head, expected_current_root,
@@ -450,7 +450,7 @@ def execute_native_chain_next_slot(path, request_json, **scope):
 
 def execute_native_chain_week_command(path, request_json, **scope):
     return _execute_native_chain(path, request_json,
-                                 required_action=("confirm-result", "transition"), **scope)
+                                 required_action=("confirm-result", "transition", "season-transition"), **scope)
 
 
 class _HashOnlyProofSink:

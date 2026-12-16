@@ -36,12 +36,14 @@ _PREPARE = {
     "next-slot": prepare_native_chain_next_slot,
     "confirm-result": prepare_native_chain_week_command,
     "transition": prepare_native_chain_week_command,
+    "season-transition": prepare_native_chain_week_command,
 }
 _EXECUTE = {
     "next-match": execute_native_chain_next_match,
     "next-slot": execute_native_chain_next_slot,
     "confirm-result": execute_native_chain_week_command,
     "transition": execute_native_chain_week_command,
+    "season-transition": execute_native_chain_week_command,
 }
 
 

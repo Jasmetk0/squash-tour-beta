@@ -348,3 +348,17 @@ and safety checkpoint; actual process death before/after COMMIT must preserve
 the old exact or precomputed new exact position without transport receipt.
 No Viewer changes, pre-migration ancestry, actual FAX checkpoint or ordinary
 Admin/browser integration is implied.
+
+
+### Scoped native fork season boundary candidate
+
+The existing shared sporting reducer now also accepts reviewed season-transition
+through the dedicated Gen II chain and scoped HTTP dispatch. It must move exactly
+one ordinal, preserve all accepted matches, and obey the same clean-Save and
+season boundary blockers as stock. The separate two-week, generated eight-player
+oracle starts with a signed prospect due at the next season boundary and verifies
+full stock preview/result, new population, lifecycle/health/ranking and complete
+Saved payload at season 1 week 1, including cold reopening and read projections.
+An ordinary transition at the last week and a season transition before the
+last week remain rejected. No FAX season run, ordinary product routing or private
+checkpoint is implied.

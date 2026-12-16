@@ -29,11 +29,11 @@ from beta_engine.experiment_gen2.native_fork_staging import (
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
 
-def _prepare_reviewed_slot(head, current, version, sources, command):
+def _prepare_reviewed_command(head, current, version, sources, command):
     if command.action == "next-match":
         return _prepare_next_match(head, current, version, sources, command)
-    if command.action != "next-slot":
-        raise ValueError("Native chain supports only reviewed next-match and next-slot")
+    if command.action not in {"next-slot", "confirm-result", "transition"}:
+        raise ValueError("Native chain command is outside the reviewed sporting scope")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
         current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=True)
@@ -41,11 +41,19 @@ def _prepare_reviewed_slot(head, current, version, sources, command):
             candidate.journal) != (current.run_id, current.branch_id, current.baseline,
                                    current.root_saved_revision_id, current.journal):
         raise G2IntegrityError("Prepared candidate changed immutable fork identity or journal")
+    old, new = _match_identities(before), _match_identities(_owned_fork_view(candidate, sources.checkpoint))
+    if command.action != "next-slot":
+        if new != old:
+            raise G2IntegrityError("Native result confirmation or transition changed accepted sporting matches")
+        if command.action == "confirm-result" and candidate.week != current.week:
+            raise G2IntegrityError("Native result confirmation changed the sporting week")
+        if command.action == "transition" and candidate.week.ordinal != current.week.ordinal + 1:
+            raise G2IntegrityError("Native transition did not advance exactly one sporting week")
+        return preview, candidate, result, new
     # Explicitly fail closed on walkovers until a distinct actual stock
     # walkover oracle is proven. Do not treat them as played matches.
     if result["impact"].get("walkover_match_ids"):
         raise ValueError("Native chain next-slot walkovers need a separate verified contract")
-    old, new = _match_identities(before), _match_identities(_owned_fork_view(candidate, sources.checkpoint))
     old_map, new_map = ({m["match_id"]: m for m in rows} for rows in (old, new))
     selected = result["impact"]["selected_match_ids"]
     if (len(old_map) != len(old) or len(new_map) != len(new)
@@ -146,7 +154,7 @@ def _chain(store, scope, expected_current_head, expected_current_root):
         if header["kind"] == NATIVE_FORK_SAVED:
             event = store.get_json(header["confirmed_step"])
             request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-            observed, signed = _confirmed(state, request, prepare=_prepare_reviewed_slot)
+            observed, signed = _confirmed(state, request, prepare=_prepare_reviewed_command)
             if observed != event:
                 raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
             tail = draft_link_of(run_id, branch, parent_root, GENESIS, 1, sha(u_text(event)))
@@ -199,21 +207,21 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
     with closing(_reader(path, scope)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
-        tail, event, _ = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_slot)
+        tail, event, _ = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_command)
         store.assert_same_file()
         return _draft_report(state, report, tail, event)
 
 
 def _prepare_native_chain(path, command_json, *, required_action, expected_current_head, expected_current_root, **scope):
     command = CalendarTourCommand.model_validate_json(command_json)
-    if command.action != required_action:
+    if command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
     with closing(_reader(path, scope)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
-        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_slot)
+        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
         previous, current, version, sources, _, _ = state
-        preview, candidate, result, matches = _prepare_reviewed_slot(previous, current, version, sources, command)
+        preview, candidate, result, matches = _prepare_reviewed_command(previous, current, version, sources, command)
         store.assert_same_file()
         return {"playable": False, "persisted": False, "saved_head": previous.revision_id,
                 "saved_root": report["saved_root"], "clean_draft_version": version, "preview": preview,
@@ -222,17 +230,22 @@ def _prepare_native_chain(path, command_json, *, required_action, expected_curre
 
 
 def prepare_native_chain_next_match(path, command_json, **scope):
-    return _prepare_native_chain(path, command_json, required_action="next-match", **scope)
+    return _prepare_native_chain(path, command_json, required_action=("next-match",), **scope)
 
 
 def prepare_native_chain_next_slot(path, command_json, **scope):
-    return _prepare_native_chain(path, command_json, required_action="next-slot", **scope)
+    return _prepare_native_chain(path, command_json, required_action=("next-slot",), **scope)
+
+
+def prepare_native_chain_week_command(path, command_json, **scope):
+    return _prepare_native_chain(path, command_json,
+                                 required_action=("confirm-result", "transition"), **scope)
 
 
 def _execute_native_chain(path, request_json, *, required_action, expected_current_head, expected_current_root,
                           expected_tail, **scope):
     request = CalendarTourCommit.model_validate_json(request_json)
-    if request.command.action != required_action:
+    if request.command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
     with closing(L5Store(path, run_id=scope["run_id"])) as store:
         db = store.db
@@ -241,14 +254,14 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
             store.assert_same_file()
             state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, _, _, _, parent_root = state
-            tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=True, prepare=_prepare_reviewed_slot)
+            tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=True, prepare=_prepare_reviewed_command)
             if existing is not None:
                 if existing["request"] != request.model_dump(mode="json"):
                     raise G2ConflictError("Native continuation pending command conflicts")
                 output = _draft_report(state, report, tail, existing)
                 db.execute("COMMIT")
                 return output
-            event, _ = _confirmed(state, request, prepare=_prepare_reviewed_slot)
+            event, _ = _confirmed(state, request, prepare=_prepare_reviewed_command)
             raw = u_text(event)
             link = draft_link_of(previous.run_id, previous.branch_id, parent_root, GENESIS, 1, sha(raw))
             db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
@@ -265,11 +278,16 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
 
 
 def execute_native_chain_next_match(path, request_json, **scope):
-    return _execute_native_chain(path, request_json, required_action="next-match", **scope)
+    return _execute_native_chain(path, request_json, required_action=("next-match",), **scope)
 
 
 def execute_native_chain_next_slot(path, request_json, **scope):
-    return _execute_native_chain(path, request_json, required_action="next-slot", **scope)
+    return _execute_native_chain(path, request_json, required_action=("next-slot",), **scope)
+
+
+def execute_native_chain_week_command(path, request_json, **scope):
+    return _execute_native_chain(path, request_json,
+                                 required_action=("confirm-result", "transition"), **scope)
 
 
 def save_native_chain_draft(path, *, expected_current_head, expected_current_root, expected_tail,
@@ -282,7 +300,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             store.assert_same_file()
             state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, version, _, _, parent_root = state
-            tail, event, signed = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_slot)
+            tail, event, signed = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_command)
             if event is None:
                 raise G2ConflictError("Native continuation Save requires a confirmed Working Draft")
             if (type(expected_draft_version) is not int or expected_draft_version != version + 1
@@ -323,7 +341,7 @@ def preview_native_chain_restore(path, *, expected_current_head, expected_curren
     with closing(_reader(path, scope)) as store:
         store.db.execute("BEGIN")
         state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
-        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_slot)
+        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
         review = _restore_review(state, prior, history, target_saved_head, origin)
         store.assert_same_file()
         return review
@@ -340,7 +358,7 @@ def restore_native_chain(path, *, expected_current_head, expected_current_root, 
         try:
             store.assert_same_file()
             state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
-            _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_slot)
+            _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
             review = _restore_review(state, prior, history, target_saved_head, origin)
             if (type(expected_draft_version) is not int or expected_draft_version != review["draft_version"]
                     or expected_current_viewer_branch_id != review["current_viewer_branch_id"]):

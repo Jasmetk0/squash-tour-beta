@@ -202,17 +202,19 @@ def main():
     execute_chain = subcommands.add_parser("execute-native-chain-next-match", help="Persist a confirmed next-match after Restore.")
     prepare_slot = subcommands.add_parser("prepare-native-chain-next-slot", help="Prepare a reviewed native slot batch.")
     execute_slot = subcommands.add_parser("execute-native-chain-next-slot", help="Confirm a reviewed native slot batch.")
+    prepare_week = subcommands.add_parser("prepare-native-chain-week-command", help="Prepare reviewed result confirmation or week transition.")
+    execute_week = subcommands.add_parser("execute-native-chain-week-command", help="Persist reviewed result confirmation or week transition.")
     save_chain = subcommands.add_parser("save-native-chain-draft", help="Save a confirmed continuation after Restore.")
     preview_chain_restore = subcommands.add_parser("preview-native-chain-restore", help="Review a verified earlier native Saved ancestor.")
     chain_restore = subcommands.add_parser("restore-native-chain", help="Append a confirmed native chain Restore.")
-    for command in (inspect_chain, prepare_chain, execute_chain, prepare_slot, execute_slot, save_chain, preview_chain_restore, chain_restore):
+    for command in (inspect_chain, prepare_chain, execute_chain, prepare_slot, execute_slot, prepare_week, execute_week, save_chain, preview_chain_restore, chain_restore):
         command.add_argument("database", type=Path)
         for option in ("root", "run", "branch", "saved-head", "source-content-hash",
                        "current-saved-head", "current-saved-root"):
             command.add_argument("--" + option, required=True)
-    for command in (inspect_chain, execute_chain, execute_slot, save_chain):
+    for command in (inspect_chain, execute_chain, execute_slot, execute_week, save_chain):
         command.add_argument("--expected-tail", required=True)
-    for command in (prepare_chain, execute_chain, prepare_slot, execute_slot):
+    for command in (prepare_chain, execute_chain, prepare_slot, execute_slot, prepare_week, execute_week):
         command.add_argument("--command-file", type=Path, required=True)
     save_chain.add_argument("--expected-draft-version", type=int, required=True)
     for option in ("expected-tour-fingerprint", "expected-viewer-branch-id", "revision-id", "audit-event-id"):
@@ -332,12 +334,14 @@ def main():
     if args.action in {"inspect-native-chain", "prepare-native-chain-next-match",
                        "execute-native-chain-next-match", "save-native-chain-draft",
                        "prepare-native-chain-next-slot", "execute-native-chain-next-slot",
+                       "prepare-native-chain-week-command", "execute-native-chain-week-command",
                        "preview-native-chain-restore", "restore-native-chain"}:
         configure_internal_runtime()
         from beta_engine.experiment_gen2.native_fork_chain import (
             inspect_native_chain, prepare_native_chain_next_match,
             execute_native_chain_next_match, save_native_chain_draft,
             prepare_native_chain_next_slot, execute_native_chain_next_slot,
+            prepare_native_chain_week_command, execute_native_chain_week_command,
             preview_native_chain_restore, restore_native_chain,
         )
         scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
@@ -355,6 +359,11 @@ def main():
         elif args.action == "execute-native-chain-next-slot":
             report = execute_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
                                                     expected_tail=args.expected_tail, **scope)
+        elif args.action == "prepare-native-chain-week-command":
+            report = prepare_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"), **scope)
+        elif args.action == "execute-native-chain-week-command":
+            report = execute_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                       expected_tail=args.expected_tail, **scope)
         elif args.action == "preview-native-chain-restore":
             report = preview_native_chain_restore(args.database, target_saved_head=args.target_saved_head, **scope)
         elif args.action == "restore-native-chain":

@@ -239,3 +239,10 @@ and requiring the exact new selected match set. Walkover-containing slots
 are refused pending a distinct oracle; transition, broader actions and
 multi-command dirty drafts remain out of scope. The dedicated workflow
 runs only this new case, not the longer existing full lineage fixture.
+
+A separate native week candidate adds reviewed result confirmation and ordinary
+week transition through the same deterministic reducer and typed Save replay.
+It preserves all prior accepted matches and requires exact one-week advance;
+synthetic stock oracle compares rankings, Health, lifecycle, players, receipt,
+and entire Saved envelope. Season transition remains a distinct native fork
+contract, not implied by the ordinary week test.

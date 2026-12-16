@@ -6,6 +6,7 @@ on:
       - work/phase9-gen2-native-fork-season-boundary
       - work/phase9-gen2-native-fork-season-stage-diagnostic
       - work/phase9-gen2-native-fork-season-supported-fixture
+      - work/phase9-gen2-native-fork-season-presigned-prospect
   workflow_dispatch:
 permissions:
   contents: read

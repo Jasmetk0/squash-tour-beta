@@ -357,7 +357,9 @@ through the dedicated Gen II chain and scoped HTTP dispatch. It must move exactl
 one ordinal, preserve all accepted matches, and obey the same clean-Save and
 season boundary blockers as stock. The separate four-week, generated eight-player
 oracle starts after two completed four-player global-slot tournaments and a
-signed prospect due at the next season boundary and verifies
+prospect signed before final-week play due at the next season boundary.
+Late stock prospect-source Save after actual global-slot matches remains a
+separate recorded correctness concern. and verifies
 full stock preview/result, new population, lifecycle/health/ranking and complete
 Saved payload at season 1 week 1, including cold reopening and read projections.
 An ordinary transition at the last week and a season transition before the

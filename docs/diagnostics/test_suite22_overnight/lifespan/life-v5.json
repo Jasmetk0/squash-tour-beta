@@ -1,0 +1,452 @@
+{
+  "scope": "Independent follow-up on the exact replacement test file. Production, other checkouts and remote services remained untouched. The comparison uses saved earlier controls and a fresh run of only the new source.",
+  "candidate": {
+    "commit": "9f702f56a8eea13d252282ca841035d22d2f5796",
+    "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+    "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba"
+  },
+  "prior_review": {
+    "commit": "45cb325a7b09ef870463e7acd5193348d0fc6426",
+    "tree": "fb11fa8fdcbc0ef0e825040b6dcf8428076ca233",
+    "test_sha256": "cf9ea21bbe63774a66321593e9add121855e6d6da815dc476004e89e5e7a3988",
+    "retained_review_sha256": "a1ce4f8e041183533f956b304c7c3fb9c6d07331cef13f5e9ee95f0190ceb47f",
+    "retained_cases_sha256": "4ee2fbc8c21438b4b68fc5be1f353b12c72b4bc9c9f58dd9857d9d1dd4ffb4cd"
+  },
+  "original_baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "common_src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "only_git_delta_from_prior": {
+    "file": "tests/application/test_app_bootstrap.py",
+    "added_lines": 48,
+    "deleted_lines": 14
+  },
+  "verdict": "The revised checks close all five previously accepted mutations, retain all eight earlier red signals and eliminate the observed post-allocation worker leak. The caller loop remains bound and open. No loss of a previously checked contract was identified in this scope.",
+  "method": {
+    "environment": {
+      "python": "3.11.16",
+      "sqlite": "3.53.1",
+      "fastapi": "0.162.0",
+      "sqlalchemy": "2.1.6",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "cpu_affinity": [
+        0
+      ],
+      "nice": 10,
+      "bytecode": false
+    },
+    "source": "Private Git archive export at the candidate pin. A single locked Python interpreter called the test functions directly with isolated temporary directories and pytest.MonkeyPatch contexts. No older application code was re-executed.",
+    "instruments": [
+      "The same 25 body, control and path tuples in the same order as the earlier candidate-only review. The earlier baseline calls were excluded. The process captured real worker starts, closes and SQLAlchemy connection and disposal events.",
+      "An independent DBAPI PRAGMA database_list on connect and a new read-only catalog query after return verified actual files. A process-local sqlite3.connect audit hook compared each test reader URI to the resolved file URI with mode=ro before independent inspection.",
+      "Each case began with its own open idle caller loop. Start, connect or injected builder failure recorded the current runner loop. Returned state was taken before independent cleanup. Async loops, worker threads, cwd, environment, main module identities, builder aliases, worker hooks, schema function, prefix guard and external database absence were checked.",
+      "A small supplementary experiment extracted just the exact _verify_sqlite_file AST node from this pin. It used temporary SQLite files and real SQLAlchemy engines to isolate omissions one column at a time, plus same-name TEMP and view controls with all six columns."
+    ]
+  },
+  "static_scope": {
+    "node_ids_in_definition_order": [
+      "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+      "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+      "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+      "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+      "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+    ],
+    "definition_count": 6,
+    "direct_marker_counts": {
+      "smoke": 1,
+      "unmarked": 3,
+      "pr_critical": 3
+    },
+    "source_observation": "All seven prior node names and direct marker assignments remain. This is a source comparison and a local body replay. No workflow selection or full pytest execution is inferred."
+  },
+  "positive_replay": {
+    "body_invocations": 12,
+    "passing": 12,
+    "sequence": [
+      [
+        "task-cancel",
+        "ordinary"
+      ],
+      [
+        "cancel-error",
+        "ordinary"
+      ],
+      [
+        "runtime-error",
+        "ordinary"
+      ],
+      [
+        "absolute",
+        "ordinary"
+      ],
+      [
+        "default",
+        "ordinary"
+      ],
+      [
+        "relative",
+        "ordinary"
+      ],
+      [
+        "construction",
+        "ordinary"
+      ],
+      [
+        "absolute",
+        "query"
+      ],
+      [
+        "absolute",
+        "escaped"
+      ],
+      [
+        "absolute",
+        "mixed"
+      ],
+      [
+        "default",
+        "ordinary"
+      ],
+      [
+        "absolute",
+        "mixed"
+      ]
+    ],
+    "real_worker_starts": 11,
+    "completed_worker_shutdown": 11,
+    "engine_disposals": 11,
+    "physical_main_paths_verified": 11,
+    "exact_read_only_uri_observations": 11,
+    "independent_main_tables_confirmed": 11,
+    "observed_column_names": [
+      "revision_id",
+      "run_id",
+      "branch_id",
+      "sequence",
+      "parent_revision_id",
+      "kind",
+      "payload_schema_version",
+      "content_hash_algorithm",
+      "content_hash",
+      "payload_json",
+      "change_summary_json",
+      "created_at"
+    ],
+    "unintended_construction_files": 0,
+    "path_folders": {
+      "ordinary": "plain",
+      "query": "prefix?query&uri=true#?mode=ro",
+      "escaped": "prefix #ž%20+&=%2F%5C%3F%00",
+      "mixed": "prefix?uri=true&cache=shared#c +ž%20%3F%2F%00%5C"
+    }
+  },
+  "paired_injections": [
+    {
+      "control": "missing-schema",
+      "body": "absolute",
+      "previous_outcome": "AssertionError",
+      "new_outcome": "ValueError",
+      "candidate_frames": [
+        186,
+        141,
+        145,
+        124,
+        107
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "view-only",
+      "body": "absolute",
+      "previous_outcome": "pass",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        186,
+        141,
+        145,
+        124,
+        110
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "temp-only",
+      "body": "absolute",
+      "previous_outcome": "pass",
+      "new_outcome": "ValueError",
+      "candidate_frames": [
+        186,
+        141,
+        145,
+        124,
+        107
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "dummy-table",
+      "body": "absolute",
+      "previous_outcome": "pass",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        186,
+        141,
+        145,
+        124,
+        113
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "redirected-dbapi",
+      "body": "absolute",
+      "previous_outcome": "pass",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        186,
+        141,
+        145,
+        124,
+        102
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "builder-failed",
+      "body": "default",
+      "previous_outcome": "ValueError",
+      "new_outcome": "ValueError",
+      "candidate_frames": [
+        175,
+        141,
+        145,
+        121,
+        81
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 0,
+      "new_engine_disposals": 0,
+      "retains_injected_error_message": true
+    },
+    {
+      "control": "ctor-failed",
+      "body": "default",
+      "previous_outcome": "RuntimeError",
+      "new_outcome": "RuntimeError",
+      "candidate_frames": [
+        175,
+        141,
+        145,
+        121,
+        58
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 0,
+      "new_engine_disposals": 1,
+      "retains_injected_error_message": true
+    },
+    {
+      "control": "ctor-failed-after-start",
+      "body": "default",
+      "previous_outcome": "RuntimeError",
+      "new_outcome": "RuntimeError",
+      "candidate_frames": [
+        175,
+        141,
+        145,
+        121,
+        58
+      ],
+      "prior_extra_threads": 1,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1,
+      "retains_injected_error_message": true
+    },
+    {
+      "control": "skip-close-once",
+      "body": "task-cancel",
+      "previous_outcome": "AssertionError",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        229,
+        88,
+        64
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 2,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "skip-close-once",
+      "body": "runtime-error",
+      "previous_outcome": "AssertionError",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        206,
+        141,
+        203,
+        133
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 2,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "skip-close-once",
+      "body": "cancel-error",
+      "previous_outcome": "AssertionError",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        206,
+        141,
+        203,
+        133
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 2,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "skip-close-once",
+      "body": "default",
+      "previous_outcome": "AssertionError",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        175,
+        141,
+        147,
+        133
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 2,
+      "new_engine_disposals": 1
+    },
+    {
+      "control": "replace-task-cancel",
+      "body": "task-cancel",
+      "previous_outcome": "pass",
+      "new_outcome": "AssertionError",
+      "candidate_frames": [
+        233
+      ],
+      "prior_extra_threads": 0,
+      "new_extra_threads": 0,
+      "new_close_calls": 1,
+      "new_engine_disposals": 1
+    }
+  ],
+  "injection_result": "All 13 injected cases produced the expected red signal. TEMP-only and unrelated-only yield no matching durable rows, so tuple unpacking raises ValueError. The view and id-only table fail explicit kind and column checks. DBAPI redirection fails before opening the fresh URI. Pre-allocation, post-allocation and builder failures preserve the originating type and message.",
+  "cleanup_and_identity": {
+    "candidate_calls": 25,
+    "stable_environment_and_module_snapshots": 25,
+    "prefix_and_external_db_guards": 25,
+    "async_calls": 24,
+    "previous_async_calls_retaining_idle_loop_binding": 0,
+    "new_async_calls_retaining_open_idle_loop_binding": 24,
+    "separate_runner_loops_closed": 24,
+    "prior_rescues_needed": 1,
+    "new_rescues_needed": 0,
+    "task_cancel_replacement": "The same-message replacement from worker.close during actual task cancellation now fails the object identity assertion at line 233. Ordinary cancellation still propagates. Saved earlier evidence accepted the replacement."
+  },
+  "supplementary_schema_controls": [
+    {
+      "variant": "names_only_no_types_or_constraints",
+      "outcome": "pass",
+      "line": null
+    },
+    {
+      "variant": "revision_id",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "run_id",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "branch_id",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "sequence",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "content_hash",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "payload_json",
+      "outcome": "AssertionError",
+      "line": 113
+    },
+    {
+      "variant": "view",
+      "outcome": "AssertionError",
+      "line": 110
+    },
+    {
+      "variant": "temp",
+      "outcome": "ValueError",
+      "line": 107
+    }
+  ],
+  "references_in_candidate": {
+    "tests/application/test_app_bootstrap.py": [
+      "52-69 worker ownership before constructor entry and guarded cleanup",
+      "73-93 builder calls and helper-owned disposal",
+      "96-113 live main identity, independent SQLite reader, persistent table and six column names",
+      "116-129 real startup and worker factory",
+      "137-141 explicitly created runner loop",
+      "160-177 isolated default import and reload",
+      "190-207 manually raised exceptions",
+      "210-235 real cancellation and object identity"
+    ],
+    "src/beta_engine/main.py": [
+      "47-55 unchanged production lifespan"
+    ],
+    "src/beta_engine/application/full_simulation_tasks.py": [
+      "501-516 unchanged worker initialization and timed join"
+    ]
+  },
+  "limits": [
+    "The SQLite sentinel deliberately checks six column names. A six-name shell without types, keys or constraints passes this helper. It does not certify complete schema integrity or Saved contents.",
+    "The worker is idle. No busy job, simulation, process restart, thread-join instrumentation or production database disposal claim follows.",
+    "Caller-loop coverage concerns an idle installed loop on the measured Linux interpreter. No Windows, alternative asyncio, SQLAlchemy or SQLite version evidence.",
+    "Focused local replay only. No pytest collection, parent QA reruns, full release gate or GitHub Actions claims."
+  ],
+  "local_review_artifact_sha256": {
+    "verified.py": "2778a2756493aec9b61f14bd9c675694013559702e4ca27edcb114a66903044f",
+    "verified.json": "cf68cb43b8a986a16a4a38c235f15b0e2f63ca50eb63fb815bdb1adda7cd5690",
+    "verified.log": "fc667f77b55c17445b94fbee2efd14f0cc450541556074b0b8e9107dbea5c96f",
+    "column_sentinels.py": "d03c618efb019bc2238a7adb5cc9d1d990827110fd6e50a01ccff031a56747f2",
+    "column_sentinels.json": "592caaec46cec1ebf0e3def87f724257d52c3d19872a3300d311b366f0aa1d24"
+  }
+}

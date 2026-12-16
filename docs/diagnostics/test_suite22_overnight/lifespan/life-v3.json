@@ -1,0 +1,727 @@
+{
+  "scope": "Independent test-only review of the pinned Gen I FastAPI lifespan change. No conclusions about later revisions, remote checks, release readiness or production performance.",
+  "baseline": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "test_sha256": "59e4e4b2c983e137a99009fda877db68d1baae52e939c3984ec0aca9946ac087"
+  },
+  "candidate": {
+    "commit": "45cb325a7b09ef870463e7acd5193348d0fc6426",
+    "tree": "fb11fa8fdcbc0ef0e825040b6dcf8428076ca233",
+    "test_sha256": "cf9ea21bbe63774a66321593e9add121855e6d6da815dc476004e89e5e7a3988"
+  },
+  "common_src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "only_git_delta": {
+    "file": "tests/application/test_app_bootstrap.py",
+    "added_lines": 163,
+    "deleted_lines": 61
+  },
+  "verdict": "No lost baseline assertion identified. The stronger real idle-worker checks catch the observed lifecycle regressions. Tighten the physical schema and partial-constructor checks before claiming persistent schema verification or cleanup after a failed thread constructor.",
+  "code_review": [
+    {
+      "refs": [
+        "tests/application/test_app_bootstrap.py:19-33,94-110,118-161",
+        "src/beta_engine/main.py:21-57,121-141",
+        "src/beta_engine/api/deps.py:96-104",
+        "src/beta_engine/infrastructure/config.py:17-19,31-37"
+      ],
+      "result": "The old object sentinel fails at the real worker factory lookup in main.py:51. The new startup tests call the real builder, verify the exact database argument, the single returned runtime object, its repository factory and a running worker. The default test imports and reloads a separate main module with no configured Gen I URL and no local settings file. The original constructor guard remains."
+    },
+    {
+      "refs": [
+        "tests/application/test_app_bootstrap.py:50-92,113-121,164-201",
+        "src/beta_engine/application/full_simulation_tasks.py:494-516,738-750"
+      ],
+      "result": "Assertions inspect worker stopping and liveness before fallback cleanup. Real close sets the event and attempts a five-second join. Observed thread exit establishes the idle shutdown outcome. It does not prove a specific join call, busy-job behavior or recovery. Engine disposal belongs to the test helper, not the production lifespan."
+    },
+    {
+      "refs": [
+        "tests/application/test_app_bootstrap.py:124-125,164-166,184-185"
+      ],
+      "result": "All four original node IDs retain their order and direct marks. Three new cases from two additional definitions have pr_critical. The old relative smoke and three unmarked cases are not promoted by this diff. No critical matrix execution was inferred from focused evidence."
+    }
+  ],
+  "verified_prior_evidence": {
+    "provenance": "Existing local measurements/startup/v3 and startup-v3-faults.py. Independently checked retained evidence. These are separate from the direct-body replay below.",
+    "methods": [
+      "Matched 14 pinned result sheets to their respective tree and test hashes, exact event bytes and log digests, selector IDs, ordered per-node setup, call and teardown phases, xfail flags, summaries, exit codes and failure identities. Checked paired process intervals for overlap.",
+      "Reconstructed the 19 single-source mutants from constants and string replacements in the driver AST without executing that driver. Matched each source digest and targeted node, expected diagnostic text, single failure, process code and log digest. Verified one baseline construction mutant, its healthy baseline control and both bracketing candidate controls.",
+      "Matched the two special path results to their archived logs and summary lines. Prefix state is reported by the original runner. Independent filesystem probes follow below."
+    ],
+    "node_order": [
+      "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+      "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+      "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+      "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+      "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+    ],
+    "focused": {
+      "after": [
+        7,
+        7,
+        0
+      ],
+      "before": [
+        4,
+        1,
+        3
+      ],
+      "external-url": [
+        7,
+        7,
+        0
+      ],
+      "parallel-0": [
+        7,
+        7,
+        0
+      ],
+      "parallel-1": [
+        7,
+        7,
+        0
+      ],
+      "reverse": [
+        7,
+        7,
+        0
+      ],
+      "single-0": [
+        1,
+        1,
+        0
+      ],
+      "single-1": [
+        1,
+        1,
+        0
+      ],
+      "single-2": [
+        1,
+        1,
+        0
+      ],
+      "single-3": [
+        1,
+        1,
+        0
+      ],
+      "single-4": [
+        1,
+        1,
+        0
+      ],
+      "single-5": [
+        1,
+        1,
+        0
+      ],
+      "single-6": [
+        1,
+        1,
+        0
+      ],
+      "with-dispatcher": [
+        13,
+        13,
+        0
+      ]
+    },
+    "focused_fields": [
+      "selected",
+      "passed",
+      "failed"
+    ],
+    "parallel_intervals_overlapped": true,
+    "candidate_red_mutations": [
+      "eager",
+      "wrong-relative",
+      "wrong-absolute",
+      "wrong-default",
+      "double-start",
+      "discard-runtime",
+      "wrong-factory",
+      "premature-close",
+      "missing-close-normal",
+      "missing-close-exception",
+      "missing-close-cancellation",
+      "swallow-error",
+      "swallow-cancel",
+      "replace-error",
+      "wrong-swallowed-retry",
+      "discarded-worker",
+      "missing-close-task-cancel",
+      "swallow-task-cancel",
+      "replace-cancel"
+    ],
+    "baseline_red_mutation": "base-eager-broken",
+    "bracketing_candidate_controls": [
+      7,
+      7
+    ],
+    "path_controls": {
+      "literal": {
+        "delimiter": " #ž%20+&=",
+        "prefix_untouched": true,
+        "summary": "7 passed, 42 warnings in 19.38s",
+        "log_sha256": "e7fe298a5693f95405b1fa6a63934c01bb3e4fa81a7b1a8b4751852257923367"
+      },
+      "query": {
+        "delimiter": "?query&uri=true#?mode=ro",
+        "prefix_untouched": true,
+        "summary": "7 passed, 42 warnings in 15.88s",
+        "log_sha256": "71c5ea4c5a6ca96ed2d434c5f572c13391e426eda686d3e6ae335b5a5d26e285"
+      }
+    },
+    "fault_receipt_sha256": "6859a78b1b6d686bf07f1e9b3a6cbba405f5e58c2e7c89cf99b8aa13afd7b016",
+    "fault_driver_sha256": "5f1cd017c28c88e0cd461dc87d85f489dabf3a52f353b5b47e5b1437a8052400"
+  },
+  "independent_replay": {
+    "environment": {
+      "python": "3.11.16",
+      "sqlite": "3.53.1",
+      "fastapi": "0.162.0",
+      "sqlalchemy": "2.1.6",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "affinity": [
+        0
+      ],
+      "nice": 8
+    },
+    "method": "Direct synchronous calls into the exact exported test bodies with isolated temporary directories and pytest.MonkeyPatch contexts. No second pytest collection. Instrumented real worker construction, close and SQLAlchemy connect and engine_disposed events in memory. Examined PRAGMA database_list on DBAPI connect and queried main.sqlite_master and PRAGMA main.table_info via a separate read-only SQLite connection on return. Injected failures only in this private process. The harness closed any surviving worker after recording its state.",
+    "boundaries": "Pinned sources only. A preliminary harness omitted the legacy absolute test tmp_path argument. The corrected driver replayed all controls including all four baseline functions. Only the corrected data are used.",
+    "baseline": {
+      "passed": [
+        "construction"
+      ],
+      "repository_attribute_errors": [
+        "relative",
+        "absolute",
+        "default"
+      ],
+      "default_module_state_changed": true
+    },
+    "candidate_healthy": {
+      "passed": 12,
+      "sequence": [
+        [
+          "task-cancel",
+          "ordinary"
+        ],
+        [
+          "cancel-error",
+          "ordinary"
+        ],
+        [
+          "runtime-error",
+          "ordinary"
+        ],
+        [
+          "absolute",
+          "ordinary"
+        ],
+        [
+          "default",
+          "ordinary"
+        ],
+        [
+          "relative",
+          "ordinary"
+        ],
+        [
+          "construction",
+          "ordinary"
+        ],
+        [
+          "absolute",
+          "query"
+        ],
+        [
+          "absolute",
+          "escaped"
+        ],
+        [
+          "absolute",
+          "mixed"
+        ],
+        [
+          "default",
+          "ordinary"
+        ],
+        [
+          "absolute",
+          "mixed"
+        ]
+      ],
+      "real_worker_starts": 11,
+      "completed_worker_shutdown": 11,
+      "engine_disposals": 11,
+      "physical_main_paths_verified": 11,
+      "read_only_main_tables_confirmed": 11,
+      "observed_column_names": [
+        "revision_id",
+        "run_id",
+        "branch_id",
+        "sequence",
+        "parent_revision_id",
+        "kind",
+        "payload_schema_version",
+        "content_hash_algorithm",
+        "content_hash",
+        "payload_json",
+        "change_summary_json",
+        "created_at"
+      ],
+      "unintended_construction_files": 0
+    },
+    "folder_cases": {
+      "ordinary": "plain",
+      "query": "prefix?query&uri=true#?mode=ro",
+      "escaped": "prefix #ž%20+&=%2F%5C%3F%00",
+      "mixed": "prefix?uri=true&cache=shared#c +ž%20%3F%2F%00%5C"
+    },
+    "restoration": {
+      "candidate_calls": 25,
+      "stable_snapshots": 25,
+      "snapshot_fields": [
+        "beta_engine.main package attribute",
+        "sys.modules entry",
+        "main.app",
+        "main and deps builder functions",
+        "worker constructor and close",
+        "schema bootstrap function",
+        "cwd",
+        "environment mapping"
+      ],
+      "prefix_guard_and_external_db_absence_preserved": 25,
+      "caller_loop_binding_retained_in_async_candidate_calls": 0,
+      "async_candidate_calls": 24,
+      "live_worker_after_return_before_harness_rescue": [
+        "ctor-failed-after-start"
+      ],
+      "live_workers_after_harness_rescue": 0
+    },
+    "mutation_outcome_meaning": "Pass means the candidate test accepted the injected condition. An exception names the observed red signal. Return state is measured after test fallback and before independent rescue.",
+    "mutations": [
+      {
+        "body": "absolute",
+        "control": "missing-schema",
+        "outcome": "AssertionError",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            160
+          ],
+          [
+            "test_app_bootstrap.py",
+            119
+          ],
+          [
+            "test_app_bootstrap.py",
+            105
+          ]
+        ],
+        "observed_column_count": 0
+      },
+      {
+        "body": "absolute",
+        "control": "view-only",
+        "outcome": "pass",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "view"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "observed_column_count": 1
+      },
+      {
+        "body": "absolute",
+        "control": "temp-only",
+        "outcome": "pass",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [],
+        "extra_threads_at_return": 0,
+        "observed_column_count": 0
+      },
+      {
+        "body": "absolute",
+        "control": "dummy-table",
+        "outcome": "pass",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "observed_column_count": 1
+      },
+      {
+        "body": "absolute",
+        "control": "redirected-dbapi",
+        "outcome": "pass",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": false,
+        "main_catalog": [],
+        "extra_threads_at_return": 0,
+        "observed_column_count": 0
+      },
+      {
+        "body": "default",
+        "control": "builder-failed",
+        "outcome": "ValueError",
+        "worker_count": 0,
+        "close_calls": 0,
+        "closed_at_return": 0,
+        "engine_disposals": 0,
+        "physical_path_correct": null,
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            149
+          ],
+          [
+            "test_app_bootstrap.py",
+            119
+          ],
+          [
+            "test_app_bootstrap.py",
+            99
+          ],
+          [
+            "main.py",
+            49
+          ],
+          [
+            "test_app_bootstrap.py",
+            79
+          ]
+        ]
+      },
+      {
+        "body": "default",
+        "control": "ctor-failed",
+        "outcome": "RuntimeError",
+        "worker_count": 0,
+        "close_calls": 0,
+        "closed_at_return": 0,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            149
+          ],
+          [
+            "test_app_bootstrap.py",
+            119
+          ],
+          [
+            "test_app_bootstrap.py",
+            99
+          ],
+          [
+            "main.py",
+            51
+          ],
+          [
+            "test_app_bootstrap.py",
+            56
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "default",
+        "control": "ctor-failed-after-start",
+        "outcome": "RuntimeError",
+        "worker_count": 1,
+        "close_calls": 0,
+        "closed_at_return": 0,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 1,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            149
+          ],
+          [
+            "test_app_bootstrap.py",
+            119
+          ],
+          [
+            "test_app_bootstrap.py",
+            99
+          ],
+          [
+            "main.py",
+            51
+          ],
+          [
+            "test_app_bootstrap.py",
+            56
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "task-cancel",
+        "control": "skip-close-once",
+        "outcome": "AssertionError",
+        "worker_count": 1,
+        "close_calls": 2,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            197
+          ],
+          [
+            "test_app_bootstrap.py",
+            86
+          ],
+          [
+            "test_app_bootstrap.py",
+            63
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "runtime-error",
+        "control": "skip-close-once",
+        "outcome": "AssertionError",
+        "worker_count": 1,
+        "close_calls": 2,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            180
+          ],
+          [
+            "test_app_bootstrap.py",
+            177
+          ],
+          [
+            "test_app_bootstrap.py",
+            114
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "cancel-error",
+        "control": "skip-close-once",
+        "outcome": "AssertionError",
+        "worker_count": 1,
+        "close_calls": 2,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            180
+          ],
+          [
+            "test_app_bootstrap.py",
+            177
+          ],
+          [
+            "test_app_bootstrap.py",
+            114
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "default",
+        "control": "skip-close-once",
+        "outcome": "AssertionError",
+        "worker_count": 1,
+        "close_calls": 2,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "locations": [
+          [
+            "test_app_bootstrap.py",
+            149
+          ],
+          [
+            "test_app_bootstrap.py",
+            121
+          ],
+          [
+            "test_app_bootstrap.py",
+            114
+          ]
+        ],
+        "observed_column_count": 12
+      },
+      {
+        "body": "task-cancel",
+        "control": "replace-task-cancel",
+        "outcome": "pass",
+        "worker_count": 1,
+        "close_calls": 1,
+        "closed_at_return": 1,
+        "engine_disposals": 1,
+        "physical_path_correct": true,
+        "main_catalog": [
+          [
+            "table"
+          ]
+        ],
+        "extra_threads_at_return": 0,
+        "observed_column_count": 12
+      }
+    ],
+    "red_controls": "An unrelated-only schema fails at line 105. The default app propagates builder and constructor failures. Suppressing the first close causes an assertion for normal shutdown, both raised body errors and task cancellation. The test then makes a second close for cleanup, so the fallback does not hide these regressions."
+  },
+  "findings": [
+    {
+      "priority": "tighten",
+      "refs": [
+        "tests/application/test_app_bootstrap.py:102-105",
+        "src/beta_engine/infrastructure/db/models.py:1201-1243"
+      ],
+      "evidence": [
+        "view-only",
+        "temp-only",
+        "dummy-table",
+        "redirected-dbapi"
+      ],
+      "result": "The Inspector probe accepts a view, a temporary table and an id-only table. Redirecting the DBAPI connection after URL parsing while putting an unrelated database at the expected path also passes. Main database path and persistent schema were correct for all 11 unmodified startups. The bypasses are isolated counterexamples, not observed runtime defects.",
+      "recommendation": "Compare the live main file from PRAGMA database_list to the requested file. Verify a real table in main.sqlite_master and a stable subset of columns such as revision_id, run_id, branch_id and payload_json using a read-only connection to that file. Keep content integrity, migrations and constraint checks in their dedicated suites."
+    },
+    {
+      "priority": "tighten",
+      "refs": [
+        "tests/application/test_app_bootstrap.py:50-67",
+        "src/beta_engine/application/full_simulation_tasks.py:501-511"
+      ],
+      "evidence": [
+        "ctor-failed",
+        "ctor-failed-after-start"
+      ],
+      "result": "A synthetic exception after thread.start propagates correctly but leaves one live worker until harness rescue. The observer appends only after the constructor returns. Current production starts the thread as its final constructor statement.",
+      "recommendation": "Track the worker before calling its constructor. For partial failure only attempt cleanup when a thread exists and is alive. Preserve the originating error."
+    },
+    {
+      "priority": "bound claim",
+      "refs": [
+        "tests/application/test_app_bootstrap.py:164-201"
+      ],
+      "evidence": [
+        "replace-task-cancel"
+      ],
+      "result": "The manual body raises require the same exception object. A fresh CancelledError from close with the original cancellation message during actual task cancellation is accepted.",
+      "recommendation": "Describe the task case as checking cancellation type and message plus worker termination. To require object identity, capture the exception at the await inside the task and compare before leaving that task."
+    },
+    {
+      "priority": "bound claim",
+      "refs": [
+        "tests/application/test_app_bootstrap.py:130,149,160,180,199"
+      ],
+      "evidence": [
+        "caller_loop_preserved"
+      ],
+      "result": "An explicitly preinstalled idle event loop loses its current binding after asyncio.run in all 24 candidate async calls and in the three corresponding baseline starts. The harness retained a reference and closed it. All candidate environment, module and cwd snapshots matched.",
+      "recommendation": "Limit restoration claims to the measured state. A suite that owns a preinstalled loop should isolate the loop policy or use an explicit runner loop factory and retest."
+    },
+    {
+      "priority": "portability",
+      "refs": [
+        "tests/application/test_app_bootstrap.py:36-47,134-151",
+        "src/beta_engine/main.py:121-141"
+      ],
+      "result": "The literal path probes passed on this Linux SQLAlchemy version. Raw and quoted round-trip rejection fails before I/O if neither representation works. The module import at collection still evaluates beta_engine.main before the per-test environment is cleared.",
+      "recommendation": "Do not infer Windows, alternate SQLAlchemy versions, inherited invalid mode or Gen II configuration support from these controls."
+    }
+  ],
+  "local_review_artifact_sha256": {
+    "verified.py": "5d6775036658188543dfd84c9ed54ac247e925bcc2d699315fd9d7db2292d8e0",
+    "verified.json": "4ee2fbc8c21438b4b68fc5be1f353b12c72b4bc9c9f58dd9857d9d1dd4ffb4cd",
+    "verified.log": "5d2ed0e65aa4484a9d977e3ccbae1cb7c287d9174ae0269e823dd6b51afb0120",
+    "receipts.py": "3c91fad55e4218b75bb93fcd49d44c09fdb67e38d9583e0dad8b9de25cd0b06e",
+    "receipts.json": "a3a60c72216a2c11869f50714b87b522953eac6beda605d220da3268c7146479"
+  },
+  "not_covered": [
+    "Any later commit",
+    "GitHub Actions",
+    "HTTP or a real simulation job",
+    "Windows, other database drivers or older minimum dependencies",
+    "Whole-suite process state",
+    "Release gates, Gen II or performance comparisons"
+  ]
+}

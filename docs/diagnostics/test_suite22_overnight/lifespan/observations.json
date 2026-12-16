@@ -1,0 +1,2609 @@
+{
+  "schema": "suite22.lifespan.v1",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "code": "9f702f56a8eea13d252282ca841035d22d2f5796",
+  "src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "collection": {
+    "original": 7859,
+    "candidate": 7862,
+    "base_id_sha256_lf": "92c2097febdbd63ea68697a8f6f1eb3c21126379693cb20d5f75808bc4bb7472",
+    "candidate_id_sha256_lf": "4742169f891cecdd186d89d01ce7d7af49cbd19fb522aaca88a4c316cdcf9b18",
+    "added": [
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+      "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+      "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+    ],
+    "fixture_deltas": {
+      "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction": {
+        "before": [
+          "monkeypatch"
+        ],
+        "after": [
+          "tmp_path_factory",
+          "monkeypatch",
+          "tmp_path",
+          "request"
+        ],
+        "marks": []
+      },
+      "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url": {
+        "before": [
+          "monkeypatch"
+        ],
+        "after": [
+          "tmp_path_factory",
+          "monkeypatch",
+          "tmp_path",
+          "request"
+        ],
+        "marks": [
+          "smoke"
+        ]
+      },
+      "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts": {
+        "before": [
+          "monkeypatch"
+        ],
+        "after": [
+          "tmp_path_factory",
+          "monkeypatch",
+          "tmp_path",
+          "request"
+        ],
+        "marks": []
+      }
+    },
+    "critical_before": 5159,
+    "critical_after": 5162
+  },
+  "special_paths": [
+    {
+      "pin": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "delimiter": " #ž%20+&=",
+      "argv": [
+        "-B",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "returncode": 0,
+      "wall_s": 68.66809496800124,
+      "user_s": 12.391323,
+      "sys_s": 0.7595459999999999,
+      "peak_kib": 202820,
+      "inblock": 40,
+      "oublock": 63440,
+      "log_sha256": "e8642980ae3e4c87f3e63f442a20b010cd0a63e6c36cfc6371daa244dba11ae3",
+      "summary": "7 passed, 36 warnings in 49.28s",
+      "prefix_untouched": true,
+      "guard_signals": 0
+    },
+    {
+      "pin": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "delimiter": "?query&uri=true#?mode=ro",
+      "argv": [
+        "-B",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "returncode": 0,
+      "wall_s": 49.70481051199749,
+      "user_s": 11.436216,
+      "sys_s": 0.8096129999999999,
+      "peak_kib": 202888,
+      "inblock": 72,
+      "oublock": 63256,
+      "log_sha256": "7244b2348f8f873c3b4ceff05010546dcacc53c2ff749233a1025b05811a5ce7",
+      "summary": "7 passed, 36 warnings in 35.92s",
+      "prefix_untouched": true,
+      "guard_signals": 0
+    }
+  ],
+  "results": {
+    "after": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "after",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:38:13.505553+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 76.84189476499887,
+      "finish": "2026-12-15T10:39:30.347649+00:00",
+      "user_s": 11.84647,
+      "sys_s": 0.603703,
+      "peak_kib": 203100,
+      "inblock": 24,
+      "oublock": 63192,
+      "log_sha256": "09cddbefa0269f477ef721bc4e215d533c972567093b40f7184b86ab57b1594c",
+      "pytest": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "events_sha256": "6b325c6adcfc95adb239503539f82f780ebbdd430ae54ddfefa0840e5f135f6f",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.026906234001216944,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.002235173000372015,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00018226500105811283,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.001202384002681356,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 2.244418792994111,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00022553999588126317,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.03354953899543034,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 1.645078289002413,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00020292599947424605,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.013086899001791608,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 2.2765022660023533,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00042059500265168026,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.01803087299776962,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 2.3085744510026416,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.0004814259955310263,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.03142141100397566,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 3.7506319809981505,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.017052155002602376,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.0019157210044795647,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 3.4402012419959647,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.052756263001356274,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 15.865076426001906
+    },
+    "before": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "kind": "before",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:37:27.741395+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "59e4e4b2c983e137a99009fda877db68d1baae52e939c3984ec0aca9946ac087",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 1,
+      "wall_s": 45.20933742100169,
+      "finish": "2026-12-15T10:38:12.951086+00:00",
+      "user_s": 10.991161,
+      "sys_s": 0.524474,
+      "peak_kib": 209840,
+      "inblock": 2216,
+      "oublock": 96,
+      "log_sha256": "3c757326703ee4ac599edb281bc05691056c6b3b7ec312eea00962af315d612b",
+      "pytest": {
+        "setup:passed": 4,
+        "call:passed": 1,
+        "teardown:passed": 4,
+        "call:failed": 3
+      },
+      "events_sha256": "b84e3f5a2ce18f56a355430ef8a651b3b4db3c8a12e26c9a123e15fe677f9eb7",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime"
+      ],
+      "failed": [
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime"
+      ],
+      "clean_exit": false,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.0005708709941245615,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.007591226996737532,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00019767799676628783,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0003104479983448982,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 0.018919899004686158,
+          "outcome": "failed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00027111900271847844,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.000301763997413218,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 0.030806771996140014,
+          "outcome": "failed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.0005172189994482324,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.008774768997682258,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 0.014755629999854136,
+          "outcome": "failed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.0003184300003340468,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 0.08333582598424982
+    },
+    "dispatcher-first": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "dispatcher-first",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:53:25.465684+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_full_simulation_server_tasks.py",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        2
+      ],
+      "exit_code": 0,
+      "wall_s": 72.46588280000287,
+      "finish": "2026-12-15T10:54:37.931858+00:00",
+      "user_s": 51.226017,
+      "sys_s": 2.102744,
+      "peak_kib": 341632,
+      "inblock": 0,
+      "oublock": 276624,
+      "log_sha256": "d92711b2b4617257b9dcb06bcd18b35d70245d8756bd8c7fc8fd5475a6d54c35",
+      "pytest": {
+        "setup:passed": 13,
+        "call:passed": 13,
+        "teardown:passed": 13
+      },
+      "events_sha256": "8778aac25ccd1f39616651483f80a688ad40b1074ed0baa3e5202bc6b345c3bb",
+      "ids": [
+        "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "setup",
+          "seconds": 0.0031420710001839325,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "call",
+          "seconds": 8.596126119999099,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "teardown",
+          "seconds": 0.0002454599962220527,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "setup",
+          "seconds": 0.0010424720021546818,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "call",
+          "seconds": 19.371844290995796,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "teardown",
+          "seconds": 0.00020784299704246223,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "setup",
+          "seconds": 0.0014064029965084046,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "call",
+          "seconds": 18.53180086399516,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "teardown",
+          "seconds": 0.0003477549980743788,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "setup",
+          "seconds": 0.0020301829936215654,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "call",
+          "seconds": 4.689260314000421,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "teardown",
+          "seconds": 0.00016884499927982688,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "setup",
+          "seconds": 0.0009380250048707239,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "call",
+          "seconds": 4.728682799002854,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "teardown",
+          "seconds": 0.00034204599796794355,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "setup",
+          "seconds": 0.0009135580039583147,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "call",
+          "seconds": 2.3559100139973452,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "teardown",
+          "seconds": 0.00030202600464690477,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.001212679999298416,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.003332527994643897,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.0002789209975162521,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0008441639947704971,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 0.5961833580004168,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00039630799437873065,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0015825270020286553,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 0.32202218000020366,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00023419300123350695,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.0010148110013687983,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 0.278137338005763,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00019141899974783882,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.0009690820006653666,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 0.2567518719952204,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.0002392210008110851,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.0011823439999716356,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 0.1944266560021788,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.00020472900359891355,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.0008176740011549555,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.29049852300522616,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.00021841999841853976,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 60.23545003698382
+    },
+    "external-url": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "external-url",
+      "external_url_sentinel": true,
+      "start": "2026-12-15T10:41:35.003869+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 87.8992087949955,
+      "finish": "2026-12-15T10:43:02.903370+00:00",
+      "user_s": 12.329893,
+      "sys_s": 0.729559,
+      "peak_kib": 203380,
+      "inblock": 40,
+      "oublock": 63416,
+      "log_sha256": "fa6534332a410137dd33108b0d7fe219d94603e2294dfc184054ac85c3eea34e",
+      "pytest": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "events_sha256": "1be981f68ef0b874204f6d22fc604901076c816193f8abbac92db824bae2dca3",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.002572780998889357,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.004812949999177363,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00021591599943349138,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0009385459998156875,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 3.437117975001456,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.0002747449980233796,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0013936530012870207,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 1.4151211220014375,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.0001986700008274056,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.007678804999159183,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 1.9490381410068949,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.0007987740027601831,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.012803759003872983,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 1.4686230980005348,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.00023414300085278228,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.001192857998830732,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 1.815047461001086,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.000931474998651538,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.01777147199754836,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 2.0636971979984082,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.000264397996943444,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 12.20072794000589
+    },
+    "parallel-0": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "parallel-0",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:46:42.819129+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 39.59201084399683,
+      "finish": "2026-12-15T10:47:22.411411+00:00",
+      "user_s": 10.009056,
+      "sys_s": 1.086656,
+      "peak_kib": 203192,
+      "inblock": 0,
+      "oublock": 63304,
+      "log_sha256": "cb2044cb295df10e242d2771d52976e9e740be124782ba4a130e27aea5d5a401",
+      "pytest": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "events_sha256": "5aa9594fe2fdaa900efd58ae63e1ee47da07b06018d879bd759d25b07a1e4011",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.004293357000278775,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.0061791070038452744,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00012742199760396034,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.04645849100052146,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 0.9422067070045159,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00021805900178151205,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.000935821000894066,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 0.669866976000776,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00019540500215953216,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.0007989949954207987,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 0.6595587240008172,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00023591599892824888,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.0014780790006625466,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 0.8247201859994675,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.00019561500084819272,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.001001780001388397,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 1.1996925479979836,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.0002456900037941523,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.009122381001361646,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.6623278789993492,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.00025057799939531833,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 5.030109716011793
+    },
+    "parallel-1": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "parallel-1",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:46:42.813253+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 39.59396634600125,
+      "finish": "2026-12-15T10:47:22.407446+00:00",
+      "user_s": 10.059874,
+      "sys_s": 1.022382,
+      "peak_kib": 203192,
+      "inblock": 72,
+      "oublock": 63312,
+      "log_sha256": "13452216d9c206b954d37f51133c22604abc895eab42911ed54c314378d841a2",
+      "pytest": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "events_sha256": "f6c79c7e1d5fc3ee696fb3ba695b791d19493bb53a52c60e8dcaa1d52a9a80a0",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.009341719996882603,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.9833798030012986,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.0002334320015506819,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.0011871199967572466,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 0.6768313540014788,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.00022342699958244339,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.013518077998014633,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 0.652592974001891,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.00021800900140078738,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.0009554799980833195,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 0.852454657004273,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00020046200370416045,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0007867259992053732,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 1.212467634002678,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.0002778289999696426,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0057443279947619885,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 0.620081532993936,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.000197588000446558,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.0008818089991109446,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.03399858199554728,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.0002342529987799935,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 5.065806797989353
+    },
+    "reverse": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "reverse",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:39:31.802951+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 119.54376652099745,
+      "finish": "2026-12-15T10:41:31.347009+00:00",
+      "user_s": 13.29012,
+      "sys_s": 0.673252,
+      "peak_kib": 202816,
+      "inblock": 7048,
+      "oublock": 63400,
+      "log_sha256": "903645a519046a61cfadde47952343b2e5cdecf656ba7fb1b406610447e0b682",
+      "pytest": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "events_sha256": "4946539db60056b8654f2a5b30a93eb82d113c182236cdaf961166ba71494f22",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.04203129099914804,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 5.448389996003243,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.0002302369975950569,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.001244586004759185,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 4.30026888899738,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.0002896570003940724,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.02746140100498451,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 3.307076672994299,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.00034201599919470027,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.04676459999609506,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 3.5598076559981564,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00033121999877039343,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0012815420050173998,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 2.601516303999233,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00023099800455383956,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0009540399987599812,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 2.4684859789995244,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.0003630880019045435,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.0013143830001354218,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.018404443995677866,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.0002506579985492863,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 21.827039657997375
+    },
+    "single-0": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-0",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:43:03.757795+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 48.13655514900165,
+      "finish": "2026-12-15T10:43:51.894662+00:00",
+      "user_s": 9.693481,
+      "sys_s": 0.570493,
+      "peak_kib": 193628,
+      "inblock": 0,
+      "oublock": 128,
+      "log_sha256": "f7e1575bec2b7768bb9c41bf1003886e9315bfb95bfd7b025594ea1a63dfcb5b",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "83f72d0c5c12656cea759348eb8a44327f2ae55a1dee423c2d2fb72cfc089078",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.010751861998869572,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.0019620279999799095,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.0002083650033455342,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 0.012922255002195016
+    },
+    "single-1": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-1",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:43:52.348254+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 40.68096076299844,
+      "finish": "2026-12-15T10:44:33.030045+00:00",
+      "user_s": 10.553649,
+      "sys_s": 0.636209,
+      "peak_kib": 202092,
+      "inblock": 0,
+      "oublock": 10640,
+      "log_sha256": "643098d87c5d24bc903dc179fb91698942e41eaeaed2de1b5e5ab96222e61362",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "86029af162b0d4baa7a440030cabceec655818aebe64b8ca7df965dfebe87992",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.029693823998968583,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 4.798350967997976,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.0005769500057795085,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 4.828621742002724
+    },
+    "single-2": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-2",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:44:33.531069+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 31.128683482995257,
+      "finish": "2026-12-15T10:45:04.660316+00:00",
+      "user_s": 9.397845,
+      "sys_s": 0.46917299999999995,
+      "peak_kib": 202120,
+      "inblock": 0,
+      "oublock": 10640,
+      "log_sha256": "0095d627dba7a00e49dff609263865219125430e45204dcf3135c325618d73c8",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "df71625e3388c69e76797ea5d529ff10c300d9ba48413d39b8298fda24277a41",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.011477400999865495,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 1.2407570740033407,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00029034099861746654,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 1.2525248160018236
+    },
+    "single-3": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-3",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:45:05.051170+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 27.10827056600101,
+      "finish": "2026-12-15T10:45:32.159859+00:00",
+      "user_s": 9.596575,
+      "sys_s": 0.457949,
+      "peak_kib": 202128,
+      "inblock": 248,
+      "oublock": 10624,
+      "log_sha256": "776a9df1c8e5b865153b1b9e0f0db5b2f2c8bd7dd4a6e1c4b98a5399eccd11f5",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "d892489236499f6850a1b72fafdc90935aa0c6e1f278cdfaeaf87dc9263a0ac4",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.0020765859953826293,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 1.6040246940028737,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.0007691110004088841,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 1.6068703909986652
+    },
+    "single-4": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-4",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:45:32.506906+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 25.080702026003564,
+      "finish": "2026-12-15T10:45:57.587944+00:00",
+      "user_s": 11.125708,
+      "sys_s": 0.480438,
+      "peak_kib": 202280,
+      "inblock": 0,
+      "oublock": 10728,
+      "log_sha256": "98a490f0809f658cb3eb127d50abbbaafbe9ad651cef073aa53b103bb85d108d",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "a143af4023412cb17dd6868d071b969bdf4e93060dc182d68bf808bc81fda1bb",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.0039295280002988875,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 0.7036750679981196,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.000322035004501231,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 0.7079266310029197
+    },
+    "single-5": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-5",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:45:57.884262+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 21.26553599500039,
+      "finish": "2026-12-15T10:46:19.150239+00:00",
+      "user_s": 9.268652,
+      "sys_s": 0.48384,
+      "peak_kib": 202096,
+      "inblock": 0,
+      "oublock": 10616,
+      "log_sha256": "99f996c005dcb50c20b688c2b369e5415dd9dafc0322169cf68553198cded684",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "ad9b99800214057f70f6662b6f13f0a64430f961e21484810e27e037752e6e21",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.02413349000562448,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 0.6750026290028472,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.0002441589967929758,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 0.6993802780052647
+    },
+    "single-6": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "single-6",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:46:19.439395+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "wall_s": 23.032137681002496,
+      "finish": "2026-12-15T10:46:42.471847+00:00",
+      "user_s": 9.950382,
+      "sys_s": 0.38338099999999997,
+      "peak_kib": 202260,
+      "inblock": 16,
+      "oublock": 10648,
+      "log_sha256": "329171ef02297dc3fb386617250071f320e920b33b8c3c8517ea08a067125954",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "5e289faaff8d263529984ee3bd33a1e1bd9f8ddea6f2e7d3067e233cdfc472eb",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.0067703840031754225,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.6652672139971401,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.0003068529986194335,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 0.6723444509989349
+    },
+    "with-dispatcher": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "with-dispatcher",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:47:22.840401+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py",
+        "tests/application/test_full_simulation_server_tasks.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        0
+      ],
+      "exit_code": 1,
+      "wall_s": 170.2634001050028,
+      "finish": "2026-12-15T10:50:13.104372+00:00",
+      "user_s": 70.23462,
+      "sys_s": 2.840105,
+      "peak_kib": 334988,
+      "inblock": 6920,
+      "oublock": 271112,
+      "log_sha256": "b2d1fa29fe89a687708a66f9ed5e8ee0541c4b41c9ba6c59f5a991c5638aaf64",
+      "pytest": {
+        "setup:passed": 13,
+        "call:passed": 12,
+        "teardown:passed": 13,
+        "call:failed": 1
+      },
+      "events_sha256": "202185dcae875a4119bb1ae0621424690213d36b6d0af9aa0dacfe38bb8eb798",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry"
+      ],
+      "failed": [
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children"
+      ],
+      "clean_exit": false,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.007759343003272079,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.006103085004724562,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00017503399431006983,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.0007730759971309453,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 2.257910174994322,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00024025300081120804,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0009494820042164065,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 0.6469562300044345,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.0002860019958461635,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.0012104060006095096,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 1.435549746005563,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.00019417299336055294,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.0010472689973539673,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 1.2238006109982962,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.0002495160006219521,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.001256955998542253,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 0.9935182230037753,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.00022267600434133783,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.0009161609996226616,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.42258625000249594,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.00047107000136747956,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "setup",
+          "seconds": 0.0018711619995883666,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "call",
+          "seconds": 17.271522125003685,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "teardown",
+          "seconds": 0.00026864500250667334,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "setup",
+          "seconds": 0.002103693004755769,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "call",
+          "seconds": 45.87575075899804,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "teardown",
+          "seconds": 0.00033189100213348866,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "setup",
+          "seconds": 0.000984897000307683,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "call",
+          "seconds": 49.003802822997386,
+          "outcome": "failed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "teardown",
+          "seconds": 0.000353090996213723,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "setup",
+          "seconds": 0.0013127940037520602,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "call",
+          "seconds": 12.266144020002685,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "teardown",
+          "seconds": 0.00021882900182390586,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "setup",
+          "seconds": 0.0009032390007632785,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "call",
+          "seconds": 10.691957650000404,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "teardown",
+          "seconds": 0.000998843002889771,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "setup",
+          "seconds": 0.0028203309993841685,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "call",
+          "seconds": 5.025631862998125,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "teardown",
+          "seconds": 0.0005386819975683466,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 147.14969107401703
+    },
+    "with-dispatcher-retry": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "with-dispatcher-retry",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:50:55.679568+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_app_bootstrap.py",
+        "tests/application/test_full_simulation_server_tasks.py"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        2
+      ],
+      "exit_code": 0,
+      "wall_s": 74.02191946499806,
+      "finish": "2026-12-15T10:52:09.701845+00:00",
+      "user_s": 50.83887,
+      "sys_s": 3.026944,
+      "peak_kib": 339420,
+      "inblock": 35040,
+      "oublock": 255264,
+      "log_sha256": "5bf81f428e7d70cbdc7eda0a00cb909cd235fc0eea8b16ceddd3939aae0395d9",
+      "pytest": {
+        "setup:passed": 13,
+        "call:passed": 13,
+        "teardown:passed": 13
+      },
+      "events_sha256": "48b82dd4a16df70dadb82711bb4ac674ee0c4e86b6a7e44c6526828cb9b30a3c",
+      "ids": [
+        "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+        "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+        "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+        "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+        "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+        "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+        "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+        "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "setup",
+          "seconds": 0.0029578210014733486,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "call",
+          "seconds": 0.002465587996994145,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_does_not_build_runtime_during_construction",
+          "phase": "teardown",
+          "seconds": 0.00013650600158143789,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "setup",
+          "seconds": 0.000995911999780219,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "call",
+          "seconds": 0.4455270879989257,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_create_app_builds_runtime_on_startup_with_passed_database_url",
+          "phase": "teardown",
+          "seconds": 0.00031512499845121056,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "setup",
+          "seconds": 0.0009838330006459728,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "call",
+          "seconds": 0.7014932720048819,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_module_level_app_runtime_built_only_when_lifespan_starts",
+          "phase": "teardown",
+          "seconds": 0.00032798499887576327,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "setup",
+          "seconds": 0.002046324996626936,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "call",
+          "seconds": 1.232971366000129,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_context_runs_startup_and_sets_runtime",
+          "phase": "teardown",
+          "seconds": 0.0001958759967237711,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "setup",
+          "seconds": 0.0023839550049160607,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "call",
+          "seconds": 0.36993279900343623,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[RuntimeError]",
+          "phase": "teardown",
+          "seconds": 0.00019735800015041605,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "setup",
+          "seconds": 0.0010778459982248023,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "call",
+          "seconds": 0.30395904099714244,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_lifespan_also_closes_the_real_worker_when_the_body_raises[CancelledError]",
+          "phase": "teardown",
+          "seconds": 0.0002893860000767745,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "setup",
+          "seconds": 0.0007697510009165853,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "call",
+          "seconds": 0.2638750199985225,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_app_bootstrap.py::test_cancelling_a_running_lifespan_joins_its_worker",
+          "phase": "teardown",
+          "seconds": 0.00025302199355792254,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "setup",
+          "seconds": 0.0009034230024553835,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "call",
+          "seconds": 8.60400281400507,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay",
+          "phase": "teardown",
+          "seconds": 0.0003229369976907037,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "setup",
+          "seconds": 0.0008711240006959997,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "call",
+          "seconds": 17.975782237001113,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed",
+          "phase": "teardown",
+          "seconds": 0.000221613998292014,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "setup",
+          "seconds": 0.0010640049949870445,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "call",
+          "seconds": 19.082576730994333,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "teardown",
+          "seconds": 0.00027747899730456993,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "setup",
+          "seconds": 0.0010782870012917556,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "call",
+          "seconds": 4.701787677993707,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs",
+          "phase": "teardown",
+          "seconds": 0.00017298100283369422,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "setup",
+          "seconds": 0.0009941899988916703,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "call",
+          "seconds": 4.40333735600143,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer",
+          "phase": "teardown",
+          "seconds": 0.00022667200391879305,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "setup",
+          "seconds": 0.0009136180015048012,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "call",
+          "seconds": 3.0155722760027857,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry",
+          "phase": "teardown",
+          "seconds": 0.0005615369955194183,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 61.12382183398586
+    },
+    "worker-candidate-alone": {
+      "sha": "9f702f56a8eea13d252282ca841035d22d2f5796",
+      "tree": "8f1332fae7745ad27fa8867e33d765b824e0367f",
+      "kind": "worker-candidate-alone",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:52:49.659901+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "f03f840b5abe4009ac9f90f5bc532f95052c8e1e7b8c4911bbd76f42c6103dba",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        2
+      ],
+      "exit_code": 0,
+      "wall_s": 35.546839820999594,
+      "finish": "2026-12-15T10:53:25.206997+00:00",
+      "user_s": 26.335318,
+      "sys_s": 0.9371619999999999,
+      "peak_kib": 287448,
+      "inblock": 16,
+      "oublock": 49184,
+      "log_sha256": "5960aff84066220ee2ed27fe6d50ee2d378953cb6b35bb00d24ab7d6306bf879",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "8b9030667324b1b862aa34735ff744c4a9d5dd9a19f4647d74e71f5a2599aa88",
+      "ids": [
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "setup",
+          "seconds": 0.0027684059969033115,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "call",
+          "seconds": 22.73819112199999,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "teardown",
+          "seconds": 0.00036400099634192884,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 22.741323528993235
+    },
+    "worker-control-alone": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "kind": "worker-control-alone",
+      "external_url_sentinel": false,
+      "start": "2026-12-15T10:52:09.984689+00:00",
+      "argv": [
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "-vv",
+        "--tb=short",
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children"
+      ],
+      "scope": "Private local process with PytestTelemetry and normal environment and thread restoration checks on success.",
+      "test_sha256": "59e4e4b2c983e137a99009fda877db68d1baae52e939c3984ec0aca9946ac087",
+      "runner_sha256": "4f52f34b4edd6c8286d83126f270cc6b539e4aac8a7eb9953636ddcaf5e7a091",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "affinity": [
+        2
+      ],
+      "exit_code": 0,
+      "wall_s": 39.48099761799676,
+      "finish": "2026-12-15T10:52:49.465925+00:00",
+      "user_s": 27.186146,
+      "sys_s": 1.350478,
+      "peak_kib": 290640,
+      "inblock": 23496,
+      "oublock": 49736,
+      "log_sha256": "50792d417adbceb23bff4a131d89406a8548d241a364c6875aca4b7b6fdfb682",
+      "pytest": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "events_sha256": "e4c36e8911738e69270b459e1a67ba42b23fa3f3f6adea88b24f412801ac7e7b",
+      "ids": [
+        "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children"
+      ],
+      "failed": [],
+      "clean_exit": true,
+      "phases": [
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "setup",
+          "seconds": 0.0024386989971389994,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "call",
+          "seconds": 26.288427703999332,
+          "outcome": "passed"
+        },
+        {
+          "node_id": "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children",
+          "phase": "teardown",
+          "seconds": 0.0003281250028521754,
+          "outcome": "passed"
+        }
+      ],
+      "phase_s": 26.291194527999323
+    }
+  }
+}

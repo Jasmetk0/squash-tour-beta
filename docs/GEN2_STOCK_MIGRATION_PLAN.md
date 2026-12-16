@@ -447,5 +447,47 @@ The real stock/Gen II S0W4→S1W1 HTTP test took 336.10 s, demonstrating
 Saved ordinal 3 during a dirty transition, ordinal 4 only after Save,
 historical equality, future/foreign/unauthorized rejection, cold reopen
 and unchanged read rows/source inputs. The existing two-week stock Viewer
-regression also passed. Scoped career-record and season-summary publication,
-ordinary product UI/selection and protected FAX W6 remain separate gates.
+regression also passed. Ordinary product UI/selection and protected FAX W6
+remain separate gates.
+
+### Scoped Signed Viewer records, season summaries and Admin Saved career
+
+The scoped Viewer records and season-summary projections share the stock
+serializers. They use authenticated Saved lifecycle, sporting history and
+prospect-source inputs, never a pending birth or live catalog. Viewer
+selection is not modified; a foreign Viewer Branch is refused. The scoped
+Admin career route `/players/{player_id}/career` likewise uses Saved history
+but is Branch-scoped rather than Viewer-selected. A not-yet-born or unknown
+player returns 404; an unauthenticated or invalid scope remains rejected.
+
+Focused Signed Viewer diagnostic
+[49858661933](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49858661933)
+passed at `a502d1addc1487ccdb2864ea1405e44154798d1b` (non-workflow parent
+`699cb0f784847e817413049757d6dbcbdad0b309`): actual S0W4→S1W1 stock parity,
+six played matches, historical records/season and Saved-only publication.
+Combined Admin career diagnostic
+[49873312724](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49873312724)
+passed at `cde41266290cec9fbcd69a7f02a16527b73bd53d` (non-workflow parent
+`ff7349f7def3291a606bcffd3bfd2ad32cc624d4`): C++/syntax, existing career retirement contracts and the
+actual eight-player S0W4→S1W1 HTTP test (293.74 s). This includes existing
+player career history, newborn 404 before/during dirty and before birth,
+post-Save exact stock DTO, cold reopen, authorization and immutable reads.
+The scoped Admin is not the ordinary product Admin route.
+
+### Transaction-scoped authenticated staging read reuse
+
+The native continuation chain previously decoded and checked all staged
+records twice in the same SQLite transaction. It now reuses the already
+authenticated records in that transaction only. Each new transaction
+independently authenticates staging and all lineage/identity checks remain.
+[49871193274](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49871193274)
+passed on diagnostic `25f3890e80dd32b99c6b170070189808e58fcc96` (source
+`5a5f50bf56a95fc29ec54811293535181d0d92c6`), proving one physical staged
+read in each of two independent transactions and existing six-match/four-
+revision exact stock Save and replay parity. No paired speed percentage
+or cross-transaction cache is claimed.
+
+These independently verified code slices are combined in `ff7349f7def3291a606bcffd3bfd2ad32cc624d4`.
+The delivery PR's exact-head standard CI remains a distinct gate. Full
+ordinary product Admin/Viewer/browser integration, broader reports,
+protected actual FAX W6 and owner-approved full acceptance remain open.

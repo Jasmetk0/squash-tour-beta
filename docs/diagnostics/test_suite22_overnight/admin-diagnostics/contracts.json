@@ -1,0 +1,314 @@
+{
+  "typescript": "5.9.3",
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "revision": "8b38947257316a903c9aee90e24b9cbe2289720b",
+  "file": "web/src/pages/AdminDiagnosticsPage.test.tsx",
+  "direct_expect_expressions": 19,
+  "same_expressions_in_shared_helper": 2,
+  "covered_by_heading_set": 17,
+  "additional_tests": [
+    "does not substitute a Viewer selection for an absent remembered Run",
+    "keeps the remembered Run distinct from Viewer selection when filtering linked tools",
+    "keeps Runs available without a fallback shortcut when the remembered Run cannot be read"
+  ],
+  "mapped": [
+    {
+      "name": "renders Czech diagnostics copy and keeps available vs planned separation",
+      "unchanged_actions": 3,
+      "unchanged_bindings": 1,
+      "exact": [
+        [
+          33,
+          100
+        ],
+        [
+          34,
+          101
+        ],
+        [
+          41,
+          103
+        ],
+        [
+          45,
+          107
+        ],
+        [
+          50,
+          109
+        ],
+        [
+          53,
+          113
+        ],
+        [
+          59,
+          116
+        ],
+        [
+          62,
+          119
+        ]
+      ],
+      "accessible_heading_replacements": [
+        [
+          35,
+          102,
+          "present",
+          "Vyváženost světa"
+        ],
+        [
+          36,
+          102,
+          "present",
+          "Validace kalendáře"
+        ],
+        [
+          37,
+          102,
+          "present",
+          "Zdraví runu"
+        ],
+        [
+          38,
+          102,
+          "present",
+          "Invalidovaná data"
+        ],
+        [
+          39,
+          102,
+          "present",
+          "Narativní zámky"
+        ],
+        [
+          40,
+          102,
+          "present",
+          "Audit / upozornění"
+        ],
+        [
+          46,
+          108,
+          "present",
+          "Vyváženost světa"
+        ],
+        [
+          47,
+          108,
+          "present",
+          "Zdraví runu"
+        ],
+        [
+          48,
+          108,
+          "absent",
+          "Narativní zámky"
+        ],
+        [
+          49,
+          108,
+          "absent",
+          "Invalidovaná data"
+        ],
+        [
+          54,
+          114,
+          "present",
+          "Invalidovaná data"
+        ],
+        [
+          55,
+          114,
+          "present",
+          "Narativní zámky"
+        ],
+        [
+          56,
+          114,
+          "present",
+          "Audit / upozornění"
+        ],
+        [
+          57,
+          114,
+          "absent",
+          "Vyváženost světa"
+        ],
+        [
+          58,
+          114,
+          "absent",
+          "Zdraví runu"
+        ],
+        [
+          63,
+          120,
+          "present",
+          "Validace kalendáře"
+        ],
+        [
+          64,
+          120,
+          "present",
+          "Audit / upozornění"
+        ]
+      ],
+      "headings_by_state": [
+        [
+          102,
+          10
+        ],
+        [
+          108,
+          7
+        ],
+        [
+          114,
+          7
+        ],
+        [
+          120,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "switches to English without resetting the selected diagnostics filter",
+      "unchanged_actions": 2,
+      "unchanged_bindings": 1,
+      "exact": [
+        [
+          73,
+          129
+        ],
+        [
+          74,
+          130
+        ],
+        [
+          75,
+          131
+        ],
+        [
+          76,
+          132
+        ],
+        [
+          77,
+          133
+        ],
+        [
+          78,
+          134
+        ]
+      ]
+    },
+    {
+      "name": "does not invent a last Run link when there is no remembered Run",
+      "unchanged_actions": 0,
+      "unchanged_bindings": 0,
+      "exact": [
+        [
+          83,
+          94
+        ],
+        [
+          84,
+          55,
+          95
+        ]
+      ]
+    },
+    {
+      "name": "escapes the trimmed last Run ID as one route segment in both diagnostic shortcuts and keeps raw ID",
+      "unchanged_actions": 1,
+      "unchanged_bindings": 1,
+      "exact": [
+        [
+          91,
+          143
+        ],
+        [
+          92,
+          144
+        ],
+        [
+          95,
+          147
+        ],
+        [
+          96,
+          148
+        ]
+      ]
+    },
+    {
+      "name": "treats a whitespace-only remembered Run ID as absent",
+      "unchanged_actions": 0,
+      "unchanged_bindings": 0,
+      "exact": [
+        [
+          102,
+          55,
+          154
+        ]
+      ]
+    }
+  ],
+  "line_reference": {
+    "exact": [
+      "baseline",
+      "candidate",
+      "optional helper call in candidate"
+    ],
+    "accessible_heading_replacements": [
+      "baseline",
+      "candidate comparison",
+      "obligation",
+      "heading"
+    ],
+    "headings_by_state": [
+      "candidate comparison",
+      "expected title count including page headings"
+    ]
+  },
+  "prior_order": [
+    "czech",
+    "english",
+    "absent",
+    "route",
+    "blank"
+  ],
+  "current_order": [
+    "absent",
+    "czech",
+    "english",
+    "route",
+    "blank",
+    "viewer",
+    "distinct",
+    "denied"
+  ],
+  "independent_review": {
+    "kind": "Read-only independent source review. No test or runtime execution.",
+    "review_sha256": "df02b5f29515fa959b9166de75924a104a300811a67839d9eabc82cb4ff7fca3",
+    "findings": [
+      "The sorted multiset covers all four Czech states. Each included heading must have an accessible name equal to its trimmed text. Duplicates also fail.",
+      "The production header mounts the opt-in monitor outside /admin/operations under main.tsx QueryClientProvider. The original fixture omitted the provider.",
+      "The remembered Run reader returns untrimmed localStorage text on this tree. All three Run keys, language, opt-in and notice key match the runtime.",
+      "fetch is observed during the test and cleanup. Delayed timers, opted-in polling and storage writes outside the six isolated keys are not proven."
+    ],
+    "heading_presence": 13,
+    "heading_absence": 4,
+    "setup_review": {
+      "previous": "e092d8051fe3bac7eb9a781d2dd676526ee4f0f9",
+      "test_bodies_unchanged": true,
+      "keys_with_cleanup_registered_before_first_write": 6,
+      "fetch_finally_registered_before_mocking": true,
+      "vitest": "4.1.12",
+      "runner_chunk_sha256": "bf6af6d2f4469911879a67e83b8f9e7b20332cf42795032c53457b10ccc1c617",
+      "limits": "The runner catches individual completion hook failures. Normal test completion and setup failures are the modeled scope. Dynamic skips, process death and storage rejecting restoration remain outside this check."
+    }
+  }
+}

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/phase9-gen2-fork-history
+      - work/phase9-gen2-fork-history-cold-version
   workflow_dispatch:
 permissions:
   contents: read

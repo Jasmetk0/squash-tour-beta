@@ -146,7 +146,10 @@ def test_gen2_http_fork_history_restore_and_source_isolation(tmp_path, monkeypat
         assert _pointer(db, "branch") == parent_head
     with serve(db, *OWNER) as (base, _):
         url = base + TOUR
-        assert call("GET", url, 200) == parent
+        # A clean cold reopen resets this process-local draft counter; every
+        # other byte of the public projection must still match the warm Save.
+        assert parent["draft_version"] == 1
+        assert call("GET", url, 200) == {**parent, "draft_version": 0}
         for rejected in ("fork-saved", fork_head, restored_id, recovered_id):
             call("GET", _path(url, rejected), 409)
     a, b = _audit(db, OWNER), _audit(db, FORK)

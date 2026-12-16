@@ -37,3 +37,36 @@ reopen/recovery, two competing HTTP processes and unanchored audit. Original
 source bytes must remain unchanged. Candidate results belong to the exact
 commit and workflow; no complete FAX, stock Viewer, global Recovery-DTO or
 browser UI claim is made.
+
+
+## Alternative Saved pointers and history (candidate)
+
+The non-browser internal server accepts an existing L5 fork pointer as its
+explicit Branch identity. The sporting owner remains the original authenticated
+Branch: nested sporting records keep their identity and fingerprints, whereas
+the top-level Admin inspection, Saved receipts and URL refer to the current
+pointer. Fork creation still uses the existing internal L5 operation; this
+does not add Run creation, Viewer selection or global stock Recovery metadata.
+No browser fork acceptance is claimed.
+
+GET the scoped `/calendar-tour/saved-revisions` endpoint for authenticated
+header history. The newest page (default 50, maximum 200) is returned in
+oldest-to-newest order; use `next_before_revision_id` for the older page.
+Revision sequence is local to each pointer, so it is not a valid shared
+ancestry cursor. Check the returned HEAD/root across pages. The migration base
+is explicit; history preceding migration is not fabricated. GET
+`/calendar-tour/saved-revisions/{id}` provides scoped header metadata and the
+actual Saved week from the authenticated Tour manifest, not the original
+stock full payload. Unreachable revisions and cursors fail closed, including
+suffixes of the source pointer created after the fork.
+
+Header lineage checks authenticate every reachable root and validate migration
+termination, stable sporting owner, pointer-local sequence and explicit fork
+edge/source identity. They run only for history, explicit Restore/lineage
+audit and alternative-pointer startup, not the ordinary base-pointer hot
+inspection/step path. A fork may Restore a genuine shared ancestor with a new
+child owned by its own pointer; source pointer and immutable ancestry stay
+unchanged. Reads may occur with an intact dirty journal; Restore still
+requires clean state. A rehashed false fork edge on an isolated negative copy
+must fail closed. No complete pre-migration history, global Viewer selection,
+stock recovery-checkpoint DTO or external release is represented here.

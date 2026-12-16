@@ -80,6 +80,37 @@ def _inspection_version(runtime):
     return version
 
 
+def _saved_lineage(runtime):
+    return runtime.store.authenticated_lineage(
+        runtime.run_id, runtime.pointer_id, expected_head=(runtime.head_id, runtime.head_root))
+
+
+def _history_entry(runtime, item):
+    rid, root, header = item
+    return {
+        "revision_id": rid, "root": root, "revision_branch_id": header["branch_id"],
+        "sporting_branch_id": header.get("sporting_branch_id", header["branch_id"]),
+        "sequence": header["sequence"], "kind": header["kind"],
+        "parent_revision_id": header["parent_revision_id"], "parent_root": header["parent_root"],
+        "checkpoint_fingerprint": header["checkpoint_fingerprint"],
+        "tour_fingerprint": header["tour_fingerprint"],
+        "is_shared_revision": header["branch_id"] != runtime.pointer_id,
+        "is_branch_head": rid == runtime.head_id,
+    }
+
+
+def _consistent_history(runtime, inspect):
+    """Saved headers only, even when Working Draft is dirty."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    version = _inspection_version(runtime)
+    chain = _saved_lineage(runtime)
+    result = inspect(chain)
+    if _inspection_version(runtime) != version:
+        raise G2ConflictError("Saved source changed during history inspection")
+    return result
+
+
 def _restore_review(runtime, target_id, *, active_version=None):
     """Read-only authenticated ancestor review; full target validation is at commit."""
     from beta_engine.experiment_gen2.ledger import G2ConflictError
@@ -95,10 +126,10 @@ def _restore_review(runtime, target_id, *, active_version=None):
         raise G2ConflictError("Reopen the Admin after an external write")
     if target_id == runtime.head_id:
         raise ValueError("Restore target is already the current Saved revision")
-    target = next(((rid, root) for rid, root in runtime.ancestors() if rid == target_id), None)
+    target = next((item for item in _saved_lineage(runtime) if item[0] == target_id), None)
     if target is None:
         raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
-    header = runtime.store.read_header(runtime.run_id, *target)
+    header = target[2]
     if header.get("sporting_branch_id", header["branch_id"]) != runtime.branch_id:
         raise ValueError("Restore target does not own this sporting Branch")
     tour = runtime.store.get_json(header["components"][TOUR_KEY])
@@ -157,7 +188,16 @@ def create_gen2_admin_app(database, run_id, branch_id):
     @asynccontextmanager
     async def lifespan(app):
         with closing(L5Store(path, run_id=run_id)) as store:
-            with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
+            head = store.branch_head(run_id, branch_id)
+            header = store.read_header(run_id, *head)
+            sporting = header.get("sporting_branch_id", header["branch_id"])
+            # Forks move a different Saved pointer but retain the authenticated
+            # sporting owner. Verify their actual source chain before exposing it.
+            if sporting != branch_id:
+                store.authenticated_lineage(run_id, branch_id, expected_head=head)
+            with closing(L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)) as runtime:
+                if (runtime.head_id, runtime.head_root) != head:
+                    raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
                 app.state.edition_history = EditionInspection()
                 if experimental:
@@ -175,10 +215,13 @@ def create_gen2_admin_app(database, run_id, branch_id):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
             view = CalendarTourService(None)._inspection_from_context(
-                runtime.mirror.session, run_id, branch_id, runtime._ctx(), runtime.state,
+                runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
             )
 
+        if runtime.pointer_id != runtime.branch_id:
+            view["sporting_branch_id"] = runtime.branch_id
+            view["branch_id"] = runtime.pointer_id
         return _with_pending_entry(runtime, view)
 
     def check_position(request):
@@ -298,6 +341,63 @@ def create_gen2_admin_app(database, run_id, branch_id):
     def reviewed_restore(runtime, target_id):
         version = app.state.active_read.version if experimental else None
         return _restore_review(runtime, target_id, active_version=version)
+
+    @app.get(prefix + "/saved-revisions")
+    async def saved_history(limit: int = Query(50, ge=1, le=200),
+                            before_revision_id: str | None = Query(None, min_length=1, max_length=128)):
+        try:
+            async with inspection_lock():
+                runtime = app.state.gen2
+
+                def page(chain):
+                    start = 0
+                    if before_revision_id is not None:
+                        cursor = next((i for i, item in enumerate(chain)
+                                       if item[0] == before_revision_id), None)
+                        if cursor is None:
+                            raise ValueError("History cursor is outside this Saved lineage")
+                        start = cursor + 1
+                    selected = chain[start:start + limit]
+                    more = start + len(selected) < len(chain)
+                    return {
+                        "schema_version": "gen2_saved_history.v1",
+                        "run_id": run_id, "branch_id": branch_id,
+                        "sporting_branch_id": runtime.branch_id,
+                        "saved_head_revision_id": runtime.head_id, "head_root": runtime.head_root,
+                        "migration_base_revision_id": chain[-1][0],
+                        "includes_pre_migration_history": False,
+                        "total_count": len(chain),
+                        "saved_revisions": [_history_entry(runtime, item) for item in reversed(selected)],
+                        "next_before_revision_id": selected[-1][0] if more else None,
+                    }
+
+                return _consistent_history(runtime, page)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.get(restore_path)
+    async def saved_history_detail(target_id: str):
+        from beta_engine.experiment_gen2.l2 import TOUR_KEY
+
+        try:
+            async with inspection_lock():
+                runtime = app.state.gen2
+
+                def detail(chain):
+                    item = next((item for item in chain if item[0] == target_id), None)
+                    if item is None:
+                        raise ValueError("Revision is outside this Saved lineage")
+                    tour = runtime.store.get_json(item[2]["components"][TOUR_KEY])
+                    return {
+                        "schema_version": "gen2_saved_history_detail.v1",
+                        "run_id": run_id, "branch_id": branch_id,
+                        **_history_entry(runtime, item),
+                        "week": tour["frame"]["week"],
+                    }
+
+                return _consistent_history(runtime, detail)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
 
     @app.get(restore_path + "/restore-preflight")
     async def restore_preflight(target_id: str):

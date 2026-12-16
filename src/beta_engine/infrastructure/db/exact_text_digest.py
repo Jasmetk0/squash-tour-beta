@@ -23,7 +23,8 @@ This is a pure function cache, never an authority:
 
 import hashlib
 import threading
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 
 DIGESTS = "exact_text_sha256"
@@ -74,11 +75,20 @@ def sha256_in_background(text, *, framed=None):
         try:
             digest = hashlib.sha256()
             frame = hashlib.sha256(framed[0]) if framed is not None else None
-            for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
-                chunk = text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8")
-                digest.update(chunk)
-                if frame is not None:
-                    frame.update(chunk)
+            # Independent SHA streams over the very same immutable UTF-8 bytes.
+            # Only one update per stream may be in flight, preserving order and
+            # bounding scratch space to a chunk. Small or unframed inputs keep
+            # the single-worker path.
+            parallel = frame is not None and len(text) >= _BACKGROUND_CHUNK_CHARACTERS
+            with (ThreadPoolExecutor(max_workers=1) if parallel else nullcontext()) as pool:
+                for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
+                    chunk = text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8")
+                    pending = pool.submit(frame.update, chunk) if pool is not None else None
+                    digest.update(chunk)
+                    if pending is not None:
+                        pending.result()
+                    elif frame is not None:
+                        frame.update(chunk)
             outcome["digest"] = digest.digest()
             if frame is not None:
                 frame.update(framed[1])

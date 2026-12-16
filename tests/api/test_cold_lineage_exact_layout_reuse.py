@@ -134,3 +134,22 @@ def test_background_digest_failure_fails_the_read_closed(tmp_path, prepared_slot
     st.TEXT_DIGESTS.clear()
     expected = dump(read(build_runtime(database_url=f"sqlite:///{path}").repository))
     assert dump(read(repository)) == expected
+
+
+def test_changed_ancestor_frame_cannot_reuse_hash_of_unchanged_payload(tmp_path, prepared_slots_v2):
+    path, repository = cold(tmp_path, prepared_slots_v2, "changed-frame.db")
+    read(repository)
+    rows = lineage(path)
+    ancestor = rows[-2][0]
+    with sqlite3.connect(path) as connection:
+        summary, stored = connection.execute(
+            "SELECT change_summary_json, payload_json FROM branch_saved_revisions WHERE revision_id=?",
+            (ancestor,),
+        ).fetchone()
+        changed = {**json.loads(summary), "changed_summary": True}
+        connection.execute("UPDATE branch_saved_revisions SET change_summary_json=? WHERE revision_id=?",
+                           (json.dumps(changed), ancestor))
+        assert connection.execute("SELECT payload_json FROM branch_saved_revisions WHERE revision_id=?",
+                                  (ancestor,)).fetchone() == (stored,)
+    with pytest.raises(ValueError, match="content integrity"):
+        read(repository)

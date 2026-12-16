@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-full-simulation-controls-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'scripts/full_simulation_controls_browser.py'
       - 'tests/support/full_simulation_http_flow.py'
       - 'tests/application/test_full_simulation_http_flow.py'

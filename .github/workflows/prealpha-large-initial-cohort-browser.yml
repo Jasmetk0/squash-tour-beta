@@ -11,6 +11,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-large-initial-cohort-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
+      - 'scripts/admin_world_country_checks.py'
       - 'scripts/admin_large_cohort_browser.py'
       - 'web/src/components/GeneratedPlayerReviewInspector.tsx'
       - 'web/src/components/RunInitialWorldSetupPanel.tsx'

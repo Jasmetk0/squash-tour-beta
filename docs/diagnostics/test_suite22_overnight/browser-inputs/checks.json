@@ -1,0 +1,1494 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "baseline_critical_evidence": {
+    "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+    "embedded_pytest_inputs_unwatched_here": {
+      "tests/application/test_full_simulation_invocation_lease.py": [
+        "prealpha-full-simulation-boundary-targets-browser",
+        "prealpha-full-simulation-controls-browser",
+        "prealpha-full-simulation-server-tasks-browser"
+      ],
+      "tests/application/test_full_simulation_server_tasks.py": [
+        "prealpha-full-simulation-boundary-targets-browser"
+      ]
+    },
+    "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+    "matched_count": 54,
+    "pr": 2192,
+    "pytest": "9.2.0",
+    "python": "3.11.18",
+    "run": 49381009552,
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633"
+  },
+  "case_records": {
+    "tests/application/test_admin_group_browser_ui_contract.py::test_browser_setup_authorities_are_confirmed_by_admin_controls[False]": {
+      "commands_junit_s": 0.709,
+      "final_junit_s": 0.345,
+      "paths_junit_s": 0.502,
+      "phases": {
+        "call": 0.010990217,
+        "setup": 0.000348846,
+        "teardown": 0.000113513
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_browser_setup_authorities_are_confirmed_by_admin_controls[True]": {
+      "commands_junit_s": 0.478,
+      "final_junit_s": 0.356,
+      "paths_junit_s": 0.608,
+      "phases": {
+        "call": 0.009391224,
+        "setup": 0.000339097,
+        "teardown": 0.000110578
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_click_guard_distinguishes_modes_and_ignores_unclicked_strings[False]": {
+      "commands_junit_s": 0.0,
+      "final_junit_s": 0.001,
+      "paths_junit_s": 0.0,
+      "phases": {
+        "call": 0.00030347,
+        "setup": 0.000341842,
+        "teardown": 9.4848e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_click_guard_distinguishes_modes_and_ignores_unclicked_strings[True]": {
+      "commands_junit_s": 0.0,
+      "final_junit_s": 0.065,
+      "paths_junit_s": 0.085,
+      "phases": {
+        "call": 0.00021335,
+        "setup": 0.000321113,
+        "teardown": 9.1521e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_group_match_days_final_table_and_save_are_exercised_through_real_ui": {
+      "commands_junit_s": 0.86,
+      "final_junit_s": 0.413,
+      "paths_junit_s": 0.401,
+      "phases": {
+        "call": 0.010450934,
+        "setup": 9.9086e-05,
+        "teardown": 8.5441e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_group_setup_authorities_have_no_direct_http_post_bypass": {
+      "commands_junit_s": 0.614,
+      "final_junit_s": 0.378,
+      "paths_junit_s": 0.518,
+      "phases": {
+        "call": 0.009390252,
+        "setup": 0.000117761,
+        "teardown": 8.524e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_completed_group_browser_saves_and_restarts_before_final_table": {
+      "commands_junit_s": 0.697,
+      "final_junit_s": 0.749,
+      "paths_junit_s": 0.622,
+      "phases": {
+        "call": 0.012061759,
+        "setup": 0.000126748,
+        "teardown": 8.566e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_group_browser_reads_the_frozen_table_in_admin_after_sporting_save": {
+      "commands_junit_s": 0.469,
+      "final_junit_s": 0.504,
+      "paths_junit_s": 0.361,
+      "phases": {
+        "call": 0.009371486,
+        "setup": 0.000102873,
+        "teardown": 8.503e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_admin_group_browser_ui_contract.py::test_real_group_browser_reconstruction_commits_authentic_match_and_replays_after_restart": {
+      "commands_junit_s": 0.418,
+      "final_junit_s": 0.505,
+      "paths_junit_s": 0.369,
+      "phases": {
+        "call": 0.008711046,
+        "setup": 0.000126958,
+        "teardown": 8.6803e-05
+      },
+      "shard": 10
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_browser_structure_guard_runs_before_all_critical_partitions": {
+      "commands_junit_s": 0.647,
+      "final_junit_s": 1.539,
+      "paths_junit_s": 0.119,
+      "phases": {
+        "call": 0.022005444,
+        "setup": 0.000115507,
+        "teardown": 0.000151285
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_fast_feedback_is_not_disabled_for_draft_pull_requests": {
+      "commands_junit_s": 0.894,
+      "final_junit_s": 1.643,
+      "paths_junit_s": 0.101,
+      "phases": {
+        "call": 0.021788817,
+        "setup": 0.00012798,
+        "teardown": 9.1332e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_long_season_clocks_are_separate_from_the_fast_w6_case": {
+      "commands_junit_s": 212.003,
+      "final_junit_s": 250.963,
+      "paths_junit_s": 191.631,
+      "phases": {
+        "call": 0.014446429,
+        "setup": 0.000123472,
+        "teardown": 8.4549e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_reader_scripts_keep_their_real_gate_without_general_backend_selection[follow_alerts]": {
+      "commands_junit_s": 1.657,
+      "final_junit_s": 2.02,
+      "paths_junit_s": 0.456,
+      "phases": {
+        "call": 0.036303594,
+        "setup": 0.000358835,
+        "teardown": 0.000110878
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_reader_scripts_keep_their_real_gate_without_general_backend_selection[player_career]": {
+      "commands_junit_s": 1.566,
+      "final_junit_s": 2.305,
+      "paths_junit_s": 0.199,
+      "phases": {
+        "call": 0.039886152,
+        "setup": 0.000321064,
+        "teardown": 0.00014874
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_reader_scripts_keep_their_real_gate_without_general_backend_selection[season_archive]": {
+      "commands_junit_s": 1.343,
+      "final_junit_s": 1.829,
+      "paths_junit_s": 0.202,
+      "phases": {
+        "call": 0.036859289,
+        "setup": 0.000332425,
+        "teardown": 0.000124254
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_reader_shared_url_and_guard_changes_trigger_actual_acceptance": {
+      "commands_junit_s": 0.434,
+      "final_junit_s": 0.685,
+      "paths_junit_s": 0.069,
+      "phases": {
+        "call": 0.011573165,
+        "setup": 0.000149821,
+        "teardown": 8.3738e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_slot_acceptance_sets_collection_override_inside_shell[prealpha-native-global-slots.yml]": {
+      "commands_junit_s": 0.274,
+      "final_junit_s": 0.434,
+      "paths_junit_s": 0.033,
+      "phases": {
+        "call": 0.009807073,
+        "setup": 0.000378852,
+        "teardown": 0.000139122
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_native_slot_acceptance_sets_collection_override_inside_shell[prealpha-native-groups-global-slots.yml]": {
+      "commands_junit_s": 0.19,
+      "final_junit_s": 0.406,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.006576878,
+        "setup": 0.000359016,
+        "teardown": 0.000127109
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_python312_security_command_always_executes_its_explicit_test_file": {
+      "commands_junit_s": 0.709,
+      "final_junit_s": 1.562,
+      "paths_junit_s": 0.149,
+      "phases": {
+        "call": 0.021619439,
+        "setup": 0.000113133,
+        "teardown": 9.2955e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[earth-full-stack-acceptance]": {
+      "commands_junit_s": 0.197,
+      "final_junit_s": 0.155,
+      "paths_junit_s": 0.031,
+      "phases": {
+        "call": 0.003338428,
+        "setup": 0.000281199,
+        "teardown": 0.000101902
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-fax-native-playability-audit]": {
+      "commands_junit_s": 0.116,
+      "final_junit_s": 0.134,
+      "paths_junit_s": 0.049,
+      "phases": {
+        "call": 0.004436884,
+        "setup": 0.000316405,
+        "teardown": 9.7864e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-fax-qualification-geometry]": {
+      "commands_junit_s": 0.111,
+      "final_junit_s": 0.21,
+      "paths_junit_s": 0.03,
+      "phases": {
+        "call": 0.005249673,
+        "setup": 0.00027107,
+        "teardown": 9.5319e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-fax-reference-preparation]": {
+      "commands_junit_s": 0.124,
+      "final_junit_s": 0.447,
+      "paths_junit_s": 0.016,
+      "phases": {
+        "call": 0.003982089,
+        "setup": 0.000307298,
+        "teardown": 9.3195e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-sim-real-hybrid-second-week-browser]": {
+      "commands_junit_s": 0.187,
+      "final_junit_s": 0.451,
+      "paths_junit_s": 0.037,
+      "phases": {
+        "call": 0.005743672,
+        "setup": 0.000265159,
+        "teardown": 9.6161e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-sim-real-hybrid-week-browser]": {
+      "commands_junit_s": 0.235,
+      "final_junit_s": 0.427,
+      "paths_junit_s": 0.033,
+      "phases": {
+        "call": 0.005547073,
+        "setup": 0.000267053,
+        "teardown": 9.5559e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-sim-same-parent-restart-browser]": {
+      "commands_junit_s": 0.202,
+      "final_junit_s": 0.332,
+      "paths_junit_s": 0.033,
+      "phases": {
+        "call": 0.005600342,
+        "setup": 0.000275759,
+        "teardown": 9.3516e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-sim-week61-save-boundary-browser]": {
+      "commands_junit_s": 0.275,
+      "final_junit_s": 0.536,
+      "paths_junit_s": 0.018,
+      "phases": {
+        "call": 0.005660956,
+        "setup": 0.000272483,
+        "teardown": 9.58e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-simulation-boundary-targets-browser]": {
+      "commands_junit_s": 0.328,
+      "final_junit_s": 0.438,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.005232701,
+        "setup": 0.000271981,
+        "teardown": 9.3737e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-simulation-controls-browser]": {
+      "commands_junit_s": 0.243,
+      "final_junit_s": 0.256,
+      "paths_junit_s": 0.016,
+      "phases": {
+        "call": 0.004774789,
+        "setup": 0.000267944,
+        "teardown": 9.3285e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-full-simulation-server-tasks-browser]": {
+      "commands_junit_s": 0.097,
+      "final_junit_s": 0.29,
+      "paths_junit_s": 0.045,
+      "phases": {
+        "call": 0.004974997,
+        "setup": 0.00026557,
+        "teardown": 9.3476e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-hybrid-format-browser]": {
+      "commands_junit_s": 0.239,
+      "final_junit_s": 0.457,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.005311088,
+        "setup": 0.000283593,
+        "teardown": 9.3866e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-hybrid-multiround-browser]": {
+      "commands_junit_s": 0.107,
+      "final_junit_s": 0.611,
+      "paths_junit_s": 0.031,
+      "phases": {
+        "call": 0.005411357,
+        "setup": 0.000269828,
+        "teardown": 9.3716e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-large-initial-cohort-browser]": {
+      "commands_junit_s": 0.209,
+      "final_junit_s": 0.257,
+      "paths_junit_s": 0.032,
+      "phases": {
+        "call": 0.004106543,
+        "setup": 0.000265039,
+        "teardown": 9.554e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-match-paired-evidence]": {
+      "commands_junit_s": 0.16,
+      "final_junit_s": 0.003,
+      "paths_junit_s": 0.016,
+      "phases": {
+        "call": 0.003581596,
+        "setup": 0.000263395,
+        "teardown": 9.1281e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-four-editions-consecutive-weeks]": {
+      "commands_junit_s": 0.111,
+      "final_junit_s": 0.175,
+      "paths_junit_s": 0.003,
+      "phases": {
+        "call": 0.003068591,
+        "setup": 0.000261502,
+        "teardown": 9.2003e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-full-simulation]": {
+      "commands_junit_s": 0.269,
+      "final_junit_s": 0.7,
+      "paths_junit_s": 0.062,
+      "phases": {
+        "call": 0.011080909,
+        "setup": 0.000266511,
+        "teardown": 9.4728e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-global-slots]": {
+      "commands_junit_s": 0.461,
+      "final_junit_s": 0.838,
+      "paths_junit_s": 0.033,
+      "phases": {
+        "call": 0.009585026,
+        "setup": 0.000267694,
+        "teardown": 9.611e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-groups-global-slots]": {
+      "commands_junit_s": 0.332,
+      "final_junit_s": 0.401,
+      "paths_junit_s": 0.018,
+      "phases": {
+        "call": 0.006453387,
+        "setup": 0.00029278,
+        "teardown": 0.000121649
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-one-edition-operator]": {
+      "commands_junit_s": 0.002,
+      "final_junit_s": 0.243,
+      "paths_junit_s": 0.03,
+      "phases": {
+        "call": 0.002144413,
+        "setup": 0.000274857,
+        "teardown": 0.000113384
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-overlapping-cross-season-signed]": {
+      "commands_junit_s": 0.067,
+      "final_junit_s": 0.308,
+      "paths_junit_s": 0.02,
+      "phases": {
+        "call": 0.003170913,
+        "setup": 0.000288182,
+        "teardown": 9.581e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-season-api]": {
+      "commands_junit_s": 0.104,
+      "final_junit_s": 0.163,
+      "paths_junit_s": 0.016,
+      "phases": {
+        "call": 0.003277704,
+        "setup": 0.000275157,
+        "teardown": 0.000105909
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-sporting-profile]": {
+      "commands_junit_s": 0.129,
+      "final_junit_s": 0.51,
+      "paths_junit_s": 0.029,
+      "phases": {
+        "call": 0.003939999,
+        "setup": 0.000266381,
+        "teardown": 0.000110308
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-tour-api]": {
+      "commands_junit_s": 0.3,
+      "final_junit_s": 0.683,
+      "paths_junit_s": 0.049,
+      "phases": {
+        "call": 0.010780134,
+        "setup": 0.000267162,
+        "teardown": 0.000104386
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-tour-browser]": {
+      "commands_junit_s": 0.386,
+      "final_junit_s": 0.495,
+      "paths_junit_s": 0.047,
+      "phases": {
+        "call": 0.011781217,
+        "setup": 0.000292661,
+        "teardown": 0.000108344
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-two-editions-restart]": {
+      "commands_junit_s": 0.002,
+      "final_junit_s": 0.178,
+      "paths_junit_s": 0.002,
+      "phases": {
+        "call": 0.002236095,
+        "setup": 0.000293452,
+        "teardown": 0.000106791
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-native-two-signed-seasons]": {
+      "commands_junit_s": 0.193,
+      "final_junit_s": 0.213,
+      "paths_junit_s": 0.045,
+      "phases": {
+        "call": 0.003063982,
+        "setup": 0.000272693,
+        "teardown": 9.579e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-real-cyclic-tie-browser]": {
+      "commands_junit_s": 0.135,
+      "final_junit_s": 0.465,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.004319824,
+        "setup": 0.000281579,
+        "teardown": 9.5079e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-saved-group-edition-browser]": {
+      "commands_junit_s": 0.129,
+      "final_junit_s": 0.154,
+      "paths_junit_s": 0.029,
+      "phases": {
+        "call": 0.004792513,
+        "setup": 0.000300024,
+        "teardown": 9.9017e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-saved-player-replay-browser]": {
+      "commands_junit_s": 0.121,
+      "final_junit_s": 0.351,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.004538245,
+        "setup": 0.000271741,
+        "teardown": 9.4157e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-selected-append-browser]": {
+      "commands_junit_s": 0.08,
+      "final_junit_s": 0.252,
+      "paths_junit_s": 0.032,
+      "phases": {
+        "call": 0.004070305,
+        "setup": 0.000309111,
+        "teardown": 9.576e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-shell-browser]": {
+      "commands_junit_s": 0.25,
+      "final_junit_s": 0.19,
+      "paths_junit_s": 0.035,
+      "phases": {
+        "call": 0.00644475,
+        "setup": 0.00029768,
+        "teardown": 9.9999e-05
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[prealpha-week2-ranking-integrity-browser]": {
+      "commands_junit_s": 0.164,
+      "final_junit_s": 0.192,
+      "paths_junit_s": 0.017,
+      "phases": {
+        "call": 0.004187235,
+        "setup": 0.000282091,
+        "teardown": 0.00010626
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_review_and_manual_acceptance_are_not_lost_when_drafts_skip_heavy_jobs[saved-revision-branch-review]": {
+      "commands_junit_s": 0.231,
+      "final_junit_s": 1.03,
+      "paths_junit_s": 0.046,
+      "phases": {
+        "call": 0.009936868,
+        "setup": 0.000286649,
+        "teardown": 0.000153258
+      },
+      "shard": 6
+    },
+    "tests/application/test_ci_acceptance_phase_policy.py::test_small_shell_does_not_replace_the_required_large_population_gates": {
+      "commands_junit_s": 0.873,
+      "final_junit_s": 1.054,
+      "paths_junit_s": 0.066,
+      "phases": {
+        "call": 0.012578456,
+        "setup": 0.000130456,
+        "teardown": 0.000112812
+      },
+      "shard": 6
+    },
+    "tests/application/test_full_simulation_invocation_lease.py::test_crashed_expired_holder_is_reclaimed_and_stale_owner_cannot_write": {
+      "phases": {
+        "call": 0.008647859,
+        "setup": 0.082114705,
+        "teardown": 0.004549003
+      },
+      "shard": 9
+    },
+    "tests/application/test_full_simulation_invocation_lease.py::test_driver_does_not_hold_global_lease_after_exception": {
+      "phases": {
+        "call": 0.00919987,
+        "setup": 0.093062789,
+        "teardown": 0.00407528
+      },
+      "shard": 9
+    },
+    "tests/application/test_full_simulation_invocation_lease.py::test_expired_lease_before_direct_sql_commit_rolls_back_all_writes": {
+      "phases": {
+        "call": 0.00761252,
+        "setup": 0.087815073,
+        "teardown": 0.004942787
+      },
+      "shard": 9
+    },
+    "tests/application/test_full_simulation_invocation_lease.py::test_only_one_live_invocation_across_independent_sqlite_connections": {
+      "phases": {
+        "call": 0.009229354,
+        "setup": 0.091506103,
+        "teardown": 0.004506249
+      },
+      "shard": 9
+    },
+    "tests/application/test_full_simulation_invocation_lease.py::test_renewal_extends_only_current_lease_and_release_is_idempotent": {
+      "phases": {
+        "call": 0.00932613,
+        "setup": 0.083082142,
+        "teardown": 0.004557607
+      },
+      "shard": 9
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_durable_start_disconnect_pause_resume_stop_and_exact_replay": {
+      "phases": {
+        "call": 3.048376947,
+        "setup": 0.000680766,
+        "teardown": 0.000154488
+      },
+      "shard": 12
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_expired_worker_recovery_fences_old_owner_and_reuses_same_children": {
+      "phases": {
+        "call": 7.734138713,
+        "setup": 0.000709748,
+        "teardown": 0.000161347
+      },
+      "shard": 12
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_task_corruption_during_live_execution_fences_next_writer": {
+      "phases": {
+        "call": 1.510529276,
+        "setup": 0.000551981,
+        "teardown": 0.000162652
+      },
+      "shard": 12
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_task_start_rejects_body_scope_and_changed_lost_response_retry": {
+      "phases": {
+        "call": 1.059780549,
+        "setup": 0.000605719,
+        "teardown": 0.000126739
+      },
+      "shard": 12
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_task_starts_serialize_across_workers_and_runs": {
+      "phases": {
+        "call": 2.014328914,
+        "setup": 0.000571688,
+        "teardown": 0.000141905
+      },
+      "shard": 12
+    },
+    "tests/application/test_full_simulation_server_tasks.py::test_task_waits_at_real_manual_checkpoint_and_corruption_fails_closed": {
+      "phases": {
+        "call": 8.817268887,
+        "setup": 0.000566755,
+        "teardown": 0.00012624
+      },
+      "shard": 12
+    }
+  },
+  "checks": {
+    "actionlint": "1.7.12",
+    "final-full": {
+      "deselected": 0,
+      "passed": 54,
+      "pin": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+      "wall_s": 288.62
+    },
+    "final-quick": {
+      "deselected": 11,
+      "passed": 34,
+      "pin": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+      "wall_s": 25.51
+    },
+    "launch": {
+      "deselected": 0,
+      "passed": 54,
+      "pin": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+      "wall_s": 237.3
+    },
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "node": "v20.20.2",
+    "node_pin": "80cf51aed14a4f19d30eccf4957141583c740581",
+    "node_tap_passed": 29,
+    "npm_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "path_and_gate_faults": {
+      "non_path_cases_per_workflow": [
+        "base-yaml",
+        "branches-filter",
+        "lost-ready",
+        "negative-after",
+        "patched-yaml",
+        "removed-manual",
+        "workflow-absent"
+      ],
+      "ordered_case_count_before_after": 34,
+      "removed_one_at_a_time": {
+        "prealpha-full-sim-real-hybrid-second-week-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-sim-real-hybrid-second-week-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-full-sim-real-hybrid-week-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-sim-real-hybrid-week-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-full-sim-same-parent-restart-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-sim-same-parent-restart-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-full-sim-week61-save-boundary-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-sim-week61-save-boundary-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_full_simulation_task_browser_checks.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "scripts/real_hybrid_season_boundary_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-full-simulation-boundary-targets-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py",
+            "scripts/full_simulation_server_tasks_browser.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-simulation-boundary-targets-browser.yml",
+            "scripts/full_simulation_boundary_targets_browser.py"
+          ]
+        },
+        "prealpha-full-simulation-controls-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-simulation-controls-browser.yml",
+            "scripts/full_simulation_controls_browser.py"
+          ]
+        },
+        "prealpha-full-simulation-server-tasks-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-full-simulation-server-tasks-browser.yml",
+            "scripts/full_simulation_server_tasks_browser.py"
+          ]
+        },
+        "prealpha-hybrid-format-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_full_simulation_task_browser_checks.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-hybrid-format-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-hybrid-multiround-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-hybrid-multiround-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+            "scripts/real_hybrid_progression_browser_checks.py",
+            "web/package-lock.json",
+            "web/package.json",
+            "web/scripts/ciHybridBrowserImpact.mjs",
+            "web/scripts/ciHybridBrowserImpact.test.mjs",
+            "web/src/api/client.ts"
+          ]
+        },
+        "prealpha-large-initial-cohort-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py",
+            "scripts/admin_world_country_checks.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+            "scripts/admin_large_cohort_browser.py"
+          ]
+        },
+        "prealpha-real-cyclic-tie-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-real-cyclic-tie-browser.yml",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/real_group_cyclic_tie_browser_checks.py"
+          ]
+        },
+        "prealpha-saved-group-edition-browser.yml": {
+          "drop-existing": [
+            ".github/workflows/prealpha-saved-group-edition-browser.yml",
+            "scripts/admin_first_tournament_smoke.py",
+            "scripts/admin_saved_group_browser_smoke.py",
+            "scripts/saved_completed_group_browser_checks.py"
+          ]
+        },
+        "prealpha-saved-player-replay-browser.yml": {
+          "drop-existing": [
+            ".github/workflows/prealpha-saved-player-replay-browser.yml",
+            "scripts/admin_first_tournament_smoke.py",
+            "scripts/country_records_browser_checks.py",
+            "scripts/saved_player_replay_browser_checks.py",
+            "scripts/saved_tour_calendar_browser_checks.py"
+          ]
+        },
+        "prealpha-selected-append-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-selected-append-browser.yml",
+            "scripts/admin_selected_append_browser.py"
+          ]
+        },
+        "prealpha-shell-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-shell-browser.yml",
+            "web/acceptance/calendar_opening_knockout_browser_check.py",
+            "web/acceptance/calendar_standalone_match_browser_check.py",
+            "web/acceptance/prealpha_shell_browser_smoke.py"
+          ]
+        },
+        "prealpha-week2-ranking-integrity-browser.yml": {
+          "drop-added": [
+            "scripts/admin_first_tournament_smoke.py"
+          ],
+          "drop-existing": [
+            ".github/workflows/prealpha-week2-ranking-integrity-browser.yml",
+            "scripts/admin_week2_integrity_browser.py"
+          ]
+        }
+      },
+      "scope": "Use separate workflow and policy copies. Invoke the exact parametrized policy function against each original, corrected, mutated and absent workflow. Results at the path and final guard pins agree on all cases.",
+      "totals": {
+        "base-yaml": {
+          "passed -> passed": 2,
+          "passed -> rejected": 14
+        },
+        "branches-filter": {
+          "passed -> rejected": 16
+        },
+        "drop-added": {
+          "passed -> rejected": 18
+        },
+        "drop-existing": {
+          "passed -> rejected": 86
+        },
+        "lost-ready": {
+          "rejected -> rejected": 16
+        },
+        "negative-after": {
+          "passed -> rejected": 16
+        },
+        "patched-yaml": {
+          "passed -> passed": 16
+        },
+        "removed-manual": {
+          "rejected -> rejected": 16
+        },
+        "workflow-absent": {
+          "lost-node -> rejected-missing": 16
+        }
+      }
+    },
+    "policy": {
+      "deselected": 0,
+      "passed": 54,
+      "pin": "80cf51aed14a4f19d30eccf4957141583c740581",
+      "wall_s": 199.05
+    },
+    "pytest": "9.2.0",
+    "python": "3.11.16",
+    "pyyaml": "6.0.3",
+    "ruff": "ruff 0.16.10",
+    "selector_additional_decisions": 206,
+    "typescript": "5.9.3"
+  },
+  "command_controls": {
+    "accepted_across_all_16": [
+      "control",
+      "new-label",
+      "same-single-line"
+    ],
+    "after_policy_sha256": "2f640b292457dd829982097ae77a744cef915c582a3cbca1e444b81d91f7e39d",
+    "before": "80cf51aed14a4f19d30eccf4957141583c740581",
+    "cases": 50,
+    "commands": {
+      "prealpha-full-sim-real-hybrid-second-week-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/full-sim-hybrid-second-week-run\" --port 8014 --hybrid-second-week --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-sim-real-hybrid-week-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/full-sim-hybrid-worker-run\" --port 8014 --hybrid-worker-transition --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-sim-same-parent-restart-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/full-sim-same-parent-restart-run\" --port 8014 --hybrid-same-parent-restart --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-sim-week61-save-boundary-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/full-sim-week61-save-boundary-run\" --port 8014 --hybrid-season-boundary-save --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-simulation-boundary-targets-browser.yml": "python scripts/full_simulation_boundary_targets_browser.py --acceptance \"$RUNNER_TEMP/full-simulation-boundary-targets\" --port 8023 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-simulation-controls-browser.yml": "python scripts/full_simulation_controls_browser.py --acceptance \"$RUNNER_TEMP/full-simulation-controls\" --port 8020 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-full-simulation-server-tasks-browser.yml": "python scripts/full_simulation_server_tasks_browser.py --acceptance \"$RUNNER_TEMP/full-simulation-server-tasks\" --port 8021 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-hybrid-format-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/hybrid-format-run\" --port 8014 --hybrid-progression --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-hybrid-multiround-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/hybrid-multiround-run\" --port 8019 --hybrid-multiround --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-large-initial-cohort-browser.yml": "python scripts/admin_large_cohort_browser.py --acceptance \"$RUNNER_TEMP/large-cohort-run\" --port 8018 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-real-cyclic-tie-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/real-cyclic-tie-run\" --port 8014 --cyclic-tie-browser --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-saved-group-edition-browser.yml": "python scripts/admin_saved_group_browser_smoke.py --acceptance \"$RUNNER_TEMP/saved-group-run\" --port 8014 --complete-groups --reconstruct-one-group-match --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-saved-player-replay-browser.yml": "python scripts/admin_first_tournament_smoke.py --acceptance \"$RUNNER_TEMP/saved-replay-run\" --port 8013 --saved-replay-only --saved-replay-fork --saved-tour --country-records --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-selected-append-browser.yml": "python scripts/admin_selected_append_browser.py --acceptance \"$RUNNER_TEMP/selected-append-run\" --port 8020 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\"",
+      "prealpha-shell-browser.yml": "python web/acceptance/prealpha_shell_browser_smoke.py --population-size 64 --base-url http://127.0.0.1:5173 --artifacts \"$RUNNER_TEMP/prealpha-shell-artifacts\"",
+      "prealpha-week2-ranking-integrity-browser.yml": "python scripts/admin_week2_integrity_browser.py --acceptance \"$RUNNER_TEMP/week2-integrity-run\" --port 8022 --base-url http://127.0.0.1:5173 --chromium \"$CHROME_BIN\""
+    },
+    "counts": {
+      "alternate-default-shell": 16,
+      "alternate-shell": 16,
+      "comment-only": 16,
+      "control": 16,
+      "duplicate-command": 16,
+      "early-guarded-duplicate": 6,
+      "early-unconditional-duplicate": 6,
+      "extra-command": 16,
+      "ignored-via-job-default": 16,
+      "job-env-unknown": 16,
+      "job-ignore-failure": 16,
+      "job-optimized": 16,
+      "late-unconditional-duplicate": 6,
+      "masked-exit": 16,
+      "new-label": 16,
+      "only-echo": 16,
+      "removed-step": 16,
+      "same-single-line": 16,
+      "selector-absent": 6,
+      "selector-duplicate": 6,
+      "selector-ignored": 6,
+      "selector-late": 6,
+      "selector-output-inverted": 6,
+      "selector-self-tests-lost": 6,
+      "selector-wrong-workflow": 6,
+      "step-disabled": 16,
+      "step-ignore-failure": 16,
+      "workflow-env-unknown": 16,
+      "workflow-optimized": 16,
+      "wrapped-echo": 16,
+      "wrong-argument --acceptance": 15,
+      "wrong-argument --artifacts": 1,
+      "wrong-argument --base-url": 16,
+      "wrong-argument --chromium": 15,
+      "wrong-argument --complete-groups": 1,
+      "wrong-argument --country-records": 1,
+      "wrong-argument --cyclic-tie-browser": 1,
+      "wrong-argument --hybrid-multiround": 1,
+      "wrong-argument --hybrid-progression": 1,
+      "wrong-argument --hybrid-same-parent-restart": 1,
+      "wrong-argument --hybrid-season-boundary-save": 1,
+      "wrong-argument --hybrid-second-week": 1,
+      "wrong-argument --hybrid-worker-transition": 1,
+      "wrong-argument --population-size": 1,
+      "wrong-argument --port": 15,
+      "wrong-argument --reconstruct-one-group-match": 1,
+      "wrong-argument --saved-replay-fork": 1,
+      "wrong-argument --saved-replay-only": 1,
+      "wrong-argument --saved-tour": 1,
+      "wrong-entry": 16
+    },
+    "echo_only_policy_cases_accepted_before": 16,
+    "echo_only_policy_cases_rejected_after": 16,
+    "rejected": 424,
+    "retained": 48,
+    "scope": "Call the final launch assertion on separate deep copies of the parsed jobs. Argument probes substitute one option at a time. The echo-only control also invokes the outer pytest function against temporary YAML files at the path-only and final pins."
+  },
+  "comparison_to_parallel_heads": {
+    "pins": {
+      "0b1b6aa42313dfe673237b4bc6efce6c0f8348fc": {
+        "files": 15,
+        "overlap": []
+      },
+      "72c4602a4be85dae75602747ee0a2aecc2955d00": {
+        "files": 9,
+        "overlap": []
+      },
+      "aa301874c67e7e32e2f2e89ab025ae840f825852": {
+        "files": 21,
+        "overlap": []
+      },
+      "b99887bcd34737a500c98c16d32c77f8ef81649c": {
+        "files": 6,
+        "overlap": []
+      },
+      "c182227118371a375bfdcce02c161acd88858067": {
+        "files": 18,
+        "overlap": []
+      }
+    },
+    "scope": "Changed path sets relative to the integration base at final code. No runtime or merge compatibility claim. The 72c4602a head is PR 2221."
+  },
+  "direct_policy_cost": {
+    "affinity": [
+      4
+    ],
+    "means": {
+      "base": {
+        "cpu_s": 0.09316174999999999,
+        "io_in_blocks": 0.0,
+        "io_out_blocks": 0.0,
+        "process_max_rss_kib": 27304.0,
+        "wall_s": 3.0288518417500003
+      },
+      "candidate": {
+        "cpu_s": 0.09684749999999998,
+        "io_in_blocks": 0.0,
+        "io_out_blocks": 0.0,
+        "process_max_rss_kib": 27394.0,
+        "wall_s": 3.2347111005
+      }
+    },
+    "nice": 13,
+    "python": "3.11.16",
+    "samples": [
+      {
+        "cpu_s": 0.11230700000000005,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "base",
+        "process_max_rss_kib": 27368,
+        "wall_s": 3.8387655850000004
+      },
+      {
+        "cpu_s": 0.08650999999999998,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "candidate",
+        "process_max_rss_kib": 27392,
+        "wall_s": 2.88903642
+      },
+      {
+        "cpu_s": 0.10879199999999994,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "candidate",
+        "process_max_rss_kib": 27384,
+        "wall_s": 3.7669724130000004
+      },
+      {
+        "cpu_s": 0.07312999999999997,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "base",
+        "process_max_rss_kib": 27360,
+        "wall_s": 2.377298081
+      },
+      {
+        "cpu_s": 0.109014,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "candidate",
+        "process_max_rss_kib": 27384,
+        "wall_s": 3.530029632
+      },
+      {
+        "cpu_s": 0.08267599999999997,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "base",
+        "process_max_rss_kib": 27244,
+        "wall_s": 2.597147284
+      },
+      {
+        "cpu_s": 0.10453399999999996,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "base",
+        "process_max_rss_kib": 27244,
+        "wall_s": 3.302196417
+      },
+      {
+        "cpu_s": 0.08307399999999998,
+        "io_in_blocks": 0,
+        "io_out_blocks": 0,
+        "kind": "candidate",
+        "process_max_rss_kib": 27416,
+        "wall_s": 2.752805937
+      }
+    ],
+    "scope": "Direct policy bodies for 16 workflows with identical corrected YAML. Eight separate Python processes, warm once then time one pass with path enumeration. Startup, imports and warm-up excluded from elapsed and CPU values. RSS is process high-water mark. I/O columns are ru_inblock and ru_oublock deltas.",
+    "source": {
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "candidate": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1"
+    },
+    "workflows": [
+      "prealpha-full-sim-real-hybrid-second-week-browser.yml",
+      "prealpha-full-sim-real-hybrid-week-browser.yml",
+      "prealpha-full-sim-same-parent-restart-browser.yml",
+      "prealpha-full-sim-week61-save-boundary-browser.yml",
+      "prealpha-full-simulation-boundary-targets-browser.yml",
+      "prealpha-full-simulation-controls-browser.yml",
+      "prealpha-full-simulation-server-tasks-browser.yml",
+      "prealpha-hybrid-format-browser.yml",
+      "prealpha-hybrid-multiround-browser.yml",
+      "prealpha-large-initial-cohort-browser.yml",
+      "prealpha-real-cyclic-tie-browser.yml",
+      "prealpha-saved-group-edition-browser.yml",
+      "prealpha-saved-player-replay-browser.yml",
+      "prealpha-selected-append-browser.yml",
+      "prealpha-shell-browser.yml",
+      "prealpha-week2-ranking-integrity-browser.yml"
+    ]
+  },
+  "final": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+  "final_tree": "ec5bd9c5981c95671d69a86cd4462435aabe7f43",
+  "independent_reviews": {
+    "2078af1dfb0c4fedf00e1eea259a560c04360235": {
+      "result": {
+        "accepted_outside_main_guard": {
+          "job_env_optimized": 16,
+          "premature_duplicate": 6,
+          "premature_unguarded_duplicate": 6,
+          "workflow_env_optimized": 16
+        },
+        "base": "80cf51aed14a4f19d30eccf4957141583c740581",
+        "finding": "The prior echo-only omission is closed. A matching required browser step after the selector is mandatory. Counting only the post-selector suffix allows a second launch copied before the selector. The unguarded copy can waste a run. A workflow or job PYTHONOPTIMIZE variable can suppress Python assertions without changing the foreground command. These are synthetic future mutations, not present in the reviewed job delta.",
+        "limit": "Unrelated setup steps, shell state, environment and altered code inside the launched script remain outside a literal command guard. This is evidence for preserving specific commands only.",
+        "pin": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+        "policy_sha256": "1a69209efeb8fffe230f124c30c71e935c5e2cb5b30baa7038c0e9ed4316110b",
+        "positive": {
+          "all": 16,
+          "hybrid": 6
+        },
+        "refused": {
+          "background_browser": 16,
+          "disabled_impact": 6,
+          "drop_browser": 16,
+          "duplicate_impact": 6,
+          "duplicate_matching_tail": 16,
+          "extra_command": 16,
+          "foreground_noop": 16,
+          "ignore_browser_failure": 16,
+          "impact_after_browser": 6,
+          "impact_noop": 6,
+          "job_continue": 16,
+          "optimize_away_assertions": 16,
+          "replace_all_steps_with_echo": 16,
+          "step_continue": 16,
+          "step_env_optimized": 16
+        },
+        "scope": "Pure extracted launch assertion, no pytest, Node, browser or workflow execution. Every mutation changes an isolated in-memory copy of one job.",
+        "workflow_changes": 0
+      },
+      "source_sha256": "ebde8a119d34e35b5c7e8db26e094e8a8d5162f77ff7b080993b742ee1c208af"
+    },
+    "80cf51aed14a4f19d30eccf4957141583c740581": {
+      "result": {
+        "base": "642e209574408af660c8c44713e6e6133812aad9",
+        "code_sha256": {
+          "tests/application/test_ci_acceptance_phase_policy.py": "36e3ae7f11ea8f3d5b9d221d3ca6e8122958b8fcaba35c6ace74e6e356bd39e5",
+          "web/scripts/ciHybridBrowserImpact.mjs": "090c510e4f4ffeaae6100eb8a95739110a2cc6d322ae82c91b87383b8f8fe466"
+        },
+        "coverage_limit": "The policy assertion pins paths and event gates. Merely requiring nonempty steps does not establish that the browser still runs. The real browser step bodies are byte-identical to baseline. Active callback branches are bounded, not proof of a complete import graph.",
+        "in_memory_accepted": {
+          "replace_all_steps_with_no_browser": 14
+        },
+        "in_memory_refused": {
+          "branch_filter": 14,
+          "disable_job": 14,
+          "drop_manual": 14,
+          "drop_ready": 14,
+          "late_negative": 14,
+          "missing_workflow": 14,
+          "older_gate_fails_new_coverage_assertion": 14,
+          "paths_ignore": 14,
+          "paths_scalar": 14,
+          "remove_one_added_literal": 18
+        },
+        "path_convention": "Added and eager import names below scripts/. Eager helpers are imported at startup even where the callback is inactive. A syntax or import failure in those helpers is outside that individual path filter.",
+        "pin": "80cf51aed14a4f19d30eccf4957141583c740581",
+        "recommendation": "No narrowing detected. Keep this bounded expansion separate from any broader changes to the shared world-package, build, lockfile or eager import triggers. Require an explicit browser command or command hash check to detect future step omission.",
+        "result": "14 single-job Ready/manual gates gained 18 literal positive paths. Removing these lines byte-for-byte restores each baseline file. All existing workflow bodies, filters, conditions, timeouts and manual triggers remain. No negatives or branch filters. Six existing selectors run on any of the new non-client paths including mixed client changes. The new assertion covers 16 Admin workflow names, 14 edited and 2 unaffected.",
+        "scope": "Independent Git text and YAML comparison, static Python imports and retained CLI branch review, pure assertion calls on synthetic workflow strings. No production execution, pytest, Node or live GitHub run.",
+        "unchanged_explicit_pytest_trigger_gaps": {
+          "prealpha-full-simulation-boundary-targets-browser.yml": [
+            "tests/application/test_full_simulation_invocation_lease.py",
+            "tests/application/test_full_simulation_server_tasks.py"
+          ],
+          "prealpha-full-simulation-controls-browser.yml": [
+            "tests/application/test_full_simulation_invocation_lease.py"
+          ],
+          "prealpha-full-simulation-server-tasks-browser.yml": [
+            "tests/application/test_full_simulation_invocation_lease.py"
+          ]
+        },
+        "unchanged_external_input_gaps": {
+          "pyproject.toml": 14,
+          "web/package-lock.json": 8,
+          "web/package.json": 8,
+          "web/tsconfig.json": 14,
+          "web/vite.config.ts": 14
+        },
+        "unchanged_fixture_gaps": "All 14 invoke create_smoke_app directly or through the --serve child. scripts/admin_first_tournament_smoke.py copies config/world_packages/official_fax_world, config/world_packages/real_world and config/balance/entry_tuning.json. None of the 14 filter these. Neither static review nor manual dispatch fixes GitHub path-filter file limits.",
+        "unchanged_full_simulation_import_example": "Each of the same three workflows also lacks src/beta_engine/infrastructure/db/engine.py imported by the server-tasks or controls launcher. Boundary-targets uses server-tasks. Other Fast CI jobs can still cover these paths.",
+        "verdict_scope": "No claimed coverage for Python production imports, changed-file truncation at dispatch, missing browser CLI flags in future revisions or pre-existing CLI/fixture gaps outside the added literals.",
+        "workflow_rows": [
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-full-sim-real-hybrid-second-week-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-full-sim-real-hybrid-week-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-full-sim-same-parent-restart-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-full-sim-week61-save-boundary-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py",
+              "full_simulation_server_tasks_browser.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-full-simulation-boundary-targets-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-full-simulation-controls-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-full-simulation-server-tasks-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py",
+              "real_hybrid_first_ranking_week_browser_checks.py",
+              "real_hybrid_full_simulation_task_browser_checks.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-hybrid-format-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_group_cyclic_tie_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": true,
+            "workflow": "prealpha-hybrid-multiround-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py",
+              "admin_world_country_checks.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-large-initial-cohort-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [
+              "real_hybrid_first_ranking_week_browser_checks.py",
+              "real_hybrid_progression_browser_checks.py",
+              "saved_completed_group_browser_checks.py"
+            ],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-real-cyclic-tie-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-selected-append-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-shell-browser.yml"
+          },
+          {
+            "added": [
+              "admin_first_tournament_smoke.py"
+            ],
+            "eager_imports_outside_filter": [],
+            "existing_hybrid_selector": false,
+            "workflow": "prealpha-week2-ranking-integrity-browser.yml"
+          }
+        ]
+      },
+      "source_sha256": "c41e488ffd01dd668c0ec8c43021111c669557fcc7b1bb4277bf2058eb966dea"
+    },
+    "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1": {
+      "result": {
+        "accepted_outside_main_guard": {
+          "earlier_environment_step": 16
+        },
+        "base": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+        "finding": "The 44 previously accepted mutations involving early duplicates or PYTHONOPTIMIZE are now refused, alongside the prior 200 refused inputs and 16 additional malformed environments. Earlier steps writing to GITHUB_ENV are beyond the literal launch assertion. This is a synthetic trust boundary, not a change to any workflow.",
+        "limit": "Unrelated setup steps, shell state, environment and altered code inside the launched script remain outside a literal command guard. This is evidence for preserving specific commands only.",
+        "pin": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+        "policy_sha256": "2f640b292457dd829982097ae77a744cef915c582a3cbca1e444b81d91f7e39d",
+        "positive": {
+          "all": 16,
+          "hybrid": 6
+        },
+        "refused": {
+          "background_browser": 16,
+          "disabled_impact": 6,
+          "drop_browser": 16,
+          "duplicate_impact": 6,
+          "duplicate_matching_tail": 16,
+          "extra_command": 16,
+          "foreground_noop": 16,
+          "ignore_browser_failure": 16,
+          "impact_after_browser": 6,
+          "impact_noop": 6,
+          "job_continue": 16,
+          "job_env_optimized": 16,
+          "malformed_environment": 16,
+          "optimize_away_assertions": 16,
+          "premature_duplicate": 6,
+          "premature_unguarded_duplicate": 6,
+          "replace_all_steps_with_echo": 16,
+          "step_continue": 16,
+          "step_env_optimized": 16,
+          "workflow_env_optimized": 16
+        },
+        "scope": "Pure extracted launch assertion, no pytest, Node, browser or workflow execution. Every mutation changes an isolated in-memory copy of one job.",
+        "workflow_changes": 0
+      },
+      "source_sha256": "88633349292dcb9b15d19e015e7b3b81e68e4090d806f98ff9cdc00b0d78181d"
+    }
+  },
+  "launch": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+  "paths": "80cf51aed14a4f19d30eccf4957141583c740581",
+  "policy_sha256_by_pin": {
+    "2078af1dfb0c4fedf00e1eea259a560c04360235": "1a69209efeb8fffe230f124c30c71e935c5e2cb5b30baa7038c0e9ed4316110b",
+    "642e209574408af660c8c44713e6e6133812aad9": "6c845224409bcd2f342abde8d936d3e7dcf7b3bf01f49557c364d13d790cb34e",
+    "80cf51aed14a4f19d30eccf4957141583c740581": "36e3ae7f11ea8f3d5b9d221d3ca6e8122958b8fcaba35c6ace74e6e356bd39e5",
+    "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1": "2f640b292457dd829982097ae77a744cef915c582a3cbca1e444b81d91f7e39d"
+  },
+  "schema": "suite22.admin-browser-controls.v1"
+}

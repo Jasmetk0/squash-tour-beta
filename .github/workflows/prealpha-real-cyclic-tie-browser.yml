@@ -9,6 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/prealpha-real-cyclic-tie-browser.yml'
+      - 'scripts/admin_first_tournament_smoke.py'
       - 'scripts/real_group_cyclic_tie_browser_checks.py'
       - 'scripts/admin_saved_group_browser_smoke.py'
       - 'web/src/components/GroupTieResolutionEditor.tsx'

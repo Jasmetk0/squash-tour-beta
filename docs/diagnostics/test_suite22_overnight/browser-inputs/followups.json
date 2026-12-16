@@ -1,0 +1,1273 @@
+{
+  "additional_references": {
+    "prealpha-saved-group-edition-browser": {
+      "base": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+      "browser_step_s": 113,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "dbbb95a1d98336a128aff59a5cbc9de9adaf86cf",
+      "head": "d4dc18e7119314922064c98854d4943d83711904",
+      "job": 146869049726,
+      "job_s": 140,
+      "job_wait_s": 3,
+      "pr": 1923,
+      "run": 47887668444,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "tree": "ebe031ed9b350b5351a81653235dd2b6b31dcb55"
+    },
+    "prealpha-saved-player-replay-browser": {
+      "base": "6ebe0faec6a528886ac4535e878a0c4d2c6f2159",
+      "browser_step_s": 262,
+      "changed_active_scripts_since_sample": [],
+      "checkout": "bdfa6146f408540b69c717d5af1566d7007151b8",
+      "head": "0065c8976cf63fcd952d599c356af7eb61143b4e",
+      "job": 150268702992,
+      "job_s": 300,
+      "job_wait_s": 2,
+      "pr": 2070,
+      "run": 48865820093,
+      "same_browser_command_as_base": true,
+      "same_workflow_as_base": true,
+      "tree": "d94a0bca6ac45a0836b996376f0bffd358c2d8fc"
+    }
+  },
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "code": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+  "optional_eager_imports": {
+    "actionlint": "1.7.12",
+    "added_historical_pairs": [
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-full-sim-real-hybrid-second-week-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-full-sim-real-hybrid-week-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-full-sim-same-parent-restart-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-full-sim-week61-save-boundary-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-hybrid-format-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-hybrid-multiround-browser"
+      },
+      {
+        "historical_status": "absent_workflow",
+        "pr": 1434,
+        "workflow": "prealpha-real-cyclic-tie-browser"
+      }
+    ],
+    "failed_when_removed": 18,
+    "launch_module": "scripts/admin_saved_group_browser_smoke.py",
+    "node_passed": 29,
+    "on_final_guard": {
+      "actionlint": "1.7.12",
+      "failed_when_removed": 18,
+      "parent": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+      "patch_sha256": "17a2eceb1372efe9d3581952651d716d972d302672dd50366ddfd4e9f4b9dc85",
+      "proposal": "1ac1e6554067874b9e9b0091f457b83745b9d30b",
+      "pytest": {
+        "deselected": 11,
+        "expression": "review_and_manual_acceptance",
+        "module": "tests/application/test_ci_acceptance_phase_policy.py",
+        "passed": 34,
+        "wall_s": 15.21
+      },
+      "ruff": "passed",
+      "tree": "1699c7d2a3c9aefd9339cd881a91919f4ab796e5"
+    },
+    "parent": "2078af1dfb0c4fedf00e1eea259a560c04360235",
+    "patch_sha256": "f359fa33576004660d173fb9399bc09da9f6080c6c07a6c955e3d9f5de3c78f9",
+    "proposal": "97373e1156b8a82038efb9ffbbb1226ba84dd891",
+    "pytest": {
+      "deselected": 11,
+      "expression": "review_and_manual_acceptance",
+      "module": "tests/application/test_ci_acceptance_phase_policy.py",
+      "passed": 34,
+      "wall_s": 18.44
+    },
+    "ruff": "passed",
+    "selector_controls": {
+      "count": 42,
+      "node": "v20.20.2",
+      "observations": {
+        "prealpha-full-sim-real-hybrid-second-week-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        },
+        "prealpha-full-sim-real-hybrid-week-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        },
+        "prealpha-full-sim-same-parent-restart-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        },
+        "prealpha-full-sim-week61-save-boundary-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        },
+        "prealpha-hybrid-format-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        },
+        "prealpha-hybrid-multiround-browser": {
+          "glob_fallback": {
+            "config/world_packages/official_fax_world/**": "Conservative fallback: Unknown workflow path patterns",
+            "config/world_packages/real_world/**": "Conservative fallback: Unknown workflow path patterns"
+          },
+          "helper_runs": [
+            [
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/real_group_cyclic_tie_browser_checks.py"
+            ],
+            [
+              "scripts/saved_completed_group_browser_checks.py"
+            ],
+            [
+              "web/src/api/client.ts",
+              "scripts/saved_completed_group_browser_checks.py"
+            ]
+          ],
+          "native_skip": true
+        }
+      }
+    },
+    "starter_probe": {
+      "additional_wheels": [
+        "playwright==1.62.0 --hash=sha256:ba33bae6a13b3d9d354c751cb618af357d20fe1d57767cbcce52079bbef17ad3",
+        "pyee==13.0.1 --hash=sha256:af2f8fede4171ef667dfded53f96e2ed0d6e6bd7ee3bb46437f77e3b57689228",
+        "greenlet==3.5.5 --hash=sha256:74cc6df89ec5302337adc9cf096221cbed2510fd444b0e0f1586cf0470740864"
+      ],
+      "cases": [
+        {
+          "case": "clean",
+          "eager": [
+            "real_group_cyclic_tie_browser_checks",
+            "real_hybrid_first_ranking_week_browser_checks",
+            "real_hybrid_progression_browser_checks",
+            "saved_completed_group_browser_checks"
+          ],
+          "exit": 0,
+          "help_sha256": "3356c8a0bd4720bad7c67ab5eff133073e702c335dc168de653947d535387576"
+        },
+        {
+          "before_help": true,
+          "case": "saved_completed_group_browser_checks",
+          "missing_symbol": "play_group_and_save",
+          "rejected": "ImportError"
+        },
+        {
+          "before_help": true,
+          "case": "real_group_cyclic_tie_browser_checks",
+          "missing_symbol": "exercise_real_cyclic_browser",
+          "rejected": "ImportError"
+        },
+        {
+          "before_help": true,
+          "case": "real_hybrid_progression_browser_checks",
+          "missing_symbol": "play_and_freeze_hybrid",
+          "rejected": "ImportError"
+        },
+        {
+          "before_help": true,
+          "case": "real_hybrid_first_ranking_week_browser_checks",
+          "missing_symbol": "publish_first_hybrid_official_week",
+          "rejected": "ImportError"
+        },
+        {
+          "case": "recovered",
+          "eager": [
+            "real_group_cyclic_tie_browser_checks",
+            "real_hybrid_first_ranking_week_browser_checks",
+            "real_hybrid_progression_browser_checks",
+            "saved_completed_group_browser_checks"
+          ],
+          "exit": 0,
+          "help_sha256": "3356c8a0bd4720bad7c67ab5eff133073e702c335dc168de653947d535387576"
+        }
+      ],
+      "deps": {
+        "fastapi": "0.162.0",
+        "greenlet": "3.5.5",
+        "playwright": "1.62.0",
+        "pyee": "13.0.1",
+        "uvicorn": "0.54.0"
+      },
+      "pin": "80cf51aed14a4f19d30eccf4957141583c740581",
+      "python": "3.11.16",
+      "sha256": {
+        "admin_first_tournament_smoke": "c1cab10224d2c3b3c84aa073e1a0549d7316a37658fd46262cfd0a74037fc6c6",
+        "admin_saved_group_browser_smoke": "b23bce9d1e742ac172828c65516d899a707a6b84de87201c32fa466566b26575",
+        "real_group_cyclic_tie_browser_checks": "f9911dc0457eda632d3f83b152e7523099a83b11651cbfeeddcd4c442c4e0381",
+        "real_hybrid_first_ranking_week_browser_checks": "94a8ab0110a868e7e5ef448505bbd8b730637b865be01c5f955eb5b6eacf11a5",
+        "real_hybrid_progression_browser_checks": "f5a0e81ad6688e32e8b26dbbf48130a1a5d5fab30bb90575bc97d8ae69e62244",
+        "saved_completed_group_browser_checks": "6bfb4bcaf95f7353d8e2c87b0112a13fc33e123b33335ebb8a6cd9fe40aa9afa"
+      }
+    },
+    "status": "Optional local child on 2078af1d, also tested on the final guard pin in on_final_guard. Both optional trees have identical workflow, web and script bytes. Node controls ran only on 97373e11. No additional import triggers are active in the main proposal.",
+    "tested": {
+      "prealpha-full-sim-real-hybrid-second-week-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "fe11cbda37a16ac549fef20de9503c128aba21b5a1cedc67a13b53150d44f5b1"
+      },
+      "prealpha-full-sim-real-hybrid-week-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "f167f9a29bea035fcc08e33b14ad7cb3143058a7b556e446d9bb0057ce338670"
+      },
+      "prealpha-full-sim-same-parent-restart-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "4d43f7b4269d94b743f0935e5dbd3ff507e7a230585a2479eff8693fa9349c22"
+      },
+      "prealpha-full-sim-week61-save-boundary-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "b35b116feb875d2bc2160e7c02d14d261c8f0bef268747de541430afceb16b3f"
+      },
+      "prealpha-hybrid-format-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "07d492201d4ba249d39763add8a13f33e827268f43985845c707cfa10ff1bc96"
+      },
+      "prealpha-hybrid-multiround-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "ce7034feffa6a0e0adc5976ab572dd13d9e55b7d95f8bdff1437cde5aa781daa"
+      },
+      "prealpha-real-cyclic-tie-browser": {
+        "added": [
+          "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+          "scripts/real_hybrid_progression_browser_checks.py",
+          "scripts/saved_completed_group_browser_checks.py"
+        ],
+        "workflow_sha256": "29f8aa31d18f2a5de5b1955002b853229c95eac0852b66e5953df29197cad5f6"
+      },
+      "prealpha-saved-group-edition-browser": {
+        "added": [
+          "scripts/real_group_cyclic_tie_browser_checks.py",
+          "scripts/real_hybrid_first_ranking_week_browser_checks.py",
+          "scripts/real_hybrid_progression_browser_checks.py"
+        ],
+        "workflow_sha256": "0a356e611892c3d6c81682f36812f99a66d9ca65701d1e5e931c44a05ca98a2a"
+      }
+    },
+    "top_level_imports": {
+      "scripts/real_group_cyclic_tie_browser_checks.py": 30,
+      "scripts/real_hybrid_first_ranking_week_browser_checks.py": 29,
+      "scripts/real_hybrid_progression_browser_checks.py": 28,
+      "scripts/saved_completed_group_browser_checks.py": 27
+    },
+    "tree": "10edb4a97ff386099a1a844e05ba800fa4f4b7ea"
+  },
+  "plans": {
+    "admin_worlds_and_tuning": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 48,
+      "pairs_on_edited_14": 42,
+      "scenarios": {
+        "config/balance/entry_tuning.json": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "config/world_packages/official_fax_world/**": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "config/world_packages/real_world/**": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "cyclic_fixture": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            1441
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 1,
+          "extra_prs": 1,
+          "job_seconds_at_sample_cost": 192,
+          "touching_merges": 1,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 1,
+      "pairs_on_edited_14": 1,
+      "scenarios": {
+        "tests/infrastructure/real_four_player_cyclic_tie_evidence.py": {
+          "additional_workflows": [
+            "prealpha-real-cyclic-tie-browser"
+          ],
+          "on_all_16": 1,
+          "on_changed_14": 1,
+          "reference_job_s_14": 192,
+          "reference_job_s_16": 192,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1441
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 1,
+              "extra_prs": 1,
+              "job_seconds_at_sample_cost": 192,
+              "touching_merges": 1,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "embedded_pytest": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 5,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 4,
+      "pairs_on_edited_14": 4,
+      "scenarios": {
+        "tests/application/test_full_simulation_invocation_lease.py": {
+          "additional_workflows": [
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser"
+          ],
+          "on_all_16": 3,
+          "on_changed_14": 3,
+          "reference_job_s_14": 981,
+          "reference_job_s_16": 981,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 2,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "tests/application/test_full_simulation_server_tasks.py": {
+          "additional_workflows": [
+            "prealpha-full-simulation-boundary-targets-browser"
+          ],
+          "on_all_16": 1,
+          "on_changed_14": 1,
+          "reference_job_s_14": 249,
+          "reference_job_s_16": 249,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 3,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "launcher_imports": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            1434
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 7,
+          "extra_prs": 1,
+          "job_seconds_at_sample_cost": 2258,
+          "touching_merges": 13,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 18,
+      "pairs_on_edited_14": 15,
+      "scenarios": {
+        "scripts/real_group_cyclic_tie_browser_checks.py": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-saved-group-edition-browser"
+          ],
+          "on_all_16": 7,
+          "on_changed_14": 6,
+          "reference_job_s_14": 2066,
+          "reference_job_s_16": 2206,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 1,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "scripts/real_hybrid_first_ranking_week_browser_checks.py": {
+          "additional_workflows": [
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser"
+          ],
+          "on_all_16": 2,
+          "on_changed_14": 1,
+          "reference_job_s_14": 192,
+          "reference_job_s_16": 332,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 3,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "scripts/real_hybrid_progression_browser_checks.py": {
+          "additional_workflows": [
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser"
+          ],
+          "on_all_16": 2,
+          "on_changed_14": 1,
+          "reference_job_s_14": 192,
+          "reference_job_s_16": 332,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 5,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "scripts/saved_completed_group_browser_checks.py": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-real-cyclic-tie-browser"
+          ],
+          "on_all_16": 7,
+          "on_changed_14": 7,
+          "reference_job_s_14": 2258,
+          "reference_job_s_16": 2258,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1434
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 7,
+              "extra_prs": 1,
+              "job_seconds_at_sample_cost": 2258,
+              "touching_merges": 5,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "manifest_and_lock": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            1760,
+            1572
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 20,
+          "extra_prs": 2,
+          "job_seconds_at_sample_cost": 4882,
+          "touching_merges": 2,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 20,
+      "pairs_on_edited_14": 16,
+      "scenarios": {
+        "web/package-lock.json": {
+          "additional_workflows": [
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 10,
+          "on_changed_14": 8,
+          "reference_job_s_14": 2001,
+          "reference_job_s_16": 2441,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1572
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 10,
+              "extra_prs": 1,
+              "job_seconds_at_sample_cost": 2441,
+              "touching_merges": 1,
+              "unknown_matches_over_300": 0
+            }
+          }
+        },
+        "web/package.json": {
+          "additional_workflows": [
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 10,
+          "on_changed_14": 8,
+          "reference_job_s_14": 2001,
+          "reference_job_s_16": 2441,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1760,
+                1572
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 20,
+              "extra_prs": 2,
+              "job_seconds_at_sample_cost": 4882,
+              "touching_merges": 2,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "pyproject": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            1826
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 15,
+          "extra_prs": 1,
+          "job_seconds_at_sample_cost": 4191,
+          "touching_merges": 1,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 16,
+      "pairs_on_edited_14": 14,
+      "scenarios": {
+        "pyproject.toml": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1826
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 15,
+              "extra_prs": 1,
+              "job_seconds_at_sample_cost": 4191,
+              "touching_merges": 1,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "simulation_sqlite": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [
+            2040,
+            1827
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 2,
+          "extra_prs": 2,
+          "job_seconds_at_sample_cost": 384,
+          "touching_merges": 3,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            2040,
+            1827
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 2,
+          "extra_prs": 2,
+          "job_seconds_at_sample_cost": 384,
+          "touching_merges": 4,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 3,
+      "pairs_on_edited_14": 3,
+      "scenarios": {
+        "src/beta_engine/infrastructure/db/engine.py": {
+          "additional_workflows": [
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser"
+          ],
+          "on_all_16": 3,
+          "on_changed_14": 3,
+          "reference_job_s_14": 981,
+          "reference_job_s_16": 981,
+          "windows": {
+            "118": {
+              "affected_prs": [
+                2040,
+                1827
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 2,
+              "extra_prs": 2,
+              "job_seconds_at_sample_cost": 384,
+              "touching_merges": 3,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                2040,
+                1827
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 2,
+              "extra_prs": 2,
+              "job_seconds_at_sample_cost": 384,
+              "touching_merges": 4,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "tsconfig": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 16,
+      "pairs_on_edited_14": 14,
+      "scenarios": {
+        "web/tsconfig.json": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    },
+    "vite_config": {
+      "deduplicated": {
+        "118": {
+          "affected_prs": [],
+          "ambiguous_over_300": [],
+          "extra_matches": 0,
+          "extra_prs": 0,
+          "job_seconds_at_sample_cost": 0,
+          "touching_merges": 0,
+          "unknown_matches_over_300": 0
+        },
+        "611": {
+          "affected_prs": [
+            1572
+          ],
+          "ambiguous_over_300": [],
+          "extra_matches": 10,
+          "extra_prs": 1,
+          "job_seconds_at_sample_cost": 2441,
+          "touching_merges": 1,
+          "unknown_matches_over_300": 0
+        }
+      },
+      "pairs_on_all_16": 16,
+      "pairs_on_edited_14": 14,
+      "scenarios": {
+        "web/vite.config.ts": {
+          "additional_workflows": [
+            "prealpha-full-sim-real-hybrid-second-week-browser",
+            "prealpha-full-sim-real-hybrid-week-browser",
+            "prealpha-full-sim-same-parent-restart-browser",
+            "prealpha-full-sim-week61-save-boundary-browser",
+            "prealpha-full-simulation-boundary-targets-browser",
+            "prealpha-full-simulation-controls-browser",
+            "prealpha-full-simulation-server-tasks-browser",
+            "prealpha-hybrid-format-browser",
+            "prealpha-hybrid-multiround-browser",
+            "prealpha-large-initial-cohort-browser",
+            "prealpha-real-cyclic-tie-browser",
+            "prealpha-saved-group-edition-browser",
+            "prealpha-saved-player-replay-browser",
+            "prealpha-selected-append-browser",
+            "prealpha-shell-browser",
+            "prealpha-week2-ranking-integrity-browser"
+          ],
+          "on_all_16": 16,
+          "on_changed_14": 14,
+          "reference_job_s_14": 4067,
+          "reference_job_s_16": 4507,
+          "windows": {
+            "118": {
+              "affected_prs": [],
+              "ambiguous_over_300": [],
+              "extra_matches": 0,
+              "extra_prs": 0,
+              "job_seconds_at_sample_cost": 0,
+              "touching_merges": 0,
+              "unknown_matches_over_300": 0
+            },
+            "611": {
+              "affected_prs": [
+                1572
+              ],
+              "ambiguous_over_300": [],
+              "extra_matches": 10,
+              "extra_prs": 1,
+              "job_seconds_at_sample_cost": 2441,
+              "touching_merges": 1,
+              "unknown_matches_over_300": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "scenario_cost_reference_s": {
+    "prealpha-full-sim-real-hybrid-second-week-browser": 342,
+    "prealpha-full-sim-real-hybrid-week-browser": 254,
+    "prealpha-full-sim-same-parent-restart-browser": 410,
+    "prealpha-full-sim-week61-save-boundary-browser": 587,
+    "prealpha-full-simulation-boundary-targets-browser": 249,
+    "prealpha-full-simulation-controls-browser": 192,
+    "prealpha-full-simulation-server-tasks-browser": 540,
+    "prealpha-hybrid-format-browser": 233,
+    "prealpha-hybrid-multiround-browser": 240,
+    "prealpha-large-initial-cohort-browser": 192,
+    "prealpha-real-cyclic-tie-browser": 192,
+    "prealpha-saved-group-edition-browser": 140,
+    "prealpha-saved-player-replay-browser": 300,
+    "prealpha-selected-append-browser": 124,
+    "prealpha-shell-browser": 316,
+    "prealpha-week2-ranking-integrity-browser": 196
+  },
+  "scope": "Independent each group against the 16 named Admin workflows after the 18 active additions. Fourteen edited and two pre-existing. No policy change. An isolated path cost adds one successful historical job sample per newly matched workflow, regardless of age. No Draft browser work. Multiple matches in a group count once per merged commit and workflow. The 300-file over-limit cases are not valued. The 611-window includes pre-workflow dates. Glob additions would disable the exception in all six hybrids without a parser change, so their cost model omits possible additional full browsers on otherwise matching native-only edits.",
+  "unchanged_through": "a0c7932a3fcd8d8d7a568b5c26ae9ffb418a79b1",
+  "world_and_tuning_file_count": 3314
+}

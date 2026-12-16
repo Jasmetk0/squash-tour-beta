@@ -2,6 +2,8 @@
 
 Companion to [ATP_GEN2_RULE_MODEL_AND_INTEGRATION.md](ATP_GEN2_RULE_MODEL_AND_INTEGRATION.md) and [Phase 9 acceptance](PHASE9_GEN2_PACKAGE_ACCEPTANCE.md). **Internal read-only coordination evidence, not a package, source clearance, sporting conversion, release authorization or executable schedule.** No new external collection.
 
+**Follow-up · 17 Dec 2026:** [Exact-head research state and offline consolidation manifest](ATP_RESEARCH_CONSOLIDATION_REVIEW.md) reads all 23 specialist validate logs and parent: 584 nominal HOTOVO / 1,158 ROZPRACOVÁNO (1,742 historical files), plus the stale future-status candidate. Three 2020–22 source audits identify 31 additional known-not-held rows, still separate from installed buuk and owner approval. Repository visibility is public; no new combined research dataset or Actions artifact will be published while IP-02 is BLOCKED. The manifest contains computed hypothetical tree hashes, not a public data commit.
+
 ## Reproducible inputs and interpretation
 
 - Installed source: [buuk fa4cd02dc](https://github.com/Jasmetk0/squash-tour-beta/tree/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026): calendar.json (2,444 entities = 2,407 occurrences + 37 coverage), seasons_1990_2026.json (37 season rows), squash_sporting_profiles_v1.json (23 profiles). Only occurrence entities in the decision range.

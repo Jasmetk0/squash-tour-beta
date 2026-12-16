@@ -223,3 +223,12 @@ is not a FAX performance result; arbitrary extra Restore, slot/week actions,
 multi-command drafts and ordinary product HTTP authority remain out of scope.
 No private checkpoint is uploaded; native typed headers continue to be
 rejected by the ordinary L5 reader.
+
+The generic v3 chain reader can now replay a same-owner migration-relative
+sequence of typed Saves and Restores, rather than requiring a fixed first
+Restore prefix. Restore resolves only an earlier reachable independently
+replayed node, keeps current Run calendar/horizon and unchanged Viewer,
+and appends a new checkpoint/audit with unique identities. A distinct
+oracle step restores the earlier postmigration Save after the second Save.
+Other ancestry outside the migration boundary and product HTTP remain out
+of scope. Full replay is deliberately not a scaling or FAX claim.

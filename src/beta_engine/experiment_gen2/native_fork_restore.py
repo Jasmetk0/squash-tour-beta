@@ -68,9 +68,12 @@ def preview_native_fork_restore(path, *, expected_current_head, expected_current
         return report
 
 
-def _build_restore(sink, parent, review, *, restore_revision_id, checkpoint_id, audit_event_id):
+def _build_restore(sink, parent, review, *, restore_revision_id, checkpoint_id, audit_event_id,
+                   sequence=3, migration_root=None):
     base, _, prior, previous = parent
-    target, runtime, _, sources, _, migration_root = base
+    target, runtime, _, sources, _, target_root = base
+    if migration_root is None:
+        migration_root = target_root
     if any(not isinstance(value, str) or not value for value in (restore_revision_id, checkpoint_id, audit_event_id)):
         raise ValueError("Native Restore needs explicit fresh revision/checkpoint/audit IDs")
     if restore_revision_id in {target.revision_id, previous.revision_id}:
@@ -118,9 +121,9 @@ def _build_restore(sink, parent, review, *, restore_revision_id, checkpoint_id, 
     header = {
         "format": HEADER_L5, "authority": NATIVE_FORK_AUTHORITY, "kind": NATIVE_FORK_RESTORE,
         "run_id": target.run_id, "branch_id": target.branch_id, "sporting_branch_id": target.branch_id,
-        "revision_id": restore_revision_id, "sequence": 3, "parent_revision_id": previous.revision_id,
+        "revision_id": restore_revision_id, "sequence": sequence, "parent_revision_id": previous.revision_id,
         "parent_root": prior["saved_root"], "payload_schema_version": SAVED_SCHEMA,
-        "target_revision_id": target.revision_id, "target_root": migration_root,
+        "target_revision_id": target.revision_id, "target_root": target_root,
         "stock_sequence": record.sequence, "stock_content_hash": record.content_hash, "record_root": record_root,
         "checkpoint_id": checkpoint_id, "safety_checkpoint_root": checkpoint_root,
         "audit_event_id": audit_event_id, "audit_root": audit_root,
@@ -133,7 +136,7 @@ def _build_restore(sink, parent, review, *, restore_revision_id, checkpoint_id, 
         "saved_root": digest_text(u_text(header)), "migration_root": migration_root, "draft_link": GENESIS,
         "draft_version": version + 1, "previous_saved_head": previous.revision_id,
         "previous_saved_root": prior["saved_root"], "previous_matches": prior["matches"],
-        "target_saved_head": target.revision_id, "target_root": migration_root,
+        "target_saved_head": target.revision_id, "target_root": target_root,
         "stock_sequence": record.sequence, "stock_content_hash": record.content_hash, "record_root": record_root,
         "safety_checkpoint": checkpoint, "safety_checkpoint_root": checkpoint_root,
         "audit_event": audit, "audit_root": audit_root, "viewer_branch_id": viewer,

@@ -1,29 +1,28 @@
-"""Internal repeatable next-match/Save continuation after a verified Restore.
+"""Internal repeatable native next-match, Save and Restore lineage.
 
-This reader accepts only the v3 native migration -> first Saved -> Restore
-prefix already proved independently, followed by any number of same-owner
-native Saved successors; no ordinary L5 decoder, no extra Restore targets or
-product HTTP authority. Every open independently replays the chain from the
-external input anchor. The current external HEAD/root and reviewed tail are
-mandatory; neither row hashes nor a local cache grant sporting authority.
+All nodes descend from an independently pinned v3 stock input boundary.
+Every immutable Save or Restore is rederived oldest-first; Restore may
+only select a verified, reachable, same-owner earlier Saved node. The
+current externally reviewed HEAD/root and pending tail are mandatory.
+No ordinary L5 decoder, product HTTP, Viewer switch or source epoch change.
 """
 from contextlib import closing
 from pathlib import Path
 
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourCommit
 from beta_engine.experiment_gen2.l5store import (
-    NATIVE_FORK_AUTHORITY, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE, L5Store,
+    NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE, L5Store,
 )
 from beta_engine.experiment_gen2.ledger import (
     GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text,
 )
-from beta_engine.experiment_gen2.native_fork_draft import _confirmed, _report, _row
-from beta_engine.experiment_gen2.native_fork_restore import _replay_restored
+from beta_engine.experiment_gen2.native_fork_draft import _base, _confirmed, _report, _row
+from beta_engine.experiment_gen2.native_fork_restore import CHECKPOINT_SCHEMA, _build_restore
 from beta_engine.experiment_gen2.native_fork_saved import (
-    _ReadOnlyProofSink, _build_saved, _require_new_identity, _stock_record,
+    AUDIT_SCHEMA, _ReadOnlyProofSink, _build_saved, _require_new_identity,
 )
 from beta_engine.experiment_gen2.native_fork_staging import (
-    _fork_command_inputs, _get_record, _prepare_next_match, _read_staged_records,
+    _fork_command_inputs, _get_record, _prepare_next_match, _read_staged_records, _restore_scope,
 )
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
@@ -36,6 +35,31 @@ def _state(record, header, report, records, manifest):
     if runtime.fingerprint != report["runtime_fingerprint"]:
         raise G2IntegrityError("Native chain runtime differs from independently replayed Saved record")
     return record, runtime, version, sources, header, report["saved_root"]
+
+
+def _table_count(db, table):
+    # Only the two fixed internal tables are accepted here.
+    if table not in {"l5_native_fork_audit", "l5_native_fork_restore_checkpoint"}:
+        raise ValueError("Unexpected native lineage table")
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is None:
+        return None
+    return db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]
+
+
+def _restore_review(state, prior, history, target_saved_head, origin):
+    previous, _, version, _, _, current_root = state
+    if target_saved_head == previous.revision_id or target_saved_head not in history:
+        raise G2ConflictError("Native Restore target is not a verified earlier owned Saved ancestor")
+    target = history[target_saved_head]
+    viewer = origin["viewer_branch_id"]
+    if (previous.payload["run"].get("viewer_branch_id"), target[0].payload["run"].get("viewer_branch_id"),
+            prior["viewer_branch_id"]) != (viewer, viewer, viewer):
+        raise G2ConflictError("Native Restore requires the exact unchanged Viewer Branch")
+    return {"run_id": previous.run_id, "branch_id": previous.branch_id,
+            "target_saved_revision_id": target_saved_head, "saved_head_revision_id": previous.revision_id,
+            "draft_version": version, "current_viewer_branch_id": viewer, "target_viewer_branch_id": viewer,
+            "can_restore": True, "blockers": [], "current_root": current_root,
+            "target_root": target[5], "draft_id": origin["draft_id"]}
 
 
 def _chain(store, scope, expected_current_head, expected_current_root):
@@ -59,52 +83,71 @@ def _chain(store, scope, expected_current_head, expected_current_root):
             tip_sequence = sequence
         if sequence != tip_sequence - len(nodes):
             raise G2IntegrityError("Native chain sequence is discontinuous")
-        if header.get("kind") == NATIVE_FORK_RESTORE and sequence == 3:
+        if header.get("kind") == NATIVE_FORK_MIGRATION and sequence == 1:
             break
-        if header.get("kind") != NATIVE_FORK_SAVED or sequence < 4:
-            raise G2IntegrityError("Native continuation needs the independently verified Restore prefix")
+        if header.get("kind") not in {NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE} or sequence < 2:
+            raise G2IntegrityError("Native continuation needs the independently anchored migration prefix")
         nodes.append((rid, root, header))
         rid, root = header["parent_revision_id"], header["parent_root"]
-    restored_header, report = _replay_restored(store, scope, rid, root)
-    migration_root = report["migration_root"]
-    # Preserve proof of each historical Saved state, not just the current tip.
+    state = _base(store, scope)
+    if (rid, root, header) != (state[0].revision_id, state[5], state[4]):
+        raise G2IntegrityError("Native chain migration boundary differs from exact anchored inputs")
+    migration_root = root
+    _, records, manifest = _read_staged_records(store, **scope)
+    origin = _restore_scope(state[0], manifest)
+    report = {**_report(state, GENESIS, None), "saved_root": root, "viewer_branch_id": origin["viewer_branch_id"]}
+    history = {rid: state}
+    restores = sum(header["kind"] == NATIVE_FORK_RESTORE for _, _, header in nodes)
+    # The counts also refuse foreign rows that are not in the reachable chain.
     if (db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() != (1,)
             or db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() != (tip_sequence,)
-            or db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() != (tip_sequence - 1,)
-            or db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() != (1,)
+            or _table_count(db, "l5_native_fork_audit") != (tip_sequence - 1 if nodes else None)
+            or _table_count(db, "l5_native_fork_restore_checkpoint") != (restores or None)
             or db.execute("SELECT 1 FROM l5_drafts WHERE branch_id != ? LIMIT 1", (branch,)).fetchone()):
         raise G2IntegrityError("Native chain contains foreign revisions, audit, checkpoint or draft authority")
-    _, records, manifest = _read_staged_records(store, **scope)
-    record = _get_record(store, report["record_root"])
-    state = _state(record, restored_header, report, records, manifest)
     for rid, root, header in reversed(nodes):
-        previous, _, _, _, _, parent_root = state
+        previous, _, _, _, parent_header, parent_root = state
         if (header["parent_revision_id"], header["parent_root"]) != (previous.revision_id, parent_root):
-            raise G2IntegrityError("Native continuation Saved parent differs from replayed tip")
+            raise G2IntegrityError("Native continuation parent differs from replayed tip")
         _require_new_identity(store, scope, rid)
-        event = store.get_json(header["confirmed_step"])
-        request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-        observed, signed = _confirmed(state, request)
-        if observed != event:
-            raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
-        tail = draft_link_of(run_id, branch, parent_root, GENESIS, 1, sha(u_text(event)))
-        if tail != header["confirmed_draft_link"]:
-            raise G2IntegrityError("Native continuation Saved draft link differs from replay")
-        expected, report = _build_saved(
-            _ReadOnlyProofSink(store), state, observed, signed, revision_id=rid,
-            audit_event_id=header["audit_event_id"], tail=tail, viewer=header["viewer_branch_id"],
-            migration_root=migration_root)
+        sink = _ReadOnlyProofSink(store)
+        if header["kind"] == NATIVE_FORK_SAVED:
+            event = store.get_json(header["confirmed_step"])
+            request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
+            observed, signed = _confirmed(state, request)
+            if observed != event:
+                raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
+            tail = draft_link_of(run_id, branch, parent_root, GENESIS, 1, sha(u_text(event)))
+            if tail != header["confirmed_draft_link"]:
+                raise G2IntegrityError("Native continuation Saved draft link differs from replay")
+            expected, report = _build_saved(
+                sink, state, observed, signed, revision_id=rid, audit_event_id=header["audit_event_id"],
+                tail=tail, viewer=header["viewer_branch_id"], migration_root=migration_root)
+        else:
+            review = _restore_review(state, report, history, header["target_revision_id"], origin)
+            target = history[header["target_revision_id"]]
+            expected, report = _build_restore(
+                sink, (target, parent_header, report, previous), review, restore_revision_id=rid,
+                checkpoint_id=header["checkpoint_id"], audit_event_id=header["audit_event_id"],
+                sequence=parent_header["sequence"] + 1, migration_root=migration_root)
+            checkpoint = db.execute(
+                "SELECT checkpoint_id,run_id,branch_id,restore_saved_revision_id,checkpoint_digest "
+                "FROM l5_native_fork_restore_checkpoint WHERE restore_saved_revision_id=?", (rid,)).fetchall()
+            if checkpoint != [(header["checkpoint_id"], run_id, branch, rid, header["safety_checkpoint_root"])]:
+                raise G2IntegrityError("Native continuation Restore safety checkpoint differs")
         if expected != header or report["saved_root"] != root:
-            raise G2IntegrityError("Native continuation Saved header differs from complete replay")
+            raise G2IntegrityError("Native continuation header differs from complete replay")
         rows = db.execute(
             "SELECT audit_event_id,run_id,branch_id,saved_revision_id,event_digest FROM l5_native_fork_audit "
             "WHERE saved_revision_id=?", (rid,)).fetchall()
         if rows != [(header["audit_event_id"], run_id, branch, rid, header["audit_root"])]:
             raise G2IntegrityError("Native continuation audit differs from bound audit")
-        record = _stock_record(state, signed, revision_id=rid,
-                               expected_viewer_branch_id=header["viewer_branch_id"], event=observed)
+        # _ReadOnlyProofSink has already reconstructed and verified every
+        # physical byte of this Saved envelope, not merely its stored hash.
+        record = _get_record(store, report["record_root"])
         state = _state(record, header, report, records, manifest)
-    return state, report
+        history[rid] = state
+    return state, report, history, origin
 
 
 def _draft_report(state, report, tail, event):
@@ -123,7 +166,7 @@ def _reader(path, scope):
 def inspect_native_chain(path, *, expected_current_head, expected_current_root, expected_tail, **scope):
     with closing(_reader(path, scope)) as store:
         store.db.execute("BEGIN")
-        state, report = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         tail, event, _ = _row(store, state, expected_tail=expected_tail)
         store.assert_same_file()
         return _draft_report(state, report, tail, event)
@@ -133,7 +176,7 @@ def prepare_native_chain_next_match(path, command_json, *, expected_current_head
     command = CalendarTourCommand.model_validate_json(command_json)
     with closing(_reader(path, scope)) as store:
         store.db.execute("BEGIN")
-        state, report = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         _row(store, state, expected_tail=GENESIS)
         previous, current, version, sources, _, _ = state
         preview, candidate, result, matches = _prepare_next_match(previous, current, version, sources, command)
@@ -152,7 +195,7 @@ def execute_native_chain_next_match(path, request_json, *, expected_current_head
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
-            state, report = _chain(store, scope, expected_current_head, expected_current_root)
+            state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, _, _, _, parent_root = state
             tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=True)
             if existing is not None:
@@ -185,7 +228,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
-            state, prior = _chain(store, scope, expected_current_head, expected_current_root)
+            state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, version, _, _, parent_root = state
             tail, event, signed = _row(store, state, expected_tail=expected_tail)
             if event is None:
@@ -196,6 +239,7 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             _require_new_identity(store, scope, revision_id)
             if store.revision_root(revision_id) is not None:
                 raise G2ConflictError("Native continuation Save revision ID is already in history")
+            db.execute(AUDIT_SCHEMA)
             if db.execute("SELECT 1 FROM l5_native_fork_audit WHERE audit_event_id=?", (audit_event_id,)).fetchone():
                 raise G2ConflictError("Native continuation Save audit ID is already in history")
             header, report = _build_saved(
@@ -214,6 +258,67 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             if deleted.rowcount != 1:
                 raise G2ConflictError("Native continuation draft changed before Save")
             _fault("native_chain_save_before_commit")
+            store.assert_same_file()
+            db.execute("COMMIT")
+            return {**report, "verified_revisions": header["sequence"]}
+        except BaseException:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            raise
+
+
+def preview_native_chain_restore(path, *, expected_current_head, expected_current_root, target_saved_head, **scope):
+    with closing(_reader(path, scope)) as store:
+        store.db.execute("BEGIN")
+        state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
+        _row(store, state, expected_tail=GENESIS)
+        review = _restore_review(state, prior, history, target_saved_head, origin)
+        store.assert_same_file()
+        return review
+
+
+def restore_native_chain(path, *, expected_current_head, expected_current_root, target_saved_head,
+                         expected_draft_version, expected_current_viewer_branch_id, explicit_confirmation,
+                         restore_revision_id, checkpoint_id, audit_event_id, **scope):
+    if explicit_confirmation is not True:
+        raise ValueError("Native Restore requires explicit confirmation")
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        db = store.db
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            store.assert_same_file()
+            state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
+            _row(store, state, expected_tail=GENESIS)
+            review = _restore_review(state, prior, history, target_saved_head, origin)
+            if (type(expected_draft_version) is not int or expected_draft_version != review["draft_version"]
+                    or expected_current_viewer_branch_id != review["current_viewer_branch_id"]):
+                raise G2ConflictError("Native Restore review is stale")
+            _require_new_identity(store, scope, restore_revision_id)
+            if restore_revision_id in history:
+                raise G2ConflictError("Native Restore revision ID already exists in history")
+            if db.execute("SELECT 1 FROM l5_native_fork_audit WHERE audit_event_id=?", (audit_event_id,)).fetchone():
+                raise G2ConflictError("Native Restore audit ID already exists in history")
+            if _table_count(db, "l5_native_fork_restore_checkpoint") is None:
+                db.execute(CHECKPOINT_SCHEMA)
+            if db.execute("SELECT 1 FROM l5_native_fork_restore_checkpoint WHERE checkpoint_id=?", (checkpoint_id,)).fetchone():
+                raise G2ConflictError("Native Restore checkpoint ID already exists in history")
+            previous, _, _, _, parent_header, _ = state
+            header, report = _build_restore(
+                store, (history[target_saved_head], parent_header, prior, previous), review,
+                restore_revision_id=restore_revision_id, checkpoint_id=checkpoint_id, audit_event_id=audit_event_id,
+                sequence=parent_header["sequence"] + 1, migration_root=prior["migration_root"])
+            db.execute("INSERT INTO l5_native_fork_restore_checkpoint VALUES (?,?,?,?,?)",
+                       (checkpoint_id, previous.run_id, previous.branch_id, restore_revision_id, header["safety_checkpoint_root"]))
+            db.execute("INSERT INTO l5_native_fork_audit VALUES (?,?,?,?,?)",
+                       (audit_event_id, previous.run_id, previous.branch_id, restore_revision_id, header["audit_root"]))
+            root = store.put_revision(header)
+            if root != report["saved_root"]:
+                raise G2IntegrityError("Native restored header root differs")
+            store.move_branch(previous.run_id, previous.branch_id, restore_revision_id, root,
+                              expected=(expected_current_head, expected_current_root))
+            if store.read_header(previous.run_id, restore_revision_id, root) != header:
+                raise G2IntegrityError("Native restored header changed before commit")
+            _fault("native_chain_restore_before_commit")
             store.assert_same_file()
             db.execute("COMMIT")
             return {**report, "verified_revisions": header["sequence"]}

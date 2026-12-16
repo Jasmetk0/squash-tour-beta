@@ -1,5 +1,5 @@
 # Generated eight-player Saved-v2 fixture; no private artifacts.
-name: Gen II stock native fork Save, Restore and continuation acceptance
+name: Gen II stock native fork repeatable Saved lineage acceptance
 on:
   push:
     branches:
@@ -13,6 +13,7 @@ on:
       - work/phase9-gen2-native-fork-saved
       - work/phase9-gen2-native-fork-restore
       - work/phase9-gen2-native-fork-chain
+      - work/phase9-gen2-native-fork-chain-restore
   workflow_dispatch:
 permissions:
   contents: read

@@ -23,6 +23,7 @@ from beta_engine.experiment_gen2.native_fork_restore import (
 )
 from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, execute_native_chain_next_match, save_native_chain_draft,
+    preview_native_chain_restore, restore_native_chain,
 )
 from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
@@ -300,6 +301,34 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
                                   "content_hash": canonical_hash(m.model_dump(mode="json"))}
                                  for m in continued_cp.played_continuations]
         assert continued_matches[:-1] == expected_matches and len(continued_matches) == 4
+
+        # Restore an earlier postmigration native Saved revision, not the
+        # original migration base. The oracle keeps all intervening history.
+        later_restore_url = server.base_url + f"/run-containers/run/branches/{nested_id}/saved-revisions/{saved['revision_id']}"
+        status, later_review = _request("GET", later_restore_url + "/restore-preflight")
+        assert status == 200 and later_review["can_restore"], later_review
+        status, later_restore = _request("POST", later_restore_url + "/restore", {
+            "expected_head_saved_revision_id": later_review["saved_head_revision_id"],
+            "expected_draft_version": later_review["draft_version"],
+            "expected_current_viewer_branch_id": later_review["current_viewer_branch_id"],
+            "explicit_confirmation": True,
+        })
+        assert status == 201, later_restore
+        later_view = tour.view()
+        later_revision = later_restore["saved_revision"]
+        assert later_view["saved"] and later_view["draft_version"] == clean_version + 6
+        later_record = stock_repo.get_branch_saved_revision(revision_id=later_revision["revision_id"])
+        assert load_runtime(later_record.payload).fingerprint == signed.fingerprint
+        with stock_repo._session_factory() as session:
+            later_audit_row = session.get(BranchRevisionAuditEventModel, later_restore["audit_event_id"])
+            later_cp_row = session.get(BranchSavedRevisionCheckpointModel, later_restore["safety_checkpoint"]["checkpoint_id"])
+            later_audit = {key: getattr(later_audit_row, key) for key in (
+                "audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
+            later_audit["payload"] = json.loads(later_audit_row.payload_json)
+            later_checkpoint = {key: getattr(later_cp_row, key) for key in (
+                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
+                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
+                "content_hash_algorithm", "content_hash")}
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     with pytest.raises(ValueError, match="does not own"):
         check_store(target, "run", nested_id)
@@ -812,3 +841,101 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
     print("GEN2_NATIVE_FORK_CHAIN_PASS", clean_version + 1, clean_version + 2, clean_version + 3,
           chain_draft["draft_version"], chain_saved["draft_version"], chain_saved["verified_revisions"],
           chain_saved["stock_content_hash"], flush=True)
+
+    # A generic lineage reader also proves clean pre-Restore nodes.
+    pre_restore_review = preview_native_chain_restore(
+        saveddb, expected_current_head=gen2_saved["saved_head"], expected_current_root=gen2_saved["saved_root"],
+        target_saved_head=nested_head, **scope)
+    assert pre_restore_review == native_review
+    assert inspect_native_chain(saveddb, expected_current_head=gen2_saved["saved_head"],
+                                expected_current_root=gen2_saved["saved_root"], expected_tail=GENESIS, **scope) == {
+        **gen2_saved, "verified_revisions": 2,
+    }
+
+    later_db = tmp_path / "native-chain-restored.sqlite"
+    shutil.copyfile(chain_db, later_db)
+    later_args = {"expected_current_head": chain_saved["saved_head"], "expected_current_root": chain_saved["saved_root"],
+                  "target_saved_head": gen2_saved["saved_head"]}
+    later_cli = (*final_cli, "--target-saved-head", gen2_saved["saved_head"])
+    later_native_review = json.loads(run_cli("preview-native-chain-restore", later_db, *args, "--root", root,
+                                             *later_cli).stdout)
+    assert {k: later_native_review[k] for k in later_review} == later_review
+    assert later_native_review["target_root"] == gen2_saved["saved_root"]
+    later_request = {
+        **later_args, "expected_draft_version": later_native_review["draft_version"],
+        "expected_current_viewer_branch_id": later_native_review["current_viewer_branch_id"],
+        "explicit_confirmation": True, "restore_revision_id": later_revision["revision_id"],
+        "checkpoint_id": later_restore["safety_checkpoint"]["checkpoint_id"], "audit_event_id": later_restore["audit_event_id"],
+    }
+
+    def restore_chain(**overrides):
+        return restore_native_chain(later_db, **{**later_request, **overrides}, **scope)
+
+    for values, message in [
+        ({"explicit_confirmation": False}, "requires explicit confirmation"),
+        ({"target_saved_head": original_head}, "not a verified earlier owned"),
+        ({"target_saved_head": chain_saved["saved_head"]}, "not a verified earlier owned"),
+        ({"expected_draft_version": clean_version}, "review is stale"),
+        ({"checkpoint_id": stock_restore_checkpoint["checkpoint_id"]}, "already exists in history"),
+        ({"restore_revision_id": restored["saved_head"]}, "already exists in history"),
+        ({"audit_event_id": gen2_saved["audit_event"]["audit_event_id"]}, "already exists in history"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            restore_chain(**values)
+    with closing(sqlite3.connect(later_db)) as db:
+        later_blobs = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_chain_restore_before_commit")
+        with pytest.raises(RuntimeError, match="native_chain_restore_before_commit"):
+            restore_chain()
+    with closing(sqlite3.connect(later_db)) as db:
+        assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == later_blobs
+        assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (4,)
+        assert db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (1,)
+        assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (3,)
+    assert inspect_native_chain(later_db, expected_current_head=chain_saved["saved_head"],
+                                expected_current_root=chain_saved["saved_root"], expected_tail=GENESIS, **scope) == chain_saved
+    later = json.loads(run_cli("restore-native-chain", later_db, *args, "--root", root, *later_cli,
+                               "--expected-draft-version", str(later_request["expected_draft_version"]),
+                               "--expected-current-viewer-branch-id", later_request["expected_current_viewer_branch_id"],
+                               "--explicit-confirmation", "--restore-revision-id", later_request["restore_revision_id"],
+                               "--checkpoint-id", later_request["checkpoint_id"],
+                               "--audit-event-id", later_request["audit_event_id"]).stdout)
+    assert later["verified_revisions"] == 5 and later["draft_version"] == later_view["draft_version"]
+    assert later["saved_head"] == later_revision["revision_id"]
+    assert later["stock_sequence"] == later_revision["sequence"]
+    assert later["stock_content_hash"] == later_record.content_hash == later_revision["content_hash"]
+    assert later["checkpoint_fingerprint"] == later_view["checkpoint_fingerprint"]
+    assert later["tour_fingerprint"] == later_view["tour_fingerprint"]
+    assert later["runtime_fingerprint"] == signed.fingerprint
+    assert later["target_saved_head"] == gen2_saved["saved_head"] and later["matches"] == stock_matches
+    assert later["previous_matches"] == continued_matches and later["previous_saved_head"] == chain_saved["saved_head"]
+    assert later["audit_event"] == later_audit and later["safety_checkpoint"] == later_checkpoint
+    with closing(L5Store(later_db, run_id="run")) as store:
+        report_record = _get_record(store, later["record_root"])
+        assert report_record.payload == later_record.payload
+        assert report_record.change_summary == later_record.change_summary
+        assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (5,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (4,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (2,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert store.revision_root(restored["saved_head"]) == restored["saved_root"]
+        assert store.revision_root(chain_saved["saved_head"]) == chain_saved["saved_root"]
+    later_digest = _digest(later_db)
+    assert json.loads(run_cli("inspect-native-chain", later_db, *args, "--root", root,
+                              "--current-saved-head", later["saved_head"], "--current-saved-root", later["saved_root"],
+                              "--expected-tail", GENESIS).stdout) == later
+    assert _digest(later_db) == later_digest and _digest(chain_db) == chain_digest
+    broken_checkpoint = tmp_path / "native-chain-second-checkpoint-forged.sqlite"
+    shutil.copyfile(later_db, broken_checkpoint)
+    with closing(sqlite3.connect(broken_checkpoint)) as db:
+        db.execute("UPDATE l5_native_fork_restore_checkpoint SET checkpoint_digest=? WHERE checkpoint_id=?",
+                   ("0" * 64, later_request["checkpoint_id"]))
+        db.commit()
+    with pytest.raises(ValueError, match="safety checkpoint differs"):
+        inspect_native_chain(broken_checkpoint, expected_current_head=later["saved_head"],
+                             expected_current_root=later["saved_root"], expected_tail=GENESIS, **scope)
+    assert _digest(saveddb) == saved_db_digest and _digest(restoredb) == restored_digest
+    assert _digest(draftdb) == dirty_digest and _digest(target) == staged_digest and _digest(moved) == original_digest
+    print("GEN2_NATIVE_FORK_CHAIN_RESTORE_PASS", chain_saved["draft_version"], later["draft_version"],
+          later["verified_revisions"], later["stock_content_hash"], later["safety_checkpoint"]["content_hash"], flush=True)

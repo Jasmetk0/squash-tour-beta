@@ -187,6 +187,7 @@ def test_fax_native_opening(tmp_path, monkeypatch):
             _save(url, view)
         view = _http(url)
         assert not view["transition_blockers"]
+        before_transition = view["saved_head_revision_id"]
         request = _review(url, view, "transition", "transition-1")
         before = _digest(tmp_path)
 
@@ -209,7 +210,8 @@ def test_fax_native_opening(tmp_path, monkeypatch):
         assert not view["saved"] and view["state"]["week"]["week"] == 2
         final = _save(url, view)
     process = multiprocessing.get_context("spawn").Process(
-        target=_resume, args=(tmp_path, scope, tables, final, view["tour_fingerprint"])
+        target=_resume,
+        args=(tmp_path, scope, tables, final, view["tour_fingerprint"], before_transition),
     )
     process.start()
     process.join()
@@ -217,18 +219,121 @@ def test_fax_native_opening(tmp_path, monkeypatch):
     assert compute_source_tree_hash(source.root) == source.source_tree_hash
 
 
-def _resume(tmp_path, scope, tables, final, fingerprint):
-    with _restart(tmp_path) as server:
-        url = _tour(server, scope)
-        view = _http(url)
-        assert (
-            view["saved"]
-            and view["saved_head_revision_id"] == final
-            and view["tour_fingerprint"] == fingerprint
+def _resume(tmp_path, scope, tables, final, fingerprint, before_transition):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    # A disposable backup avoids a second population setup and prevents
+    # diagnostic-sized duplicate SQLite files entering acceptance artifacts.
+    with TemporaryDirectory(dir=tmp_path, prefix="native-restore-") as directory:
+        restore_copy = Path(directory) / "copy.db"
+        with _restart(tmp_path) as server:
+            url = _tour(server, scope)
+            view = _http(url)
+            assert (
+                view["saved"]
+                and view["saved_head_revision_id"] == final
+                and view["tour_fingerprint"] == fingerprint
+            )
+            _verify_native(server, scope, view, tables)
+            _review_history(tmp_path, url, final)
+            # Capture before the original test starts its full-simulation task.
+            _copy_native_restore_fixture(tmp_path / "pair.db", restore_copy)
+            _continue(url, view)
+        _verify_native_only_restore(restore_copy, scope, before_transition, final)
+
+
+def _copy_native_restore_fixture(source, destination):
+    import sqlite3
+    from contextlib import closing
+
+    uri = source.resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as original:
+        with closing(sqlite3.connect(destination)) as copy:
+            original.backup(copy)
+
+
+def _verify_native_only_restore(path, scope, target_head, current_head):
+    """Actual Restore across a lifecycle transition, without a standalone match.
+
+    Uses one SQLite backup of the existing reference acceptance, not another
+    population setup or season simulation. Both historic owners must remain
+    immutable, and the newly owned Save must survive an independent reopen.
+    """
+    from beta_engine.api.deps import _new_product_entity_id, build_runtime
+    from beta_engine.application.calendar_tour_service import CalendarTourService
+    from beta_engine.application.run_saved_revision_restore_service import (
+        RunSavedRevisionRestoreService,
+    )
+    from beta_engine.domain.run_packages import canonical_hash
+
+    keys = (
+        "calendar_tour_authority",
+        "calendar_player_sporting_checkpoint",
+        "player_lifecycle",
+        "player_health_state",
+    )
+    database_url = "sqlite:///" + path.as_posix()
+
+    def owned_hashes(repository, head):
+        revision = repository.get_branch_saved_revision(revision_id=head)
+        assert revision is not None
+        assert revision.run_id == scope["run_id"]
+        assert revision.branch_id == scope["branch_id"]
+        content = revision.payload["content"]
+        assert "calendar_standalone_match" not in content
+        assert set(keys) <= set(content)
+        assert repository.verify_branch_saved_revision_hash(revision_id=head)
+        return revision.content_hash, {key: canonical_hash(content[key]) for key in keys}
+
+    runtime = build_runtime(database_url=database_url)
+    try:
+        repository = runtime.repository
+        historical = owned_hashes(repository, target_head)
+        current = owned_hashes(repository, current_head)
+        # Prevent a same-week fixture from accidentally weakening this regression.
+        assert historical[1]["player_lifecycle"] != current[1]["player_lifecycle"]
+        service = RunSavedRevisionRestoreService(repository, _new_product_entity_id)
+        preview = service.preview_current_branch_restore(
+            **scope, target_saved_revision_id=target_head,
         )
-        _verify_native(server, scope, view, tables)
-        _review_history(tmp_path, url, final)
-        _continue(url, view)
+        assert preview.can_restore, preview.blockers
+        assert preview.saved_head_revision_id == current_head
+        result = service.restore_current_branch(
+            **scope,
+            target_saved_revision_id=target_head,
+            expected_head_saved_revision_id=preview.saved_head_revision_id,
+            expected_draft_version=preview.draft_version,
+            expected_current_viewer_branch_id=preview.current_viewer_branch_id,
+            explicit_confirmation=True,
+        )
+        assert result.previous_saved_head_revision_id == current_head
+        assert result.target_saved_revision_id == target_head
+        assert result.safety_checkpoint.saved_revision_id == current_head
+        restored = result.saved_revision
+        assert restored.kind == "branch_restore"
+        assert restored.parent_revision_id == current_head
+        restored_head = restored.revision_id
+        assert restored_head not in {current_head, target_head}
+        assert owned_hashes(repository, restored_head)[1] == historical[1]
+    finally:
+        runtime.repository._engine.dispose()
+
+    reopened = build_runtime(database_url=database_url)
+    try:
+        repository = reopened.repository
+        state = repository.get_branch_revision_state(branch_id=scope["branch_id"])
+        assert state.saved_revision.revision_id == restored_head
+        assert state.working_draft.status == "clean"
+        view = CalendarTourService(repository).inspect(**scope)
+        assert view["saved"] and view["sporting_saved"]
+        assert view["saved_head_revision_id"] == restored_head
+        assert view["state"]["week"]["week"] == 1
+        assert owned_hashes(repository, restored_head)[1] == historical[1]
+        assert owned_hashes(repository, target_head) == historical
+        assert owned_hashes(repository, current_head) == current
+    finally:
+        reopened.repository._engine.dispose()
 
 
 def _checked_matches(checkpoint):

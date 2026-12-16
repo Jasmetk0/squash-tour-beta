@@ -1,0 +1,191 @@
+{
+  "scope": "Read-only review of git show inputs using AST normalization, declared parameter expansion, shell argument parsing and pure Python in-memory adverse cases. No pytest runs, hosted CI or product execution. Synthetic identity comparisons only.",
+  "before": "c182227118371a375bfdcce02c161acd88858067",
+  "after": "5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df",
+  "tree": "8dccefbaea881b6d1fd8e0cb2ab7cfce1c31abbe",
+  "witness": {
+    "count": 5159,
+    "sha256": "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5",
+    "planned_skip_nodes": 5,
+    "reviewed_nested_inputs": 17
+  },
+  "preflight": {
+    "workflow": ".github/workflows/ci.yml",
+    "only_added_steps_or_paths": [
+      "tests/tools/test_fast_ci_checkout.py",
+      "tests/tools/test_fast_ci_scope.py"
+    ],
+    "mapped": {
+      "checkout": {
+        "retained_functions": 6,
+        "retained_parameters_or_singletons": 23,
+        "added_parameters_or_singletons": 5
+      },
+      "evidence": {
+        "retained_functions": 19,
+        "retained_parameters_or_singletons": 102,
+        "added_parameters_or_singletons": 5
+      },
+      "scope": {
+        "retained_functions": 13,
+        "retained_parameters_or_singletons": 77,
+        "added_parameters_or_singletons": 0
+      }
+    },
+    "original_functions": 38,
+    "new_functions": 40,
+    "prior_declared_rows": 202,
+    "new_declared_rows": 212,
+    "all_original_bodies_and_decorators_preserved": true,
+    "normalization": "Remove the additional require_preflight_suites() call. Inline junction_report for corrupt_skip. Ignore module prefix. Prior helpers and global assignments retain their original AST. The identical load helper is local to two modules.",
+    "inlined_other_helpers": {
+      "tools/pytest_telemetry.py": [
+        "require_complete_checkout"
+      ],
+      "tests/tools/test_selector_collection.py": [
+        "_reject_non_reusable"
+      ],
+      "tests/tools/test_pytest_telemetry.py": [
+        "check_failed_execution",
+        "check_linux_usage"
+      ]
+    },
+    "original_tests_ast_digest": "feb83ab37b5a8705378edc16c5b875994e11cd3782c147ca92badb0539c6c1ae",
+    "digest_method": "SHA-256 of sorted compact JSON keyed by top-level test name with location-free ast.dump of each original test.",
+    "prior_asserts": 85,
+    "new_distinct_asserts": 86,
+    "all_three_unmarked": true,
+    "wiring_probe": {
+      "original": "guard_passed",
+      "omitted_checkout": "guard_rejected",
+      "omitted_evidence": "guard_rejected",
+      "omitted_scope": "guard_not_dispatched"
+    }
+  },
+  "identity_regressions_absent_on_both_pins": {
+    "changed_identity_fields_rejected": 44,
+    "different_environments_rejected": 7,
+    "malformed_or_future_attempt_names_rejected": 8,
+    "invalid_partition_indices_or_partial_plan_rejected": 7,
+    "misplaced_subtests_rejected": 4,
+    "accepts_prior_matching_shard_for_partial_retry": true,
+    "newer_artifact_never_falls_back": true
+  },
+  "additional_rejections": {
+    "bool_partition_previously_accepted_as_index": [
+      false,
+      true
+    ],
+    "invalid_checkout_attempt_values": [
+      "None",
+      "True",
+      "False",
+      "1.0",
+      "0",
+      "-1",
+      "string 1"
+    ],
+    "invalid_sha_values_rejected": 6
+  },
+  "residuals": [
+    "At 5cf56e9 omitting the unmarked scope file also omits its own requirement. The independent check on fe02d14 closes this gap. See focused_fix.",
+    "The 5cf56e9 synthetic malformed matching IDs, CLI normalization and direct-constructor gaps are closed at aa30187. See identity_fix. These probes did not exercise a live GitHub run."
+  ],
+  "malformed_matching_run_ids_reproduced": [
+    "''",
+    "'0'",
+    "'01'",
+    "'other'"
+  ],
+  "process": {
+    "wall_s": 48.64571272299963,
+    "user_s": 1.5473979999999998,
+    "sys_s": 0.072795,
+    "peak_rss_kib": 37256
+  },
+  "focused_fix": {
+    "pin": "fe02d148dc188dc1c81b105c62803f0dc9df5661",
+    "tree": "7f746cc9e948d977d346b6d0ed549cba2ab86257",
+    "files_changed": [
+      "tests/tools/test_fast_ci_scope.py",
+      "tests/tools/test_fast_ci_preflight_wiring.py"
+    ],
+    "method": "Loaded the exact isolated wiring test at this pin. Supplied CI YAML from git show via an in-memory source, then one edited jobs map per scenario, parsed by the test’s own YAML loader. No edited workflow, shell command or product code executed.",
+    "original_yaml": "accepted",
+    "serialized_control": "accepted",
+    "owning_job": "focused-backend-contracts calls test-suite-preflight.yml focused",
+    "invoked_test": "tests/tools/test_fast_ci_preflight_wiring.py::test_focused_workflow_precedes_every_critical_shard",
+    "rejected": {
+      "remove tests/tools/test_run_pr_critical_shard.py": "AssertionError",
+      "remove tests/tools/test_pytest_telemetry.py": "AssertionError",
+      "remove tests/tools/test_verify_critical_matrix.py": "AssertionError",
+      "remove tests/tools/test_fast_ci_checkout.py": "AssertionError",
+      "remove tests/tools/test_fast_ci_evidence.py": "AssertionError",
+      "remove tests/tools/test_fast_ci_scope.py": "AssertionError",
+      "remove tests/application/test_ci_acceptance_phase_policy.py": "AssertionError",
+      "echo only": "AssertionError",
+      "echo python": "AssertionError",
+      "collect-only": "AssertionError",
+      "-k expression": "AssertionError",
+      "-m marker": "AssertionError",
+      "event changed": "AssertionError",
+      "paths swapped": "AssertionError",
+      "trailing success": "AssertionError",
+      "another command": "AssertionError",
+      "second line": "AssertionError",
+      "commented test": "AssertionError",
+      "path duplication": "AssertionError",
+      "different fail limit": "AssertionError",
+      "empty command": "AssertionError",
+      "omit step": "ValueError",
+      "duplicate step": "ValueError",
+      "after planner audit": "AssertionError",
+      "different step name": "ValueError",
+      "missing condition": "KeyError",
+      "different condition": "AssertionError",
+      "tolerate failures": "AssertionError",
+      "environment override": "AssertionError",
+      "shell override": "AssertionError",
+      "missing audit": "ValueError",
+      "duplicate audit": "ValueError"
+    },
+    "total_rejected": 32,
+    "scope": "All 77 scope checks retain their prior definitions and decorators. Removing a planner input now trips a separate job. The independent wiring job itself and its test must still be retained. Job-wide shell and environment overrides are outside these step-level checks."
+  },
+  "identity_fix": {
+    "pin": "aa301874c67e7e32e2f2e89ab025ae840f825852",
+    "tree": "84e655b7b4cbecbaf22fd1a1d481bfe0787ebeb2",
+    "prior_functions_unchanged": true,
+    "extra_checkout_parameters_or_singletons": 13,
+    "strict_cli_rejected_for_each_of_run_and_attempt": [
+      "",
+      "0",
+      "01",
+      "+1",
+      "-1",
+      " 1",
+      "1 ",
+      "1\n",
+      "1_0",
+      "１",
+      "other",
+      "١",
+      "1.0",
+      "00",
+      "1e1"
+    ],
+    "invalid_direct_id_rows_per_validator": 22,
+    "direct_invalid_proof_attempts_rejected": 7,
+    "bad_digest_inputs_rejected_across_head_base_checkout_lock": 24,
+    "repeat_identity_controls": {
+      "changed_identity_fields_rejected": 44,
+      "different_environments_rejected": 7,
+      "malformed_or_future_attempt_names_rejected": 8,
+      "invalid_partition_indices_or_partial_plan_rejected": 7,
+      "misplaced_subtests_rejected": 4,
+      "accepts_prior_matching_shard_for_partial_retry": true,
+      "newer_artifact_never_falls_back": true
+    },
+    "positive_control": "Canonical run, retry 2 and earlier valid partial retry accepted. Separate local schema v1 archive mode remains available."
+  }
+}

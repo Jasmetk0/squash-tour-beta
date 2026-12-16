@@ -371,9 +371,9 @@ class L5Runtime(L2Runtime):
                 raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         if header.get("sporting_branch_id", self.branch_id) != self.branch_id:
             raise G2IntegrityError("Revision belongs to another sporting Branch")
-        self._decode(rid, root, header)
+        self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
 
-    def _decode(self, rid, root, header):
+    def _decode(self, rid, root, header, *, expected_head):
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -483,9 +483,11 @@ class L5Runtime(L2Runtime):
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
             raise G2IntegrityError("Inconsistent native opening authority")
+        self.native_edition = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
-            validate_origin(self)
+
+            self.native_edition = validate_origin(self, expected_head=expected_head)
         self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
         if self.k27_enabled and self.source is not None:
             k27.mirror_prospects(self)
@@ -949,6 +951,15 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
+        if (
+            command.action == "create-edition"
+            and self.native_edition is not None
+            and command.data.get("edition_id") == self.native_edition.edition_id
+        ):
+            from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
+
+            if CalendarTourEdition.model_validate_json(u_text(command.data)) != self.native_edition:
+                raise ValueError("Edition differs from the frozen native Package")
         if command.action == "resolve-live-entry" and self.state.week.ordinal >= 1:
             self._check_head()
             return self._general_service(command)._prepare_from_context(

@@ -43,6 +43,8 @@ from beta_engine.domain.run_containers import (
 )
 from beta_engine.domain.run_packages import (
     AppliedPackageVersion,
+    CanonicalPackageDocument,
+    PackageType,
     RunPackageState,
     canonical_hash,
 )
@@ -52,9 +54,14 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalTourState,
     upgrade,
 )
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+
+
+EDITION_KIND = "calendar_tournament_edition.v2"
+EDITION_SCOPE = "native_tour_edition"
 
 
 class NativeSetup(FrozenInput):
@@ -92,37 +99,61 @@ class Opening:
     source = None
 
 
-def _snapshot(document, run_id, branch_id):
-    """The World adapter supplies one complete independent document, no patch or merge."""
-    if (
-        document.children
-        or not document.entities
-        or any(not entity.valid or entity.references for entity in document.entities)
-    ):
-        raise ValueError("Creation requires a complete self-contained World")
-    fingerprint = document.source_fingerprint
-    version = AppliedPackageVersion(
-        package_type=document.package_type,
-        package_id=document.package_id,
-        source_version=document.source_version,
-        source_fingerprint=fingerprint,
-        parent_source_fingerprint=document.parent_source_fingerprint,
-        document_explicit_scope=document.explicit_scope,
-        provenance=document.provenance,
-        applied_entity_ids=tuple(sorted(e.source_entity_id for e in document.entities)),
-    )
+def _snapshot(documents, run_id, branch_id):
+    """Freeze complete self-contained documents under one local identity allocator."""
+    versions, entities = [], []
+    for document in documents:
+        if (
+            document.children
+            or not document.entities
+            or any(not entity.valid or entity.references for entity in document.entities)
+        ):
+            raise ValueError("Native creation requires complete self-contained Packages")
+        fingerprint = document.source_fingerprint
+        versions.append(AppliedPackageVersion(
+            package_type=document.package_type,
+            package_id=document.package_id,
+            source_version=document.source_version,
+            source_fingerprint=fingerprint,
+            parent_source_fingerprint=document.parent_source_fingerprint,
+            document_explicit_scope=document.explicit_scope,
+            provenance=document.provenance,
+            applied_entity_ids=tuple(sorted(e.source_entity_id for e in document.entities)),
+        ))
+        for entity in document.entities:
+            entities.append(package_entity_snapshot(document, entity, fingerprint, len(entities) + 1))
     return RunPackageState(
-        run_id=run_id,
-        branch_id=branch_id,
-        package_versions=(version,),
-        entities=tuple(
-            package_entity_snapshot(document, entity, fingerprint, i)
-            for i, entity in enumerate(document.entities, 1)
-        ),
+        run_id=run_id, branch_id=branch_id, package_versions=tuple(versions), entities=tuple(entities),
     )
 
 
-def _identities(name, clock, setup, source):
+def _read_edition(entity, clock):
+    edition = CalendarTourEdition.model_validate_json(u_text(entity.payload))
+    if (
+        entity.entity_kind != EDITION_KIND
+        or entity.entity_schema_version != 2
+        or entity.scope != EDITION_SCOPE
+        or entity.source_entity_id != edition.edition_id
+        or edition.schema_version != EDITION_KIND
+        or not edition.ranked
+        or edition.main_entrant_count not in (4, 8)
+        or edition.week.calendar != clock
+        or edition.announcement_week.ordinal <= 0
+    ):
+        raise ValueError("Edition Package requires a future, ranked 4/8-player Main on the exact Run calendar")
+    return edition
+
+
+def _edition_evidence(package, edition):
+    return {
+        "package_id": package.package_id,
+        "source_fingerprint": package.source_fingerprint,
+        "edition_id": edition.edition_id,
+        "edition_fingerprint": edition.fingerprint,
+    }
+
+
+def _identities(name, clock, setup, source, edition_source):
     # Identical requests reproduce the same Run, independently of destination path.
     key = canonical_hash(
         {
@@ -131,18 +162,32 @@ def _identities(name, clock, setup, source):
             "calendar": clock.to_metadata(),
             "command": setup.model_dump(mode="json"),
             "world": source,
+            **({"edition_package": edition_source} if edition_source is not None else {}),
         }
     )
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation):
+def _prepare(name, clock, generation, edition_package):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
     document = adapter.build_document(generation.world_package_id)
     setup = NativeSetup(generation=generation)
-    run, branch, head = _identities(name, clock, setup, document.source_fingerprint)
-    packages = _snapshot(document, run, branch)
+    documents = [document]
+    edition_source = None
+    if edition_package is not None:
+        if (
+            edition_package.package_type != PackageType.CATEGORY
+            or edition_package.package_id == document.package_id
+            or edition_package.explicit_scope != (EDITION_SCOPE,)
+            or len(edition_package.entities) != 1
+        ):
+            raise ValueError("Provide one distinct Category Package with one native Tour Edition")
+        edition = _read_edition(edition_package.entities[0], clock)
+        edition_source = _edition_evidence(edition_package, edition)
+        documents.append(edition_package)
+    run, branch, head = _identities(name, clock, setup, document.source_fingerprint, edition_source)
+    packages = _snapshot(documents, run, branch)
     pool = RunCalendarInitialPoolPreviewService.preview_snapshot(adapter, packages, clock, generation)
     world = CalendarInitialWorldAdoptionService.build_population(run, branch, setup, pool)
     life = derive_calendar_bootstrap_lifecycle(world)
@@ -191,13 +236,17 @@ def _prepare(name, clock, generation):
         "checkpoint_fingerprint": cp.fingerprint,
         "opening_state_fingerprint": canonical_hash(state.model_dump(mode="json")),
     }
+    if edition_source is not None:
+        origin["edition_package"] = edition_source
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 
-def validate_origin(rt):
+def validate_origin(rt, *, expected_head):
     """Check the captured source and sporting owner without consulting the current registry."""
     origin = rt.summary["facts"]["native_creation"]
-    chain = rt.store.authenticated_lineage(rt.run_id, rt.pointer_id)
+    chain = rt.store.authenticated_lineage(rt.run_id, rt.pointer_id, expected_head=expected_head)
+    if not any((rid, root) == (rt.head_id, rt.head_root) for rid, root, _ in chain):
+        raise G2IntegrityError("Native revision is outside the authenticated Branch history")
     initial = chain[-1][2]
     if (
         initial["kind"] != NATIVE_CREATION
@@ -208,12 +257,29 @@ def validate_origin(rt):
         raise G2IntegrityError("Native opening differs from its authenticated root")
     root = rt.cp.competition_root
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
-    if not packages or len(packages.package_versions) != 1 or not rt.world:
+    if not packages or not 1 <= len(packages.package_versions) <= 2 or not rt.world:
         raise G2IntegrityError("Native creation requires one frozen World")
+    world_version, *edition_versions = packages.package_versions
+    if world_version.package_type != PackageType.WORLD or world_version.package_id != rt.world.world_package_id:
+        raise G2IntegrityError("Native creation World has foreign provenance")
+    edition = edition_source = None
+    if edition_versions:
+        version = edition_versions[0]
+        entities = [e for e in packages.entities if e.source_package_id == version.package_id]
+        if (
+            version.package_type != PackageType.CATEGORY
+            or version.document_explicit_scope != (EDITION_SCOPE,)
+            or len(entities) != 1
+            or entities[0].provenance != "package"
+            or entities[0].references
+            or version.applied_entity_ids != (entities[0].source_entity_id,)
+            or entities[0].content_fingerprint != entities[0].source_baseline_fingerprint
+        ):
+            raise G2IntegrityError("Native Edition Package has foreign provenance")
+        edition = _read_edition(entities[0], rt.clock)
+        edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
-    ids = _identities(
-        origin["display_name"], rt.clock, setup, packages.package_versions[0].source_fingerprint
-    )
+    ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (
         not isinstance(root, NativeSportingRoot)
         or ids != (rt.run_id, rt.branch_id, origin["revision_id"])
@@ -228,6 +294,7 @@ def validate_origin(rt):
         or root.week.calendar != rt.clock
         or origin["calendar"] != rt.clock.to_metadata()
         or origin["package_fingerprint"] != packages.fingerprint
+        or origin.get("edition_package") != edition_source
         or root.package_fingerprint != packages.fingerprint
         or origin["population_fingerprint"] != rt.world.fingerprint
         or root.source_initial_world_fingerprint != rt.world.fingerprint
@@ -247,6 +314,7 @@ def validate_origin(rt):
         raise G2IntegrityError("Native creation source mismatch")
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
+    return edition
 
 
 def _check_opening(rt, root, origin):
@@ -286,6 +354,7 @@ def create(
     clock: RunCalendar,
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
+    edition_package: CanonicalPackageDocument | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -296,7 +365,7 @@ def create(
 
     target = target.absolute()
     _require_unused_destination(target)
-    opening, origin = _prepare(name, clock, generation)
+    opening, origin = _prepare(name, clock, generation, edition_package)
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

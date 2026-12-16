@@ -11,6 +11,18 @@ failures and the difference between representative W52 and late FAX.
 The second FAX schedule, 25-season acceptance, reference Windows hardware,
 quality gates, release clearance and owner approval remain outstanding.
 
+# Phase 10B · natively created Gen II ranked tournament (candidate, 16 December 2026)
+
+Continues #2259 at `41a33dd113710d104c57c41f854c25b5fa1dbc5b`.
+The [native creation and sporting path](docs/GEN2_NATIVE_CREATION.md)
+supports a reviewed optional custom Edition Package and the shared Main-only
+application, draw, match, confirmation and ranking commands. The eight-player
+custom fixture covers W1 through W4, a three-match ranked tournament,
+process restart, ledger fork, Restore and independent replay.
+See the Phase 10B draft for exact-head checks and local lineage measurements.
+Reference seasons, general package composition and production creation remain
+outside the demonstrated boundary.
+
 # Phase 10 · native L5 creation (candidate, 16 December 2026)
 
 Based on #2254 at `637396937bc13b21decb34bd37add27c84869f6f`.

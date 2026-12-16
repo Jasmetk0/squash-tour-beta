@@ -141,6 +141,7 @@ def main():
     new.add_argument("--offset", type=int, default=1)
     new.add_argument("--year", type=int, default=2000)
     new.add_argument("--seasons", type=int, default=2)
+    new.add_argument("--edition-package", type=Path, help="Review one custom Main-only Edition Package JSON.")
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
@@ -268,18 +269,23 @@ def main():
         from beta_engine.application.run_calendar_initial_pool_preview_service import (
             RunCalendarInitialPoolPreviewRequest,
         )
+        from beta_engine.domain.run_packages import CanonicalPackageDocument
         from beta_engine.experiment_gen2.native_creation import create
 
         try:
+            edition_package = (
+                CanonicalPackageDocument.model_validate_json(args.edition_package.read_bytes())
+                if args.edition_package is not None else None
+            )
             result = create(
-                args.database, name=args.name, confirmation=args.confirm,
+                args.database, name=args.name, confirmation=args.confirm, edition_package=edition_package,
                 clock=RunCalendar(args.weeks, args.offset, args.year, args.seasons),
                 generation=RunCalendarInitialPoolPreviewRequest(
                     world_package_id=args.world, seed=args.seed, target_pool_size=args.players),
             )
         except FileExistsError as exc:
             parser.error(f"Choose an unused database path. Existing file: {exc}")
-        except (KeyError, ValueError) as exc:
+        except (KeyError, ValueError, OSError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
         return

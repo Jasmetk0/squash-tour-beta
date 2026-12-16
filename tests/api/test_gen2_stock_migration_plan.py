@@ -10,7 +10,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import copy_database
-from tests.api.test_calendar_tour_flow import inspect, setup
+from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
 from tests.api.test_gen2_admin_restore import _digest, _parity
 from tests.api.test_gen2_internal import TOUR, call, invoke, serve
 from tests.api.test_native_fork_public_continuation import fork
@@ -40,8 +40,23 @@ def test_stock_viewer_and_native_fork_migration_preflight(tmp_path, monkeypatch)
     )
     with ApiServer(database_url=f"sqlite:///{source}") as stock:
         repo, _ = setup(stock, RunCalendar(52, 1, 2030, 2), 8)
+        first = inspect(stock)
+        week = first["state"]["week"]
+        # Real v2 Edition creation lifts the initialized pre-global authority
+        # through production upgrade into v13/v5; no sporting slot is played.
+        execute(stock, command(first, "create-edition", name="global-format", data={
+            "schema_version": "calendar_tournament_edition.v2",
+            "simulation_seed": 891, "edition_id": "global-format", "name": "global-format",
+            "week": {**week, "week": 4}, "announcement_week": {**week, "week": 3},
+            "start_slot": 1, "main_entrant_count": 4, "ranked": True,
+            "validity_weeks": 52, "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
+        }))
+        save_tour(stock)
         initial = inspect(stock)
         start = initial["saved_head_revision_id"]
+        components = repo.get_branch_saved_revision(revision_id=start).payload["content"]
+        assert components["calendar_player_sporting_checkpoint"]["state"]["schema_version"] == "calendar_sporting_checkpoint.v13"
+        assert components["calendar_tour_authority"]["state"]["schema_version"] == "calendar_tour_authority.v5"
         # Real stock preview/confirmed creation; the native runtime overlay
         # has its own Saved owner, not a Gen II ledger-only pointer.
         created = fork(stock, start, name="Stock alternative")

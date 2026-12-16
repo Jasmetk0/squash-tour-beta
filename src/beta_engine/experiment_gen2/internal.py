@@ -214,6 +214,8 @@ def main():
             command.add_argument("--" + option, required=True)
     for command in (inspect_chain, execute_chain, execute_slot, execute_week, save_chain):
         command.add_argument("--expected-tail", required=True)
+    for command in (prepare_chain, prepare_slot, prepare_week):
+        command.add_argument("--expected-tail", default="0" * 64)
     for command in (prepare_chain, execute_chain, prepare_slot, execute_slot, prepare_week, execute_week):
         command.add_argument("--command-file", type=Path, required=True)
     save_chain.add_argument("--expected-draft-version", type=int, required=True)
@@ -357,17 +359,20 @@ def main():
         if args.action == "inspect-native-chain":
             report = inspect_native_chain(args.database, expected_tail=args.expected_tail, **scope)
         elif args.action == "prepare-native-chain-next-match":
-            report = prepare_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"), **scope)
+            report = prepare_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                      expected_tail=args.expected_tail, **scope)
         elif args.action == "execute-native-chain-next-match":
             report = execute_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
                                                      expected_tail=args.expected_tail, **scope)
         elif args.action == "prepare-native-chain-next-slot":
-            report = prepare_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"), **scope)
+            report = prepare_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                      expected_tail=args.expected_tail, **scope)
         elif args.action == "execute-native-chain-next-slot":
             report = execute_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
                                                     expected_tail=args.expected_tail, **scope)
         elif args.action == "prepare-native-chain-week-command":
-            report = prepare_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"), **scope)
+            report = prepare_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                      expected_tail=args.expected_tail, **scope)
         elif args.action == "execute-native-chain-week-command":
             report = execute_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
                                                        expected_tail=args.expected_tail, **scope)

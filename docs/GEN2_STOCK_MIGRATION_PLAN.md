@@ -261,11 +261,27 @@ Authenticate each request with the Bearer capability, inspect for a reviewed
 snapshot, and send that snapshot in X-Gen2-Snapshot on preview, Execute, Save and
 Restore preflight/confirmation. Preview/Execute retain the actual stock sporting
 result contract; snapshot/Save/Restore are explicitly typed scoped receipts,
-not the ordinary full Admin or Viewer wire DTO. Exactly one dirty command, no
-Viewer change, task or season transition. Save and Restore allocate fresh IDs
+not the ordinary full Admin or Viewer wire DTO. No Viewer change, task or season transition. Save and Restore allocate fresh IDs
 on the server; independent oracle translates these generated identities before
 checking the canonical stock hash. No local browser mount, proxy/public
 exposure, ordinary L5 decoder, shared/unreachable ancestor or pre-migration
 history is implied. Local directory must be trusted; replace-file and stale
 external writer checks require explicit reopen with externally retained pins.
 This cold semantic replay pilot is not a FAX latency or release claim.
+
+
+### Scoped native fork multi-command Working Draft candidate
+
+The typed chain now accepts reviewed next-match/next-slot continuation against
+the exact same immutable Saved HEAD and externally pinned pending tail. Each
+confirmed step is independently replayed against the preceding derived runtime,
+with the stock dirty-state gate on result/ordinary-week transitions. A single
+Save consumes all ordered pending entries and binds the final input draft
+version and Tour fingerprint. A multi-step header explicitly binds its ordered
+confirmed-step digests and the final chain link; the original single-command
+header format and cold replay remain unchanged. The local HTTP snapshot covers
+the current tail/version; a prior snapshot may only recover the exact most
+recent Execute result, not append a new command. Older receipt recovery,
+lost Save/Restore response recovery and broader product inspection remain
+separate. Generated stock HTTP parity, wrong-tail/forged-event rejection,
+cold restart and a single immutable Save are the intended focused gates.

@@ -305,14 +305,14 @@ def _fork_command_inputs(head, records, manifest):
     return current, version, sources
 
 
-def _prepare_next_match(head, current, version, sources, command):
+def _prepare_next_match(head, current, version, sources, command, *, is_saved=True):
     from beta_engine.application.native_fork_runtime_reducer import prepare_command
 
     if command.action != "next-match":
         raise ValueError("Staged fork preparation supports only next-match")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
-        current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=True)
+        current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=is_saved)
     if (candidate.run_id, candidate.branch_id, candidate.baseline, candidate.root_saved_revision_id,
             candidate.journal) != (current.run_id, current.branch_id, current.baseline,
                                    current.root_saved_revision_id, current.journal):

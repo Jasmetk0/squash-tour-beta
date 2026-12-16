@@ -143,19 +143,19 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
         return canonical_hash([
             "gen2_native_fork_snapshot.v1", run_id, branch_id, expected_head, expected_content_hash,
             expected_root, current["saved_head"], current["saved_root"],
-            GENESIS if before_execute else current["draft_link"],
+            current.get("previous_draft_link", GENESIS) if before_execute else current["draft_link"],
             current["draft_version"] - int(before_execute),
         ])
 
     def check_position(request, *, execute_retry=False):
         tokens = request.headers.getlist("x-gen2-snapshot")
         if tokens == [snapshot()]:
-            return
+            return False
         # A lost Execute response can be retried only against the exact
         # currently pinned dirty row. The writer compares the full request.
         if (execute_retry and current["draft_link"] != GENESIS
                 and tokens == [snapshot(before_execute=True)]):
-            return
+            return True
         raise conflict(ValueError("Native fork snapshot changed; inspect it again"))
 
     def read_report():
@@ -187,23 +187,21 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):
         check_position(request)
-        if current["draft_link"] != GENESIS:
-            raise conflict(ValueError("Save the confirmed Working Draft first"))
         operation = choose(_PREPARE, payload.action)
-        prepared = _safe_call(operation, path, payload.model_dump_json(), **anchor())
+        prepared = _safe_call(operation, path, payload.model_dump_json(), expected_tail=current["draft_link"], **anchor())
         return prepared["preview"]
 
     @app.post(prefix + "/execute", status_code=201)
     async def execute(request: Request, payload: NativeForkCommit):
         nonlocal current
-        check_position(request, execute_retry=True)
+        retry_only = check_position(request, execute_retry=True)
         if not payload.explicit_confirmation:
             raise conflict(ValueError("Execute requires explicit confirmation"))
         operation = choose(_EXECUTE, payload.command.action)
         # Unlike a CLI retry with only GENESIS, this process may not silently
         # acknowledge a draft created by another writer since startup.
         current = _safe_call(operation, path, payload.model_dump_json(), expected_tail=current["draft_link"],
-                             permit_genesis_retry=False, **anchor())
+                             permit_genesis_retry=False, allow_append=not retry_only, **anchor())
         return current["result"]
 
     @app.post(prefix + "/save", status_code=201)

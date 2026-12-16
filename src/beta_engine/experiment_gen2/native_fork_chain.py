@@ -7,18 +7,20 @@ current externally reviewed HEAD/root and pending tail are mandatory.
 No ordinary L5 decoder, product HTTP, Viewer switch or source epoch change.
 """
 from contextlib import closing
+from functools import partial
+import json
 from pathlib import Path
 import os
 
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import prepare_command
 from beta_engine.experiment_gen2.l5store import (
-    NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE, L5Store,
+    NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE, L5Store, digest_text,
 )
 from beta_engine.experiment_gen2.ledger import (
     GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text,
 )
-from beta_engine.experiment_gen2.native_fork_draft import _base, _confirmed, _report, _row
+from beta_engine.experiment_gen2.native_fork_draft import DRAFT_SCHEMA, _base, _confirmed, _report, _row
 from beta_engine.experiment_gen2.native_fork_restore import CHECKPOINT_SCHEMA, _build_restore
 from beta_engine.experiment_gen2.native_fork_saved import (
     AUDIT_SCHEMA, _ReadOnlyProofSink, _build_saved, _require_new_identity,
@@ -30,14 +32,14 @@ from beta_engine.experiment_gen2.native_fork_staging import (
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
 
-def _prepare_reviewed_command(head, current, version, sources, command):
+def _prepare_reviewed_command(head, current, version, sources, command, *, is_saved=True):
     if command.action == "next-match":
-        return _prepare_next_match(head, current, version, sources, command)
+        return _prepare_next_match(head, current, version, sources, command, is_saved=is_saved)
     if command.action not in {"next-slot", "confirm-result", "transition"}:
         raise ValueError("Native chain command is outside the reviewed sporting scope")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
-        current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=True)
+        current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=is_saved)
     if (candidate.run_id, candidate.branch_id, candidate.baseline, candidate.root_saved_revision_id,
             candidate.journal) != (current.run_id, current.branch_id, current.baseline,
                                    current.root_saved_revision_id, current.journal):
@@ -103,6 +105,80 @@ def _restore_review(state, prior, history, target_saved_head, origin):
             "target_root": target[5], "draft_id": origin["draft_id"]}
 
 
+# Preserve the original single-command header byte-for-byte. The new variant
+# explicitly binds the ordered canonical confirmed-step blobs and their final
+# hash-chain link, never an aggregate runtime supplied by the caller.
+MULTI_STEP_SCHEMA = "g2.l5.native_fork_confirmed_steps.v1"
+
+
+def _after_pending(state, signed, count):
+    head, current, version, sources, header, root = state
+    return head, signed if count else current, version + count, sources, header, root
+
+
+def _replay_steps(state, events):
+    head, _, _, _, _, root = state
+    tail, signed, steps = GENESIS, None, []
+    for seq, event in enumerate(events, 1):
+        if not isinstance(event, dict) or event.get("schema_version") != DRAFT_SCHEMA:
+            raise G2IntegrityError("Native continuation confirmed step schema differs")
+        request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
+        observed, signed = _confirmed(_after_pending(state, signed, seq - 1), request,
+                                      prepare=partial(_prepare_reviewed_command, is_saved=seq == 1))
+        if observed != event:
+            raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
+        tail = draft_link_of(head.run_id, head.branch_id, root, tail, seq, sha(u_text(event)))
+        steps.append((tail, event))
+    return steps, signed
+
+
+def _pending_chain(store, state, *, expected_tail, retry=False):
+    head, _, _, _, _, root = state
+    rows = store.db.execute(
+        "SELECT seq,base_root,parent_link,link,body FROM l5_drafts WHERE branch_id=? ORDER BY seq",
+        (head.branch_id,)).fetchall()
+    # Existing zero/one-row format and its precise legacy retry/errors.
+    if len(rows) <= 1:
+        tail, event, signed = _row(store, state, expected_tail=expected_tail, retry=retry,
+                                   prepare=_prepare_reviewed_command)
+        return ([] if event is None else [(tail, event)]), signed
+    if expected_tail != rows[-1][3]:
+        raise G2ConflictError("Native draft tail differs from external review anchor")
+    parent, events = GENESIS, []
+    for position, (seq, base_root, parent_link, link, raw) in enumerate(rows, 1):
+        raw = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+        if ((seq, base_root, parent_link) != (position, root, parent)
+                or draft_link_of(head.run_id, head.branch_id, root, parent, position, sha(raw)) != link):
+            raise G2IntegrityError("Native draft journal does not authenticate against Saved HEAD")
+        event = json.loads(raw)
+        if not isinstance(event, dict) or u_text(event) != raw or event.get("schema_version") != DRAFT_SCHEMA:
+            raise G2IntegrityError("Native draft journal is not canonical")
+        events.append(event)
+        parent = link
+    steps, signed = _replay_steps(state, events)
+    if [link for link, _ in steps] != [row[3] for row in rows]:
+        raise G2IntegrityError("Native draft chain differs from semantic replay")
+    return steps, signed
+
+
+def _build_chain_saved(sink, state, steps, signed, *, revision_id, audit_event_id, viewer, migration_root):
+    tail, event = steps[-1]
+    count = len(steps)
+    # The stock Save summary binds the final dirty version. The legacy builder
+    # computes version + 1 and version + 2; supply the version before the last
+    # Execute, without modifying the original immutable HEAD/root.
+    adjusted = _after_pending(state, state[1], count - 1)
+    header, report = _build_saved(
+        sink, adjusted, event, signed, revision_id=revision_id, audit_event_id=audit_event_id,
+        tail=tail, viewer=viewer, migration_root=migration_root)
+    if count > 1:
+        del header["confirmed_step"]
+        header["confirmed_draft_schema"] = MULTI_STEP_SCHEMA
+        header["confirmed_steps"] = [sink.put_blob(u_text(value)) for _, value in steps]
+        report["saved_root"] = digest_text(u_text(header))
+    return header, report
+
+
 def _chain(store, scope, expected_current_head, expected_current_root):
     db = store.db
     run_id, branch = scope["run_id"], scope["branch_id"]
@@ -153,17 +229,22 @@ def _chain(store, scope, expected_current_head, expected_current_root):
         _require_new_identity(store, scope, rid)
         sink = _ReadOnlyProofSink(store)
         if header["kind"] == NATIVE_FORK_SAVED:
-            event = store.get_json(header["confirmed_step"])
-            request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-            observed, signed = _confirmed(state, request, prepare=_prepare_reviewed_command)
-            if observed != event:
-                raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
-            tail = draft_link_of(run_id, branch, parent_root, GENESIS, 1, sha(u_text(event)))
-            if tail != header["confirmed_draft_link"]:
+            if "confirmed_steps" in header:
+                digests = header["confirmed_steps"]
+                if (header.get("confirmed_draft_schema") != MULTI_STEP_SCHEMA
+                        or not isinstance(digests, list) or len(digests) < 2
+                        or any(not isinstance(digest, str) or len(digest) != 64 for digest in digests)
+                        or "confirmed_step" in header):
+                    raise G2IntegrityError("Native continuation Saved step sequence is malformed")
+                events = [store.get_json(digest) for digest in digests]
+            else:
+                events = [store.get_json(header["confirmed_step"])]
+            steps, signed = _replay_steps(state, events)
+            if steps[-1][0] != header["confirmed_draft_link"]:
                 raise G2IntegrityError("Native continuation Saved draft link differs from replay")
-            expected, report = _build_saved(
-                sink, state, observed, signed, revision_id=rid, audit_event_id=header["audit_event_id"],
-                tail=tail, viewer=header["viewer_branch_id"], migration_root=migration_root)
+            expected, report = _build_chain_saved(
+                sink, state, steps, signed, revision_id=rid, audit_event_id=header["audit_event_id"],
+                viewer=header["viewer_branch_id"], migration_root=migration_root)
         else:
             review = _restore_review(state, report, history, header["target_revision_id"], origin)
             target = history[header["target_revision_id"]]
@@ -191,12 +272,17 @@ def _chain(store, scope, expected_current_head, expected_current_root):
     return state, report, history, origin
 
 
-def _draft_report(state, report, tail, event):
-    if event is None:
+def _draft_report(state, report, steps):
+    if not steps:
         return {**report, "verified_revisions": state[4]["sequence"]}
-    return {**_report(state, tail, event), "saved_root": state[5],
-            "migration_root": report["migration_root"], "viewer_branch_id": report["viewer_branch_id"],
-            "verified_revisions": state[4]["sequence"]}
+    tail, event = steps[-1]
+    result = {**_report(state, tail, event), "saved_root": state[5],
+              "migration_root": report["migration_root"], "viewer_branch_id": report["viewer_branch_id"],
+              "verified_revisions": state[4]["sequence"]}
+    if len(steps) > 1:
+        result.update(draft_version=state[2] + len(steps), pending_steps=len(steps),
+                      previous_draft_link=steps[-2][0])
+    return result
 
 
 def _file_identity(path):
@@ -227,27 +313,31 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
-        tail, event, _ = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_command)
+        steps, _ = _pending_chain(store, state, expected_tail=expected_tail)
         store.assert_same_file()
-        return _draft_report(state, report, tail, event)
+        return _draft_report(state, report, steps)
 
 
 def _prepare_native_chain(path, command_json, *, required_action, expected_current_head, expected_current_root,
-                          expected_file_identity=None, **scope):
+                          expected_tail=GENESIS, expected_file_identity=None, **scope):
     command = CalendarTourCommand.model_validate_json(command_json)
     if command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
-        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
-        previous, current, version, sources, _, _ = state
-        preview, candidate, result, matches = _prepare_reviewed_command(previous, current, version, sources, command)
+        steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
+        previous, current, version, sources, _, _ = _after_pending(state, signed, len(steps))
+        preview, candidate, result, matches = _prepare_reviewed_command(
+            previous, current, version, sources, command, is_saved=not steps)
         store.assert_same_file()
-        return {"playable": False, "persisted": False, "saved_head": previous.revision_id,
-                "saved_root": report["saved_root"], "clean_draft_version": version, "preview": preview,
-                "result": result, "candidate_checkpoint_fingerprint": candidate.checkpoint_fingerprint,
-                "candidate_runtime_fingerprint": candidate.fingerprint, "matches": matches}
+        output = {"playable": False, "persisted": False, "saved_head": previous.revision_id,
+                  "saved_root": report["saved_root"], "clean_draft_version": state[2], "preview": preview,
+                  "result": result, "candidate_checkpoint_fingerprint": candidate.checkpoint_fingerprint,
+                  "candidate_runtime_fingerprint": candidate.fingerprint, "matches": matches}
+        if steps:
+            output["draft_version"] = version
+        return output
 
 
 def prepare_native_chain_next_match(path, command_json, **scope):
@@ -264,7 +354,7 @@ def prepare_native_chain_week_command(path, command_json, **scope):
 
 
 def _execute_native_chain(path, request_json, *, required_action, expected_current_head, expected_current_root,
-                          expected_tail, expected_file_identity=None, permit_genesis_retry=True, **scope):
+                          expected_tail, expected_file_identity=None, permit_genesis_retry=True, allow_append=True, **scope):
     request = CalendarTourCommit.model_validate_json(request_json)
     if request.command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
@@ -275,22 +365,27 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
             store.assert_same_file()
             state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, _, _, _, parent_root = state
-            tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=permit_genesis_retry,
-                                          prepare=_prepare_reviewed_command)
-            if existing is not None:
-                if existing["request"] != request.model_dump(mode="json"):
-                    raise G2ConflictError("Native continuation pending command conflicts")
-                output = _draft_report(state, report, tail, existing)
+            steps, signed = _pending_chain(store, state, expected_tail=expected_tail, retry=permit_genesis_retry)
+            parent = steps[-1][0] if steps else GENESIS
+            if steps and steps[-1][1]["request"] == request.model_dump(mode="json"):
+                output = _draft_report(state, report, steps)
+                store.assert_same_file()
                 db.execute("COMMIT")
                 return output
-            event, _ = _confirmed(state, request, prepare=_prepare_reviewed_command)
+            if not allow_append or expected_tail != parent:
+                raise G2ConflictError("Native continuation pending command conflicts")
+            if any(event["request"]["command"]["command_id"] == request.command.command_id for _, event in steps):
+                raise G2ConflictError("Native continuation command ID already belongs to a pending step")
+            event, _ = _confirmed(_after_pending(state, signed, len(steps)), request,
+                                  prepare=partial(_prepare_reviewed_command, is_saved=not steps))
             raw = u_text(event)
-            link = draft_link_of(previous.run_id, previous.branch_id, parent_root, GENESIS, 1, sha(raw))
+            seq = len(steps) + 1
+            link = draft_link_of(previous.run_id, previous.branch_id, parent_root, parent, seq, sha(raw))
             db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
-                       (previous.branch_id, 1, parent_root, GENESIS, link, raw.encode("utf-8")))
+                       (previous.branch_id, seq, parent_root, parent, link, raw.encode("utf-8")))
             _fault("native_chain_draft_before_commit")
             store.assert_same_file()
-            output = _draft_report(state, report, link, event)
+            output = _draft_report(state, report, [*steps, (link, event)])
             db.execute("COMMIT")
             return output
         except BaseException:
@@ -322,11 +417,11 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             store.assert_same_file()
             state, prior, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, version, _, _, parent_root = state
-            tail, event, signed = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_command)
-            if event is None:
+            steps, signed = _pending_chain(store, state, expected_tail=expected_tail)
+            if not steps:
                 raise G2ConflictError("Native continuation Save requires a confirmed Working Draft")
-            if (type(expected_draft_version) is not int or expected_draft_version != version + 1
-                    or expected_tour_fingerprint != event["tour_fingerprint"]):
+            if (type(expected_draft_version) is not int or expected_draft_version != version + len(steps)
+                    or expected_tour_fingerprint != steps[-1][1]["tour_fingerprint"]):
                 raise G2ConflictError("Native continuation Save review is stale")
             _require_new_identity(store, scope, revision_id)
             if store.revision_root(revision_id) is not None:
@@ -334,9 +429,9 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             db.execute(AUDIT_SCHEMA)
             if db.execute("SELECT 1 FROM l5_native_fork_audit WHERE audit_event_id=?", (audit_event_id,)).fetchone():
                 raise G2ConflictError("Native continuation Save audit ID is already in history")
-            header, report = _build_saved(
-                store, state, event, signed, revision_id=revision_id, audit_event_id=audit_event_id,
-                tail=tail, viewer=expected_viewer_branch_id, migration_root=prior["migration_root"])
+            header, report = _build_chain_saved(
+                store, state, steps, signed, revision_id=revision_id, audit_event_id=audit_event_id,
+                viewer=expected_viewer_branch_id, migration_root=prior["migration_root"])
             db.execute("INSERT INTO l5_native_fork_audit VALUES (?,?,?,?,?)",
                        (audit_event_id, previous.run_id, previous.branch_id, revision_id, header["audit_root"]))
             root = store.put_revision(header)
@@ -345,9 +440,9 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             store.move_branch(previous.run_id, previous.branch_id, revision_id, root,
                               expected=(previous.revision_id, parent_root))
             deleted = db.execute(
-                "DELETE FROM l5_drafts WHERE branch_id=? AND seq=1 AND base_root=? AND parent_link=? AND link=?",
-                (previous.branch_id, parent_root, GENESIS, tail))
-            if deleted.rowcount != 1:
+                "DELETE FROM l5_drafts WHERE branch_id=? AND base_root=?",
+                (previous.branch_id, parent_root))
+            if deleted.rowcount != len(steps):
                 raise G2ConflictError("Native continuation draft changed before Save")
             _fault("native_chain_save_before_commit")
             store.assert_same_file()
@@ -364,7 +459,7 @@ def preview_native_chain_restore(path, *, expected_current_head, expected_curren
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
-        _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
+        _pending_chain(store, state, expected_tail=GENESIS)
         review = _restore_review(state, prior, history, target_saved_head, origin)
         store.assert_same_file()
         return review
@@ -381,7 +476,7 @@ def restore_native_chain(path, *, expected_current_head, expected_current_root, 
         try:
             store.assert_same_file()
             state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
-            _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
+            _pending_chain(store, state, expected_tail=GENESIS)
             review = _restore_review(state, prior, history, target_saved_head, origin)
             if (type(expected_draft_version) is not int or expected_draft_version != review["draft_version"]
                     or expected_current_viewer_branch_id != review["current_viewer_branch_id"]):

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import select, text
 
+from beta_engine.application.native_fork_player_attributes import player_attribute_save_audit
 from beta_engine.application.native_fork_runtime_reducer import (
     prepare_command,
     source_inputs,
@@ -495,7 +496,7 @@ class NativeForkRuntimeService:
         ):
             session.execute(text("BEGIN IMMEDIATE"))
             ctx = self._context(session, run_id, branch_id)
-            run, _branch, previous, draft, _signed, current = ctx[:6]
+            run, _branch, previous, draft, signed, current = ctx[:6]
             if (
                 kwargs.get("expected_saved_head_revision_id") is not None
                 and previous.revision_id != kwargs["expected_saved_head_revision_id"]
@@ -542,6 +543,7 @@ class NativeForkRuntimeService:
                     "runtime_fingerprint": current.fingerprint,
                     "input_draft_version": expected_draft_version,
                     "input_tour_fingerprint": expected_calendar_tour_fingerprint,
+                    **player_attribute_save_audit(signed, current),
                 },
             )
             working = self.repository._viewer_branch_working_draft_in_session(

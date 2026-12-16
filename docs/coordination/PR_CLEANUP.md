@@ -39,7 +39,7 @@ Source files and titles were inspected; these are explicitly bounded diagnostic 
 
 ## Batch B1 — metadata closure candidates after the 16 December follow-up
 
-Rechecked all 12 Batch B exact heads, current open status, direct open base dependants, review submissions and inline threads. No direct open dependant or inline thread returned. Eleven had no review submission; #2162 has reviews and remains on hold. Looked up artifacts on 28 distinct linked runs, including the separately triggered diagnostics and result comments: only #2162-related FAX runs returned live artifacts (see [retention](FAX_RETENTION.md)). Looked at the source test files, not only their names. The following eight can be proposed for owner-approved **metadata closure**, with original branches, scripts, PR discussions and measured results retained; none is proposed for merging.
+Rechecked all 12 Batch B exact heads, current open status, direct open base dependants, review submissions and inline threads. No direct open dependant or inline thread returned. Eleven had no review submission; #2162 has reviews and remains on hold. Looked up artifacts on 29 distinct linked runs, including the separately triggered diagnostics and result comments: only #2162-related FAX runs returned live artifacts (see [retention](FAX_RETENTION.md)). Looked at the source test files, not only their names. The following eight can be proposed for owner-approved **metadata closure**, with original branches, scripts, PR discussions and measured results retained; none is proposed for merging.
 
 | PR | Evidence retained and reason for disposition |
 | --- | --- |

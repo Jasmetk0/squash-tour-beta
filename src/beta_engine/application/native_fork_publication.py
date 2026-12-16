@@ -51,6 +51,17 @@ def publication_inputs(repository, session, revision):
     return state, world
 
 
+def current_fork_saved_ranking(tour):
+    """The latest authenticated publication on the active clock of a Saved fork."""
+    ranking = tour.rankings[-1]
+    if (ranking.run_id, ranking.branch_id) != (tour.run_id, tour.branch_id):
+        raise ValueError("Saved native ranking belongs to another Run/Branch")
+    ordinal = tour.week.calendar.ordinal(ranking.week.season_index, ranking.week.week)
+    if ordinal > tour.week.ordinal:
+        raise ValueError("Saved native ranking belongs to a future week")
+    return ranking, ordinal
+
+
 def _publication_world(runtime, sources, payload):
     world = SimpleNamespace(
         run_id=runtime.run_id,

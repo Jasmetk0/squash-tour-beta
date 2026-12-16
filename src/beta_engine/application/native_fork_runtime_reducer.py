@@ -3,6 +3,10 @@
 from types import SimpleNamespace
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.native_fork_player_attributes import (
+    SET_PLAYER_ATTRIBUTE,
+    prepare_player_attribute,
+)
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.native_fork_runtime import (
     ForkCompetitionView,
@@ -551,7 +555,10 @@ def prepare_command(runtime, command, sources, *, saved_head, draft_version, is_
             for a in runtime.tour.editions
         ):
             raise ValueError("Complete the nearest earlier mandatory Edition first")
-    if command.action in {"transition", "season-transition"}:
+    if command.action == SET_PLAYER_ATTRIBUTE:
+        players, result = prepare_player_attribute(cp, command)
+        candidate = cohere(runtime, players=players)
+    elif command.action in {"transition", "season-transition"}:
         if command.data or command.edition_id:
             raise ValueError("Unexpected transition inputs")
         candidate, result = _advance(runtime, command, sources)

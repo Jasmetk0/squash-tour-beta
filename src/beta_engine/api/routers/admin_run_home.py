@@ -22,7 +22,9 @@ from beta_engine.application.run_saved_tour_read_model import (
 )
 from beta_engine.application.saved_player_match_detail import (SavedPlayerMatchDetail, resolve_saved_player_match_detail)
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
-from beta_engine.application.saved_player_profile import (SavedPlayerProfile, resolve_saved_player_profile)
+from beta_engine.application.saved_player_profile import (
+    SavedPlayerProfile, resolve_native_fork_saved_player_profile, resolve_saved_player_profile,
+)
 from beta_engine.application.saved_players_inventory import (
     SavedPlayersInventory, SavedPlayersInventoryQuery,
     resolve_native_fork_players_inventory, resolve_saved_players_inventory,
@@ -375,20 +377,28 @@ def get_saved_player_profile(
     if not player_id or len(player_id) > 128 or player_id.strip() != player_id:
         raise HTTPException(status_code=422, detail="Invalid player identifier")
     try:
-        revision, identities = _read_saved_identity_context(
-            runtime.repository, run_id, branch_id, (player_id,),
-        )
-        return resolve_saved_player_profile(
-            run_id=run_id, branch_id=branch_id,
-            saved_revision_id=revision.revision_id,
-            player_id=player_id, identities=identities,
-            ranking=load_saved_ranking_component(
-                revision.payload, run_id=run_id, branch_id=branch_id,
-            ),
-            packages=load_saved_run_package_state(
-                revision.payload, run_id=run_id, branch_id=branch_id,
-            ),
-        )
+        repository = runtime.repository
+        with _saved_player_revision_context(repository, run_id, branch_id) as (session, revision):
+            if revision.payload_schema_version == SAVED_SCHEMA:
+                from beta_engine.application.native_fork_publication import publication_inputs
+
+                state, world = publication_inputs(repository, session, revision)
+                if (state.run_id, state.branch_id) != (run_id, branch_id):
+                    raise ValueError("Native player summary belongs to another Saved Run/Branch")
+                return resolve_native_fork_saved_player_profile(
+                    state, world, player_id, saved_revision_id=revision.revision_id,
+                )
+            return resolve_saved_player_profile(
+                run_id=run_id, branch_id=branch_id,
+                saved_revision_id=revision.revision_id,
+                player_id=player_id, identities=_identity_sources(repository, session, revision, (player_id,)),
+                ranking=load_saved_ranking_component(
+                    revision.payload, run_id=run_id, branch_id=branch_id,
+                ),
+                packages=load_saved_run_package_state(
+                    revision.payload, run_id=run_id, branch_id=branch_id,
+                ),
+            )
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

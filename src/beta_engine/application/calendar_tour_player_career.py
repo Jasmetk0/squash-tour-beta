@@ -50,6 +50,21 @@ def _played_by_edition(state):
     return played
 
 
+def saved_player_edition_awards(state, player_id, *, as_of):
+    """Yield each confirmed result for a player in native Saved chronology."""
+    played = _played_by_edition(state)
+    for authority in sorted(state.editions, key=lambda a: (a.edition.week.ordinal, a.edition.edition_id)):
+        item = authority.edition
+        if not authority.result_confirmed or item.week.ordinal > as_of:
+            continue
+        record = played.get(item.edition_id)
+        if not record or record.get("fingerprint") != authority.tournament_fingerprint:
+            raise ValueError("Career Edition lacks authenticated played evidence")
+        award = next((a for a in record["prepared_awards"] if a["player_id"] == player_id), None)
+        if award is not None:
+            yield authority, award
+
+
 def _turn_pro(state, world, player_id, as_of):
     """(week, source) of the player's entry among professionals, or None."""
     if world.initial_turn_pro is not None:
@@ -110,20 +125,10 @@ def native_player_career(state, world, player_id, *, as_of_ordinal=None):
             "source": entry_source,
         })
 
-    # Edition results: only confirmed, authenticated, already played Editions.
-    played = _played_by_edition(state)
     titles = finals = appearances = 0
     first_title = None
-    for authority in sorted(state.editions, key=lambda a: (a.edition.week.ordinal, a.edition.edition_id)):
+    for authority, award in saved_player_edition_awards(state, player_id, as_of=as_of):
         item = authority.edition
-        if not authority.result_confirmed or item.week.ordinal > as_of:
-            continue
-        record = played.get(item.edition_id)
-        if not record or record.get("fingerprint") != authority.tournament_fingerprint:
-            raise ValueError("Career Edition lacks authenticated played evidence")
-        award = next((a for a in record["prepared_awards"] if a["player_id"] == player_id), None)
-        if award is None:
-            continue
         appearances += 1
         stage = award["reached_stage"]
         entry = {

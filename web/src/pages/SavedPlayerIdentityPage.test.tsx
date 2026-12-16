@@ -4,11 +4,17 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SavedPlayerIdentityPage } from './SavedPlayerIdentityPage'
 
-const api=vi.hoisted(()=>({getSavedPlayerProfile:vi.fn()}))
-const context=vi.hoisted(()=>({time:{mode:'present',viewCheckpointId:null},language:'en'}))
+const api=vi.hoisted(()=>({
+  getSavedPlayerProfile:vi.fn(), getSavedPlayerSportingProfile:vi.fn(),
+  getHistoricalSavedPlayerSportingProfile:vi.fn(), listSavedRevisionHistory:vi.fn(),
+}))
+const context=vi.hoisted(()=>({time:{mode:'present',viewCheckpointId:null},language:'en',fork:false}))
 vi.mock('../api/client',()=>({...api,ApiError:class ApiError extends Error{}}))
 vi.mock('../admin/AdminBranchContext',()=>({useAdminBranch:()=>({
-  selectedBranch:{run_id:'run-a',branch_id:'branch-a',saved_head_revision_id:'head-a'},
+  selectedBranch:{
+    run_id:'run-a',branch_id:'branch-a',saved_head_revision_id:'head-a',
+    status:'active',read_only:false,forked_from_branch_id:context.fork?'original':null,
+  },
   isLoading:false,error:null
 })}))
 vi.mock('../admin/AdminTimeContext',()=>({useAdminTime:()=>context.time}))
@@ -32,28 +38,111 @@ const profile={
   ranking_status:'unpublished',ranking_week_ordinal:null,rank:null,points:null,
   titles:0,final_appearances:0,total_tournament_results:0,tournament_results:[]
 }
-describe('Saved player three-tab profile',()=>{
-  beforeEach(()=>{vi.clearAllMocks();context.time.mode='present';context.language='en';api.getSavedPlayerProfile.mockResolvedValue(profile)})
+const attributesProfile = {
+  schema_version: 'saved_player_sporting_profile.v1',
+  run_id: 'run-a', branch_id: 'branch-a', saved_revision_id: 'head-a', player_id: 'p1',
+  sporting: null,
+}
+const groups = Object.entries({ Technical: 10, Move: 9, Tactics: 9, Mental: 10, Physical: 9, Creativity: 10 })
+  .map(([name, count]) => ({
+    name, attributes: Array.from({ length: count }, (_, index) => [`${name} attribute ${index}`, index]),
+  }))
+const sporting = {
+  ovr: 123, potential_ovr: 145, current_form: 120, match_sharpness: 15, long_term_fatigue: 0, groups,
+}
+
+describe('Saved player profile',()=>{
+  beforeEach(()=>{
+    vi.clearAllMocks()
+    context.time.mode='present'
+    context.language='en'
+    context.fork=false
+    api.getSavedPlayerProfile.mockResolvedValue(profile)
+    api.getSavedPlayerSportingProfile.mockResolvedValue(attributesProfile)
+  })
   it('starts read-only with overview; career/matches open on explicit tab',async()=>{
     mount()
     expect(await screen.findByRole('heading',{name:'Sample Player'})).toBeInTheDocument()
     expect(screen.getByRole('tab',{name:'Overview'})).toHaveAttribute('aria-selected','true')
     expect(screen.queryByTestId('saved-matches')).not.toBeInTheDocument()
+    expect(api.getSavedPlayerSportingProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('tab',{name:'Attributes'}))
-    expect(screen.getByText(/not available in this saved-player read contract yet/)).toBeInTheDocument()
-    expect(screen.queryByText('0–200', {exact:true})).not.toBeInTheDocument()
+    expect(await screen.findByText('This revision has no saved sporting state for the player yet.')).toBeInTheDocument()
+    expect(api.getSavedPlayerSportingProfile).toHaveBeenCalledWith('run-a', 'branch-a', 'head-a', 'p1')
     fireEvent.click(screen.getByRole('tab',{name:'Career & results'}))
     expect(screen.getByTestId('saved-matches')).toBeInTheDocument()
   })
-  it('describes the canonical attribute catalogue without fabricated values or extra reads',async()=>{
+  it('shows all saved attributes and derived values for the same player and revision', async () => {
+    api.getSavedPlayerSportingProfile.mockResolvedValue({ ...attributesProfile, sporting })
     mount('/admin/runs/run-a/people/p1?tab=attributes')
-    const section=await screen.findByRole('region',{name:'Sporting profile availability'})
-    expect(section).toHaveTextContent('57 attributes in six groups')
-    expect(section).toHaveTextContent('Unavailable values do not mean zero ability')
-    expect(section).toHaveTextContent('Potential OVR (hidden potential)')
-    expect(section).toHaveTextContent('Historical attribute development')
-    expect(section).not.toHaveTextContent(/\b0\/200\b/)
-    expect(api.getSavedPlayerProfile).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('Potential OVR')).toBeInTheDocument()
+    expect(screen.getByText('123')).toBeInTheDocument()
+    expect(screen.getAllByRole('rowheader')).toHaveLength(57)
+    expect(screen.getByRole('heading', { name: 'Creativity' })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: 'Technical attribute 0 0' })).toBeInTheDocument()
+  })
+  it('opens verified fork attributes when the overview has no published player identity', async () => {
+    context.fork = true
+    api.getSavedPlayerProfile.mockResolvedValue({ ...profile, identity: null })
+    api.getSavedPlayerSportingProfile.mockResolvedValue({ ...attributesProfile, sporting })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Attributes' }))
+    expect(await screen.findByRole('row', { name: 'Technical attribute 0 0' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Set an attribute from this week' })).toBeInTheDocument()
+  })
+  it('suppresses attributes from a foreign Saved Revision', async () => {
+    api.getSavedPlayerSportingProfile.mockResolvedValue({
+      ...attributesProfile, sporting, saved_revision_id: 'foreign',
+    })
+    mount('/admin/runs/run-a/people/p1?tab=attributes')
+    expect(await screen.findByRole('alert')).toHaveTextContent('selected player or Saved Revision')
+    expect(screen.queryByText('Potential OVR')).not.toBeInTheDocument()
+  })
+  it('loads older Saved revisions on demand and shows the exact chosen player scope', async () => {
+    api.getSavedPlayerSportingProfile.mockResolvedValue({ ...attributesProfile, sporting })
+    const older = { revision_id: 'older', sequence: 1, revision_branch_id: 'source-branch' }
+    api.listSavedRevisionHistory
+      .mockResolvedValueOnce({
+        run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: 2,
+        saved_revisions: [{ revision_id: 'head-a', sequence: 2, revision_branch_id: 'branch-a' }],
+      })
+      .mockResolvedValueOnce({
+        run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: null, saved_revisions: [older],
+      })
+    api.getHistoricalSavedPlayerSportingProfile.mockResolvedValue({
+      ...attributesProfile, saved_revision_id: 'older', revision_branch_id: 'source-branch',
+      sporting: { ...sporting, ovr: 87 },
+    })
+    mount('/admin/runs/run-a/people/p1?tab=attributes')
+    expect(await screen.findByText('123')).toBeInTheDocument()
+    expect(api.listSavedRevisionHistory).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Choose Saved Revision' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Load older revisions' }))
+    expect(await screen.findByRole('option', { name: 'Revision 1' })).toBeInTheDocument()
+    expect(api.listSavedRevisionHistory).toHaveBeenLastCalledWith('run-a', 'branch-a', { limit: 20, beforeSequence: 2 })
+
+    const select = screen.getByRole('combobox', { name: 'Saved Revision' })
+    fireEvent.change(select, { target: { value: 'older' } })
+    expect(await screen.findByText('87')).toBeInTheDocument()
+    expect(screen.queryByText('123')).not.toBeInTheDocument()
+    expect(api.getHistoricalSavedPlayerSportingProfile).toHaveBeenCalledWith('run-a', 'branch-a', 'older', 'p1')
+    fireEvent.change(select, { target: { value: '' } })
+    expect(await screen.findByText('123')).toBeInTheDocument()
+  })
+  it('rejects historical facts with a mismatched revision owner', async () => {
+    api.listSavedRevisionHistory.mockResolvedValueOnce({
+      run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: null,
+      saved_revisions: [{ revision_id: 'older', sequence: 1, revision_branch_id: 'expected-owner' }],
+    })
+    api.getHistoricalSavedPlayerSportingProfile.mockResolvedValue({
+      ...attributesProfile, saved_revision_id: 'older', revision_branch_id: 'wrong-owner', sporting,
+    })
+    mount('/admin/runs/run-a/people/p1?tab=attributes')
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose Saved Revision' }))
+    expect(await screen.findByRole('option', { name: 'Revision 1' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Saved Revision' }), { target: { value: 'older' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Saved Revision owner')
+    expect(screen.queryByText('Potential OVR')).not.toBeInTheDocument()
   })
   it('restores the career tab from a match-detail return URL', async () => {
     mount('/admin/runs/run-a/people/p1?tab=career&careerSeason=2&careerPage=1')

@@ -214,10 +214,9 @@ def resolve_native_fork_players_inventory(
         raise ValueError("Native Saved roster belongs to another Run/Branch")
     if prospects is not None and prospects.run_id != query.run_id:
         raise ValueError("Prospect snapshot belongs to another Run")
-    ranking = runtime.tour.rankings[-1]
-    ordinal = runtime.week.calendar.ordinal(ranking.week.season_index, ranking.week.week)
-    if ordinal > runtime.week.ordinal:
-        raise ValueError("Saved roster ranking belongs to a future week")
+    from beta_engine.application.native_fork_publication import current_fork_saved_ranking
+
+    ranking, ordinal = current_fork_saved_ranking(runtime.tour)
     players = _native_roster_players(runtime, world, ranking)
     if query.include_prepared and prospects is not None:
         for record in prospects.records:

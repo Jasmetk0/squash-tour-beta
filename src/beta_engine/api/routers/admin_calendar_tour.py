@@ -319,10 +319,12 @@ def player(
     branch_id: str,
     player_id: str,
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    include_attribute_edit: bool = Query(False),
 ):
     try:
         return CalendarTourService(runtime.repository).player(
-            run_id=run_id, branch_id=branch_id, player_id=player_id
+            run_id=run_id, branch_id=branch_id, player_id=player_id,
+            include_attribute_edit=include_attribute_edit,
         )
     except (KeyError, ValueError, TypeError) as exc:
         raise conflict(exc) from exc

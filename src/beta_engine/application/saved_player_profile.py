@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.application.run_home_player_identity import (
     SavedHomePlayerIdentities, SavedHomePlayerIdentity,
+    resolve_native_fork_home_player_identities,
 )
 from beta_engine.application.viewer_official_ranking_read_model import (
     resolve_viewer_official_ranking,
@@ -27,7 +28,7 @@ class SavedPlayerTournamentFinish(BaseModel):
     event_id: str = Field(min_length=1)
     event_name: str
     season: str
-    week: int = Field(ge=1, le=61)
+    week: int = Field(ge=1)
     finish: Literal["champion", "runner_up"]
 
 
@@ -41,7 +42,7 @@ class SavedPlayerProfile(BaseModel):
     source: Literal["selected_branch_saved_revision"] = "selected_branch_saved_revision"
     identity: SavedHomePlayerIdentity | None
     ranking_status: Literal["identity_unavailable", "unpublished", "ranked", "unranked"]
-    ranking_week_ordinal: int | None = Field(default=None, ge=0, le=3049)
+    ranking_week_ordinal: int | None = Field(default=None, ge=0)
     rank: int | None = Field(default=None, ge=1)
     points: int | None = Field(default=None, ge=0)
     titles: int = Field(ge=0)
@@ -67,23 +68,11 @@ def resolve_saved_player_profile(
     if packages is not None and (packages.run_id, packages.branch_id) != (run_id, branch_id):
         raise ValueError("Saved Calendar belongs to another Run/Branch")
 
-    identity = next((row for row in identities.players if row.player_id == player_id), None)
-    common = dict(
-        run_id=run_id, branch_id=branch_id, saved_revision_id=saved_revision_id,
-        player_id=player_id, identity=identity,
-    )
-    # Without authoritative identity no sporting profile can be safely attributed.
-    if identity is None:
-        if identities.unresolved_ids != (player_id,):
-            raise ValueError("Unresolved Saved player identity is inconsistent")
-        return SavedPlayerProfile(
-            **common, ranking_status="identity_unavailable",
-            titles=0, final_appearances=0, tournament_results=(),
-            total_tournament_results=0,
-        )
+    common = _profile_scope(identities, player_id)
+    if common["identity"] is None:
+        return _profile_summary(common, None, None, ())
 
-    rank, points, ordinal = None, None, None
-    ranking_status: Literal["unpublished", "ranked", "unranked"] = "unpublished"
+    ordinal, player_row = None, None
     if ranking is not None and ranking.authoritative_transition_state is not None:
         transition = ranking.authoritative_transition_state
         if transition.get("world") is not None:
@@ -94,9 +83,6 @@ def resolve_saved_player_profile(
             if len({row.player_id for row in published.rows}) != len(published.rows):
                 raise ValueError("Saved Official Ranking duplicates player identity")
             player_row = next((row for row in published.rows if row.player_id == player_id), None)
-            ranking_status = "ranked" if player_row is not None else "unranked"
-            if player_row is not None:
-                rank, points = player_row.rank, player_row.points
         elif transition.get("publications"):
             raise ValueError("Saved ranking publications are missing public world HEAD")
 
@@ -134,11 +120,62 @@ def resolve_saved_player_profile(
                 season=item.season, week=item.season_week, finish=finish,
             ))
     finishes.sort(key=lambda item: (item.season, item.week, item.event_id))
+    return _profile_summary(common, ordinal, player_row, finishes)
+
+
+def _profile_scope(identities, player_id):
+    identity = next((row for row in identities.players if row.player_id == player_id), None)
+    if identity is None and identities.unresolved_ids != (player_id,):
+        raise ValueError("Unresolved Saved player identity is inconsistent")
+    return dict(
+        run_id=identities.run_id, branch_id=identities.branch_id,
+        saved_revision_id=identities.saved_revision_id, player_id=player_id, identity=identity,
+    )
+
+
+def _profile_summary(common, ordinal, player_row, finishes):
+    if common["identity"] is None:
+        ranking_status = "identity_unavailable"
+    elif ordinal is None:
+        ranking_status = "unpublished"
+    else:
+        ranking_status = "ranked" if player_row is not None else "unranked"
     return SavedPlayerProfile(
         **common, ranking_status=ranking_status, ranking_week_ordinal=ordinal,
-        rank=rank, points=points,
+        rank=player_row.rank if player_row is not None else None,
+        points=player_row.points if player_row is not None else None,
         titles=sum(item.finish == "champion" for item in finishes),
         final_appearances=len(finishes),
         total_tournament_results=len(finishes),
         tournament_results=tuple(reversed(finishes[-10:])),
     )
+
+
+def resolve_native_fork_saved_player_profile(state, world, player_id, *, saved_revision_id):
+    """Read the same Saved ranking and confirmed results as the native Tour."""
+    from beta_engine.application.calendar_tour_player_career import saved_player_edition_awards
+    from beta_engine.application.native_fork_publication import current_fork_saved_ranking
+
+    if (state.run_id, state.branch_id) != (world.run_id, world.branch_id):
+        raise ValueError("Native player summary belongs to another Saved Run/Branch")
+    identities = resolve_native_fork_home_player_identities(
+        world, (player_id,), saved_revision_id=saved_revision_id,
+    )
+    common = _profile_scope(identities, player_id)
+    if common["identity"] is None:
+        return _profile_summary(common, None, None, ())
+
+    ranking, ordinal = current_fork_saved_ranking(state)
+    player_row = next((row for row in ranking.rows if row.player_id == player_id), None)
+    finishes = [
+        SavedPlayerTournamentFinish(
+            event_id=authority.edition.edition_id,
+            event_name=authority.edition.name,
+            season=state.week.calendar.label(authority.edition.week.season_index),
+            week=authority.edition.week.week,
+            finish="champion" if award["reached_stage"] == "champion" else "runner_up",
+        )
+        for authority, award in saved_player_edition_awards(state, player_id, as_of=state.week.ordinal)
+        if award["reached_stage"] in {"champion", "finalist"}
+    ]
+    return _profile_summary(common, ordinal, player_row, finishes)

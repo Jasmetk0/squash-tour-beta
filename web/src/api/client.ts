@@ -365,8 +365,11 @@ export function inspectCalendarTourSeason(run:string,branch:string,season:number
   const query=compare===null?'':`?compare_to=${encodeURIComponent(compare)}`
   return request(calendarTourRoot(run,branch)+'/seasons/'+encodeURIComponent(season)+query)
 }
-export function inspectCalendarTourPlayer(run:string,branch:string,player:string):Promise<import('./calendarTour').TourPlayer> {
-  return request(calendarTourRoot(run,branch)+'/players/'+encodeURIComponent(player))
+export function inspectCalendarTourPlayer(
+  run: string, branch: string, player: string, options?: { signal?: AbortSignal; includeAttributeEdit?: boolean },
+): Promise<import('./calendarTour').TourPlayer> {
+  const query = options?.includeAttributeEdit ? '?include_attribute_edit=true' : ''
+  return request(calendarTourRoot(run,branch)+'/players/'+encodeURIComponent(player)+query,{signal:options?.signal})
 }
 export function previewCalendarTour(run:string,branch:string,command:import('./calendarTour').TourCommand):Promise<import('./calendarTour').TourPreview> {
   return request(calendarTourRoot(run,branch)+'/preview',{method:'POST',body:JSON.stringify(command)})
@@ -4626,6 +4629,25 @@ export async function getSavedPlayersInventory(
     throw new Error('Canonical Saved Players inventory has mismatched revision or invalid facts.')
   }
   return data
+}
+
+export function getSavedPlayerSportingProfile(
+  runId: string, branchId: string, savedHead: string, playerId: string,
+): Promise<import('./savedPlayerSportingProfile').SavedPlayerSportingProfile> {
+  const params = new URLSearchParams({ expected_saved_head: savedHead })
+  return request(
+    `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + `/player-profiles/${encodeURIComponent(playerId)}/attributes?${params}`,
+  )
+}
+
+export function getHistoricalSavedPlayerSportingProfile(
+  runId: string, branchId: string, revisionId: string, playerId: string,
+): Promise<import('./savedPlayerSportingProfile').HistoricalSavedPlayerSportingProfile> {
+  return request(
+    `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + `/saved-revisions/${encodeURIComponent(revisionId)}/player-profiles/${encodeURIComponent(playerId)}/attributes`,
+  )
 }
 
 /** Strictly read-only saved Branch sporting summary, never legacy/Viewer/live. */

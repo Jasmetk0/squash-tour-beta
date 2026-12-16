@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from beta_engine.domain.tournaments.atp_profile_dates import atp_profile_season_year
 from beta_engine.domain.tournaments.calendar_groups import NativeGroupConfiguration
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.format_authority import TournamentGroupRulesPolicy
@@ -43,17 +44,19 @@ class ATPSportingProfile(BaseModel):
         start, end = date.fromisoformat(self.source_start_date), date.fromisoformat(self.source_end_date)
         if end < start or (end - start).days > 21:
             raise ValueError("Invalid ATP sporting source date window")
-        if not self.occurrence_id.startswith(f"atp_{start.year}_"):
+        season_year = atp_profile_season_year(start, end)
+        if not self.occurrence_id.startswith(f"atp_{season_year}_"):
             raise ValueError("ATP sporting profile source year mismatch")
         if any(not url.startswith("https://") for url in self.source_urls):
             raise ValueError("ATP sporting evidence requires HTTPS source URLs")
         # Validate the same production format/point contracts used at import.
         from beta_engine.domain.calendar.run_calendar import RunCalendar
         from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+        calendar = RunCalendar(52, 1, season_year, 1)
         self.build_edition(
             run_id="profile-validation", branch_id="profile-validation", command_id="profile-validation",
-            week=RunWeekPosition(calendar=RunCalendar(52, 1, start.year, 1), season_index=0, week=2),
-            announcement_week=RunWeekPosition(calendar=RunCalendar(52, 1, start.year, 1), season_index=0, week=1),
+            week=RunWeekPosition(calendar=calendar, season_index=0, week=2),
+            announcement_week=RunWeekPosition(calendar=calendar, season_index=0, week=1),
             start_slot=1, seed=0,
         )
         return self

@@ -1,5 +1,11 @@
 """Real Saved Package reads remain independent from current source files."""
+import json
+from pathlib import Path
+
 import pytest
+
+from beta_engine.application.atp_historical_calendar_adapter import ATPHistoricalCalendarAdapter
+from beta_engine.application.atp_sporting_package_adapter import build_atp_sporting_package
 
 from tests.api.test_atp_saved_run_week_preview_api import _make_run
 from tests.api.test_saved_revision_history_api import ApiServer, _request
@@ -70,3 +76,62 @@ def test_sporting_catalog_uses_saved_profiles_and_retains_outside_horizon_source
         assert code == 409, rejected
         assert "outside the Run horizon" in rejected["detail"]["message"]
         assert _request("GET", branch) == before
+
+
+def test_saved_catalog_projects_december_openers_into_the_next_atp_season(tmp_path, monkeypatch):
+    # Copy legacy v1 draw geometry for this test only. Keep Q dates unknown.
+    legacy = Path(__file__).parents[1] / "fixtures/atp/squash_sporting_profiles_source_v2.json"
+    template = json.loads(legacy.read_text(encoding="utf-8"))["profiles"][2]
+    ids = {"atp_1991_brisbane", "atp_1991_wellington_1992"}
+    profiles = [
+        {
+            **template, "occurrence_id": key, "category_id": "atp_world_series",
+            "source_start_date": "1990-12-31", "source_end_date": "1991-01-06",
+            "name": f"Synthetic rollover {key}",
+        }
+        for key in sorted(ids)
+    ]
+    (tmp_path / "squash_sporting_profiles_v1.json").write_text(
+        json.dumps({"schema_version": 1, "source_version": 2, "profiles": profiles}),
+        encoding="utf-8",
+    )
+    setup = ATPHistoricalCalendarAdapter().build_document()
+    document = setup.model_copy(update={
+        "children": (*setup.children[:-1], build_atp_sporting_package(tmp_path)),
+    })
+    database = f"sqlite:///{tmp_path / 'rollover.db'}"
+    with ApiServer(database_url=database) as server:
+        run, branch = _make_run(server, name="ATP rollover", start=1990, count=2)
+        root = f"/admin/runs/{run}/branches/{branch}"
+        source = server.base_url + root + "/packages/source-atp-reference-calendar"
+        working = server.base_url + f"/run-containers/{run}/branches/{branch}/working-draft"
+        with monkeypatch.context() as copying:
+            copying.setattr(ATPHistoricalCalendarAdapter, "build_document", lambda self: document)
+            code, review = _request("POST", source + "/preview", {})
+            assert code == 200, review
+            code, applied = _request("POST", source + "/confirm", {
+                "command_id": "copy-rollover", "expected_head_revision_id": review["saved_head_revision_id"],
+                "expected_draft_version": review["draft_version"],
+                "expected_state_fingerprint": review["current_state_fingerprint"],
+                "expected_preview_fingerprint": review["preview_fingerprint"], "conflict_resolutions": {},
+            })
+            assert code == 200, applied
+            code, saved = _request("POST", working + "/save", {"expected_draft_version": applied["draft_version"]})
+            assert code == 201, saved
+        target = root + "/calendar-tour/atp-source-editions"
+        code, catalog = _request("GET", server.base_url + target)
+        assert code == 200, catalog
+        assert {entry["profile"]["occurrence_id"] for entry in catalog["entries"]} == ids
+        for entry in catalog["entries"]:
+            projection = entry["calendar_projection"]
+            assert projection["source_identity"] == entry["profile"]["occurrence_id"]
+            assert projection["source_start_date"] == "1990-12-31"
+            assert projection["atp_season_year"] == 1991
+            assert projection["run_weeks"] == [
+                {"season_index": 1, "season_week": 1, "calendar_year": 1991, "year_week": 1},
+            ]
+            assert "qualification_dates_not_verified" in entry["execution_blockers"]
+            assert not entry["execution_supported"]
+
+    with ApiServer(database_url=database) as reopened:
+        assert _request("GET", reopened.base_url + target) == (200, catalog)

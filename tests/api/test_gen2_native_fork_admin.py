@@ -1,0 +1,320 @@
+"""Real scoped loopback native fork API with an independent stock oracle."""
+from contextlib import closing, contextmanager
+import json
+import os
+import secrets
+import shutil
+import sqlite3
+import subprocess
+import time
+from urllib import error, request
+
+import pytest
+
+from beta_engine.domain.run_revisions import saved_revision_content_hash, saved_revision_checkpoint_content_hash
+from beta_engine.experiment_gen2.internal import check_store
+from beta_engine.experiment_gen2.ledger import GENESIS
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.native_fork_staging import _get_record
+from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
+from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
+from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
+from tests.api.test_calendar_global_slots import ready
+from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
+from tests.api.test_gen2_admin_restore import _digest
+from tests.api.test_gen2_internal import invoke
+from tests.api.test_gen2_native_fork_slot_batch import _matches
+from tests.api.test_gen2_native_fork_staging import run_cli
+from tests.api.test_native_fork_public_continuation import Tour, fork
+from tests.api.test_saved_revision_history_api import ApiServer, _free_port, _request
+
+pytestmark = pytest.mark.smoke
+
+
+def _call(method, url, expected, *, capability=None, snapshot=None, body=None, headers=None):
+    fields = {}
+    if body is not None:
+        fields["Content-Type"] = "application/json"
+    if capability is not None:
+        fields["Authorization"] = "Bearer " + capability
+    if snapshot is not None:
+        fields["X-Gen2-Snapshot"] = snapshot
+    fields.update(headers or {})
+    req = request.Request(url, method=method, headers=fields,
+                          data=json.dumps(body).encode() if body is not None else None)
+    try:
+        # Keep the existing actual HTTP acceptance transport timeout.
+        with request.urlopen(req, timeout=120) as response:
+            status, data = response.status, json.loads(response.read())
+    except error.HTTPError as exc:
+        with exc:
+            status, data = exc.code, json.loads(exc.read())
+    assert status == expected, (method, url, status, data)
+    return data
+
+
+@contextmanager
+def _serve(path, args, current, tail, capability):
+    port = _free_port()
+    base = f"http://127.0.0.1:{port}"
+    env = {**os.environ, "SQUASH_NATIVE_FORK_ADMIN_CAPABILITY": capability}
+    child = subprocess.Popen(invoke("serve-native-fork", path, *args,
+                                    "--current-saved-head", current[0], "--current-saved-root", current[1],
+                                    "--expected-tail", tail, "--port", port), env=env)
+    try:
+        until = time.monotonic() + 40
+        while time.monotonic() < until and child.poll() is None:
+            try:
+                health = _call("GET", base + "/health", 200, capability=capability)
+            except OSError:
+                time.sleep(0.1)
+            else:
+                assert health["engine"] == "gen2-native-fork"
+                break
+        else:
+            raise RuntimeError(f"Native fork Admin failed to start (exit {child.poll()})")
+        yield base
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+def _rows(path):
+    tables = ("l5_meta", "l5_blobs", "l5_revisions", "l5_branches", "l5_drafts", "l5_index",
+              "l5_native_fork_audit", "l5_native_fork_restore_checkpoint")
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        return tuple((table, tuple(sorted(db.execute(f"SELECT * FROM {table}").fetchall()))
+                      if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                                    (table,)).fetchone() else None) for table in tables)
+
+
+def _translated_hash(record, *, revision_id, parent_revision_id, change_summary):
+    # HTTP chooses fresh IDs independently of the stock oracle. Recompute the
+    # actual expected hash with only those generated identities translated.
+    return saved_revision_content_hash(
+        revision_id=revision_id, run_id=record.run_id, branch_id=record.branch_id,
+        sequence=record.sequence, parent_revision_id=parent_revision_id,
+        kind=record.kind, payload_schema_version=record.payload_schema_version,
+        payload=record.payload, change_summary=change_summary)
+
+
+def _save_body(report):
+    return {"expected_draft_version": report["draft_version"],
+            "expected_calendar_tour_fingerprint": report["tour_fingerprint"]}
+
+
+def test_native_fork_admin_http_execute_save_restore_and_cold_pins(tmp_path, monkeypatch):
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "source.sqlite", "staged.sqlite", "native.sqlite", "oracle.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready(stock, 52, population=8)
+        execute(stock, command(inspect(stock), "next-match", name="original-partial"))
+        source_head = save_tour(stock)["revision_id"]
+        branch = fork(stock, source_head, name="Native HTTP alternative")["branch_id"]
+        tour = Tour(stock, branch)
+        tour.execute("next-match", "fork-partial")
+        head = tour.save()["revision_id"]
+        source_record = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, source_record)
+        next_slot = command(initial, "next-slot", name="native-http-batch")
+        assert len(before) == 2 and initial["saved"]
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", source_record.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour"
+    capability = secrets.token_hex(32)  # process-local, not printed or stored
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        status, stock_preview = _request("POST", tour.url + "/preview", next_slot)
+        assert status == 200
+        commit = {"command": next_slot, "expected_preview_fingerprint": stock_preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        status, stock_result = _request("POST", tour.url + "/execute", commit)
+        assert status == 201
+        stock_dirty = tour.view()
+        status, stock_save = _request("POST", tour.url + "/save", {
+            "expected_draft_version": stock_dirty["draft_version"],
+            "expected_calendar_tour_fingerprint": stock_dirty["tour_fingerprint"],
+        })
+        assert status == 201
+        stock_repo = stock.app.state.runtime.repository
+        stock_saved = stock_repo.get_branch_saved_revision(revision_id=stock_save["saved_revision"]["revision_id"])
+        matches = _matches(stock_repo, stock_saved)
+        stock_runtime = load_runtime(stock_saved.payload)
+        stock_saved_view = tour.view()
+        path = stock.base_url + f"/run-containers/run/branches/{branch}/saved-revisions/{head}"
+        status, stock_review = _request("GET", path + "/restore-preflight")
+        assert status == 200 and stock_review["can_restore"]
+        status, stock_restore = _request("POST", path + "/restore", {
+            "expected_head_saved_revision_id": stock_review["saved_head_revision_id"],
+            "expected_draft_version": stock_review["draft_version"],
+            "expected_current_viewer_branch_id": stock_review["current_viewer_branch_id"],
+            "explicit_confirmation": True,
+        })
+        assert status == 201
+        stock_restored = stock_repo.get_branch_saved_revision(revision_id=stock_restore["saved_revision"]["revision_id"])
+        stock_restored_view = tour.view()
+        with stock_repo._session_factory() as session:
+            audit_row = session.get(BranchRevisionAuditEventModel, stock_restore["audit_event_id"])
+            cp_row = session.get(BranchSavedRevisionCheckpointModel, stock_restore["safety_checkpoint"]["checkpoint_id"])
+            stock_audit = {key: getattr(audit_row, key) for key in
+                           ("audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
+            stock_audit["payload"] = json.loads(audit_row.payload_json)
+            stock_checkpoint = {key: getattr(cp_row, key) for key in (
+                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
+                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
+                "content_hash_algorithm", "content_hash")}
+    assert len(matches) == 4
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    # Startup must reject a false external current root without a write.
+    pristine = _rows(native)
+    with monkeypatch.context() as startup:
+        startup.setenv("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY", capability)
+        denied = run_cli("serve-native-fork", native, *args, "--current-saved-head", head,
+                         "--current-saved-root", "f"*64, "--expected-tail", GENESIS,
+                         "--port", _free_port(), check=False)
+    assert denied.returncode != 0 and "HEAD differs from external review anchor" in denied.stderr
+    assert _rows(native) == pristine
+
+    with _serve(native, args, current, GENESIS, capability) as first, \
+            _serve(native, args, current, GENESIS, capability) as competing:
+        url = first + scope_path + "/native-fork"
+        other = competing + scope_path + "/native-fork"
+        start = call("GET", url, 200)
+        assert start["schema_version"] == "gen2_native_fork_snapshot.v1"
+        assert start["report"]["matches"] == before and start["report"]["saved"]
+        clean_snapshot = start["snapshot"]
+        pristine = _rows(native)
+        _call("GET", url, 401)
+        _call("GET", url, 401, capability=secrets.token_hex(32))
+        call("GET", url, 403, headers={"Host": "foreign.example"})
+        call("GET", url, 403, headers={"Origin": "https://foreign.example"})
+        call("GET", first + scope_path, 404)  # no ordinary L5 or stock route
+        call("GET", first + scope_path.replace(f"/branches/{branch}/", "/branches/foreign/") + "/native-fork", 404)
+        call("POST", url + "/preview", 409, body=next_slot)
+        call("POST", url + "/preview", 415, body=next_slot, snapshot=clean_snapshot,
+             headers={"Content-Type": "text/plain"})
+        call("POST", url + "/preview", 409, body={**next_slot, "action": "season-transition"}, snapshot=clean_snapshot)
+        call("POST", url + "/execute", 422, body={**commit, "explicit_confirmation": 1}, snapshot=clean_snapshot)
+        call("POST", url + "/execute", 409, body={**commit, "explicit_confirmation": False}, snapshot=clean_snapshot)
+        call("POST", url + "/execute", 409, body={**commit, "expected_preview_fingerprint": "0"*64},
+             snapshot=clean_snapshot)
+        assert call("POST", url + "/preview", 200, body=next_slot, snapshot=clean_snapshot) == stock_preview
+        assert _rows(native) == pristine
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean_snapshot) == stock_result
+        dirty = call("GET", url, 200)
+        assert not dirty["report"]["saved"] and dirty["snapshot"] != clean_snapshot
+        assert dirty["report"]["matches"] == matches
+        assert dirty["report"]["runtime_fingerprint"] == stock_runtime.fingerprint
+        assert dirty["report"]["checkpoint_fingerprint"] == stock_dirty["checkpoint_fingerprint"]
+        assert dirty["report"]["tour_fingerprint"] == stock_dirty["tour_fingerprint"]
+        dirty_rows = _rows(native)
+        # Another process must not silently adopt even an identical external draft.
+        call("GET", other, 409)
+        call("POST", other + "/execute", 409, body=commit, snapshot=clean_snapshot)
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean_snapshot) == stock_result
+        call("POST", url + "/execute", 409, body={**commit, "command": {**next_slot, "command_id": "different"}},
+             snapshot=clean_snapshot)
+        call("POST", url + "/save", 409, body=_save_body(dirty["report"]), snapshot=clean_snapshot)
+        call("GET", url + f"/saved-revisions/{head}/restore-preflight", 409, snapshot=dirty["snapshot"])
+        assert _rows(native) == dirty_rows
+
+    # Restart with the exact separately retained dirty position, not a local
+    # pointer discovered from the DB, and retry the lost Execute reply.
+    with _serve(native, args, current, dirty["report"]["draft_link"], capability) as base:
+        url = base + scope_path + "/native-fork"
+        assert call("GET", url, 200) == dirty
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean_snapshot) == stock_result
+        saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
+        assert saved["schema_version"] == "gen2_native_fork_save_receipt.v1"
+        sr = saved["report"]
+        assert sr["draft_link"] == GENESIS and sr["verified_revisions"] == 2 and sr["matches"] == matches
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, sr["record_root"])
+            assert actual.payload == stock_saved.payload and actual.change_summary == stock_saved.change_summary
+            assert sr["stock_content_hash"] == _translated_hash(stock_saved, revision_id=sr["saved_head"],
+                                                                 parent_revision_id=head,
+                                                                 change_summary=stock_saved.change_summary)
+        assert sr["draft_version"] == stock_saved_view["draft_version"]
+        expected_save_audit = {k: v for k, v in stock_save["audit_event"].items() if k != "created_at"}
+        expected_save_audit.update(audit_event_id=sr["audit_event"]["audit_event_id"], saved_revision_id=sr["saved_head"])
+        assert sr["audit_event"] == expected_save_audit
+        saved_rows = _rows(native)
+        call("POST", url + "/save", 409, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
+        call("GET", url + "/saved-revisions/foreign/restore-preflight", 409, snapshot=saved["snapshot"])
+        target_path = url + f"/saved-revisions/{head}"
+        review = call("GET", target_path + "/restore-preflight", 200, snapshot=saved["snapshot"])
+        assert review["can_restore"] and review["target_root"] == current[1]
+        assert review["draft_id"] == stock_checkpoint["draft_id"]
+        assert review["draft_version"] == stock_review["draft_version"]
+        body = {**review["review"], "explicit_confirmation": True}
+        call("POST", target_path + "/restore", 409, body={**body, "explicit_confirmation": False},
+             snapshot=saved["snapshot"])
+        call("POST", target_path + "/restore", 409, body={**body, "expected_target_root": "0"*64},
+             snapshot=saved["snapshot"])
+        assert _rows(native) == saved_rows
+        restored = call("POST", target_path + "/restore", 201, body=body, snapshot=saved["snapshot"])
+        rr = restored["report"]
+        assert rr["verified_revisions"] == 3 and rr["previous_saved_head"] == sr["saved_head"]
+        assert rr["matches"] == before and rr["previous_matches"] == matches
+        assert rr["draft_version"] == stock_restored_view["draft_version"]
+        assert rr["tour_fingerprint"] == stock_restored_view["tour_fingerprint"]
+        summary = {**stock_restored.change_summary, "previous_head_revision_id": sr["saved_head"]}
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, rr["record_root"])
+            assert actual.payload == stock_restored.payload and actual.change_summary == summary
+            assert rr["stock_content_hash"] == _translated_hash(
+                stock_restored, revision_id=rr["saved_head"], parent_revision_id=sr["saved_head"], change_summary=summary)
+            assert store.revision_root(sr["saved_head"]) == sr["saved_root"]
+            assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (3,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (2,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (1,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert rr["audit_event"] == {**stock_audit, "audit_event_id": rr["audit_event"]["audit_event_id"],
+                                     "saved_revision_id": rr["saved_head"], "payload": summary}
+        cp = {**stock_checkpoint, "checkpoint_id": rr["safety_checkpoint"]["checkpoint_id"],
+              "saved_revision_id": sr["saved_head"], "restore_saved_revision_id": rr["saved_head"]}
+        hash_inputs = {k: v for k, v in cp.items() if k not in {"content_hash_algorithm", "content_hash"}}
+        cp["content_hash"] = saved_revision_checkpoint_content_hash(**hash_inputs)
+        assert rr["safety_checkpoint"] == cp
+        call("POST", target_path + "/restore", 409, body=body, snapshot=saved["snapshot"])
+
+    # Cold restart after Restore and exact immutable read. Replacement of the
+    # scoped local database file, even by identical bytes, requires reopening.
+    final = (rr["saved_head"], rr["saved_root"])
+    with _serve(native, args, final, GENESIS, capability) as base:
+        url = base + scope_path + "/native-fork"
+        reopened = call("GET", url, 200)
+        assert reopened["report"] == rr and reopened["snapshot"] == restored["snapshot"]
+        replacement = tmp_path / "replacement.sqlite"
+        shutil.copyfile(native, replacement)
+        copy_digest = _digest(replacement)
+        os.replace(replacement, native)
+        call("GET", url, 409)
+        call("POST", url + "/preview", 409, body=next_slot, snapshot=reopened["snapshot"])
+        assert _digest(native) == copy_digest
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    with pytest.raises(ValueError, match="Native fork migration needs"):
+        check_store(native, "run", branch)
+    print("GEN2_NATIVE_FORK_HTTP_PASS", len(before), len(matches), rr["verified_revisions"],
+          rr["draft_version"], rr["stock_content_hash"], flush=True)

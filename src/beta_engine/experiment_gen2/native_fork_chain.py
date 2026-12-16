@@ -8,6 +8,7 @@ No ordinary L5 decoder, product HTTP, Viewer switch or source epoch change.
 """
 from contextlib import closing
 from pathlib import Path
+import os
 
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import prepare_command
@@ -194,17 +195,36 @@ def _draft_report(state, report, tail, event):
     if event is None:
         return {**report, "verified_revisions": state[4]["sequence"]}
     return {**_report(state, tail, event), "saved_root": state[5],
-            "migration_root": report["migration_root"], "verified_revisions": state[4]["sequence"]}
+            "migration_root": report["migration_root"], "viewer_branch_id": report["viewer_branch_id"],
+            "verified_revisions": state[4]["sequence"]}
 
 
-def _reader(path, scope):
+def _file_identity(path):
+    stat = os.stat(path)
+    return stat.st_dev, stat.st_ino
+
+
+def _reader(path, scope, expected_file_identity=None):
     path = Path(path).resolve(strict=True)
-    stat = path.stat()
-    return L5Store.inspection_reader(str(path), scope["run_id"], (stat.st_dev, stat.st_ino))
+    identity = _file_identity(path)
+    if expected_file_identity is not None and identity != expected_file_identity:
+        raise G2ConflictError("Native chain database file changed; reopen")
+    return L5Store.inspection_reader(str(path), scope["run_id"], identity)
 
 
-def inspect_native_chain(path, *, expected_current_head, expected_current_root, expected_tail, **scope):
-    with closing(_reader(path, scope)) as store:
+def _writer(path, scope, expected_file_identity=None):
+    if expected_file_identity is not None and _file_identity(path) != expected_file_identity:
+        raise G2ConflictError("Native chain database file changed; reopen")
+    store = L5Store(path, run_id=scope["run_id"])
+    if expected_file_identity is not None and store.file_identity != expected_file_identity:
+        store.close()
+        raise G2ConflictError("Native chain database file changed; reopen")
+    return store
+
+
+def inspect_native_chain(path, *, expected_current_head, expected_current_root, expected_tail,
+                         expected_file_identity=None, **scope):
+    with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         tail, event, _ = _row(store, state, expected_tail=expected_tail, prepare=_prepare_reviewed_command)
@@ -212,11 +232,12 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
         return _draft_report(state, report, tail, event)
 
 
-def _prepare_native_chain(path, command_json, *, required_action, expected_current_head, expected_current_root, **scope):
+def _prepare_native_chain(path, command_json, *, required_action, expected_current_head, expected_current_root,
+                          expected_file_identity=None, **scope):
     command = CalendarTourCommand.model_validate_json(command_json)
     if command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
-    with closing(_reader(path, scope)) as store:
+    with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
@@ -243,18 +264,19 @@ def prepare_native_chain_week_command(path, command_json, **scope):
 
 
 def _execute_native_chain(path, request_json, *, required_action, expected_current_head, expected_current_root,
-                          expected_tail, **scope):
+                          expected_tail, expected_file_identity=None, permit_genesis_retry=True, **scope):
     request = CalendarTourCommit.model_validate_json(request_json)
     if request.command.action not in required_action:
         raise ValueError("Native chain command does not match the reviewed action")
-    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+    with closing(_writer(path, scope, expected_file_identity)) as store:
         db = store.db
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
             state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
             previous, _, _, _, _, parent_root = state
-            tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=True, prepare=_prepare_reviewed_command)
+            tail, existing, _ = _row(store, state, expected_tail=expected_tail, retry=permit_genesis_retry,
+                                          prepare=_prepare_reviewed_command)
             if existing is not None:
                 if existing["request"] != request.model_dump(mode="json"):
                     raise G2ConflictError("Native continuation pending command conflicts")
@@ -292,8 +314,8 @@ def execute_native_chain_week_command(path, request_json, **scope):
 
 def save_native_chain_draft(path, *, expected_current_head, expected_current_root, expected_tail,
                             expected_draft_version, expected_tour_fingerprint, expected_viewer_branch_id,
-                            revision_id, audit_event_id, **scope):
-    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+                            revision_id, audit_event_id, expected_file_identity=None, **scope):
+    with closing(_writer(path, scope, expected_file_identity)) as store:
         db = store.db
         db.execute("BEGIN IMMEDIATE")
         try:
@@ -337,8 +359,9 @@ def save_native_chain_draft(path, *, expected_current_head, expected_current_roo
             raise
 
 
-def preview_native_chain_restore(path, *, expected_current_head, expected_current_root, target_saved_head, **scope):
-    with closing(_reader(path, scope)) as store:
+def preview_native_chain_restore(path, *, expected_current_head, expected_current_root, target_saved_head,
+                                 expected_file_identity=None, **scope):
+    with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
         state, prior, history, origin = _chain(store, scope, expected_current_head, expected_current_root)
         _row(store, state, expected_tail=GENESIS, prepare=_prepare_reviewed_command)
@@ -349,10 +372,10 @@ def preview_native_chain_restore(path, *, expected_current_head, expected_curren
 
 def restore_native_chain(path, *, expected_current_head, expected_current_root, target_saved_head,
                          expected_draft_version, expected_current_viewer_branch_id, explicit_confirmation,
-                         restore_revision_id, checkpoint_id, audit_event_id, **scope):
+                         restore_revision_id, checkpoint_id, audit_event_id, expected_file_identity=None, **scope):
     if explicit_confirmation is not True:
         raise ValueError("Native Restore requires explicit confirmation")
-    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+    with closing(_writer(path, scope, expected_file_identity)) as store:
         db = store.db
         db.execute("BEGIN IMMEDIATE")
         try:

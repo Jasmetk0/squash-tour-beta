@@ -227,6 +227,13 @@ def main():
         chain_restore.add_argument("--" + option, required=True)
     chain_restore.add_argument("--explicit-confirmation", action="store_true", required=True)
 
+    serve_fork = subcommands.add_parser("serve-native-fork", help="Serve one externally pinned typed native fork, API-only.")
+    serve_fork.add_argument("database", type=Path)
+    for option in ("root", "run", "branch", "saved-head", "source-content-hash",
+                   "current-saved-head", "current-saved-root", "expected-tail"):
+        serve_fork.add_argument("--" + option, required=True)
+    serve_fork.add_argument("--port", type=int, required=True)
+
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
@@ -380,6 +387,20 @@ def main():
                 expected_viewer_branch_id=args.expected_viewer_branch_id,
                 revision_id=args.revision_id, audit_event_id=args.audit_event_id, **scope)
         print(json.dumps(report, indent=2))
+        return
+
+    if args.action == "serve-native-fork":
+        configure_internal_runtime()
+        from beta_engine.api.gen2_native_fork_admin import create_native_fork_admin_app
+        import uvicorn
+
+        app = create_native_fork_admin_app(
+            args.database, run_id=args.run, branch_id=args.branch, expected_head=args.saved_head,
+            expected_content_hash=args.source_content_hash, expected_root=args.root,
+            expected_current_head=args.current_saved_head, expected_current_root=args.current_saved_root,
+            expected_tail=args.expected_tail, port=args.port,
+            capability=os.environ.get("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY"))
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
 
     database = args.database.resolve(strict=True)

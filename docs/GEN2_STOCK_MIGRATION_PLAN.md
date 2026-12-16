@@ -246,3 +246,26 @@ It preserves all prior accepted matches and requires exact one-week advance;
 synthetic stock oracle compares rankings, Health, lifecycle, players, receipt,
 and entire Saved envelope. Season transition remains a distinct native fork
 contract, not implied by the ordinary week test.
+
+
+### Scoped native fork API-only pilot
+A separate explicit serve-native-fork entry point binds an already activated
+v3 native fork to one loopback Run/Branch. Configure a locally generated random
+32-byte hexadecimal capability via SQUASH_NATIVE_FORK_ADMIN_CAPABILITY in the
+server environment, not in command line, repository, URL or logs. Supply the
+externally retained source content hash/migration bundle root and exact current
+Saved ID/root/draft tail; never derive trust anchors from the selected database.
+The versioned contract lives at
+/admin/runs/{run}/branches/{branch}/calendar-tour/native-fork.
+Authenticate each request with the Bearer capability, inspect for a reviewed
+snapshot, and send that snapshot in X-Gen2-Snapshot on preview, Execute, Save and
+Restore preflight/confirmation. Preview/Execute retain the actual stock sporting
+result contract; snapshot/Save/Restore are explicitly typed scoped receipts,
+not the ordinary full Admin or Viewer wire DTO. Exactly one dirty command, no
+Viewer change, task or season transition. Save and Restore allocate fresh IDs
+on the server; independent oracle translates these generated identities before
+checking the canonical stock hash. No local browser mount, proxy/public
+exposure, ordinary L5 decoder, shared/unreachable ancestor or pre-migration
+history is implied. Local directory must be trusted; replace-file and stale
+external writer checks require explicit reopen with externally retained pins.
+This cold semantic replay pilot is not a FAX latency or release claim.

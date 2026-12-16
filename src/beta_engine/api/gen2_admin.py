@@ -7,14 +7,28 @@ import re
 from uuid import uuid4
 
 from fastapi import FastAPI, Query, Request
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
     CalendarTourCommit,
     CalendarTourService,
 )
+
+
+class Gen2RestoreRequest(BaseModel):
+    """Scoped L5 pilot contract, not the stock Viewer/Recovery wire contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_head_revision_id: str = Field(pattern=r"^[A-Za-z0-9._-]{1,128}$")
+    expected_head_root: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_draft_version: int = Field(ge=0, strict=True)
+    expected_target_root: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_review_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    explicit_confirmation: StrictBool
 
 
 def _with_pending_entry(runtime, view):
@@ -64,6 +78,59 @@ def _inspection_version(runtime):
     if tail != expected:
         raise G2ConflictError("Draft journal changed. Restart on the current draft")
     return version
+
+
+def _restore_review(runtime, target_id, *, active_version=None):
+    """Read-only authenticated ancestor review; full target validation is at commit."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.l2 import TOUR_KEY
+
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", target_id):
+        raise ValueError("Invalid Saved revision identity")
+    version = _inspection_version(runtime)
+    db = runtime.store.db
+    if db.in_transaction or runtime.pending or runtime.sink.pending:
+        raise G2ConflictError("Restore requires a clean Working Draft")
+    if active_version is not None and version != active_version:
+        raise G2ConflictError("Reopen the Admin after an external write")
+    if target_id == runtime.head_id:
+        raise ValueError("Restore target is already the current Saved revision")
+    target = next(((rid, root) for rid, root in runtime.ancestors() if rid == target_id), None)
+    if target is None:
+        raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
+    header = runtime.store.read_header(runtime.run_id, *target)
+    if header.get("sporting_branch_id", header["branch_id"]) != runtime.branch_id:
+        raise ValueError("Restore target does not own this sporting Branch")
+    tour = runtime.store.get_json(header["components"][TOUR_KEY])
+    if _inspection_version(runtime) != version:
+        raise G2ConflictError("Saved source changed during Restore review")
+
+    fields = {
+        "expected_head_revision_id": runtime.head_id,
+        "expected_head_root": runtime.head_root,
+        "expected_draft_version": runtime.draft_version,
+        "expected_target_root": target[1],
+    }
+    # Bind this review to the scoped target, physical database read position
+    # and clean journal. The authenticated root/HEAD are checked again by
+    # L5Runtime.restore and its writer-locked compare-and-swap.
+    fields["expected_review_fingerprint"] = canonical_hash([
+        runtime.run_id, runtime.pointer_id, runtime.branch_id, target_id,
+        fields, runtime.draft_link, version, db.total_changes,
+    ])
+    return {
+        "schema_version": "gen2_saved_restore_preflight.v1",
+        "run_id": runtime.run_id,
+        "branch_id": runtime.pointer_id,
+        "target_saved_revision": {
+            "revision_id": target_id, "root": target[1], "sequence": header["sequence"],
+            "week": tour["frame"]["week"],
+            "checkpoint_fingerprint": header["checkpoint_fingerprint"],
+            "tour_fingerprint": header["tour_fingerprint"],
+        },
+        "review": fields,
+        "can_restore": True,
+    }, version
 
 
 def _consistent_inspection(runtime, reader, inspect):
@@ -220,6 +287,73 @@ def create_gen2_admin_app(database, run_id, branch_id):
                 },
                 "saved_projection": None,
             }
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+
+    # A separate, explicitly scoped pilot API: the old HEAD remains an
+    # authenticated parent, not a fabricated stock Viewer recovery checkpoint.
+    restore_path = prefix + "/saved-revisions/{target_id}"
+
+    def reviewed_restore(runtime, target_id):
+        version = app.state.active_read.version if experimental else None
+        return _restore_review(runtime, target_id, active_version=version)
+
+    @app.get(restore_path + "/restore-preflight")
+    async def restore_preflight(target_id: str):
+        try:
+            async with inspection_lock():
+                return reviewed_restore(app.state.gen2, target_id)[0]
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+    @app.post(restore_path + "/restore", status_code=201)
+    async def restore_saved(request: Request, target_id: str, payload: Gen2RestoreRequest):
+        try:
+            async with inspection_lock():
+                runtime = app.state.gen2
+                check_position(request)
+                if not payload.explicit_confirmation:
+                    raise ValueError("Restore requires explicit confirmation")
+                reviewed, reviewed_version = reviewed_restore(runtime, target_id)
+                if payload.model_dump(exclude={"explicit_confirmation"}) != reviewed["review"]:
+                    raise ValueError("Saved Restore review changed; inspect it again")
+                previous_id, previous_root = runtime.head_id, runtime.head_root
+                # Restore is NOT an append of the active evidence prefix. Drop
+                # derived caches before the mutation, even if a concurrent
+                # writer subsequently wins. Keep the existing reader lock and
+                # external data_version guard; never acknowledge external writes.
+                app.state.edition_history = EditionInspection()
+                if experimental:
+                    session = app.state.active_read
+                    session.token = None
+                    session.cache.clear()
+                    session.saved_rows = None
+                revision_id = "gen2-restore-" + uuid4().hex
+                result = runtime.restore(target_id, revision_id, expected_data_version=reviewed_version)
+                header = runtime.header
+                return {
+                    "schema_version": "gen2_saved_restore_receipt.v1",
+                    "run_id": run_id, "branch_id": branch_id,
+                    "target_saved_revision": reviewed["target_saved_revision"],
+                    "recovery_authority": {
+                        "kind": "authenticated_saved_parent",
+                        "revision_id": previous_id, "root": previous_root,
+                    },
+                    "saved_revision": {
+                        "revision_id": result["revision_id"], "run_id": run_id,
+                        "branch_id": branch_id, "sequence": header["sequence"],
+                        "kind": header["kind"],
+                        "parent_revision_id": header["parent_revision_id"],
+                        "parent_root": header["parent_root"],
+                        "content_hash": result["root"], "content_hash_algorithm": "g2.l5",
+                    },
+                    "working_draft": {
+                        "status": "clean", "change_count": 0,
+                        "draft_version": runtime.draft_version,
+                        "base_saved_revision_id": result["revision_id"],
+                    },
+                }
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 

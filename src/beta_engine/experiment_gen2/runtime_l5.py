@@ -1513,12 +1513,14 @@ class L5Runtime(L2Runtime):
         return out
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
-                restored_viewer_branch_id=None, semantic=True):
+                restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
         self._check_head()
         checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
+        if expected_data_version is not None and checked_version != (expected_data_version,):
+            raise G2ConflictError("Saved history changed since Restore review")
         found = next(((rid, root) for rid, root in self.ancestors() if rid == target_revision_id), None)
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")

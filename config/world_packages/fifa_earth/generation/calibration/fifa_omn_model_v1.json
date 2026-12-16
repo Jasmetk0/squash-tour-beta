@@ -10,7 +10,7 @@
   "principles": [
     "The 1942 first club is pre-1955 local structural context; a national federation is not backcast before 1978.",
     "The 1972 Sultan's Cup, its 1974 expansion, 1978 OFA/FIFA step, 1980 AFC membership and 1983 re-establishment are separate milestones.",
-    "FIFA Big Count 2006 is gated to 2006 and Professional 2023 evidence is used only where a published Oman observation exists.",
+    "FIFA Big Count 2006 is gated to 2007 and Professional 2023 evidence is used only where a published Oman observation exists.",
     "The current 44-club OFA network is a 2026-only access/development signal.",
     "No rankings, titles or match results are calibration targets."
   ],
@@ -96,5 +96,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

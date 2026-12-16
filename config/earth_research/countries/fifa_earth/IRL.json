@@ -5819,17 +5819,15 @@
         "squash_popularity": {
           "value": 7.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-ireland-profile",
-            "fifa-big-count-2006"
+            "uefa-ireland-profile"
           ],
           "observation_ids": [
             "fifa-structural-ireland-history-v1#irl-fai-founded-1921",
-            "fifa-structural-ireland-history-v1#irl-league-cup-1922",
-            "fifa-big-count-2006-all-players-v2#republic-of-ireland"
+            "fifa-structural-ireland-history-v1#irl-league-cup-1922"
           ],
-          "rationale": "FIFA Earth Republic of Ireland squash_popularity estimate for 2006. Long FAI and domestic-competition continuity is separated from measured 2006 participation, 2007 federation infrastructure and 2023 professional depth. The value is project-authored and international results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5838,18 +5836,15 @@
         "squash_access": {
           "value": 8.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-ireland-profile",
-            "fifa-big-count-2006"
+            "uefa-ireland-profile"
           ],
           "observation_ids": [
             "fifa-structural-ireland-history-v1#irl-fai-founded-1921",
-            "fifa-structural-ireland-history-v1#irl-league-cup-1922",
-            "fifa-big-count-2006-registered-v2#republic-of-ireland",
-            "fifa-big-count-2006-clubs-v2#republic-of-ireland"
+            "fifa-structural-ireland-history-v1#irl-league-cup-1922"
           ],
-          "rationale": "FIFA Earth Republic of Ireland squash_access estimate for 2006. Long FAI and domestic-competition continuity is separated from measured 2006 participation, 2007 federation infrastructure and 2023 professional depth. The value is project-authored and international results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5858,18 +5853,15 @@
         "development_quality": {
           "value": 7.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-ireland-profile",
-            "fifa-big-count-2006"
+            "uefa-ireland-profile"
           ],
           "observation_ids": [
             "fifa-structural-ireland-history-v1#irl-fai-founded-1921",
-            "fifa-structural-ireland-history-v1#irl-league-cup-1922",
-            "fifa-big-count-2006-registered-v2#republic-of-ireland",
-            "fifa-big-count-2006-clubs-v2#republic-of-ireland"
+            "fifa-structural-ireland-history-v1#irl-league-cup-1922"
           ],
-          "rationale": "FIFA Earth Republic of Ireland development_quality estimate for 2006. Long FAI and domestic-competition continuity is separated from measured 2006 participation, 2007 federation infrastructure and 2023 professional depth. The value is project-authored and international results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8040,18 +8032,15 @@
         "competition_quality": {
           "value": 7.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-ireland-profile",
-            "fifa-professional-2023"
+            "uefa-ireland-profile"
           ],
           "observation_ids": [
             "fifa-structural-ireland-history-v1#irl-fai-founded-1921",
-            "fifa-structural-ireland-history-v1#irl-league-cup-1922",
-            "fifa-professional-2023-players-v2#republic-of-ireland-p245",
-            "fifa-professional-2023-clubs-v2#republic-of-ireland-p245"
+            "fifa-structural-ireland-history-v1#irl-league-cup-1922"
           ],
-          "rationale": "FIFA Earth Republic of Ireland competition_quality estimate for 2023. Long FAI and domestic-competition continuity is separated from measured 2006 participation, 2007 federation infrastructure and 2023 professional depth. The value is project-authored and international results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8060,20 +8049,17 @@
         "elite_support": {
           "value": 7.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "uefa-ireland-profile",
-            "uefa-ireland-headquarters-2007",
-            "fifa-professional-2023"
+            "uefa-ireland-headquarters-2007"
           ],
           "observation_ids": [
             "fifa-structural-ireland-history-v1#irl-fai-founded-1921",
             "fifa-structural-ireland-history-v1#irl-league-cup-1922",
-            "fifa-structural-ireland-hq-2007-v1#irl-national-campus-hq-2007",
-            "fifa-professional-2023-players-v2#republic-of-ireland-p245",
-            "fifa-professional-2023-clubs-v2#republic-of-ireland-p245"
+            "fifa-structural-ireland-hq-2007-v1#irl-national-campus-hq-2007"
           ],
-          "rationale": "FIFA Earth Republic of Ireland elite_support estimate for 2023. Long FAI and domestic-competition continuity is separated from measured 2006 participation, 2007 federation infrastructure and 2023 professional depth. The value is project-authored and international results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

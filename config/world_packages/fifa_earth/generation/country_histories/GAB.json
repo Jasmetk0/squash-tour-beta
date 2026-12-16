@@ -5971,16 +5971,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5991,16 +5989,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6011,16 +6007,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6031,16 +6025,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6051,16 +6043,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6071,16 +6061,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-gabon-profile",
-            "fifa-big-count-2006"
+            "caf-gabon-profile"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
-            "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon"
+            "fifa-structural-gabon-history-v1#gab-caf-1967"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8207,20 +8195,18 @@
         "squash_popularity": {
           "value": 6.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8229,20 +8215,18 @@
         "squash_access": {
           "value": 5.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8251,20 +8235,18 @@
         "development_quality": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8273,20 +8255,18 @@
         "competition_quality": {
           "value": 6.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8295,20 +8275,18 @@
         "elite_support": {
           "value": 5.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8317,20 +8295,18 @@
         "squash_tradition": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-gabon-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-gabon-history-v1#gab-created-1962",
             "fifa-structural-gabon-history-v1#gab-fifa-1966",
             "fifa-structural-gabon-history-v1#gab-caf-1967",
-            "fifa-big-count-2006-all-players-v2#gabon",
-            "fifa-professional-2023-clubs-v2#gabon-p90"
+            "fifa-big-count-2006-all-players-v2#gabon"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2023. Gabon evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

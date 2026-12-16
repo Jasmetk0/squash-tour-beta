@@ -27,5 +27,9 @@
   "country_notes": {
     "FRA": "Deep pre-1955 institutional/professional continuity, strong 2006 participation footprint and unusually rich long-run technical-development evidence support high modern ratings, while direct popularity/access data remains sparse after 2006.",
     "ESP": "Long federation continuity, large 2006 participation footprint, a deep 2023 professional ecosystem and modern national training/talent infrastructure support a strong modern profile; historical development and competition estimates remain lower confidence where direct period evidence is sparse."
+  },
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
   }
 }

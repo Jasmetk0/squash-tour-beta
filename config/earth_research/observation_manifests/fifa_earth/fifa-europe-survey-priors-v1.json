@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-europe-survey-priors-v1",
+  "source_id": "fifa-europe-survey-priors",
+  "relative_path": "observations/normalized/fifa_europe_survey_priors_v1.json",
+  "sha256": "93eca8d4d2a4734f92f191be8fe96f3da56fc9eb548e63a4911b1a17f7d451fc",
+  "record_count": 8,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-europe-survey-chronology-2026-12-12"
+}

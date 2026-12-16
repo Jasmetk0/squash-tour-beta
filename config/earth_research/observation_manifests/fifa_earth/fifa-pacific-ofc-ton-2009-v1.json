@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-ofc-ton-2009-v1",
+  "source_id": "fifa-pacific-ofc-ton-2009",
+  "relative_path": "observations/normalized/fifa_pacific_ofc_ton_2009_v1.json",
+  "sha256": "308d10bd4688452733ce7d0813835c00e31d7501341fc4961c61959cebfe39cd",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "8d7518043249c437d6d5609ce5e531d7276a72ff83af686e87f1b9e010174673",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

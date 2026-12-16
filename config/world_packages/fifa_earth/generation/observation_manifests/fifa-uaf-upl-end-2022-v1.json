@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-uaf-upl-end-2022-v1",
+  "source_id": "fifa-uaf-upl-end-2022",
+  "relative_path": "observations/normalized/fifa_uaf_upl_end_2022_v1.json",
+  "sha256": "7bd609373ff065cab719a09190f11dd6fc1bbf2ce6ed42a6341d143b53e940b0",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-europe-chronology-2026-12-12"
+}

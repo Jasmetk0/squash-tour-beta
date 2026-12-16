@@ -13,14 +13,628 @@
     "attributes": 6
   },
   "rating_scale": "country_ratings_1_10.v2",
-  "method": "Country-specific piecewise anchor histories using association structure, FIFA Big Count participation/access observations and temporally gated governance/development/competition milestones.",
+  "method": "Piecewise linear estimates from reviewed anchors. Preserve the prior binary64 interpolation order and nearest-tenth rounding. Each dated observation has a separate eligibility check.",
   "evidence_rules": [
-    "FIFA Big Count all/registered-player and club observations support popularity/access only and remain mixed-sex/non-uniform source measurements.",
-    "Samoa preserves the 2010 inactivity/normalisation break and 2011 recovery instead of smoothing it away.",
-    "Tonga's current football popularity is constrained by explicit rugby-leading national context; regional Vava’u popularity is not treated as national.",
-    "Vanuatu's 2008 academy pilot and 2023 Forward infrastructure/pathway support development and elite-support only from their documented periods.",
-    "Competition outcomes are used only for competition/tradition context and never as universal six-attribute inputs.",
-    "Pre-foundation Samoa/Tonga years are explicit low-confidence backcasts; modern evidence is not used as direct historical support.",
-    "No held-out validation ranking is used to tune authored ratings."
-  ]
+    "All-player, registration and club figures are non-uniform context for popularity and access only. Use Big Count 2006 from the 2007 report. No professional count is available for any of the three associations in the 2023 extract.",
+    "Retain undated local priors before the Samoa and Tonga federation years. Treat undated institutional histories as retrospective context, with no claim of contemporary publication.",
+    "Samoa's 2008 suspension and reinstatement, local competition in 2009, reforms in 2010 and elected administration in 2011 are distinct. A numeric downturn does not prove a year without football.",
+    "Tonga's five-project total applies only from the end of 2002–2015. The Vava’u opening is dated. The undated statement that both sites are active applies to the reference snapshot alone.",
+    "Vanuatu's premises, pilot selection and residential training have different dates. Use the contemporary OFC U-20 report for youth qualification instead of the U-19 label in the later profile. No youth result measures the senior league.",
+    "No current profile statement, aggregate infrastructure budget or held-out ranking determines a game value. Each published numerical anchor and interpolation endpoint is preserved."
+  ],
+  "reviewed_on": "2026-12-12",
+  "data_cutoff": "2026-10-03",
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "histories": {
+    "TON": {
+      "entity": "Kingdom of Tonga",
+      "territory_note": "Direct current-country interpretation. Pre-1965 values are explicit backcasts bounded by the later association foundation.",
+      "prior": "fifa-pacific-priors-v1#ton-backcast",
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994",
+            "fifa-big-count-2006-all-players-v2#tonga",
+            "fifa-big-count-2006-registered-v2#tonga",
+            "fifa-big-count-2006-clubs-v2#tonga",
+            "fifa-structural-tonga-vavau-2020-v1#ton-participation-geography-2020",
+            "fifa-structural-ofc-tonga-profile-v1#ton-rugby-leading-football-youth-current-2026"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1965": "The association gives institutional context. Public support is uncertain.",
+            "2007": "Reported participation, registrations and clubs provide a mixed-sex snapshot of organised and casual play.",
+            "2020": "FIFA describes rugby as the national leader and football as locally popular in Vava’u. Local interest cannot be extrapolated nationwide."
+          },
+          "anchors": {
+            "1955": 3.6,
+            "1965": 4.3,
+            "1994": 5,
+            "2006": 5.4,
+            "2015": 5.6,
+            "2020": 5.8,
+            "2026": 6
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994",
+            "fifa-pacific-ofc-ton-2004-v1#ton-atele-notice-2004",
+            "fifa-big-count-2006-all-players-v2#tonga",
+            "fifa-big-count-2006-registered-v2#tonga",
+            "fifa-big-count-2006-clubs-v2#tonga",
+            "fifa-pacific-ofc-ton-2009-v1#ton-just-play-2009",
+            "fifa-pacific-ofc-ton-2018-v1#ton-gita-2018",
+            "fifa-structural-tonga-vavau-2020-v1#ton-vavau-facility-2020",
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020",
+            "fifa-structural-tonga-vavau-2020-v1#ton-participation-geography-2020"
+          ],
+          "medium_from": 2007,
+          "low_years": [
+            2018,
+            2019
+          ],
+          "notes": {
+            "1965": "The association does not establish access beyond the main island.",
+            "2004": "The announced Atele opening describes local facilities. Delivery across islands is uncertain.",
+            "2007": "Club and player counts do not measure travel or the geographic distribution of access.",
+            "2009": "Just Play activity is documented. Planned coverage is uncertain.",
+            "2018": "Cyclone damage at headquarters makes local availability uncertain. No national closure is inferred.",
+            "2019": "The timing of repairs at headquarters is unclear.",
+            "2020": "Vava’u had a documented opening. The geographic participation gap may persist.",
+            "2026": "OFC describes use of both sites without specifying an onset. No continuous operation is assumed."
+          },
+          "snapshot_only": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020"
+          ],
+          "anchors": {
+            "1955": 3,
+            "1965": 3.7,
+            "1994": 4.5,
+            "2006": 5.5,
+            "2015": 5.9,
+            "2020": 6.5,
+            "2026": 6.7
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994",
+            "fifa-pacific-ofc-ton-2004-v1#ton-atele-notice-2004",
+            "fifa-pacific-ofc-ton-2009-v1#ton-just-play-2009",
+            "fifa-structural-ofc-tonga-profile-v1#ton-five-goal-projects-2002-2015",
+            "fifa-pacific-ofc-ton-2018-v1#ton-gita-2018",
+            "fifa-structural-tonga-vavau-2020-v1#ton-vavau-facility-2020",
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020"
+          ],
+          "medium_from": 2015,
+          "low_years": [
+            2018,
+            2019
+          ],
+          "notes": {
+            "1965": "Federation history does not measure training provision.",
+            "2004": "OFC announced an academy in Atele. The announcement alone cannot confirm operations.",
+            "2009": "School pilot delivery adds local coaching context.",
+            "2015": "Five Goal projects are reported for the whole 2002–2015 period. No annual allocation is inferred.",
+            "2018": "Local equipment damage is documented. The effect on training is unknown.",
+            "2020": "The Vava’u centre supports local training. The opening does not establish national reach."
+          },
+          "snapshot_only": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020"
+          ],
+          "anchors": {
+            "1955": 2.8,
+            "1965": 3.4,
+            "1994": 4.3,
+            "2006": 5,
+            "2015": 5.8,
+            "2020": 6.4,
+            "2026": 6.6
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1965": "The association establishes an administrative framework. No league strength follows from its age.",
+            "1994": "Affiliation gives international context. Domestic competition depth remains uncertain."
+          },
+          "anchors": {
+            "1955": 2.6,
+            "1965": 3.1,
+            "1994": 3.9,
+            "2006": 4.3,
+            "2015": 4.6,
+            "2026": 4.8
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994",
+            "fifa-pacific-ofc-ton-2004-v1#ton-atele-notice-2004",
+            "fifa-structural-ofc-tonga-profile-v1#ton-five-goal-projects-2002-2015",
+            "fifa-pacific-ofc-ton-2018-v1#ton-gita-2018",
+            "fifa-structural-tonga-vavau-2020-v1#ton-vavau-facility-2020",
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020"
+          ],
+          "medium_from": 2015,
+          "low_years": [
+            2018,
+            2019
+          ],
+          "notes": {
+            "1965": "Administration is weak evidence of support.",
+            "2004": "A planned inauguration does not establish spending or completed access.",
+            "2015": "The five-project total covers 2002–2015. Project counts cannot establish annual elite budgets.",
+            "2018": "Headquarters damage leaves local availability uncertain.",
+            "2020": "The new regional centre adds infrastructure context without measuring support per player."
+          },
+          "snapshot_only": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-facilities-active-2020"
+          ],
+          "anchors": {
+            "1955": 2.7,
+            "1965": 3.4,
+            "1994": 4.4,
+            "2006": 5.1,
+            "2015": 6,
+            "2020": 6.6,
+            "2026": 6.8
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-tonga-profile-v1#ton-foundation-1965",
+            "fifa-structural-ofc-tonga-profile-v1#ton-affiliation-1994"
+          ],
+          "medium_from": 1965,
+          "low_years": [],
+          "notes": {
+            "1965": "OFC dates formation of the national association to 1965.",
+            "1994": "OFC lists affiliation in 1994 as a separate milestone."
+          },
+          "anchors": {
+            "1955": 3.8,
+            "1965": 5,
+            "1994": 6,
+            "2006": 6.5,
+            "2026": 7.2
+          }
+        }
+      }
+    },
+    "VUT": {
+      "entity": "New Hebrides (current Vanuatu territory)",
+      "territory_note": "Current Vanuatu territory under the New Hebrides historical entity before independence in 1980; 1934 organised-football lineage is territory context, not a claim about a sovereign Vanuatu state.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-big-count-2006-all-players-v2#vanuatu",
+            "fifa-big-count-2006-registered-v2#vanuatu",
+            "fifa-big-count-2006-clubs-v2#vanuatu"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional lineage is indirect context for popular participation.",
+            "2007": "The mixed-sex participation and club snapshot includes casual play. Current popularity may differ."
+          },
+          "anchors": {
+            "1955": 5.5,
+            "1980": 5.9,
+            "1988": 6.4,
+            "2006": 7.3,
+            "2008": 7.4,
+            "2017": 7.7,
+            "2026": 8
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-pacific-ofc-vut-2005-v1#vut-premises-2005",
+            "fifa-big-count-2006-all-players-v2#vanuatu",
+            "fifa-big-count-2006-registered-v2#vanuatu",
+            "fifa-big-count-2006-clubs-v2#vanuatu",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-freshwater-stadium-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-academy-active-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-talent-pathway-2023",
+            "fifa-pacific-fifa-vut-2024-v1#vut-hosting-2024"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Historical organisation does not establish access across islands.",
+            "2005": "The national academy premises opened with accommodation unfinished.",
+            "2007": "Reported participation and clubs do not establish equal local access.",
+            "2023": "Port Vila facilities are documented. A proposed development pathway cannot establish places delivered.",
+            "2024": "Tournament use confirms activity at one stadium without quantifying nationwide access."
+          },
+          "anchors": {
+            "1955": 4.4,
+            "1980": 4.8,
+            "1988": 5.4,
+            "2006": 6.7,
+            "2008": 6.8,
+            "2023": 7.2,
+            "2026": 7.3
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-pacific-ofc-vut-2005-v1#vut-premises-2005",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-academy-pilot-start-2008",
+            "fifa-pacific-ofc-vut-2009-v1#vut-residential-2009",
+            "fifa-pacific-ofc-vut-2016-v1#vut-u20-qualification-2016",
+            "fifa-pacific-mariners-vut-2022-v1#vut-contract-2022",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-freshwater-stadium-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-academy-active-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-talent-pathway-2023",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-technical-programme-current-2026",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-first-professional-current-2026"
+          ],
+          "medium_from": 2009,
+          "low_years": [],
+          "notes": {
+            "1955": "Football administration does not establish training quality.",
+            "2005": "The academy premises opened before the residential pilot.",
+            "2008": "Selection for the pilot does not establish residential training in 2008.",
+            "2009": "Daily residential training and education are documented for a specific group.",
+            "2016": "The contemporary U-20 report establishes youth qualification. Its causes remain uncertain.",
+            "2022": "A club signing illustrates one pathway without establishing academy output.",
+            "2023": "The academy was active. An application for additional support is separate from delivered training."
+          },
+          "anchors": {
+            "1955": 3.9,
+            "1980": 4.4,
+            "1988": 5.2,
+            "2006": 6.2,
+            "2008": 7.2,
+            "2016": 7.6,
+            "2023": 8,
+            "2026": 8.1
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-amicale-runner-up-2014",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-nations-cup-runner-up-2024",
+            "fifa-pacific-fifa-vut-2024-v1#vut-hosting-2024"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history gives little evidence of competition depth.",
+            "2014": "A club finalist documents one international campaign. The national league standard remains uncertain.",
+            "2024": "Hosting and a senior final document one tournament. They cannot establish sustained league depth."
+          },
+          "anchors": {
+            "1955": 3.8,
+            "1980": 4.4,
+            "1988": 5.2,
+            "2006": 5.9,
+            "2014": 6.6,
+            "2016": 6.9,
+            "2024": 7.5,
+            "2026": 7.4
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-pacific-ofc-vut-2005-v1#vut-premises-2005",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-academy-pilot-start-2008",
+            "fifa-pacific-ofc-vut-2009-v1#vut-residential-2009",
+            "fifa-pacific-ofc-vut-2016-v1#vut-u20-qualification-2016",
+            "fifa-pacific-mariners-vut-2022-v1#vut-contract-2022",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-freshwater-stadium-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-academy-active-2023",
+            "fifa-structural-vanuatu-forward-2023-v1#vut-talent-pathway-2023",
+            "fifa-pacific-fifa-vut-2024-v1#vut-hosting-2024",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-technical-programme-current-2026",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-first-professional-current-2026"
+          ],
+          "medium_from": 2009,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation history does not measure budgets.",
+            "2005": "The facility opened with accommodation incomplete.",
+            "2008": "The pilot was selected. Residential delivery remains unconfirmed for this year.",
+            "2009": "Reported accommodation and training document support for one cohort.",
+            "2016": "The U-20 result cannot establish an annual funding level.",
+            "2022": "One professional opportunity is documented. No national count is inferred.",
+            "2023": "Freshwater funding concerns a capital project. It is not a recurrent support budget.",
+            "2024": "The tournament account confirms use of Freshwater. Its funding reference is to the same project."
+          },
+          "anchors": {
+            "1955": 3.6,
+            "1980": 4.2,
+            "1988": 5.1,
+            "2006": 6,
+            "2008": 7.2,
+            "2016": 7.5,
+            "2023": 8,
+            "2026": 8.1
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-foundation-1934",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-affiliation-1988",
+            "fifa-structural-ofc-vanuatu-profile-v1#vut-academy-pilot-start-2008"
+          ],
+          "medium_from": 1955,
+          "low_years": [],
+          "notes": {
+            "1955": "OFC traces local organisation to 1934 on the current territory.",
+            "1988": "Association affiliation is distinct from the earlier territorial lineage.",
+            "2008": "The pilot milestone documents institutional development. Residential operations require separate evidence."
+          },
+          "anchors": {
+            "1955": 6.8,
+            "1980": 7.2,
+            "1988": 7.7,
+            "2006": 8,
+            "2026": 8.5
+          }
+        }
+      },
+      "entity_changes": {
+        "1980": {
+          "entity": "Vanuatu",
+          "territory_note": "Direct current-country interpretation from independence onward; the 1934 foundation lineage remains historical-territory context."
+        }
+      }
+    },
+    "WSM": {
+      "entity": "Western Samoa (current Samoa territory)",
+      "territory_note": "Current Samoa territory; the state name changed to Samoa in 1997. Pre-1968 values are explicit backcasts bounded by the later federation foundation, not direct historical measurements.",
+      "prior": "fifa-pacific-priors-v1#wsm-backcast",
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-big-count-2006-all-players-v2#samoa",
+            "fifa-big-count-2006-registered-v2#samoa",
+            "fifa-big-count-2006-clubs-v2#samoa",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-youth-popularity-current-2026"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1968": "Federation formation is weak evidence of public participation.",
+            "2007": "Participation and clubs are indirect evidence from 2006. Later participation is uncertain.",
+            "2026": "OFC describes youth interest. This cannot measure support across all ages."
+          },
+          "anchors": {
+            "1955": 4.2,
+            "1968": 5,
+            "1986": 5.5,
+            "2006": 6.1,
+            "2010": 5.9,
+            "2013": 6.2,
+            "2019": 6.7,
+            "2026": 7.2
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-pacific-ofc-wsm-2005-v1#wsm-academy-2005",
+            "fifa-big-count-2006-all-players-v2#samoa",
+            "fifa-big-count-2006-registered-v2#samoa",
+            "fifa-big-count-2006-clubs-v2#samoa",
+            "fifa-pacific-ofc-wsm-2008-v1#wsm-suspension-2008",
+            "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+            "fifa-pacific-ffs-restart-v1#wsm-local-return-2009",
+            "fifa-structural-samoa-savaii-centre-2013-v1#wsm-savaii-centre-2013",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-stadium-upgrade-2019"
+          ],
+          "medium_from": 2007,
+          "low_years": [
+            2008,
+            2009
+          ],
+          "notes": {
+            "1968": "Federation history does not establish geographic coverage.",
+            "2005": "The Tuanaimato opening documents one site.",
+            "2007": "Big Count gives a participation snapshot with no local distribution.",
+            "2008": "FIFA suspended membership rights in October. This is a dated event and establishes no full-year or continuing closure.",
+            "2009": "The 2009 award dates reinstatement to December 2008. FFS reports competitions resuming locally in September 2009.",
+            "2013": "The Savai’i opening documents additional local facilities.",
+            "2019": "The stadium upgrade is separate from access across the islands."
+          },
+          "anchors": {
+            "1955": 3.4,
+            "1968": 4.2,
+            "1986": 4.8,
+            "2006": 5.7,
+            "2010": 5.3,
+            "2013": 6.2,
+            "2019": 6.7,
+            "2026": 7
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-pacific-ofc-wsm-2005-v1#wsm-academy-2005",
+            "fifa-pacific-ofc-wsm-2008-v1#wsm-suspension-2008",
+            "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+            "fifa-pacific-ffs-restart-v1#wsm-local-return-2009",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-inactivity-reforms-2010",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-normalisation-ended-2011",
+            "fifa-pacific-ofc-wsm-2011-v1#wsm-congress-2011",
+            "fifa-structural-samoa-savaii-centre-2013-v1#wsm-savaii-centre-2013",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-stadium-upgrade-2019"
+          ],
+          "medium_from": 2013,
+          "low_years": [],
+          "notes": {
+            "1968": "National organisation does not measure training quality.",
+            "2005": "The academy provided premises. Their use and outcomes remain uncertain.",
+            "2008": "FIFA suspended membership rights in October. This is a dated event and establishes no full-year or continuing closure.",
+            "2009": "The 2009 award dates reinstatement to December 2008. FFS reports competitions resuming locally in September 2009.",
+            "2010": "Reforms continued after the reported local restart. The estimate does not imply a year without football.",
+            "2011": "The elective congress ended normalisation. It does not date a first return to play.",
+            "2013": "The Savai’i centre documents local training capacity. No outcome is assigned.",
+            "2019": "Stadium improvements add facility context only."
+          },
+          "anchors": {
+            "1955": 3,
+            "1968": 3.7,
+            "1986": 4.4,
+            "2006": 5.1,
+            "2010": 4.2,
+            "2011": 4.8,
+            "2013": 6,
+            "2019": 6.5,
+            "2026": 6.8
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-pacific-ofc-wsm-2008-v1#wsm-suspension-2008",
+            "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+            "fifa-pacific-ffs-restart-v1#wsm-local-return-2009",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-inactivity-reforms-2010",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-normalisation-ended-2011",
+            "fifa-pacific-ofc-wsm-2011-v1#wsm-congress-2011",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-ofc-nations-cup-2012",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-ofc-nations-cup-2016"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1968": "Federation history does not measure domestic league strength.",
+            "2008": "FIFA suspended membership rights in October. This is a dated event and establishes no full-year or continuing closure.",
+            "2009": "The 2009 award dates reinstatement to December 2008. FFS reports competitions resuming locally in September 2009.",
+            "2010": "Reforms continued after the reported local restart. The estimate does not imply a year without football.",
+            "2011": "The elective congress ended normalisation. It does not date a first return to play.",
+            "2012": "Nations Cup qualification concerns the national team. Domestic competition depth remains uncertain."
+          },
+          "anchors": {
+            "1955": 2.7,
+            "1968": 3.2,
+            "1986": 4,
+            "2006": 4.4,
+            "2010": 3.6,
+            "2012": 4.8,
+            "2016": 5.2,
+            "2026": 5.2
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-pacific-ofc-wsm-2005-v1#wsm-academy-2005",
+            "fifa-pacific-ofc-wsm-2008-v1#wsm-suspension-2008",
+            "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+            "fifa-pacific-ffs-restart-v1#wsm-local-return-2009",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-inactivity-reforms-2010",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-normalisation-ended-2011",
+            "fifa-pacific-ofc-wsm-2011-v1#wsm-congress-2011",
+            "fifa-structural-samoa-savaii-centre-2013-v1#wsm-savaii-centre-2013",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-stadium-upgrade-2019"
+          ],
+          "medium_from": 2013,
+          "low_years": [],
+          "notes": {
+            "1968": "Administrative history cannot determine elite budgets.",
+            "2005": "The Goal project included residential and administrative facilities.",
+            "2008": "FIFA suspended membership rights in October. This is a dated event and establishes no full-year or continuing closure.",
+            "2009": "The 2009 award dates reinstatement to December 2008. FFS reports competitions resuming locally in September 2009.",
+            "2010": "Reforms continued after the reported local restart. The estimate does not imply a year without football.",
+            "2011": "The elective congress ended normalisation. It does not date a first return to play.",
+            "2013": "The regional centre documents infrastructure. Recurring expenditure is unknown.",
+            "2019": "Stadium investment is distinct from annual support."
+          },
+          "anchors": {
+            "1955": 2.8,
+            "1968": 3.6,
+            "1986": 4.5,
+            "2006": 5,
+            "2010": 4,
+            "2011": 4.7,
+            "2013": 6,
+            "2019": 6.7,
+            "2026": 6.8
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-samoa-profile-v1#wsm-foundation-1968",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-affiliation-1986",
+            "fifa-pacific-ofc-wsm-2008-v1#wsm-suspension-2008",
+            "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+            "fifa-pacific-ffs-restart-v1#wsm-local-return-2009",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-inactivity-reforms-2010",
+            "fifa-structural-ofc-samoa-profile-v1#wsm-normalisation-ended-2011",
+            "fifa-pacific-ofc-wsm-2011-v1#wsm-congress-2011"
+          ],
+          "medium_from": 1968,
+          "low_years": [
+            2008,
+            2009,
+            2010
+          ],
+          "notes": {
+            "1968": "OFC and FFS report 1968 for federation formation.",
+            "1986": "OFC lists affiliation separately in 1986.",
+            "2008": "FIFA suspended membership rights in October. This is a dated event and establishes no full-year or continuing closure.",
+            "2009": "The 2009 award dates reinstatement to December 2008. FFS reports competitions resuming locally in September 2009.",
+            "2010": "Reforms continued after the reported local restart. The estimate does not imply a year without football.",
+            "2011": "The elective congress ended normalisation. It does not date a first return to play."
+          },
+          "anchors": {
+            "1955": 3.8,
+            "1968": 5,
+            "1986": 6,
+            "2006": 6.7,
+            "2010": 6.6,
+            "2026": 7.5
+          }
+        }
+      },
+      "entity_changes": {
+        "1997": {
+          "entity": "Samoa",
+          "territory_note": "Direct current-country interpretation from the 1997 state-name change onward."
+        }
+      }
+    }
+  }
 }

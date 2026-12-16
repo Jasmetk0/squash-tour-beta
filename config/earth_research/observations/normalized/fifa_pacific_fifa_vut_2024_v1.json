@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-fifa-vut-2024-v1",
+  "source_id": "fifa-pacific-fifa-vut-2024",
+  "source_url": "https://inside.fifa.com/advancing-football/fifa-forward/news/milestone-tournament-delivered-in-vanuatu-with-the-help-of-fifa-forward",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "473452ce7181895052bfbb0e920c818495cb032f8497f6f1cc723242e60bc238",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "Documented tournament use of Freshwater Stadium in Port Vila.",
+  "limitations": "Event use does not establish nationwide access, new capital spending or continuing operating subsidies.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-fifa-vut-2024-v1#vut-hosting-2024",
+      "source_id": "fifa-pacific-fifa-vut-2024",
+      "source_entity": "Vanuatu Football Federation",
+      "earth_country_code": "VUT",
+      "historical_entity": "Vanuatu",
+      "observation_year": 2024,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "FIFA reported Freshwater Stadium hosting Nations Cup fixtures. The report refers to the same Forward funding as the 2023 account.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "1 July 2024, tournament venues and Forward funding",
+      "definition_notes": "Event use does not establish nationwide access, new capital spending or continuing operating subsidies.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "1955-2005 values are a low-confidence project-authored baseline.",
-    "FIFA Big Count enters from 2006.",
+    "FIFA Big Count 2006 enters from 2007.",
     "FIFA Professional 2023 player and club fields are null and remain missing.",
     "Current FIFA membership is context only and is not backdated."
   ],
@@ -53,5 +53,8 @@
     "fifa-cuba-member-context-2026",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

@@ -5819,18 +5819,16 @@
         "squash_popularity": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-botswana-profile",
-            "fifa-big-count-2006"
+            "caf-botswana-profile"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
-            "fifa-structural-botswana-history-v1#bwa-fifa-1982",
-            "fifa-big-count-2006-all-players-v2#botswana"
+            "fifa-structural-botswana-history-v1#bwa-fifa-1982"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5839,19 +5837,16 @@
         "squash_access": {
           "value": 5.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-botswana-profile",
-            "fifa-big-count-2006"
+            "caf-botswana-profile"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
-            "fifa-structural-botswana-history-v1#bwa-fifa-1982",
-            "fifa-big-count-2006-registered-v2#botswana",
-            "fifa-big-count-2006-clubs-v2#botswana"
+            "fifa-structural-botswana-history-v1#bwa-fifa-1982"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5860,19 +5855,16 @@
         "development_quality": {
           "value": 6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-botswana-profile",
-            "fifa-big-count-2006"
+            "caf-botswana-profile"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
-            "fifa-structural-botswana-history-v1#bwa-fifa-1982",
-            "fifa-big-count-2006-registered-v2#botswana",
-            "fifa-big-count-2006-clubs-v2#botswana"
+            "fifa-structural-botswana-history-v1#bwa-fifa-1982"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8030,22 +8022,19 @@
         "development_quality": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-botswana-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
             "fifa-structural-botswana-history-v1#bwa-fifa-1982",
             "fifa-big-count-2006-registered-v2#botswana",
-            "fifa-big-count-2006-clubs-v2#botswana",
-            "fifa-professional-2023-players-v2#botswana-p73",
-            "fifa-professional-2023-clubs-v2#botswana-p73"
+            "fifa-big-count-2006-clubs-v2#botswana"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8054,19 +8043,16 @@
         "competition_quality": {
           "value": 6.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-botswana-profile",
-            "fifa-professional-2023"
+            "caf-botswana-profile"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
-            "fifa-structural-botswana-history-v1#bwa-fifa-1982",
-            "fifa-professional-2023-players-v2#botswana-p73",
-            "fifa-professional-2023-clubs-v2#botswana-p73"
+            "fifa-structural-botswana-history-v1#bwa-fifa-1982"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8075,19 +8061,16 @@
         "elite_support": {
           "value": 6.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-botswana-profile",
-            "fifa-professional-2023"
+            "caf-botswana-profile"
           ],
           "observation_ids": [
             "fifa-structural-botswana-history-v1#bwa-created-1970",
             "fifa-structural-botswana-history-v1#bwa-caf-1976",
-            "fifa-structural-botswana-history-v1#bwa-fifa-1982",
-            "fifa-professional-2023-players-v2#botswana-p73",
-            "fifa-professional-2023-clubs-v2#botswana-p73"
+            "fifa-structural-botswana-history-v1#bwa-fifa-1982"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Botswana's 1970/1976/1982 institutional milestones are separately gated; Big Count 2006 and Professional 2023 enter only from their documented years. Numeric ratings are project-authored estimates; evidence certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

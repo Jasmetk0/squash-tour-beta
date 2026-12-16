@@ -6207,19 +6207,17 @@
         "squash_popularity": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-kazakhstan-profile",
-            "fifa-big-count-2006"
+            "uefa-kazakhstan-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-first-clubs-1913",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-official-competition-1928",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-ssr-federation-1959",
-            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992",
-            "fifa-big-count-2006-all-players-v2#kazakhstan"
+            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992"
           ],
-          "rationale": "FIFA Earth Kazakhstan squash_popularity estimate for 2006. Pre-independence values describe current-territory football under Soviet governance; independent association and AFC/UEFA transitions are separate structural phases, and global 2006/2023 evidence is never backcast.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6228,20 +6226,17 @@
         "squash_access": {
           "value": 5.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-kazakhstan-profile",
-            "fifa-big-count-2006"
+            "uefa-kazakhstan-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-first-clubs-1913",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-official-competition-1928",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-ssr-federation-1959",
-            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992",
-            "fifa-big-count-2006-registered-v2#kazakhstan",
-            "fifa-big-count-2006-clubs-v2#kazakhstan"
+            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992"
           ],
-          "rationale": "FIFA Earth Kazakhstan squash_access estimate for 2006. Pre-independence values describe current-territory football under Soviet governance; independent association and AFC/UEFA transitions are separate structural phases, and global 2006/2023 evidence is never backcast.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6250,20 +6245,17 @@
         "development_quality": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-kazakhstan-profile",
-            "fifa-big-count-2006"
+            "uefa-kazakhstan-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-first-clubs-1913",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-official-competition-1928",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-ssr-federation-1959",
-            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992",
-            "fifa-big-count-2006-registered-v2#kazakhstan",
-            "fifa-big-count-2006-clubs-v2#kazakhstan"
+            "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992"
           ],
-          "rationale": "FIFA Earth Kazakhstan development_quality estimate for 2006. Pre-independence values describe current-territory football under Soviet governance; independent association and AFC/UEFA transitions are separate structural phases, and global 2006/2023 evidence is never backcast.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8680,10 +8672,9 @@
         "competition_quality": {
           "value": 7.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-kazakhstan-profile",
-            "fifa-professional-2023"
+            "uefa-kazakhstan-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-first-clubs-1913",
@@ -8692,11 +8683,9 @@
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-fifa-afc-1994",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-afc-exit-2001",
-            "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002",
-            "fifa-professional-2023-players-v2#kazakhstan-p230",
-            "fifa-professional-2023-clubs-v2#kazakhstan-p230"
+            "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002"
           ],
-          "rationale": "FIFA Earth Kazakhstan competition_quality estimate for 2023. Pre-independence values describe current-territory football under Soviet governance; independent association and AFC/UEFA transitions are separate structural phases, and global 2006/2023 evidence is never backcast.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8705,10 +8694,9 @@
         "elite_support": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-kazakhstan-profile",
-            "fifa-professional-2023"
+            "uefa-kazakhstan-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-first-clubs-1913",
@@ -8717,11 +8705,9 @@
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-independent-association-1992",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-fifa-afc-1994",
             "fifa-structural-uefa-kazakhstan-history-v1#kaz-afc-exit-2001",
-            "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002",
-            "fifa-professional-2023-players-v2#kazakhstan-p230",
-            "fifa-professional-2023-clubs-v2#kazakhstan-p230"
+            "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002"
           ],
-          "rationale": "FIFA Earth Kazakhstan elite_support estimate for 2023. Pre-independence values describe current-territory football under Soviet governance; independent association and AFC/UEFA transitions are separate structural phases, and global 2006/2023 evidence is never backcast.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

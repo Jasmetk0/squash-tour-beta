@@ -5,7 +5,7 @@
   "source_url": "https://www.uefa.com/nationalassociations/FIN/",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "manual-normalization-2026-10-05",
+  "generated_by": "reviewed-fifa-europe-chronology-2026-12-12",
   "scope": "Reviewed UEFA structural milestones for Finnish football institutional and development-system history.",
   "limitations": "Foundation and centre-of-excellence descriptions provide structural context; they are not direct outcome or quality measures.",
   "observations": [
@@ -67,8 +67,8 @@
       "territory_mapping_method": "explicit_reviewed_event_to_earth",
       "territory_weight": null,
       "source_page": null,
-      "source_locator": "UEFA national association timeline — 2026",
-      "definition_notes": "Structural chronology evidence; event existence is not a direct 1–10 rating.",
+      "source_locator": "UEFA association profile, Development process of the regional centres of excellence",
+      "definition_notes": "The year 2026 dates the research snapshot. No opening year or player-development score is inferred.",
       "quality_flags": [
         "supports_development_quality",
         "supports_elite_support"

@@ -5939,17 +5939,15 @@
         "squash_popularity": {
           "value": 6.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-cyprus-history",
-            "fifa-big-count-2006"
+            "cfa-cyprus-history"
           ],
           "observation_ids": [
             "fifa-structural-cyprus-history-v1#cyp-cfa-founded-1934",
-            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948",
-            "fifa-big-count-2006-all-players-v2#cyprus"
+            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948"
           ],
-          "rationale": "FIFA Earth Cyprus squash_popularity estimate for 2006. The model preserves CFA/FIFA history before independence, then separately introduces UEFA membership, 2006 participation, 2023 professional depth and 2026 domestic structure. Results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5958,18 +5956,15 @@
         "squash_access": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-cyprus-history",
-            "fifa-big-count-2006"
+            "cfa-cyprus-history"
           ],
           "observation_ids": [
             "fifa-structural-cyprus-history-v1#cyp-cfa-founded-1934",
-            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948",
-            "fifa-big-count-2006-registered-v2#cyprus",
-            "fifa-big-count-2006-clubs-v2#cyprus"
+            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948"
           ],
-          "rationale": "FIFA Earth Cyprus squash_access estimate for 2006. The model preserves CFA/FIFA history before independence, then separately introduces UEFA membership, 2006 participation, 2023 professional depth and 2026 domestic structure. Results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5978,18 +5973,15 @@
         "development_quality": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-cyprus-history",
-            "fifa-big-count-2006"
+            "cfa-cyprus-history"
           ],
           "observation_ids": [
             "fifa-structural-cyprus-history-v1#cyp-cfa-founded-1934",
-            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948",
-            "fifa-big-count-2006-registered-v2#cyprus",
-            "fifa-big-count-2006-clubs-v2#cyprus"
+            "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948"
           ],
-          "rationale": "FIFA Earth Cyprus development_quality estimate for 2006. The model preserves CFA/FIFA history before independence, then separately introduces UEFA membership, 2006 participation, 2023 professional depth and 2026 domestic structure. Results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8117,19 +8109,16 @@
         "competition_quality": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-cyprus-history",
-            "fifa-professional-2023"
+            "cfa-cyprus-history"
           ],
           "observation_ids": [
             "fifa-structural-cyprus-history-v1#cyp-cfa-founded-1934",
             "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948",
-            "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962",
-            "fifa-professional-2023-players-v2#cyprus-p214",
-            "fifa-professional-2023-clubs-v2#cyprus-p214"
+            "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962"
           ],
-          "rationale": "FIFA Earth Cyprus competition_quality estimate for 2023. The model preserves CFA/FIFA history before independence, then separately introduces UEFA membership, 2006 participation, 2023 professional depth and 2026 domestic structure. Results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8138,19 +8127,16 @@
         "elite_support": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-cyprus-history",
-            "fifa-professional-2023"
+            "cfa-cyprus-history"
           ],
           "observation_ids": [
             "fifa-structural-cyprus-history-v1#cyp-cfa-founded-1934",
             "fifa-structural-cyprus-history-v1#cyp-fifa-member-1948",
-            "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962",
-            "fifa-professional-2023-players-v2#cyprus-p214",
-            "fifa-professional-2023-clubs-v2#cyprus-p214"
+            "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962"
           ],
-          "rationale": "FIFA Earth Cyprus elite_support estimate for 2023. The model preserves CFA/FIFA history before independence, then separately introduces UEFA membership, 2006 participation, 2023 professional depth and 2026 domestic structure. Results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

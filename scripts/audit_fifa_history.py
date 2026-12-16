@@ -1,0 +1,194 @@
+"""Audit FIFA Earth source chronology without converting review flags into ratings."""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from beta_engine.application.earth_package_builder import (
+    EarthResearchBundle,
+    audit_earth_research,
+    load_earth_research_bundle,
+)
+from beta_engine.application.earth_realism_audit import audit_earth_world
+from beta_engine.application.earth_research_observations import EarthObservation
+from beta_engine.infrastructure.world_package_storage import WorldPackageCountryStore
+
+RESEARCH = Path("config/earth_research/fifa_earth.json")
+# Known year-level availability bounds. A retrospective narrative can date
+# an event without establishing first publication of every original fact.
+REPORT_YEARS = {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024,
+    # Agreement 0255 of 23 September 2022 recounts two much older milestones.
+    "fef-ecuador-statutes-2022": 2022,
+    "ofc-new-zealand-grassroots-2011": 2011,
+    "ofc-american-samoa-normalisation-2007": 2007,
+    "fifa-tahiti-development-2026": 2026,
+    "ofc-honiara-history": 2013,
+    "ofc-fiji-referees-history": 2014,
+    "fifa-pacific-ofc-png-2006": 2006,
+    "fifa-pacific-fifa-balance": 2021,
+    # The same report's AFC table and the separate Iranian bid book.
+    "fifa-competitive-balance-2020-irq-jor": 2021,
+    "afc-iran-bid-2027": 2021,
+    "fifa-uaf-upl-end-2022": 2022,
+    "fifa-uaf-upl-restart-2022": 2022,
+    "ofc-samoa-savaii-2013": 2013,
+    "fifa-tonga-vavau-2020": 2020,
+    "fifa-vanuatu-forward-2023": 2023,
+    "fifa-pacific-ofc-wsm-2005": 2005,
+    "fifa-pacific-ofc-wsm-2008": 2008,
+    "fifa-pacific-cas-wsm-2009": 2009,
+    "fifa-pacific-ofc-wsm-2011": 2011,
+    "fifa-pacific-ofc-ton-2004": 2004,
+    "fifa-pacific-ofc-ton-2009": 2009,
+    "fifa-pacific-ofc-ton-2018": 2018,
+    "fifa-pacific-ofc-vut-2005": 2005,
+    "fifa-pacific-ofc-vut-2009": 2009,
+    "fifa-pacific-ofc-vut-2016": 2016,
+    "fifa-pacific-mariners-vut-2022": 2022,
+    "fifa-pacific-fifa-vut-2024": 2024,
+}
+# The FTF dates publication of the league's founding act to December 1970.
+OBSERVATION_REPORT_YEARS = {"fifa-pacific-ftf-history-v1#pyf-league-1969": 1970}
+
+
+def citation_timing(observation: EarthObservation, year: int) -> str:
+    if observation.measurement_type == "project_authored_assumption":
+        return "project_prior"
+    end = observation.observation_year or observation.period_end_year
+    if end is None:
+        return "unknown_date"
+    if end > year:
+        return "later_observation"
+    report_year = max(
+        REPORT_YEARS.get(observation.source_id, 0),
+        OBSERVATION_REPORT_YEARS.get(observation.observation_id, 0),
+    )
+    if report_year:
+        return "later_report" if report_year > year else "report_by_year"
+    return "dated_context"
+
+
+def _later_reason(observation: EarthObservation, year: int, code: str, confidence: str) -> str:
+    """Explain a raw later_observation flag without changing generation eligibility."""
+    if observation.observation_year is not None:
+        return "later_observation_year"
+    if observation.period_start_year is None or year < observation.period_start_year:
+        return "period_not_started"
+    # The rating year lies inside the interval. Its end may simply delimit
+    # a project backcast. Require explicit provenance before separating it.
+    if (
+        observation.earth_country_code == code
+        and confidence == "low"
+        and observation.collection_method == "modelled_source_estimate"
+        and observation.is_direct_observation is False
+        and observation.numeric_value is None
+        and observation.measurement_type in {"football_structural_event", "sport_structural_event"}
+    ):
+        flags = set(observation.quality_flags)
+        if "project_authored_baseline" in flags:
+            return "local_project_baseline"
+        if flags.intersection({"derived_pre_foundation_context", "derived_pre_evidence_context"}):
+            return "derived_territorial_context"
+    return "other_overlapping_period"
+
+
+def chronology(bundle: EarthResearchBundle) -> dict:
+    cited = set()
+    timing = Counter()
+    rating_flags = Counter()
+    later_types = Counter()
+    review = {}
+    link_reasons = Counter()
+    rating_reasons = Counter()
+    dated_by_country = Counter()
+    reports_by_source = Counter()
+    dated_ratings = 0
+    baseline_only = 0
+    for code, history in sorted(bundle.research.countries.items()):
+        issues = Counter()
+        for year, entry in sorted(history.years.items()):
+            for rating in entry.ratings.values():
+                categories = set()
+                reasons = Counter()
+                for key in rating.observation_ids:
+                    cited.add(key)
+                    observation = bundle.observations[key]
+                    category = citation_timing(observation, year)
+                    timing[category] += 1
+                    categories.add(category)
+                    if category == "later_observation":
+                        later_types[observation.measurement_type] += 1
+                        reason = _later_reason(observation, year, code, rating.confidence)
+                        reasons[reason] += 1
+                        if reason == "later_observation_year":
+                            dated_by_country[code] += 1
+                    elif category == "later_report":
+                        reasons[category] += 1
+                        reports_by_source[observation.source_id] += 1
+                    if category in {"later_observation", "later_report", "unknown_date"}:
+                        issues[category] += 1
+                    if observation.earth_country_code not in (None, code):
+                        issues["different_territory"] += 1
+                if categories == {"project_prior"}:
+                    rating_flags["prior_only"] += 1
+                if reasons:
+                    rating_flags["later_evidence"] += 1
+                    link_reasons.update(reasons)
+                    rating_reasons.update(reasons.keys())
+                    if reasons.keys() & {"later_observation_year", "period_not_started", "later_report"}:
+                        dated_ratings += 1
+                    if reasons["local_project_baseline"] == len(rating.observation_ids):
+                        baseline_only += 1
+                if max(rating.anchor_years) > year:
+                    rating_flags["later_numeric_anchor"] += 1
+        if issues:
+            review[code] = dict(issues)
+    return {
+        "distinct_citations": len(cited),
+        "citation_counts": dict(timing),
+        "rating_counts": dict(rating_flags),
+        "later_observations_by_type": dict(later_types),
+        "citations_for_review": review,
+        "review_detail": {
+            "flagged_citations": dict(link_reasons),
+            "flagged_ratings": dict(rating_reasons),
+            "local_baseline_only_ratings": baseline_only,
+            "later_date_or_report_ratings": dated_ratings,
+            "overlapping_period_only_ratings": rating_flags["later_evidence"] - dated_ratings,
+            "later_report_by_source": dict(reports_by_source),
+            "later_observation_year_by_country": dict(dated_by_country),
+        },
+    }
+
+
+def build_audit() -> dict:
+    inline = json.loads(RESEARCH.read_text(encoding="utf-8"))
+    bundle = load_earth_research_bundle(RESEARCH)
+    research = bundle.research
+    base = WorldPackageCountryStore(Path("config/world_packages/real_world"))
+    coverage = audit_earth_research(research, base.load_config().countries)
+    world = audit_earth_world(world_id=research.world_id, countries=research.countries)
+    packaged = WorldPackageCountryStore(Path("config/world_packages/fifa_earth"))
+    histories = {c.code: c.rating_history for c in packaged.load_config().countries}
+    if histories != research.countries:
+        raise ValueError("FIFA Earth packaged histories differ from verified research")
+    return {
+        "coverage": coverage,
+        "inline": {k: len(inline[k]) for k in ("countries", "sources", "observation_datasets")},
+        "sources": len(research.sources),
+        "sources_by_access_date": dict(Counter(str(s.accessed_on) for s in research.sources.values())),
+        "verified_datasets": len(bundle.datasets),
+        "observations": len(bundle.observations),
+        "observation_types": dict(Counter(o.measurement_type for o in bundle.observations.values())),
+        "models": len(bundle.calibration_models),
+        "chronology": chronology(bundle),
+        "review_signals": {k: v for k, v in world.items() if k.endswith("_count")},
+        "largest_jumps": world["large_annual_jumps"][:5],
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(build_audit(), indent=2, sort_keys=True))

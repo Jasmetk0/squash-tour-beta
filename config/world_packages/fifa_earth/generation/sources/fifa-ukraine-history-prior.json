@@ -1,0 +1,7 @@
+{
+  "title": "FIFA Earth Ukrainian territory calibration anchors",
+  "url": "https://github.com/Jasmetk0/squash-tour-beta/blob/7e3dd375ef79fd28a1689de4aa47d083cb9e64a4/config/earth_research/calibration/fifa_pol_rou_ukr_ltu_model_v1.json",
+  "accessed_on": "2026-12-12",
+  "scope": "Internal record of the Ukrainian territory model before the association transition. The start of the game horizon is not a dated football observation.",
+  "limitations": "Undated project assumption. No direct observation, first publication date or historical participation level is implied."
+}

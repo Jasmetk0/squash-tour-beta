@@ -1,0 +1,7 @@
+{
+  "title": "FIFA Earth retrospective survey calibration for eight European associations",
+  "url": "https://github.com/Jasmetk0/squash-tour-beta/tree/945b1ae56c1aeef3b45894f0f42353cfa78b57e2/config/earth_research/calibration",
+  "accessed_on": "2026-12-12",
+  "scope": "Internal low-confidence trajectories for ITA, NLD, BEL, PRT, AUT, DNK, SWE and CHE through 2006. The original anchor vectors are retained.",
+  "limitations": "Undated assumptions. Later FIFA survey inputs inform calibration only. No country-year measurement or contemporary publication is inferred."
+}

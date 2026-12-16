@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-ofc-wsm-2011-v1",
+  "source_id": "fifa-pacific-ofc-wsm-2011",
+  "relative_path": "observations/normalized/fifa_pacific_ofc_wsm_2011_v1.json",
+  "sha256": "7ec24a49ec734892e9d26b12eee8d30fb3ad5a8fe9865830edccf357cd97e797",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "faef380ff5ec26650d7809fa74bd520010594dd17f2283bd8505739f15858d1a",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

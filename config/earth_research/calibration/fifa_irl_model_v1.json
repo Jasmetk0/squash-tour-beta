@@ -9,9 +9,9 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "The 1921 FAI foundation and 1922 league/cup structure establish long institutional and competition continuity.",
-    "FIFA Big Count 2006 is gated to 2006+ and supports a notably broad registered/club base without being treated as elite quality.",
+    "FIFA Big Count 2006 is gated to 2007+ and supports a notably broad registered/club base without being treated as elite quality.",
     "The 2007 National Sports Campus headquarters is an infrastructure/development signal only from 2007.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-depth context.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional-depth context.",
     "No international tournament result or ranking is used as a calibration target."
   ],
   "anchor_values": {
@@ -64,5 +64,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

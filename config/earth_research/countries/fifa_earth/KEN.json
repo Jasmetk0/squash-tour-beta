@@ -5729,17 +5729,15 @@
         "squash_popularity": {
           "value": 7.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-kenya-profile",
-            "fifa-big-count-2006"
+            "caf-kenya-profile"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
-            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
-            "fifa-big-count-2006-all-players-v2#kenya"
+            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5748,18 +5746,15 @@
         "squash_access": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-kenya-profile",
-            "fifa-big-count-2006"
+            "caf-kenya-profile"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
-            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
-            "fifa-big-count-2006-registered-v2#kenya",
-            "fifa-big-count-2006-clubs-v2#kenya"
+            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5768,18 +5763,15 @@
         "development_quality": {
           "value": 6.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-kenya-profile",
-            "fifa-big-count-2006"
+            "caf-kenya-profile"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
-            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
-            "fifa-big-count-2006-registered-v2#kenya",
-            "fifa-big-count-2006-clubs-v2#kenya"
+            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7836,20 +7828,18 @@
         "development_quality": {
           "value": 6.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-kenya-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
             "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
             "fifa-big-count-2006-registered-v2#kenya",
-            "fifa-big-count-2006-clubs-v2#kenya",
-            "fifa-professional-2023-clubs-v2#kenya-p95"
+            "fifa-big-count-2006-clubs-v2#kenya"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7858,17 +7848,15 @@
         "competition_quality": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-kenya-profile",
-            "fifa-professional-2023"
+            "caf-kenya-profile"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
-            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
-            "fifa-professional-2023-clubs-v2#kenya-p95"
+            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7877,17 +7865,15 @@
         "elite_support": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-kenya-profile",
-            "fifa-professional-2023"
+            "caf-kenya-profile"
           ],
           "observation_ids": [
             "fifa-structural-kenya-history-v1#ken-created-fifa-1960",
-            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968",
-            "fifa-professional-2023-clubs-v2#kenya-p95"
+            "fifa-structural-kenya-history-v1#ken-caf-affiliation-1968"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Kenya's 1960/1968 institutional chronology is time-gated; Big Count 2006 is dimension-scoped, while 2023 professional evidence uses the published club observation without inventing the missing Kenya player count. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "FCF foundation in 1924 establishes deep institutional continuity but does not directly set annual playing quality.",
-    "FIFA Big Count 2006 is gated to 2006+ and informs participation/access without mechanically determining professional quality.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional ecosystem depth.",
+    "FIFA Big Count 2006 is gated to 2007+ and informs participation/access without mechanically determining professional quality.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional ecosystem depth.",
     "National-team rankings, World Cup and continental results are not calibration targets.",
     "9+ remains reserved for world-leading dimensions."
   ],
@@ -55,5 +55,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

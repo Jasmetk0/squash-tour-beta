@@ -6077,18 +6077,16 @@
         "squash_popularity": {
           "value": 8.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-ghana-profile",
-            "fifa-big-count-2006"
+            "caf-ghana-profile"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
-            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
-            "fifa-big-count-2006-all-players-v2#ghana"
+            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6097,19 +6095,16 @@
         "squash_access": {
           "value": 7.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-ghana-profile",
-            "fifa-big-count-2006"
+            "caf-ghana-profile"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
-            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
-            "fifa-big-count-2006-registered-v2#ghana",
-            "fifa-big-count-2006-clubs-v2#ghana"
+            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6118,19 +6113,16 @@
         "development_quality": {
           "value": 7.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-ghana-profile",
-            "fifa-big-count-2006"
+            "caf-ghana-profile"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
-            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
-            "fifa-big-count-2006-registered-v2#ghana",
-            "fifa-big-count-2006-clubs-v2#ghana"
+            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8288,22 +8280,19 @@
         "development_quality": {
           "value": 7.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-ghana-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
             "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
             "fifa-big-count-2006-registered-v2#ghana",
-            "fifa-big-count-2006-clubs-v2#ghana",
-            "fifa-professional-2023-players-v2#ghana-p92",
-            "fifa-professional-2023-clubs-v2#ghana-p92"
+            "fifa-big-count-2006-clubs-v2#ghana"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8312,19 +8301,16 @@
         "competition_quality": {
           "value": 8.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-ghana-profile",
-            "fifa-professional-2023"
+            "caf-ghana-profile"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
-            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
-            "fifa-professional-2023-players-v2#ghana-p92",
-            "fifa-professional-2023-clubs-v2#ghana-p92"
+            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8333,19 +8319,16 @@
         "elite_support": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-ghana-profile",
-            "fifa-professional-2023"
+            "caf-ghana-profile"
           ],
           "observation_ids": [
             "fifa-structural-ghana-history-v1#gha-caf-affiliation-1956",
             "fifa-structural-ghana-history-v1#gha-created-1957",
-            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958",
-            "fifa-professional-2023-players-v2#ghana-p92",
-            "fifa-professional-2023-clubs-v2#ghana-p92"
+            "fifa-structural-ghana-history-v1#gha-fifa-affiliation-1958"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Ghana's CAF institutional chronology is preserved with its 1956/1957 source anomaly; Big Count 2006 and Professional 2023 evidence are strictly time-gated and dimension-scoped. The numeric value is project-authored; cited facts and rating confidence remain distinct, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

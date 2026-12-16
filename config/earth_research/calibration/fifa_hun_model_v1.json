@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "MLSZ foundation, FIFA membership, professionalisation and post-war restart define structural chronology but are not direct annual quality measurements.",
-    "FIFA Big Count 2006 is gated to 2006+ for participation/access context.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-ecosystem context.",
+    "FIFA Big Count 2006 is gated to 2007+ for participation/access context.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional-ecosystem context.",
     "Historic national-team results are not calibration targets; the model preserves strong tradition without using rankings or trophies.",
     "9+ remains reserved for clearly world-leading dimensions; this pre-alpha curve tops out below 9.0."
   ],
@@ -71,5 +71,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

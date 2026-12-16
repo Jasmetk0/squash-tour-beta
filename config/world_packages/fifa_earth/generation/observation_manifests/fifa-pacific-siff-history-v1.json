@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-siff-history-v1",
+  "source_id": "fifa-pacific-siff-history",
+  "relative_path": "observations/normalized/fifa_pacific_siff_history_v1.json",
+  "sha256": "e8b8cc6e9f3029cf154c99cd70b2d4f453b454eef8e97698202d381878fcc34f",
+  "record_count": 5,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "ff52a9eab67ccc7713c07d538e650a30b2941366822b239a0e9b31659f5ecb60",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

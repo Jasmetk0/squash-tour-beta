@@ -5,7 +5,7 @@
   "source_url": "https://www.uefa.com/nationalassociations/UKR/",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "manual-normalization-2026-10-05",
+  "generated_by": "reviewed-fifa-europe-chronology-2026-12-12",
   "scope": "Reviewed UEFA structural milestones for Ukrainian football transition from USSR governance to an independent association and league.",
   "limitations": "Events establish current-territory governance chronology only. USSR-wide participation, professional counts and results are not inherited by Earth UKR.",
   "observations": [
@@ -15,15 +15,15 @@
       "source_entity": "Ukrainian football within the USSR Football Federation",
       "earth_country_code": "UKR",
       "historical_entity": "Ukrainian SSR within the Soviet Union",
-      "observation_year": 1955,
+      "observation_year": 1991,
       "period_start_year": null,
       "period_end_year": null,
-      "measurement_type": "football_structural_event",
+      "measurement_type": "structural_event",
       "sex_scope": "not_applicable",
       "age_scope": null,
-      "competition_scope": "football_system_structure",
+      "competition_scope": null,
       "numeric_value": null,
-      "text_value": "At the start of the simulation horizon, Ukrainian clubs operated within the USSR Football Federation and Soviet championship rather than an independent Ukrainian national association.",
+      "text_value": "UEFA describes the Soviet federation and championship as the preceding system in its account of the 1991 transition.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "association",
@@ -31,14 +31,14 @@
       "cross_country_comparable": false,
       "is_direct_observation": true,
       "is_statistically_modelled": false,
-      "territory_mapping_method": "explicit_reviewed_event_to_earth",
+      "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": "UEFA national association timeline — 1955",
-      "definition_notes": "Structural chronology evidence; event existence is not a direct 1–10 rating.",
+      "source_locator": "UEFA national association timeline, 1991, preceding governance",
+      "definition_notes": "The year dates the transition. UEFA gives no separate 1955 observation or measured local score.",
       "quality_flags": [
         "historical_governance_context",
-        "supports_squash_tradition"
+        "context_only"
       ]
     },
     {
@@ -87,7 +87,7 @@
       "age_scope": null,
       "competition_scope": "football_system_structure",
       "numeric_value": null,
-      "text_value": "After national independence in December 1991, Ukrainian clubs withdrew from the Soviet championship system.",
+      "text_value": "Ukrainian clubs left the Soviet championship system in the transition to independent football in 1991.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "association",
@@ -99,7 +99,7 @@
       "territory_weight": null,
       "source_page": null,
       "source_locator": "UEFA national association timeline — 1991",
-      "definition_notes": "Structural chronology evidence; event existence is not a direct 1–10 rating.",
+      "definition_notes": "The state declaration and separation of the football authorities are distinct events. No specific club withdrawal day is inferred.",
       "quality_flags": [
         "historical_governance_break",
         "supports_competition_quality"

@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "The 1924 association provides pre-1955 institutional continuity; FIFA/CAF membership enters only from 1960.",
-    "Big Count 2006 enters only from 2006.",
-    "Professional 2023 player and club observations enter only from 2023 for professional-ecosystem dimensions.",
+    "Big Count 2006 enters only from 2007.",
+    "Professional 2023 player and club observations enter only from 2024 for professional-ecosystem dimensions.",
     "No rankings or match outcomes are calibration targets."
   ],
   "anchor_values": {
@@ -62,5 +62,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

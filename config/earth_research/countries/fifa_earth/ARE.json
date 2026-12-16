@@ -5687,16 +5687,14 @@
         "squash_popularity": {
           "value": 6.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uaefa-history",
-            "fifa-big-count-2006"
+            "uaefa-history"
           ],
           "observation_ids": [
-            "fifa-structural-uaefa-history-v1#are-federation-founded-1971",
-            "fifa-big-count-2006-all-players-v2#united-arab-emirates"
+            "fifa-structural-uaefa-history-v1#are-federation-founded-1971"
           ],
-          "rationale": "FIFA Earth United Arab Emirates squash_popularity estimate for 2006. The model keeps 1955–1970 as a low pre-federation baseline, then separately introduces UAE FA, FIFA/AFC and later participation/professional evidence only from their documented eras.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5705,17 +5703,14 @@
         "squash_access": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uaefa-history",
-            "fifa-big-count-2006"
+            "uaefa-history"
           ],
           "observation_ids": [
-            "fifa-structural-uaefa-history-v1#are-federation-founded-1971",
-            "fifa-big-count-2006-registered-v2#united-arab-emirates",
-            "fifa-big-count-2006-clubs-v2#united-arab-emirates"
+            "fifa-structural-uaefa-history-v1#are-federation-founded-1971"
           ],
-          "rationale": "FIFA Earth United Arab Emirates squash_access estimate for 2006. The model keeps 1955–1970 as a low pre-federation baseline, then separately introduces UAE FA, FIFA/AFC and later participation/professional evidence only from their documented eras.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5724,17 +5719,14 @@
         "development_quality": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uaefa-history",
-            "fifa-big-count-2006"
+            "uaefa-history"
           ],
           "observation_ids": [
-            "fifa-structural-uaefa-history-v1#are-federation-founded-1971",
-            "fifa-big-count-2006-registered-v2#united-arab-emirates",
-            "fifa-big-count-2006-clubs-v2#united-arab-emirates"
+            "fifa-structural-uaefa-history-v1#are-federation-founded-1971"
           ],
-          "rationale": "FIFA Earth United Arab Emirates development_quality estimate for 2006. The model keeps 1955–1970 as a low pre-federation baseline, then separately introduces UAE FA, FIFA/AFC and later participation/professional evidence only from their documented eras.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7811,19 +7803,16 @@
         "competition_quality": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uaefa-history",
-            "fifa-professional-2023"
+            "uaefa-history"
           ],
           "observation_ids": [
             "fifa-structural-uaefa-history-v1#are-federation-founded-1971",
             "fifa-structural-uaefa-history-v1#are-fifa-member-1972",
-            "fifa-structural-uaefa-history-v1#are-afc-member-1974",
-            "fifa-professional-2023-players-v2#united-arab-emirates-p60",
-            "fifa-professional-2023-clubs-v2#united-arab-emirates-p60"
+            "fifa-structural-uaefa-history-v1#are-afc-member-1974"
           ],
-          "rationale": "FIFA Earth United Arab Emirates competition_quality estimate for 2023. The model keeps 1955–1970 as a low pre-federation baseline, then separately introduces UAE FA, FIFA/AFC and later participation/professional evidence only from their documented eras.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7832,19 +7821,16 @@
         "elite_support": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uaefa-history",
-            "fifa-professional-2023"
+            "uaefa-history"
           ],
           "observation_ids": [
             "fifa-structural-uaefa-history-v1#are-federation-founded-1971",
             "fifa-structural-uaefa-history-v1#are-fifa-member-1972",
-            "fifa-structural-uaefa-history-v1#are-afc-member-1974",
-            "fifa-professional-2023-players-v2#united-arab-emirates-p60",
-            "fifa-professional-2023-clubs-v2#united-arab-emirates-p60"
+            "fifa-structural-uaefa-history-v1#are-afc-member-1974"
           ],
-          "rationale": "FIFA Earth United Arab Emirates elite_support estimate for 2023. The model keeps 1955–1970 as a low pre-federation baseline, then separately introduces UAE FA, FIFA/AFC and later participation/professional evidence only from their documented eras.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "LFA founding 1933 and FIFA membership 1935 predate the Earth window.",
-    "AFC membership enters from 1964; Big Count from 2006.",
+    "AFC membership enters from 1964; Big Count 2006 from 2007.",
     "Numeric ratings are authored game estimates rather than source measurements.",
     "No rankings or outcomes are calibration targets."
   ],
@@ -53,5 +53,8 @@
     "afc-lfa-statutes",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

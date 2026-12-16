@@ -8,11 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
-    "The 1925 national sports federation structure and 1967 Ecuadorian Football Association transition establish governance depth but are not direct annual playing-quality measurements.",
-    "FIFA Big Count 2006 is gated to 2006+ for participation/access context.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-ecosystem context.",
-    "Very large all-player participation is not mechanically converted into elite quality.",
-    "No FIFA ranking or tournament outcome is used as a calibration target; 9+ remains world-leading."
+    "Preserve the retrospective numbers and interpolation endpoints. Anchor years are not source release dates.",
+    "Agreement 0255 signed on 23 September 2022 recounts a multisport federation in 1925 and the first football association board in 1967. Use these events as governance context from 2022 only.",
+    "Big Count 2006 enters from the 2007 summary. The 2023 professional report enters from March 2024. Eligible survey counts do not measure the game attributes directly.",
+    "An empty evidence list uses the local undated project prior with low confidence. Neither rankings nor tournament outcomes tune the trajectory."
   ],
   "anchor_values": {
     "ECU": {
@@ -61,7 +60,104 @@
   "evidence_sources": [
     "fef-ecuador-statutes-2022",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-ecuador-history-prior"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Ecuador",
+    "territory_note": "Continuous Ecuadorian territory. Separate the dates of institutional events from the publication of the sources used here.",
+    "prior": "fifa-ecuador-history-prior-v1#ecu-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967",
+          "fifa-big-count-2006-all-players-v2#ecuador"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Project estimate. Big Count includes casual play and only approximates popularity.",
+          "2022": "Project estimate. Big Count includes casual play. The federation chronology adds governance context only."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967",
+          "fifa-big-count-2006-registered-v2#ecuador",
+          "fifa-big-count-2006-clubs-v2#ecuador"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Project estimate. Registrations and clubs give indirect access context. Definitions vary.",
+          "2022": "Project estimate. Registrations and clubs indicate organised access. The statutes do not measure facilities."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967",
+          "fifa-big-count-2006-registered-v2#ecuador",
+          "fifa-big-count-2006-clubs-v2#ecuador"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "Low-confidence estimate. Registrations and clubs describe scale. Youth coaching quality is unknown.",
+          "2022": "Low-confidence estimate. Registrations, clubs and institutional history do not establish training quality."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967",
+          "fifa-professional-2023-players-v2#ecuador-p176",
+          "fifa-professional-2023-clubs-v2#ecuador-p176"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2022": "Low-confidence estimate. The statutes describe governance only. No eligible professional counts yet.",
+          "2024": "Project estimate. The professional counts indicate scale. Governance milestones cannot establish playing quality."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967",
+          "fifa-professional-2023-players-v2#ecuador-p176",
+          "fifa-professional-2023-clubs-v2#ecuador-p176"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2022": "Low-confidence estimate. The statutes describe governance only. Elite funding is unknown.",
+          "2024": "Project estimate. Professional players and clubs give indirect context alongside governance. Budgets remain unknown."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-structural-ecuador-history-v1#ecu-national-sports-federation-1925",
+          "fifa-structural-ecuador-history-v1#ecu-football-association-board-1967"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2022": "Low-confidence estimate. The 1925 multisport structure and the 1967 board are distinct milestones. Neither measures sporting tradition."
+        }
+      }
+    }
+  }
 }

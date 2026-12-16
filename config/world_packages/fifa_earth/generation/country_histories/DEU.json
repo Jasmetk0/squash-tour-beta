@@ -5609,16 +5609,14 @@
         "squash_popularity": {
           "value": 9.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "dfb-history",
-            "fifa-big-count-2006"
+            "dfb-history"
           ],
           "observation_ids": [
-            "fifa-structural-dfb-history-v1#de-dfb-foundation-1900",
-            "fifa-big-count-2006-all-players-v2#germany"
+            "fifa-structural-dfb-history-v1#de-dfb-foundation-1900"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for DEU. Long federation continuity plus the enormous 2006 participation footprint support deeply embedded popularity; pre-reunification territory coverage remains explicitly partial. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5627,17 +5625,14 @@
         "squash_access": {
           "value": 9.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "dfb-history",
-            "fifa-big-count-2006"
+            "dfb-history"
           ],
           "observation_ids": [
-            "fifa-structural-dfb-history-v1#de-dfb-foundation-1900",
-            "fifa-big-count-2006-registered-v2#germany",
-            "fifa-big-count-2006-clubs-v2#germany"
+            "fifa-structural-dfb-history-v1#de-dfb-foundation-1900"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for DEU. Germany's 2006 registration and club footprint anchor near-world-leading organised access; pre-1991 values are lower-confidence because current DEU includes the former GDR. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7611,18 +7606,15 @@
         "competition_quality": {
           "value": 9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "dfb-history",
-            "fifa-professional-2023"
+            "dfb-history"
           ],
           "observation_ids": [
             "fifa-structural-dfb-history-v1#de-dfb-foundation-1900",
-            "fifa-structural-dfb-history-v1#de-first-championship-1903",
-            "fifa-professional-2023-players-v2#germany-p223",
-            "fifa-professional-2023-clubs-v2#germany-p223"
+            "fifa-structural-dfb-history-v1#de-first-championship-1903"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for DEU. Century-long national competition continuity and the 2023 professional ecosystem support competition depth; the 2023 FIFA ranking remains validation-only. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7631,19 +7623,16 @@
         "elite_support": {
           "value": 9.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "dfb-history",
-            "dfb-campus-2022",
-            "fifa-professional-2023"
+            "dfb-campus-2022"
           ],
           "observation_ids": [
             "fifa-structural-dfb-history-v1#de-dfb-foundation-1900",
-            "fifa-structural-dfb-campus-2022-v1#de-dfb-campus-2022",
-            "fifa-professional-2023-players-v2#germany-p223",
-            "fifa-professional-2023-clubs-v2#germany-p223"
+            "fifa-structural-dfb-campus-2022-v1#de-dfb-campus-2022"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for DEU. DFB institutional continuity, the modern Campus and professional ecosystem support elite capacity without reducing support to raw club/player counts. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

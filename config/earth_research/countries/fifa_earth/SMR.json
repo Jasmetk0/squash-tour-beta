@@ -6016,17 +6016,15 @@
         "squash_popularity": {
           "value": 8.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-san-marino-history",
-            "fifa-big-count-2006"
+            "uefa-san-marino-history"
           ],
           "observation_ids": [
             "fifa-structural-uefa-san-marino-history-v1#sm-first-club-1928",
-            "fifa-structural-uefa-san-marino-history-v1#sm-fsgc-foundation-1931",
-            "fifa-big-count-2006-all-players-v2#san-marino"
+            "fifa-structural-uefa-san-marino-history-v1#sm-fsgc-foundation-1931"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for SMR. Long institutional continuity plus exceptionally dense participation support high local football popularity; small population is not penalised. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6035,18 +6033,15 @@
         "squash_access": {
           "value": 9.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-san-marino-history",
-            "fifa-big-count-2006"
+            "uefa-san-marino-history"
           ],
           "observation_ids": [
             "fifa-structural-uefa-san-marino-history-v1#sm-first-club-1928",
-            "fifa-structural-uefa-san-marino-history-v1#sm-fsgc-foundation-1931",
-            "fifa-big-count-2006-registered-v2#san-marino",
-            "fifa-big-count-2006-clubs-v2#san-marino"
+            "fifa-structural-uefa-san-marino-history-v1#sm-fsgc-foundation-1931"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for SMR. 2006 registration and club density justify near-top access in the microstate; access is kept distinct from competition strength. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

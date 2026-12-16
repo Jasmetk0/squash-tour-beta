@@ -5729,17 +5729,15 @@
         "squash_popularity": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-malawi-profile",
-            "fifa-big-count-2006"
+            "caf-malawi-profile"
           ],
           "observation_ids": [
             "fifa-structural-malawi-history-v1#mwi-created-1966",
-            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968",
-            "fifa-big-count-2006-all-players-v2#malawi"
+            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Malawi's 1966/1968 milestones are time-gated; Big Count 2006 is dimension-scoped and no absent professional 2023 data is invented. Numeric ratings are project-authored estimates; source certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5748,18 +5746,15 @@
         "squash_access": {
           "value": 5.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-malawi-profile",
-            "fifa-big-count-2006"
+            "caf-malawi-profile"
           ],
           "observation_ids": [
             "fifa-structural-malawi-history-v1#mwi-created-1966",
-            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968",
-            "fifa-big-count-2006-registered-v2#malawi",
-            "fifa-big-count-2006-clubs-v2#malawi"
+            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Malawi's 1966/1968 milestones are time-gated; Big Count 2006 is dimension-scoped and no absent professional 2023 data is invented. Numeric ratings are project-authored estimates; source certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5768,18 +5763,15 @@
         "development_quality": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-malawi-profile",
-            "fifa-big-count-2006"
+            "caf-malawi-profile"
           ],
           "observation_ids": [
             "fifa-structural-malawi-history-v1#mwi-created-1966",
-            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968",
-            "fifa-big-count-2006-registered-v2#malawi",
-            "fifa-big-count-2006-clubs-v2#malawi"
+            "fifa-structural-malawi-history-v1#mwi-fifa-caf-1968"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Malawi's 1966/1968 milestones are time-gated; Big Count 2006 is dimension-scoped and no absent professional 2023 data is invented. Numeric ratings are project-authored estimates; source certainty and score confidence remain separate, and outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

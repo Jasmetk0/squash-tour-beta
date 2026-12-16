@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-priors-v1",
+  "source_id": "fifa-pacific-priors",
+  "relative_path": "observations/normalized/fifa_pacific_priors_v1.json",
+  "sha256": "54d763a975214f1b7a457213216d22752a645478fafead2faac9a2f934556e39",
+  "record_count": 7,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "1a85c931be04073d0c071f2e729e871fd8e283a95168b9a7474ad0df7aedc65a",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

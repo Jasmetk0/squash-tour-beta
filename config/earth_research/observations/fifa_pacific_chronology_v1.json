@@ -1,0 +1,667 @@
+{
+  "fifa-pacific-ftf-history": {
+    "source": {
+      "title": "Fédération Tahitienne de Football — Histoire",
+      "url": "https://www.ftf.pf/la-federation/presentation-generale-3/",
+      "accessed_on": "2026-12-12",
+      "scope": "Local organisation on Tahiti and the institutional lineage of its football league.",
+      "limitations": "Retrospective federation history. Individual club dates do not measure territory-wide access. The reported gazette date has not been independently checked."
+    },
+    "records": [
+      {
+        "code": "PYF",
+        "key": "pyf-clubs-1923",
+        "year": 1923,
+        "entity": "Football clubs in Tahiti",
+        "text": "The federation traces organised club football in Tahiti to 1923.",
+        "locator": "Club origins, 1923"
+      },
+      {
+        "code": "PYF",
+        "key": "pyf-organisation-1932",
+        "year": 1932,
+        "entity": "Tahiti football clubs",
+        "text": "Clubs in Tahiti formed a common organisation in 1932.",
+        "locator": "Common organisation, 1932"
+      },
+      {
+        "code": "PYF",
+        "key": "pyf-league-1969",
+        "year": 1969,
+        "entity": "Ligue de Football de Polynésie Française",
+        "text": "The predecessor league formed on 15 November 1969. The FTF dates publication of its formation act to 15 December 1970.",
+        "locator": "League formation and JOPF publication, 1969-70"
+      },
+      {
+        "code": "PYF",
+        "key": "pyf-fff-affiliation-1971",
+        "year": 1971,
+        "entity": "Tahiti league",
+        "text": "The league joined the French federation framework in 1971. The FTF describes participation opportunities for local clubs and youth.",
+        "locator": "Affiliation à la FFF"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-asm-2005": {
+    "source": {
+      "title": "OFC — American Samoa plans for the Goal Project",
+      "url": "https://www.oceaniafootball.com/archives-13705/",
+      "accessed_on": "2026-12-12",
+      "scope": "Contemporaneous evidence of the ASFA Normalisation Committee in October 2005.",
+      "limitations": "Evidence of activity by October. Exact start and end of the mandate remain uncertain. A lease does not establish a completed ground."
+    },
+    "records": [
+      {
+        "code": "ASM",
+        "key": "asm-committee-active-2005",
+        "year": 2005,
+        "entity": "ASFA Normalisation Committee",
+        "text": "The committee participated in a Pago Park lease agreement on 19 October 2005.",
+        "locator": "14 November 2005, opening paragraph"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-asm-2009": {
+    "source": {
+      "title": "OFC — American Samoa squad returns to home ground",
+      "url": "https://www.oceaniafootball.com/archives-7443/",
+      "accessed_on": "2026-12-12",
+      "scope": "Damage and partial resumption of training at Pago Park in 2009.",
+      "limitations": "A youth squad's return does not imply full site recovery, a national shutdown or a measured change in access."
+    },
+    "records": [
+      {
+        "code": "ASM",
+        "key": "asm-pago-damage-2009",
+        "year": 2009,
+        "entity": "Football Federation American Samoa",
+        "text": "The September tsunami damaged the headquarters and pitch. By December a youth squad could train there again.",
+        "locator": "8 December 2009, pitch damage and U-20 training"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-asm-2010": {
+    "source": {
+      "title": "OFC — Park receives blessing before upgrade",
+      "url": "https://www.oceaniafootball.com/archives-15065/",
+      "accessed_on": "2026-12-12",
+      "scope": "Status of the Pago Park upgrade in July 2010.",
+      "limitations": "Announcement of planned works only. The article does not establish completed facilities."
+    },
+    "records": [
+      {
+        "code": "ASM",
+        "key": "asm-pago-works-2010",
+        "year": 2010,
+        "entity": "Football Federation American Samoa",
+        "text": "OFC reported preparations for the next phases of work at Pago Park following the damage.",
+        "locator": "9 July 2010, phases two and three"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-asm-2011": {
+    "source": {
+      "title": "OFC — National league returns to Pago Park",
+      "url": "https://www.oceaniafootball.com/archives-2453/",
+      "accessed_on": "2026-12-12",
+      "scope": "National league return in 2011 and alternative venue in 2010.",
+      "limitations": "Use from 2011 only. The venue history supplies no participation or competition-quality metric."
+    },
+    "records": [
+      {
+        "code": "ASM",
+        "key": "asm-pago-league-return-2011",
+        "year": 2011,
+        "entity": "Football Federation American Samoa",
+        "text": "The league returned to Pago Park in 2011. The 2010 season had used a seminary field.",
+        "locator": "26 September 2011, return and alternative venue"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-pyf-2023": {
+    "source": {
+      "title": "FIFA — Inauguration of the pitch in Pirae",
+      "url": "https://inside.fifa.com/organisation/president/news/fifa-president-visits-tahiti-and-takes-part-in-spectacular-inauguration-of-festival-des-iles",
+      "accessed_on": "2026-12-12",
+      "scope": "Contemporary account of the opening at FTF headquarters.",
+      "limitations": "One site, with no measured participation or programme effect."
+    },
+    "records": [
+      {
+        "code": "PYF",
+        "key": "pyf-artificial-pitch-2023",
+        "year": 2023,
+        "entity": "Fédération Tahitienne de Football",
+        "text": "FIFA reported the opening of a Forward-supported artificial pitch at the headquarters in Pirae.",
+        "locator": "18 July 2023, pitch inauguration"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-pyf-2025": {
+    "source": {
+      "title": "FIFA — Talent Academy milestone in Tahiti",
+      "url": "https://inside.fifa.com/talent-development/news/tahiti-talent-academy-gianni-infantino-oceania-1st",
+      "accessed_on": "2026-12-12",
+      "scope": "FIFA Talent Academy programme milestone in Tahiti.",
+      "limitations": "Recognition under the FIFA programme does not date the start of all local training or establish player outcomes."
+    },
+    "records": [
+      {
+        "code": "PYF",
+        "key": "pyf-talent-academy-2025",
+        "year": 2025,
+        "entity": "Fédération Tahitienne de Football",
+        "text": "FIFA announced the Tahiti academy milestone in November 2025, the first such recognition in Oceania.",
+        "locator": "27 November 2025, milestone ceremony"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-ncl-2023": {
+    "source": {
+      "title": "FIFA — Nouveau siège de la Fédération Calédonienne de Football",
+      "url": "https://inside.fifa.com/fr/organisation/president/news/gianni-nfantino-inaugure-nouveau-siege-federation-caledonienne",
+      "accessed_on": "2026-12-12",
+      "scope": "Opening of the New Caledonian association headquarters.",
+      "limitations": "One administrative site. Neither technical-centre completion nor changes in mass participation follow from this opening."
+    },
+    "records": [
+      {
+        "code": "NCL",
+        "key": "ncl-headquarters-2023",
+        "year": 2023,
+        "entity": "Fédération Calédonienne de Football",
+        "text": "FIFA reported the inauguration of the federation headquarters with Forward support.",
+        "locator": "15 August 2023, headquarters inauguration"
+      }
+    ]
+  },
+  "fifa-pacific-priors": {
+    "source": {
+      "title": "FIFA Earth — Pacific project estimates",
+      "url": "https://github.com/Jasmetk0/squash-tour-beta/tree/46190cd810871a96f2192d10c5d1ec36e061227c/config/earth_research/countries/fifa_earth",
+      "accessed_on": "2026-12-12",
+      "scope": "Undated project assumptions supporting the existing numbers where local evidence for a dimension is missing.",
+      "limitations": "No measurement of participation, ability or availability. Excluded from the empirical evidence index."
+    },
+    "records": [
+      {
+        "code": "ASM",
+        "key": "asm-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "ASM retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "ASM.json / years"
+      },
+      {
+        "code": "PYF",
+        "key": "pyf-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "PYF retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "PYF.json / years"
+      },
+      {
+        "code": "COK",
+        "key": "cok-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "COK retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "COK.json / years"
+      },
+      {
+        "code": "PNG",
+        "key": "png-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "PNG retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "PNG.json / years"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "SLB retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "SLB.json / years"
+      },
+      {
+        "code": "WSM",
+        "key": "wsm-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "WSM retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "WSM.json / years"
+      },
+      {
+        "code": "TON",
+        "key": "ton-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "TON retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "TON.json / years"
+      }
+    ]
+  },
+  "fifa-pacific-cifa-history": {
+    "source": {
+      "title": "Cook Islands Football Association — About CIFA",
+      "url": "https://www.cookislandsfootball.com/privacy-policy/about-cifa/",
+      "accessed_on": "2026-12-12",
+      "scope": "Organised football, club competition, island membership and facilities in the Cook Islands.",
+      "limitations": "Undated association retrospective. The foundation date conflicts with OFC and FIFA. The competition list does not establish a first season or participation levels."
+    },
+    "records": [
+      {
+        "code": "COK",
+        "key": "cok-cifa-claim-1991",
+        "year": 1991,
+        "entity": "Cook Islands Football Association",
+        "text": "CIFA dates its foundation to 1991. OFC and FIFA give 1971. The distinction between these dates remains unresolved.",
+        "locator": "About CIFA, opening paragraph"
+      },
+      {
+        "code": "COK",
+        "key": "cok-competition-1992",
+        "year": 1992,
+        "entity": "Cook Islands men's competitions",
+        "text": "The association records both a men's league champion and a cup winner in 1992.",
+        "locator": "Men's League Champions and Men's FA Cup Winners, 1992"
+      },
+      {
+        "code": "COK",
+        "key": "cok-membership-1994",
+        "year": 1994,
+        "entity": "Cook Islands Football Association",
+        "text": "CIFA dates admission to FIFA to June 1994, consistent with the year in the OFC profile.",
+        "locator": "About CIFA, opening paragraph"
+      },
+      {
+        "code": "COK",
+        "key": "cok-pukapuka-2003",
+        "year": 2003,
+        "entity": "Pukapuka Football Association",
+        "text": "CIFA reports admitting Pukapuka as a full member in 2003. This does not demonstrate uniform island access.",
+        "locator": "About CIFA, geographical obstacles"
+      },
+      {
+        "code": "COK",
+        "key": "cok-pitches-2004",
+        "year": 2004,
+        "entity": "CIFA headquarters",
+        "text": "CIFA describes two pitches and headquarters inaugurated in 2004 under the Goal programme.",
+        "locator": "About CIFA, headquarters and pitches"
+      }
+    ]
+  },
+  "fifa-pacific-siff-history": {
+    "source": {
+      "title": "Solomon Islands Football Federation — About SIFF",
+      "url": "https://www.siff.com.sb/about-siff",
+      "accessed_on": "2026-12-12",
+      "scope": "Honiara organisation, national administration, membership and facilities in the Solomon Islands.",
+      "limitations": "Undated retrospective. National formation and membership years differ from OFC. Honiara cannot represent every island. Funding and ground works do not measure results."
+    },
+    "records": [
+      {
+        "code": "SLB",
+        "key": "slb-local-hfa-1956",
+        "year": 1956,
+        "entity": "Honiara Football Association",
+        "text": "SIFF dates Honiara's local association to 1956. It distinguishes this body from the later national organisation.",
+        "locator": "About SIFF, Honiara Football Association"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-siff-claim-1979",
+        "year": 1979,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF reports formation under the earlier SIFA name in 1979. OFC and a FIFA survey give 1978.",
+        "locator": "About SIFF, opening paragraph"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-affiliation-claim-1989",
+        "year": 1989,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF places FIFA membership in 1989. OFC gives 1988. The cause of the one-year difference is unknown.",
+        "locator": "About SIFF, FIFA membership"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-office-1999",
+        "year": 1999,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF reports opening its own office and obtaining its first FIFA Financial Assistance Program allocation in 1999.",
+        "locator": "About SIFF, office and allocation"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-lawson-tama-2001",
+        "year": 2001,
+        "entity": "Lawson Tama Stadium",
+        "text": "SIFF reports completion of the Goal-funded Lawson Tama ground upgrade in 2001.",
+        "locator": "About SIFF, Goal Project I"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-history": {
+    "source": {
+      "title": "Oceania Football Confederation — History",
+      "url": "https://www.oceaniafootball.com/history/",
+      "accessed_on": "2026-12-12",
+      "scope": "Fiji and Papua New Guinea as founding OFC members.",
+      "limitations": "Retrospective confederation account with no checked publication year. Regional membership does not establish a domestic competition standard."
+    },
+    "records": [
+      {
+        "code": "FJI",
+        "key": "fji-regional-1966",
+        "year": 1966,
+        "entity": "Fiji Football Association",
+        "text": "The confederation names Fiji among its original members in 1966.",
+        "locator": "OFC formation, founding members"
+      },
+      {
+        "code": "PNG",
+        "key": "png-regional-1966",
+        "year": 1966,
+        "entity": "Papua New Guinea Football Association",
+        "text": "The confederation names Papua New Guinea among its original members in 1966.",
+        "locator": "OFC formation, founding members"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-png-2006": {
+    "source": {
+      "title": "OFC — Papua New Guinea National Soccer League launch",
+      "url": "https://www.oceaniafootball.com/archives-4729/",
+      "accessed_on": "2026-12-12",
+      "scope": "Contemporary account of the PNG national league.",
+      "limitations": "The opening format and objectives cannot establish player employment, realised development or later league continuity."
+    },
+    "records": [
+      {
+        "code": "PNG",
+        "key": "png-league-2006",
+        "year": 2006,
+        "entity": "Papua New Guinea National Soccer League",
+        "text": "OFC reported a new semi-professional national league with five franchises. Its development objectives were prospective.",
+        "locator": "20 October 2006, opening account of the PNGNSL"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-balance": {
+    "source": {
+      "title": "FIFA — Global Competitive Balance Report 2020",
+      "url": "https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf#page=248",
+      "accessed_on": "2026-12-12",
+      "scope": "The two disputed association dates in the OFC section of the 2020 report, released 2 March 2021.",
+      "limitations": "Retrospective table. The formation years agree with OFC but conflict with local accounts. No independence of sources or membership year is inferred."
+    },
+    "records": [
+      {
+        "code": "COK",
+        "key": "cok-fifa-claim-1971",
+        "year": 1971,
+        "entity": "Cook Islands Football Association",
+        "text": "The FIFA table reports 1971 for the Cook Islands association, in conflict with CIFA's 1991 account.",
+        "locator": "OFC, p. 248, Cook Islands, MA founded"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-fifa-claim-1978",
+        "year": 1978,
+        "entity": "Solomon Islands Football Federation",
+        "text": "The FIFA table reports 1978 for the Solomon Islands association, in conflict with SIFF's 1979 account.",
+        "locator": "OFC, p. 249, Solomon Islands, MA founded"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-wsm-2005": {
+    "source": {
+      "title": "OFC — Samoa academy and headquarters opening",
+      "url": "https://www.oceaniafootball.com/archives-13351/",
+      "accessed_on": "2026-12-12",
+      "scope": "Tuanaimato facilities under the second Goal phase.",
+      "limitations": "The anniversary wording does not establish a different association date. A facility cannot measure the quality of training."
+    },
+    "records": [
+      {
+        "code": "WSM",
+        "key": "wsm-academy-2005",
+        "year": 2005,
+        "entity": "Samoa Football (Soccer) Federation",
+        "text": "OFC described the inauguration of the federation's academy and headquarters, including teaching and residential facilities at Tuanaimato.",
+        "locator": "22 August 2005, second Goal phase"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-wsm-2008": {
+    "source": {
+      "title": "OFC — FIFA suspension of Samoa",
+      "url": "https://www.oceaniafootball.com/archives-6581/",
+      "accessed_on": "2026-12-12",
+      "scope": "Federation governance and eligibility in October 2008.",
+      "limitations": "A FIFA membership restriction is distinct from a ban on all local play. This report does not determine the date of reinstatement."
+    },
+    "records": [
+      {
+        "code": "WSM",
+        "key": "wsm-suspension-2008",
+        "year": 2008,
+        "entity": "Samoa Football Soccer Federation",
+        "text": "OFC recorded the June decision to introduce a committee and the FIFA suspension on 24 October. The restriction affected FIFA competitions and assistance.",
+        "locator": "24 October 2008, committee decision and immediate consequences"
+      }
+    ]
+  },
+  "fifa-pacific-cas-wsm-2009": {
+    "source": {
+      "title": "Court of Arbitration for Sport — CAS 2008/A/1695",
+      "url": "https://jurisprudence.tas-cas.org/Shared%20Documents/1695.pdf#page=3",
+      "accessed_on": "2026-12-12",
+      "scope": "Date of the FIFA decision lifting the Samoa suspension.",
+      "limitations": "The decision occurred in 2008. Use this account from the award year, 2009. Reinstatement does not establish a domestic restart or the end of normalisation."
+    },
+    "records": [
+      {
+        "code": "WSM",
+        "key": "wsm-reinstatement-2008",
+        "year": 2008,
+        "entity": "Samoa Football Soccer Federation",
+        "text": "The award records that the FIFA Executive Committee lifted the suspension on 20 December 2008.",
+        "locator": "Award of 5 May 2009, p. 3, December decision"
+      }
+    ]
+  },
+  "fifa-pacific-ffs-restart": {
+    "source": {
+      "title": "Football Federation Samoa — About FFS",
+      "url": "https://www.footballsamoa.ws/about-ffs/",
+      "accessed_on": "2026-12-12",
+      "scope": "Reported resumption of competitions at Tuanaimato.",
+      "limitations": "Undated retrospective. The detailed venue account is narrower than the general inactivity summary. No continuous country-wide cessation or precise number of lost fixtures is inferred."
+    },
+    "records": [
+      {
+        "code": "WSM",
+        "key": "wsm-local-return-2009",
+        "year": 2009,
+        "entity": "Football Federation Samoa",
+        "text": "The federation reports competition at Tuanaimato resuming in September and the refurbished main pitch reopening in November 2009.",
+        "locator": "About FFS, facilities and local competitions"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-wsm-2011": {
+    "source": {
+      "title": "OFC — Samoa elective congress",
+      "url": "https://www.oceaniafootball.com/archives-8831/",
+      "accessed_on": "2026-12-12",
+      "scope": "National administration after the normalisation period.",
+      "limitations": "The election documents an administrative transition. Local competition and infrastructure have separate dates."
+    },
+    "records": [
+      {
+        "code": "WSM",
+        "key": "wsm-congress-2011",
+        "year": 2011,
+        "entity": "Football Federation Samoa",
+        "text": "OFC reported that the elective congress ended the normalisation process and installed the elected executive.",
+        "locator": "22 March 2011, Samoa congress"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-ton-2004": {
+    "source": {
+      "title": "OFC — Tonga Goal project announcement",
+      "url": "https://www.oceaniafootball.com/archives-10755/",
+      "accessed_on": "2026-12-12",
+      "scope": "Proposed opening at Atele and facilities described in the announcement.",
+      "limitations": "Advance notice. It does not confirm the ceremony took place on schedule, continuous use or completion of all five Goal projects."
+    },
+    "records": [
+      {
+        "code": "TON",
+        "key": "ton-atele-notice-2004",
+        "year": 2004,
+        "entity": "Tonga Football Association",
+        "text": "OFC announced an inauguration at Atele, describing headquarters, an academy and playing fields.",
+        "locator": "27 May 2004, facilities and scheduled inauguration"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-ton-2009": {
+    "source": {
+      "title": "OFC — Tonga Just Play pilot",
+      "url": "https://www.oceaniafootball.com/archives-10173/",
+      "accessed_on": "2026-12-12",
+      "scope": "Early school and community delivery of Just Play in Tonga.",
+      "limitations": "A planned rollout is not achieved coverage. No participation rate or national school total is inferred."
+    },
+    "records": [
+      {
+        "code": "TON",
+        "key": "ton-just-play-2009",
+        "year": 2009,
+        "entity": "Tonga Football Association",
+        "text": "OFC reported distribution of equipment and the start of pilot activities with primary school teachers.",
+        "locator": "11 November 2009, kit distribution and pilot"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-ton-2018": {
+    "source": {
+      "title": "OFC — Damage at the Tonga FA headquarters",
+      "url": "https://www.oceaniafootball.com/futsal-court-bears-brunt-of-storm/",
+      "accessed_on": "2026-12-12",
+      "scope": "Local storm damage affecting football equipment and facilities.",
+      "limitations": "Damage to the futsal court, equipment and utilities cannot establish a national shutdown, recovery date or numerical loss."
+    },
+    "records": [
+      {
+        "code": "TON",
+        "key": "ton-gita-2018",
+        "year": 2018,
+        "entity": "Tonga Football Association",
+        "text": "After Cyclone Gita the association reported the loss of the futsal court, damage to goalposts and interrupted utilities at the headquarters.",
+        "locator": "20 February 2018, site damage report"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-vut-2005": {
+    "source": {
+      "title": "OFC — Vanuatu Goal inauguration",
+      "url": "https://www.oceaniafootball.com/archives-17687/",
+      "accessed_on": "2026-12-12",
+      "scope": "The national academy facility and its accommodation at opening.",
+      "limitations": "The premises opened before the later pilot. A pledge to complete a dormitory does not establish occupancy."
+    },
+    "records": [
+      {
+        "code": "VUT",
+        "key": "vut-premises-2005",
+        "year": 2005,
+        "entity": "Vanuatu Football Federation",
+        "text": "OFC reported the opening of the national academy premises. Accommodation was still incomplete at the inauguration.",
+        "locator": "29 August 2005, opening and dormitory status"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-vut-2009": {
+    "source": {
+      "title": "OFC — Teouma residential academy",
+      "url": "https://www.oceaniafootball.com/archives-5749/",
+      "accessed_on": "2026-12-12",
+      "scope": "Residential training and education in the Goal Football pilot.",
+      "limitations": "One cohort at one academy. No annual intake, completion rate or wider club standard is inferred."
+    },
+    "records": [
+      {
+        "code": "VUT",
+        "key": "vut-residential-2009",
+        "year": 2009,
+        "entity": "Vanuatu Football Federation",
+        "text": "OFC described players living and training daily at Teouma alongside school or vocational education.",
+        "locator": "30 June 2009, resident training group"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-vut-2016": {
+    "source": {
+      "title": "OFC — 2016 youth championship final",
+      "url": "https://www.oceaniafootball.com/new-zealand-seal-sixth-title/",
+      "accessed_on": "2026-12-12",
+      "scope": "Contemporaneous identification of the regional U-20 final and qualification.",
+      "limitations": "The later OFC association profile says U-19. Use the event account for the U-20 label. Youth qualification is separate from senior competition strength."
+    },
+    "records": [
+      {
+        "code": "VUT",
+        "key": "vut-u20-qualification-2016",
+        "year": 2016,
+        "entity": "Vanuatu youth national team",
+        "text": "The dated final report identifies the competition as the OFC U-20 Championship and confirms Vanuatu also qualified for the FIFA U-20 World Cup.",
+        "locator": "17 September 2016, final and qualified teams"
+      }
+    ]
+  },
+  "fifa-pacific-mariners-vut-2022": {
+    "source": {
+      "title": "Central Coast Mariners — Vanuatu international signed",
+      "url": "https://ccmariners.com.au/news/mariners-sign-experienced-vanuatu-international-brian-kaltak/",
+      "accessed_on": "2026-12-12",
+      "scope": "Evidence of one professional opportunity for a Vanuatu international.",
+      "limitations": "The signing announcement does not verify a national first or quantify the professional player population in Vanuatu."
+    },
+    "records": [
+      {
+        "code": "VUT",
+        "key": "vut-contract-2022",
+        "year": 2022,
+        "entity": "Vanuatu international football",
+        "text": "The Australian club announced a Vanuatu international as an injury replacement for the upcoming A-League season.",
+        "locator": "27 September 2022, signing announcement"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-vut-2024": {
+    "source": {
+      "title": "FIFA — Freshwater Stadium at the Nations Cup",
+      "url": "https://inside.fifa.com/advancing-football/fifa-forward/news/milestone-tournament-delivered-in-vanuatu-with-the-help-of-fifa-forward",
+      "accessed_on": "2026-12-12",
+      "scope": "Documented tournament use of Freshwater Stadium in Port Vila.",
+      "limitations": "Event use does not establish nationwide access, new capital spending or continuing operating subsidies."
+    },
+    "records": [
+      {
+        "code": "VUT",
+        "key": "vut-hosting-2024",
+        "year": 2024,
+        "entity": "Vanuatu Football Federation",
+        "text": "FIFA reported Freshwater Stadium hosting Nations Cup fixtures. The report refers to the same Forward funding as the 2023 account.",
+        "locator": "1 July 2024, tournament venues and Forward funding"
+      }
+    ]
+  }
+}

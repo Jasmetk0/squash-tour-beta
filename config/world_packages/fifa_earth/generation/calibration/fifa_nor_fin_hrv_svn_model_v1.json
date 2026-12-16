@@ -11,11 +11,14 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
-    "Structural observations are temporally gated; 2006 and 2023 global FIFA datasets are never cited before their observation years.",
-    "Croatia and Slovenia before independence are modelled as current-territory football within Yugoslav governance; Yugoslavia-wide counts or results are not inherited.",
+    "Croatia and Slovenia before independence are modelled as current-territory football within Yugoslav governance. Yugoslavia-wide counts or results are not inherited.",
     "The 1991–1993 successor-association transition is an explicit discontinuity, not a smooth interpolation.",
     "High club density raises organised-access evidence without automatically raising competition quality.",
-    "Professional-player/club density informs ecosystem depth only; held-out rankings and title outcomes are not tuning inputs."
+    "Professional-player/club density informs ecosystem depth only. Held-out rankings and title outcomes are not tuning inputs.",
+    "UEFA profile events give retrospective chronology. Original publication dates are unknown.",
+    "Annual evidence uses Big Count 2006 from 2007 and the professional report from 2024. Anchors remain retrospective estimates.",
+    "Keep confidence low before relevant survey evidence. Institutional chronology alone does not measure the strength of a tradition.",
+    "The Finland regional centres are a 2026 profile snapshot with no inferred start date. Legacy density ratios document the model and are not annual measurements."
   ],
   "observed_context": {
     "NOR": {
@@ -257,5 +260,444 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "NOR": {
+      "entity": "Norway",
+      "territory_note": "Norway is treated as the relevant modern Earth football-association territory with long institutional continuity predating 1955.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-big-count-2006-all-players-v2#norway"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-big-count-2006-registered-v2#norway",
+            "fifa-big-count-2006-clubs-v2#norway"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-big-count-2006-registered-v2#norway",
+            "fifa-big-count-2006-clubs-v2#norway",
+            "fifa-professional-2023-players-v2#norway-p242",
+            "fifa-professional-2023-clubs-v2#norway-p242"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-structural-uefa-norway-profile-v1#nor-international-debut-1908",
+            "fifa-big-count-2006-registered-v2#norway",
+            "fifa-big-count-2006-clubs-v2#norway",
+            "fifa-professional-2023-players-v2#norway-p242",
+            "fifa-professional-2023-clubs-v2#norway-p242"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-big-count-2006-registered-v2#norway",
+            "fifa-big-count-2006-clubs-v2#norway",
+            "fifa-professional-2023-players-v2#norway-p242",
+            "fifa-professional-2023-clubs-v2#norway-p242"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-norway-profile-v1#nor-nff-founded-1902",
+            "fifa-structural-uefa-norway-profile-v1#nor-international-debut-1908",
+            "fifa-big-count-2006-all-players-v2#norway",
+            "fifa-big-count-2006-clubs-v2#norway"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      }
+    },
+    "FIN": {
+      "entity": "Finland",
+      "territory_note": "Finland is treated as the relevant modern Earth football-association territory with long institutional continuity predating 1955.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-big-count-2006-all-players-v2#finland"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-big-count-2006-registered-v2#finland",
+            "fifa-big-count-2006-clubs-v2#finland"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-structural-uefa-finland-profile-v1#fin-regional-centres-2026",
+            "fifa-big-count-2006-registered-v2#finland",
+            "fifa-big-count-2006-clubs-v2#finland",
+            "fifa-professional-2023-players-v2#finland-p220",
+            "fifa-professional-2023-clubs-v2#finland-p220"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only.",
+            "2026": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only. The regional centres are a current snapshot with an unknown start date."
+          },
+          "snapshot_only": [
+            "fifa-structural-uefa-finland-profile-v1#fin-regional-centres-2026"
+          ]
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-big-count-2006-registered-v2#finland",
+            "fifa-big-count-2006-clubs-v2#finland",
+            "fifa-professional-2023-players-v2#finland-p220",
+            "fifa-professional-2023-clubs-v2#finland-p220"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-structural-uefa-finland-profile-v1#fin-regional-centres-2026",
+            "fifa-big-count-2006-registered-v2#finland",
+            "fifa-big-count-2006-clubs-v2#finland",
+            "fifa-professional-2023-players-v2#finland-p220",
+            "fifa-professional-2023-clubs-v2#finland-p220"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only.",
+            "2026": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only. The regional centres are a current snapshot with an unknown start date."
+          },
+          "snapshot_only": [
+            "fifa-structural-uefa-finland-profile-v1#fin-regional-centres-2026"
+          ]
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-finland-profile-v1#fin-spl-founded-1907",
+            "fifa-big-count-2006-all-players-v2#finland",
+            "fifa-big-count-2006-clubs-v2#finland"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      }
+    },
+    "HRV": {
+      "entity": "Croatian football within Socialist Yugoslavia",
+      "territory_note": "The current Croatia Earth territory is represented through its documented local football structures inside Yugoslavia. No Yugoslavia-wide totals are assigned.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-big-count-2006-all-players-v2#croatia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-big-count-2006-registered-v2#croatia",
+            "fifa-big-count-2006-clubs-v2#croatia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-big-count-2006-registered-v2#croatia",
+            "fifa-big-count-2006-clubs-v2#croatia",
+            "fifa-professional-2023-players-v2#croatia-p213",
+            "fifa-professional-2023-clubs-v2#croatia-p213"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-fifa-renewal-1992",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-uefa-membership-1993",
+            "fifa-big-count-2006-registered-v2#croatia",
+            "fifa-big-count-2006-clubs-v2#croatia",
+            "fifa-professional-2023-players-v2#croatia-p213",
+            "fifa-professional-2023-clubs-v2#croatia-p213"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-fifa-renewal-1992",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-uefa-membership-1993",
+            "fifa-big-count-2006-registered-v2#croatia",
+            "fifa-big-count-2006-clubs-v2#croatia",
+            "fifa-professional-2023-players-v2#croatia-p213",
+            "fifa-professional-2023-clubs-v2#croatia-p213"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-croatia-profile-v1#hrv-hns-founded-1912",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-yugoslav-fa-incorporation-1919",
+            "fifa-structural-uefa-croatia-profile-v1#hrv-independence-1991",
+            "fifa-big-count-2006-all-players-v2#croatia",
+            "fifa-big-count-2006-clubs-v2#croatia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      },
+      "entity_changes": {
+        "1991": {
+          "entity": "Croatia",
+          "territory_note": "Independent Croatia association context is used from the 1991 transition onward."
+        }
+      }
+    },
+    "SVN": {
+      "entity": "Slovenian football within Socialist Yugoslavia",
+      "territory_note": "The current Slovenia Earth territory is represented through its documented local football structures inside Yugoslavia. No Yugoslavia-wide totals are assigned.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-big-count-2006-all-players-v2#slovenia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-big-count-2006-registered-v2#slovenia",
+            "fifa-big-count-2006-clubs-v2#slovenia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-big-count-2006-registered-v2#slovenia",
+            "fifa-big-count-2006-clubs-v2#slovenia",
+            "fifa-professional-2023-players-v2#slovenia-p252",
+            "fifa-professional-2023-clubs-v2#slovenia-p252"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-fifa-membership-1992",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-uefa-membership-1993",
+            "fifa-big-count-2006-registered-v2#slovenia",
+            "fifa-big-count-2006-clubs-v2#slovenia",
+            "fifa-professional-2023-players-v2#slovenia-p252",
+            "fifa-professional-2023-clubs-v2#slovenia-p252"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-fifa-membership-1992",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-uefa-membership-1993",
+            "fifa-big-count-2006-registered-v2#slovenia",
+            "fifa-big-count-2006-clubs-v2#slovenia",
+            "fifa-professional-2023-players-v2#slovenia-p252",
+            "fifa-professional-2023-clubs-v2#slovenia-p252"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-slovenia-profile-v1#svn-ljubljana-fa-1920",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-nzs-formed-1948",
+            "fifa-structural-uefa-slovenia-profile-v1#svn-independence-league-1991",
+            "fifa-big-count-2006-all-players-v2#slovenia",
+            "fifa-big-count-2006-clubs-v2#slovenia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      },
+      "entity_changes": {
+        "1991": {
+          "entity": "Slovenia",
+          "territory_note": "Independent Slovenia association context is used from the 1991 transition onward."
+        }
+      }
+    }
+  }
 }

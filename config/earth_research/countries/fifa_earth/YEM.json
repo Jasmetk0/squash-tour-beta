@@ -5507,16 +5507,14 @@
         "squash_popularity": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5525,16 +5523,14 @@
         "squash_access": {
           "value": 5.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5543,16 +5539,14 @@
         "development_quality": {
           "value": 5.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5561,16 +5555,14 @@
         "competition_quality": {
           "value": 5.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5579,16 +5571,14 @@
         "elite_support": {
           "value": 5.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5597,16 +5587,14 @@
         "squash_tradition": {
           "value": 6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "un-yemen-unification-1990",
-            "fifa-big-count-2006"
+            "un-yemen-unification-1990"
           ],
           "observation_ids": [
-            "fifa-yemen-unification-1990-v1#yem-unified-1990",
-            "fifa-big-count-2006-all-players-v2#yemen"
+            "fifa-yemen-unification-1990-v1#yem-unified-1990"
           ],
-          "rationale": "Project-authored 1-10 trajectory after the 1990 unification boundary, with later time-gated participation/member context.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

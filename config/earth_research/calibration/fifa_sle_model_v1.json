@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "CAF's published non-monotonic chronology is preserved: FIFA affiliation 1959, Created 1960, CAF affiliation 1960.",
-    "Big Count 2006 enters only from 2006.",
+    "Big Count 2006 enters only from 2007.",
     "No checked-in Professional 2023 player/club observations exist, so none are inferred.",
     "No ranking or event outcome is mechanically converted to a rating."
   ],
@@ -69,5 +69,8 @@
     "caf-sierra-leone-profile",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

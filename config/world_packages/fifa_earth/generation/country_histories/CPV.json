@@ -5653,16 +5653,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5673,16 +5671,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5693,16 +5689,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5713,16 +5707,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5733,16 +5725,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5753,16 +5743,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-cape-verde-profile",
-            "fifa-big-count-2006"
+            "caf-cape-verde-profile"
           ],
           "observation_ids": [
             "fifa-structural-cape-verde-history-v1#cpv-created-1982",
             "fifa-structural-cape-verde-history-v1#cpv-fifa-1986",
-            "fifa-structural-cape-verde-history-v1#cpv-caf-2000",
-            "fifa-big-count-2006-all-players-v2#cape-verde-islands"
+            "fifa-structural-cape-verde-history-v1#cpv-caf-2000"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Cape Verde evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

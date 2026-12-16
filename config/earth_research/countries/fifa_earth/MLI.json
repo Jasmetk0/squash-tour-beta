@@ -6007,16 +6007,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6027,16 +6025,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6047,16 +6043,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6067,16 +6061,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6087,16 +6079,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6107,16 +6097,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-mali-profile",
-            "fifa-big-count-2006"
+            "caf-mali-profile"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
-            "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali"
+            "fifa-structural-mali-history-v1#mli-fifa-1964"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8243,20 +8231,18 @@
         "squash_popularity": {
           "value": 7.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8265,20 +8251,18 @@
         "squash_access": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8287,20 +8271,18 @@
         "development_quality": {
           "value": 6.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8309,20 +8291,18 @@
         "competition_quality": {
           "value": 6.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8331,20 +8311,18 @@
         "elite_support": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8353,20 +8331,18 @@
         "squash_tradition": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-mali-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-mali-history-v1#mli-created-1960",
             "fifa-structural-mali-history-v1#mli-caf-1963",
             "fifa-structural-mali-history-v1#mli-fifa-1964",
-            "fifa-big-count-2006-all-players-v2#mali",
-            "fifa-professional-2023-clubs-v2#mali-p101"
+            "fifa-big-count-2006-all-players-v2#mali"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2023. Mali evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

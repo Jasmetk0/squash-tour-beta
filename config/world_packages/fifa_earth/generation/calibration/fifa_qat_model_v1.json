@@ -10,8 +10,8 @@
   "principles": [
     "The documented rapid 1950s football growth is pre-federation context; QFA identity begins only in 1960.",
     "FIFA membership (1963) and AFC membership (1967) are separately gated.",
-    "FIFA Big Count 2006 is used only from 2006 and its relatively small participation base is kept distinct from later professional/infrastructure strength.",
-    "FIFA Professional Football Report 2023 is gated to 2023; QFA's 2024–2030 strategy is a current development/governance signal from 2024.",
+    "FIFA Big Count 2006 is used only from 2007 and its relatively small participation base is kept distinct from later professional/infrastructure strength.",
+    "FIFA Professional Football Report 2023 is gated to 2024; QFA's 2024–2030 strategy is a current development/governance signal from 2024.",
     "Hosting, rankings and tournament results are not calibration targets; no dimension exceeds 9.0."
   ],
   "anchor_values": {
@@ -88,5 +88,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

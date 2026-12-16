@@ -5471,15 +5471,14 @@
         "squash_popularity": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-big-count-2006"
+            "sfz-history-1938"
           ],
           "observation_ids": [
-            "fifa-big-count-2006-all-players-v2#slovakia",
-            "fifa-big-count-2006-registered-v2#slovakia"
+            "fifa-structural-sfz-history-1938-v1#svk-association-1938"
           ],
-          "rationale": "Reviewed FIFA Earth country-history estimate derived from the existing SVK prototype trajectory, re-grounded only on normalized observations that are already in the canonical research bundle. 2006 FIFA mixed-sex participation provides the quantitative popularity context; later values are model estimates, not repeated observations. This rating is a project-authored game estimate, not a measured football fact.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Association history provides institutional context only. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5488,15 +5487,14 @@
         "squash_access": {
           "value": 8.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-big-count-2006"
+            "sfz-history-1938"
           ],
           "observation_ids": [
-            "fifa-big-count-2006-registered-v2#slovakia",
-            "fifa-big-count-2006-clubs-v2#slovakia"
+            "fifa-structural-sfz-history-1938-v1#svk-association-1938"
           ],
-          "rationale": "Reviewed FIFA Earth country-history estimate derived from the existing SVK prototype trajectory, re-grounded only on normalized observations that are already in the canonical research bundle. 2006 registration and club counts provide the access anchor; annual values remain model estimates. This rating is a project-authored game estimate, not a measured football fact.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Association history provides institutional context only. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],

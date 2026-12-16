@@ -5907,18 +5907,16 @@
         "squash_popularity": {
           "value": 8.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "cfa-founded-1955",
-            "cfa-cup-history-1956",
-            "fifa-big-count-2006"
+            "cfa-cup-history-1956"
           ],
           "observation_ids": [
             "fifa-structural-china-history-v1#chn-cfa-founded-1955",
-            "fifa-structural-china-cup-v1#chn-national-cup-1956",
-            "fifa-big-count-2006-all-players-v2#china-pr"
+            "fifa-structural-china-cup-v1#chn-national-cup-1956"
           ],
-          "rationale": "FIFA Earth China PR squash_popularity estimate for 2006. The 1955 CFA and 1956 national competition establish structure; very large 2006 participation is kept distinct from 2023 professional depth and 2018–2026 AFC development accreditations. The rating is project-authored and no ranking/tournament result is a target.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5927,19 +5925,16 @@
         "squash_access": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "cfa-founded-1955",
-            "cfa-cup-history-1956",
-            "fifa-big-count-2006"
+            "cfa-cup-history-1956"
           ],
           "observation_ids": [
             "fifa-structural-china-history-v1#chn-cfa-founded-1955",
-            "fifa-structural-china-cup-v1#chn-national-cup-1956",
-            "fifa-big-count-2006-registered-v2#china-pr",
-            "fifa-big-count-2006-clubs-v2#china-pr"
+            "fifa-structural-china-cup-v1#chn-national-cup-1956"
           ],
-          "rationale": "FIFA Earth China PR squash_access estimate for 2006. The 1955 CFA and 1956 national competition establish structure; very large 2006 participation is kept distinct from 2023 professional depth and 2018–2026 AFC development accreditations. The rating is project-authored and no ranking/tournament result is a target.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5948,17 +5943,14 @@
         "development_quality": {
           "value": 7.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-founded-1955",
-            "fifa-big-count-2006"
+            "cfa-founded-1955"
           ],
           "observation_ids": [
-            "fifa-structural-china-history-v1#chn-cfa-founded-1955",
-            "fifa-big-count-2006-registered-v2#china-pr",
-            "fifa-big-count-2006-clubs-v2#china-pr"
+            "fifa-structural-china-history-v1#chn-cfa-founded-1955"
           ],
-          "rationale": "FIFA Earth China PR development_quality estimate for 2006. The 1955 CFA and 1956 national competition establish structure; very large 2006 participation is kept distinct from 2023 professional depth and 2018–2026 AFC development accreditations. The rating is project-authored and no ranking/tournament result is a target.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8099,19 +8091,16 @@
         "competition_quality": {
           "value": 7.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "cfa-founded-1955",
-            "cfa-cup-history-1956",
-            "fifa-professional-2023"
+            "cfa-cup-history-1956"
           ],
           "observation_ids": [
             "fifa-structural-china-history-v1#chn-cfa-founded-1955",
-            "fifa-structural-china-cup-v1#chn-national-cup-1956",
-            "fifa-professional-2023-players-v2#china-pr-p25",
-            "fifa-professional-2023-clubs-v2#china-pr-p25"
+            "fifa-structural-china-cup-v1#chn-national-cup-1956"
           ],
-          "rationale": "FIFA Earth China PR competition_quality estimate for 2023. The 1955 CFA and 1956 national competition establish structure; very large 2006 participation is kept distinct from 2023 professional depth and 2018–2026 AFC development accreditations. The rating is project-authored and no ranking/tournament result is a target.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8120,17 +8109,14 @@
         "elite_support": {
           "value": 8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "cfa-founded-1955",
-            "fifa-professional-2023"
+            "cfa-founded-1955"
           ],
           "observation_ids": [
-            "fifa-structural-china-history-v1#chn-cfa-founded-1955",
-            "fifa-professional-2023-players-v2#china-pr-p25",
-            "fifa-professional-2023-clubs-v2#china-pr-p25"
+            "fifa-structural-china-history-v1#chn-cfa-founded-1955"
           ],
-          "rationale": "FIFA Earth China PR elite_support estimate for 2023. The 1955 CFA and 1956 national competition establish structure; very large 2006 participation is kept distinct from 2023 professional depth and 2018–2026 AFC development accreditations. The rating is project-authored and no ranking/tournament result is a target.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

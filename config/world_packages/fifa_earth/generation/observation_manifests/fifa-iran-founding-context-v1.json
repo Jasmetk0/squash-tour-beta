@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-iran-founding-context-v1",
+  "source_id": "fifa-competitive-balance-2020-irq-jor",
+  "relative_path": "observations/normalized/fifa_iran_founding_context_v1.json",
+  "sha256": "3be861d90a3951bd3e83bd2a2a8af47c713c2ea16228f65bde4b7846fa7d5824",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-survey-chronology-2026-12-12"
+}

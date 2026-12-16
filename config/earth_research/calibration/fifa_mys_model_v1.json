@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "Pre-1963 Football Association of Malaya evidence is treated as partial historical lineage for present Malaysia and does not imply equal Sabah/Sarawak coverage.",
-    "FIFA Big Count 2006 is gated to 2006+ and separated from professional/elite depth.",
-    "FAM statutes and FIFA Professional 2023 evidence are gated to 2023+.",
+    "FIFA Big Count 2006 is gated to 2007+ and separated from professional/elite depth.",
+    "FAM statutes apply from 2023. FIFA Professional 2023 evidence enters from 2024.",
     "Football for Schools and the National Training Centre are separately gated to 2023/2024.",
     "No rankings or tournament outcomes are calibration targets."
   ],
@@ -74,5 +74,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

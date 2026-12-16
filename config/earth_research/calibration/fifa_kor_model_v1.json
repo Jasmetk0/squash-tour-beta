@@ -10,8 +10,8 @@
   "principles": [
     "KFA's 1933 association origin, 1948 FIFA membership and 1954 AFC membership establish institutional continuity but are not direct annual quality measurements.",
     "The 1983 professional-league launch is a separate competition/development milestone.",
-    "FIFA Big Count 2006 is gated to 2006+ for participation/access context.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-ecosystem context.",
+    "FIFA Big Count 2006 is gated to 2007+ for participation/access context.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional-ecosystem context.",
     "Historic tournament results and rankings are not calibration targets; 9+ remains reserved for world-leading dimensions."
   ],
   "anchor_values": {
@@ -63,5 +63,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

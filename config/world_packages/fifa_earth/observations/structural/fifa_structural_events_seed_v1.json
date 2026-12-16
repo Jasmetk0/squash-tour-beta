@@ -563,13 +563,13 @@
       "source_locator": "U.S. Soccer timeline NASL era"
     },
     {
-      "event_id": "usa-nasl-collapse-1984",
+      "event_id": "usa-nasl-cessation-1985",
       "earth_country_code": "USA",
       "source_id": "ussoccer-timeline",
       "source_entity": "North American Soccer League",
-      "observation_year": 1984,
+      "observation_year": 1985,
       "event_type": "competition_discontinuity",
-      "description": "The NASL collapses, reducing national professional competition and elite-support continuity.",
+      "description": "The original NASL ceased operations in 1985 after its last season in 1984.",
       "dimension_tags": [
         "competition_quality",
         "elite_support"
@@ -577,7 +577,7 @@
       "quality_flags": [
         "negative_structural_break"
       ],
-      "source_locator": "U.S. Soccer timeline NASL collapse"
+      "source_locator": "U.S. Soccer historical timeline, 1985 entry and 1996 MLS entry"
     },
     {
       "event_id": "usa-mls-1996",

@@ -10,7 +10,7 @@
   "evidence_rules": [
     "Pre-1996 years are explicit low-confidence territorial context and do not inherit Ethiopia federation evidence.",
     "Association creation 1996 and FIFA/CAF affiliation 1998 are separately gated.",
-    "Big Count 2006 enters only from 2006.",
+    "Big Count 2006 enters only from 2007.",
     "No checked-in Professional 2023 player/club observations exist, so none are inferred."
   ],
   "anchor_values": {
@@ -69,5 +69,8 @@
     "caf-eritrea-profile",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

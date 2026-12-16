@@ -5813,17 +5813,15 @@
         "squash_popularity": {
           "value": 7.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "malaysia-education-football-history",
-            "fifa-big-count-2006"
+            "malaysia-education-football-history"
           ],
           "observation_ids": [
             "fifa-structural-malaysia-history-v1#mys-association-formed-1926",
-            "fifa-structural-malaysia-history-v1#mys-national-fam-1933",
-            "fifa-big-count-2006-all-players-v2#malaysia"
+            "fifa-structural-malaysia-history-v1#mys-national-fam-1933"
           ],
-          "rationale": "FIFA Earth Malaysia squash_popularity estimate for 2006. Pre-1963 Malayan history is treated cautiously as partial present-country lineage; later participation, professional, grassroots and infrastructure evidence enters only in its documented era. The value is project-authored and results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5832,18 +5830,15 @@
         "squash_access": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "malaysia-education-football-history",
-            "fifa-big-count-2006"
+            "malaysia-education-football-history"
           ],
           "observation_ids": [
             "fifa-structural-malaysia-history-v1#mys-association-formed-1926",
-            "fifa-structural-malaysia-history-v1#mys-national-fam-1933",
-            "fifa-big-count-2006-registered-v2#malaysia",
-            "fifa-big-count-2006-clubs-v2#malaysia"
+            "fifa-structural-malaysia-history-v1#mys-national-fam-1933"
           ],
-          "rationale": "FIFA Earth Malaysia squash_access estimate for 2006. Pre-1963 Malayan history is treated cautiously as partial present-country lineage; later participation, professional, grassroots and infrastructure evidence enters only in its documented era. The value is project-authored and results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5852,18 +5847,15 @@
         "development_quality": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "malaysia-education-football-history",
-            "fifa-big-count-2006"
+            "malaysia-education-football-history"
           ],
           "observation_ids": [
             "fifa-structural-malaysia-history-v1#mys-association-formed-1926",
-            "fifa-structural-malaysia-history-v1#mys-national-fam-1933",
-            "fifa-big-count-2006-registered-v2#malaysia",
-            "fifa-big-count-2006-clubs-v2#malaysia"
+            "fifa-structural-malaysia-history-v1#mys-national-fam-1933"
           ],
-          "rationale": "FIFA Earth Malaysia development_quality estimate for 2006. Pre-1963 Malayan history is treated cautiously as partial present-country lineage; later participation, professional, grassroots and infrastructure evidence enters only in its documented era. The value is project-authored and results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7948,18 +7940,15 @@
         "competition_quality": {
           "value": 7.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "malaysia-education-football-history",
-            "fifa-professional-2023"
+            "malaysia-education-football-history"
           ],
           "observation_ids": [
             "fifa-structural-malaysia-history-v1#mys-association-formed-1926",
-            "fifa-structural-malaysia-history-v1#mys-national-fam-1933",
-            "fifa-professional-2023-players-v2#malaysia-p42",
-            "fifa-professional-2023-clubs-v2#malaysia-p42"
+            "fifa-structural-malaysia-history-v1#mys-national-fam-1933"
           ],
-          "rationale": "FIFA Earth Malaysia competition_quality estimate for 2023. Pre-1963 Malayan history is treated cautiously as partial present-country lineage; later participation, professional, grassroots and infrastructure evidence enters only in its documented era. The value is project-authored and results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7968,20 +7957,17 @@
         "elite_support": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "malaysia-education-football-history",
-            "fam-statutes-2023",
-            "fifa-professional-2023"
+            "fam-statutes-2023"
           ],
           "observation_ids": [
             "fifa-structural-malaysia-history-v1#mys-association-formed-1926",
             "fifa-structural-malaysia-history-v1#mys-national-fam-1933",
-            "fifa-structural-malaysia-statutes-2023-v1#mys-current-membership-development-2023",
-            "fifa-professional-2023-players-v2#malaysia-p42",
-            "fifa-professional-2023-clubs-v2#malaysia-p42"
+            "fifa-structural-malaysia-statutes-2023-v1#mys-current-membership-development-2023"
           ],
-          "rationale": "FIFA Earth Malaysia elite_support estimate for 2023. Pre-1963 Malayan history is treated cautiously as partial present-country lineage; later participation, professional, grassroots and infrastructure evidence enters only in its documented era. The value is project-authored and results are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

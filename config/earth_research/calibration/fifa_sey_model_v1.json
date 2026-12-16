@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "CAF creation 1979 and FIFA/CAF affiliation 1986 are separately gated.",
-    "Big Count 2006 enters only from 2006.",
+    "Big Count 2006 enters only from 2007.",
     "No checked-in Professional 2023 player or club observation exists for Seychelles, so none is inferred.",
     "No ranking or tournament result is a calibration target."
   ],
@@ -69,5 +69,8 @@
     "caf-seychelles-profile",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

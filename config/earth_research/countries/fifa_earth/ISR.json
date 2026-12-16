@@ -6357,18 +6357,16 @@
         "squash_popularity": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-israel-profile",
-            "fifa-big-count-2006"
+            "uefa-israel-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-israel-history-v1#isr-association-groundwork-1928",
             "fifa-structural-uefa-israel-history-v1#isr-fifa-member-1929",
-            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948",
-            "fifa-big-count-2006-all-players-v2#israel"
+            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948"
           ],
-          "rationale": "FIFA Earth Israel squash_popularity estimate for 2006. Association continuity, AFC exit and UEFA integration are modelled as separate governance phases; Big Count 2006 and Professional 2023 evidence are never backcast. The numeric value is project-authored and competition outcomes are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6377,19 +6375,16 @@
         "squash_access": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-israel-profile",
-            "fifa-big-count-2006"
+            "uefa-israel-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-israel-history-v1#isr-association-groundwork-1928",
             "fifa-structural-uefa-israel-history-v1#isr-fifa-member-1929",
-            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948",
-            "fifa-big-count-2006-registered-v2#israel",
-            "fifa-big-count-2006-clubs-v2#israel"
+            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948"
           ],
-          "rationale": "FIFA Earth Israel squash_access estimate for 2006. Association continuity, AFC exit and UEFA integration are modelled as separate governance phases; Big Count 2006 and Professional 2023 evidence are never backcast. The numeric value is project-authored and competition outcomes are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6398,19 +6393,16 @@
         "development_quality": {
           "value": 6.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-israel-profile",
-            "fifa-big-count-2006"
+            "uefa-israel-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-israel-history-v1#isr-association-groundwork-1928",
             "fifa-structural-uefa-israel-history-v1#isr-fifa-member-1929",
-            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948",
-            "fifa-big-count-2006-registered-v2#israel",
-            "fifa-big-count-2006-clubs-v2#israel"
+            "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948"
           ],
-          "rationale": "FIFA Earth Israel development_quality estimate for 2006. Association continuity, AFC exit and UEFA integration are modelled as separate governance phases; Big Count 2006 and Professional 2023 evidence are never backcast. The numeric value is project-authored and competition outcomes are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8725,10 +8717,9 @@
         "competition_quality": {
           "value": 7.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-israel-profile",
-            "fifa-professional-2023"
+            "uefa-israel-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-israel-history-v1#isr-association-groundwork-1928",
@@ -8736,11 +8727,9 @@
             "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948",
             "fifa-structural-uefa-israel-history-v1#isr-afc-admission-1956",
             "fifa-structural-uefa-israel-history-v1#isr-afc-exit-1974",
-            "fifa-structural-uefa-israel-history-v1#isr-uefa-full-member-1994",
-            "fifa-professional-2023-players-v2#israel-p228",
-            "fifa-professional-2023-clubs-v2#israel-p228"
+            "fifa-structural-uefa-israel-history-v1#isr-uefa-full-member-1994"
           ],
-          "rationale": "FIFA Earth Israel competition_quality estimate for 2023. Association continuity, AFC exit and UEFA integration are modelled as separate governance phases; Big Count 2006 and Professional 2023 evidence are never backcast. The numeric value is project-authored and competition outcomes are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8749,10 +8738,9 @@
         "elite_support": {
           "value": 7.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-israel-profile",
-            "fifa-professional-2023"
+            "uefa-israel-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-israel-history-v1#isr-association-groundwork-1928",
@@ -8760,11 +8748,9 @@
             "fifa-structural-uefa-israel-history-v1#isr-state-team-transition-1948",
             "fifa-structural-uefa-israel-history-v1#isr-afc-admission-1956",
             "fifa-structural-uefa-israel-history-v1#isr-afc-exit-1974",
-            "fifa-structural-uefa-israel-history-v1#isr-uefa-full-member-1994",
-            "fifa-professional-2023-players-v2#israel-p228",
-            "fifa-professional-2023-clubs-v2#israel-p228"
+            "fifa-structural-uefa-israel-history-v1#isr-uefa-full-member-1994"
           ],
-          "rationale": "FIFA Earth Israel elite_support estimate for 2023. Association continuity, AFC exit and UEFA integration are modelled as separate governance phases; Big Count 2006 and Professional 2023 evidence are never backcast. The numeric value is project-authored and competition outcomes are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

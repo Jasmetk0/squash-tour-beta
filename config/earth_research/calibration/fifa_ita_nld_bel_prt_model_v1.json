@@ -14,8 +14,10 @@
     "9.0+ remains reserved for world-leading evidence on the relevant dimension; ecosystem size alone is not sufficient.",
     "FIFA Big Count 2006 is mixed-sex and source definitions vary; it informs popularity/access and only weak structural context elsewhere.",
     "FIFA Professional Football Report 2023 informs professional competition/development/support ecosystem scale, not results, popularity or direct programme quality.",
-    "Pre-2006 values are explicitly low-confidence backcasts from the first direct checkpoint rather than fabricated annual observations.",
-    "No held-out ranking, trophy count or tournament-result series is used for tuning."
+    "Through 2006 use only a low-confidence project estimate in the annual evidence. The first survey describes 2006 and its statistical summary is dated 2007.",
+    "No held-out ranking, trophy count or tournament-result series is used for tuning.",
+    "The survey inputs below identify retrospective calibration context. Only cite Big Count from 2007 and the professional report from 2024. The source years and numeric anchors stay unchanged.",
+    "A resolved association establishes identity only. The Big Count extract does not preserve the survey or estimation status of individual cells."
   ],
   "anchor_years": [
     1955,
@@ -166,5 +168,43 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "survey_inputs": {
+    "ITA": {
+      "entity": "Italy",
+      "prior": "fifa-europe-survey-priors-v1#ita-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#italy",
+      "registered": "fifa-big-count-2006-registered-v2#italy",
+      "clubs": "fifa-big-count-2006-clubs-v2#italy",
+      "pro_players": "fifa-professional-2023-players-v2#italy-p229",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#italy-p229"
+    },
+    "NLD": {
+      "entity": "Netherlands",
+      "prior": "fifa-europe-survey-priors-v1#nld-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#netherlands",
+      "registered": "fifa-big-count-2006-registered-v2#netherlands",
+      "clubs": "fifa-big-count-2006-clubs-v2#netherlands",
+      "pro_players": "fifa-professional-2023-players-v2#netherlands-p239",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#netherlands-p239"
+    },
+    "BEL": {
+      "entity": "Belgium",
+      "prior": "fifa-europe-survey-priors-v1#bel-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#belgium",
+      "registered": "fifa-big-count-2006-registered-v2#belgium",
+      "clubs": "fifa-big-count-2006-clubs-v2#belgium",
+      "pro_players": "fifa-professional-2023-players-v2#belgium-p210",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#belgium-p210"
+    },
+    "PRT": {
+      "entity": "Portugal",
+      "prior": "fifa-europe-survey-priors-v1#prt-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#portugal",
+      "registered": "fifa-big-count-2006-registered-v2#portugal",
+      "clubs": "fifa-big-count-2006-clubs-v2#portugal",
+      "pro_players": "fifa-professional-2023-players-v2#portugal-p244",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#portugal-p244"
+    }
+  }
 }

@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "CFA foundation (1934) and FIFA membership (1948) provide pre-1955 institutional depth; the 1960 state transition and 1962 UEFA membership are represented separately.",
-    "FIFA Big Count 2006 and Professional Football Report 2023 are strictly gated to their observation years.",
+    "FIFA Big Count 2006 and Professional Football Report 2023 are eligible from 2007 and 2024 respectively.",
     "The CFA's current domestic club/division structure is used only in 2026.",
     "Competition results are not calibration targets.",
     "9+ remains world-leading."
@@ -71,5 +71,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

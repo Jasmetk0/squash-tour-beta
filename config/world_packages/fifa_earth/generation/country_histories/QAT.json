@@ -6017,17 +6017,15 @@
         "squash_popularity": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "qfa-history",
-            "fifa-big-count-2006"
+            "qfa-history"
           ],
           "observation_ids": [
             "fifa-structural-qfa-history-v1#qat-football-growth-1950s",
-            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960",
-            "fifa-big-count-2006-all-players-v2#qatar"
+            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960"
           ],
-          "rationale": "FIFA Earth Qatar squash_popularity estimate for 2006. Pre-federation growth is separated from the 1960 QFA, 1963 FIFA and 1967 AFC milestones; 2006 participation, 2023 professional depth and 2024 strategy evidence enter only in their own eras. Hosting and results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6036,18 +6034,15 @@
         "squash_access": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "qfa-history",
-            "fifa-big-count-2006"
+            "qfa-history"
           ],
           "observation_ids": [
             "fifa-structural-qfa-history-v1#qat-football-growth-1950s",
-            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960",
-            "fifa-big-count-2006-registered-v2#qatar",
-            "fifa-big-count-2006-clubs-v2#qatar"
+            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960"
           ],
-          "rationale": "FIFA Earth Qatar squash_access estimate for 2006. Pre-federation growth is separated from the 1960 QFA, 1963 FIFA and 1967 AFC milestones; 2006 participation, 2023 professional depth and 2024 strategy evidence enter only in their own eras. Hosting and results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6056,18 +6051,15 @@
         "development_quality": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "qfa-history",
-            "fifa-big-count-2006"
+            "qfa-history"
           ],
           "observation_ids": [
             "fifa-structural-qfa-history-v1#qat-football-growth-1950s",
-            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960",
-            "fifa-big-count-2006-registered-v2#qatar",
-            "fifa-big-count-2006-clubs-v2#qatar"
+            "fifa-structural-qfa-history-v1#qat-qfa-founded-1960"
           ],
-          "rationale": "FIFA Earth Qatar development_quality estimate for 2006. Pre-federation growth is separated from the 1960 QFA, 1963 FIFA and 1967 AFC milestones; 2006 participation, 2023 professional depth and 2024 strategy evidence enter only in their own eras. Hosting and results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8246,20 +8238,17 @@
         "competition_quality": {
           "value": 8.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "qfa-history",
-            "fifa-professional-2023"
+            "qfa-history"
           ],
           "observation_ids": [
             "fifa-structural-qfa-history-v1#qat-football-growth-1950s",
             "fifa-structural-qfa-history-v1#qat-qfa-founded-1960",
             "fifa-structural-qfa-history-v1#qat-fifa-member-1963",
-            "fifa-structural-qfa-history-v1#qat-afc-member-1967",
-            "fifa-professional-2023-players-v2#qatar-p51",
-            "fifa-professional-2023-clubs-v2#qatar-p51"
+            "fifa-structural-qfa-history-v1#qat-afc-member-1967"
           ],
-          "rationale": "FIFA Earth Qatar competition_quality estimate for 2023. Pre-federation growth is separated from the 1960 QFA, 1963 FIFA and 1967 AFC milestones; 2006 participation, 2023 professional depth and 2024 strategy evidence enter only in their own eras. Hosting and results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8268,20 +8257,17 @@
         "elite_support": {
           "value": 8.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "qfa-history",
-            "fifa-professional-2023"
+            "qfa-history"
           ],
           "observation_ids": [
             "fifa-structural-qfa-history-v1#qat-football-growth-1950s",
             "fifa-structural-qfa-history-v1#qat-qfa-founded-1960",
             "fifa-structural-qfa-history-v1#qat-fifa-member-1963",
-            "fifa-structural-qfa-history-v1#qat-afc-member-1967",
-            "fifa-professional-2023-players-v2#qatar-p51",
-            "fifa-professional-2023-clubs-v2#qatar-p51"
+            "fifa-structural-qfa-history-v1#qat-afc-member-1967"
           ],
-          "rationale": "FIFA Earth Qatar elite_support estimate for 2023. Pre-federation growth is separated from the 1960 QFA, 1963 FIFA and 1967 AFC milestones; 2006 participation, 2023 professional depth and 2024 strategy evidence enter only in their own eras. Hosting and results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

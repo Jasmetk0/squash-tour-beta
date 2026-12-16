@@ -8,10 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
-    "Pre-1962 is low-confidence territorial context.",
-    "Federation creation 1962 and FIFA affiliation 1964 are time-gated.",
-    "Big Count enters only from 2006.",
-    "No missing Professional 2023 values are inferred."
+    "CAF profile dates are retrospective institutional context from each event year. First publication is unknown.",
+    "Big Count 2006 is eligible from 2007 for popularity, access and development only.",
+    "Both professional counts are missing. Do not infer either value.",
+    "No rankings or outcomes enter calibration. Anchors remain retrospective estimates. Confidence is low without a relevant count."
   ],
   "anchor_values": {
     "LBY": {
@@ -59,7 +59,104 @@
   },
   "evidence_sources": [
     "caf-libya-profile",
-    "fifa-big-count-2006"
+    "fifa-big-count-2006",
+    "fifa-africa-asia-survey-priors"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Present Libya territory",
+    "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates.",
+    "entity_changes": {
+      "1962": {
+        "entity": "Libya",
+        "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates."
+      }
+    },
+    "prior": "fifa-africa-asia-survey-priors-v1#lby-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964",
+          "fifa-big-count-2006-all-players-v2#libya"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964",
+          "fifa-big-count-2006-registered-v2#libya",
+          "fifa-big-count-2006-clubs-v2#libya"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts give context for organised access. Registration definitions vary."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964",
+          "fifa-big-count-2006-registered-v2#libya",
+          "fifa-big-count-2006-clubs-v2#libya"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts suggest the scale of organised football. Training quality remains estimated."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-structural-libya-history-v1#lby-created-1962",
+          "fifa-structural-libya-history-v1#lby-fifa-1964"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      }
+    }
+  }
 }

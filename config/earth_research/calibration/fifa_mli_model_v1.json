@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "Association creation 1960, CAF affiliation 1963 and FIFA affiliation 1964 are separately gated.",
-    "Big Count 2006 enters only from 2006.",
-    "Professional 2023 club evidence enters only from 2023; missing player count is not inferred.",
+    "Big Count 2006 enters only from 2007.",
+    "Professional 2023 club evidence enters only from 2024; missing player count is not inferred.",
     "No ranking or event outcome is mechanically converted to a rating."
   ],
   "anchor_values": {
@@ -78,5 +78,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

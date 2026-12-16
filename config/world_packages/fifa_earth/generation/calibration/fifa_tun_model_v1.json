@@ -8,10 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
-    "Pre-1957 is low-confidence territorial context.",
-    "CAF creation 1957 and FIFA/CAF affiliation 1960 are time-gated.",
-    "Big Count enters from 2006 and Professional 2023 club evidence from 2023.",
-    "No rankings or outcomes are calibration targets."
+    "CAF profile dates are retrospective institutional context from each event year. First publication is unknown.",
+    "Big Count 2006 is eligible from 2007 for popularity, access and development only.",
+    "Professional 2023 is eligible from 2024 for competition and elite context only. Omitted measures stay missing.",
+    "No rankings or outcomes enter calibration. Anchors remain retrospective estimates. Confidence is low without a relevant count."
   ],
   "anchor_values": {
     "TUN": {
@@ -68,7 +68,108 @@
   "evidence_sources": [
     "caf-tunisia-profile",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-africa-asia-survey-priors"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Present Tunisia territory",
+    "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates.",
+    "entity_changes": {
+      "1957": {
+        "entity": "Tunisia",
+        "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates."
+      }
+    },
+    "prior": "fifa-africa-asia-survey-priors-v1#tun-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960",
+          "fifa-big-count-2006-all-players-v2#tunisia"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960",
+          "fifa-big-count-2006-registered-v2#tunisia",
+          "fifa-big-count-2006-clubs-v2#tunisia"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts give context for organised access. Registration definitions vary."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960",
+          "fifa-big-count-2006-registered-v2#tunisia",
+          "fifa-big-count-2006-clubs-v2#tunisia"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts suggest the scale of organised football. Training quality remains estimated."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960",
+          "fifa-professional-2023-clubs-v2#tunisia-p120"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "Only the professional club count is available. Player numbers and competition strength remain uncertain."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960",
+          "fifa-professional-2023-clubs-v2#tunisia-p120"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "The club count gives limited context. Player numbers are missing and elite support remains uncertain."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-structural-tunisia-history-v1#tun-created-1957",
+          "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      }
+    }
+  }
 }

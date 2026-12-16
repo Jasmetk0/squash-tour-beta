@@ -5609,16 +5609,14 @@
         "squash_popularity": {
           "value": 8.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-iceland-history",
-            "fifa-big-count-2006"
+            "uefa-iceland-history"
           ],
           "observation_ids": [
-            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947",
-            "fifa-big-count-2006-all-players-v2#iceland"
+            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for ISL. Long national organisation plus very high per-capita 2006 participation support strong cultural penetration, without equating small-country density with absolute competition depth. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5627,17 +5625,14 @@
         "squash_access": {
           "value": 9.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-iceland-history",
-            "fifa-big-count-2006"
+            "uefa-iceland-history"
           ],
           "observation_ids": [
-            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947",
-            "fifa-big-count-2006-registered-v2#iceland",
-            "fifa-big-count-2006-clubs-v2#iceland"
+            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for ISL. 2006 registration and club density support near-top organised access; earlier climate/facility constraints keep the backcast materially lower. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7595,17 +7590,14 @@
         "development_quality": {
           "value": 7.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-iceland-history",
-            "fifa-professional-2023"
+            "uefa-iceland-history"
           ],
           "observation_ids": [
-            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947",
-            "fifa-professional-2023-players-v2#iceland-p227",
-            "fifa-professional-2023-clubs-v2#iceland-p227"
+            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for ISL. Current professional ecosystem supports a meaningful player pathway, but no dedicated normalized coaching/academy series exists, so development stays below access and confidence is conservative. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7614,18 +7606,15 @@
         "competition_quality": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-iceland-history",
-            "fifa-professional-2023"
+            "uefa-iceland-history"
           ],
           "observation_ids": [
             "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947",
-            "fifa-structural-uefa-iceland-history-v1#is-national-championship-1912",
-            "fifa-professional-2023-players-v2#iceland-p227",
-            "fifa-professional-2023-clubs-v2#iceland-p227"
+            "fifa-structural-uefa-iceland-history-v1#is-national-championship-1912"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for ISL. Domestic competition continuity since 1912 plus the 2023 professional ecosystem support an established but population-limited competition environment; FIFA ranking remains validation-only. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7634,17 +7623,14 @@
         "elite_support": {
           "value": 7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-iceland-history",
-            "fifa-professional-2023"
+            "uefa-iceland-history"
           ],
           "observation_ids": [
-            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947",
-            "fifa-professional-2023-players-v2#iceland-p227",
-            "fifa-professional-2023-clubs-v2#iceland-p227"
+            "fifa-structural-uefa-iceland-history-v1#is-ksi-foundation-1947"
           ],
-          "rationale": "Held-out FIFA Earth canonical estimate for ISL. Federation continuity and the 2023 professional ecosystem support a strong small-country elite environment without inferring world-scale support resources. The 1–10 value is a project-authored game estimate; held-out FIFA ranking observations are not rating inputs.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

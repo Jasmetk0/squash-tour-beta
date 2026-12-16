@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-ofc-ton-2009-v1",
+  "source_id": "fifa-pacific-ofc-ton-2009",
+  "source_url": "https://www.oceaniafootball.com/archives-10173/",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "8d7518043249c437d6d5609ce5e531d7276a72ff83af686e87f1b9e010174673",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "Early school and community delivery of Just Play in Tonga.",
+  "limitations": "A planned rollout is not achieved coverage. No participation rate or national school total is inferred.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-ofc-ton-2009-v1#ton-just-play-2009",
+      "source_id": "fifa-pacific-ofc-ton-2009",
+      "source_entity": "Tonga Football Association",
+      "earth_country_code": "TON",
+      "historical_entity": "Kingdom of Tonga",
+      "observation_year": 2009,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "OFC reported distribution of equipment and the start of pilot activities with primary school teachers.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "11 November 2009, kit distribution and pilot",
+      "definition_notes": "A planned rollout is not achieved coverage. No participation rate or national school total is inferred.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

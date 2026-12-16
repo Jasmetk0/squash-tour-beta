@@ -10,10 +10,12 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "Soviet-era current-territory histories do not inherit USSR-wide counts or outcomes.",
-    "2006 Big Count and 2023 Professional evidence are strictly temporally gated.",
     "Estonia's denser 2006 club/registration footprint and larger 2023 professional-player density support stronger access/pro ecosystem estimates than Latvia without becoming direct rankings.",
     "Institutional restoration and membership milestones are chronology context, not score formulas.",
-    "No held-out rankings or title outcomes are used for tuning."
+    "No held-out rankings or title outcomes are used for tuning.",
+    "UEFA profile events give retrospective chronology. Original publication dates are unknown.",
+    "Annual evidence uses Big Count 2006 from 2007 and the professional report from 2024. Anchors remain retrospective estimates.",
+    "Keep confidence low before relevant survey evidence. Institutional chronology alone does not measure the strength of a tradition."
   ],
   "anchor_values": {
     "LVA": {
@@ -147,5 +149,260 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "LVA": {
+      "entity": "Latvian SSR within the Soviet Union",
+      "territory_note": "Current Latvia Earth territory inside Soviet governance. No USSR-wide totals are assigned.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-big-count-2006-all-players-v2#latvia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-big-count-2006-registered-v2#latvia",
+            "fifa-big-count-2006-clubs-v2#latvia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-big-count-2006-registered-v2#latvia",
+            "fifa-big-count-2006-clubs-v2#latvia",
+            "fifa-professional-2023-players-v2#latvia-p232",
+            "fifa-professional-2023-clubs-v2#latvia-p232"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-structural-uefa-latvia-profile-v1#lva-virsliga-uefa-1992",
+            "fifa-big-count-2006-registered-v2#latvia",
+            "fifa-big-count-2006-clubs-v2#latvia",
+            "fifa-professional-2023-players-v2#latvia-p232",
+            "fifa-professional-2023-clubs-v2#latvia-p232"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-structural-uefa-latvia-profile-v1#lva-virsliga-uefa-1992",
+            "fifa-big-count-2006-registered-v2#latvia",
+            "fifa-big-count-2006-clubs-v2#latvia",
+            "fifa-professional-2023-players-v2#latvia-p232",
+            "fifa-professional-2023-clubs-v2#latvia-p232"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-latvia-profile-v1#lva-lfs-founded-1921",
+            "fifa-structural-uefa-latvia-profile-v1#lva-fifa-member-1922",
+            "fifa-structural-uefa-latvia-profile-v1#lva-soviet-championship-1945",
+            "fifa-structural-uefa-latvia-profile-v1#lva-independence-restored-1991",
+            "fifa-big-count-2006-all-players-v2#latvia",
+            "fifa-big-count-2006-clubs-v2#latvia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      },
+      "entity_changes": {
+        "1991": {
+          "entity": "Latvia",
+          "territory_note": "Independent Latvia association context."
+        }
+      }
+    },
+    "EST": {
+      "entity": "Estonian SSR within the Soviet Union",
+      "territory_note": "Current Estonia Earth territory inside Soviet governance. No USSR-wide totals are assigned.",
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-big-count-2006-all-players-v2#estonia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Total participation includes casual play and gives limited context for popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-big-count-2006-registered-v2#estonia",
+            "fifa-big-count-2006-clubs-v2#estonia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts give context for organised access. Definitions vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-big-count-2006-registered-v2#estonia",
+            "fifa-big-count-2006-clubs-v2#estonia",
+            "fifa-professional-2023-players-v2#estonia-p218",
+            "fifa-professional-2023-clubs-v2#estonia-p218"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated.",
+            "2024": "Big Count 2006 provides historical context. Registration and club counts describe organised participation. Training quality remains estimated. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-structural-uefa-estonia-profile-v1#est-uefa-league-1992",
+            "fifa-big-count-2006-registered-v2#estonia",
+            "fifa-big-count-2006-clubs-v2#estonia",
+            "fifa-professional-2023-players-v2#estonia-p218",
+            "fifa-professional-2023-clubs-v2#estonia-p218"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate.",
+            "2024": "Big Count 2006 provides historical context. Organised participation provides context for competition. No match outcomes determine this estimate. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-structural-uefa-estonia-profile-v1#est-uefa-league-1992",
+            "fifa-big-count-2006-registered-v2#estonia",
+            "fifa-big-count-2006-clubs-v2#estonia",
+            "fifa-professional-2023-players-v2#estonia-p218",
+            "fifa-professional-2023-clubs-v2#estonia-p218"
+          ],
+          "medium_from": 2024,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown.",
+            "2024": "Big Count 2006 provides historical context. Organised participation gives limited context for elite support. Budgets remain unknown. The 2023 professional counts reported in 2024 describe scale only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-founded-1921",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-member-1923",
+            "fifa-structural-uefa-estonia-profile-v1#est-soviet-interruption-1940",
+            "fifa-structural-uefa-estonia-profile-v1#est-ejl-reformed-1988",
+            "fifa-structural-uefa-estonia-profile-v1#est-fifa-resume-1991",
+            "fifa-big-count-2006-all-players-v2#estonia",
+            "fifa-big-count-2006-clubs-v2#estonia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Institutional history provides context only. The attribute follows the project anchors.",
+            "2007": "Big Count 2006 provides historical context. Participation and clubs give context for continuity. They cannot establish its origins."
+          }
+        }
+      },
+      "entity_changes": {
+        "1991": {
+          "entity": "Estonia",
+          "territory_note": "Independent Estonia association context."
+        }
+      }
+    }
+  }
 }

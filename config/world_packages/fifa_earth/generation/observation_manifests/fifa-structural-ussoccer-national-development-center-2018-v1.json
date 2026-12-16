@@ -3,9 +3,9 @@
   "dataset_id": "fifa-structural-ussoccer-national-development-center-2018-v1",
   "source_id": "ussoccer-national-development-center-2018",
   "relative_path": "observations/normalized/structural/fifa_structural_ussoccer_national_development_center_2018_v1.json",
-  "sha256": "ae495e14f19ea0c545c293e9127debc9814b1f3122a6a444a0e389707dc06928",
+  "sha256": "379532ed1c91455c2fc8240fdd46473cd4f38bbe50936f78108592acd20163b7",
   "record_count": 1,
   "source_document_sha256": null,
-  "input_artifact_sha256": "aa48ab28872008467eedb7601a7d7f0246490a54779b88bd51303e501d31cf1c",
+  "input_artifact_sha256": "0edd4e2e548ca7175e55ddd7394baee61dae445a1250a16376aa4fbf6b35caac",
   "generated_by": "scripts/normalize_fifa_structural_events.py"
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-australia-asfa-1956-v1",
+  "source_id": "football-australia-history",
+  "relative_path": "observations/normalized/fifa_australia_asfa_1956_v1.json",
+  "sha256": "4844630c0eb6d00838ea47e5a152daf818b26ea259db16ed24541dc85ee42b96",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-asfa-chronology-2026-12-12"
+}

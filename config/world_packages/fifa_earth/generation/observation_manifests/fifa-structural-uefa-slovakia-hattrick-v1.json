@@ -3,9 +3,9 @@
   "dataset_id": "fifa-structural-uefa-slovakia-hattrick-v1",
   "source_id": "uefa-slovakia-hattrick",
   "relative_path": "observations/normalized/structural/fifa_structural_uefa_slovakia_hattrick_v1.json",
-  "sha256": "d0e063429d539c9ddb905fd3b3b59eb00082e713c8cbcd0120b2c2edc98d84ec",
+  "sha256": "3b7fd93e4170573b43ead8d684e12e32f2c7ac069fcad1330add447eef33a785",
   "record_count": 1,
   "source_document_sha256": null,
-  "input_artifact_sha256": "aa48ab28872008467eedb7601a7d7f0246490a54779b88bd51303e501d31cf1c",
+  "input_artifact_sha256": "0edd4e2e548ca7175e55ddd7394baee61dae445a1250a16376aa4fbf6b35caac",
   "generated_by": "scripts/normalize_fifa_structural_events.py"
 }

@@ -45,6 +45,19 @@ def check_store(path, run_id, branch_id):
         raise ValueError("Gen II database does not own the selected Run and Branch")
 
 
+def plan_migration(source, *, run_id):
+    """Inspect one consistent stock copy without publishing a target database."""
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.migration_plan import inspect_snapshot
+
+    source = source.resolve(strict=True)
+    with TemporaryDirectory(prefix="squash-gen2-plan-") as temp:
+        snapshot = Path(temp) / "source.sqlite"
+        with closing(_read_only(source)) as original, closing(sqlite3.connect(snapshot)) as copy:
+            original.backup(copy)
+        return inspect_snapshot(snapshot, run_id)
+
+
 def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_events=()):
     """Copy one clean, named native Saved head and publish only verified output."""
     configure_internal_runtime()
@@ -63,14 +76,24 @@ def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_even
         with closing(_read_only(source)) as original, closing(sqlite3.connect(snapshot)) as copy:
             original.backup(copy)
             row = copy.execute(
-                "SELECT b.saved_head_revision_id, d.base_revision_id, d.status, d.change_count "
+                "SELECT b.saved_head_revision_id, d.base_revision_id, d.status, d.change_count, "
+                "r.payload_schema_version, r.branch_id "
                 "FROM run_branches b JOIN branch_working_drafts d "
                 "ON b.run_id=d.run_id AND b.branch_id=d.branch_id "
+                "JOIN branch_saved_revisions r ON r.run_id=b.run_id AND r.revision_id=b.saved_head_revision_id "
                 "WHERE b.run_id=? AND b.branch_id=?",
                 (run_id, branch_id),
             ).fetchone()
-        if row != (expected_head, expected_head, "clean", 0):
+        if row is None or row[:4] != (expected_head, expected_head, "clean", 0):
             raise ValueError("Migration requires the exact clean Saved Run/Branch head")
+        from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA
+
+        # Do not pay for a whole L2 import of an unsupported stock native-fork
+        # overlay, nor reinterpret shared source ownership as this Branch.
+        if row[4] == SAVED_SCHEMA:
+            raise ValueError("Stock native fork overlay requires a Gen II migration adapter")
+        if row[5] != branch_id:
+            raise ValueError("Migration requires a Saved HEAD owned by the selected Branch")
 
         stock = build_runtime(database_url="sqlite:///" + snapshot.as_posix())
         try:
@@ -113,6 +136,10 @@ def main():
     copy.add_argument("--saved-draw", action="append", nargs=2, metavar=("SEASON", "EVENT"),
                       help="Authenticate an existing FAX Saved Draw at migration. Repeat for each due event.")
 
+    plan = subcommands.add_parser("plan-migration", help="Inspect stock Run migration boundaries without publishing.")
+    plan.add_argument("source", type=Path)
+    plan.add_argument("--run", required=True)
+
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
@@ -127,6 +154,9 @@ def main():
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     args = parser.parse_args()
+    if args.action == "plan-migration":
+        print(json.dumps(plan_migration(args.source, run_id=args.run), indent=2))
+        return
     if args.action == "migrate":
         report = migrate(args.source, args.target, run_id=args.run,
                          branch_id=args.branch, expected_head=args.saved_head,

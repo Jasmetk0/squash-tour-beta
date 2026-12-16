@@ -1,0 +1,38 @@
+# Gen II stock migration planning boundary (candidate)
+
+`python -m beta_engine.experiment_gen2.internal plan-migration SOURCE --run RUN`
+reads a consistent SQLite backup of the stock Run using the existing stock
+Saved revision authenticator. It publishes no destination, issues no commands
+and never edits the original. The temporary source is disposable. The output
+identifies the current persisted stock Viewer pointer (distinct from each
+revision's historical snapshot of Viewer), actual owned Saved HEAD, content
+hash, payload and sporting schema, draft status and structural blockers per
+Branch. A fingerprint identifies exactly the returned advisory report; it is
+not an authorization, a proof of full migration, or a token for later writes.
+Every actual migration still rechecks its source at execution.
+
+The currently supported scoped conversion is one directly owned clean native
+v13 / Tour v5 Saved HEAD. Real stock native alternative Branches use
+`native_fork_saved_root.v2` and an authenticated overlay of prior source
+competition authority and their own suffix. It is not equivalent to a Gen II
+ledger-only fork, which shares original sporting ownership. Their adapter
+must preserve actual baseline source binding, derived lifecycle/Health,
+historical match and ranking provenance, receipt/replay identity and distinct
+fork commands. Inspecting the stock record does not imply L5 can decode it.
+The existing migration entry point refuses that specific format before the
+expensive L2 import. It continues to support a selected compatible Branch
+irrespective of whether the current stock Viewer points elsewhere.
+
+Full Run migration and Run-level Viewer staging/Save/recovery are explicitly
+unsupported. No current Viewer pointer is invented in L5 from a historical
+Saved payload. A future adapter must bind all eligible real stock Branch heads
+(and record unsupported ones rather than discard them), then implement durable
+selection, explicit staged draft and atomic Saved revision + audit and recovery
+checkpoint. Do not mount a stock wire DTO before these semantics exist.
+
+Acceptance uses one generated eight-player stock Run, a real stock native fork
+through public preview/confirmation, staged and saved Viewer selection, actual
+read-only source planning, incompatible-fork refusal before publication,
+selected direct native migration and scoped real HTTP parity, and a negative
+copy with corrupt Viewer pointer. No pre-migration history, full FAX/native
+fork migration, browser, or release claim.

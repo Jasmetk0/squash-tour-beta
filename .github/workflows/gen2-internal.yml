@@ -6,6 +6,9 @@ on:
       - work/gen2-internal-integration-20261213
   pull_request:
     paths:
+      - 'tests/api/conftest.py'
+      - 'tests/support/sqlite_seed.py'
+      - 'tests/api/test_calendar_global_slots.py'
       - 'src/beta_engine/experiment_gen2/**'
       - 'src/beta_engine/api/gen2_admin.py'
       - 'src/beta_engine/main.py'

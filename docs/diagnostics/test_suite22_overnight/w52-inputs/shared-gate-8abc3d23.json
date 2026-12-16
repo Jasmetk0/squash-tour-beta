@@ -1,0 +1,635 @@
+{
+  "title": "Independent review of the W52 gate extension",
+  "pin": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
+  "prior": "7d259b62a2919c5094102ea32b325128e12c59f8",
+  "scope": "Static paths and workflow, paired pure-function controls, archived event replay, isolated synthetic runner. No HTTP server, production test execution, Actions dispatch, repository edits or release credit.",
+  "methods": [
+    "Compare Git blob hashes of the runner, roster, workflow, checks and producers at the two pins. The only source or workflow differences are the runner, its test and the workflow. The original API modules and seed providers are unchanged. The separately reviewed API bodies were not rerun.",
+    "Parse both workflow files and replay the complete first-parent path window starting after 4e630219. Verify the same ordered 118 commits are obtained after the original cold-lineage merge f82bd819. Use git diff --no-renames --name-only against each first parent with matching trigger paths. Compare all prior paths and overlaps to the retained triggers file. No actual GitHub event or runtime inference.",
+    "Load exact historical and follow-up tools in separate temporary module namespaces with their own YAML, roster and telemetry. Reconstruct item names, fixture names and marker presence from the retained 7d259b62 collection. Check the ordered binding digest against retention.json and the identical original node and marker lists against the pre-checkpoint 642e2095 baseline.",
+    "Replay the retained 7d259b62 event bytes after checking their hash against real46.json. Independently perturb owner, scope, fixture name, source, provider line, selection and outcome fields. Verify the archived stream under both implementations. Early environment and exit statuses use a telemetry stub to ensure no service starts. A returned acceptance in these controls means that validator accepted the supplied evidence only.",
+    "Exercise the checked-in workflow assertions on isolated one-change copies of the parsed YAML. The mutation with an omitted lineage path is identical to the starting trigger list for the earlier pin. The new pin must reject it.",
+    "For any current-path diagnosis, compare against the exact workflow SHA. Archive replay cannot establish execution at a later revision.",
+    "Run the repository's retained-observation verifier on a disposable copy. Change only the copied workflow bytes back to the archived hash and repeat. The checks operate on the earlier 7d259b62 observation in both cases.",
+    "Run the exact new gate script and telemetry code in a temporary isolated project. Create 46 synthetic cases with distinct dummy names and the same module order and fixture flags as the real roster. The only fixtures are small stand-ins. Test assertion, xfail, environment and collect-only behavior by launching subprocesses on the locked Python interpreter with plugin autoload disabled. Keep the real workflow assertion tests and workflow unchanged for the two additional QA controls. These are negative diagnostic cases, not product acceptance.",
+    "The initial wiring control also saw synthetic dummy names. Those runs cannot qualify the wiring tests because their own event generator refers to the first real decoder consumer by name. Repeat the controls using the exact pinned workflow, roster, runner, wiring tests and telemetry in a second scratch tree. Only checked_in_wiring_process is evidence about those tests."
+  ],
+  "path_review": {
+    "pin": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
+    "prior": "7d259b62a2919c5094102ea32b325128e12c59f8",
+    "workflow_sha256": {
+      "7d259b62a2919c5094102ea32b325128e12c59f8": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+      "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9": "a1955c4c18f6582a65677805bbfd002e605052caed8c80f6dd3abe551826fc46"
+    },
+    "files_changed": [
+      ".github/workflows/prealpha-w52-shared-input.yml",
+      "tests/tools/test_w52_inputs.py",
+      "tools/run_w52_inputs.py"
+    ],
+    "file_sha256": {
+      ".github/workflows/prealpha-w52-shared-input.yml": "a1955c4c18f6582a65677805bbfd002e605052caed8c80f6dd3abe551826fc46",
+      "tools/run_w52_inputs.py": "56645a55e57122edc8abbd3564e01a94fd9f59b0af7dea16fdbf97d276deedb6",
+      "tests/tools/test_w52_inputs.py": "a0a53bd53e33f6f8eddc28b4410f1ed657a1a6a1d1447eb2261e002ee41a9f76",
+      "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+      "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+      ".github/workflows/claude-native-readers-acceptance.yml": "9af3b68ee6cbd045ec6b0686cab6ad23b4b4eba9514d6cd3f7747e998c5410cf",
+      "tests/api/test_native_long_run_cold_lineage.py": "8716d28089e7db8f222543e0b551bb60a787ca6869c64a15aeff002ea57d8f35",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py": "9a6c4d18874c7fe154df8f6bec0fb006c883f7c6874e7d50a67f13fdd8184d51",
+      "tests/support/sqlite_seed.py": "e49fb2cf6ddfa95ed4e7ba93be420d0e9ce0e0ee94689e25b4e8cd68a59cb07e",
+      "tests/api/conftest.py": "397ecf0623caee8ee7e1619719da2c2d4b14e942f93d5f88edf36b1548a5e80a",
+      "tests/conftest.py": "9b695c382b2169630abf3bcdaf299c4018c0431a36e9ea6ce51dcfb771239130",
+      "pyproject.toml": "ad95a86834dce1160a73ec099cfeada2d7497268891e76e4e18be56f87609e76",
+      "src/beta_engine/infrastructure/db/saved_v2_hooks.py": "62114697d0ed356b9e51ad1a40232b850ce6c6ed1cadacc3b6d59bb17d1a92ed",
+      ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+    },
+    "paths": [
+      ".github/workflows/prealpha-w52-shared-input.yml",
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "tests/conftest.py",
+      "tests/api/conftest.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/api/test_native_long_run_cold_lineage.py",
+      "tests/support/sqlite_seed.py",
+      "tests/tools/test_w52_inputs.py",
+      "tools/pytest_telemetry.py",
+      "tools/run_w52_inputs.py",
+      "tools/w52_inputs.json"
+    ],
+    "history": {
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "start_exclusive": "4e6302193bfb4e8f941a710c7697f3d24f164e0e",
+      "first_parent_count": 118,
+      "ordered_commits_sha256": "da5ed7f49171aa87e04b57d8d0008162505914a78747c6d15b89fb2a9cd7e28c",
+      "same_history_as_after": "f82bd81985dad82020d49bb99fa808ea31c57e87",
+      "prior_hits": 10,
+      "additional_hits": 0,
+      "current_hits": [
+        {
+          "sha": "06bcb815e43df68669be72341384c38d4a766973",
+          "paths": [
+            "tests/api/conftest.py",
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "already_readers": true
+        },
+        {
+          "sha": "8af660dc84e038ca1c6bc24539509993af376b90",
+          "paths": [
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "already_readers": true
+        },
+        {
+          "sha": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+          "paths": [
+            "tests/api/test_checkpoint_decode_cpu_reuse.py"
+          ],
+          "already_readers": false
+        },
+        {
+          "sha": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+          "paths": [
+            "tests/api/test_checkpoint_decode_cpu_reuse.py"
+          ],
+          "already_readers": true
+        },
+        {
+          "sha": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+          "paths": [
+            "tests/api/test_checkpoint_decode_cpu_reuse.py"
+          ],
+          "already_readers": true
+        },
+        {
+          "sha": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+          "paths": [
+            "tests/api/test_calendar_global_slots.py"
+          ],
+          "already_readers": false
+        },
+        {
+          "sha": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+          "paths": [
+            "tests/conftest.py"
+          ],
+          "already_readers": false
+        },
+        {
+          "sha": "8b3d82421865dd508b99688b03926dd210caa303",
+          "paths": [
+            "tools/pytest_telemetry.py"
+          ],
+          "already_readers": false
+        },
+        {
+          "sha": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+          "paths": [
+            "tests/api/conftest.py"
+          ],
+          "already_readers": false
+        },
+        {
+          "sha": "642e209574408af660c8c44713e6e6133812aad9",
+          "paths": [
+            "tests/api/conftest.py"
+          ],
+          "already_readers": false
+        }
+      ],
+      "also_readers": 4
+    },
+    "counterfactuals": {
+      "tests/api/test_native_long_run_cold_lineage.py": {
+        "prior": [],
+        "current": [
+          "tests/api/test_native_long_run_cold_lineage.py"
+        ],
+        "reader": [
+          "tests/api/test_native_long_run_cold_lineage.py"
+        ]
+      },
+      "tests/api/test_checkpoint_decode_cpu_reuse.py": {
+        "prior": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "current": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "reader": []
+      },
+      ".github/workflows/prealpha-w52-shared-input.yml": {
+        "prior": [
+          ".github/workflows/prealpha-w52-shared-input.yml"
+        ],
+        "current": [
+          ".github/workflows/prealpha-w52-shared-input.yml"
+        ],
+        "reader": []
+      },
+      "tests/api/conftest.py": {
+        "prior": [
+          "tests/api/conftest.py"
+        ],
+        "current": [
+          "tests/api/conftest.py"
+        ],
+        "reader": []
+      },
+      "pyproject.toml": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      },
+      "tests/support/sqlite_seed.py": {
+        "prior": [
+          "tests/support/sqlite_seed.py"
+        ],
+        "current": [
+          "tests/support/sqlite_seed.py"
+        ],
+        "reader": []
+      },
+      "tools/pytest_telemetry.py": {
+        "prior": [
+          "tools/pytest_telemetry.py"
+        ],
+        "current": [
+          "tools/pytest_telemetry.py"
+        ],
+        "reader": []
+      },
+      "tests/api/test_calendar_tour_flow.py": {
+        "prior": [
+          "tests/api/test_calendar_tour_flow.py"
+        ],
+        "current": [
+          "tests/api/test_calendar_tour_flow.py"
+        ],
+        "reader": []
+      },
+      "tests/api/test_calendar_continuation_flow.py": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      },
+      "tests/api/test_calendar_health_edit.py": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      },
+      "tests/api/test_calendar_initial_health.py": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      },
+      "tests/api/test_calendar_population_sporting_checkpoint.py": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      },
+      "tests/api/test_calendar_sporting_week_flow.py": {
+        "prior": [],
+        "current": [],
+        "reader": []
+      }
+    },
+    "indirect_setup_calls": {
+      "tests/api/test_calendar_continuation_flow.py": [
+        "root",
+        "save_continuation"
+      ],
+      "tests/api/test_calendar_health_edit.py": [
+        "health_save"
+      ],
+      "tests/api/test_calendar_initial_health.py": [
+        "health_root",
+        "health_preview"
+      ],
+      "tests/api/test_calendar_population_sporting_checkpoint.py": [
+        "play",
+        "prepare",
+        "save"
+      ],
+      "tests/api/test_calendar_sporting_week_flow.py": [
+        "advance",
+        "weekly_command"
+      ],
+      "tests/api/test_saved_revision_history_api.py": [
+        "_request"
+      ]
+    },
+    "history_indirect": {},
+    "cpu_s": 0.3934
+  },
+  "paired_controls": {
+    "retained_roster_rows": 7955,
+    "baseline_cases_with_changed_fixture_names": 23,
+    "ordered_reference_digest": "5e8e996875c434467623ebf8bdfdbc3b5cc27771c3dd837e74f93bb5b5729f46",
+    "events_sha256": "ff2f672afa232dd27e3d7520055f78463c1a8082875f1e69209f2b3885c03583",
+    "event_counts": {
+      "selection": 1,
+      "fixture_setup": 145,
+      "phase": 138
+    },
+    "roster_source_sha256": "e6da83a15567a8583da4b5d147262c956b4034fa3958bd2188ed8cd6fdca807f",
+    "compared": {
+      "7d259b62a2919c5094102ea32b325128e12c59f8": {
+        "recognized_setup_counts": {
+          "prepared_slots_w52": 1,
+          "prepared_slots": 1,
+          "_checkpoint_input": 1,
+          "raw_checkpoint": 23
+        },
+        "retained_event_replay": "accepted",
+        "collection": {
+          "pre_checkpoint_baseline_bindings": "ValueError",
+          "drop_smoke_first_lineage": "accepted",
+          "drop_smoke_first_decoder": "accepted",
+          "drop_smoke_last_raw": "accepted",
+          "add_long_season": "accepted",
+          "add_pr_critical": "accepted",
+          "add_unrelated_mark": "accepted",
+          "clear_inputs": "ValueError",
+          "lose_raw": "ValueError",
+          "lose_both_raw_roles": "ValueError",
+          "swap_nodes": "ValueError",
+          "replace_node_with_duplicate": "ValueError",
+          "substitute_name": "ValueError",
+          "add_extra": "ValueError"
+        },
+        "event_controls": {
+          "memo_owner_wrong": "accepted",
+          "memo_scope_wrong": "accepted",
+          "memo_wrong_path": "accepted",
+          "memo_duplicate_owner": "accepted",
+          "memo_named_substitute": "accepted",
+          "invalid_provider": "ValueError",
+          "non_decimal_line": "ValueError",
+          "provider_line_zero": "accepted",
+          "unknown_extra_setup": "accepted",
+          "xfail_number_zero": "ValueError",
+          "skip": "ValueError",
+          "missing_teardown": "ValueError",
+          "only_collect": "ValueError",
+          "time_delta_only": "accepted"
+        },
+        "workflow_checks": {
+          "original": "accepted",
+          "omit_lineage": "accepted",
+          "omit_decoder": "AssertionError",
+          "duplicate_path": "accepted",
+          "remove_ready": "AssertionError",
+          "disable_on_drafts_and_ready": "AssertionError",
+          "remove_checkout": "accepted",
+          "omit_upload": "accepted",
+          "job_permission_write": "accepted",
+          "job_env": "accepted",
+          "remove_tracked_file_check": "accepted"
+        },
+        "environment": {
+          "GLOBAL_SLOT_PREPARED_DATABASE": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_CALENDAR": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_PREPARED_V2_DATABASE": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_UNKNOWN": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": {
+            "empty": {
+              "status": "accepted",
+              "started": true,
+              "created": true
+            },
+            "populated": {
+              "status": "accepted",
+              "started": true,
+              "created": true
+            }
+          }
+        },
+        "runner_status": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "stale_destination": "FileExistsError"
+        }
+      },
+      "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9": {
+        "recognized_setup_counts": {
+          "prepared_slots_w52": 1,
+          "prepared_slots": 1,
+          "_clean_memo": 38,
+          "_checkpoint_input": 1,
+          "raw_checkpoint": 23
+        },
+        "retained_event_replay": "accepted",
+        "collection": {
+          "pre_checkpoint_baseline_bindings": "ValueError",
+          "drop_smoke_first_lineage": "ValueError",
+          "drop_smoke_first_decoder": "ValueError",
+          "drop_smoke_last_raw": "ValueError",
+          "add_long_season": "accepted",
+          "add_pr_critical": "accepted",
+          "add_unrelated_mark": "accepted",
+          "clear_inputs": "ValueError",
+          "lose_raw": "ValueError",
+          "lose_both_raw_roles": "ValueError",
+          "swap_nodes": "ValueError",
+          "replace_node_with_duplicate": "ValueError",
+          "substitute_name": "ValueError",
+          "add_extra": "ValueError"
+        },
+        "event_controls": {
+          "memo_owner_wrong": "ValueError",
+          "memo_scope_wrong": "ValueError",
+          "memo_wrong_path": "ValueError",
+          "memo_duplicate_owner": "ValueError",
+          "memo_named_substitute": "ValueError",
+          "invalid_provider": "ValueError",
+          "non_decimal_line": "ValueError",
+          "provider_line_zero": "accepted",
+          "unknown_extra_setup": "accepted",
+          "xfail_number_zero": "ValueError",
+          "skip": "ValueError",
+          "missing_teardown": "ValueError",
+          "only_collect": "ValueError",
+          "time_delta_only": "accepted"
+        },
+        "workflow_checks": {
+          "original": "accepted",
+          "omit_lineage": "AssertionError",
+          "omit_decoder": "AssertionError",
+          "duplicate_path": "accepted",
+          "remove_ready": "AssertionError",
+          "disable_on_drafts_and_ready": "AssertionError",
+          "remove_checkout": "accepted",
+          "omit_upload": "accepted",
+          "job_permission_write": "accepted",
+          "job_env": "accepted",
+          "remove_tracked_file_check": "accepted"
+        },
+        "environment": {
+          "GLOBAL_SLOT_PREPARED_DATABASE": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_CALENDAR": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_PREPARED_V2_DATABASE": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "GLOBAL_SLOT_UNKNOWN": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          },
+          "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": {
+            "empty": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            },
+            "populated": {
+              "status": "ValueError",
+              "started": false,
+              "created": false
+            }
+          }
+        },
+        "runner_status": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "stale_destination": "FileExistsError"
+        }
+      }
+    },
+    "cpu_s": 0.5487
+  },
+  "findings": [
+    "The current trigger covers the lineage test itself. All 13 earlier paths are retained and the added 14th path is literal. A lineage-only edit now selects both the W52 gate and the independent Readers workflow. The new gate checks the reviewed roster. Readers retains its separate contracts. No existing conditions or commands were removed.",
+    "The 118 historical first-parent deltas still produce 10 possible matches, of which 4 also match Readers. No edit of the lineage file occurred within that window. Duplicated case identities on future direct changes add runner work. No timing or billing inference follows from this replay.",
+    "Five additional test helper files are called indirectly through calendar_tour_flow.setup. None changed during that historical window. They remain outside these 14 direct paths. This is a bounded positive trigger, not proof that all indirect changes reach the two consumers. Native event path limits, branch movement and cancellation remain external.",
+    "The follow-up rejects missing smoke markers, malformed memo owner, path, scope, duplicate invocation and substituted fixture name. The prior runner accepted those perturbations. The actual earlier binding list from 642e2095 was rejected by both despite identical IDs. Its 23 raw-checkpoint consumers lack the later checkpoint dependency.",
+    "All retained 46 cases have three successful phases. Of 145 fixture events, the new runner binds 64 relevant setups instead of the prior 26, including each of 38 memo setups. This verifies observed setup activity and order. It does not inspect the bodies of fixture finalizers or prove that test code used a value correctly.",
+    "The new pre-start environment guard now refuses even an empty storage override, before creating the output directory or entering telemetry. The storage environment key matches the production hook at the reviewed revision. All tested GLOBAL_SLOT prefixes are also refused.",
+    "Both the unmodified QA control and the QA run with --runxfail passed 35 cases against the exact roster. The synthetic process correctly rejected collect-only output, a real assertion failure and strict XPASS under the default configuration. It passed 46 dummy cases under the healthy control. These do not replace the real acceptance command."
+  ],
+  "boundaries": [
+    "Only smoke marker presence is required. Additional markers can coexist. In particular, a future long_season marker could remove one of these cases from the manual full suite while this explicit invocation still runs it. No such marker is present in the pinned modules.",
+    "The YAML test verifies event types, path set, top-level permissions, expected job condition and two critical commands. It does not enforce the exact checkout step, artifact publication, job-level permission overrides or tracked-file rejection. The current workflow includes each expected step and has no job-level permission override. An omitted checkout normally fails at install. An omitted artifact could lose evidence without affecting test results.",
+    "The event validator permits numeric source-line shifts, including zero, and additional unrelated fixtures. Provider file and scope remain checked. Timing fields are not a gate. Trust remains in the checked-out pytest process and the in-process recorder.",
+    "The 8abc3d23 archive verification script still expects the 7d259b62 workflow digest. It failed under the new gate file and passed when only that workflow was restored in scratch. The README still says 13 paths. A subsequent evidence commit must pin the new YAML and distinguish any new execution from the earlier event replay. This discrepancy is in the retained-observation verifier, outside the active workflow command.",
+    "The inherited pytest environment can change report semantics. An intentionally strict XPASS produced an ordinary pass when PYTEST_ADDOPTS=--runxfail. The exact wiring tests still passed in that environment. No such marker or override is present in the reviewed workflow or target modules. For stronger isolation reject inherited pytest overrides in the explicit runner, or pin and verify the pytest options before collection.",
+    "A synthetic failing assert became a passing call only when PYTHONOPTIMIZE=1 and PYTEST_ADDOPTS=--assert=plain were combined. The real wiring QA command rejected this environment. A standalone runner can defensively reject disabled assertions before launching pytest.",
+    "The environment test covers inherited values only. A synthetic conftest import set the storage key after startup. The dummy producer observed it and the runner accepted its phases. No reviewed live W52 code sets that key on the selected path. A future guard may recheck environment at collection finish or producer setup. This synthetic case says nothing about whether alternate storage would satisfy the real DB contracts."
+  ],
+  "archive_reproduction": {
+    "gate_document_check": "AssertionError",
+    "isolated_prior_yaml": "accepted",
+    "prior_event_pin": "7d259b62a2919c5094102ea32b325128e12c59f8",
+    "archived_workflow_sha256": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+    "new_workflow_sha256": "a1955c4c18f6582a65677805bbfd002e605052caed8c80f6dd3abe551826fc46",
+    "cpu_s": 0.427
+  },
+  "synthetic_process": {
+    "results": {
+      "healthy": {
+        "exit": 0,
+        "passed_calls": 46,
+        "failed_calls": 0,
+        "observed_storage_override": false
+      },
+      "collect_only": {
+        "exit": 1,
+        "passed_calls": 0,
+        "failed_calls": 0,
+        "observed_storage_override": false
+      },
+      "assert_failure": {
+        "exit": 1,
+        "passed_calls": 0,
+        "failed_calls": 1,
+        "observed_storage_override": false
+      },
+      "optimized_with_plain_assertion": {
+        "exit": 0,
+        "passed_calls": 46,
+        "failed_calls": 0,
+        "observed_storage_override": false,
+        "qa_exit_with_synthetic_names": 1
+      },
+      "strict_xpass": {
+        "exit": 1,
+        "passed_calls": 0,
+        "failed_calls": 1,
+        "observed_storage_override": false
+      },
+      "forced_runxfail": {
+        "exit": 0,
+        "passed_calls": 46,
+        "failed_calls": 0,
+        "observed_storage_override": false,
+        "qa_exit_with_synthetic_names": 1
+      },
+      "late_storage_override": {
+        "exit": 0,
+        "passed_calls": 46,
+        "failed_calls": 0,
+        "observed_storage_override": true
+      }
+    },
+    "synthetic_roles_sha256": "0c46d433aa285805e491b3f8295e6169a8160a17b153710d68a20832af8f39d5",
+    "cases": 46,
+    "python": "3.11.16",
+    "cpu_s": 6.5636
+  },
+  "checked_in_wiring_process": {
+    "exact_roster_qa": {
+      "healthy": {
+        "exit": 0,
+        "passed": 35,
+        "first_failure": []
+      },
+      "forced_runxfail": {
+        "exit": 0,
+        "passed": 35,
+        "first_failure": []
+      },
+      "optimized_with_plain_assertion": {
+        "exit": 1,
+        "passed": 1,
+        "first_failure": [
+          "test_a_disabled_or_masked_invocation_is_rejected"
+        ]
+      }
+    },
+    "cpu_s": 2.0753
+  },
+  "disposition": "No new loss of coverage identified at the reviewed pin. The active command and positive selector are additive. Preserve the pre-start and synthetic-test limitations, update archived evidence and require a fresh run for final acceptance.",
+  "resource_policy": "Light Python commands restricted to CPU 4 at nice +14. No product workload or measured speedup."
+}

@@ -8,7 +8,6 @@ including rollback before HEAD installation, rollback between installation and
 commit, retry and a restart.
 """
 
-import sqlite3
 from itertools import count
 from uuid import NAMESPACE_URL, uuid5
 
@@ -22,6 +21,7 @@ from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, execute, inspect, tour_url
 from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.support.sqlite_reader import read_only_database
 
 pytestmark = pytest.mark.smoke
 
@@ -40,7 +40,7 @@ _TABLES = {
 
 
 def _tables(path):
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with read_only_database(path) as db:
         assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
         return {name: db.execute(query).fetchall() for name, query in _TABLES.items()}
 

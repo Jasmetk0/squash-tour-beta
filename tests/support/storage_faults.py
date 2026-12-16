@@ -11,11 +11,15 @@ switched off and never outlive the disposable database.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
 from sqlalchemy import event
+
+from tests.support.sqlite_reader import read_only_database
+from tests.support.sqlite_seed import SQLiteSeed
 
 UNLIMITED_PAGES = 4294967294
 
@@ -75,21 +79,45 @@ def engine_of(server):
     return server.app.state.runtime.repository._engine
 
 
-def compact_copy(source: Path, target: Path) -> None:
-    """Online-backup copy without free pages, so writes must grow the file."""
-    with closing(sqlite3.connect(source)) as origin, closing(sqlite3.connect(target)) as copy:
-        origin.backup(copy)
-    connection = sqlite3.connect(target)
-    try:
+def _check_storage_seed(connection):
+    """Require the W6 fixture's own calendar and storage mode on the private copy."""
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.infrastructure.db.saved_v2_hooks import resolve_new_run_storage
+
+    (metadata,), = connection.execute("SELECT metadata_json FROM runs WHERE run_id='run'").fetchall()
+    calendar = RunCalendar.from_metadata(json.loads(metadata)["run_calendar"])
+    if calendar != RunCalendar(6, 1, 2030, 2):
+        raise AssertionError("Storage faults require the W6 calendar")
+    required = resolve_new_run_storage(None)
+    formats = connection.execute(
+        "SELECT storage_format FROM run_saved_storage_formats WHERE run_id='run'"
+    ).fetchall()
+    if formats != ([(required,)] if required else []):
+        raise AssertionError("Storage fault seed differs from the requested Saved format")
+    if connection.execute("PRAGMA freelist_count").fetchone() != (0,):
+        raise AssertionError("SQLite fault injection requires a compacted database")
+
+
+def compact_copy(source: Path | SQLiteSeed, target: Path) -> None:
+    """Copy and compact every private fault target so writes must grow the file."""
+    if isinstance(source, SQLiteSeed):
+        target = Path(target)
+        source.clone(target)
+        connection = sqlite3.connect(target.resolve(strict=True).as_uri() + "?mode=rw", uri=True)
+    else:
+        # Unsaved and other per-test inputs can still have a live WAL.
+        with closing(sqlite3.connect(source)) as origin, closing(sqlite3.connect(target)) as copy:
+            origin.backup(copy)
+        connection = sqlite3.connect(target)
+    with closing(connection):
         connection.execute("VACUUM")
-    finally:
-        connection.close()
+        if isinstance(source, SQLiteSeed):
+            _check_storage_seed(connection)
 
 
 def logical_dump(path: Path) -> dict[str, list[tuple]]:
     """Every row of every table, ordered; independent of physical layout."""
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
+    with read_only_database(path) as connection:
         tables = [
             name for (name,) in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
@@ -99,16 +127,11 @@ def logical_dump(path: Path) -> dict[str, list[tuple]]:
             name: sorted(map(repr, connection.execute(f'SELECT * FROM "{name}"').fetchall()))
             for name in tables
         }
-    finally:
-        connection.close()
 
 
 def integrity(path: Path) -> list[tuple]:
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
+    with read_only_database(path) as connection:
         return connection.execute("PRAGMA integrity_check").fetchall()
-    finally:
-        connection.close()
 
 
 def changed_tables(before: dict, after: dict) -> set[str]:

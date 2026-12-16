@@ -1,0 +1,234 @@
+{
+  "functions": {
+    "A": {
+      "head": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+      "sqlite": "3.53.1",
+      "reader_sha256": "2465f1abca35b343f89d5d91931635c39dea8158a148c01472b727a31b600961",
+      "probes": [
+        {
+          "literal": "run#one.db",
+          "other": "run",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run#one.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(11,)"]}},
+          "damaged_result": {"integrity": {"result": [["ok"]]}, "logical_dump": {"result": {"sample": ["(11,)"]}}},
+          "missing_result": {"result": [["ok"]]},
+          "missing_created": ["missingrun"]
+        },
+        {
+          "literal": "run%20two.db",
+          "other": "run two.db",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run%20two.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run two.db": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(11,)"]}},
+          "damaged_result": {"integrity": {"result": [["ok"]]}, "logical_dump": {"result": {"sample": ["(11,)"]}}},
+          "missing_result": {"error": "OperationalError", "sqlite_errorname": "SQLITE_CANTOPEN"},
+          "missing_created": []
+        },
+        {
+          "literal": "run?three.db",
+          "other": "run",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run?three.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(11,)"]}},
+          "damaged_result": {"integrity": {"result": [["ok"]]}, "logical_dump": {"result": {"sample": ["(11,)"]}}},
+          "missing_result": {"result": [["ok"]]},
+          "missing_created": ["missingrun"]
+        }
+      ]
+    },
+    "B": {
+      "head": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+      "sqlite": "3.53.1",
+      "reader_sha256": "d6d95f741a28ae0d5716184164384c429436fd9152b3ff8e445f2e78a0050821",
+      "probes": [
+        {
+          "literal": "run#one.db",
+          "other": "run",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run#one.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(22,)"]}},
+          "damaged_result": {
+            "integrity": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"},
+            "logical_dump": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"}
+          },
+          "missing_result": {"error": "OperationalError", "sqlite_errorname": "SQLITE_CANTOPEN"},
+          "missing_created": []
+        },
+        {
+          "literal": "run%20two.db",
+          "other": "run two.db",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run%20two.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run two.db": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(22,)"]}},
+          "damaged_result": {
+            "integrity": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"},
+            "logical_dump": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"}
+          },
+          "missing_result": {"error": "OperationalError", "sqlite_errorname": "SQLITE_CANTOPEN"},
+          "missing_created": []
+        },
+        {
+          "literal": "run?three.db",
+          "other": "run",
+          "requested_row": 22,
+          "other_row": 11,
+          "sha256_before_and_after": {
+            "run?three.db": "47ae050734fcc6172c6ac38c5b933ebf03a2350bacb97f508923727731bd08a2",
+            "run": "62dbcc7f5f041f7f564ad3e0d1c31fc2578dcb530fb0eee03ea1e42dff8b2c9b"
+          },
+          "selection": {"result": {"sample": ["(22,)"]}},
+          "damaged_result": {
+            "integrity": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"},
+            "logical_dump": {"error": "DatabaseError", "sqlite_errorname": "SQLITE_NOTADB"}
+          },
+          "missing_result": {"error": "OperationalError", "sqlite_errorname": "SQLITE_CANTOPEN"},
+          "missing_created": []
+        }
+      ]
+    }
+  },
+  "sites": {
+    "before": "7437b6761e80cc804e53d0699bb9999b9376a3a6",
+    "after": "f45a6b5ecd791845b2b760cdd107de6be609f68e",
+    "scope": "Execute only each original and updated read context on private SQLite paths. The caller SQL, assertions and marks are AST compared. Full tests are separate.",
+    "special_parents": ["plain", "a#b", "a?b", "a%20b"],
+    "target_row": 1,
+    "sibling_row": 2,
+    "connection_expectations": "Every correctly selected target refused DELETE with SQLITE_READONLY. All replacement connections were closed after leaving context.",
+    "sqlite": "3.53.1",
+    "modules": {
+      "tests/infrastructure/test_storage_faults.py": {
+        "before_sha256": "fc85fd85a65ad3f70baf2e7da21b893fffd5cd52b06a9af67963e7eb45ba7294",
+        "after_sha256": "51e3f2ddf427c549be17a9cfc593cf35ee1a70866f40b0bbb621e25ad9e4b983",
+        "assertions": 58,
+        "sites": [
+          {
+            "name": "test_real_sqlite_full_busy_readonly_corrupt_and_unopenable_are_classified",
+            "expression": "full",
+            "old_line": 67,
+            "new_line": 68,
+            "old_results": [1, 2, 2, 2],
+            "new_results": [1, 1, 1, 1]
+          }
+        ],
+        "normalized_ast_sha256": "2f20f88414c617ec7c3a98abfd38b89d280598956e3bacfea6bdfb6dccbf3134"
+      },
+      "tests/infrastructure/test_native_runtime_canonical_single_pass.py": {
+        "before_sha256": "b01e663a14cf5e6ad151982563db3222de7a344aa27cc2cad4ad888d6e413697",
+        "after_sha256": "3c1b87437f5e6db67f03d5f73591648436587274e36998328cd8a0a8209b9d22",
+        "assertions": 9,
+        "sites": [
+          {
+            "name": "test_actual_native_w52_server_and_paired_runtime_parser",
+            "expression": "tmp_path / 'matrix.db'",
+            "old_line": 74,
+            "new_line": 74,
+            "old_results": [1, 2, 2, 2],
+            "new_results": [1, 1, 1, 1]
+          }
+        ],
+        "normalized_ast_sha256": "9fad230e55198fa91081bddac8f3a65d491d7b5deeae3423bccc537add2f6c75"
+      },
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py": {
+        "before_sha256": "c0ba385821e49ef06a85cb85f3b72d1bd7948df485cf64c372353805526535d7",
+        "after_sha256": "65198d6d8ec678dd0655229a542d5ca48dbe435a7e28797e5c79772ab143b250",
+        "assertions": 9,
+        "sites": [{"name": "_rows", "expression": "data / 'beta_engine.db'", "old_line": 50, "new_line": 51, "old_results": [1, 2, 2, 2], "new_results": [1, 1, 1, 1]}],
+        "normalized_ast_sha256": "4ca09a866b7bb4ba7abd805d0f5cfee79103740066717efb5d231a95286ea706"
+      },
+      "tests/api/test_tour_save_deferred_origin_rows.py": {
+        "before_sha256": "2539d20cac916d2453cccb2452282f212cf4b220a91fa195f807256807301ebb",
+        "after_sha256": "50ac5b6428efc488aee7928e6dce96808619b1b1366a4cdf60633d7cb22b664e",
+        "assertions": 18,
+        "sites": [{"name": "_tables", "expression": "path", "old_line": 43, "new_line": 43, "old_results": [1, 2, 2, 2], "new_results": [1, 1, 1, 1]}],
+        "normalized_ast_sha256": "a5a6a4842f5af4d8c83d1a9443c5c539ea12c0b76fee85ff4926a80ed88e05a7"
+      },
+      "tests/api/test_resilience_v3_verified_backup.py": {
+        "before_sha256": "e1eedab3fc9786e6358738a6b898c4bf051c70a069750857695dd4736e2a4605",
+        "after_sha256": "a52134b39bfb4cee36b7460fd1d9d6641a498d9428d9e9fbac92caaf1ce46eea",
+        "assertions": 46,
+        "sites": [
+          {"name": "_saved_rows", "expression": "database", "old_line": 87, "new_line": 88, "old_results": [1, 2, 2, 2], "new_results": [1, 1, 1, 1]},
+          {
+            "name": "test_manifest_records_every_verified_saved_lineage",
+            "expression": "terminal",
+            "old_line": 143,
+            "new_line": 144,
+            "old_results": [1, 2, 2, 2],
+            "new_results": [1, 1, 1, 1]
+          },
+          {
+            "name": "test_physically_damaged_page_behind_a_resigned_manifest_fails_integrity",
+            "expression": "database",
+            "old_line": 352,
+            "new_line": 353,
+            "old_results": [1, 2, 2, 2],
+            "new_results": [1, 1, 1, 1]
+          }
+        ],
+        "normalized_ast_sha256": "41d1d88fef573d6e5a5ada9c601d43d1cf7e85a10ce71e33635336a49c014c30"
+      }
+    }
+  },
+  "readonly_negative": {
+    "intent": "Exact read contexts and DELETE from the classifier test on newly created target row 1 and sibling row 2. Explicit rollback with byte-identical files. An allowed transient DELETE is not a persisted change.",
+    "control": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "candidate": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+    "site": "tests/infrastructure/test_storage_faults.py",
+    "sqlite": "3.53.1",
+    "results": [
+      {
+        "literal": "full.db",
+        "sibling": "unused",
+        "before": {"row": 1, "delete": "SQLITE_READONLY", "after_rollback": 1},
+        "after": {"row": 1, "delete": "SQLITE_READONLY", "after_rollback": 1},
+        "before_after_sha256": ["e40fb08b087d14c3927d2938f1e2f17a0177b1412d6ea83cc84a70e7c0f98590", "4e4ee2951cedd1964986f6c079ccc6720bb215b8cfd66ff6356b3dd6af9ab510"]
+      },
+      {
+        "literal": "full#1.db",
+        "sibling": "full",
+        "before": {"row": 2, "delete": "allowed within transaction", "after_rollback": 2},
+        "after": {"row": 1, "delete": "SQLITE_READONLY", "after_rollback": 1},
+        "before_after_sha256": ["e40fb08b087d14c3927d2938f1e2f17a0177b1412d6ea83cc84a70e7c0f98590", "4e4ee2951cedd1964986f6c079ccc6720bb215b8cfd66ff6356b3dd6af9ab510"]
+      },
+      {
+        "literal": "full?2.db",
+        "sibling": "full",
+        "before": {"row": 2, "delete": "allowed within transaction", "after_rollback": 2},
+        "after": {"row": 1, "delete": "SQLITE_READONLY", "after_rollback": 1},
+        "before_after_sha256": ["e40fb08b087d14c3927d2938f1e2f17a0177b1412d6ea83cc84a70e7c0f98590", "4e4ee2951cedd1964986f6c079ccc6720bb215b8cfd66ff6356b3dd6af9ab510"]
+      },
+      {
+        "literal": "full%20copy.db",
+        "sibling": "full copy.db",
+        "before": {"row": 2, "delete": "SQLITE_READONLY", "after_rollback": 2},
+        "after": {"row": 1, "delete": "SQLITE_READONLY", "after_rollback": 1},
+        "before_after_sha256": ["e40fb08b087d14c3927d2938f1e2f17a0177b1412d6ea83cc84a70e7c0f98590", "4e4ee2951cedd1964986f6c079ccc6720bb215b8cfd66ff6356b3dd6af9ab510"]
+      }
+    ]
+  },
+  "helper_path": "tests/support/storage_faults.py",
+  "interpretation": "The two helper probes use distinct requested and decoy values 22 and 11. The seven caller probes and the explicit read-only negative use different private databases with values 1 and 2. These component checks complement the real test runs.",
+  "discovery": "The first uncommitted W6 component run compared a private #1.db path using the old logical_dump reader. One of 31 failed while thirty passed. The literal-path correction and additional cases passed 36/36 before commit and were rerun on the pinned candidate. An early context-only probe lacked a matching decoy directory and was corrected before the recorded seven-site matrix."
+}

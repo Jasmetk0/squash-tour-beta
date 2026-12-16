@@ -1,0 +1,159 @@
+{
+  "pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+  "tree": "207035abbcfbe700a7eefd24f1192ab94a46c412",
+  "scope": "Isolated local reproduction with the exact tested files. No Actions event, deployment, acceptance or release credit.",
+  "start": "2026-12-15T08:02:26.061239+00:00",
+  "finish": "2026-12-15T08:07:21.639832+00:00",
+  "lock_digest": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "sqlite": "3.53.1",
+  "workflow_sha256": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+  "argv": [
+    "-m",
+    "tools.run_w52_inputs"
+  ],
+  "affinity": [
+    1
+  ],
+  "wall_s": 295.57287695500054,
+  "user_s": 231.556246,
+  "sys_s": 4.951733,
+  "peak_kib": 687936,
+  "inblock": 2904,
+  "oublock": 2259664,
+  "raw_log_sha256": "b41da397b838a1952f8451f6f83ad34ba50ea3cf02ae35e4538558d7769625dd",
+  "exit_code": 0,
+  "clean": true,
+  "pytest": {
+    "schema_version": 1,
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "mode": "execution",
+    "started_at": "2026-12-15T08:02:26.177904+00:00",
+    "exit_code": 0,
+    "selected_cases": 46,
+    "cases_with_teardown_report": 46,
+    "collection_seconds": 6.217883540000912,
+    "test_process_wall_seconds": 292.2819429270021,
+    "test_process_runner_minutes": 4.871365715450035,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 88.44833763399947,
+      "call": 195.651476163006,
+      "teardown": 0.027890230005141348
+    },
+    "phase_outcomes": {
+      "setup:passed": 46,
+      "call:passed": 46,
+      "teardown:passed": 46
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_cold_lineage_is_flat_and_identical_to_the_original_order",
+        "seconds": 86.29411140500088
+      },
+      {
+        "node_id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+        "seconds": 62.44593534500018
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_cold_read_after_extension_replays_each_calendar_binding_once",
+        "seconds": 30.53785226099717
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_revision_is_fully_validated_by_the_next_read",
+        "seconds": 18.662477802998183
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[extension_revision]",
+        "seconds": 16.802360556001076
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_failed_extension_save_rolls_back_without_promoting_any_proof",
+        "seconds": 16.36967786400055
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[old_ancestor]",
+        "seconds": 16.338784828003554
+      },
+      {
+        "node_id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "seconds": 8.483741352003562
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[after_successful_read]",
+        "seconds": 6.953525160002755
+      },
+      {
+        "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[cold]",
+        "seconds": 6.289227454995853
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/api/conftest.py:44::prepared_slots",
+        "seconds": 78.65781438500198,
+        "setups": 1
+      },
+      {
+        "fixture": "tests/api/conftest.py:10::prepared_slots_w52",
+        "seconds": 78.65742595899792,
+        "setups": 1
+      },
+      {
+        "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:71::_checkpoint_input",
+        "seconds": 7.9686490790008975,
+        "setups": 1
+      },
+      {
+        "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:84::raw_checkpoint",
+        "seconds": 1.7222002080125094,
+        "setups": 23
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.04649148100725142,
+        "setups": 31
+      },
+      {
+        "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:112::_clean_memo",
+        "seconds": 0.003693903978273738,
+        "setups": 38
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.00047082800665521063,
+        "setups": 12
+      },
+      {
+        "fixture": "python.py:1230::run_id",
+        "seconds": 0.00034076500378432684,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::left",
+        "seconds": 0.00023179999698186293,
+        "setups": 7
+      },
+      {
+        "fixture": "python.py:1230::branch_id",
+        "seconds": 0.00019453400454949588,
+        "setups": 6
+      }
+    ]
+  },
+  "events_sha256": "0f595b06394db476978403db036a3f482be1ac308943ab5434bc56a8676372bd"
+}

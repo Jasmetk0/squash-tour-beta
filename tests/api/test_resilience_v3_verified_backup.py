@@ -45,6 +45,7 @@ from tests.support.fault_kit import (
     small_volume,
     truncate_half,
 )
+from tests.support.sqlite_reader import read_only_database
 from tools.resilience import verified_backup as vb
 
 pytestmark = [pytest.mark.pr_critical]
@@ -84,7 +85,7 @@ def backup(terminal, tmp_path_factory):
 
 
 def _saved_rows(database):
-    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as connection:
+    with read_only_database(database) as connection:
         return connection.execute("SELECT count(*) FROM branch_saved_revisions").fetchone()[0]
 
 
@@ -140,7 +141,7 @@ def test_manifest_records_every_verified_saved_lineage(backup, terminal):
     manifest = json.loads((backup / vb.MANIFEST).read_text())
     branches = manifest["saved_boundary"]["branches"]
     assert sum(b["saved_revision_count"] for b in branches) == _saved_rows(terminal)
-    with sqlite3.connect(f"file:{terminal}?mode=ro", uri=True) as connection:
+    with read_only_database(terminal) as connection:
         heads = dict(connection.execute("SELECT branch_id, saved_head_revision_id FROM run_branches"))
     assert {b["branch_id"]: b["saved_head_revision_id"] for b in branches} == heads
     assert manifest["database"]["sha256"] == vb._digest(backup / vb.DATABASE)[1]
@@ -349,7 +350,7 @@ def test_damaged_saved_revision_behind_a_resigned_manifest_is_refused(backup, tm
 def test_physically_damaged_page_behind_a_resigned_manifest_fails_integrity(backup, tmp_path):
     damaged = _damaged_copy(backup, tmp_path, "page")
     database = damaged / vb.DATABASE
-    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as connection:
+    with read_only_database(database) as connection:
         page_size = connection.execute("PRAGMA page_size").fetchone()[0]
         root = connection.execute(
             "SELECT rootpage FROM sqlite_master WHERE name='branch_saved_revisions'").fetchone()[0]

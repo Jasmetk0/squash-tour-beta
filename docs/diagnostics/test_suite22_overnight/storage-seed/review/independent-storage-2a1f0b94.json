@@ -1,0 +1,45 @@
+{
+  "base": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "literal_uri": "7437b6761e80cc804e53d0699bb9999b9376a3a6",
+  "other_readers": "f45a6b5ecd791845b2b760cdd107de6be609f68e",
+  "pin": "2a1f0b94faa7dc4ce779065df0e6f31e44596d51",
+  "reference_pytest_collection": {
+    "pin": "642e209574408af660c8c44713e6e6133812aad9",
+    "raw_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "selected_ordered_ids_sha256": "64530c4f2542f5a36a345c691aaf35d8dd91f724503d672e8c71ba828b9f61be",
+    "by_module": {
+      "tests/api/test_crash_phase_recovery_http.py": 7,
+      "tests/api/test_resilience_v2_commit_boundary_http.py": 6,
+      "tests/api/test_resilience_v2_crash_operations_http.py": 2,
+      "tests/api/test_storage_fault_resilience_http.py": 3
+    },
+    "critical_consumer_cases": 18,
+    "distinct_consumers": 10
+  },
+  "scope": "Read-only comparison of direct declarations and prior locked fixture collection. No fresh pytest or HTTP run inferred. The sealed SQLite and URI controls in the accompanying file use real, tiny, disposable SQLite databases.",
+  "assertions": "The 18 cases resolve both storage_fault_seed and prepared. All consumer module-level functions retain identical AST from the baseline except the producer and prepared fixture. No dynamic use of this named fixture was found by literal search. There is no production or workflow change since ce315241.",
+  "reader_sites": {
+    "tests/api/test_resilience_v3_verified_backup.py": 3,
+    "tests/api/test_tour_save_deferred_origin_rows.py": 1,
+    "tests/infrastructure/test_native_runtime_canonical_single_pass.py": 1,
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py": 1,
+    "tests/infrastructure/test_storage_faults.py": 1
+  },
+  "helper_sites": [
+    "logical_dump",
+    "integrity"
+  ],
+  "reader_scope": "Seven direct sites retain the complete module AST under normalization of the read-only context and imports. The two supporting readers preserve the SQL bodies from the prior try/finally. The new URI encodes literal filenames and closes handles.",
+  "sqlite_controls": {
+    "name": "independent-storage-sqlite-2a1f0b94.json",
+    "sha256": "c5f5468f63e122d784d0b52899c6fb474fbe149cdba3a07dd468f6620bb3a163",
+    "limited_to": "Synthetic four-table source metadata and an evidence table. A WAL row/version 7 was sealed before and during uncommitted 8, followed by live backup after commit. The equal-digest field compares the two committed-7 seals. No adversarial resealing claim."
+  },
+  "findings": [
+    "The existing digest and HEAD capture helper is unchanged. Prepared consumers only receive a sealed object and private VACUUM copies. Cross-calendar, changed Saved mode, mutable data, mismatched digests and occupied or sidecar-backed targets failed the sealed controls.",
+    "A rejected post-VACUUM copy can remain in its private temporary directory. Retrying the same path must be refused. A new destination is required.",
+    "Both unsealed path-source branches still create a missing source and overwrite an existing target, including through a target symlink. This is a prior behavior outside normal sealed consumers, including intermediate unsaved inputs. Use a separate path-only correction with read-only backup origin and fresh target.",
+    "The final session check detects replacement of image and digest at teardown. It is not an authentication boundary for a deliberately resealed substitute with a matching W6 calendar and format. No mutable shared database was introduced.",
+    "The URI tests are local POSIX paths. Windows reserved characters, network paths and full application URL handling were not executed here."
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "method": "Per-test in-memory fault on a private copy after validating the real raw input and clean memo. Python __debug__ true, sys.flags.optimize 0. Pytest --assert=plain suppresses comparison rendering. One mutation per call. Context restored after each call. Unsuccessful diff-rendering attempts are excluded.",
+  "completed": {
+    "A": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "checkout_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "payload": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "targets": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": "wrong Run only on decoded fast path",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": "never resume a warm event prefix",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": "ignore event content in every link",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": "constant authority key across Run and Branch",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": "discard every stored state"
+      },
+      "start": "2026-12-15T04:31:32.845051+00:00",
+      "phases": [
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 8.476182919999701
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 0.11861861699981091,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 172
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.00033707800139382016
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 9.937480963999406
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 0.28432091399918136,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 295
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.00028391799969540443
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 40.51442682199922
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 6.486049209999692,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 344
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.0006312320001597982
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 78.6575577800013
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 2.853130808998685,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 405
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.0004819670011784183
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 67.77859809199981
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 1.5793618859988783,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 415
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.000509699000758701
+        }
+      ],
+      "fired": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": 1,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": 2,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": 9,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": 2,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": 1
+      },
+      "observed": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": {
+          "type": "AssertionError",
+          "line": 172,
+          "assertion": "assert storage.parse_checkpoint_json(None, _decoded=body, _json_decoded=True) == fast"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": {
+          "type": "AssertionError",
+          "line": 295,
+          "assertion": "assert first - second == len(body[\"events\"])"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": {
+          "type": "AssertionError",
+          "line": 344,
+          "assertion": "assert _fingerprint(variant) == _full(variant)"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": {
+          "type": "AssertionError",
+          "line": 405,
+          "assertion": "assert _fingerprint(moved) == _full(moved)"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": {
+          "type": "AssertionError",
+          "line": 415,
+          "assertion": "assert 0 < memo.size() <= 2"
+        }
+      },
+      "render": "Python comparisons with pytest assertion rendering off to avoid a character-wise diff of a 736645-byte checkpoint",
+      "script_sha256": "91a453197f2a3e5b5ad45508890733a93f7f407c98b3e4143a573d99a5da2cc3",
+      "cpu": [
+        1
+      ],
+      "status": 1,
+      "end": "2026-12-15T04:35:41.742797+00:00",
+      "wall_s": 248.68418356199982,
+      "user_s": 45.766344,
+      "sys_s": 3.6195209999999998,
+      "rss_kib": 557880,
+      "inblock": 28144,
+      "oublock": 309760,
+      "original_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "private_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+    },
+    "B": {
+      "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "checkout_tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+      "payload": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "targets": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": "wrong Run only on decoded fast path",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": "never resume a warm event prefix",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": "ignore event content in every link",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": "constant authority key across Run and Branch",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": "discard every stored state"
+      },
+      "start": "2026-12-15T04:29:08.157288+00:00",
+      "phases": [
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 51.28166736800085
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 1.099939085999722,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 242
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.0005777310016128467
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 0.8254394919986225
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 5.427546003998941,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 367
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.00042263700015610084
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 0.6946442210009991
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 1.3783713520006131,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 416
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.0003849099994113203
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 0.6908604979998927
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 1.6046074850000878,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 477
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.00025091899988183286
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 0.8503506689994538
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "call",
+          "result": "failed",
+          "wall_s": 3.653104570999858,
+          "location": "test_checkpoint_decode_cpu_reuse.py",
+          "line": 487
+        },
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects",
+          "phase": "teardown",
+          "result": "passed",
+          "wall_s": 0.0003590710002754349
+        }
+      ],
+      "fired": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": 1,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": 2,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": 9,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": 2,
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": 1
+      },
+      "observed": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": {
+          "type": "AssertionError",
+          "line": 242,
+          "assertion": "assert storage.parse_checkpoint_json(None, _decoded=body, _json_decoded=True) == fast"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": {
+          "type": "AssertionError",
+          "line": 367,
+          "assertion": "assert first - second == len(body[\"events\"])"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": {
+          "type": "AssertionError",
+          "line": 416,
+          "assertion": "assert _fingerprint(variant) == _full(variant)"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": {
+          "type": "AssertionError",
+          "line": 477,
+          "assertion": "assert _fingerprint(moved) == _full(moved)"
+        },
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": {
+          "type": "AssertionError",
+          "line": 487,
+          "assertion": "assert 0 < memo.size() <= 2"
+        }
+      },
+      "render": "Python comparisons with pytest assertion rendering off to avoid a character-wise diff of a 736645-byte checkpoint",
+      "script_sha256": "91a453197f2a3e5b5ad45508890733a93f7f407c98b3e4143a573d99a5da2cc3",
+      "cpu": [
+        1
+      ],
+      "status": 1,
+      "end": "2026-12-15T04:31:17.858802+00:00",
+      "wall_s": 129.27006614200036,
+      "user_s": 14.634673,
+      "sys_s": 1.847442,
+      "rss_kib": 332232,
+      "inblock": 6312,
+      "oublock": 353248,
+      "original_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "private_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+    }
+  },
+  "interrupted_reporting_attempts": [
+    {
+      "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "checkout_tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+      "payload": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "targets": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": "wrong Run only on decoded fast path",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": "never resume a warm event prefix",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": "ignore event content in every link",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": "constant authority key across Run and Branch",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": "discard every stored state"
+      },
+      "start": "2026-12-15T04:09:44.092999+00:00",
+      "phases": [
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 97.91557207000005
+        }
+      ],
+      "fired": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": 1
+      },
+      "observed": {},
+      "script_sha256": "3ceff32c4e522864f805a7c8029c83f4b10f574402a58d4339db14a87c2b94d8",
+      "cpu": [
+        1
+      ],
+      "status": 2,
+      "end": "2026-12-15T04:30:00.336171+00:00",
+      "wall_s": 1215.865032355001,
+      "user_s": 91.290619,
+      "sys_s": 2.028936,
+      "rss_kib": 350296,
+      "inblock": 63544,
+      "oublock": 152376,
+      "original_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "private_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+    },
+    {
+      "commit": "87dcded783070056a9a8ea3b4d842a97985da382",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "checkout_tree": "136c98163894fe12f538af47efe14bf380ff2a2a",
+      "payload": "28e1a1160e63989465bf25b2ec1172a16a8a9cb6ca645f59921b4209752f97c1",
+      "targets": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": "wrong Run only on decoded fast path",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": "never resume a warm event prefix",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": "ignore event content in every link",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": "constant authority key across Run and Branch",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": "discard every stored state"
+      },
+      "start": "2026-12-15T04:20:15.380132+00:00",
+      "phases": [
+        {
+          "id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+          "phase": "setup",
+          "result": "passed",
+          "wall_s": 51.746777297001245
+        }
+      ],
+      "fired": {
+        "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": 1
+      },
+      "observed": {},
+      "render": "abbreviated comparison after a failed model equality",
+      "script_sha256": "ea805c3563e8ec8dd03bf5a9c572d7ba6ff1efdc79825f9da321a877a106cfeb",
+      "cpu": [
+        1
+      ],
+      "status": 2,
+      "end": "2026-12-15T04:29:43.078800+00:00",
+      "wall_s": 567.3465055069992,
+      "user_s": 79.757838,
+      "sys_s": 1.995651,
+      "rss_kib": 346740,
+      "inblock": 31360,
+      "oublock": 152240,
+      "original_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+      "private_after": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+    }
+  ]
+}

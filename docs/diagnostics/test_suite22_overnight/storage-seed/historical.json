@@ -1,0 +1,423 @@
+{
+  "purpose": "Historical adoption of shared setup. No latest code ran on these jobs. Archive SHA verified against GitHub. All 33 JUnit cases passed in identical order on both legs of each job. The current 18 are matched by ID only, their historical fixture implementation differs.",
+  "source": {
+    "repository": "Jasmetk0/squash-tour-beta",
+    "workflow": "test-suite-storage-fixture.yml",
+    "event": "pull_request",
+    "comparison": "baseline then candidate in one job",
+    "environment": {
+      "python": "3.11.18",
+      "pytest": "9.2.0",
+      "pluggy": "1.7.0",
+      "PYTHONPATH": "src:.",
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "GITHUB_EVENT_NAME": "storage_fixture_pair",
+      "requirements": "fast-ci-linux.lock.txt byte-matched in each job, pip --require-hashes and pip check"
+    },
+    "current_id_reference": "642e209574408af660c8c44713e6e6133812aad9"
+  },
+  "order": [
+    "tests/api/test_storage_fault_resilience_http.py::test_storage_health_endpoint_is_read_only_and_reports_integrity",
+    "tests/api/test_storage_fault_resilience_http.py::test_disk_full_during_execute_save_and_restore_rolls_back_and_exact_retry_matches_control",
+    "tests/api/test_storage_fault_resilience_http.py::test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once",
+    "tests/api/test_storage_fault_resilience_http.py::test_configuration_disk_full_does_not_claim_rollback_without_transaction_proof[False]",
+    "tests/api/test_storage_fault_resilience_http.py::test_configuration_disk_full_does_not_claim_rollback_without_transaction_proof[True]",
+    "tests/api/test_storage_fault_resilience_http.py::test_bootstrap_http_fault_after_committed_child_does_not_claim_full_rollback",
+    "tests/api/test_storage_fault_resilience_http.py::test_saved_v2_read_io_and_memory_faults_are_not_reported_as_integrity_failures",
+    "tests/api/test_storage_fault_resilience_http.py::test_archive_validation_out_of_temporary_space_is_not_reported_as_an_invalid_archive",
+    "tests/api/test_storage_fault_resilience_http.py::test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_control",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-first_write]",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-before_commit]",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[execute-after_commit]",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-first_write]",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-before_commit]",
+    "tests/api/test_crash_phase_recovery_http.py::test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect[save-after_commit]",
+    "tests/api/test_crash_phase_recovery_http.py::test_two_engine_instances_on_one_database_apply_each_command_exactly_once",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[memory]",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_after_save_committed_never_promises_rollback[busy]",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[sqlite_busy]",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_fault_before_commit_never_claims_a_commit[memory]",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_failed_commit_itself_is_not_counted_as_committed",
+    "tests/api/test_resilience_v2_commit_boundary_http.py::test_online_integrity_checks_run_one_at_a_time_and_are_bounded",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[week-transition-before_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[week-transition-after_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[season-transition-before_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[season-transition-after_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[restore-before_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[restore-after_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[fork-before_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_kill_around_commit_of_transition_restore_and_fork_converges_without_duplicates[fork-after_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[before_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_save_status_recognises_a_save_whose_reply_was_lost[after_commit]",
+    "tests/api/test_resilience_v2_crash_operations_http.py::test_native_fork_save_status_matches_the_input_fingerprint"
+  ],
+  "w6_indices_zero_based": [0, 1, 2, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 30, 31],
+  "jobs": [
+    {
+      "run": {
+        "id": 49117067402,
+        "head_sha": "fe9c56eceb41436df74da35f14af9f27f3b0856e",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "created_at": "2026-12-13T13:44:13Z",
+        "run_started_at": "2026-12-13T13:44:13Z",
+        "updated_at": "2026-12-13T14:09:31Z",
+        "conclusion": "success",
+        "path": ".github/workflows/test-suite-storage-fixture.yml"
+      },
+      "job": {
+        "id": 151089660617,
+        "created_at": "2026-12-13T13:44:13Z",
+        "started_at": "2026-12-13T13:44:15Z",
+        "completed_at": "2026-12-13T14:09:30Z",
+        "labels": ["ubuntu-latest"],
+        "conclusion": "success"
+      },
+      "step": {
+        "name": "Run the same storage fault contracts before and after",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-13T13:44:34Z",
+        "completed_at": "2026-12-13T14:09:25Z"
+      },
+      "artifact": {
+        "id": 16677609806,
+        "name": "storage-fixture-pair",
+        "digest": "sha256:68e95a31cf665d791866d4c34df347ba6d43af53d346448632e191b4c2fece21",
+        "size_in_bytes": 2751
+      },
+      "summary": {"seconds": {"baseline": 816.934412062, "candidate": 674.5282955779999}, "same_outcomes": true, "cases": 33, "improvement_pct": 17.43176861953423},
+      "candidate_merge_base": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+      "checkout_log": {"candidate": "923b5238b55bf6e8506518e31e9db5dd4d95c193", "baseline": "580e8ffb6d095c5f932e9aa7b209dce547338a6f"},
+      "junit": {
+        "baseline": {
+          "junit_s": 813.721,
+          "case_s": [46.169, 31.322, 12.597, 0.781, 1.112, 20.942, 0.78, 2.623, 36.6, 66.804, 19.307, 19.053, 23.646, 23.273, 21.261, 27.829, 56.974, 10.56, 11.497, 11.58, 11.597, 0.939, 48.18, 15.219, 16.916, 16.834, 32.786, 29.197, 33.285, 29.931, 71.888, 24.143, 31.289],
+          "current_18_sum_s": 490.439,
+          "sha256": "98061c2ca208d808ba61d1430d7058d59f6aa292992a2346d09e96f86ebbb94f"
+        },
+        "candidate": {
+          "junit_s": 671.884,
+          "case_s": [47.274, 32.781, 12.862, 1.266, 0.755, 22.062, 0.79, 2.517, 38.677, 19.246, 19.867, 19.203, 23.502, 24.426, 22.351, 28.71, 11.31, 10.92, 11.766, 11.563, 11.445, 1.28, 47.097, 15.182, 16.452, 16.429, 32.0, 27.897, 32.354, 29.185, 21.104, 22.545, 30.268],
+          "current_18_sum_s": 352.155,
+          "sha256": "1866320ef3f591096069aa992f45404e7493dc279d5e9843a2b4845355976551"
+        }
+      },
+      "workflow_created_updated_s": 1518,
+      "job_created_started_s": 2,
+      "job_s": 1515,
+      "pair_step_s": 1491,
+      "pytest_process_delta_s": -142.406116,
+      "source_check": {
+        "candidate_git_api": {
+          "run": 49117067402,
+          "commit": "923b5238b55bf6e8506518e31e9db5dd4d95c193",
+          "parents": ["580e8ffb6d095c5f932e9aa7b209dce547338a6f", "fe9c56eceb41436df74da35f14af9f27f3b0856e"],
+          "tree": "fd09ae9499daa955dc1bee5a194431eccdde1aca",
+          "entries": {
+            ".github": "4565602fe8af2a442097293a540ac0f4a6eaf6d1",
+            "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+            "pyproject.toml": "cef42443006b35b7866dbfd6eb638f0a5fb5a91b",
+            "src": "c176f97d67bbbf5305d7844ca3a928b099996cc0",
+            "tests": "8e8ef6606e1eca928f6b89e5a934c77266b4b89e",
+            "tools": "1b6278c3b7fa1f5bd6cc9592c84ebccb1140109b"
+          },
+          "test_api_tree": "9f3de711018f6f99b0eab073d4fd69940c0484cf",
+          "test_support_tree": "0ca194a41a4f581f70b6e1e6263c82f7c35419aa",
+          "tests_conftest": "5f3947a7eb5ae3ede1513e20e62e060dcc837bbe"
+        },
+        "baseline_tree": "d990744f70b8e9a16f3a70dea26e3fd4fa86ba4d",
+        "baseline_src_tree": "c176f97d67bbbf5305d7844ca3a928b099996cc0",
+        "baseline_root_conftest_blob": "5f3947a7eb5ae3ede1513e20e62e060dcc837bbe",
+        "identical": {"src": true, "config": true, "pyproject.toml": true, "tests/conftest.py": true},
+        "per_module": {
+          "tests/api/test_storage_fault_resilience_http.py": {
+            "baseline_blob": "501c4315eaf1680b99f6c361ea3fdeaa0ebcf895",
+            "candidate_blob": "c1f512c299b0526826038e52e1192426a1c45f7e",
+            "test_declarations": 8,
+            "test_ast_sha256": "23921efb6f7f807fd4a958c4356b2db3ffaa249e4e955f9b1e740498e5c4ac84"
+          },
+          "tests/api/test_crash_phase_recovery_http.py": {
+            "baseline_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "candidate_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "test_declarations": 2,
+            "test_ast_sha256": "3dab56b794ea245c44cfcf95e6111901b237a47f164211d0421cce2a981cb86b"
+          },
+          "tests/api/test_resilience_v2_commit_boundary_http.py": {
+            "baseline_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "candidate_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "test_declarations": 4,
+            "test_ast_sha256": "31bc1a5e9f26ea9d5d88e34b82899a9858a6b150a27c6ea4a20cfc76da56a921"
+          },
+          "tests/api/test_resilience_v2_crash_operations_http.py": {
+            "baseline_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "candidate_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "test_declarations": 3,
+            "test_ast_sha256": "a017ce5025f1fc9840dc5b2cfa8aa564e3b0e158e7256c7f155d73948e3307dd"
+          }
+        },
+        "preparation_after_directory_allocation_ast_sha256": "be024b4ba9102621f2f62dd04df055c7c91840027dc230d0f263239abce0e680",
+        "storage_faults_helper_same_blob": "308d9c776310fcfbc62d977d4bb77577531d1d5d"
+      }
+    },
+    {
+      "run": {
+        "id": 49135173270,
+        "head_sha": "3b82a4a7460a3965343e1921a79b8d6079f254d0",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "created_at": "2026-12-13T16:37:02Z",
+        "run_started_at": "2026-12-13T16:37:02Z",
+        "updated_at": "2026-12-13T17:01:42Z",
+        "conclusion": "success",
+        "path": ".github/workflows/test-suite-storage-fixture.yml"
+      },
+      "job": {
+        "id": 151147161187,
+        "created_at": "2026-12-13T16:37:02Z",
+        "started_at": "2026-12-13T16:37:04Z",
+        "completed_at": "2026-12-13T17:01:41Z",
+        "labels": ["ubuntu-latest"],
+        "conclusion": "success"
+      },
+      "step": {
+        "name": "Run the same storage fault contracts before and after",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-13T16:37:22Z",
+        "completed_at": "2026-12-13T17:01:38Z"
+      },
+      "artifact": {
+        "id": 16685822482,
+        "name": "storage-fixture-pair",
+        "digest": "sha256:8ff45c747104c39d7565e9fc3f88847dda563178132063f3ddd608679818bf5c",
+        "size_in_bytes": 2814
+      },
+      "summary": {
+        "revisions": {"baseline": "580e8ffb6d095c5f932e9aa7b209dce547338a6f", "candidate": "ee04fbb3dfea91a1e490a8980814cd54bd1efba2"},
+        "seconds": {"baseline": 797.95614447, "candidate": 657.90890372},
+        "same_outcomes": true,
+        "cases": 33,
+        "improvement_pct": 17.5507440754177
+      },
+      "candidate_merge_base": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+      "checkout_log": {"candidate": "ee04fbb3dfea91a1e490a8980814cd54bd1efba2", "baseline": "580e8ffb6d095c5f932e9aa7b209dce547338a6f"},
+      "junit": {
+        "baseline": {
+          "junit_s": 794.86,
+          "case_s": [45.621, 30.709, 12.369, 0.786, 1.056, 21.04, 0.773, 2.577, 36.169, 65.246, 18.898, 18.547, 23.4, 23.329, 21.205, 27.993, 57.381, 10.318, 11.082, 11.128, 10.924, 1.31, 47.39, 15.036, 16.291, 16.327, 31.97, 27.41, 32.245, 28.783, 68.193, 22.798, 29.675],
+          "current_18_sum_s": 480.451,
+          "sha256": "06c29c21414d1c971f223840868a128b0acbc0a40b05beca8df0c1ff006032ae"
+        },
+        "candidate": {
+          "junit_s": 655.414,
+          "case_s": [45.328, 31.09, 12.592, 0.772, 1.056, 20.725, 0.776, 2.657, 36.098, 18.302, 18.956, 18.75, 23.081, 23.99, 21.761, 27.707, 10.556, 10.752, 11.344, 11.057, 11.252, 0.941, 47.188, 15.148, 16.442, 16.343, 31.704, 27.544, 32.379, 28.634, 21.029, 22.883, 29.91],
+          "current_18_sum_s": 341.371,
+          "sha256": "0da2d251ed79614fdbe7a9e796e1c4a2fc8b5203297b23f8c931c20b1ef44f84"
+        }
+      },
+      "workflow_created_updated_s": 1480,
+      "job_created_started_s": 2,
+      "job_s": 1477,
+      "pair_step_s": 1456,
+      "pytest_process_delta_s": -140.047241,
+      "source_check": {
+        "candidate_git_api": {
+          "run": 49135173270,
+          "commit": "ee04fbb3dfea91a1e490a8980814cd54bd1efba2",
+          "parents": ["86ff6924eb311894cb69a9bc6af8d9c4abcc60e8", "3b82a4a7460a3965343e1921a79b8d6079f254d0"],
+          "tree": "7d2079da610a3c105c8963c903f6479a91abe2d9",
+          "entries": {
+            ".github": "f5d75b2a944be9f0aba5feecd1eaae88f11ecb94",
+            "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+            "pyproject.toml": "cef42443006b35b7866dbfd6eb638f0a5fb5a91b",
+            "src": "c176f97d67bbbf5305d7844ca3a928b099996cc0",
+            "tests": "f211b9fe3888bc2080168a9b53fc592f23821959",
+            "tools": "1b6278c3b7fa1f5bd6cc9592c84ebccb1140109b"
+          },
+          "test_api_tree": "9f3de711018f6f99b0eab073d4fd69940c0484cf",
+          "test_support_tree": "0ca194a41a4f581f70b6e1e6263c82f7c35419aa",
+          "api_blobs": {
+            "conftest.py": "700a660cf4dde1de0527f2f849e11729bb4c6837",
+            "test_crash_phase_recovery_http.py": "297c709d708fb75758581e26894aaafe79167722",
+            "test_resilience_v2_commit_boundary_http.py": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "test_resilience_v2_crash_operations_http.py": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "test_storage_fault_resilience_http.py": "c1f512c299b0526826038e52e1192426a1c45f7e"
+          },
+          "tests_conftest": "5855edd80a6521cdf191ba12f68d57f225b5d5fd"
+        },
+        "baseline_tree": "d990744f70b8e9a16f3a70dea26e3fd4fa86ba4d",
+        "baseline_src_tree": "c176f97d67bbbf5305d7844ca3a928b099996cc0",
+        "baseline_root_conftest_blob": "5f3947a7eb5ae3ede1513e20e62e060dcc837bbe",
+        "identical": {"src": true, "config": true, "pyproject.toml": true, "tests/conftest.py": false},
+        "per_module": {
+          "tests/api/test_storage_fault_resilience_http.py": {
+            "baseline_blob": "501c4315eaf1680b99f6c361ea3fdeaa0ebcf895",
+            "candidate_blob": "c1f512c299b0526826038e52e1192426a1c45f7e",
+            "test_declarations": 8,
+            "test_ast_sha256": "23921efb6f7f807fd4a958c4356b2db3ffaa249e4e955f9b1e740498e5c4ac84"
+          },
+          "tests/api/test_crash_phase_recovery_http.py": {
+            "baseline_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "candidate_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "test_declarations": 2,
+            "test_ast_sha256": "3dab56b794ea245c44cfcf95e6111901b237a47f164211d0421cce2a981cb86b"
+          },
+          "tests/api/test_resilience_v2_commit_boundary_http.py": {
+            "baseline_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "candidate_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "test_declarations": 4,
+            "test_ast_sha256": "31bc1a5e9f26ea9d5d88e34b82899a9858a6b150a27c6ea4a20cfc76da56a921"
+          },
+          "tests/api/test_resilience_v2_crash_operations_http.py": {
+            "baseline_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "candidate_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "test_declarations": 3,
+            "test_ast_sha256": "a017ce5025f1fc9840dc5b2cfa8aa564e3b0e158e7256c7f155d73948e3307dd"
+          }
+        },
+        "preparation_after_directory_allocation_ast_sha256": "be024b4ba9102621f2f62dd04df055c7c91840027dc230d0f263239abce0e680",
+        "storage_faults_helper_same_blob": "308d9c776310fcfbc62d977d4bb77577531d1d5d",
+        "root_fixture_delta": "Selector code present in the baseline was absent from the candidate. The event was storage_fixture_pair in both legs. Both reports contain exactly the intended 33 IDs."
+      }
+    },
+    {
+      "run": {
+        "id": 49151979579,
+        "head_sha": "3e8c1f882df0a8fd355ae75592fabb74d9eebf09",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "created_at": "2026-12-13T19:15:06Z",
+        "run_started_at": "2026-12-13T19:15:06Z",
+        "updated_at": "2026-12-13T19:35:26Z",
+        "conclusion": "success",
+        "path": ".github/workflows/test-suite-storage-fixture.yml"
+      },
+      "job": {
+        "id": 151200719131,
+        "created_at": "2026-12-13T19:15:07Z",
+        "started_at": "2026-12-13T19:15:09Z",
+        "completed_at": "2026-12-13T19:35:25Z",
+        "labels": ["ubuntu-latest"],
+        "conclusion": "success"
+      },
+      "step": {
+        "name": "Run the same storage fault contracts before and after",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-13T19:15:22Z",
+        "completed_at": "2026-12-13T19:35:22Z"
+      },
+      "artifact": {
+        "id": 16693415622,
+        "name": "storage-fixture-pair",
+        "digest": "sha256:97f9eaa7237df44355c720659512c1cc2e2204435dea050ddca472e07a8289b5",
+        "size_in_bytes": 2819
+      },
+      "summary": {
+        "revisions": {"baseline": "8b3d82421865dd508b99688b03926dd210caa303", "candidate": "4f58cdaca0af8a813bfa8ff1877b46978ee44607"},
+        "seconds": {"baseline": 669.430385833, "candidate": 530.054051011},
+        "same_outcomes": true,
+        "cases": 33,
+        "improvement_pct": 20.820138698748824
+      },
+      "candidate_merge_base": "8b3d82421865dd508b99688b03926dd210caa303",
+      "checkout_log": {"candidate": "4f58cdaca0af8a813bfa8ff1877b46978ee44607", "baseline": "8b3d82421865dd508b99688b03926dd210caa303"},
+      "junit": {
+        "baseline": {
+          "junit_s": 666.16,
+          "case_s": [35.483, 26.048, 9.959, 0.429, 1.025, 15.966, 0.522, 2.178, 30.746, 53.165, 14.481, 14.408, 18.686, 19.909, 17.68, 21.01, 50.367, 9.672, 10.639, 9.803, 10.039, 1.595, 39.642, 11.372, 12.315, 12.537, 29.424, 24.815, 28.043, 24.309, 58.956, 18.58, 27.604],
+          "current_18_sum_s": 400.48,
+          "sha256": "4027df9ddfd16e8ee77e65bd3543ef20bb56f4de115fd746a58f00d977e08159"
+        },
+        "candidate": {
+          "junit_s": 527.321,
+          "case_s": [35.992, 27.359, 10.953, 0.43, 0.944, 16.624, 0.532, 1.833, 31.468, 13.441, 14.117, 13.199, 17.553, 17.302, 17.198, 19.027, 9.392, 8.556, 10.122, 9.697, 9.534, 1.551, 39.956, 11.543, 12.289, 11.959, 27.56, 23.366, 26.48, 22.979, 15.833, 17.988, 25.863],
+          "current_18_sum_s": 268.814,
+          "sha256": "28a3238f5e1ea67ef1506138d16bf60032c483fe8eba87c29eef35cc668ea3ce"
+        }
+      },
+      "workflow_created_updated_s": 1220,
+      "job_created_started_s": 2,
+      "job_s": 1216,
+      "pair_step_s": 1200,
+      "pytest_process_delta_s": -139.376335,
+      "source_check": {
+        "candidate_git_api": {
+          "run": 49151979579,
+          "commit": "4f58cdaca0af8a813bfa8ff1877b46978ee44607",
+          "parents": ["8b3d82421865dd508b99688b03926dd210caa303", "3e8c1f882df0a8fd355ae75592fabb74d9eebf09"],
+          "tree": "413de9d473565b386411721c02f275afcc07f813",
+          "entries": {
+            ".github": "62d615a078619fc6a6c018ac257072550c3b16fe",
+            "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+            "pyproject.toml": "cef42443006b35b7866dbfd6eb638f0a5fb5a91b",
+            "src": "bc1a465223593b11ddf26ce86173365d20e37664",
+            "tests": "3ece2b8cfe789eedc28dc40de2e49d7752833633",
+            "tools": "f0a60fc397b33a6d38246e41bbfc93e519887b2d"
+          },
+          "test_api_tree": "649f9657d700a94e6aa75e648115128166c389ef",
+          "test_support_tree": "0ca194a41a4f581f70b6e1e6263c82f7c35419aa",
+          "tests_conftest": "5855edd80a6521cdf191ba12f68d57f225b5d5fd"
+        },
+        "baseline_tree": "fad6bb7043498a103b9b0115f125092e444fd7c6",
+        "baseline_src_tree": "c176f97d67bbbf5305d7844ca3a928b099996cc0",
+        "baseline_root_conftest_blob": "5855edd80a6521cdf191ba12f68d57f225b5d5fd",
+        "identical": {"src": false, "config": true, "pyproject.toml": true, "tests/conftest.py": true},
+        "per_module": {
+          "tests/api/test_storage_fault_resilience_http.py": {
+            "baseline_blob": "501c4315eaf1680b99f6c361ea3fdeaa0ebcf895",
+            "candidate_blob": "c1f512c299b0526826038e52e1192426a1c45f7e",
+            "test_declarations": 8,
+            "test_ast_sha256": "23921efb6f7f807fd4a958c4356b2db3ffaa249e4e955f9b1e740498e5c4ac84"
+          },
+          "tests/api/test_crash_phase_recovery_http.py": {
+            "baseline_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "candidate_blob": "297c709d708fb75758581e26894aaafe79167722",
+            "test_declarations": 2,
+            "test_ast_sha256": "3dab56b794ea245c44cfcf95e6111901b237a47f164211d0421cce2a981cb86b"
+          },
+          "tests/api/test_resilience_v2_commit_boundary_http.py": {
+            "baseline_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "candidate_blob": "e9e21cc67508a9464b330512ce7a9044b829a80f",
+            "test_declarations": 4,
+            "test_ast_sha256": "31bc1a5e9f26ea9d5d88e34b82899a9858a6b150a27c6ea4a20cfc76da56a921"
+          },
+          "tests/api/test_resilience_v2_crash_operations_http.py": {
+            "baseline_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "candidate_blob": "6a0a31f23f3b8d5640364eeb9fddb5455b308c88",
+            "test_declarations": 3,
+            "test_ast_sha256": "a017ce5025f1fc9840dc5b2cfa8aa564e3b0e158e7256c7f155d73948e3307dd"
+          }
+        },
+        "preparation_after_directory_allocation_ast_sha256": "be024b4ba9102621f2f62dd04df055c7c91840027dc230d0f263239abce0e680",
+        "storage_faults_helper_same_blob": "308d9c776310fcfbc62d977d4bb77577531d1d5d",
+        "source_delta": ["src/beta_engine/experiment_gen2/k27.py"]
+      }
+    }
+  ],
+  "merged_pr_chain": [
+    {
+      "number": 2151,
+      "head": "3b82a4a7460a3965343e1921a79b8d6079f254d0",
+      "branch": "work/test-suite-2-storage-fixture-20261213",
+      "base": "buuk",
+      "merged_at": "2026-12-13T20:50:12Z",
+      "merge_commit_sha": "3e8c1f882df0a8fd355ae75592fabb74d9eebf09",
+      "url": "https://github.com/Jasmetk0/squash-tour-beta/pull/2151"
+    },
+    {
+      "number": 2166,
+      "head": "3e8c1f882df0a8fd355ae75592fabb74d9eebf09",
+      "branch": "work/phase2-integrate-20261213",
+      "base": "buuk",
+      "merged_at": "2026-12-13T20:50:11Z",
+      "merge_commit_sha": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+      "url": "https://github.com/Jasmetk0/squash-tour-beta/pull/2166"
+    }
+  ],
+  "source_method": "GitHub synthetic merge parents and root trees checked through the Git data API. For run 49135173270 tests/api and tests/support subtrees exactly matched the local PR head. Other candidate root trees matched their local heads. Test declaration ASTs including decorators were equal on both legs of each job. Fixture allocation and scope deliberately changed. Never infer full production identity for run 49151979579."
+}

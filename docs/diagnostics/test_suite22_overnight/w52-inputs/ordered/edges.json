@@ -1,0 +1,96 @@
+{
+  "edges": {
+    "tests/conftest.py": [
+      "tests/support/fax_reference.py"
+    ],
+    "tests/api/test_calendar_global_slots.py": [
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_tour_flow.py": [
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_health_edit.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_sporting_week_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_sporting_week_flow.py": [
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_player_generation_calendar_gate.py": [
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/application/test_run_package_review_acceptance.py"
+    ],
+    "tests/api/test_calendar_population_sporting_checkpoint.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_opening_knockout_flow.py": [
+      "tests/api/test_calendar_standalone_match_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_standalone_match_flow.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_player_generation_calendar_gate.py"
+    ],
+    "tests/api/test_calendar_initial_world_adoption.py": [
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_continuation_flow.py": [
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_player_generation_calendar_gate.py"
+    ],
+    "tests/api/test_calendar_initial_health.py": [
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_calendar_health_edit.py": [
+      "tests/api/test_admin_player_health_api.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": [
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py"
+    ],
+    "tests/api/test_native_long_run_cold_lineage.py": [
+      "tests/api/test_calendar_global_slots.py"
+    ]
+  },
+  "extra": [
+    "tests/api/test_admin_player_health_api.py",
+    "tests/api/test_calendar_continuation_flow.py",
+    "tests/api/test_calendar_health_edit.py",
+    "tests/api/test_calendar_initial_health.py",
+    "tests/api/test_calendar_initial_world_adoption.py",
+    "tests/api/test_calendar_opening_knockout_flow.py",
+    "tests/api/test_calendar_population_sporting_checkpoint.py",
+    "tests/api/test_calendar_sporting_week_flow.py",
+    "tests/api/test_calendar_standalone_match_flow.py",
+    "tests/api/test_player_generation_calendar_gate.py",
+    "tests/application/test_run_package_review_acceptance.py",
+    "tests/support/fax_reference.py"
+  ],
+  "possible": [
+    "tests/__init__.py",
+    "tests/support/__init__.py",
+    "tests/application/test_run_package_review_acceptance.py",
+    "pyproject.toml"
+  ],
+  "hits": []
+}

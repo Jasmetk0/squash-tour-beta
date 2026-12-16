@@ -1,0 +1,340 @@
+{
+  "pin": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+  "prior": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+  "hashes": {
+    "tools/run_w52_inputs.py": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+    ".github/workflows/prealpha-w52-shared-input.yml": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+    "tests/tools/test_w52_inputs.py": "c01c487b2b6336a5920ccc59da4a233f3f29a52541c4e720ad97b93eb8fca9c7",
+    "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+    "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+  },
+  "events": [
+    {
+      "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "tree": "8171c98d311321cac75945e39678716c09e990b1",
+      "sha256": "47728aa36ccec84acdc32966bb44c4d26a74b28120f93e46652906eab8978e3b",
+      "workflow_sha256": "da3350855fe56994a9ed9e3bca2891885cc0e7754e0594fcbeb818ff8d224a19",
+      "clean": true,
+      "exit": 0,
+      "rows": 284,
+      "kinds": {
+        "selection": 1,
+        "fixture_setup": 145,
+        "phase": 138
+      }
+    },
+    {
+      "pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "tree": "207035abbcfbe700a7eefd24f1192ab94a46c412",
+      "sha256": "0f595b06394db476978403db036a3f482be1ac308943ab5434bc56a8676372bd",
+      "workflow_sha256": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+      "clean": true,
+      "exit": 0,
+      "rows": 284,
+      "kinds": {
+        "selection": 1,
+        "fixture_setup": 145,
+        "phase": 138
+      }
+    }
+  ],
+  "readers": [
+    {
+      "reader": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "source": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    },
+    {
+      "reader": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "source": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    },
+    {
+      "reader": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "source": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    },
+    {
+      "reader": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "source": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    },
+    {
+      "reader": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+      "source": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    },
+    {
+      "reader": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+      "source": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+      "accepted": true,
+      "normalized_roles_sha256": "45594ed1b858c2e7a8602da78e894ced5af8819d392dd324eadd2e20241c3001",
+      "required_omissions_rejected": 203,
+      "phase_count": 138,
+      "roles": {
+        "prepared_slots_w52": 1,
+        "prepared_slots": 1,
+        "_clean_memo": 38,
+        "_checkpoint_input": 1,
+        "raw_checkpoint": 23
+      }
+    }
+  ],
+  "cpu_s": 0.5669,
+  "scope": "Independent review of the explicit TMPDIR fix. No GitHub Actions, activation, real season, server, or code changes.",
+  "previous_record": {
+    "name": "shared-gate-ed59711c.json",
+    "sha256": "9422263a99c54b80391a46445a818075a784897e8fc53e8b5d6f1f26d3b52466"
+  },
+  "runtime": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "cpu": 0,
+    "nice": 8,
+    "diagnostic_cpu_note": "The cpu_s values cover only each local probe, with no product or hosted runner timing inference."
+  },
+  "scripts": {
+    "follow-common.py": "642d87ac4228dd6429467cc019dd94f8666621be96e5678d3afc8cd08e7d1def",
+    "follow-launch.py": "ee496e40c884b86632c0b8ffb18c0387b733b8bf14a6d0093b2b932f9d2962a9",
+    "follow-boundary.py": "33d05472a412ee05f1e986dcf6528b8c67a0f77af4591c44148d63fd225080b3",
+    "follow-replay.py": "07dd3e075abedfb220ea44215756d63592fa8f287b8a6745950d88a427d61e60"
+  },
+  "launcher": {
+    "pin": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+    "cases": {
+      "healthy": {
+        "exit": 0,
+        "wrote_new_events": true,
+        "passed_calls": 46,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": []
+      },
+      "missing_tmpdir": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "explicit runner TMPDIR"
+        ]
+      },
+      "invalid_tmpdir": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "explicit runner TMPDIR"
+        ]
+      },
+      "empty_tmpdir": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "explicit runner TMPDIR"
+        ]
+      },
+      "different_tmpdir": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "explicit runner TMPDIR"
+        ]
+      },
+      "missing_runner": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "RUNNER_TEMP"
+        ]
+      },
+      "relative_runner": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "explicit runner TMPDIR"
+        ]
+      },
+      "cli_path": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "takes no path arguments"
+        ]
+      },
+      "optimized": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "W52 requires Python assertions"
+        ]
+      },
+      "evidence_directory": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "FileExistsError"
+        ]
+      },
+      "evidence_link": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "FileExistsError"
+        ]
+      },
+      "dangling_evidence_link": {
+        "exit": 1,
+        "wrote_new_events": false,
+        "passed_calls": 0,
+        "observed_storage_override": false,
+        "other_targets_intact": true,
+        "reason": [
+          "FileExistsError"
+        ]
+      }
+    },
+    "synthetic_roles_sha256": "0c46d433aa285805e491b3f8295e6169a8160a17b153710d68a20832af8f39d5",
+    "qa": {
+      "exit": 0,
+      "passed": [
+        "59"
+      ],
+      "failed": []
+    },
+    "cpu_s": 5.1013
+  },
+  "resolution": {
+    "candidate": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+    "cases": {
+      "normal": "accepted",
+      "missing": "ValueError",
+      "empty": "ValueError",
+      "nonexistent": "ValueError",
+      "different": "ValueError",
+      "alias": "ValueError",
+      "cached_wrong": "ValueError",
+      "cached_prior": "ValueError",
+      "missing_runner": "KeyError",
+      "empty_runner": "ValueError",
+      "relative_runner": "ValueError",
+      "both_alias": "accepted",
+      "same_trailing_slash": "ValueError"
+    },
+    "cpu_s": 0.2894
+  },
+  "prior_resolution": {
+    "candidate": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+    "cases": {
+      "normal": "accepted",
+      "missing": "accepted",
+      "empty": "accepted",
+      "nonexistent": "accepted",
+      "different": "ValueError",
+      "alias": "accepted",
+      "cached_wrong": "ValueError",
+      "cached_prior": "accepted",
+      "missing_runner": "KeyError",
+      "empty_runner": "ValueError",
+      "relative_runner": "ValueError",
+      "both_alias": "accepted",
+      "same_trailing_slash": "accepted"
+    },
+    "cpu_s": 0.1967
+  },
+  "methods": [
+    "Read exact Git objects in private temporary directories. The diff against ed59711c touches only the runner and its tests. The AST excluding output_directory is identical. The workflow, telemetry, roster and dependency lock are byte-identical to ed59711c.",
+    "Run python -B -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py on the pinned original roster. Then substitute inert smoke tests with the same two modules, fixture roles and order as in the previous independent record. Run each launcher case in a fresh process with plugin autoload disabled. Observe the status, calls, output events, stale evidence and sibling file integrity.",
+    "Normally TEMP, TMPDIR and RUNNER_TEMP identify the same private directory. Keep TEMP pointed at that valid root even when TMPDIR is missing, blank or invalid. Also check a different directory, absent or relative RUNNER_TEMP, an extra argument, Python -O, and an occupied directory, valid symlink or dangling symlink.",
+    "Call output_directory directly with fresh or intentionally cached tempfile state. cached_prior uses the trusted cached root while TMPDIR differs. cached_wrong uses the wrong cached root despite matching strings. alias varies the spelling of only one variable. both_alias uses the same absolute alias in both variables.",
+    "For both previous real streams verify the local recorded clean flag, exit status, tree, event and raw log digests, lock, workflow, and telemetry summary. The earlier stream also matches the decompressed committed archive. Read both unmodified streams with each of three pinned readers. Run each single omission of a required record once per pair. Normalize only the extra trailing None of the internal selection tuple when comparing record digests."
+  ],
+  "findings": [
+    "The previous fallback cases at ed59711c passed 46 synthetic calls with absent or invalid TMPDIR. Both now fail before new evidence. Empty TMPDIR, an alternate directory and the cached prior root were rejected as well.",
+    "All 59 candidate QA checks passed. Only the healthy launcher succeeded among twelve fresh processes. It recorded 46 passed synthetic calls. All eleven negative controls returned nonzero with no fresh event data and prior files intact.",
+    "The direct check requires equal strings and the same resolved directory. A trailing slash on only one value fails. Both values using the same valid absolute alias succeed.",
+    "Each of the three readers accepted both historical recordings. All six reader and recording combinations reproduced the same 203 required records, rejecting every one of the 1218 individual omissions."
+  ],
+  "limits": [
+    "Historical replays prove reader compatibility only. They are not acceptance evidence for the new checkout. The synthetic launcher does not exercise production storage or simulation.",
+    "The isolated runner root and executable environment are assumed trusted. This check covers the initial directory selection, not concurrent filesystem changes."
+  ]
+}

@@ -1,0 +1,1056 @@
+{
+  "pin": "c0052daa9d4fc74cbe9b1e2ab7445ecedccd51a0",
+  "tree": "0842eea55b19e57e4f7a493921b80fb7dfcef47e",
+  "prior": "447400d9ed633f95d6d63e6a16b2dc6ad723763c",
+  "prior_tree": "aa846be1df5c516a4c1614033fa0a9b89e2245d4",
+  "previous_review": {
+    "pin": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+    "sha256": "b825d80e08737930f87ef18c771e3d2a607f2f88c0d43f0683441ecfeb718ac8"
+  },
+  "scope": "Independent, read-only review of the W52 launcher, workflow and failure boundaries. No production season, external publication, gate credit, release decision or change to the reviewed checkout.",
+  "decision": "changes_requested",
+  "changed_files": [
+    ".github/workflows/prealpha-w52-shared-input.yml",
+    "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py",
+    "tests/tools/test_w52_inputs.py",
+    "tools/run_w52_inputs.py"
+  ],
+  "source_sha256": {
+    "tools/run_w52_inputs.py": "cf691b1f07881802297596bed388a104a1c2ac22a5824c53ea654ddd9a911b01",
+    ".github/workflows/prealpha-w52-shared-input.yml": "6c4b1e3188843c27273351fdd97025c74bf5bd4d6cdf26ff8497b43d36e7edd1",
+    "tests/tools/test_w52_inputs.py": "b6978d304a9473caacc72b8f6bac35ad8f1bd18e07d9098ed992ec2da4e17a00",
+    "tools/w52_inputs.json": "b7337c17242c68ececfd0bb9b8f97f3119d94cd7b13cdd3e2133969d29120b25",
+    "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6",
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py": "3dabf401f728c9cdf30eb33cc433059e35ebadd36e254561a05c9bdf552283fe",
+    "tests/api/conftest.py": "397ecf0623caee8ee7e1619719da2c2d4b14e942f93d5f88edf36b1548a5e80a",
+    "tests/api/test_native_long_run_cold_lineage.py": "8716d28089e7db8f222543e0b551bb60a787ca6869c64a15aeff002ea57d8f35",
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": "e840ce4f1b6743f9d9effea09f89ddff0f2a8c47902b3967331c3745c9310624"
+  },
+  "previous_changed_sha256": {
+    "tools/run_w52_inputs.py": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+    ".github/workflows/prealpha-w52-shared-input.yml": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+    "tests/tools/test_w52_inputs.py": "c01c487b2b6336a5920ccc59da4a233f3f29a52541c4e720ad97b93eb8fca9c7",
+    "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py": "3e66846a997853b9600b5e40c9b1f744c08b8ac1c84641150efce720b7ee7bf4"
+  },
+  "runtime": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "pyyaml": "6.0.3",
+    "platform": "Linux",
+    "cpu": [
+      4
+    ],
+    "nice": 8,
+    "cpu_scope": "Local synthetic diagnostics only. Includes subprocess user and system time. No production performance or billing inference."
+  },
+  "diagnostic_script_sha256": {
+    "probe_gate.py": "c6aa394bc3f79881afee392fc0c224b8e3f876d326376ef7362d6a79bd55d2e4",
+    "review_gate.py": "fdc45f340c236f1cb70ee2d94d59e207d03bc63fdbe526e32ad2266b376f77d4",
+    "pack.py": "400e52643e0cdd29ec2a9fedf40a7cae6245edcae96aae8cf8a05ae29204d72c"
+  },
+  "launcher": {
+    "private_synthetic_commit": "2e930dffe5d8f15bfa7f8f0b656f402f3bc2436e",
+    "roster": {
+      "nodes": 46,
+      "modules": [
+        8,
+        38
+      ],
+      "slot_bindings": 31,
+      "raw_bindings": 23,
+      "required_phase_reports": 138
+    },
+    "qa": {
+      "status": 0,
+      "passed": 62,
+      "log_digest": "2bc8e61f29a1438ae20e5172f7e73f50d4a8fd422f1324f615629492e6713a1e"
+    },
+    "probe_cpu_s": 16.82,
+    "scenario_count": 59,
+    "cases": {
+      "healthy": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "4d6be506307a4a490b893d217cb1822bd9b201de0b321c5fadcc285bac78204d"
+        }
+      },
+      "temp_import": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "8837ab9d061e6c79ab6f4337bc69fd9c6a493d3362ae70eb0816ad2d02232c42"
+        }
+      },
+      "stale_archive": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "directory",
+        "preexisting_untouched": true,
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": false,
+          "pr_head_match": true,
+          "run_and_attempt_match": false,
+          "event_sha256": "4d6be506307a4a490b893d217cb1822bd9b201de0b321c5fadcc285bac78204d"
+        }
+      },
+      "occupied": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "directory",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "occupied_file": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "file",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "valid_link": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "symlink",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "dangling_link": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "occupied": "symlink",
+        "preexisting_untouched": true,
+        "file_exists_error": true
+      },
+      "sequential": {
+        "exit": [
+          0,
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a1bc376eb6b8f2bfc9827fc277a01046d7a58a2d57409c5ff8106159504fd3f4"
+        }
+      },
+      "simultaneous": {
+        "exit": [
+          0,
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "file_exists_error": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "3bade9111d9fb3d381aa46f3a660cc956dd6defd4bffb88a38928fd29d76bba6"
+        }
+      },
+      "same_process": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "cb6a1cdc29ba406969f3e3d58288df43e66538059fe2894e5f0f94134dc0b324"
+        }
+      },
+      "bad_sha": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_sha": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "missing_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "other_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "other_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "alias_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "alias_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "relative_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "relative_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "absent_TMPDIR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "absent_RUNNER_TEMP": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_alias": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_missing": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_file": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_slash": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "empty_both": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_relative": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "both_workspace": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a1a2a775cb25b0fc722f82b131f5ee14be549a9e0d3dc2b04c5184362a1f04f6"
+        }
+      },
+      "shared_writable": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "group_writable": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "5406c3e3f6d696faa237fa85e65537c256ac90f3e2ec7faea3b2fe35759cc386"
+        }
+      },
+      "no_write": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_wrong": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "cache_relative": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "outside"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e1c7830b585b4a91f50853e27ebcaa135e152061e445911c93a4bba208b3c108"
+        }
+      },
+      "cache_alias": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "a783e51c50cb51f60cf8437116762d839ea13f71f0eff5654aab38ab9719df5e"
+        }
+      },
+      "cache_exact": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "8a5111a8e4b3dfc39737136dd39c1357a84ac80c1197c12478742eeb102b7e50"
+        }
+      },
+      "cache_nonexistent": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "wrong_cwd": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "extra_path": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "external_tmp": {
+        "exit": [
+          0
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "outside"
+        ],
+        "sibling_has_new_temp_files": true,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "0cee6681398ca6da6cdc389be054b51ed7d1a2909b8527260ec3ca3a155f8124"
+        }
+      },
+      "optimized": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "optimized_twice": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_PREPARED_DATABASE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_CALENDAR": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "GLOBAL_SLOT_PREPARED_V2_DATABASE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "PYTEST_PLUGINS": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "PYTEST_ADDOPTS": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "late_storage": {
+        "exit": [
+          1
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0
+      },
+      "fail_prepare": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 0,
+        "teardown": 0,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 2,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "fd982758327f309318d01ab334a2f2aa980f4a5cf7808ff26e11139af90a897d"
+        }
+      },
+      "fail_teardown": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 46,
+          "exit": 1,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "20b7cca07e03973d1fe7cf97e56e1a4b41f51d5ea6b2034a19d38cab6b157887"
+        }
+      },
+      "fail_test": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 1,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 1,
+          "complete": 1,
+          "phases": 3,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "5c2dc18f561ae4a881b186f5dc4cdfe69ba828095ebc76a173770de440b099c0"
+        }
+      },
+      "fail_skip": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "cafbaf9762b2b498e51dcd1fd25e2c75e5e03fc2f0cbe7a9ec4947ad080212db"
+        }
+      },
+      "fail_xfail": {
+        "exit": [
+          1
+        ],
+        "prepare": 1,
+        "calls": 46,
+        "teardown": 1,
+        "fixture_root": [
+          "runner"
+        ],
+        "telemetry": {
+          "mode": "0o700",
+          "selected": 46,
+          "passed_calls": 0,
+          "exit": 0,
+          "complete": 46,
+          "phases": 138,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "0f9a042a99254b1cafc974ef3640773f87e29fe92a547c73c9f96841d17d6b6e"
+        }
+      },
+      "fail_missing": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_duplicate": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fail_mark": {
+        "exit": [
+          3
+        ],
+        "prepare": 0,
+        "calls": 0,
+        "teardown": 0,
+        "telemetry": {
+          "mode": "0o700",
+          "selected": null,
+          "passed_calls": 0,
+          "exit": 3,
+          "complete": 0,
+          "phases": 0,
+          "sha_match": true,
+          "pr_head_match": true,
+          "run_and_attempt_match": true,
+          "event_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "independent_checks": {
+    "workflow": {
+      "yaml_pins": {
+        "actions/checkout": true,
+        "actions/setup-python": true,
+        "actions/upload-artifact": true
+      },
+      "original_passed": true,
+      "success_only_upload": false,
+      "end_check_binds_sha": false,
+      "unchanged_pinned_install": true,
+      "mutations": {
+        "dropped_install": "AssertionError",
+        "disabled_install": "not_checked_by_workflow_test",
+        "masked_install": "not_checked_by_workflow_test",
+        "removed_install_pin": "not_checked_by_workflow_test",
+        "disabled_checkout": "not_checked_by_workflow_test",
+        "python_unpinned": "not_checked_by_workflow_test",
+        "before_install_duplicate_run": "not_checked_by_workflow_test",
+        "duplicate_required_invocation": "AssertionError",
+        "missing_qa": "AssertionError",
+        "disabled_qa": "AssertionError",
+        "ignored_qa_failure": "AssertionError",
+        "masked_invocation": "AssertionError",
+        "suppressed_shell_failure": "AssertionError",
+        "old_invocation": "AssertionError",
+        "unverified_sha": "AssertionError",
+        "different_tmpdir": "AssertionError",
+        "relative_import_root": "AssertionError",
+        "no_python_safe_path": "AssertionError",
+        "untrusted_working_directory": "AssertionError",
+        "missing_diff": "AssertionError",
+        "suppressed_diff": "AssertionError",
+        "missing_upload": "AssertionError",
+        "ignored_missing_artifact": "AssertionError",
+        "stale_artifact_path": "AssertionError",
+        "missing_attempt": "AssertionError",
+        "upload_after_failure": "current_setting",
+        "special_job_shell": "AssertionError",
+        "waived_job": "AssertionError",
+        "writable_permission": "AssertionError"
+      }
+    },
+    "exclusive_parent_mode_checks": {
+      "owner0700": "accepted",
+      "owner0755": "accepted",
+      "group0775": "accepted",
+      "world1777": "rejected",
+      "other_owner": "rejected"
+    },
+    "code": {
+      "unchanged_functions_and_classes": [
+        "CheckInputs",
+        "binding",
+        "case_records",
+        "check_environment",
+        "check_role",
+        "expected_records",
+        "fixture_record",
+        "read_record",
+        "read_roster",
+        "require",
+        "validate_collection",
+        "validate_flags",
+        "verify_run"
+      ],
+      "new_or_changed": [
+        "main",
+        "output_directory",
+        "require_private_parent",
+        "require_runner_root",
+        "run"
+      ],
+      "removed": []
+    },
+    "end_of_job_command_exits": {
+      "same_checkout": 0,
+      "tracked_edit": 1,
+      "tracked_staged": 1,
+      "different_clean_head": 0
+    },
+    "archives": [
+      {
+        "historical_pin": "7d259b62a2919c5094102ea32b325128e12c59f8",
+        "historical_tree": "fd4a8d2227262e67f473d509fa6d54ed4b2f2ab1",
+        "event_sha256": "ff2f672afa232dd27e3d7520055f78463c1a8082875f1e69209f2b3885c03583",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+        "historical_tree": "8171c98d311321cac75945e39678716c09e990b1",
+        "event_sha256": "47728aa36ccec84acdc32966bb44c4d26a74b28120f93e46652906eab8978e3b",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "ed59711cc1b59961c81bc13ae751a5cdf6bee791",
+        "historical_tree": "207035abbcfbe700a7eefd24f1192ab94a46c412",
+        "event_sha256": "0f595b06394db476978403db036a3f482be1ac308943ab5434bc56a8676372bd",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      },
+      {
+        "historical_pin": "bd5118f5808494b19d8f81fb47070e18d335eed8",
+        "historical_tree": "6f422b4aa3e25041969309cfdc516205b571c463",
+        "event_sha256": "ce9025a21fe3655e39d4babd0b93405de61d71d97e928380d72bc25d1df0ab9a",
+        "events": 284,
+        "required": 203,
+        "omission_rejections_prior": 203,
+        "omission_rejections_reviewed": 203,
+        "repetition_rejections_reviewed": 203,
+        "unmodified_historical_records_pass_reader_only": true
+      }
+    ],
+    "previous_documentation": {
+      "previous_workflow_sha256": "401a7f6b56605c1455b3a334c50cbccb146b09c72d7b92f6385b23a24fe06adf",
+      "previous_reader_sha256": "492600d4e3a83afa06ecbdf67b6ba33d4fc9f55c75f6e6a97f6e4322c6ee1c85",
+      "matches_current": false,
+      "offline_verifier": {
+        "normal": {
+          "exit": 1,
+          "reason": "AssertionError"
+        },
+        "assertions_off": {
+          "exit": 1,
+          "reason": "RuntimeError"
+        }
+      }
+    },
+    "cpu_s": 1.45
+  },
+  "methods": [
+    "Read exact local Git objects from both pins. Copy only launcher, workflow, lock, telemetry, reviewed roster and QA module to a private, disposable Git repository. The synthetic SHA is separate from the candidate.",
+    "Generate inert pytest modules with the same 46 IDs, parameter labels, smoke markers, fixture names, provider paths, scopes and setup order. Trace each preparation, call body and teardown independently from telemetry. No application import, server, career or season in these probes.",
+    "Run the command text parsed from the workflow in Bash with errexit and pipefail. Use the Python 3.11 lock environment with automatic third-party plugins disabled. Set the private synthetic checkout SHA and attempt in the environment. The temporary root contains a space. Set umask 000 inside an enclosing owner-only directory to check the explicit output mode.",
+    "All root names and deliberate aliases are within the private disposable directory. Cases with cache preloaded, wrong current directory, an extra argument or a same-process retry call the launcher directly. Cache-relative intentionally sets Python's temporary directory cache to a dot. The protected sibling is a disposable sentinel directory. external_tmp sets PYTEST_DEBUG_TEMPROOT to that sibling.",
+    "Prepopulate an occupied target with a previously successful synthetic 46-case event stream and an older summary identity. Compare all existing bytes and links before and after the invocation. Repeat with an occupied file, a directory and valid or dangling links. Try sequential, concurrent and same-process repeats.",
+    "Change detached workflow dictionaries one field or step at a time, then call the original workflow QA check. Check the actual final shell command separately in a second disposable Git repository before edits, after plain and staged edits, and after a different clean commit.",
+    "Check each archived payload against its own tree, event digest, workflow digest and recorded status. For every reader and stream remove each required event individually. Also repeat each required event against the reviewed reader. Historical event replays only check readers. They can never substantiate a fresh gate.",
+    "The Python and shell exit statuses are independent measurements. A zero pytest exit in telemetry alone does not establish a successful launcher or job. Artifact service invocation and remote runner permissions were not tested."
+  ],
+  "findings": [
+    {
+      "priority": "before_activation",
+      "location": ".github/workflows/prealpha-w52-shared-input.yml",
+      "issue": "The artifact upload runs with always(). The stale directory case returned 1 before any new fixture or call and retained a prior 46-pass summary with a different SHA, run and attempt. The failed job cannot pass, but its upload step remains eligible to archive the occupied path under the current identity. The skip and xfail controls also retained zero pytest exit codes despite correct launcher failure.",
+      "recommendation": "Require job success and a fresh checked output before publishing evidence. Keep the error on missing artifacts. Never credit an artifact from a failed job."
+    },
+    {
+      "priority": "before_activation",
+      "location": ".github/workflows/prealpha-w52-shared-input.yml",
+      "issue": "The final git diff rejects tracked and staged edits but accepted a new clean commit under the previous GITHUB_SHA. The start check rejected a wrong or missing SHA with a valid repository.",
+      "recommendation": "Assert a nonempty expected SHA and compare the current checkout to it both before and after the launcher, together with the tracked-file cleanliness test."
+    },
+    {
+      "priority": "isolation",
+      "location": "tools/run_w52_inputs.py",
+      "issue": "A declared root equal to the disposable checkout and an owner-controlled but group-writable 0770 root both produced successful runs. The evidence leaf was always 0700. Writable parents permit other group members to replace directory entries. A world-writable root and simulated foreign owner were rejected.",
+      "recommendation": "Use a distinct trusted runner root outside the checkout. Check group write permissions or document and verify a single-user runner trust boundary."
+    },
+    {
+      "priority": "isolation",
+      "location": "tools/run_w52_inputs.py",
+      "issue": "An intentionally preloaded relative tempfile cache of a dot passed samefile before chdir. After chdir the fixture used another base. PYTEST_DEBUG_TEMPROOT also redirected the fixture base outside the runner even with correct TMPDIR. Both probes produced 46 calls and a correctly located output leaf. Explicit missing or conflicting variables, aliases in both declared strings and a different cached directory were rejected.",
+      "recommendation": "Reject pytest temporary-root overrides. Require a canonical absolute cache value before and after switching to the checkout."
+    },
+    {
+      "priority": "regression_coverage",
+      "location": "tests/tools/test_w52_inputs.py",
+      "issue": "The current checkout action, Python setup and dependency install steps are unchanged and pinned. The workflow assertion accepted six detached edits including an ignored installation error, disabled checkout or install, replacement of the locked install, Python version drift, and a second invocation hidden inside the install step.",
+      "recommendation": "Check the first three steps and command identities explicitly, including their failure behavior and action pins."
+    },
+    {
+      "priority": "documentation",
+      "location": "docs/diagnostics/test_suite22_overnight/w52-inputs/verify.py",
+      "issue": "The verifier rejects the older quality evidence because the workflow bytes changed. Optimized Python also fails. The older README launch command still uses the checkout working directory.",
+      "recommendation": "Supply a newly pinned stage and current command while keeping the previous evidence explicitly historical."
+    }
+  ],
+  "verified": [
+    "62 QA cases passed in the isolated copy. The fresh inert launcher recorded all 46 calls, 138 passing phases, one preparation and one teardown. Its SHA and attempt matched the synthetic checkout. A temporary package with the same tools name did not shadow the checkout under python -P.",
+    "Every stale or linked output target was rejected with zero new calls and unchanged prior data. Sequential and simultaneous duplicate launches each had exactly one success. The same-process repeat had one preparation and a final nonzero status.",
+    "Optimized Python, missing, skipped, xfailed or duplicate cases, a changed marker, setup, body and teardown errors, all tested GLOBAL_SLOT_*, BETA_ENGINE_NEW_RUN_SAVED_STORAGE, PYTEST_PLUGINS and PYTEST_ADDOPTS overrides failed the launcher.",
+    "Across four historical streams the prior reader rejected 812 single omissions. The reviewed reader rejected the same 812 omissions and 812 single repeated records. The 46-case roster, telemetry, original fixtures and dependency lock remained byte-identical across the two commits."
+  ],
+  "limits": [
+    "No remote action, external artifact upload, live runner identity, production storage or real season is certified here. The private root tests assume owner-controlled ancestors. Concurrent mutation by a process with equivalent filesystem privileges is outside these observations.",
+    "Reported private log digests are observations only. Temporary paths and generated fixture data are not included. The deployment decision remains with the project owner."
+  ]
+}

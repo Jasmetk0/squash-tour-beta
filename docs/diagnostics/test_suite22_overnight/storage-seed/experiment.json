@@ -1,0 +1,444 @@
+{
+  "status": 0,
+  "finished_utc": "2026-12-15T03:28:31.975085+00:00",
+  "wall_s": 19.433951940000043,
+  "process": {"user_s": 0.9314089999999999, "system_s": 0.10891999999999999, "inblock": 2480, "oublock": 4632, "maxrss_kib": 67336},
+  "children": {"user_s": 0.0, "system_s": 0.0, "inblock": 0, "oublock": 0, "maxrss_kib": 26496},
+  "setup": [],
+  "selected": [
+    [
+      "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Saved#2.db]",
+      ["tmp_path_factory", "tmp_path", "request", "name"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Run%20copy.db]",
+      ["tmp_path_factory", "tmp_path", "request", "name"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[P\\u0159\\xedli\\u0161 #50%25.db]",
+      ["tmp_path_factory", "tmp_path", "request", "name"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[integrity]",
+      ["tmp_path_factory", "tmp_path", "request", "read"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[logical_dump]",
+      ["tmp_path_factory", "tmp_path", "request", "read"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_only_committed_wal_content_reaches_each_new_copy",
+      ["tmp_path_factory", "source", "tmp_path", "request"],
+      ["pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[None]",
+      ["tmp_path_factory", "content", "tmp_path", "request"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[]",
+      ["tmp_path_factory", "content", "tmp_path", "request"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[invalid SQLite source]",
+      ["tmp_path_factory", "content", "tmp_path", "request"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[]",
+      ["tmp_path_factory", "source", "tmp_path", "request", "suffix"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-wal]",
+      ["tmp_path_factory", "source", "tmp_path", "request", "suffix"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-shm]",
+      ["tmp_path_factory", "source", "tmp_path", "request", "suffix"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-journal]",
+      ["tmp_path_factory", "source", "tmp_path", "request", "suffix"],
+      ["parametrize", "pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_refuses_aliases_of_the_original_database",
+      ["tmp_path_factory", "source", "tmp_path", "request"],
+      ["pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_interrupted_reservation_is_preserved_and_fresh_retry_is_independent",
+      ["tmp_path_factory", "source", "tmp_path", "request", "monkeypatch"],
+      ["pr_critical"]
+    ],
+    [
+      "tests/infrastructure/test_storage_fault_copy.py::test_only_one_concurrent_copy_can_reserve_a_target",
+      ["tmp_path_factory", "source", "tmp_path", "request"],
+      ["pr_critical"]
+    ]
+  ],
+  "phases": [
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Saved#2.db]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.08181716800027061
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Saved#2.db]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.05369231199983915
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Saved#2.db]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00012987600166525226
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Run%20copy.db]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0005811270002595847
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Run%20copy.db]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.10047965199919418
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[Run%20copy.db]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0002105170005961554
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[P\\u0159\\xedli\\u0161 #50%25.db]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0007885899995017098
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[P\\u0159\\xedli\\u0161 #50%25.db]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.08400552700004482
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_reader_does_not_truncate_or_decode_the_filename[P\\u0159\\xedli\\u0161 #50%25.db]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00017134900008386467
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[integrity]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0006979429999773856
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[integrity]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.11434154600101465
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[integrity]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0001882739998109173
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[logical_dump]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0005824979998578783
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[logical_dump]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.097049619000245
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_paths.py::test_missing_and_corrupt_inputs_cannot_pass_as_empty_or_healthy_siblings[logical_dump]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00013223899986769538
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_committed_wal_content_reaches_each_new_copy",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.18243085100039025
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_committed_wal_content_reaches_each_new_copy",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.3948759880004218
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_committed_wal_content_reaches_each_new_copy",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00012620000052265823
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[None]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.000511340998855303
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[None]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00024052300068433397
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[None]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 6.077100078982767e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0003824360010185046
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0005356980000215117
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 6.486799975391477e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[invalid SQLite source]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.07677900900125678
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[invalid SQLite source]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0005319029987731483
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_missing_empty_or_broken_origin_is_not_created_or_published[invalid SQLite source]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 7.997099964995869e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.13935011200010194
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0006035599999449914
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 8.383600106753875e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-wal]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.10058329599996796
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-wal]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0005405049996625166
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-wal]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 8.17340005596634e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-shm]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.10283251100008783
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-shm]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0006991940008447273
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-shm]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0001018130005832063
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-journal]",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.08823226100139436
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-journal]",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0007022889985819347
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_existing_evidence_is_never_replaced[-journal]",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.00010100300096382853
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_refuses_aliases_of_the_original_database",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.09498675800023193
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_refuses_aliases_of_the_original_database",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0008043830002861796
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_refuses_aliases_of_the_original_database",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 8.344500020029955e-05
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_interrupted_reservation_is_preserved_and_fresh_retry_is_independent",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.3070044020005298
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_interrupted_reservation_is_preserved_and_fresh_retry_is_independent",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.10305597700062208
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_interrupted_reservation_is_preserved_and_fresh_retry_is_independent",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0002212939998571528
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_one_concurrent_copy_can_reserve_a_target",
+      "phase": "setup",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.09038161199896422
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_one_concurrent_copy_can_reserve_a_target",
+      "phase": "call",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.11566118600057962
+    },
+    {
+      "node": "tests/infrastructure/test_storage_fault_copy.py::test_only_one_concurrent_copy_can_reserve_a_target",
+      "phase": "teardown",
+      "status": "passed",
+      "xfail": false,
+      "seconds": 0.0003442090001044562
+    }
+  ],
+  "nonpass": [],
+  "pin": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f",
+  "tree": "b058654661c5e39aeede61674849f77ada8ae6fd",
+  "intent": "Isolated component tests for the separate unsealed path experiment. No W6 or whole-suite acceptance on this pin.",
+  "sparse_checkout": ["src", "tests"],
+  "command": ["tests/infrastructure/test_storage_fault_paths.py", "tests/infrastructure/test_storage_fault_copy.py"],
+  "python": "3.11.16",
+  "pytest": "9.2.0",
+  "sqlite": "3.53.1",
+  "affinity": [4],
+  "nice": 10,
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "terminal_pytest_s": 6.07,
+  "extra_checks": 11,
+  "same_literal_checks": 5,
+  "delivery": "Separate unactivated experiment. The seven directly calling original modules need new acceptance at this revision. W6 seal observations and this component-only pass do not provide it."
+}

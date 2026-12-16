@@ -1,0 +1,401 @@
+{
+  "schema": "suite22.checkpoint.static.v1",
+  "module": "tests/api/test_checkpoint_decode_cpu_reuse.py",
+  "method": "Independent read-only review of Git blobs, Python syntax trees, prior pinned fixture and marker records, workflow commands and installed pytest source. No candidate collection, test execution or timing in this review.",
+  "pins": {
+    "baseline": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "sha256": "8bf4c2a8e74f727402c26bb8cfbd9e00366248af86350f385ba9499ed63fab94",
+      "blob": "b51f91948476b4832ee713c5f82d72c8ae101853"
+    },
+    "first": {
+      "sha": "b17926b7009b2e1118cca9cf9220b1e2f905ec24",
+      "tree": "5c72b15106f396051479b923305a38c5a3afc844",
+      "sha256": "75aac2fc0d98dc40ff81cf4e94ab539e0228c4d9a74d680cc6650d20c7df1cdb",
+      "blob": "492912f9f4cdd77ca2f4fa302994b20e93a33ca5"
+    },
+    "reviewed": {
+      "sha": "792868aa3503c96fe6716edf908b4335ca61e002",
+      "tree": "c83deac17e1bd753f5acbd5815448fa1bccf09d2",
+      "sha256": "b81db2f94aacbcea06a54c5cc8e44f1e8dc61faf3d3bc57c9d742390b01064a0",
+      "blob": "3856f7e83667ba9674ef1e4aadf4c139d6db117b"
+    }
+  },
+  "decision": {
+    "status": "No static blocker under stable input and ordinary process-isolated pytest. Retain every smoke contract.",
+    "conditions": [
+      "Require independently collected same ordered IDs, identical UTF-8 payload digests across matched successful producers, unchanged rejection and hash outcomes, plus isolated failure and order probes.",
+      "Timing is a local component or manual-suite opportunity. This module has zero expected critical shard executions at these pins. No PR runner-minute saving follows from this audit."
+    ]
+  },
+  "static_comparison": {
+    "changed_paths": [
+      "tests/api/test_checkpoint_decode_cpu_reuse.py"
+    ],
+    "normalized_ast": {
+      "python": "3.12.14",
+      "exclusions": [
+        "raw_checkpoint",
+        "_build_checkpoint"
+      ],
+      "equal_at_all_three": true,
+      "sha256": "79d5cb5c11aee4641c198e979b8bc57494fe9c53542b54e4376af2b9ed14f676",
+      "method": "Join ast.dump of retained top-level statements without attributes, one per line and no trailing newline, then hash UTF-8. Includes imports, marks, all tests and helpers, parameters and _clean_memo."
+    },
+    "producer": "The original ORM import, copy_database, complete ApiServer block, event minimum and return are identical statements in order after extraction. Both candidates add an exact built-in str check. The second moves only mktemp inside the cleanup boundary.",
+    "assertion_sites": {
+      "baseline": 62,
+      "first": 63,
+      "reviewed": 63,
+      "in_test_definitions": 60,
+      "inside_consumer_definitions": 51,
+      "inside_control_definitions": 9,
+      "meaning": "Counts ast.Assert sites. Calls, loops, parametrization, pytest.raises and helper oracles are separate. The one additional site guards the raw input type."
+    },
+    "direct_raw_name_loads": {
+      "storage.parse_checkpoint_json": 2,
+      "json.loads": 25
+    },
+    "cross_module": "No other fixture customer in the pinned inventory. No import, request by string, or invocation of this test module in tracked tools, scripts, workflows or other tests. The unrelated raw_checkpoint local in calendar_standalone_match_state.py is a component dictionary.",
+    "identities": {
+      "basis": "Original pinned pytest inventory. Expected unchanged after the refactor by syntax comparison. The operator validates actual candidate collection separately.",
+      "source": "docs/diagnostics/test_suite22_overnight/inventory/inventory.json.gz",
+      "uncompressed_sha256": "bf1eddcd238a8de55510f2ab443cc0af10eece740eb69d25850ec7524042b6c2",
+      "encoding": "SHA-256 of compact ASCII JSON arrays of complete ordered node IDs, ensure_ascii=True.",
+      "all_nodes": {
+        "count": 38,
+        "ordered_nodeids_sha256": "f07849d8af4c5c673efcf4d3c44218893c41f1f2256b449e1cd9b6864c7c2b3e"
+      },
+      "fixture_nodes": {
+        "count": 23,
+        "ordered_nodeids_sha256": "f52d3ef93fd514ebed8f3f8cbda033c462d1c985e55ffa3ce6310b314e52306f"
+      },
+      "other_nodes": {
+        "count": 15,
+        "ordered_nodeids_sha256": "c5439df4b6329fcef3533ba8345cd939323d8444590b60f774610b4aee03222e"
+      },
+      "definitions": {
+        "all_tests": 22,
+        "fixture_consumers": 17,
+        "other": 5
+      }
+    },
+    "contract_legend": "Each entry gives baseline and reviewed definition lines, original case count and reviewed raw argument reads. Every read calls json.loads except 190 and 194 which enter parse_checkpoint_json directly. Empty means the fixture is absent.",
+    "contracts": [
+      {
+        "definition": "test_to_json_text_parses_to_the_same_typed_value_as_json_dumps",
+        "lines": [
+          142,
+          156
+        ],
+        "cases": 5,
+        "raw_reads": [],
+        "oracle": "Round-trip scalar types and edge values using both encoders"
+      },
+      {
+        "definition": "test_a_value_the_fast_encoder_cannot_write_takes_the_original_path",
+        "lines": [
+          150,
+          166
+        ],
+        "cases": 1,
+        "raw_reads": [],
+        "oracle": "Surrogate fallback to the original encoder"
+      },
+      {
+        "definition": "test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces",
+        "lines": [
+          157,
+          175
+        ],
+        "cases": 1,
+        "raw_reads": [],
+        "oracle": "Explicit unsupported object boundary and TypeError"
+      },
+      {
+        "definition": "test_decoded_json_parse_equals_the_original_json_dumps_parse",
+        "lines": [
+          167,
+          187
+        ],
+        "cases": 1,
+        "raw_reads": [
+          190,
+          191,
+          194
+        ],
+        "oracle": "Full model equality and independent canonical hash across raw and declared encodings"
+      },
+      {
+        "definition": "test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder",
+        "lines": [
+          179,
+          199
+        ],
+        "cases": 1,
+        "raw_reads": [
+          206
+        ],
+        "oracle": "Forbid fast encoding on undeclared decoded input"
+      },
+      {
+        "definition": "test_invalid_values_are_rejected_identically_by_both_encodings",
+        "lines": [
+          243,
+          265
+        ],
+        "cases": 1,
+        "raw_reads": [
+          266
+        ],
+        "oracle": "Substitute 12 values per picked leaf and compare acceptance or exact error class and message, majority rejected"
+      },
+      {
+        "definition": "test_the_serializer_writes_exactly_the_canonical_json_mode_value",
+        "lines": [
+          256,
+          278
+        ],
+        "cases": 1,
+        "raw_reads": [
+          280
+        ],
+        "oracle": "Root and every event serialize identically to their JSON-mode model dumps"
+      },
+      {
+        "definition": "test_equal_serializer_text_implies_equal_canonical_json_for_loose_values",
+        "lines": [
+          278,
+          300
+        ],
+        "cases": 7,
+        "raw_reads": [],
+        "oracle": "Equal loose serializer text implies equal canonical hashes"
+      },
+      {
+        "definition": "test_a_later_operation_on_an_equal_history_skips_every_event_encoding",
+        "lines": [
+          290,
+          312
+        ],
+        "cases": 1,
+        "raw_reads": [
+          313,
+          316
+        ],
+        "oracle": "Different decodes of equal values save exactly one encoding per event"
+      },
+      {
+        "definition": "test_an_appended_event_encodes_only_the_new_event",
+        "lines": [
+          298,
+          320
+        ],
+        "cases": 1,
+        "raw_reads": [
+          321
+        ],
+        "oracle": "Prefix extension encodes only the new event"
+      },
+      {
+        "definition": "test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history",
+        "lines": [
+          308,
+          330
+        ],
+        "cases": 1,
+        "raw_reads": [
+          334,
+          339,
+          349,
+          352
+        ],
+        "oracle": "Cold collection produces comparison and prefix hashes for full and truncated histories"
+      },
+      {
+        "definition": "test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash",
+        "lines": [
+          334,
+          356
+        ],
+        "cases": 1,
+        "raw_reads": [
+          357
+        ],
+        "oracle": "Truncation, reorder and replacement preserve each variant's own full hash"
+      },
+      {
+        "definition": "test_in_place_mutation_never_poisons_or_borrows_a_remembered_state",
+        "lines": [
+          372,
+          394
+        ],
+        "cases": 2,
+        "raw_reads": [
+          395
+        ],
+        "oracle": "Nested dict mutation cannot poison or borrow state in either warm-up order"
+      },
+      {
+        "definition": "test_unusual_and_ambiguous_identifiers_never_share_a_chain",
+        "lines": [
+          391,
+          413
+        ],
+        "cases": 6,
+        "raw_reads": [
+          414
+        ],
+        "oracle": "Run and branch ownership remain distinct across unusual identifiers"
+      },
+      {
+        "definition": "test_pipe_separated_identifiers_do_not_collide",
+        "lines": [
+          399,
+          421
+        ],
+        "cases": 1,
+        "raw_reads": [
+          422
+        ],
+        "oracle": "Two identifiers with ambiguous concatenation must differ"
+      },
+      {
+        "definition": "test_remembered_states_are_bounded_and_hold_no_model_objects",
+        "lines": [
+          410,
+          432
+        ],
+        "cases": 1,
+        "raw_reads": [
+          435
+        ],
+        "oracle": "Bounded key and state shape checks plus a direct referrer check"
+      },
+      {
+        "definition": "test_outside_a_replay_scope_nothing_is_remembered",
+        "lines": [
+          424,
+          446
+        ],
+        "cases": 1,
+        "raw_reads": [
+          447
+        ],
+        "oracle": "Zero shared entries without a private replay scope"
+      },
+      {
+        "definition": "test_an_unserializable_event_hashes_in_full_without_memo",
+        "lines": [
+          430,
+          452
+        ],
+        "cases": 1,
+        "raw_reads": [
+          459
+        ],
+        "oracle": "A key writer failure falls back to full hashing without remembering state"
+      },
+      {
+        "definition": "test_a_history_grown_by_appended_events_seeds_the_next_operation",
+        "lines": [
+          455,
+          477
+        ],
+        "cases": 1,
+        "raw_reads": [
+          479,
+          483,
+          487
+        ],
+        "oracle": "Incremental prefix growth seeds a separately decoded operation"
+      },
+      {
+        "definition": "test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value",
+        "lines": [
+          469,
+          491
+        ],
+        "cases": 1,
+        "raw_reads": [
+          492,
+          497
+        ],
+        "oracle": "Mutation during chain growth cannot corrupt later mutable or pristine fingerprints"
+      },
+      {
+        "definition": "test_event_keys_never_identify_non_finite_floats_with_each_other_or_none",
+        "lines": [
+          497,
+          519
+        ],
+        "cases": 1,
+        "raw_reads": [],
+        "oracle": "Reject ambiguous event keys and abandon non-finite chains"
+      },
+      {
+        "definition": "test_histories_differing_only_in_non_finite_floats_never_share_a_state",
+        "lines": [
+          531,
+          553
+        ],
+        "cases": 1,
+        "raw_reads": [
+          554,
+          557
+        ],
+        "oracle": "Distinct non-finite values cannot share hashes with each other or the pristine decode"
+      }
+    ]
+  },
+  "selection": {
+    "markers": {
+      "parametrize": 20,
+      "smoke": 38
+    },
+    "roles": [
+      "B",
+      "C"
+    ],
+    "repository_scope": "pyproject.toml:34-41 discovers tests. Explicit module, normal pytest, -m smoke and -m \"not long_season\" include all 38. No skip or pr_critical mark.",
+    "full": ".github/workflows/full-test-suite.yml:6-7,18-33 manual backend-full uses Ubuntu, Python 3.11, editable dev dependencies and pytest --durations=20 -m \"not long_season\".",
+    "fast": ".github/workflows/ci.yml:41-69,97-119,222-228,321-334 matches tests/** in backend and backend_core. Fast CI can collect the file. tools/run_pr_critical_shard.py:206-209 applies -m pr_critical so executes none of these 38.",
+    "explicit": "No direct module target among 60 pinned workflows. test-suite-preflight.yml:38-46,84-85 targets different contracts. prealpha-native-global-slots.yml:16-18,50-51,79-80,102 targets the producer module and its boundaries. Importing its helper here does not cause the reverse dependency. test-suite-selector-audit.yml:57-59 uses collect-only.",
+    "policy": "Already manual during pre-alpha. No selection, release, migration or workflow change. Commands and markers are eligibility evidence only."
+  },
+  "component_scope": {
+    "B": "Shared v13 schema, strict JSON decoder, full canonical hash and value-keyed replay memo. runtime_l2.py:400-403,564-583,658-666 uses parse_checkpoint_json on the rendered checkpoint and verifies the fingerprint. runtime_l5.py:1713-1728 opens L2 during migration.",
+    "C": "The actual producer is the stock SQLite and Admin path via create_app in src/beta_engine/main.py:21-55. Saved v2 is opt-in in infrastructure/db/saved_v2_hooks.py:34-47 and is not required by these tests. The live v13 JSON row is distinct from a Saved storage format.",
+    "boundary": "Gen II files above are under src/beta_engine/experiment_gen2. L5 has its own window decoder and runtime fingerprint at runtime_l5.py:486-506,729-730. No direct L5, K-27, migration, Save-after-next-match, Restore, restart or fork proof. Keep those separate."
+  },
+  "producer_path": [
+    "tests/api/conftest.py:10-50 resolves session prepared_slots. A supplied GLOBAL_SLOT_PREPARED_DATABASE takes precedence. Otherwise GLOBAL_SLOT_CALENDAR defaults to 52, dynamically resolving prepared_slots_w52. Its after-HTTP SQLite backup is hashed before use and at session teardown. Other widths build a private session DB without that extra guard.",
+    "tests/api/test_calendar_global_slots.py:24-80 calls tour setup for two overlapping editions, eight players by default, transitions, draws and Saves. copy_database uses SQLite backup to a private target. No test receives the target path via raw_checkpoint.",
+    "tests/api/test_calendar_tour_flow.py:34-71,93-124 supplies Inspect, expected HEAD and fingerprints, command seed, real Preview and confirmed Execute. next-match is not in the helper retry set. tests/api/test_saved_revision_history_api.py:23-71 starts a real HTTP server, requests shutdown and joins with a timeout.",
+    "src/beta_engine/api/routers/admin_calendar_tour.py:26,38-43,278-302 dispatches to CalendarTourService. application/calendar_tour_service.py:957-961,1490-1494 delegates to application/calendar_global_slot_service.py:139-150,181-211. It selects a remaining match, accepts or checks native inputs and persists the successor.",
+    "Under src/beta_engine, domain/tournaments/calendar_global_slots.py:1271-1312,1324-1349 computes playable matches with deterministic simulation. infrastructure/db/calendar_sporting_checkpoint.py:617-628 checks previous state and owner before updating the fingerprint and payload. infrastructure/db/models.py:1997-2003 maps that payload to Text.",
+    "Reviewed test lines 31-55 produce a private database once per module fixture lifetime, read only the payload, leave the session and server contexts, verify exact str type and at least two JSON events. Strict v13 checks occur in the consumers. No model, connection, server, draft, mutable mapping or list is returned."
+  ],
+  "isolation": [
+    "Both parents of the reviewed module fixture are session scoped. tmp_path_factory.mktemp allocates a unique numbered directory. The old function-scoped tmp_path leaves the consumer closure. Unrelated controls do not trigger construction. Workers and pytest processes cannot share a Python string or memo. Re-entering the module after teardown can build again.",
+    "Installed pytest 9.2.0 source in _pytest/fixtures.py:1215-1311,1384-1417 caches a fixture result or setup exception per active scope and parameter. runner.py:551-577 tears down beyond the shared collector chain. A failed module setup can error all remaining customers instead of retrying per case. This loses retry opportunities and never supplies a successful stale result.",
+    "Baseline function autouse _clean_memo surrounds producer and case. In the reviewed version module setup precedes function fixtures. Lines 35-40 clear the process memo before mktemp and again in finally, even on copy, HTTP, ORM or validation failure. Unchanged lines 58-62 clear before and after each case, including on assertion failure under normal pytest teardown. The first candidate left mktemp outside that boundary.",
+    "Each of 17 consumer functions calls json.loads at least once. The additional raw parser calls also decode JSON. Under src/beta_engine, infrastructure/db/calendar_sporting_checkpoint.py:107-187 uses no caller-supplied proven span or parsed-part cache here, validates declared bodies and constructs fresh typed values. No reader keys on the identity of the outer string.",
+    "Lines 229-272 clone each invalid body, cap leaf choices by type and require equal acceptance or exact errors. Lines 393-407,491-516,553-564 mutate local nested objects only. Intra-test sharing by model_copy and warm-up order is unchanged. Changed raw key order could change the chosen leaves, so compare byte digests before normalization.",
+    "domain/tournaments/checkpoint_prefix_memo.py:55-135 holds a locked process-global LRU of copied hash states keyed by head and serialized current event values. domain/tournaments/calendar_global_slots.py:91-142,145-295,836-851 and domain/replay_scope.py:20-30 also use operation-local context variables with token resets. Independent canonical_hash in domain/run_packages.py:17-22 serializes sorted JSON.",
+    "The hook in lines 87-130 explicitly undoes encoding counters before hashing the oracle. Other patches use the function monkeypatch fixture, whose finalizer calls undo in _pytest/monkeypatch.py:36-62. A case failure does not deliberately retain counters, a modified MAX_STATES, a broken key writer or a forbidden encoder."
+  ],
+  "residual_risks": [
+    "A 23-to-1 producer count holds for a single successful contiguous module execution. The number of independent server starts and opportunities to observe intermittent producer nondeterminism falls. No consumer asserts repeated producer creation or compares producers. Keep direct HTTP, restart and persistence coverage elsewhere.",
+    "Equal input assumes a stable seed, environment, dependencies and deterministic producer. Unchecked external source changes during execution could have produced different per-case values before. W52 teardown protects the main file, without proving WAL stability or preventing transient changes. Supplied and non-default sources have no such fixture digest. A malformed but plausible valid v13 history needs an independent digest or provenance check.",
+    "An upstream prepared_slots failure occurs before raw_checkpoint and _clean_memo at both pins. Forced process death, leaked threads and simultaneous same-process execution fall outside ordinary fixture cleanup. ApiServer joins with a timeout and lacks an explicit alive check. Use process-level parallelism with isolated pytest roots.",
+    "tmp_path_factory retains the target under pytest session policy. Per-test successful tmp_path deletion for a custom failed-only policy no longer applies to this target. No credentials or external data are required."
+  ],
+  "suggested_probes": [
+    "Compare all producer byte digests, event counts and selected leaf paths on one unchanged seed. Exercise the first consumer alone, reverse order, separate workers and failure followed by a fresh process.",
+    "Seed the memo before allocation, then inject allocation failure and separately fail after real Execute. Check the original exception, zero leaked memo entries, blocked consumers and untouched source.",
+    "Fail one case after nested mutation and after patching an encoder. Verify the following case sees pristine decoded values, restored hooks and a cold prefix memo.",
+    "Corrupt a private copy or truncate the stored JSON. Exercise the undeclared encoder boundary and an incorrect remembered state. Confirm assertion failures on both pins. Keep mutants outside candidate commits."
+  ]
+}

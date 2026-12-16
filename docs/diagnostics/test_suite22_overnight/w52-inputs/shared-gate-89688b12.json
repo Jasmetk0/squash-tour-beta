@@ -1,0 +1,300 @@
+{
+  "pin": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+  "control": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
+  "scope": "Independent targeted rerun. No product fixtures, application servers, Git changes, remote Actions or acceptance credit.",
+  "static": {
+    "gate": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+    "control": "8abc3d231b1283f7b1c0fbaa0b7a0988537b72a9",
+    "changed": [
+      ".github/workflows/prealpha-w52-shared-input.yml",
+      "tests/tools/test_w52_inputs.py",
+      "tools/run_w52_inputs.py"
+    ],
+    "hashes": {
+      ".github/workflows/prealpha-w52-shared-input.yml": "da3350855fe56994a9ed9e3bca2891885cc0e7754e0594fcbeb818ff8d224a19",
+      "tools/run_w52_inputs.py": "4363ddee31903f8ea614ac5ef60942b1c4c44c4b3c53ce998c08b53265cd0634",
+      "tests/tools/test_w52_inputs.py": "f6e1bc9fdab815e1bca6cb07ed894db7a459d39c7e114175ded5f0ac6add9f3a"
+    },
+    "new_paths": [
+      ".github/workflows/prealpha-w52-shared-input.yml",
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "tests/conftest.py",
+      "tests/api/conftest.py",
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_calendar_tour_flow.py",
+      "tests/api/test_saved_revision_history_api.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/api/test_native_long_run_cold_lineage.py",
+      "config/world_packages/official_fax_world/**",
+      "pyproject.toml",
+      "tests/__init__.py",
+      "tests/api/test_admin_player_health_api.py",
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_health_edit.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_sporting_week_flow.py",
+      "tests/api/test_calendar_standalone_match_flow.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/application/test_run_package_review_acceptance.py",
+      "tests/support/__init__.py",
+      "tests/support/fax_reference.py",
+      "tests/support/sqlite_seed.py",
+      "tests/tools/test_w52_inputs.py",
+      "tools/pytest_telemetry.py",
+      "tools/run_w52_inputs.py",
+      "tools/w52_inputs.json"
+    ],
+    "prior_paths": 14,
+    "additional": [
+      "config/world_packages/official_fax_world/**",
+      "pyproject.toml",
+      "tests/__init__.py",
+      "tests/api/test_admin_player_health_api.py",
+      "tests/api/test_calendar_continuation_flow.py",
+      "tests/api/test_calendar_health_edit.py",
+      "tests/api/test_calendar_initial_health.py",
+      "tests/api/test_calendar_initial_world_adoption.py",
+      "tests/api/test_calendar_opening_knockout_flow.py",
+      "tests/api/test_calendar_population_sporting_checkpoint.py",
+      "tests/api/test_calendar_sporting_week_flow.py",
+      "tests/api/test_calendar_standalone_match_flow.py",
+      "tests/api/test_player_generation_calendar_gate.py",
+      "tests/application/test_run_package_review_acceptance.py",
+      "tests/support/__init__.py",
+      "tests/support/fax_reference.py"
+    ],
+    "base_window": [
+      "4e6302193bfb4e8f941a710c7697f3d24f164e0e",
+      "642e209574408af660c8c44713e6e6133812aad9"
+    ],
+    "first_parent_count": 118,
+    "history": [
+      {
+        "sha": "06bcb815e43df68669be72341384c38d4a766973",
+        "prior": true,
+        "paths": [
+          "tests/api/conftest.py",
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "readers": true
+      },
+      {
+        "sha": "8af660dc84e038ca1c6bc24539509993af376b90",
+        "prior": true,
+        "paths": [
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "readers": true
+      },
+      {
+        "sha": "a9595695f3a98dc100bee836e27c6d9f46cec580",
+        "prior": true,
+        "paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "readers": false
+      },
+      {
+        "sha": "6dc89a36c2095227fc7656a22fc789dd911feee4",
+        "prior": true,
+        "paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "readers": true
+      },
+      {
+        "sha": "f2733022c82c5c77677995f6119bcb2aac072c7b",
+        "prior": true,
+        "paths": [
+          "tests/api/test_checkpoint_decode_cpu_reuse.py"
+        ],
+        "readers": true
+      },
+      {
+        "sha": "048a4f50b0675b8a787eb81ef106f70e6cc9b389",
+        "prior": true,
+        "paths": [
+          "tests/api/test_calendar_global_slots.py"
+        ],
+        "readers": false
+      },
+      {
+        "sha": "86ff6924eb311894cb69a9bc6af8d9c4abcc60e8",
+        "prior": true,
+        "paths": [
+          "tests/conftest.py"
+        ],
+        "readers": false
+      },
+      {
+        "sha": "8b3d82421865dd508b99688b03926dd210caa303",
+        "prior": true,
+        "paths": [
+          "tools/pytest_telemetry.py"
+        ],
+        "readers": false
+      },
+      {
+        "sha": "e2389f0f452f3f8d283cc073241eac3572dd8709",
+        "prior": true,
+        "paths": [
+          "tests/api/conftest.py"
+        ],
+        "readers": false
+      },
+      {
+        "sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "prior": true,
+        "paths": [
+          "tests/api/conftest.py"
+        ],
+        "readers": false
+      }
+    ],
+    "possible_hits": 10,
+    "overlap": 4,
+    "prior_hits": 10,
+    "prior_overlap": 4,
+    "unchanged": [
+      "tools/w52_inputs.json",
+      "tools/pytest_telemetry.py",
+      "tests/api/test_native_long_run_cold_lineage.py",
+      "tests/api/test_checkpoint_decode_cpu_reuse.py",
+      "tests/api/conftest.py",
+      "tests/support/sqlite_seed.py",
+      ".github/workflows/claude-native-readers-acceptance.yml",
+      "src/beta_engine/infrastructure/db/saved_v2_hooks.py",
+      ".github/requirements/fast-ci-linux.lock.txt"
+    ]
+  },
+  "old_evidence": {
+    "source": "7d259b62a2919c5094102ea32b325128e12c59f8",
+    "events_sha256": "ff2f672afa232dd27e3d7520055f78463c1a8082875f1e69209f2b3885c03583",
+    "retained_collection_digest": "5e8e996875c434467623ebf8bdfdbc3b5cc27771c3dd837e74f93bb5b5729f46",
+    "roster_equal": true,
+    "archived_yaml": "d8a6ef55f09eabab6d1de0189c7be9b75178580656831771a5dbbef047d3bfa6",
+    "current_yaml": "da3350855fe56994a9ed9e3bca2891885cc0e7754e0594fcbeb818ff8d224a19",
+    "replay_exit": 0
+  },
+  "synthetic_roles_sha256": "0c46d433aa285805e491b3f8295e6169a8160a17b153710d68a20832af8f39d5",
+  "checks": {
+    "normal": {
+      "exit": 0,
+      "passed": 53,
+      "failures": []
+    },
+    "forced_flags": {
+      "exit": 0,
+      "passed": 53,
+      "failures": []
+    }
+  },
+  "cases": {
+    "healthy": {
+      "exit": 0,
+      "wrote_events": true,
+      "passed_calls": 46,
+      "observed_storage_override": false,
+      "reason": []
+    },
+    "forced_runxfail": {
+      "exit": 1,
+      "wrote_events": false,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "W52 cannot inherit pytest overrides"
+      ]
+    },
+    "late_storage_override": {
+      "exit": 3,
+      "wrote_events": true,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "A default W52 run must prepare its own input"
+      ]
+    },
+    "pre_fixture_storage_override": {
+      "exit": 1,
+      "wrote_events": true,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "A default W52 run must prepare its own input"
+      ]
+    },
+    "config_runxfail": {
+      "exit": 3,
+      "wrote_events": true,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "W52 cannot suppress xfail results"
+      ]
+    },
+    "additional_long_mark": {
+      "exit": 3,
+      "wrote_events": true,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "Review changed scope"
+      ]
+    },
+    "additional_critical_mark": {
+      "exit": 3,
+      "wrote_events": true,
+      "passed_calls": 0,
+      "observed_storage_override": false,
+      "reason": [
+        "Review changed scope"
+      ]
+    },
+    "post_run_env": {
+      "exit": 1,
+      "wrote_events": true,
+      "passed_calls": 46,
+      "observed_storage_override": false,
+      "reason": [
+        "A default W52 run must prepare its own input"
+      ]
+    }
+  },
+  "cpu_s": 4.2492,
+  "method": {
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "affinity": [
+      4
+    ],
+    "nice": 14,
+    "script_sha256": "ee74626bfcfa4a1a1751ac228c76c32cb80f218030949ab024c4e58b4ae94878",
+    "history": "Read pull_request paths using BaseLoader. Computed first-parent matches with git log using the new paths and per-parent git diff --name-only --no-renames. Compared readers paths by segment and matched prior hits against retained trigger commit IDs. Excludes the left endpoint.",
+    "checks": "In a disposable copy using pinned workflow, telemetry, tests, pyproject, runner and original roster, run python -B -m pytest -o addopts= -q --maxfail=1 tests/tools/test_w52_inputs.py with plugin autoload disabled. Repeat with PYTEST_ADDOPTS=--runxfail on the outer test harness. These are unit checks, not the launcher.",
+    "old_evidence": "Compared decompressed retained events against the archive digest and replayed verify_run against the original roster before introducing any synthetic items.",
+    "cases": "One fresh python -B -m tools.run_w52_inputs invocation per case. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1. Synthetic 46 smoke nodes substitute names retaining both module paths, order and roster roles. Session prepared_slots requests prepared_slots_w52 dynamically, module checkpoint fixture, function raw and autouse memo fixtures. Dummy objects only. A producer sentinel records whether the synthetic producer ever saw a storage override.",
+    "faults": {
+      "forced_runxfail": "PYTEST_ADDOPTS=--runxfail with one strict xfail that would pass.",
+      "config_runxfail": "Root pytest_configure sets config.option.runxfail with the same strict xfail.",
+      "late_storage_override": "Root conftest import sets BETA_ENGINE_NEW_RUN_SAVED_STORAGE to saved_v2.",
+      "pre_fixture_storage_override": "tryfirst pytest_runtest_setup sets the same storage override. Teardown removes it.",
+      "additional_long_mark": "First smoke item also gets long_season.",
+      "additional_critical_mark": "First smoke item also gets pr_critical.",
+      "post_run_env": "Root pytest_sessionfinish sets GLOBAL_SLOT_CALENDAR to 6."
+    }
+  },
+  "findings": [
+    "All 14 prior paths retained. Added 16, including indirect test providers and the reference package. No additional historical hit in this 118-commit window. Ten possible hits, four readers overlaps.",
+    "Late storage contamination and inherited --runxfail bypasses identified at the control pin both rejected. Neither simulated storage override reached the synthetic producer. All seven fault runs failed closed.",
+    "The launcher rejected a contaminated final environment even after 46 passing calls. Events alone do not prove a successful invocation."
+  ],
+  "limits": [
+    "A match estimates path relevance only. No draft-state, GitHub diff limit, runner cost or hosted trigger inference.",
+    "The archive at this source pin describes 7d259b62 and an earlier workflow hash. Replaying the archived events only demonstrates format compatibility. No real acceptance or checkout evidence is transferred across pins.",
+    "Synthetic cases exercise launcher boundaries, not all transient writes inside fixture bodies, concurrent jobs, storage integrity or application code. CPU seconds cover this diagnostic only."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "implementation": "222deba80b3c2a6de0cc448fb7604556c98b602b32ac3829f1b0388e94e5c944",
+  "seed_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+  "seed_bytes": 25632768,
+  "sqlite": "3.53.1",
+  "result": {
+    "path_baseline": {
+      "equal_control_sha256": false,
+      "version": 122,
+      "head_and_lineage_unchanged": true
+    },
+    "path_fallback": {
+      "equal_control_sha256": false,
+      "version": 122,
+      "head_and_lineage_unchanged": true
+    },
+    "frozen_slots": {
+      "equal_control_sha256": true,
+      "version": 0,
+      "head_and_lineage_unchanged": true
+    },
+    "frozen_full": {
+      "equal_control_sha256": true,
+      "version": 0,
+      "head_and_lineage_unchanged": true
+    }
+  },
+  "guard": {
+    "open_wal_bytes": 4152,
+    "wrong_head_rejected": true,
+    "input_file_unchanged": true,
+    "original_never_opened_in_sqlite": true
+  },
+  "seed": {
+    "head": "saved-revision-242112b979e847f49cd710bc046a9b93",
+    "count": 13,
+    "revision_id_parent_hash_sha256": "2ebb831ee30a704cbbba8c5f9cc145c2f1a8a32b3704f829f5782da7cf399e50",
+    "version": 0,
+    "journal_mode": "wal"
+  },
+  "control_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0",
+  "frozen_sha256": "2609504e48c45db77553811e2123c5999fd981a531c8b7a17e222bdaf984abc0"
+}

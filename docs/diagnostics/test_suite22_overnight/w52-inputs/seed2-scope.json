@@ -1,0 +1,767 @@
+{
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "baseline_list_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+  "method": "Independent pytest collection with two explicit request.getfixturevalue branches resolved by exact parameter IDs. AST bodies compared under the candidate, excluding only two new guarded dispatch blocks and the W52 fixture. Does not execute those tests.",
+  "cases_default_w52": 94,
+  "critical_cases": 5,
+  "module_count": 14,
+  "counts": {
+    "resolved": 90,
+    "migration": 1,
+    "variant": 1,
+    "storage": 2
+  },
+  "unchanged_fixture_bodies": [
+    "prepared_slots",
+    "prepared_slots_v2",
+    "storage_fault_seed"
+  ],
+  "compatibility": {
+    "projection2195": {
+      "commit": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "overlapping_paths": []
+    },
+    "w2_guard": {
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "overlapping_paths": [
+        "tests/api/conftest.py"
+      ],
+      "patch_applies_without_overlap": true
+    },
+    "gen2_additive": {
+      "commit": "618a03c6816a942c348f7145e0d8f4d11199274a",
+      "overlapping_paths": []
+    },
+    "postsave_guard": {
+      "commit": "451e0a21614993859cff9f39b21d26692554fbdd",
+      "overlapping_paths": []
+    }
+  },
+  "modules": {
+    "tests/api/test_calendar_global_slots.py": {
+      "count": 26,
+      "critical": 3,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          95,
+          "copy_database"
+        ],
+        [
+          154,
+          "copy_database"
+        ],
+        [
+          354,
+          "copy_database"
+        ],
+        [
+          401,
+          "copy_database"
+        ],
+        [
+          455,
+          "copy_database"
+        ],
+        [
+          571,
+          "copy_database"
+        ],
+        [
+          671,
+          "copy_database"
+        ],
+        [
+          726,
+          "copy_database"
+        ],
+        [
+          777,
+          "copy_database"
+        ],
+        [
+          880,
+          "copy_database"
+        ],
+        [
+          973,
+          "copy_database"
+        ],
+        [
+          1018,
+          "copy_database"
+        ],
+        [
+          1078,
+          "copy_database"
+        ],
+        [
+          1133,
+          "copy_database"
+        ],
+        [
+          1260,
+          "copy_database"
+        ],
+        [
+          1282,
+          "copy_database"
+        ],
+        [
+          1399,
+          "copy_database"
+        ],
+        [
+          1466,
+          "copy_database"
+        ],
+        [
+          1517,
+          "copy_database"
+        ],
+        [
+          1563,
+          "copy_database"
+        ],
+        [
+          1650,
+          "copy_database"
+        ]
+      ],
+      "projection_import": true
+    },
+    "tests/api/test_calendar_global_slots_boundaries.py": {
+      "count": 1,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          42,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py": {
+      "count": 10,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          134,
+          "copy_database"
+        ],
+        [
+          166,
+          "copy_database"
+        ],
+        [
+          265,
+          "copy_database"
+        ],
+        [
+          302,
+          "copy_database"
+        ],
+        [
+          317,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": {
+      "count": 23,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          36,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_gen2_closed_editions.py": {
+      "count": 1,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          74,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_gen2_internal.py": {
+      "count": 2,
+      "critical": 1,
+      "via": [
+        "migration",
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          66,
+          "unpack->copy_database"
+        ],
+        [
+          247,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_full_simulation_appended_slot.py": {
+      "count": 3,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          48,
+          "_copy"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py": {
+      "count": 4,
+      "critical": 0,
+      "via": [
+        "resolved",
+        "variant"
+      ],
+      "slot_references": [
+        [
+          181,
+          "_copy"
+        ],
+        [
+          188,
+          "variant=global->global_slot_source->_copy"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py": {
+      "count": 8,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          26,
+          "copy_database"
+        ],
+        [
+          73,
+          "cold_repository"
+        ],
+        [
+          83,
+          "cold_repository"
+        ],
+        [
+          89,
+          "cold_repository"
+        ],
+        [
+          117,
+          "copy_database"
+        ],
+        [
+          141,
+          "copy_database"
+        ],
+        [
+          178,
+          "copy_database"
+        ],
+        [
+          219,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py": {
+      "count": 9,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          59,
+          "cold_repository"
+        ],
+        [
+          64,
+          "cold_repository"
+        ],
+        [
+          115,
+          "cold_repository"
+        ],
+        [
+          132,
+          "cold_repository"
+        ],
+        [
+          182,
+          "cold_repository"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_week_transition_performance.py": {
+      "count": 3,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          23,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_native_working_checkpoint_fingerprint.py": {
+      "count": 1,
+      "critical": 1,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          17,
+          "copy_database"
+        ]
+      ],
+      "projection_import": false
+    },
+    "tests/api/test_save_committed_oversize_text.py": {
+      "count": 2,
+      "critical": 0,
+      "via": [
+        "storage"
+      ],
+      "slot_references": [
+        [
+          52,
+          "request.getfixturevalue(storage)->_arm->copy_database"
+        ]
+      ],
+      "projection_import": true
+    },
+    "tests/api/test_saved_v2_cold_direct_text_reads.py": {
+      "count": 1,
+      "critical": 0,
+      "via": [
+        "resolved"
+      ],
+      "slot_references": [
+        [
+          138,
+          "cold"
+        ]
+      ],
+      "projection_import": false
+    }
+  },
+  "cases": {
+    "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component": {
+      "via": "resolved",
+      "critical": true
+    },
+    "tests/api/test_calendar_global_slots.py::test_global_save_verifies_actual_append_before_install_and_rejects_changed_ancestor": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[canonical]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[private-mutation]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_origin_projection_seeding_binds_complete_current_raw_payload[noncanonical-encoding]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_verified_working_health_reuses_only_the_complete_unchanged_history": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_incremental_checkpoint_hash_is_the_original_full_canonical_hash": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_replayed_tour_value_is_private_and_bound_to_complete_actual_state": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_version_directed_global_decode_preserves_strict_union_validation": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_global_draft_read_projects_only_verified_run_and_falls_back_on_changed_bytes": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_metadata_only_global_history_keeps_payload_until_physical_gates_finish": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_real_overlapping_slots_save_restart_and_points": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_batch_matches_reverse_order_save_and_engine_free_reads": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_partial_source_public_fork_is_independent": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_full_simulation_uses_slot_children_and_frozen_target": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_retry_concurrent_stale_rollback_and_rehashed_slot": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_restore_partial_slot_retains_accepted_result_and_exact_retry": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_same_player_collision_blocks_only_affected_matches": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_execution_inspection_uses_independent_postwrite_context_and_atomic_retry[projection]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_execution_inspection_uses_independent_postwrite_context_and_atomic_retry[coupled-write]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_confirmed_save_projection_binds_the_entire_actual_payload[False]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_confirmed_save_projection_binds_the_entire_actual_payload[True]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_save_projection_declines_external_sources_calendar_and_completed_seasons": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_cached_native_final_replay_keeps_actual_sources_engine_and_read_only_boundary": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]": {
+      "via": "resolved",
+      "critical": true
+    },
+    "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]": {
+      "via": "resolved",
+      "critical": true
+    },
+    "tests/api/test_calendar_global_slots_boundaries.py::test_global_slots_all_weeks_and_actual_season_boundary": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_appended_slots_equal_the_full_postwrite_context_and_survive_restart[False]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_appended_slots_equal_the_full_postwrite_context_and_survive_restart[True]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_next_reader_and_save_reuse_the_recorded_replay_without_matchengine": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_unproven_or_corrupt_write_falls_back_and_rolls_back[earlier-event]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_unproven_or_corrupt_write_falls_back_and_rolls_back[appended-event]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_unproven_or_corrupt_write_falls_back_and_rolls_back[foreign-owner]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_unproven_or_corrupt_write_falls_back_and_rolls_back[stale-fingerprint]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_unproven_or_corrupt_write_falls_back_and_rolls_back[unrelated-row]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_benign_unrelated_write_uses_the_full_context_which_still_accepts": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_calendar_tour_appended_slot_verification.py::test_replaced_partial_slot_and_other_actions_keep_the_full_context": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_the_serializer_writes_exactly_the_canonical_json_mode_value": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_later_operation_on_an_equal_history_skips_every_event_encoding": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_appended_event_encodes_only_the_new_event": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[True]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_in_place_mutation_never_poisons_or_borrows_a_remembered_state[False]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a|b-c]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[a-b|c]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[-x]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[\\xe9\\U0001f600-\"\\\\]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run\\x00-branch\\n]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_unusual_and_ambiguous_identifiers_never_share_a_chain[run_id5-y]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_pipe_separated_identifiers_do_not_collide": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_remembered_states_are_bounded_and_hold_no_model_objects": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_outside_a_replay_scope_nothing_is_remembered": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_an_unserializable_event_hashes_in_full_without_memo": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_a_history_grown_by_appended_events_seeds_the_next_operation": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_checkpoint_decode_cpu_reuse.py::test_histories_differing_only_in_non_finite_floats_never_share_a_state": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_gen2_closed_editions.py::test_closed_editions_survive_publication_save_and_restart": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_gen2_internal.py::test_internal_gen2_migration_play_replay_and_gen1_fallback": {
+      "via": "migration",
+      "critical": false
+    },
+    "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped": {
+      "via": "resolved",
+      "critical": true
+    },
+    "tests/api/test_native_full_simulation_appended_slot.py::test_worker_appended_slots_equal_the_complete_context_through_saves_and_restart": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_appended_slot.py::test_corrupt_worker_append_uses_the_complete_context_and_rolls_back": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_appended_slot.py::test_mutated_private_prefix_is_rejected_by_the_complete_hash": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py::test_prepared_step_equals_original_path_bytes_with_half_the_authentication[global]": {
+      "via": "variant",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py::test_native_context_reuses_the_current_checkpoint_fingerprint": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py::test_original_progress_reuses_only_exact_tour_and_receipt_inputs": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_full_simulation_prepared_step.py::test_task_poll_uses_only_exact_checkpoint_bytes_after_worker_save": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_cold_lineage_is_flat_and_identical_to_the_original_order": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[cold]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[after_successful_read]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[extension_revision]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[old_ancestor]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_extension_revision_is_fully_validated_by_the_next_read": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_cold_read_after_extension_replays_each_calendar_binding_once": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_cold_lineage.py::test_failed_extension_save_rolls_back_without_promoting_any_proof": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_cold_read_hashes_equal_the_ordinary_re_encoding": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_ranking-True-cold]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_ranking-True-after_warm]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_checkpoint_event-True-cold]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_checkpoint_event-True-after_warm]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_ranking-False-cold]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_changed_canonical_ancestor_is_rejected[change_ranking-False-after_warm]": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_noncanonical_legacy_spelling_keeps_the_ordinary_verdict": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_long_run_text_proofs.py::test_replay_memos_equal_a_fresh_computation_during_a_real_cold_read": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_week_transition_performance.py::test_appended_checkpoint_hash_is_the_full_canonical_hash": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_week_transition_performance.py::test_appended_checkpoint_hash_never_extends_an_unproven_digest": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_week_transition_performance.py::test_appended_checkpoint_hash_falls_back_outside_its_exact_relation": {
+      "via": "resolved",
+      "critical": false
+    },
+    "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash": {
+      "via": "resolved",
+      "critical": true
+    },
+    "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[1024-prepared_slots]": {
+      "via": "storage",
+      "critical": false
+    },
+    "tests/api/test_save_committed_oversize_text.py::test_oversize_decision_from_the_committed_text_keeps_every_byte_and_cache_entry[None-prepared_slots]": {
+      "via": "storage",
+      "critical": false
+    },
+    "tests/api/test_saved_v2_cold_direct_text_reads.py::test_direct_text_declines_and_leaves_the_ordinary_read": {
+      "via": "resolved",
+      "critical": false
+    }
+  }
+}

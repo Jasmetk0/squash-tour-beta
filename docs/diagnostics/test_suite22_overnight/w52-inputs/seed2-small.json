@@ -1,0 +1,67 @@
+{
+  "implementation": "222deba80b3c2a6de0cc448fb7604556c98b602b32ac3829f1b0388e94e5c944",
+  "sqlite": "3.53.1",
+  "faults": {
+    "control": {
+      "accepted": true,
+      "altered": 1,
+      "same_bytes": true,
+      "clone_quick_check": true,
+      "version": 0
+    },
+    "interrupted": {
+      "accepted": false,
+      "altered": 1,
+      "reason": "diagnostic interrupted"
+    },
+    "truncated": {
+      "accepted": false,
+      "altered": 1,
+      "reason": "Shared SQLite seed changed"
+    },
+    "header_damage": {
+      "accepted": false,
+      "altered": 1,
+      "reason": "Shared SQLite seed changed"
+    },
+    "different_valid_pragma": {
+      "accepted": false,
+      "altered": 1,
+      "reason": "Shared SQLite seed changed"
+    }
+  },
+  "aliases": {
+    "same": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "dangling": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "symlink": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "hardlink": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "-wal": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "-shm": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "-journal": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    },
+    "parent_alias": {
+      "accepted": false,
+      "reason": "FileExistsError"
+    }
+  }
+}

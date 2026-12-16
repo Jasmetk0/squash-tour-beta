@@ -1,0 +1,51 @@
+{
+  "source": "Independent W2 neighboring-fixture probe on the original integration revision. The real preparation, health test body and fixture teardown were called directly. No pytest or release result is implied.",
+  "measured_script_sha256": "e8ae0b40e42d0175640ca64f8b5cf260963e42bcc63aa0a773111aaa52a15de6",
+  "raw_json_log_sha256": "ba140264f84d6d40c13350fa3ac3cd31f41e2acb68ac711df04f782f8dd24d5f",
+  "companion_path": "docs/diagnostics/test_suite22_overnight/w2/probe_neighbors.py",
+  "companion_script_sha256": "49e82989db5bdbac09f3a9f329309ed33e0cfff155d077e3a8cee359ec6f7df7",
+  "same_nonimport_ast_and_import_set": true,
+  "receipt": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "diagnostic_only": {
+      "child_peak_kib": 29568,
+      "child_sys_s": 0.029762999999999998,
+      "child_user_s": 0.004265,
+      "self_inblock": 1176,
+      "self_maxrss_kib": 453468,
+      "self_oublock": 1111104,
+      "self_sys_s": 3.295908,
+      "self_user_s": 69.70523,
+      "wall_after_import_s": 93.74668746499992
+    },
+    "mode": "storage",
+    "result": {
+      "id_factory_restored": true,
+      "isolation": {
+        "after_gc_sidecars_bytes": {},
+        "before_writer_sidecars_bytes": {"-shm": 32768, "-wal": 0},
+        "calendar": {"schema_version": "run_calendar.v1", "season_count": 2, "season_start_year_week": 1, "start_year": 2030, "weeks_per_year": 6},
+        "initial_sidecars_bytes": {"-shm": 32768, "-wal": 0},
+        "journal_mode": "wal",
+        "main_bytes": 25505792,
+        "main_sha256_after_close_and_gc": "c83c2482277861370bfae4f930477b5df8fb497971a32fdde1b749b5d1f6b250",
+        "private_write_versions": [121, 0, 0],
+        "saved_revisions": 13,
+        "storage": [],
+        "writer": {
+          "checks": {"clone_user_version": 122, "session_teardown_accepted": true, "storage_health_test_body": "passed"},
+          "main_sha256_before": "e0feba07526cf54c767056c88abfaa13866814584b25b36d1a00e4538379d590",
+          "main_sha256_while_open": "e0feba07526cf54c767056c88abfaa13866814584b25b36d1a00e4538379d590",
+          "new_clone_quick_check": "ok",
+          "new_clone_user_version": 122,
+          "previous_clone_user_version": 0,
+          "sidecars_bytes": {"-shm": 32768, "-wal": 4152}
+        }
+      },
+      "preparation": "Real HTTP ready(server, 6), fixed identity sequence, VACUUM copy.",
+      "v1_override": "A supplied W6 path takes precedence over GLOBAL_SLOT_CALENDAR=80.",
+      "wrong_v2_override": "W6 v1 accepted by fixture. The explicit lineage test rejected it with SavedV2IntegrityError."
+    },
+    "sqlite": "3.53.1"
+  }
+}

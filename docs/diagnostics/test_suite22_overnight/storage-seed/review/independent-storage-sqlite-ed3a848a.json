@@ -1,0 +1,196 @@
+{
+  "base": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+  "candidate": "ed3a848ab34eb67b75cd1698b12b87c5e7cb152f",
+  "sqlite": "3.53.1",
+  "source_sha256": {
+    "tests/support/storage_faults.py": "d34de184f589da0e1cffd752282b57a82ad715bdd27e7feaeba73f8e261dd334",
+    "tests/support/sqlite_reader.py": "d4256b85a115121a06f6ee9e0bfaedca445d034935a4721c2e7fe140729e8910",
+    "tests/support/sqlite_seed.py": "222deba80b3c2a6de0cc448fb7604556c98b602b32ac3829f1b0388e94e5c944"
+  },
+  "controls": {
+    "names": [
+      {
+        "literal": "Saved#2.db",
+        "former_dump": {
+          "value": {
+            "evidence": [
+              "(22,)"
+            ]
+          }
+        },
+        "former_corrupt_integrity": {
+          "value": [
+            [
+              "ok"
+            ]
+          ]
+        },
+        "candidate_dump": "11",
+        "candidate_readonly": "SQLITE_READONLY",
+        "closed": true,
+        "missing_and_corrupt_refused": true
+      },
+      {
+        "literal": "Run%20copy.db",
+        "former_dump": {
+          "value": {
+            "evidence": [
+              "(22,)"
+            ]
+          }
+        },
+        "former_corrupt_integrity": {
+          "value": [
+            [
+              "ok"
+            ]
+          ]
+        },
+        "candidate_dump": "11",
+        "candidate_readonly": "SQLITE_READONLY",
+        "closed": true,
+        "missing_and_corrupt_refused": true
+      },
+      {
+        "literal": "Run?2.db",
+        "former_dump": {
+          "value": {
+            "evidence": [
+              "(22,)"
+            ]
+          }
+        },
+        "former_corrupt_integrity": {
+          "value": [
+            [
+              "ok"
+            ]
+          ]
+        },
+        "candidate_dump": "11",
+        "candidate_readonly": "SQLITE_READONLY",
+        "closed": true,
+        "missing_and_corrupt_refused": true
+      },
+      {
+        "literal": "Příliš #50%25.db",
+        "former_dump": {
+          "value": {
+            "evidence": [
+              "(22,)"
+            ]
+          }
+        },
+        "former_corrupt_integrity": {
+          "value": [
+            [
+              "ok"
+            ]
+          ]
+        },
+        "candidate_dump": "11",
+        "candidate_readonly": "SQLITE_READONLY",
+        "closed": true,
+        "missing_and_corrupt_refused": true
+      },
+      {
+        "literal": "A%23Z.db",
+        "former_dump": {
+          "value": {
+            "evidence": [
+              "(22,)"
+            ]
+          }
+        },
+        "former_corrupt_integrity": {
+          "value": [
+            [
+              "ok"
+            ]
+          ]
+        },
+        "candidate_dump": "11",
+        "candidate_readonly": "SQLITE_READONLY",
+        "closed": true,
+        "missing_and_corrupt_refused": true
+      }
+    ],
+    "wal": {
+      "main_bytes": 36864,
+      "wal_bytes": 16512,
+      "sealed_bytes": 36864,
+      "closed_and_in_flight_seals_then_live_after_commit": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "source_main_unchanged": true,
+      "freelist_pages_each": 0,
+      "wrong_head_refused": true
+    },
+    "sealed_rejections": {
+      "truncated": "AssertionError",
+      "mutable": "AssertionError",
+      "stale_target": "FileExistsError",
+      "target_symlink": "FileExistsError",
+      "dangling-wal": "FileExistsError",
+      "dangling-shm": "FileExistsError",
+      "dangling-journal": "FileExistsError",
+      "W52_instead_of_W6": "AssertionError",
+      "unexpected_opt_in": "AssertionError",
+      "changed_environment": "AssertionError"
+    },
+    "post_vacuum_rejection_leaves_private_file": true,
+    "substitution_boundary_same_head_same_calendar": true,
+    "parallel_failed_writer_followed_by_fresh_target": [
+      3,
+      "InterruptedError",
+      1,
+      4
+    ],
+    "unsealed_path_boundary": {
+      "base": {
+        "missing_source": {
+          "value": null
+        },
+        "source_created": true,
+        "target_created": true,
+        "existing_target": {
+          "value": null
+        },
+        "target_value_initial_99_now": 1,
+        "target_symlink": {
+          "value": null
+        },
+        "after_symlink_write": 2
+      },
+      "candidate": {
+        "missing_source": {
+          "rejected": "OperationalError",
+          "sqlite": "SQLITE_CANTOPEN"
+        },
+        "source_created": false,
+        "target_created": false,
+        "existing_target": {
+          "rejected": "FileExistsError",
+          "sqlite": null
+        },
+        "target_value_initial_99_now": 99,
+        "target_symlink": {
+          "rejected": "FileExistsError",
+          "sqlite": null
+        },
+        "after_symlink_write": 99
+      }
+    }
+  }
+}

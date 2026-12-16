@@ -1,6 +1,6 @@
 """Reusable, genuinely produced SQLite input for global-slot acceptance."""
 
-from hashlib import file_digest
+import json
 import os
 from pathlib import Path
 
@@ -10,24 +10,35 @@ import pytest
 @pytest.fixture(scope="session")
 def prepared_slots_w52(tmp_path_factory):
     """One real W52 input and its live view. Migration always requires this setup."""
-    from tests.api.test_calendar_global_slots import copy_database, ready
+    from tests.api.test_calendar_global_slots import ready
     from tests.api.test_calendar_tour_flow import inspect
     from tests.api.test_saved_revision_history_api import ApiServer
+    from tests.support.sqlite_seed import SQLiteSeed, finish_seed_server
 
     root = tmp_path_factory.mktemp("global-slot-w52")
-    live, seed = root / "live.db", root / "seed.db"
-    with ApiServer(database_url=f"sqlite:///{live}") as server:
-        ready(server, 52)
-        before = inspect(server)
-    # Back up after the HTTP flow so the seed includes any committed WAL pages.
-    copy_database(live, seed)
-    with seed.open("rb") as stream:
-        fingerprint = file_digest(stream, "sha256").digest()
-    yield seed, before
-    with seed.open("rb") as stream:
-        assert file_digest(stream, "sha256").digest() == fingerprint, (
-            "A consumer modified the W52 global-slot seed"
-        )
+    live = root / "live.db"
+    server = ApiServer(database_url=f"sqlite:///{live}")
+    try:
+        with server:
+            ready(server, 52)
+            before = inspect(server)
+    finally:
+        # __exit__ is skipped when __enter__ raises during startup.
+        finish_seed_server(server)
+    seed = SQLiteSeed.capture_w52(live, before)
+    fingerprint = seed.digest
+    receipt = json.dumps(before, sort_keys=True, allow_nan=False)
+    if os.environ.get("GITHUB_EVENT_NAME") == "native_global_slots_acceptance":
+        # Retain the prior basetemp evidence. No consumer reads this copy.
+        seed.clone(root / "seed.db")
+    try:
+        yield seed, before
+    finally:
+        if json.dumps(before, sort_keys=True, allow_nan=False) != receipt:
+            raise AssertionError("A consumer modified the W52 HTTP receipt")
+        seed.verify()
+        if seed.digest != fingerprint:
+            raise AssertionError("A consumer replaced the W52 global-slot seed")
 
 
 @pytest.fixture(scope="session")
@@ -98,14 +109,14 @@ def prepared_slots_v2(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def storage_fault_seed(tmp_path_factory):
-    """Build the real native source once; fault tests write to private copies."""
+    """Keep the W6 backup in immutable memory. No consumer gets the source path."""
     from tests.api.test_storage_fault_resilience_http import build_storage_fault_seed
 
     seed = build_storage_fault_seed(tmp_path_factory.mktemp("storage-faults"))
-    with seed.open("rb") as source:
-        fingerprint = file_digest(source, "sha256").digest()
-    yield seed
-    with seed.open("rb") as source:
-        assert file_digest(source, "sha256").digest() == fingerprint, (
-            "A storage-fault test changed the shared SQLite seed"
-        )
+    fingerprint = seed.digest
+    try:
+        yield seed
+    finally:
+        seed.verify()
+        if seed.digest != fingerprint:
+            raise AssertionError("A consumer replaced the storage-fault seed")

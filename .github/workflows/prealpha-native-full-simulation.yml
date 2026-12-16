@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
+      - 'tests/api/conftest.py'
+      - 'tests/support/sqlite_seed.py'
       - 'src/beta_engine/domain/tournaments/native_canonical_knockout.py'
       - 'src/beta_engine/domain/tournaments/canonical_knockout_feeders.py'
       - 'src/beta_engine/domain/tournaments/canonical_knockout_topology.py'

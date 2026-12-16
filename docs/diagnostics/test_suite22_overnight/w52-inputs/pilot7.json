@@ -1,0 +1,45 @@
+{
+  "head": "3c65b579805439102c724915baccea75bec336e7",
+  "schedule": "B1",
+  "cpu": [
+    4
+  ],
+  "python": "3.11.16",
+  "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "jobs": [
+    {
+      "exit": 0,
+      "job_wall_s": 689.8495257100003,
+      "cpu_s": 181.02973599999999,
+      "largest_rss_kib": 728156,
+      "inblock": 664,
+      "oublock": 518200,
+      "started_at": "2026-12-15T00:02:36.736246+00:00",
+      "selected_cases": 7,
+      "test_process_wall_seconds": 681.4752347139993,
+      "collection_seconds": 27.722400702000414,
+      "phase_seconds": {
+        "setup": 290.049000471,
+        "call": 357.231187637999,
+        "teardown": 0.06126085600044462
+      },
+      "phase_outcomes": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "ids": [
+        "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+        "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+        "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
+        "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
+        "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+      ],
+      "seed_s": [
+        267.53301158200065
+      ]
+    }
+  ]
+}

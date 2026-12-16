@@ -1,0 +1,96 @@
+{
+  "before": "571ae1553b9106625c4f0f7ef1bdd2236ee45ee8",
+  "after": "5c151d52ba09f3d6a3102ebb90df8408c0f514fd",
+  "scope": "Only isolated SQLite test helpers executed on generated files under fresh private temporary directories on Linux. No pytest, application imports or user data. The optional prepared seed control joins two test helpers in memory and is not an integrated checkout.",
+  "prior_qa_sha256": "1d0c9a246711af8495c8e91503d64e3268e247d8575e62be7e5e7a2c7f0e419d",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "after_file_sha256": "83030eb42b23e7a80da6ffb43e56904f2260be6a569a075a3bc0c0deed86bae9",
+  "unchanged": "Every previously reviewed function is AST-identical except the name of the backup call in _copy_input. The new _backup controls opening and cleanup.",
+  "held_writer": [
+    {
+      "source_mode": "wal",
+      "page_bytes": 4096,
+      "backup_bytes": 8192,
+      "committed_wal_bytes": 4152,
+      "source_main_unchanged_after_commit": true,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "wal",
+      "page_bytes": 1024,
+      "backup_bytes": 2048,
+      "committed_wal_bytes": 1080,
+      "source_main_unchanged_after_commit": true,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "delete",
+      "page_bytes": 4096,
+      "backup_bytes": 8192,
+      "committed_wal_bytes": 0,
+      "source_main_unchanged_after_commit": false,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    },
+    {
+      "source_mode": "delete",
+      "page_bytes": 1024,
+      "backup_bytes": 2048,
+      "committed_wal_bytes": 0,
+      "source_main_unchanged_after_commit": false,
+      "backup_changes_after_commit": true,
+      "persisted_in_backup": [
+        1,
+        2
+      ],
+      "uncommitted_value_excluded": 3,
+      "four_backup_images_and_signatures_equal": true
+    }
+  ],
+  "unsupported_raw_string_boundary": {
+    "status": "ok",
+    "source_created": true,
+    "current_providers": "Current prepared_slots paths are pathlib.Path. A bare string is a private helper boundary probe only."
+  },
+  "faults": {
+    "vanished_path_source": "refused without source or destination creation",
+    "malformed_source": "refused and partial output removed",
+    "retry_after_failure": "same private destination reusable",
+    "symlink": "refused without clobbering",
+    "hardlink": "refused without clobbering",
+    "existing": "refused without clobbering",
+    "dangling": "refused without clobbering",
+    "self": "refused without clobbering",
+    "refused_existing_or_dangling_sidecars": 6,
+    "interrupted_after_partial_write": "KeyboardInterrupt propagated, both connections closed, private target removed and exact retry passed"
+  },
+  "settings_changed_digest": 5,
+  "optional_seed_control": {
+    "test_adapter_commit": "ce315241646de4b2fc860a342f7bbdf1a0b31000",
+    "separate_clones_equal": true,
+    "existing_target_refused": true,
+    "changed_image_refused": true
+  },
+  "limits": [
+    "An inserted symlink or change between path checks by an active adversarial writer was not tested. Pytest supplies private directories.",
+    "Backup signatures compare each reuse with first use, without independently regenerating the HTTP result. Sidecars and read-only mounts can behave differently on Windows."
+  ]
+}

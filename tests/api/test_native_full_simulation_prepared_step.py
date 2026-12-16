@@ -35,6 +35,11 @@ _VOLATILE_COLUMNS = {"created_at", "updated_at"}
 
 
 def _copy(source, target):
+    from tests.support.sqlite_seed import SQLiteSeed
+
+    if isinstance(source, SQLiteSeed):
+        source.clone(target)
+        return
     with sqlite3.connect(source) as s, sqlite3.connect(target) as t:
         s.backup(t)
 

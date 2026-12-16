@@ -70,3 +70,7 @@ anchored root, not merely a self-rehashed bundle, is required on reopen.
 The targeted synthetic fixture tests a real nested fork, independently advanced
 ancestors, exact unchanged historical match ownership and content hashes,
 source-independent cold read, and missing-source / wrong-root rejection.
+
+Cold original v13/v5 sporting reads use their strict model parsers and compare
+both scope/fingerprints, including the Tour's checkpoint fingerprint and clock.
+Do not call the stock prevalidated-session shortcut outside that proof context.

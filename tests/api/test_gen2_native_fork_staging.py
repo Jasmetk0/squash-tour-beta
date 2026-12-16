@@ -105,5 +105,10 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         db.commit()
     assert run_cli("inspect-fork-inputs", corrupt, *args, "--root", root, check=False).returncode != 0
     assert run_cli("inspect-fork-inputs", target, *args, "--root", "f" * 64, check=False).returncode != 0
+    assert run_cli("inspect-fork-inputs", target, *args[:-1], "0" * 64,
+                   "--root", root, check=False).returncode != 0
+    foreign = ("--run", "run", "--branch", primary_id, "--saved-head", nested_head,
+               "--source-content-hash", record.content_hash)
+    assert run_cli("inspect-fork-inputs", target, *foreign, "--root", root, check=False).returncode != 0
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     print("GEN2_NATIVE_FORK_INPUTS_PASS", len(expected_matches), len(manifest["records"]), flush=True)

@@ -118,18 +118,32 @@ def _get_record(store, digest):
 
 
 def _competition(record, records):
-    from beta_engine.infrastructure.db.calendar_standalone_match_state import (
-        decode_prevalidated_calendar_sources,
-    )
+    from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
     from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
 
     if record.payload_schema_version != SAVED_SCHEMA:
-        _, cp, _ = decode_prevalidated_calendar_sources(
-            record.payload, run_id=record.run_id, branch_id=record.branch_id)
-        if cp.schema_version != "calendar_sporting_checkpoint.v13":
-            raise G2IntegrityError("Unsupported original competition checkpoint in fork staging")
-        if (cp.run_id, cp.branch_id) != (record.run_id, record.branch_id):
-            raise G2IntegrityError("Original competition has a foreign owner")
+        # Cold Gen II reads must not use a stock prevalidated-session shortcut.
+        # Full source authentication was done during staging. Here the exact
+        # Saved envelope and external root are independently bound, and every
+        # original sporting model is strictly decoded and scoped again.
+        content = record.payload["content"]
+        cp_raw = content["calendar_player_sporting_checkpoint"]
+        tour_raw = content["calendar_tour_authority"]
+        if any(set(value) != {"state", "fingerprint"} for value in (cp_raw, tour_raw)):
+            raise G2IntegrityError("Original sporting component shape differs")
+        cp = parse_checkpoint_json(json.dumps(cp_raw["state"]))
+        tour = parse_tour_json(json.dumps(tour_raw["state"]))
+        if (cp.schema_version, tour.schema_version) != (
+                "calendar_sporting_checkpoint.v13", "calendar_tour_authority.v5"):
+            raise G2IntegrityError("Unsupported original competition checkpoint or Tour in fork staging")
+        if (cp.run_id, cp.branch_id, cp.fingerprint) != (
+                record.run_id, record.branch_id, cp_raw["fingerprint"]):
+            raise G2IntegrityError("Original competition has a foreign owner or fingerprint")
+        if (tour.run_id, tour.branch_id, tour.fingerprint, tour.checkpoint_fingerprint,
+                tour.week.ordinal) != (record.run_id, record.branch_id, tour_raw["fingerprint"],
+                                       cp.fingerprint, cp.week.ordinal):
+            raise G2IntegrityError("Original Tour differs from its owned competition checkpoint")
         if any((m.run_id, m.branch_id) != (record.run_id, record.branch_id)
                for m in cp.played_continuations):
             raise G2IntegrityError("Original competition contains unauthorized match evidence")

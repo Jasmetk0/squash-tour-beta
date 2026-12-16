@@ -136,3 +136,38 @@ bounded-first implementation, not a throughput design. Multi-command drafts,
 atomic Saved revision plus audit and draft cleanup, recovery after actual
 process crash, parallel writer stress, Restore, pre-migration ancestry export
 and product HTTP routing remain separate obligations.
+
+
+## First native Saved successor and independent replay
+
+The next isolated internal acceptance extends this exact Working Draft to one
+immutable Saved successor. `save-native-fork-draft` takes the external stock
+input root/HEAD/hash and exact reviewed dirty tail/version/Tour fingerprint,
+unchanged recorded Viewer, fresh revision and audit identities. It recomputes
+the confirmed sporting event, constructs the full stock-compatible Saved
+content with the existing stock canonical hash and original stock sequence
+(source sequence + 1), separate from L5 migration-relative sequence 2. It
+writes deduplicated physical parts, immutable confirmed step and audit blob;
+an explicit native audit index, new revision, HEAD CAS and exact draft cleanup
+are all in one BEGIN IMMEDIATE transaction. Save increments draft version again
+and does not change sporting state. The audit timestamp is not part of the
+deterministic event (the ID, kind, owner, Saved ID and payload are). The
+unchanged Viewer is preserved, not reselected by this internal path.
+
+`inspect-native-fork-saved` requires the original independently pinned input
+root and the externally pinned new Saved HEAD/root. It reads the exact actual
+migration/current header, re-runs the complete confirmed sporting command,
+re-derives the stock-compatible Saved envelope, compares every split component
+blob, confirmed step, audit payload/index and both header roots, and refuses
+extra revisions/pointers/drafts. It uses no ordinary K-26 trusted flag, no
+ordinary product serve, no writes on cold replay. The first candidate retains
+all eight-player migration/draft negative proofs and adds real stock HTTP
+Save identity/payload/content hash and audit parity, stale draft/Tour/tail/Viewer
+rejection, transaction faults, actual process death before COMMIT, independent
+fresh process Saved replay and forged header/audit rejection. Caller must retain
+returned external Saved root. Lost Save response recovery is a separate concern.
+
+This experiment supports exactly one post-migration Saved successor. Additional
+commands on that successor, ordinary HTTP routing, Viewer edits, complete
+pre-migration lineage, native Restore, scale/throughput and concurrent writer
+stress remain separate. No migration of real user data is implied.

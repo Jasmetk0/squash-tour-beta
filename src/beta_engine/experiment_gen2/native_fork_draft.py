@@ -1,4 +1,4 @@
-"""Internal one-command native fork Working Draft; no product routing or Save.
+"""Internal one-command native fork Working Draft; no product routing.
 
 The independently pinned input root authenticates the stock migration base.
 The caller also pins the draft tail on cold reopen. Only exact confirmed
@@ -95,7 +95,7 @@ def _confirmed(base, request):
         "checkpoint_fingerprint": signed.checkpoint_fingerprint,
         "tour_fingerprint": tour_fingerprint(signed, version + 1),
         "matches": matches,
-    }
+    }, signed
 
 
 def _row(store, base, *, expected_tail, retry=False):
@@ -106,7 +106,7 @@ def _row(store, base, *, expected_tail, retry=False):
     if not rows:
         if expected_tail != GENESIS:
             raise G2ConflictError("Native draft tail differs from external review anchor")
-        return GENESIS, None
+        return GENESIS, None, None
     if len(rows) != 1:
         raise G2IntegrityError("Native draft supports exactly one pending command")
     seq, base_root, parent, link, raw = rows[0]
@@ -120,9 +120,10 @@ def _row(store, base, *, expected_tail, retry=False):
     if not isinstance(event, dict) or u_text(event) != raw or event.get("schema_version") != DRAFT_SCHEMA:
         raise G2IntegrityError("Native draft journal is not canonical")
     request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-    if _confirmed(base, request) != event:
+    observed, signed = _confirmed(base, request)
+    if observed != event:
         raise G2IntegrityError("Native draft differs from confirmed sporting replay")
-    return link, event
+    return link, event, signed
 
 
 def _report(base, tail, event):
@@ -169,7 +170,7 @@ def inspect_native_fork_draft(path, *, expected_tail, **scope):
     with closing(L5Store.inspection_reader(str(path), scope["run_id"], (stat.st_dev, stat.st_ino))) as store:
         store.db.execute("BEGIN")
         base = _verified_base(store, scope)
-        tail, event = _row(store, base, expected_tail=expected_tail)
+        tail, event, _ = _row(store, base, expected_tail=expected_tail)
         return _report(base, tail, event)
 
 
@@ -187,16 +188,16 @@ def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
             store.assert_same_file()
             base = _verified_base(store, scope)
             head, _, _, _, _, root = base
-            tail, existing = _row(store, base, expected_tail=expected_tail, retry=True)
+            tail, existing, _ = _row(store, base, expected_tail=expected_tail, retry=True)
             if existing is not None:
                 if existing["request"] == request.model_dump(mode="json") and expected_tail in (GENESIS, tail):
                     report = _report(base, tail, existing)
                     db.execute("COMMIT")
                     return report
-                raise G2ConflictError("Native pending command conflicts; Save support is not available")
+                raise G2ConflictError("Native pending command conflicts; Save the reviewed draft first")
             if expected_tail != GENESIS or tail != expected_tail:
                 raise G2ConflictError("Native draft tail differs from external review anchor")
-            event = _confirmed(base, request)
+            event, _ = _confirmed(base, request)
             raw = u_text(event)
             link = draft_link_of(head.run_id, head.branch_id, root, tail, 1, sha(raw))
             # HEAD/tail were verified under this same immediate transaction;

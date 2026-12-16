@@ -163,16 +163,25 @@ def main():
     activate_draft = subcommands.add_parser("activate-native-fork-draft", help="Activate one disposable staged copy; no product Save or serve.")
     inspect_draft = subcommands.add_parser("inspect-native-fork-draft", help="Cold replay a pinned native Working Draft.")
     execute_draft = subcommands.add_parser("execute-native-fork-draft", help="Persist one explicitly confirmed next-match in a native Working Draft.")
-    for command in (activate_draft, inspect_draft, execute_draft):
+    save_draft = subcommands.add_parser("save-native-fork-draft", help="Atomically publish one native Saved successor and audit.")
+    inspect_saved = subcommands.add_parser("inspect-native-fork-saved", help="Read-only replay of one pinned native Saved successor.")
+    for command in (activate_draft, inspect_draft, execute_draft, save_draft, inspect_saved):
         command.add_argument("database", type=Path)
         command.add_argument("--root", required=True)
         command.add_argument("--run", required=True)
         command.add_argument("--branch", required=True)
         command.add_argument("--saved-head", required=True)
         command.add_argument("--source-content-hash", required=True)
-    for command in (inspect_draft, execute_draft):
+    for command in (inspect_draft, execute_draft, save_draft):
         command.add_argument("--expected-tail", required=True)
     execute_draft.add_argument("--command-file", type=Path, required=True)
+    save_draft.add_argument("--expected-draft-version", type=int, required=True)
+    save_draft.add_argument("--expected-tour-fingerprint", required=True)
+    save_draft.add_argument("--expected-viewer-branch-id", required=True)
+    save_draft.add_argument("--revision-id", required=True)
+    save_draft.add_argument("--audit-event-id", required=True)
+    inspect_saved.add_argument("--new-saved-head", required=True)
+    inspect_saved.add_argument("--expected-saved-root", required=True)
 
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
@@ -234,6 +243,23 @@ def main():
         else:
             report = execute_native_fork_draft(args.database, args.command_file.read_text(encoding="utf-8"),
                                                expected_tail=args.expected_tail, **scope)
+        print(json.dumps(report, indent=2))
+        return
+
+    if args.action in {"save-native-fork-draft", "inspect-native-fork-saved"}:
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft, inspect_native_fork_saved
+        scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
+                 "expected_content_hash": args.source_content_hash, "expected_root": args.root}
+        if args.action == "save-native-fork-draft":
+            report = save_native_fork_draft(
+                args.database, expected_tail=args.expected_tail, expected_draft_version=args.expected_draft_version,
+                expected_tour_fingerprint=args.expected_tour_fingerprint,
+                expected_viewer_branch_id=args.expected_viewer_branch_id,
+                revision_id=args.revision_id, audit_event_id=args.audit_event_id, **scope)
+        else:
+            report = inspect_native_fork_saved(args.database, expected_saved_head=args.new_saved_head,
+                                               expected_saved_root=args.expected_saved_root, **scope)
         print(json.dumps(report, indent=2))
         return
 

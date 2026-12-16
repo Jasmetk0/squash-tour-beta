@@ -12,11 +12,12 @@ from beta_engine.application.native_fork_runtime_reducer import source_inputs, t
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.native_fork_staging import open_staged_fork, prepare_staged_next_match
+from beta_engine.experiment_gen2.native_fork_staging import _get_record, open_staged_fork, prepare_staged_next_match
 from beta_engine.experiment_gen2.ledger import GENESIS, draft_link_of, sha, u_text
 from beta_engine.experiment_gen2.native_fork_draft import (
     activate_native_fork_draft, execute_native_fork_draft, inspect_native_fork_draft,
 )
+from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft, inspect_native_fork_saved
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
@@ -186,7 +187,15 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         view = tour.view()
         assert view["draft_version"] == clean_version + 1 and not view["saved"]
         assert view["checkpoint_fingerprint"] == prepared["candidate_checkpoint_fingerprint"]
-        saved = tour.save()
+        save_status, stock_save = _request("POST", tour.url + "/save", {
+            "expected_draft_version": view["draft_version"],
+            "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
+        })
+        assert save_status == 201, stock_save
+        saved = stock_save["saved_revision"]
+        stock_saved_view = tour.view()
+        assert stock_saved_view["saved"] and stock_saved_view["saved_head_revision_id"] == saved["revision_id"]
+        assert stock_saved_view["draft_version"] == clean_version + 2
         stock_repo = server.app.state.runtime.repository
         stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
         signed = load_runtime(stock_record.payload)
@@ -329,3 +338,139 @@ with closing(L5Store(sys.argv[1], run_id="run")) as store:
         inspect_native_fork_draft(foreign_root, expected_tail=link, **scope)
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     print("GEN2_NATIVE_FORK_DRAFT_PASS", len(stock_matches), clean_version, durable["draft_version"], flush=True)
+
+    # Real internal Gen II immutable Save on a separate copy of the exact
+    # proven dirty Working Draft. Stock HTTP Save remains an independent oracle.
+    saveddb = tmp_path / "native-saved.sqlite"
+    shutil.copyfile(draftdb, saveddb)
+    dirty_digest = _digest(draftdb)
+    assert stock_save["previous_viewer_branch_id"] == stock_save["viewer_branch_id"]
+    reviewer = {
+        "expected_tail": link, "expected_draft_version": durable["draft_version"],
+        "expected_tour_fingerprint": durable["tour_fingerprint"],
+        "expected_viewer_branch_id": stock_save["viewer_branch_id"],
+        "revision_id": saved["revision_id"], "audit_event_id": stock_save["audit_event"]["audit_event_id"],
+    }
+    def save_review(**overrides):
+        return save_native_fork_draft(saveddb, **{**reviewer, **overrides}, **scope)
+
+    with closing(sqlite3.connect(saveddb)) as db:
+        initial_blobs = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0]
+
+    def assert_dirty_after_failure():
+        with closing(sqlite3.connect(saveddb)) as db:
+            assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
+            assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (1,)
+            assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == (initial_blobs,)
+            assert db.execute("SELECT head_revision_id,head_root FROM l5_branches").fetchone() == (
+                nested_head, activated["migration_root"])
+            assert db.execute("SELECT 1 FROM sqlite_master WHERE name='l5_native_fork_audit'").fetchone() is None
+
+    for changes, message in [
+        ({"expected_tail": "f" * 64}, "tail differs"),
+        ({"expected_draft_version": clean_version}, "version is stale"),
+        ({"expected_tour_fingerprint": "0" * 64}, "fingerprint is stale"),
+        ({"expected_viewer_branch_id": "unreviewed-viewer"}, "unchanged Saved Viewer"),
+        ({"revision_id": original_head}, "collides with staged history"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            save_review(**changes)
+        assert_dirty_after_failure()
+    for fault_name in ("native_fork_save_after_blobs", "native_fork_save_after_revision",
+                       "native_fork_save_before_commit"):
+        with monkeypatch.context() as fault:
+            fault.setenv("G2_FAULT", fault_name)
+            with pytest.raises(RuntimeError, match=fault_name):
+                save_review()
+        assert_dirty_after_failure()
+
+    # Real process death AFTER the HEAD move/audit/draft deletion but BEFORE
+    # COMMIT. SQLite must recover the previous dirty draft on a cold open.
+    crashed = subprocess.run([sys.executable, "-c", """
+import json
+import os
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft
+os.environ["G2_CRASH"] = "native_fork_save_before_commit"
+save_native_fork_draft(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(sys.argv[3]))
+""", str(saveddb), json.dumps(reviewer), json.dumps(scope)], capture_output=True, text=True, timeout=120)
+    assert crashed.returncode == 91, crashed.stderr
+    assert_dirty_after_failure()
+    assert inspect_native_fork_draft(saveddb, expected_tail=link, **scope) == durable
+
+    gen2_saved = json.loads(run_cli("save-native-fork-draft", saveddb, *args, "--root", root,
+                                    "--expected-tail", link,
+                                    "--expected-draft-version", str(reviewer["expected_draft_version"]),
+                                    "--expected-tour-fingerprint", reviewer["expected_tour_fingerprint"],
+                                    "--expected-viewer-branch-id", reviewer["expected_viewer_branch_id"],
+                                    "--revision-id", reviewer["revision_id"],
+                                    "--audit-event-id", reviewer["audit_event_id"]).stdout)
+    assert gen2_saved["saved"] and gen2_saved["persisted"] and not gen2_saved["playable"]
+    assert gen2_saved["saved_head"] == saved["revision_id"]
+    assert gen2_saved["draft_link"] == GENESIS and gen2_saved["draft_version"] == stock_saved_view["draft_version"]
+    assert gen2_saved["stock_sequence"] == saved["sequence"]
+    assert gen2_saved["stock_content_hash"] == saved["content_hash"] == stock_record.content_hash
+    assert gen2_saved["runtime_fingerprint"] == signed.fingerprint
+    assert gen2_saved["checkpoint_fingerprint"] == stock_saved_view["checkpoint_fingerprint"]
+    assert gen2_saved["tour_fingerprint"] == stock_saved_view["tour_fingerprint"]
+    assert gen2_saved["matches"] == stock_matches
+    assert gen2_saved["audit_event"] == {
+        k: v for k, v in stock_save["audit_event"].items() if k != "created_at"
+    }
+    assert gen2_saved["viewer_branch_id"] == stock_save["viewer_branch_id"]
+    with closing(L5Store(saveddb, run_id="run")) as store:
+        report_record = _get_record(store, gen2_saved["record_root"])
+        assert report_record.payload == stock_record.payload
+        assert report_record.change_summary == stock_record.change_summary
+        assert report_record.content_hash == stock_record.content_hash
+        assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (2,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (1,)
+        assert store.branch_head("run", nested_id) == (saved["revision_id"], gen2_saved["saved_root"])
+        with pytest.raises(ValueError, match="Native fork migration needs"):
+            store.authenticated_lineage("run", nested_id)
+    with pytest.raises(ValueError, match="Native fork migration needs"):
+        check_store(saveddb, "run", nested_id)
+    # No extra Save or Execute is permitted on this bounded Saved successor.
+    with pytest.raises(ValueError, match="HEAD differs"):
+        save_review()
+    with pytest.raises(ValueError, match="HEAD differs"):
+        execute_native_fork_draft(saveddb, json.dumps(commit), expected_tail=GENESIS, **scope)
+
+    saved_root = gen2_saved["saved_root"]
+    saved_db_digest = _digest(saveddb)
+    fresh = json.loads(run_cli("inspect-native-fork-saved", saveddb, *args, "--root", root,
+                              "--new-saved-head", saved["revision_id"], "--expected-saved-root", saved_root).stdout)
+    assert fresh == gen2_saved and _digest(saveddb) == saved_db_digest
+
+    def inspect_saved_copy(path, anchor=saved_root):
+        return inspect_native_fork_saved(path, expected_saved_head=saved["revision_id"],
+                                         expected_saved_root=anchor, **scope)
+
+    with pytest.raises(ValueError, match="external review anchor"):
+        inspect_saved_copy(saveddb, "f" * 64)
+    audit_corrupt = tmp_path / "native-saved-audit-corrupt.sqlite"
+    shutil.copyfile(saveddb, audit_corrupt)
+    with closing(sqlite3.connect(audit_corrupt)) as db:
+        db.execute("UPDATE l5_native_fork_audit SET event_digest=?", ("0" * 64,))
+        db.commit()
+    with pytest.raises(ValueError, match="audit row differs"):
+        inspect_saved_copy(audit_corrupt)
+    header_corrupt = tmp_path / "native-saved-header-corrupt.sqlite"
+    shutil.copyfile(saveddb, header_corrupt)
+    with closing(sqlite3.connect(header_corrupt)) as db:
+        child = json.loads(db.execute("SELECT header FROM l5_revisions WHERE sequence=2").fetchone()[0])
+        child["stock_content_hash"] = "0" * 64
+        raw = u_text(child)
+        child_root = sha(raw)
+        db.execute("UPDATE l5_revisions SET header=?,root=? WHERE sequence=2", (raw.encode("utf-8"), child_root))
+        db.execute("UPDATE l5_branches SET head_root=?", (child_root,))
+        db.commit()
+    with pytest.raises(ValueError, match="header differs from complete sporting replay"):
+        inspect_saved_copy(header_corrupt, child_root)
+    assert _digest(saveddb) == saved_db_digest and _digest(draftdb) == dirty_digest
+    assert _digest(target) == staged_digest and _digest(moved) == original_digest
+    print("GEN2_NATIVE_FORK_SAVED_PASS", len(stock_matches), durable["draft_version"],
+          gen2_saved["draft_version"], gen2_saved["stock_content_hash"], flush=True)

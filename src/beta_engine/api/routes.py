@@ -41,6 +41,7 @@ from beta_engine.api.routers.admin_tour_seasons_validation import router as admi
 from beta_engine.api.routers.admin_run_branches import router as admin_run_branches_router
 from beta_engine.api.routers.admin_run_packages import router as admin_run_packages_router, atp_reference_catalog_router
 from beta_engine.api.routers.admin_run_home import router as admin_run_home_router
+from beta_engine.api.routers.admin_saved_player_sporting import router as admin_saved_player_sporting_router
 from beta_engine.api.routers.admin_storage_health import router as admin_storage_health_router
 from beta_engine.api.routers.admin_country_match_records import router as admin_country_match_records_router
 from beta_engine.api.routers.config import router as config_router
@@ -115,6 +116,7 @@ router.include_router(admin_run_branches_router)
 router.include_router(admin_run_packages_router)
 router.include_router(atp_reference_catalog_router)
 router.include_router(admin_run_home_router)
+router.include_router(admin_saved_player_sporting_router)
 router.include_router(admin_storage_health_router)
 router.include_router(admin_country_match_records_router)
 router.include_router(countries_router)

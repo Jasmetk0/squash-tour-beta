@@ -11,6 +11,7 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players import turn_pro_model
+from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
 from tests.api.test_calendar_native_birth_week_execution import sign_prospects
 from tests.api.test_calendar_tour_flow import setup
 from tests.api.test_calendar_tour_turn_pro_v87_flow import EAGER, _opening_pros, _v87_population
@@ -30,6 +31,7 @@ def alerts(server, branch):
     return body
 
 
+@pytest.mark.pr_critical
 def test_forked_branch_career_and_alerts_do_not_leak_between_siblings(tmp_path, monkeypatch):
     _v87_population(monkeypatch)
     db = f"sqlite:///{tmp_path / 'fork-career.db'}"
@@ -49,6 +51,22 @@ def test_forked_branch_career_and_alerts_do_not_leak_between_siblings(tmp_path, 
         assert decided and set(decided) <= prospects
         target.save()
         newcomer = decided[0]
+        revision = repo.get_branch_revision_state(branch_id=child).saved_revision
+        signed = load_runtime(revision.payload)
+        owner = next(player for player in signed.players if player.player_id == newcomer)
+        attributes_path = (
+            f"/admin/runs/run/branches/{child}/player-profiles/{newcomer}/attributes"
+            f"?expected_saved_head={revision.revision_id}"
+        )
+        code, attributes = _request("GET", server.base_url + attributes_path)
+        assert code == 200, attributes
+        assert attributes["branch_id"] == child
+        assert attributes["saved_revision_id"] == revision.revision_id
+        profile = attributes["sporting"]
+        assert profile["ovr"] == owner.ovr
+        assert [tuple(entry) for group in profile["groups"] for entry in group["attributes"]] == list(owner.attributes)
+        sibling_path = attributes_path.replace(f"/branches/{child}/", "/branches/branch/")
+        assert _request("GET", server.base_url + sibling_path)[0] == 409
 
         # Follow is Run-level: one command, visible to both Branches' alert reads.
         assert _request("PUT", f"{server.base_url}/admin/runs/run/follows/player/{newcomer}", {})[0] == 200
@@ -79,6 +97,7 @@ def test_forked_branch_career_and_alerts_do_not_leak_between_siblings(tmp_path, 
         before_restart = (mine, sibling, alerts(server, child), alerts(server, "branch"))
 
     with ApiServer(database_url=db) as restarted:
+        assert _request("GET", restarted.base_url + attributes_path) == (200, attributes)
         assert career(restarted, child, newcomer)[1] == before_restart[0]
         assert career(restarted, "branch", newcomer)[1] == before_restart[1]
         assert alerts(restarted, child) == before_restart[2]

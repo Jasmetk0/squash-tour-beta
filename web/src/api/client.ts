@@ -4628,6 +4628,16 @@ export async function getSavedPlayersInventory(
   return data
 }
 
+export function getSavedPlayerSportingProfile(
+  runId: string, branchId: string, savedHead: string, playerId: string,
+): Promise<import('./savedPlayerSportingProfile').SavedPlayerSportingProfile> {
+  const params = new URLSearchParams({ expected_saved_head: savedHead })
+  return request(
+    `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + `/player-profiles/${encodeURIComponent(playerId)}/attributes?${params}`,
+  )
+}
+
 /** Strictly read-only saved Branch sporting summary, never legacy/Viewer/live. */
 export async function getSavedPlayerProfile(
   runId: string, branchId: string, playerId: string

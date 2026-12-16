@@ -66,6 +66,10 @@ from beta_engine.domain.matches.rally_rules import (
     RallyRulesResolver,
     StandardRallyRuleContext,
 )
+from beta_engine.domain.matches.return_footwork import (
+    ReturnFootworkExperiment,
+    validate_return_footwork_experiment,
+)
 from beta_engine.domain.matches.stamina import (
     EffectiveMatchStaminaSnapshot,
     MatchStaminaLog,
@@ -770,6 +774,7 @@ class MatchEngine:
         effective_match_gameplans: EffectiveMatchGameplanSnapshot | None = None,
         effective_rally_rules: EffectiveRallyRulesSnapshot | None = None,
         effective_match_health: EffectiveMatchHealthSnapshot | None = None,
+        return_footwork_experiment: ReturnFootworkExperiment | None = None,
     ) -> MatchResult:
         player_a = context.player_a.player
         player_b = context.player_b.player
@@ -816,6 +821,12 @@ class MatchEngine:
         ):
             raise ValueError("effective Health profiles must match participant order")
         gameplan_applied = stamina.within_rally_effort_applied
+        validate_return_footwork_experiment(
+            return_footwork_experiment,
+            player_ids=(player_a.player_id, player_b.player_id),
+            log_anchor_hash=log_anchor_hash,
+            within_rally_effort_applied=gameplan_applied,
+        )
 
         strength_a = self._base_strength(context.player_a)
         strength_b = self._base_strength(context.player_b)
@@ -922,6 +933,7 @@ class MatchEngine:
                 gameplan_applied=gameplan_applied,
                 rules=rules,
                 live_reuse=live_reuse,
+                return_footwork_experiment=return_footwork_experiment,
             )
             rally_events.extend(set_events)
             sets.append(set_result)
@@ -1080,6 +1092,7 @@ class MatchEngine:
         gameplan_applied: bool,
         rules: EffectiveRallyRulesSnapshot,
         live_reuse: _LiveMatchReuse,
+        return_footwork_experiment: ReturnFootworkExperiment | None,
     ) -> tuple[
         str,
         SetResult,
@@ -1202,6 +1215,7 @@ class MatchEngine:
                     terminal_roll=terminal_roll,
                     rng=detail_rng.branch(SeedScope.MATCH, "hidden-control"),
                     gameplan_context=gameplan_context,
+                    return_footwork_experiment=return_footwork_experiment,
                 )
             else:
                 rally_winner = (
@@ -2333,6 +2347,7 @@ class MatchEngine:
         terminal_roll: float,
         rng: DeterministicRng,
         gameplan_context: RallyGameplanContext | None = None,
+        return_footwork_experiment: ReturnFootworkExperiment | None = None,
     ) -> tuple[
         str,
         RallyTerminalTrigger,
@@ -2376,6 +2391,7 @@ class MatchEngine:
             base_probability_player_a=base_probability_player_a,
             rng=opening_rng.branch(SeedScope.MATCH, "control"),
             gameplan_context=gameplan_context,
+            return_footwork_experiment=return_footwork_experiment,
         )
         current_levels = [effort.intended_level for effort in efforts]
         actual_reserves = [cls._stamina_reserve(state) for state in stamina_states]
@@ -2819,6 +2835,7 @@ class MatchEngine:
         base_probability_player_a: float,
         rng: DeterministicRng,
         gameplan_context: RallyGameplanContext | None = None,
+        return_footwork_experiment: ReturnFootworkExperiment | None = None,
     ) -> RallyControlState:
         player_a = context.player_a.player
         player_b = context.player_b.player
@@ -2827,10 +2844,14 @@ class MatchEngine:
         serve_execution = (
             server.technique * 0.62 + server.consistency * 0.23 + server.mental * 0.15
         ) / 99.0
+        movement = receiver.movement
+        if (
+            return_footwork_experiment is not None
+            and return_footwork_experiment.blend_basis_points
+        ):
+            movement = return_footwork_experiment.blend_return_movement(receiver)
         return_execution = (
-            receiver.technique * 0.48
-            + receiver.movement * 0.32
-            + receiver.consistency * 0.20
+            receiver.technique * 0.48 + movement * 0.32 + receiver.consistency * 0.20
         ) / 99.0
         role_edge_for_a = serve_execution - return_execution
         if server.player_id != player_a.player_id:

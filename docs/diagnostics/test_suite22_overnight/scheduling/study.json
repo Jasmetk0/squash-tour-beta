@@ -1,0 +1,134 @@
+{
+  "reference": 49381009552,
+  "training": [
+    49381009552,
+    49399212682
+  ],
+  "consumers": {
+    "prepared_slots": [
+      "tests/api/test_calendar_global_slots.py",
+      "tests/api/test_gen2_internal.py",
+      "tests/api/test_native_working_checkpoint_fingerprint.py"
+    ],
+    "storage_fault_seed": [
+      "tests/api/test_crash_phase_recovery_http.py",
+      "tests/api/test_resilience_v2_commit_boundary_http.py",
+      "tests/api/test_resilience_v2_crash_operations_http.py",
+      "tests/api/test_storage_fault_resilience_http.py"
+    ]
+  },
+  "captures": [
+    {
+      "pr": 2190,
+      "run": 49327686198,
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+      "input_sha256": "d364f5377e8fb74c0c828545288f819a3d763d1e10cfe89d58ccd85a0feff743"
+    },
+    {
+      "pr": 2189,
+      "run": 49352475009,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+      "checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "input_sha256": "f3626b51215c2e0c49c19db31f2d90e123448f8d469a765735bc13cb3ed0b52b"
+    },
+    {
+      "pr": 2192,
+      "run": 49381009552,
+      "head": "71b859334d787f19433ae9d0016e545d54909a3d",
+      "base": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+      "checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "input_sha256": "d881aab75793fe0d9b903ebb5670b9a5c94afab1566c5e7f598d20b6b6147eb6"
+    },
+    {
+      "pr": 2193,
+      "run": 49399212682,
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "input_sha256": "9888024ac891a4bb493ca63c8040e156ad96ac4aa93450808a2e0fc25b9488a7"
+    },
+    {
+      "pr": 2194,
+      "run": 49400903818,
+      "head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "base": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "input_sha256": "2218409ca6f31eeb328c2bf1e6b3a707e54f9860ee8a34f6f52150d3ca4d34fb"
+    },
+    {
+      "pr": 2195,
+      "run": 49401722908,
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "attempt": 1,
+      "shards": 13,
+      "environment": {
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "os": "Linux",
+        "arch": "x86_64",
+        "runner_image": "20261129.15.1"
+      },
+      "results_sha256": "803e2ba456a4ab282af7ec8b9e9259e779c68aa9ac35791296a71f084facf596",
+      "input_sha256": "06eb15c626405b1490fa4f53828ebe607585d846d6748c8f7a029c0ca2ce5f17"
+    }
+  ],
+  "retained_sha256": {
+    "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+    "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92"
+  }
+}

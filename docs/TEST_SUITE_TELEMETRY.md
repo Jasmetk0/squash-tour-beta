@@ -130,3 +130,15 @@ separately. For the historical schedule use the planner and weights at
 `3e8c1f882df0a8fd355ae75592fabb74d9eebf09`. Setting nine partitions on the new
 planner retains the new weights and grouping. `--legacy-weights` instead uses
 the initial manual estimates and disables grouping.
+
+## Test Suite 2.2 candidate
+
+[The six-run scheduling study](diagnostics/test_suite22_overnight/scheduling/README.md)
+retains the complete cost samples and the exact run, head and checkout pins.
+Schema 2 binds a timing hint to the ordered IDs in a module, including parameters.
+New cases, substitutions and reorderings fall back to ordinary estimates. Changes
+to the implementation behind the same IDs still need fresh calibration.
+The ordinary audit and all 13 shards continue to use full marker discovery.
+The default pytest roots also include `tools/tests`, which the previous discovery
+missed. Reproduce the 2.1 baseline with the planner and timing file together at
+`642e209574408af660c8c44713e6e6133812aad9`.

@@ -1,0 +1,134 @@
+{
+  "before": "7ec9b58e9d8844c70a3bef3719fc29e70fdfab88",
+  "after": "2736a5e7fa41e86524c7a2f6dd23d19c7c7af37c",
+  "scope": "Read-only Git and aggregate input inspection. Isolated pure source validation functions with no-read sentinels. Timing arithmetic reimplemented independently from retained samples and the six previously stored full-module summaries, job rows and setup charges. No production, pytest, remote Actions or raw event integrity replay.",
+  "sha256": {
+    "tools/critical_costs.py": "7e0038dca0c9161b6e2b892332cdbd3f9bb4519f6684fe44143b4b7d873790fc",
+    "tests/tools/test_critical_costs.py": "193c8dcc3b2cf9b97276f063c09dacba0ba5a88e180b6320127dc230315ebaa0",
+    "tools/run_pr_critical_shard.py": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3",
+    "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+    "docs/diagnostics/test_suite22_overnight/scheduling/study.json": "56dcdadc66d028a855fb53597cf56fcf2160dad3dad3f33f3798162e0fd1b0c7",
+    "docs/diagnostics/test_suite22_overnight/scheduling/replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+    "docs/diagnostics/test_suite22_overnight/scheduling/module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+    "docs/diagnostics/test_suite22_overnight/scheduling/holdouts.json": "50c86acd284590c41c968c9ee80f7d020d22f0b284790e43b0b4ae5925b7aac7",
+    "docs/diagnostics/test_suite22_overnight/scheduling/fifa-refresh.json": "0351d67c1979b29d6a15b962aa376274629d518ccc09fa5e4dceb736f0eebb2e"
+  },
+  "code_scope": "Only source-ID validation and capture loading changed, with a new test appended. Scheduler, runtime hints, fixture grouping, workflow, original study and retained files are unchanged.",
+  "faults": {
+    "invalid_inputs_per_mode": 35,
+    "aggregate": {
+      "raw": {
+        "before": {
+          "read_attempted": 33,
+          "no_rejection": 1,
+          "rejected": 1
+        },
+        "after": {
+          "rejected": 35
+        }
+      },
+      "samples": {
+        "before": {
+          "read_attempted": 35
+        },
+        "after": {
+          "rejected": 35
+        }
+      }
+    },
+    "three_valid_groups_per_mode": "Control inputs reached the no-read sentinel. Reference may also be one of the training sources."
+  },
+  "source_identity": {
+    "historical": [
+      49327686198,
+      49352475009,
+      49381009552,
+      49399212682,
+      49400903818,
+      49401722908
+    ],
+    "training": [
+      49381009552,
+      49399212682
+    ],
+    "reference": 49381009552,
+    "later": [
+      49423440632,
+      49425682271,
+      49429857718,
+      49432802783,
+      49437489470,
+      49437913670
+    ],
+    "overlap_history_later": 0,
+    "all_recalculated_weights": 573,
+    "weight_file_unchanged": true
+  },
+  "later_rows": [
+    {
+      "run": 49423440632,
+      "cases": 5213,
+      "changed_modules_at_13": 0,
+      "observed_max_s": 1035.354,
+      "replay_max_s": 1035.354,
+      "elapsed_s": 3841.0,
+      "total_job_s": 12168.0
+    },
+    {
+      "run": 49425682271,
+      "cases": 5172,
+      "changed_modules_at_13": 515,
+      "observed_max_s": 1004.644,
+      "replay_max_s": 1004.644,
+      "elapsed_s": 3475.0,
+      "total_job_s": 11914.0
+    },
+    {
+      "run": 49429857718,
+      "cases": 5161,
+      "changed_modules_at_13": 519,
+      "observed_max_s": 995.202,
+      "replay_max_s": 946.478,
+      "elapsed_s": 2639.0,
+      "total_job_s": 11228.0
+    },
+    {
+      "run": 49432802783,
+      "cases": 5159,
+      "changed_modules_at_13": 529,
+      "observed_max_s": 973.342,
+      "replay_max_s": 877.035,
+      "elapsed_s": 1860.0,
+      "total_job_s": 11416.0
+    },
+    {
+      "run": 49437489470,
+      "cases": 5162,
+      "changed_modules_at_13": 523,
+      "observed_max_s": 963.859,
+      "replay_max_s": 1009.42,
+      "elapsed_s": 1184.0,
+      "total_job_s": 11663.0
+    },
+    {
+      "run": 49437913670,
+      "cases": 5222,
+      "changed_modules_at_13": 0,
+      "observed_max_s": 984.884,
+      "replay_max_s": 984.884,
+      "elapsed_s": 1179.0,
+      "total_job_s": 11480.0
+    }
+  ],
+  "later_widths_recalculated": 42,
+  "reciprocal_fifa_widths_recalculated": 14,
+  "criteria": [
+    "All module counts, placements and elapsed times checked against local summaries. All job and queue sums reconstructed from timestamps.",
+    "Both 13-way hosted placements on the scheduling branch exactly match the offline planner. The other four placements are counterfactual. Neither reciprocal FIFA result feeds current timings."
+  ],
+  "limits": [
+    "The trusted input remains the reviewed study file. These checks cover integer source ID validity, uniqueness and membership. They do not authenticate the study, reject duplicate JSON fields in arbitrary external studies or prevent intentional reference/training overlap.",
+    "Retained sample replay does not reverify all original raw source metadata. A changed study would need fresh provenance review. These are forecasting inputs only and provide no pass credit.",
+    "Timing differences across runs include different revisions, runners and queue delays. One elapsed time below twenty minutes is insufficient to establish stability or billing."
+  ]
+}

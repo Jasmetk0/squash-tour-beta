@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
+from collections import Counter, defaultdict
+from hashlib import sha256
+from math import isfinite
 from pathlib import Path
 
 import pytest
-
 
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
@@ -76,6 +77,38 @@ SHARED_SETUP_SECONDS = {
 }
 
 
+# The #2192 roster predates discovery of this second test root. A config
+# change or a collection hook could remove these cases from every shard
+# and the reference together. Additions and reordering are allowed.
+EARTH_AUDIT = "tools/tests/test_audit_earth_packages.py"
+REQUIRED_EARTH_CASES = frozenset({
+    "test_complete_fixture_is_read_only",
+    "test_population_value_must_be_nonnegative_integer[True]",
+    "test_population_value_must_be_nonnegative_integer[-1]",
+    "test_population_value_must_be_nonnegative_integer[1.5]",
+    "test_population_value_must_be_nonnegative_integer[100]",
+    "test_population_value_must_be_nonnegative_integer[None]",
+    "test_missing_population_year_map_never_counts_as_complete",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[True]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[0]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[11]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[5.55]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[nan]",
+    "test_invalid_rating_or_nonfinite_json_is_rejected[inf]",
+    "test_missing_index_and_wrong_shape_are_explicit_errors",
+    "test_duplicate_ids_invalid_path_missing_history_and_years",
+    "test_duplicate_json_year_keys_are_rejected",
+    "test_cli_executes_with_current_python",
+})
+
+
+def require_earth_audit(cases: dict[str, list[str]]) -> None:
+    collected = {node.removeprefix(EARTH_AUDIT + "::") for node in cases.get(EARTH_AUDIT, [])}
+    lost = REQUIRED_EARTH_CASES - collected
+    if lost:
+        raise RuntimeError(f"Missing reviewed tool cases in {EARTH_AUDIT}: {sorted(lost)}")
+
+
 def shared_consumers(items) -> dict[str, set[str]]:
     """Use pytest's resolved dependencies, including transitive fixtures."""
     groups = {name: set() for name in SHARED_SETUP_SECONDS}
@@ -131,32 +164,164 @@ def assign_modules(
     return allocated
 
 
+def module_ids_digest(nodes: list[str]) -> str:
+    """Bind a timing hint to ordered cases, including exact parameter IDs."""
+    payload = json.dumps(nodes, ensure_ascii=True, separators=(",", ":"))
+    return sha256(payload.encode("ascii")).hexdigest()
+
+
+def unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate key in timing evidence")
+    return values
+
+
+def read_weights(path: Path) -> dict[str, tuple[int, float, str]]:
+    """Load reviewed cost hints. Corrupt input must never look like a passing job."""
+    weights = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    if type(weights["schema_version"]) is not int or weights["schema_version"] != 2:
+        raise ValueError(f"Unsupported shard timing schema in {path}")
+    if not isinstance(weights["measurements"], dict) or not weights["measurements"]:
+        raise ValueError("Missing module measurements")
+    values = {}
+    for module, (count, seconds, digest) in weights["measurements"].items():
+        if type(count) is not int or count < 1:
+            raise ValueError(f"Invalid critical case count for {module}")
+        if type(seconds) not in (int, float) or not isfinite(seconds) or seconds <= 0:
+            raise ValueError(f"Invalid critical timing for {module}")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError(f"Invalid critical case fingerprint for {module}")
+        values[module] = count, seconds, digest
+    return values
+
+
+def matching_costs(
+    case_ids: dict[str, list[str]],
+    weights: dict[str, tuple[int, float, str]],
+) -> dict[str, tuple[int, float]]:
+    """Changed or unknown cases retain the ordinary fallback estimate."""
+    return {
+        module: (count, seconds)
+        for module, (count, seconds, digest) in weights.items()
+        if module in case_ids and len(case_ids[module]) == count
+        and module_ids_digest(case_ids[module]) == digest
+    }
+
+
 class CriticalPartition:
     def __init__(
         self, *, partition: int, partitions: int, audit: bool,
         measured: dict[str, tuple[int, float]] | None = None,
+        weights: dict[str, tuple[int, float, str]] | None = None,
     ) -> None:
+        self.weights = weights
         self.partition = partition
         self.partitions = partitions
         self.audit = audit
         self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
+        self.session = None
+        self.planned_items = ()
+        self.planned_ids = ()
+        self.started = 0
+        self.finished = 0
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
-        modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
-        consumers = shared_consumers(session.items) if self.measured is not None else None
-        allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers)
+        allocation = self.plan(session)
+        self.session = session
+        self.planned_items = tuple(session.items)
+        if not self.audit:
+            group = allocation[self.partition]
+            self.planned_items = tuple(
+                item for item in session.items if item.nodeid.split("::", 1)[0] in group
+            )
+        self.planned_ids = tuple(item.nodeid for item in self.planned_items)
+        if not self.audit:
+            apply_partition(session, group)
+        self.verify_items()
+
+    def plan(self, session):
+        if len({item.nodeid for item in session.items}) != len(session.items):
+            raise RuntimeError("Duplicate critical test ID before planning")
+        cases = defaultdict(list)
+        for item in session.items:
+            cases[item.nodeid.split("::", 1)[0]].append(item.nodeid)
+        if self.audit:
+            require_earth_audit(cases)
+        modules = Counter({module: len(nodes) for module, nodes in cases.items()})
+        measured = self.measured
+        if self.weights is not None:
+            measured = matching_costs(cases, self.weights)
+            print(f"Critical weights: {len(measured)} of {len(modules)} modules match measured IDs")
+        consumers = shared_consumers(session.items) if measured is not None else None
+        allocation = assign_modules(modules, self.partitions, measured=measured, consumers=consumers)
         totals = [sum(modules[module] for module in group) for group in allocation]
         if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
             raise RuntimeError("The partition plan does not cover the critical selection")
         self.selection_size = len(session.items)
         self.partition_counts = totals
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
-        if not self.audit:
-            apply_partition(session, allocation[self.partition])
+        return allocation
+
+    def verify_items(self):
+        if self.session is None:
+            raise RuntimeError("The critical planner did not receive a selection")
+        items = self.session.items
+        if tuple(item.nodeid for item in items) != self.planned_ids:
+            raise RuntimeError("Critical cases or order changed after planning")
+        if any(old is not new for old, new in zip(self.planned_items, items)):
+            raise RuntimeError("Critical test item replaced after planning")
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtestloop(self, session):
+        # A later collection_finish hook could replace cases without changing
+        # the count. Detect drift before pytest starts any expensive work.
+        self.verify_items()
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtest_protocol(self, item):
+        # Also defend against temporary replacement inside the test loop.
+        if self.started >= len(self.planned_items) or self.planned_items[self.started] is not item:
+            raise RuntimeError("Critical test execution differs from the planned items")
+        if item.nodeid != self.planned_ids[self.started]:
+            raise RuntimeError("Critical test execution differs from the planned IDs")
+        self.started += 1
+
+    def pytest_runtest_logreport(self, report):
+        # A firstresult plugin can return success without running the usual
+        # protocol. Require one teardown for every item, including real skips.
+        if report.when != "teardown" or isinstance(report, getattr(pytest, "SubtestReport", ())):
+            return
+        if self.finished >= self.started or self.planned_ids[self.finished] != report.nodeid:
+            raise RuntimeError("Unexpected critical teardown order")
+        self.finished += 1
+
+    def checked_result(self, status, telemetry_dir):
+        if status not in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED):
+            return int(status)
+        self.verify_items()
+        if not self.selection_size:
+            raise RuntimeError("Empty original critical selection")
+        expected = 0 if self.audit else len(self.planned_items)
+        if self.started != expected or self.finished != expected:
+            raise RuntimeError("Incomplete critical execution")
+        if telemetry_dir is not None:
+            verify_recorded_ids(telemetry_dir, self.planned_ids)
+        # Only an intentionally empty partition may report no tests.
+        if status == pytest.ExitCode.NO_TESTS_COLLECTED and not self.audit and not self.planned_ids:
+            return 0
+        return int(status)
+
+
+def verify_recorded_ids(directory, planned_ids):
+    with (directory / "events.jsonl").open(encoding="utf-8") as events:
+        selections = [tuple(row["node_ids"]) for row in map(json.loads, events) if row["kind"] == "selection"]
+    if selections != [planned_ids]:
+        raise RuntimeError("Recorded selection differs from the critical plan")
 
 
 def apply_partition(session: pytest.Session, modules: set[str]) -> None:
@@ -192,16 +357,10 @@ def write_matrix(path: Path, partition_counts: list[int]) -> None:
 
 def main() -> int:
     args = parse_args()
-    measured = None
-    if not args.legacy_weights:
-        weights_path = Path(__file__).with_name("fast_ci_observed_module_seconds.json")
-        weights = json.loads(weights_path.read_text(encoding="utf-8"))
-        if weights["schema_version"] != 1:
-            raise ValueError(f"Unsupported shard timing schema in {weights_path}")
-        measured = {module: (cases, seconds) for module, (cases, seconds) in weights["measurements"].items()}
-        print(f"Critical weights: {len(measured)} observed modules through run {weights['source_run']}")
+    path = Path(__file__).with_name("fast_ci_observed_module_seconds.json")
     plugin = CriticalPartition(
-        partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
+        partition=args.partition, partitions=args.partitions, audit=args.audit,
+        weights=None if args.legacy_weights else read_weights(path),
     )
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
     pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
@@ -217,11 +376,9 @@ def main() -> int:
             audit=args.audit,
         )
         result = telemetry.run(pytest_args, plugins=[plugin])
+    result = plugin.checked_result(result, args.telemetry_dir)
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
-    if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:
-        # Keep pytest's no-tests error for an empty original selection.
-        return 0
     return int(result)
 
 

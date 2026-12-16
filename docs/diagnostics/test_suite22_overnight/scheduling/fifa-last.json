@@ -1,0 +1,499 @@
+{
+  "run_id": 49442781674,
+  "head": "5bc8b8d77e5b43a30eba12d361520235072a6c69",
+  "checkout": "007a98efe026f7edac9976ba7141e2d529abdbfd",
+  "tree": "6e715111ecd7bdd4e6dd6dc1e37c694c12e2cf82",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "attempt": 1,
+  "image": "20261129.15.1",
+  "python": "3.11.18",
+  "pytest": "9.2.0",
+  "cases": 5162,
+  "passed": 5157,
+  "skips": [
+    "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause",
+    "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+    "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+    "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing"
+  ],
+  "results_sha256": "6a6b06112c8830a24fe36561f2da9af0bbda40dfc257918f3ae99b3a3a0463f8",
+  "evidence_sha256": "4b50ed32f67698ea252996d424bee721a74ccac5b805cc177b1e6f3ef59eaa23",
+  "elapsed_s": 1226.0,
+  "sum_all_job_s": 11120.0,
+  "sum_all_wait_s": 39.0,
+  "shard_sums": {
+    "job_s": 10889.0,
+    "wait_s": 30.0,
+    "phases_s": 10140.739695531003,
+    "process_s": 10540.72170649,
+    "collection_s": 370.414219264,
+    "install_s": 127.0
+  },
+  "critical_path": {
+    "pre_shards_s": 129.0,
+    "final_partition": 8,
+    "wait_s": 2.0,
+    "job_s": 1077.0,
+    "tail_s": 18.0
+  },
+  "billed_minutes": null,
+  "extra_cases_s": {
+    "tests/application/test_fifa_report_fixtures.py::test_reports_are_private_even_after_failure_and_parallel_access": 0.0010030840001036267,
+    "tests/application/test_fifa_report_fixtures.py::test_reports_reject_corrupt_copies_and_source_mutation": 0.0005742819998886262,
+    "tests/tools/test_fifa_measurement_integrity.py::test_fifa_measurement_comparison_rejects_altered_evidence": 0.16335261899996567
+  },
+  "groups": {
+    "first": {
+      "cases": 7,
+      "phase_s": 116.07201064499998
+    },
+    "later": {
+      "cases": 20,
+      "phase_s": 0.1865578659997027
+    },
+    "unchanged": {
+      "cases": 9,
+      "phase_s": 44.48314992000007
+    }
+  },
+  "total_36_s": 160.74171843099975,
+  "ordered_cases": [
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_fifa_2023_ranking_dataset_is_reproducible_and_registered",
+      "group": "unchanged",
+      "shard": 6,
+      "seconds": 4.5110629739999695
+    },
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_seed_preserves_exact_review_and_heldout_2023_values",
+      "group": "unchanged",
+      "shard": 6,
+      "seconds": 0.0003873670000871243
+    },
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_ranking_observations_are_validation_only_direct_mapped_outcomes",
+      "group": "unchanged",
+      "shard": 6,
+      "seconds": 0.0004500109999412416
+    },
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_country_evidence_admits_ranking_outcomes_without_changing_manual_partition",
+      "group": "unchanged",
+      "shard": 6,
+      "seconds": 12.745826709000028
+    },
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_competition_outcome_audit_keeps_review_and_heldout_separate",
+      "group": "first",
+      "shard": 6,
+      "seconds": 24.97175213700001
+    },
+    {
+      "id": "tests/application/test_fifa_2023_ranking_outcome_validation.py::test_heldout_ranking_outcomes_do_not_enter_model_component_provenance",
+      "group": "later",
+      "shard": 6,
+      "seconds": 0.0006320420000065496
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_dimension_score_audit_uses_expected_prototype_samples",
+      "group": "first",
+      "shard": 11,
+      "seconds": 16.876999557999966
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_review_flags_are_exactly_large_absolute_deltas",
+      "group": "later",
+      "shard": 11,
+      "seconds": 0.0017645089999405172
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_preserves_source_observation_provenance",
+      "group": "later",
+      "shard": 11,
+      "seconds": 0.0012211069999921165
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_2023_audit_does_not_reintroduce_missing_professional_countries",
+      "group": "later",
+      "shard": 11,
+      "seconds": 0.001222308000023986
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_score_prototype_audit.py::test_audit_is_diagnostic_and_has_no_authoring_instruction",
+      "group": "later",
+      "shard": 11,
+      "seconds": 0.0015216069999723913
+    },
+    {
+      "id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_simple_structural_hypotheses_are_rejected_on_review_set",
+      "group": "first",
+      "shard": 10,
+      "seconds": 17.327030840999896
+    },
+    {
+      "id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_tradition_age_alone_does_not_explain_prototype_tradition",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.0005783530000371684
+    },
+    {
+      "id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_development_history_or_recency_alone_do_not_explain_quality",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.00043555700005981635
+    },
+    {
+      "id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_heldout_validation_countries_never_enter_hypothesis_fit_rows",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.0004293279999956212
+    },
+    {
+      "id": "tests/application/test_fifa_structural_feature_hypotheses.py::test_rejection_does_not_claim_structural_features_are_irrelevant",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.0005472759999065602
+    },
+    {
+      "id": "tests/application/test_fifa_prototype_signal_audit.py::test_prototype_signal_audit_uses_expected_samples_without_authoring_ratings",
+      "group": "first",
+      "shard": 9,
+      "seconds": 18.580099665000148
+    },
+    {
+      "id": "tests/application/test_fifa_prototype_signal_audit.py::test_2006_audit_preserves_measured_signal_vs_attribute_distinction",
+      "group": "later",
+      "shard": 9,
+      "seconds": 0.001461258000063026
+    },
+    {
+      "id": "tests/application/test_fifa_prototype_signal_audit.py::test_professional_audit_excludes_missing_source_countries_instead_of_zero_filling",
+      "group": "later",
+      "shard": 9,
+      "seconds": 0.0011501679999810221
+    },
+    {
+      "id": "tests/application/test_fifa_prototype_signal_audit.py::test_review_inversions_are_diagnostic_pairs_not_failure_flags",
+      "group": "later",
+      "shard": 9,
+      "seconds": 0.001291733000016393
+    },
+    {
+      "id": "tests/application/test_fifa_country_calibration_signals.py::test_calibration_signals_cover_all_earth_countries_without_zero_filling",
+      "group": "first",
+      "shard": 3,
+      "seconds": 13.050286719000042
+    },
+    {
+      "id": "tests/application/test_fifa_country_calibration_signals.py::test_big_count_signals_match_population_normalised_source_facts",
+      "group": "later",
+      "shard": 3,
+      "seconds": 0.024918732999935855
+    },
+    {
+      "id": "tests/application/test_fifa_country_calibration_signals.py::test_professional_signals_keep_missing_and_partial_aggregates_missing",
+      "group": "later",
+      "shard": 3,
+      "seconds": 0.024285784999960924
+    },
+    {
+      "id": "tests/application/test_fifa_country_calibration_signals.py::test_gbr_big_count_is_complete_non_overlapping_aggregate",
+      "group": "later",
+      "shard": 3,
+      "seconds": 0.024609973999986323
+    },
+    {
+      "id": "tests/application/test_fifa_country_calibration_signals.py::test_signal_percentiles_are_measurement_specific_not_one_hidden_strength_score",
+      "group": "later",
+      "shard": 3,
+      "seconds": 0.03903758499996002
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_transfer_curve_is_explicit_monotone_and_hits_declared_points",
+      "group": "unchanged",
+      "shard": 12,
+      "seconds": 0.0003962959999626037
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_dimension_evidence_scores_cover_all_earth_countries_and_stay_noncanonical",
+      "group": "first",
+      "shard": 12,
+      "seconds": 13.417029304999971
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_recipe_coverage_matches_required_signal_intersections",
+      "group": "unchanged",
+      "shard": 12,
+      "seconds": 27.21334392900002
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_access_evidence_preserves_measured_country_ordering",
+      "group": "later",
+      "shard": 12,
+      "seconds": 0.020611830000007103
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_scores_require_both_components_and_never_fill_missing",
+      "group": "later",
+      "shard": 12,
+      "seconds": 0.017221598999867638
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_model_file_has_no_recipe_for_dimensions_not_measured_by_current_sources",
+      "group": "unchanged",
+      "shard": 12,
+      "seconds": 0.0002711050000243631
+    },
+    {
+      "id": "tests/application/test_fifa_dimension_evidence_scores.py::test_professional_recipes_are_scale_dominant_in_model_v2",
+      "group": "unchanged",
+      "shard": 12,
+      "seconds": 0.007262525999976788
+    },
+    {
+      "id": "tests/application/test_fifa_observation_identity_resolutions.py::test_fifa_identity_resolution_sets_cover_every_canonical_observation_once",
+      "group": "first",
+      "shard": 10,
+      "seconds": 11.848812419999945
+    },
+    {
+      "id": "tests/application/test_fifa_observation_identity_resolutions.py::test_big_count_identity_resolution_counts_and_manual_boundaries",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.012376639999956751
+    },
+    {
+      "id": "tests/application/test_fifa_observation_identity_resolutions.py::test_professional_identity_resolution_is_page_aware",
+      "group": "later",
+      "shard": 10,
+      "seconds": 0.011240474000032918
+    },
+    {
+      "id": "tests/application/test_fifa_observation_identity_resolutions.py::test_identity_contract_fails_closed_on_invalid_resolution_shapes",
+      "group": "unchanged",
+      "shard": 10,
+      "seconds": 0.004149003000065932
+    }
+  ],
+  "fixture_records": {
+    "tests/application/test_fifa_country_calibration_signals.py": [
+      [
+        "_report_copies",
+        "module",
+        13.02495481699998,
+        3
+      ],
+      [
+        "result",
+        "function",
+        0.024273927999956868,
+        3
+      ],
+      [
+        "result",
+        "function",
+        0.02451002099996913,
+        3
+      ],
+      [
+        "result",
+        "function",
+        0.023911957999985134,
+        3
+      ],
+      [
+        "result",
+        "function",
+        0.024250398999924982,
+        3
+      ],
+      [
+        "result",
+        "function",
+        0.026919811999960075,
+        3
+      ]
+    ],
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": [
+      [
+        "_report_copies",
+        "module",
+        24.97074809100002,
+        6
+      ],
+      [
+        "audit",
+        "function",
+        0.0002226469999868641,
+        6
+      ],
+      [
+        "audit",
+        "function",
+        0.00025410099999589875,
+        6
+      ]
+    ],
+    "tests/application/test_fifa_prototype_signal_audit.py": [
+      [
+        "_report_copies",
+        "module",
+        18.578298141999994,
+        9
+      ],
+      [
+        "audit",
+        "function",
+        0.0009155740000323931,
+        9
+      ],
+      [
+        "audit",
+        "function",
+        0.0009405219999507608,
+        9
+      ],
+      [
+        "audit",
+        "function",
+        0.000872587999992902,
+        9
+      ],
+      [
+        "audit",
+        "function",
+        0.0007450159999962125,
+        9
+      ]
+    ],
+    "tests/application/test_fifa_observation_identity_resolutions.py": [
+      [
+        "_report_copies",
+        "module",
+        11.826310401,
+        10
+      ],
+      [
+        "sets",
+        "function",
+        0.011644765000028201,
+        10
+      ],
+      [
+        "sets",
+        "function",
+        0.011672115999999733,
+        10
+      ],
+      [
+        "sets",
+        "function",
+        0.01080272399997284,
+        10
+      ]
+    ],
+    "tests/application/test_fifa_structural_feature_hypotheses.py": [
+      [
+        "_report_copies",
+        "module",
+        17.325756398999943,
+        10
+      ],
+      [
+        "audit",
+        "function",
+        0.00023484399991957616,
+        10
+      ],
+      [
+        "audit",
+        "function",
+        0.00023721800005205296,
+        10
+      ],
+      [
+        "audit",
+        "function",
+        0.00018239500002437126,
+        10
+      ],
+      [
+        "audit",
+        "function",
+        0.00017669699991529342,
+        10
+      ],
+      [
+        "audit",
+        "function",
+        0.00017884999999751017,
+        10
+      ]
+    ],
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": [
+      [
+        "_report_copies",
+        "module",
+        16.875396721000016,
+        11
+      ],
+      [
+        "audit",
+        "function",
+        0.0007905339999751959,
+        11
+      ],
+      [
+        "audit",
+        "function",
+        0.0007953529999440434,
+        11
+      ],
+      [
+        "audit",
+        "function",
+        0.0007726110000021436,
+        11
+      ],
+      [
+        "audit",
+        "function",
+        0.0007994110000026922,
+        11
+      ],
+      [
+        "audit",
+        "function",
+        0.0007990199999312608,
+        11
+      ]
+    ],
+    "tests/application/test_fifa_dimension_evidence_scores.py": [
+      [
+        "_report_copies",
+        "module",
+        13.39842937100002,
+        12
+      ],
+      [
+        "result",
+        "function",
+        0.017458180999994966,
+        12
+      ],
+      [
+        "result",
+        "function",
+        0.02012502099989888,
+        12
+      ],
+      [
+        "result",
+        "function",
+        0.016822360999981356,
+        12
+      ]
+    ]
+  }
+}

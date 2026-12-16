@@ -1,0 +1,248 @@
+{
+  "schema": "squash.suite22.independent-scheduler-review.v1",
+  "tested_commit": "08e5bd11e9a07468e3d1f65413012d7fd7d82015",
+  "previous_commit": "75ef9cdd55bd21c10528678e05d6a541a048ead2",
+  "method": "Twelve isolated CLI runs on a private project containing the actual 17 Earth tests and one generated test that creates a sentinel if its body runs. The nested control adds another generated test. No production changes, full Earth package input, hosted execution, strict matrix aggregation or performance claims.",
+  "python": "3.11.16",
+  "pytest": "9.2.0",
+  "platform": "Linux",
+  "cli": "python tools/run_pr_critical_shard.py --partitions 1 --telemetry-dir REPORT_DIR",
+  "audit_extra_args": "--audit --github-output OUTPUT_FILE",
+  "repository_input_sha256": {
+    "pyproject.toml": "53f17faa865f65e9acefc94f1cd8318623ea94e1951d4fa5397ca6eccef92067",
+    "tools/audit_earth_packages.py": "91a71dfc4ca45b5be2c8c49c4173058241d552d0b56c341d5947bf20f9ed4899",
+    "tools/tests/test_audit_earth_packages.py": "219f64b543d4e3564d51bdba66e6e5820876ca1652276ddf5f8c2c75388be31c",
+    "tools/run_pr_critical_shard.py": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3",
+    "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+    "tools/pytest_telemetry.py": "35c644f6c4a61631f04b6323c58fb589c5853e0ac6a380ba007ffc43589779f6"
+  },
+  "generated_sentinel_sha256": "cef6355311c52c1e3c49031cffdbf82da30721f1c3ef69fe390b6fe9ec86ee25",
+  "prior_confirmed": "The complete CLI result and replay fields are identical to the previous run except for the source commit. The difference between the two commits only adds test assertions.",
+  "case_meaning": {
+    "control": "Unaltered miniature suite",
+    "late_same_identity": "A later collection hook substitutes another item with the same node ID",
+    "mutated_callable": "A hook replaces the sentinel callable on the same item in place",
+    "protocol_short": "A plugin returns success before running the first test protocol",
+    "pyfunc_subst": "A plugin replaces pytest_pyfunc_call for the sentinel with a successful return",
+    "defer_clear": "A hook drops the last item during the loop and restores it before session end",
+    "protocol_short_last": "A plugin returns success before running the last test protocol",
+    "skipped_body": "A synthetic skip on the sentinel exercises setup skip and teardown",
+    "duplicate_teardown": "The first teardown report is emitted twice",
+    "subtests": "One additional test reports three nested examples"
+  },
+  "checks": [
+    {
+      "mode": "audit",
+      "control": "control",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": true,
+      "selected": 18,
+      "calls": 0,
+      "teardowns": 0,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": []
+    },
+    {
+      "mode": "audit",
+      "control": "late_same_identity",
+      "cli_expected": "failure",
+      "exit": 3,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 0,
+      "teardowns": 0,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": [
+        "Critical test item replaced"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "control",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 18,
+      "teardowns": 18,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": true,
+      "reason": []
+    },
+    {
+      "mode": "execute",
+      "control": "late_same_identity",
+      "cli_expected": "failure",
+      "exit": 3,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 0,
+      "teardowns": 0,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": [
+        "Critical test item replaced"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "mutated_callable",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 18,
+      "teardowns": 18,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": []
+    },
+    {
+      "mode": "execute",
+      "control": "protocol_short",
+      "cli_expected": "failure",
+      "exit": 3,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 1,
+      "teardowns": 1,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": [
+        "Unexpected critical teardown order"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "pyfunc_subst",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 18,
+      "teardowns": 18,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": []
+    },
+    {
+      "mode": "execute",
+      "control": "defer_clear",
+      "cli_expected": "failure",
+      "exit": 1,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 17,
+      "teardowns": 17,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": true,
+      "reason": [
+        "Incomplete critical execution"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "protocol_short_last",
+      "cli_expected": "failure",
+      "exit": 1,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 17,
+      "teardowns": 17,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": true,
+      "reason": [
+        "Incomplete critical execution"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "skipped_body",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 17,
+      "teardowns": 18,
+      "skipped_phases": 1,
+      "nested": 0,
+      "sentinel_invoked": false,
+      "reason": []
+    },
+    {
+      "mode": "execute",
+      "control": "duplicate_teardown",
+      "cli_expected": "failure",
+      "exit": 3,
+      "plan_published": false,
+      "selected": 18,
+      "calls": 1,
+      "teardowns": 2,
+      "skipped_phases": 0,
+      "nested": 0,
+      "sentinel_invoked": true,
+      "reason": [
+        "Unexpected critical teardown order"
+      ]
+    },
+    {
+      "mode": "execute",
+      "control": "subtests",
+      "cli_expected": "success",
+      "exit": 0,
+      "plan_published": false,
+      "selected": 19,
+      "calls": 19,
+      "teardowns": 19,
+      "skipped_phases": 0,
+      "nested": 3,
+      "sentinel_invoked": true,
+      "reason": []
+    }
+  ],
+  "separate_replay": {
+    "base": "c827548a1d7ebf9b60070289402df972a00acf34",
+    "candidate": "08e5bd11e9a07468e3d1f65413012d7fd7d82015",
+    "collection_sha256": "b8f0dc7bc1ac1d1757ef29688036f17cf307717676e91022a412677272d0e92c",
+    "scope": "Actual planner hook replay with separate 5,213-item collection as recorded input, not a collection or execution claim at the revised SHA. Positive audit plus all 13 ordered selections compared with the earlier planner on identical input.",
+    "ordered_counts": [
+      2,
+      179,
+      696,
+      385,
+      358,
+      371,
+      414,
+      297,
+      463,
+      389,
+      335,
+      668,
+      656
+    ],
+    "same_input_plan_identical": true,
+    "checked_omissions": 17,
+    "checked_replacements": 17,
+    "checked_path_changes": 17,
+    "missing_root_denied": true,
+    "historical_5159_denied_by_new_audit": true,
+    "reordering_and_addition_accepted": true
+  },
+  "limits": [
+    "The two deliberately changed callables left the sentinel absent even though pytest emitted 18 successful call and teardown reports. Reviewing test bodies, fixture logic and plugins is still necessary.",
+    "The standalone CLI accepts a synthetic skip with a teardown. Only the exact independent aggregate can authorize actual skip identities, phases and reasons.",
+    "The 5,213-item input was recorded separately. It validates ordered allocation equivalence on one retained collection. It does not assert a 5,213-case run on the tested commit."
+  ]
+}

@@ -1,0 +1,819 @@
+{
+  "file": "tools/fast_ci_observed_module_seconds.json",
+  "unchanged_sha256": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+  "activated": false,
+  "common_report_fixture_blob": "b606d6a1e7fd31782e5ab89589255d529c40d0c8",
+  "current_and_two_run_median": {
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": {
+      "fixture_git_blob": "1c14f5c0e64680bdabde731494bb200c065cf0b1",
+      "current": [
+        6,
+        88.112,
+        "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+      ],
+      "both": [
+        6,
+        57.165,
+        "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+      ]
+    },
+    "tests/application/test_fifa_country_calibration_signals.py": {
+      "fixture_git_blob": "30f67338131fb66180a229055d7150d90aa8b962",
+      "current": [
+        5,
+        69.511,
+        "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+      ],
+      "both": [
+        5,
+        15.696,
+        "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+      ]
+    },
+    "tests/application/test_fifa_dimension_evidence_scores.py": {
+      "fixture_git_blob": "107bd4984e77ff5b09c53bfdb2216e6e195ca53c",
+      "current": [
+        7,
+        74.698,
+        "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+      ],
+      "both": [
+        7,
+        44.929,
+        "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+      ]
+    },
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": {
+      "fixture_git_blob": "4061d0b52a41c97a1d2e612ed7eceb3ef3f532ef",
+      "current": [
+        5,
+        84.209,
+        "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+      ],
+      "both": [
+        5,
+        14.763,
+        "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+      ]
+    },
+    "tests/application/test_fifa_observation_identity_resolutions.py": {
+      "fixture_git_blob": "247405af776415f35f38a54effce4f784cca1941",
+      "current": [
+        4,
+        37.207,
+        "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+      ],
+      "both": [
+        4,
+        12.883,
+        "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+      ]
+    },
+    "tests/application/test_fifa_prototype_signal_audit.py": {
+      "fixture_git_blob": "3f8572852cd6f9d5343ad15806bc17390d89c252",
+      "current": [
+        4,
+        69.771,
+        "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+      ],
+      "both": [
+        4,
+        17.581,
+        "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+      ]
+    },
+    "tests/application/test_fifa_structural_feature_hypotheses.py": {
+      "fixture_git_blob": "fc56917730adeb673a4af69e3cc75e78cb51f3c6",
+      "current": [
+        5,
+        86.22,
+        "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+      ],
+      "both": [
+        5,
+        17.159,
+        "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+      ]
+    }
+  },
+  "holdouts": [
+    {
+      "train": 49429857718,
+      "evaluate": 49437489470,
+      "actual": {
+        "phases_s": 10653.768,
+        "maximum_s": 963.859,
+        "stddev_s": 124.024,
+        "loads_s": [
+          811.059,
+          963.859,
+          902.97,
+          936.314,
+          833.895,
+          658.04,
+          630.219,
+          942.037,
+          921.254,
+          855.81,
+          881.467,
+          741.847,
+          574.997
+        ]
+      },
+      "prior": {
+        "9": {
+          "phases_s": 10610.115,
+          "maximum_s": 1286.303,
+          "stddev_s": 82.736,
+          "loads_s": [
+            1039.932,
+            1190.735,
+            1211.12,
+            1241.127,
+            1286.303,
+            1150.16,
+            1160.072,
+            1275.243,
+            1055.424
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "10": {
+          "phases_s": 10610.115,
+          "maximum_s": 1292.856,
+          "stddev_s": 99.509,
+          "loads_s": [
+            936.966,
+            1072.394,
+            986.249,
+            1101.27,
+            1292.856,
+            933.464,
+            1011.327,
+            1074.165,
+            1085.245,
+            1116.18
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "11": {
+          "phases_s": 10610.115,
+          "maximum_s": 1106.381,
+          "stddev_s": 81.841,
+          "loads_s": [
+            833.699,
+            950.508,
+            933.717,
+            1047.877,
+            1106.381,
+            979.664,
+            830.069,
+            939.707,
+            933.721,
+            1010.495,
+            1044.277
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "12": {
+          "phases_s": 10610.115,
+          "maximum_s": 1064.355,
+          "stddev_s": 67.185,
+          "loads_s": [
+            811.059,
+            875.747,
+            819.432,
+            889.496,
+            1064.355,
+            845.424,
+            823.594,
+            938.961,
+            902.309,
+            837.351,
+            921.065,
+            881.322
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "13": {
+          "phases_s": 10610.115,
+          "maximum_s": 1009.42,
+          "stddev_s": 81.823,
+          "loads_s": [
+            811.059,
+            804.31,
+            766.019,
+            860.937,
+            1009.42,
+            737.831,
+            666.352,
+            887.542,
+            741.136,
+            879.498,
+            795.072,
+            802.345,
+            848.593
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "14": {
+          "phases_s": 10610.115,
+          "maximum_s": 876.978,
+          "stddev_s": 56.922,
+          "loads_s": [
+            811.059,
+            804.31,
+            762.997,
+            787.52,
+            876.978,
+            721.379,
+            688.509,
+            734.553,
+            669.059,
+            757.872,
+            734.143,
+            775.719,
+            811.519,
+            674.5
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "15": {
+          "phases_s": 10610.115,
+          "maximum_s": 882.36,
+          "stddev_s": 84.153,
+          "loads_s": [
+            811.059,
+            804.31,
+            688.652,
+            705.354,
+            882.36,
+            584.986,
+            553.654,
+            671.063,
+            663.706,
+            644.487,
+            728.195,
+            692.383,
+            797.554,
+            690.876,
+            691.476
+          ],
+          "matched": 573,
+          "cases": 5162
+        }
+      },
+      "seven_updated": {
+        "9": {
+          "phases_s": 10610.115,
+          "maximum_s": 1347.903,
+          "stddev_s": 92.514,
+          "loads_s": [
+            1009.695,
+            1161.531,
+            1189.609,
+            1241.085,
+            1347.903,
+            1222.854,
+            1076.934,
+            1220.383,
+            1140.12
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "10": {
+          "phases_s": 10610.115,
+          "maximum_s": 1256.129,
+          "stddev_s": 91.224,
+          "loads_s": [
+            904.442,
+            1015.94,
+            1093.495,
+            1031.775,
+            1256.129,
+            1027.111,
+            985.717,
+            1154.311,
+            1048.414,
+            1092.782
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "11": {
+          "phases_s": 10610.115,
+          "maximum_s": 1137.874,
+          "stddev_s": 83.842,
+          "loads_s": [
+            811.059,
+            929.897,
+            944.485,
+            1023.384,
+            1137.874,
+            944.977,
+            885.383,
+            994.003,
+            899.624,
+            1040.2,
+            999.23
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "12": {
+          "phases_s": 10610.115,
+          "maximum_s": 1034.271,
+          "stddev_s": 55.137,
+          "loads_s": [
+            811.059,
+            846.692,
+            884.368,
+            871.168,
+            1034.271,
+            862.013,
+            821.183,
+            909.209,
+            868.514,
+            894.003,
+            924.223,
+            883.412
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "13": {
+          "phases_s": 10610.115,
+          "maximum_s": 960.769,
+          "stddev_s": 60.631,
+          "loads_s": [
+            811.059,
+            804.31,
+            802.656,
+            843.845,
+            960.769,
+            793.614,
+            687.315,
+            876.478,
+            749.956,
+            809.971,
+            835.285,
+            806.823,
+            828.034
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "14": {
+          "phases_s": 10610.115,
+          "maximum_s": 932.813,
+          "stddev_s": 67.084,
+          "loads_s": [
+            811.059,
+            804.31,
+            735.673,
+            735.935,
+            932.813,
+            711.081,
+            643.794,
+            794.609,
+            683.388,
+            747.271,
+            782.556,
+            728.202,
+            785.799,
+            713.626
+          ],
+          "matched": 573,
+          "cases": 5162
+        },
+        "15": {
+          "phases_s": 10610.115,
+          "maximum_s": 866.01,
+          "stddev_s": 75.612,
+          "loads_s": [
+            811.059,
+            804.31,
+            673.255,
+            709.889,
+            866.01,
+            603.065,
+            563.088,
+            719.839,
+            661.975,
+            720.96,
+            673.755,
+            722.298,
+            739.441,
+            677.193,
+            663.977
+          ],
+          "matched": 573,
+          "cases": 5162
+        }
+      },
+      "used": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": [
+          6,
+          65.841,
+          "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+        ],
+        "tests/application/test_fifa_country_calibration_signals.py": [
+          5,
+          13.643,
+          "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+        ],
+        "tests/application/test_fifa_dimension_evidence_scores.py": [
+          7,
+          40.641,
+          "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+        ],
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": [
+          5,
+          12.427,
+          "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+        ],
+        "tests/application/test_fifa_observation_identity_resolutions.py": [
+          4,
+          11.915,
+          "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+        ],
+        "tests/application/test_fifa_prototype_signal_audit.py": [
+          4,
+          17.954,
+          "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+        ],
+        "tests/application/test_fifa_structural_feature_hypotheses.py": [
+          5,
+          16.989,
+          "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+        ]
+      }
+    },
+    {
+      "train": 49437489470,
+      "evaluate": 49429857718,
+      "actual": {
+        "phases_s": 10216.215,
+        "maximum_s": 995.202,
+        "stddev_s": 148.789,
+        "loads_s": [
+          946.478,
+          809.06,
+          921.546,
+          675.282,
+          665.939,
+          916.233,
+          898.616,
+          685.386,
+          995.202,
+          816.147,
+          811.433,
+          599.971,
+          474.921
+        ]
+      },
+      "prior": {
+        "9": {
+          "phases_s": 10175.723,
+          "maximum_s": 1302.472,
+          "stddev_s": 109.868,
+          "loads_s": [
+            1180.195,
+            1056.653,
+            1221.868,
+            1126.65,
+            1029.881,
+            1103.572,
+            1302.472,
+            1229.289,
+            925.144
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "10": {
+          "phases_s": 10175.723,
+          "maximum_s": 1113.37,
+          "stddev_s": 75.892,
+          "loads_s": [
+            1071.644,
+            939.587,
+            965.893,
+            993.686,
+            1067.177,
+            1070.71,
+            1113.37,
+            852.233,
+            1024.687,
+            1076.737
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "11": {
+          "phases_s": 10175.723,
+          "maximum_s": 1073.962,
+          "stddev_s": 88.764,
+          "loads_s": [
+            967.874,
+            849.389,
+            991.224,
+            896.237,
+            883.9,
+            1073.962,
+            990.448,
+            815.643,
+            836.531,
+            821.804,
+            1048.712
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "12": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 52.688,
+          "loads_s": [
+            946.478,
+            752.012,
+            826.004,
+            837.044,
+            833.543,
+            900.443,
+            884.768,
+            902.17,
+            854.672,
+            773.78,
+            816.405,
+            848.405
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "13": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 65.146,
+          "loads_s": [
+            946.478,
+            682.873,
+            799.209,
+            758.881,
+            785.199,
+            822.215,
+            826.051,
+            790.34,
+            685.825,
+            779.46,
+            806.75,
+            772.7,
+            719.742
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "14": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 99.872,
+          "loads_s": [
+            946.478,
+            682.873,
+            770.265,
+            662.196,
+            694.557,
+            850.048,
+            825.003,
+            661.155,
+            621.178,
+            696.531,
+            650.523,
+            815.569,
+            737.825,
+            561.523
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "15": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 88.715,
+          "loads_s": [
+            946.478,
+            682.873,
+            729.364,
+            580.623,
+            675.86,
+            731.362,
+            714.39,
+            563.326,
+            625.135,
+            581.643,
+            695.882,
+            680.38,
+            643.227,
+            627.821,
+            697.36
+          ],
+          "matched": 573,
+          "cases": 5161
+        }
+      },
+      "seven_updated": {
+        "9": {
+          "phases_s": 10175.723,
+          "maximum_s": 1279.738,
+          "stddev_s": 80.995,
+          "loads_s": [
+            1156.55,
+            1001.266,
+            1189.738,
+            1109.472,
+            1106.562,
+            1189.85,
+            1279.738,
+            1117.789,
+            1024.759
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "10": {
+          "phases_s": 10175.723,
+          "maximum_s": 1095.239,
+          "stddev_s": 56.84,
+          "loads_s": [
+            1034.218,
+            915.171,
+            1058.082,
+            973.477,
+            1006.04,
+            1095.239,
+            1083.98,
+            947.057,
+            999.299,
+            1063.161
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "11": {
+          "phases_s": 10175.723,
+          "maximum_s": 1046.452,
+          "stddev_s": 82.559,
+          "loads_s": [
+            946.478,
+            810.903,
+            988.54,
+            834.827,
+            972.717,
+            1025.311,
+            1046.452,
+            866.288,
+            828.656,
+            858.882,
+            996.67
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "12": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 67.846,
+          "loads_s": [
+            946.478,
+            721.852,
+            918.215,
+            775.26,
+            842.364,
+            943.403,
+            886.439,
+            837.334,
+            763.447,
+            827.385,
+            834.955,
+            878.593
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "13": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 87.593,
+          "loads_s": [
+            946.478,
+            682.873,
+            825.904,
+            693.743,
+            786.966,
+            883.248,
+            879.104,
+            731.79,
+            677.646,
+            760.574,
+            860.816,
+            780.185,
+            666.395
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "14": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 82.302,
+          "loads_s": [
+            946.478,
+            682.873,
+            741.365,
+            662.483,
+            730.348,
+            780.538,
+            785.942,
+            663.998,
+            616.36,
+            723.601,
+            734.24,
+            787.793,
+            709.875,
+            609.83
+          ],
+          "matched": 573,
+          "cases": 5161
+        },
+        "15": {
+          "phases_s": 10175.723,
+          "maximum_s": 946.478,
+          "stddev_s": 90.194,
+          "loads_s": [
+            946.478,
+            682.873,
+            705.284,
+            587.967,
+            649.258,
+            767.846,
+            744.705,
+            613.357,
+            588.307,
+            642.944,
+            664.739,
+            694.992,
+            600.337,
+            591.498,
+            695.139
+          ],
+          "matched": 573,
+          "cases": 5161
+        }
+      },
+      "used": {
+        "tests/application/test_fifa_2023_ranking_outcome_validation.py": [
+          6,
+          48.489,
+          "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+        ],
+        "tests/application/test_fifa_country_calibration_signals.py": [
+          5,
+          17.75,
+          "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+        ],
+        "tests/application/test_fifa_dimension_evidence_scores.py": [
+          7,
+          49.217,
+          "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+        ],
+        "tests/application/test_fifa_dimension_score_prototype_audit.py": [
+          5,
+          17.099,
+          "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+        ],
+        "tests/application/test_fifa_observation_identity_resolutions.py": [
+          4,
+          13.851,
+          "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+        ],
+        "tests/application/test_fifa_prototype_signal_audit.py": [
+          4,
+          17.209,
+          "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+        ],
+        "tests/application/test_fifa_structural_feature_hypotheses.py": [
+          5,
+          17.328,
+          "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+        ]
+      }
+    }
+  ]
+}

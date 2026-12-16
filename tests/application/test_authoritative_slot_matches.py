@@ -4620,6 +4620,7 @@ def test_player_replacement_cutoff_uses_committed_real_match_receipts(tmp_path):
         )
 
 
+@pytest.mark.pr_critical
 @pytest.mark.smoke
 def test_post_cutoff_walkover_commits_group_without_sporting_effects(
     tmp_path, monkeypatch
@@ -4740,6 +4741,8 @@ def test_post_cutoff_walkover_commits_group_without_sporting_effects(
     assert retry.exact_retry is True
     assert retry.result_fingerprint == walkover.result_fingerprint
 
+    connection = session.connection()
+    before = connection.exec_driver_sql("SELECT total_changes()").scalar_one()
     with pytest.raises(ValueError, match="conflicts"):
         executor.execute_match_group(
             run_id="run",
@@ -4754,6 +4757,21 @@ def test_post_cutoff_walkover_commits_group_without_sporting_effects(
             seed=999,
             expected_slot_start_fingerprint=slot_plan.slot_start_fingerprint,
         )
+
+    assert not (session.new or session.dirty or session.deleted)
+    assert connection.exec_driver_sql("SELECT total_changes()").scalar_one() == before
+    session.expire_all()
+    assert executor._load_checkpoint(slot) == terminal
+    after = executor.replay(
+        run_id="run",
+        branch_id="branch",
+        week=WEEK,
+        slot_id="slot-2",
+        group_id="final",
+    )
+    assert after.result_fingerprint == walkover.result_fingerprint
+    assert after.effects == ()
+    assert connection.exec_driver_sql("SELECT total_changes()").scalar_one() == before
 
 
 @pytest.mark.smoke

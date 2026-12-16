@@ -1029,23 +1029,37 @@ def test_native_fork_admin_http_restore_intent_crash_recovery(tmp_path, monkeypa
 def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, monkeypatch):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from tests.api.test_calendar_native_birth_week_execution import sign_prospects
-    from tests.api.test_calendar_tour_flow import setup
 
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     source, staged, native, oracle = (tmp_path / name for name in (
         "season-source.sqlite", "season-staged.sqlite", "season-native.sqlite", "season-oracle.sqlite"))
-    clock = RunCalendar(2, 2, 2030, 3)
+    clock = RunCalendar(4, 1, 2030, 3)
     with ApiServer(database_url=f"sqlite:///{source}") as stock:
-        repo, _ = setup(stock, clock, 8)
+        # Use the verified v13/v5 global-slot input format, not a pre-slot
+        # historical checkpoint. Actual matches and result confirmations make
+        # the final-week Saved state representative of the supported pilot.
+        repo = ready(stock, 4, seasons=3, population=8)
+        for name in ("season-semifinals", "season-finals"):
+            execute(stock, command(inspect(stock), "next-slot", name=name))
+            save_tour(stock)
+        assert inspect(stock)["next_slot"] is None
+        for eid in ("parallel-a", "parallel-b"):
+            execute(stock, command(inspect(stock), "confirm-result", name=eid + ":season-confirm", edition_id=eid))
+            save_tour(stock)
         source_head = sign_prospects(stock, repo, clock, target_week=1, target_season=1)["revision_id"]
+        source_record = repo.get_branch_saved_revision(revision_id=source_head)
+        content = source_record.payload["content"]
+        assert content["calendar_player_sporting_checkpoint"]["state"]["schema_version"] == "calendar_sporting_checkpoint.v13"
+        assert content["calendar_tour_authority"]["state"]["schema_version"] == "calendar_tour_authority.v5"
         branch = fork(stock, source_head, name="Native season boundary")["branch_id"]
         tour = Tour(stock, branch)
         initial = tour.view()
         head = initial["saved_head_revision_id"]
         record = repo.get_branch_saved_revision(revision_id=head)
         initial_matches = _matches(repo, record)
+        assert len(initial_matches) == 6
         assert initial["saved"] and initial["state"]["week"]["season_index"] == 0
-        assert initial["state"]["week"]["week"] == 2
+        assert initial["state"]["week"]["week"] == 4
         assert initial["season_transition_blockers"] == []
         assert "born-native-15" not in {row["player_id"] for row in initial["players"]}
         cmd = command(initial, "season-transition", name="native-season-boundary")
@@ -1147,5 +1161,5 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
              snapshot=observed["snapshot"])
         assert _rows(native) == pristine
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
-    print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W2-to-S1W1", "born-native-15",
+    print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W4-to-S1W1", "born-native-15",
           len(initial_matches), sr["draft_version"], sr["stock_content_hash"], flush=True)

@@ -1,10 +1,11 @@
-# Generated two-week eight-player Saved-v2 fixture; no private artifacts.
+# Generated four-week eight-player Saved-v2 fixture; no private artifacts.
 name: Gen II native fork season boundary
 on:
   push:
     branches:
       - work/phase9-gen2-native-fork-season-boundary
       - work/phase9-gen2-native-fork-season-stage-diagnostic
+      - work/phase9-gen2-native-fork-season-supported-fixture
   workflow_dispatch:
 permissions:
   contents: read

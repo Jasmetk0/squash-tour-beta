@@ -355,8 +355,9 @@ Admin/browser integration is implied.
 The existing shared sporting reducer now also accepts reviewed season-transition
 through the dedicated Gen II chain and scoped HTTP dispatch. It must move exactly
 one ordinal, preserve all accepted matches, and obey the same clean-Save and
-season boundary blockers as stock. The separate two-week, generated eight-player
-oracle starts with a signed prospect due at the next season boundary and verifies
+season boundary blockers as stock. The separate four-week, generated eight-player
+oracle starts after two completed four-player global-slot tournaments and a
+signed prospect due at the next season boundary and verifies
 full stock preview/result, new population, lifecycle/health/ranking and complete
 Saved payload at season 1 week 1, including cold reopening and read projections.
 An ordinary transition at the last week and a season transition before the

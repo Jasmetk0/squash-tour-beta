@@ -245,6 +245,10 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     async def historical_replay(match_id: str):
         return project("replay", match_id)
 
+    @app.get(f"/viewer/runs/{run_id}/calendar-tour")
+    async def viewer_calendar_tour(week_ordinal: int | None = Query(default=None, ge=0)):
+        return project("viewer", week_ordinal)
+
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):
         check_position(request)

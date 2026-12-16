@@ -5,8 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
-from beta_engine.domain.tournaments.opening_main import opening_publication
-from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
+from beta_engine.application.calendar_tour_viewer_projection import viewer_calendar_tour
 from beta_engine.application.calendar_tour_season_summary import saved_final_closure
 from beta_engine.infrastructure.db import (
     ViewerOfficialRunContextConflictError,
@@ -121,54 +120,10 @@ def read_saved_tour(
             state = snapshot.calendar_tour
         if state is None:
             raise ValueError("Saved native Tour publication is unavailable")
-        ordinal = state.week.ordinal if week_ordinal is None else week_ordinal
-        if ordinal > state.week.ordinal:
-            raise ValueError("Future native week is unavailable")
-        rankings = tuple(
-            r
-            for r in state.rankings
-            if state.week.calendar.ordinal(r.week.season_index, r.week.week) <= ordinal
+        return viewer_calendar_tour(
+            state, run_id=run_id, saved_revision_id=snapshot.revision.revision_id,
+            week_ordinal=week_ordinal,
         )
-        if not rankings:
-            raise ValueError(
-                "No generated native ranking exists at this historical week"
-            )
-        opening = opening_publication(state)
-        return {
-            "schema_version": "viewer_calendar_tour.v1",
-            "run_id": run_id,
-            "branch_id": state.branch_id,
-            "saved_revision_id": snapshot.revision.revision_id,
-            "week_ordinal": ordinal,
-            "official_ranking": rankings[-1].model_dump(mode="json"),
-            "editions": [
-                {
-                    "edition_id": a.edition.edition_id,
-                    "name": a.edition.name,
-                    "week": a.edition.week.model_dump(mode="json"),
-                    "point_table": a.edition.point_table,
-                    "completed": bool(
-                        a.result_confirmed and a.edition.week.ordinal <= ordinal
-                    ),
-                }
-                for a in state.editions
-                if a.edition.announcement_week.ordinal <= ordinal
-                and (
-                    has_prestart_notice(a)
-                    or any(
-                        a.edition.edition_id
-                        in t.public_event.get("announced_edition_ids", [])
-                        for t in state.transitions
-                        if t.target_week.ordinal <= ordinal
-                    )
-                )
-            ],
-            "public_events": ([opening] if opening else []) + [
-                t.public_event
-                for t in state.transitions
-                if t.target_week.ordinal <= ordinal
-            ],
-        }
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (ValueError, ViewerOfficialRunContextConflictError) as exc:

@@ -390,7 +390,7 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
 
     with closing(_reader(path, scope, expected_file_identity)) as store:
         store.db.execute("BEGIN")
-        state, _, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         steps, pending = _pending_chain(store, state, expected_tail=expected_tail)
         head, current, version, sources, _, _ = _after_pending(state, pending, len(steps))
         signed = state[1]
@@ -406,6 +406,20 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
                                            branch_id=head.branch_id)
         elif projection == "replay":
             result = native_fork_replay(signed, current, sources, match_id=identity)
+        elif projection == "viewer":
+            from beta_engine.application.calendar_tour_viewer_projection import (
+                native_fork_publication_state, viewer_calendar_tour,
+            )
+
+            # The scoped copy cannot read or select a different Viewer Branch.
+            # Ignore the verified pending sporting state for public projection.
+            if (report["viewer_branch_id"], head.payload["run"].get("viewer_branch_id")) != (
+                    head.branch_id, head.branch_id):
+                raise G2ConflictError("Scoped native fork is not the unchanged Saved Viewer Branch")
+            result = viewer_calendar_tour(
+                native_fork_publication_state(signed, sources), run_id=head.run_id,
+                saved_revision_id=head.revision_id, week_ordinal=identity,
+            )
         elif projection == "save-status":
             from beta_engine.application.calendar_tour_save_status import (
                 SaveExpectation, native_save_summary_matches, project_save_status,

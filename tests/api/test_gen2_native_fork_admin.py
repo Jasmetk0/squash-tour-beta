@@ -1034,7 +1034,12 @@ def test_native_fork_admin_http_late_first_source_epoch(tmp_path, monkeypatch):
     _exercise_native_fork_season_boundary(tmp_path, monkeypatch, late_first_source=True)
 
 
-def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_source):
+def test_native_fork_admin_http_saved_viewer_projection(tmp_path, monkeypatch):
+    _exercise_native_fork_season_boundary(tmp_path, monkeypatch, late_first_source=False,
+                                          viewer_branch=True)
+
+
+def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_source, viewer_branch=False):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.infrastructure.db.run_prospect_source_state import (
         RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA, RUN_PROSPECT_SOURCE_COMPONENT_KEY,
@@ -1094,6 +1099,18 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
             assert [r["prospect_id"] for r in epoch.for_week(4).records] == ["born-native-15"]
         branch = fork(stock, source_head, name="Native season boundary")["branch_id"]
         tour = Tour(stock, branch)
+        if viewer_branch:
+            draft_url = stock.base_url + f"/run-containers/run/branches/{branch}/working-draft"
+            code, draft = _request("GET", draft_url)
+            assert code == 200
+            code, selection = _request("PUT", draft_url + "/viewer-branch", {
+                "viewer_branch_id": branch, "expected_draft_version": draft["draft_version"],
+            })
+            assert code == 200, selection
+            code, selection_saved = _request("POST", draft_url + "/save", {
+                "expected_draft_version": selection["draft_version"],
+            })
+            assert code == 201, selection_saved
         initial = tour.view()
         head = initial["saved_head_revision_id"]
         record = repo.get_branch_saved_revision(revision_id=head)
@@ -1121,8 +1138,17 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
     scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour"
     capability = secrets.token_hex(32)
 
+    viewer_path = "/viewer/runs/run/calendar-tour"
     with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
         tour = Tour(stock, branch)
+        if viewer_branch:
+            viewer_url = stock.base_url + viewer_path
+            status, public_before = _request("GET", viewer_url)
+            assert status == 200 and public_before["branch_id"] == branch
+            assert public_before["saved_revision_id"] == head and public_before["week_ordinal"] == 3
+            status, public_history = _request("GET", viewer_url + "?week_ordinal=2")
+            assert status == 200 and public_history["week_ordinal"] == 2
+            assert _request("GET", viewer_url + "?week_ordinal=4")[0] == 409
         invalid = {**cmd, "action": "transition"}
         status, _ = _request("POST", tour.url + "/preview", invalid)
         assert status == 409
@@ -1140,7 +1166,17 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         status, _ = _request("POST", tour.url + "/preview",
                              command(dirty_view, "transition", name="must-save-first"))
         assert status == 409
+        if viewer_branch:
+            assert _request("GET", viewer_url) == (200, public_before)
+            assert _request("GET", viewer_url + "?week_ordinal=4")[0] == 409
         saved = tour.save()
+        if viewer_branch:
+            status, public_after = _request("GET", viewer_url)
+            assert status == 200 and public_after["week_ordinal"] == 4
+            assert public_after["saved_revision_id"] == saved["revision_id"]
+            status, public_history_after = _request("GET", viewer_url + "?week_ordinal=2")
+            assert status == 200 and public_history_after == {
+                **public_history, "saved_revision_id": saved["revision_id"]}
         stock_record = stock.app.state.runtime.repository.get_branch_saved_revision(revision_id=saved["revision_id"])
         stock_matches = _matches(stock.app.state.runtime.repository, stock_record)
         stock_view = tour.view()
@@ -1161,6 +1197,18 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         clean = call("GET", url, 200)
         assert call("GET", url + "/inspection", 200) == initial
         pristine = _rows(native)
+        if viewer_branch:
+            viewer_url = base + viewer_path
+            assert call("GET", viewer_url, 200) == public_before
+            assert call("GET", viewer_url + "?week_ordinal=2", 200) == public_history
+            call("GET", viewer_url + "?week_ordinal=4", 409)
+            call("GET", viewer_url + "?week_ordinal=-1", 422)
+            _call("GET", viewer_url, 401)
+            call("GET", viewer_url, 403, headers={"Origin": "https://foreign.example"})
+            call("GET", base + "/viewer/runs/other/calendar-tour", 404)
+        else:
+            call("GET", base + viewer_path, 409)
+        assert _rows(native) == pristine
         call("POST", url + "/preview", 409, body=invalid, snapshot=clean["snapshot"])
         assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
         assert _rows(native) == pristine
@@ -1168,12 +1216,21 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         dirty = call("GET", url, 200)
         assert call("GET", url + "/inspection", 200) == dirty_view
         dirty_rows = _rows(native)
+        if viewer_branch:
+            assert call("GET", viewer_url, 200) == public_before
+            call("GET", viewer_url + "?week_ordinal=4", 409)
+            assert _rows(native) == dirty_rows
         call("POST", url + "/preview", 409, body=command(dirty_view, "transition", name="must-save-first"),
              snapshot=dirty["snapshot"])
         assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
         assert _rows(native) == dirty_rows
         saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
         sr = saved["report"]
+        if viewer_branch:
+            saved_rows = _rows(native)
+            assert call("GET", viewer_url, 200) == {
+                **public_after, "saved_revision_id": sr["saved_head"]}
+            assert _rows(native) == saved_rows
         assert sr["verified_revisions"] == 2 and sr["draft_link"] == GENESIS
         assert sr["matches"] == initial_matches and sr["draft_version"] == stock_view["draft_version"]
         with closing(L5Store(native, run_id="run")) as store:
@@ -1190,6 +1247,13 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         observed = call("GET", url, 200)
         assert observed["report"] == sr and observed["snapshot"] == saved["snapshot"]
         pristine = _rows(native)
+        if viewer_branch:
+            viewer_url = base + viewer_path
+            assert call("GET", viewer_url, 200) == {
+                **public_after, "saved_revision_id": sr["saved_head"]}
+            assert call("GET", viewer_url + "?week_ordinal=2", 200) == {
+                **public_history_after, "saved_revision_id": sr["saved_head"]}
+            call("GET", viewer_url + "?week_ordinal=5", 409)
         expected_view = {**stock_view, "saved_head_revision_id": sr["saved_head"]}
         assert call("GET", url + "/inspection", 200) == expected_view
         assert call("GET", url + "/players/born-native-15", 200) == {
@@ -1204,6 +1268,9 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W4-to-S1W1", "born-native-15",
           len(initial_matches), sr["draft_version"], sr["stock_content_hash"], flush=True)
+    if viewer_branch:
+        print("GEN2_NATIVE_FORK_SAVED_VIEWER_PASS", public_before["week_ordinal"],
+              public_after["week_ordinal"], sr["saved_head"], flush=True)
     if late_first_source:
         print("GEN2_NATIVE_FORK_LATE_FIRST_SOURCE_PASS", epoch.fingerprint,
               prior.content_hash, sr["stock_content_hash"], flush=True)

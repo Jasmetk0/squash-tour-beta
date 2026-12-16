@@ -192,3 +192,78 @@ describe('canonical World / Calendar setup in Run Home', () => {
   })
 
 })
+
+describe('Calendar source dates', () => {
+  const pkg = 'calendar-2000-2001'
+  const late = pkg + '/cup-58'
+  const date = {
+    original_week: 58, original_end_week: 58, original_year: 2000, original_year_week: 58,
+    target_week: 58, target_end_week: 58, target_year: null, target_year_week: null,
+    target_weeks_per_year: 52, target_offset: 1, dependencies: {},
+    explicit: false, blocker: 'Week is outside this Run'
+  }
+  const initial = {
+    ...preview, invalid: [late], additions: [pkg + '/calendar.metadata', pkg + '/cup-10'],
+    document: {
+      package_id: pkg, source_version: 1, package_type: 'Calendar',
+      entities: ['calendar.metadata', 'cup-10', 'cup-58'].map(source_entity_id => ({ source_entity_id }))
+    },
+    calendar_dates: { [late]: date }
+  }
+  async function openReview() {
+    api.previewRunSourcePackage.mockResolvedValueOnce(initial)
+    render(run, branch, '/admin/runs/test-product-run/manage?branch=branch-a&calendarSeason=2000-2001')
+    const action = await screen.findByRole('button', { name: 'Preview copy' })
+    await waitFor(() => expect(action).toBeEnabled())
+    await userEvent.click(action)
+    await screen.findByText('Week is outside this Run')
+  }
+  const consent = () => screen.getByRole('checkbox', { name: 'Confirm source copy' })
+  const confirm = () => screen.getByRole('button', { name: 'Confirm copy to Working Draft' })
+
+  it('lets Admin explicitly exclude just W58 and keeps metadata and W10', async () => {
+    await openReview()
+    await userEvent.click(consent())
+    expect(confirm()).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Exclude cup-58' }))
+    expect(consent()).not.toBeChecked()
+    expect(screen.getByText('1 excluded from this copy')).toBeVisible()
+    await userEvent.click(consent())
+    await userEvent.click(confirm())
+    await waitFor(() => expect(api.confirmRunSourcePackage).toHaveBeenCalledWith(
+      run.run_id, branch.branch_id, 'calendar', '2000-2001',
+      expect.objectContaining({ selected_entities: initial.additions })
+    ))
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
+  it('requires a new server preview and fresh consent for corrected dates', async () => {
+    await openReview()
+    api.previewRunSourcePackage.mockResolvedValueOnce({
+      ...initial, invalid: [], preview_fingerprint: sha('f'), additions: [...initial.additions, late],
+      calendar_dates: { [late]: {
+        ...date, explicit: true, target_week: 52, target_end_week: 52, target_year: 2000,
+        target_year_week: 52, blocker: null, dependencies: { qualification_close: { season_index: 0, week: 51 } }
+      } }
+    })
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'New week for cup-58' }), '52')
+    await userEvent.click(consent())
+    expect(confirm()).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Preview copy' }))
+    expect(await screen.findByText('W52 · 2000 YW52')).toBeVisible()
+    expect(screen.getByText('W58 · 2000 YW58')).toBeVisible()
+    expect(api.previewRunSourcePackage).toHaveBeenLastCalledWith(
+      run.run_id, branch.branch_id, 'calendar', '2000-2001', { [late]: 52 }
+    )
+    expect(consent()).not.toBeChecked()
+    await userEvent.click(screen.getByText('Entry and Qualification dates'))
+    expect(screen.getByText(/qualification close · S1 W51/)).toBeVisible()
+    await userEvent.click(consent())
+    await userEvent.click(confirm())
+    await waitFor(() => expect(api.confirmRunSourcePackage).toHaveBeenCalledWith(
+      run.run_id, branch.branch_id, 'calendar', '2000-2001',
+      expect.objectContaining({ expected_preview_fingerprint: sha('f'), calendar_weeks: { [late]: 52 } })
+    ))
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+})

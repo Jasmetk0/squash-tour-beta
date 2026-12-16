@@ -1044,7 +1044,12 @@ def test_native_fork_admin_http_signed_viewer_careers(tmp_path, monkeypatch):
                                           viewer_branch=True, viewer_career=True)
 
 
-def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_source, viewer_branch=False, viewer_career=False):
+def test_native_fork_admin_http_saved_player_career(tmp_path, monkeypatch):
+    _exercise_native_fork_season_boundary(tmp_path, monkeypatch, late_first_source=False,
+                                          admin_career=True)
+
+
+def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_source, viewer_branch=False, viewer_career=False, admin_career=False):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.infrastructure.db.run_prospect_source_state import (
         RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA, RUN_PROSPECT_SOURCE_COMPONENT_KEY,
@@ -1157,6 +1162,19 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         if viewer_career:
             for suffix in ("/records", "/seasons/0"):
                 assert _request("GET", viewer_url + suffix)[0] == 409
+        if admin_career:
+            assert not viewer_branch
+            career_id = initial["players"][0]["player_id"]
+            player_suffix = f"/players/{career_id}/career"
+            newborn_suffix = "/players/born-native-15/career"
+            status, career_before = _request("GET", tour.url + player_suffix)
+            assert status == 200 and career_before["saved_head_revision_id"] == head
+            assert career_before["as_of_ordinal"] == 3
+            assert career_before["overview"]["editions_played"] >= 1
+            status, career_history = _request("GET", tour.url + player_suffix + "?as_of_ordinal=2")
+            assert status == 200 and career_history["overview"]["editions_played"] == 0
+            status, missing_before = _request("GET", tour.url + newborn_suffix)
+            assert status == 404
         invalid = {**cmd, "action": "transition"}
         status, _ = _request("POST", tour.url + "/preview", invalid)
         assert status == 409
@@ -1180,6 +1198,10 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         if viewer_career:
             for suffix in ("/records", "/seasons/0"):
                 assert _request("GET", viewer_url + suffix)[0] == 409
+        if admin_career:
+            assert _request("GET", tour.url + player_suffix) == (200, career_before)
+            assert _request("GET", tour.url + newborn_suffix) == (404, missing_before)
+            assert _request("GET", tour.url + player_suffix + "?as_of_ordinal=4")[0] == 409
         saved = tour.save()
         if viewer_branch:
             status, public_after = _request("GET", viewer_url)
@@ -1218,6 +1240,20 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
                                "/seasons/0?compare_to=1", "/records?country_code=bad")
             for suffix in rejected_career:
                 assert _request("GET", viewer_url + suffix)[0] == 409
+        if admin_career:
+            status, career_after = _request("GET", tour.url + player_suffix)
+            assert status == 200 and career_after["as_of_ordinal"] == 4
+            assert career_after["overview"]["editions_played"] == career_before["overview"]["editions_played"]
+            status, career_history_after = _request("GET", tour.url + player_suffix + "?as_of_ordinal=2")
+            assert status == 200
+            assert career_history_after["timeline"] == career_history["timeline"]
+            status, born_career = _request("GET", tour.url + newborn_suffix)
+            assert status == 200 and born_career["player"]["player_id"] == "born-native-15"
+            assert born_career["overview"]["editions_played"] == 0
+            assert born_career["as_of_ordinal"] == 4
+            status, before_birth = _request("GET", tour.url + newborn_suffix + "?as_of_ordinal=3")
+            assert status == 404
+            assert _request("GET", tour.url + player_suffix + "?as_of_ordinal=5")[0] == 409
         stock_record = stock.app.state.runtime.repository.get_branch_saved_revision(revision_id=saved["revision_id"])
         stock_matches = _matches(stock.app.state.runtime.repository, stock_record)
         stock_view = tour.view()
@@ -1256,6 +1292,13 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
             call("GET", viewer_url + "/seasons/0", 403, headers={"Origin": "https://foreign.example"})
             call("GET", base + "/viewer/runs/other/calendar-tour/records", 404)
             call("GET", viewer_url + "/records?leaderboard_limit=0", 422)
+        if admin_career:
+            assert call("GET", url + player_suffix, 200) == career_before
+            assert call("GET", url + player_suffix + "?as_of_ordinal=2", 200) == career_history
+            assert call("GET", url + newborn_suffix, 404) == missing_before
+            _call("GET", url + player_suffix, 401)
+            call("GET", url + player_suffix, 403, headers={"Origin": "https://foreign.example"})
+            call("GET", url + player_suffix + "?as_of_ordinal=-1", 422)
         assert _rows(native) == pristine
         call("POST", url + "/preview", 409, body=invalid, snapshot=clean["snapshot"])
         assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
@@ -1271,6 +1314,11 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
         if viewer_career:
             for suffix in ("/records", "/seasons/0"):
                 call("GET", viewer_url + suffix, 409)
+            assert _rows(native) == dirty_rows
+        if admin_career:
+            assert call("GET", url + player_suffix, 200) == career_before
+            assert call("GET", url + newborn_suffix, 404) == missing_before
+            call("GET", url + player_suffix + "?as_of_ordinal=4", 409)
             assert _rows(native) == dirty_rows
         call("POST", url + "/preview", 409, body=command(dirty_view, "transition", name="must-save-first"),
              snapshot=dirty["snapshot"])
@@ -1290,6 +1338,14 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
             for suffix in rejected_career:
                 call("GET", viewer_url + suffix, 409)
             assert _rows(native) == saved_rows
+        if admin_career:
+            saved_career_rows = _rows(native)
+            assert call("GET", url + player_suffix, 200) == {
+                **career_after, "saved_head_revision_id": sr["saved_head"]}
+            assert call("GET", url + newborn_suffix, 200) == {
+                **born_career, "saved_head_revision_id": sr["saved_head"]}
+            assert call("GET", url + newborn_suffix + "?as_of_ordinal=3", 404) == before_birth
+            assert _rows(native) == saved_career_rows
         assert sr["verified_revisions"] == 2 and sr["draft_link"] == GENESIS
         assert sr["matches"] == initial_matches and sr["draft_version"] == stock_view["draft_version"]
         with closing(L5Store(native, run_id="run")) as store:
@@ -1317,6 +1373,13 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
             for suffix in ("/records", "/seasons/0", records_query):
                 assert call("GET", viewer_url + suffix, 200) == {
                     **expected_career[suffix], "saved_head_revision_id": sr["saved_head"]}
+        if admin_career:
+            assert call("GET", url + player_suffix + "?as_of_ordinal=2", 200) == {
+                **career_history_after, "saved_head_revision_id": sr["saved_head"]}
+            assert call("GET", url + newborn_suffix, 200) == {
+                **born_career, "saved_head_revision_id": sr["saved_head"]}
+            call("GET", url + player_suffix + "?as_of_ordinal=5", 409)
+            assert _rows(native) == pristine
         expected_view = {**stock_view, "saved_head_revision_id": sr["saved_head"]}
         assert call("GET", url + "/inspection", 200) == expected_view
         assert call("GET", url + "/players/born-native-15", 200) == {
@@ -1339,6 +1402,10 @@ def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_s
               season_summary["selected"]["completed_edition_count"],
               len(expected_career["/records"]["records"]), country,
               sr["saved_head"], flush=True)
+    if admin_career:
+        print("GEN2_NATIVE_FORK_ADMIN_SAVED_CAREER_PASS",
+              career_before["overview"]["editions_played"], born_career["player"]["name"],
+              born_career["as_of_ordinal"], sr["saved_head"], flush=True)
     if late_first_source:
         print("GEN2_NATIVE_FORK_LATE_FIRST_SOURCE_PASS", epoch.fingerprint,
               prior.content_hash, sr["stock_content_hash"], flush=True)

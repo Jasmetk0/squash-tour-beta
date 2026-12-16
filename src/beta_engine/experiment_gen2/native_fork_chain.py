@@ -406,6 +406,24 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
                                            branch_id=head.branch_id)
         elif projection == "replay":
             result = native_fork_replay(signed, current, sources, match_id=identity)
+        elif projection == "admin-career":
+            from beta_engine.application.calendar_tour_player_career import (
+                saved_player_career_response,
+            )
+            from beta_engine.application.calendar_tour_viewer_projection import (
+                native_fork_career_world, native_fork_publication_state,
+            )
+
+            # Admin may inspect its exact scoped Branch even when it is not
+            # Viewer. As in stock career, only the authenticated Saved lifecycle
+            # and history are used; a confirmed pending birth is not yet visible.
+            player_id, as_of_ordinal = identity
+            publication = native_fork_publication_state(signed, sources)
+            world = native_fork_career_world(signed, sources, sources.prospects)
+            result = saved_player_career_response(
+                publication, world, saved_revision_id=head.revision_id,
+                player_id=player_id, as_of_ordinal=as_of_ordinal,
+            )
         elif projection in {"viewer", "viewer-records", "viewer-season"}:
             from beta_engine.application.calendar_tour_viewer_projection import (
                 native_fork_career_world, native_fork_publication_state,

@@ -664,13 +664,12 @@ class NativeForkRuntimeService:
                 }
             if kind == "career":
                 from beta_engine.application.calendar_tour_player_career import (
-                    native_player_career,
+                    saved_player_career_response,
                 )
 
-                return {
-                    **native_player_career(state, world, **options),
-                    "saved_head_revision_id": revision.revision_id,
-                }
+                return saved_player_career_response(
+                    state, world, saved_revision_id=revision.revision_id, **options,
+                )
             if kind == "records":
                 return {
                     **signed_tour_records(state, world, closure=saved_final_closure(revision.payload, branch_id, getattr(state, "inherited_final_closure", None)), **options),

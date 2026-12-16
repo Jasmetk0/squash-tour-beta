@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import conflict
+from beta_engine.application.calendar_tour_player_career import CareerIdentityNotFound
 from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import GENESIS
@@ -106,6 +107,10 @@ def _identity(value):
 def _safe_call(operation, *args, **kwargs):
     try:
         return operation(*args, **kwargs)
+    except CareerIdentityNotFound as exc:
+        # Only the pure career selector's explicit missing-identity error
+        # receives 404. Integrity/physical proof errors remain conflicts.
+        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
     except (ValueError, KeyError, TypeError) as exc:
         raise conflict(exc) from exc
     except (sqlite3.DatabaseError, OSError) as exc:
@@ -236,6 +241,10 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     @app.get(prefix + "/players/{player_id}")
     async def player(player_id: str):
         return project("player", player_id)
+
+    @app.get(prefix + "/players/{player_id}/career")
+    async def player_career(player_id: str, as_of_ordinal: int | None = Query(default=None, ge=0)):
+        return project("admin-career", (player_id, as_of_ordinal))
 
     @app.get(prefix + "/prospect-intake/transition-readiness")
     async def transition_readiness():

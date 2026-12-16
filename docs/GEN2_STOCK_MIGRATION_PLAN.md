@@ -232,3 +232,10 @@ and appends a new checkpoint/audit with unique identities. A distinct
 oracle step restores the earlier postmigration Save after the second Save.
 Other ancestry outside the migration boundary and product HTTP remain out
 of scope. Full replay is deliberately not a scaling or FAX claim.
+
+A separate focused synthetic partial-slot candidate adds reviewed next-slot
+batch continuation, preserving all earlier match ID/owner/hash identities
+and requiring the exact new selected match set. Walkover-containing slots
+are refused pending a distinct oracle; transition, broader actions and
+multi-command dirty drafts remain out of scope. The dedicated workflow
+runs only this new case, not the longer existing full lineage fixture.

@@ -65,9 +65,9 @@ def _verified_base(store, scope):
     return base
 
 
-def _confirmed(base, request):
+def _confirmed(base, request, *, prepare=_prepare_next_match):
     head, current, version, sources, _, _ = base
-    preview, candidate, result, matches = _prepare_next_match(
+    preview, candidate, result, matches = prepare(
         head, current, version, sources, request.command)
     if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
         raise G2ConflictError("Confirmed preview differs from current reviewed sporting input")
@@ -98,7 +98,7 @@ def _confirmed(base, request):
     }, signed
 
 
-def _row(store, base, *, expected_tail, retry=False):
+def _row(store, base, *, expected_tail, retry=False, prepare=_prepare_next_match):
     head, _, _, _, _, root = base
     rows = store.db.execute(
         "SELECT seq, base_root, parent_link, link, body FROM l5_drafts "
@@ -120,7 +120,7 @@ def _row(store, base, *, expected_tail, retry=False):
     if not isinstance(event, dict) or u_text(event) != raw or event.get("schema_version") != DRAFT_SCHEMA:
         raise G2IntegrityError("Native draft journal is not canonical")
     request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-    observed, signed = _confirmed(base, request)
+    observed, signed = _confirmed(base, request, prepare=prepare)
     if observed != event:
         raise G2IntegrityError("Native draft differs from confirmed sporting replay")
     return link, event, signed

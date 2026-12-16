@@ -21,7 +21,8 @@ from tests.api.test_fax_native_following import FOUR_WEEKS, _play_week
 from tests.api.test_fax_native_seven import DRAW, PLAY
 from tools.gen2_fax_w2 import request, serve
 from tools.phase9_gen2_fax_w4_probe import (
-    check_evidence, digest, get, retain_migration_root, verify_ledger, verify_reference,
+    check_evidence, compare_sequence, digest, get, retain_migration_root,
+    verify_ledger, verify_reference,
 )
 
 RUN = "run-6b0c717050c34bda8fe4df3d3adfb2aa"
@@ -138,6 +139,14 @@ def audit(target, migration_head, head, oracle, expected_matches):
         with closing(L5Runtime.open(store, RUN, BRANCH, semantic=True)) as rt:
             assert rt.head_id == head and not rt.pending and rt.cp.week.week == 6
             assert rt.state.rankings[-1].week.week == 6
+            # Migration-root checks cover W1-W4. Independently compare every
+            # lifecycle and Health row at W6 as well, including the two new
+            # Week Transitions, not just the current sporting players or an
+            # internally consistent replay. These source models bind the Run,
+            # Branch, calendar, predecessor and domain evidence, not the
+            # technically distinct Gen II Saved revision IDs.
+            compare_sequence(rt, "lifecycle.states", oracle["player_lifecycle"]["states"])
+            compare_sequence(rt, "health.states", oracle["player_health_state"]["states"])
             for source in oracle["calendar_tour_authority"]["state"]["rankings"]:
                 week = source["week"]["week"]
                 actual = rt.ranking_at(week - 1).model_dump(mode="json")

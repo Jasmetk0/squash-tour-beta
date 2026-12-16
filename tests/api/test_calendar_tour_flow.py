@@ -90,8 +90,8 @@ def save_tour(server):
     return result["saved_revision"]
 
 
-def setup(server, clock, count=8, *, initialize=True):
-    repo, head = prepare(server, clock, count)
+def setup(server, clock, count=8, *, initialize=True, prepare_population=prepare):
+    repo, head = prepare_population(server, clock, count)
     rev = repo.get_branch_saved_revision(revision_id=head)
     health = {
         "command_id": "fresh-health",

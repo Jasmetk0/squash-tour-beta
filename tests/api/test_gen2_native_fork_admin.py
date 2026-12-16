@@ -1038,11 +1038,11 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
         # Use the verified v13/v5 global-slot input format, not a pre-slot
         # historical checkpoint. Actual matches and result confirmations make
         # the final-week Saved state representative of the supported pilot.
-        repo = ready(stock, 4, seasons=3, population=8)
-        # Sign future prospects before final-week play, as a normal scheduled
-        # intake. Late stock prospect-source Save after actual matches is a
-        # separate recorded correctness failure, not this transition gate.
-        sign_prospects(stock, repo, clock, target_week=1, target_season=1)
+        # Sign the future intake before any Tour-week transition. The
+        # independently documented first-source Save after Tour history is
+        # a distinct stock issue and must not be bypassed by rewriting history.
+        repo = ready(stock, 4, seasons=3, population=8,
+                     before_schedule=lambda repo: sign_prospects(stock, repo, clock, target_week=1, target_season=1))
         for name in ("season-semifinals", "season-finals"):
             execute(stock, command(inspect(stock), "next-slot", name=name))
             save_tour(stock)

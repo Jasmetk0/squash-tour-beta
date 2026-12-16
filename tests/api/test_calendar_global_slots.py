@@ -21,9 +21,11 @@ from tests.api.test_saved_revision_history_api import ApiServer, _request
 pytestmark = pytest.mark.smoke
 
 
-def ready(server, width=52, *, seasons=2, population=8):
+def ready(server, width=52, *, seasons=2, population=8, before_schedule=None):
     offset = 37 if width == 61 else 80 if width == 80 else 1
     repo, _ = setup(server, RunCalendar(width, offset, 2030, seasons), population)
+    if before_schedule is not None:
+        before_schedule(repo)
     for eid in ("parallel-a", "parallel-b"):
         view = inspect(server)
         week = view["state"]["week"]

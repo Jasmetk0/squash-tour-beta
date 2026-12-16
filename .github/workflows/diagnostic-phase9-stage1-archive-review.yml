@@ -1,0 +1,41 @@
+# Synthetic envelope verification only; never accesses an Actions artifact.
+name: Phase 9 Stage 1 exact artifact envelope unit tests
+on:
+  push:
+    branches:
+      - diagnostics/phase9-stage1-transfer-review
+    paths:
+      - .github/workflows/diagnostic-phase9-stage1-archive-review.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase9-stage1-transfer-review
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_HEAD: 0949e59e8adb931278d275f9a0830539e3375528
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prove exact production source and bounded diagnostic delta
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_HEAD"
+          test "$(git rev-parse "$SOURCE_HEAD^{tree}")" = 071efa6716052c9377e58d93cf661eef2c946a9a
+          diff -u <(printf '%s\n' '.github/workflows/diagnostic-phase9-gen2-fax-w4.yml' '.github/workflows/diagnostic-phase9-stage1-archive-review.yml' 'tests/tools/test_phase9_stage1_archive.py' 'tools/phase9_gen2_fax_seven_continue.py' 'tools/phase9_gen2_fax_w4_probe.py' 'tools/phase9_stage1_archive.py') <(git diff --name-only "$SOURCE_HEAD" HEAD)
+          git diff --check "$SOURCE_HEAD" HEAD
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Test generated ZIP envelopes only (Python standard library)
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/phase9_stage1_archive.py tests/tools/test_phase9_stage1_archive.py
+          python -m unittest discover -s tests/tools -p test_phase9_stage1_archive.py -v

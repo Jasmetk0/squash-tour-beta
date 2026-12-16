@@ -1027,7 +1027,19 @@ def test_native_fork_admin_http_restore_intent_crash_recovery(tmp_path, monkeypa
 
 
 def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, monkeypatch):
+    _exercise_native_fork_season_boundary(tmp_path, monkeypatch, late_first_source=False)
+
+
+def test_native_fork_admin_http_late_first_source_epoch(tmp_path, monkeypatch):
+    _exercise_native_fork_season_boundary(tmp_path, monkeypatch, late_first_source=True)
+
+
+def _exercise_native_fork_season_boundary(tmp_path, monkeypatch, *, late_first_source):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.infrastructure.db.run_prospect_source_state import (
+        RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA, RUN_PROSPECT_SOURCE_COMPONENT_KEY,
+        load_saved_run_prospect_source,
+    )
     from tests.api.test_calendar_native_birth_week_execution import sign_prospects
 
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
@@ -1038,11 +1050,12 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
         # Use the verified v13/v5 global-slot input format, not a pre-slot
         # historical checkpoint. Actual matches and result confirmations make
         # the final-week Saved state representative of the supported pilot.
-        # Sign the future intake before any Tour-week transition. The
-        # independently documented first-source Save after Tour history is
-        # a distinct stock issue and must not be bypassed by rewriting history.
+        # The original gate signs before the first global Tour receipt.
+        # The late variant deliberately reaches the same genuine W4 history
+        # with no source, then signs exactly the documented failing operation.
         repo = ready(stock, 4, seasons=3, population=8,
-                     before_schedule=lambda repo: sign_prospects(stock, repo, clock, target_week=1, target_season=1))
+                     before_schedule=None if late_first_source else (
+                         lambda repo: sign_prospects(stock, repo, clock, target_week=1, target_season=1)))
         for name in ("season-semifinals", "season-finals"):
             execute(stock, command(inspect(stock), "next-slot", name=name))
             save_tour(stock)
@@ -1055,6 +1068,30 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
         content = source_record.payload["content"]
         assert content["calendar_player_sporting_checkpoint"]["state"]["schema_version"] == "calendar_sporting_checkpoint.v13"
         assert content["calendar_tour_authority"]["state"]["schema_version"] == "calendar_tour_authority.v5"
+        if late_first_source:
+            assert RUN_PROSPECT_SOURCE_COMPONENT_KEY not in content
+            prior = source_record
+            signed = sign_prospects(stock, repo, clock, target_week=1, target_season=1)
+            source_head = signed["revision_id"]
+            assert source_head != prior.revision_id
+            source_record = repo.get_branch_saved_revision(revision_id=source_head)
+            signed_content = source_record.payload["content"]
+            for key in ("calendar_player_sporting_checkpoint", "calendar_tour_authority",
+                        "player_lifecycle", "player_health_state"):
+                assert signed_content[key] == content[key], key
+            assert _matches(repo, source_record) == _matches(repo, prior)
+            existing = repo.get_branch_saved_revision(revision_id=prior.revision_id)
+            assert existing.payload == prior.payload and existing.content_hash == prior.content_hash
+            assert repo.verify_branch_saved_revision_hash(revision_id=prior.revision_id)
+            epoch = load_saved_run_prospect_source(source_record.payload, run_id="run")
+            assert epoch.schema_version == RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA
+            assert signed_content[RUN_PROSPECT_SOURCE_COMPONENT_KEY]["epochs"][0] == {
+                "effective_from_ordinal": 0, "source": None}
+            assert tuple(ordinal for ordinal, _ in epoch.epochs) == (0, 4)
+            assert all(epoch.for_week(ordinal).records == ()
+                       and epoch.for_week(ordinal).fingerprint == canonical_hash([])
+                       for ordinal in range(4))
+            assert [r["prospect_id"] for r in epoch.for_week(4).records] == ["born-native-15"]
         branch = fork(stock, source_head, name="Native season boundary")["branch_id"]
         tour = Tour(stock, branch)
         initial = tour.view()
@@ -1167,6 +1204,9 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W4-to-S1W1", "born-native-15",
           len(initial_matches), sr["draft_version"], sr["stock_content_hash"], flush=True)
+    if late_first_source:
+        print("GEN2_NATIVE_FORK_LATE_FIRST_SOURCE_PASS", epoch.fingerprint,
+              prior.content_hash, sr["stock_content_hash"], flush=True)
 
 
 def test_native_fork_admin_http_walkover_and_played_slot_parity(tmp_path, monkeypatch):

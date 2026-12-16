@@ -9,7 +9,7 @@ The shared SQLite `run_prospects` table contains the current Run catalog, but
 a Branch's exact immutable Saved Revision `content.run_prospect_source` owns the
 **effective source authority**. Existing
 `run_prospect_source_snapshot.v1` bytes, canonical JSON and fingerprints do
-not change. A first explicitly reviewed Save still emits v1.
+not change. A first explicitly reviewed Save before global Tour authority still emits v1.
 
 When the Run catalog gains genuinely new future prospect identities, a Branch
 may explicitly Save `run_prospect_source_epochs.v2`, a strict immutable
@@ -136,3 +136,26 @@ acceptance, numeric Health policy, external world imports, all multi-Branch
 policies or new legacy birth/source modification workflows. Only
 append-only future prospect records are supported. Changes or deletion
 of historic rows remain forbidden.
+
+
+## Phase 9 late first-source compatibility (unverified v3 candidate)
+
+A first source signed after actual Saved global v5 Tour history cannot be
+a v1 snapshot effective since ordinal zero: previous global weekly events
+already recorded the no-source fingerprint even when no prospect was due.
+The additive `run_prospect_source_epochs.v3` candidate encodes exactly one
+explicit `null` source at ordinal zero, followed by canonical v1 snapshots
+starting at the next authenticated Branch ordinal. This is explicit earlier
+absence, not an ordinary v1 empty source or a missing component. Reading its
+absence interval reconstructs the existing empty-source sporting fingerprint
+(`SHA-256("[]")`), not a new historical identity. The same full owner, epoch
+prefix, future birth and sibling-history checks apply to its first addition
+and each later append. The original v1 and v2 serialized shapes remain
+unchanged. An origin without a signed source may extend only to this v3
+absence chain; no downgrade or forged/backdated epoch accepted.
+Existing restore refusal for a pre-source target when shared live source
+records exist remains in force. No native fork source authoring is enabled.
+
+Prepared unit negatives and a separate late-first-source variant of the
+small real stock/Gen II season boundary test are unexecuted at this review
+checkpoint. Existing early-source test is still separately selectable.

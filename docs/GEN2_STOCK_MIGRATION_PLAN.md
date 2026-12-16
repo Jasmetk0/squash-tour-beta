@@ -401,3 +401,28 @@ duplicate requests, reopens its confirmed draft pin, resolves the induced
 W/O, and verifies complete stock Saved/reopen parity and forged-record
 rejection. This remains a scoped pilot, not ordinary Admin routing or a
 new eligibility/points policy.
+
+
+### Initial absence epoch for a late first prospect-source Save (unverified candidate)
+
+A Saved global v5 Tour may have actual history before the first explicitly
+signed Run prospect source. Its earlier birth events used the existing
+in-memory empty source identity, not a persisted v1 source spanning all
+ordinals. The proposed v3 source-epoch format stores exactly one explicit
+null absence marker at ordinal zero and canonical immutable v1 snapshots
+only from the first authenticated next ordinal onward. Reconstruct the
+same historical empty-source fingerprint for that interval. First sources
+before global authority retain v1; ordinary existing v2 epochs retain
+their byte format; later append of v3 preserves the absence prefix.
+Prior Saved component bytes must not change. The existing future-birth
+and sibling-history checks apply to the first late addition as well.
+A missing old source can extend only to the explicit absence epoch;
+downgrade, forged/reordered marker, and retroactive birth are rejected.
+Do not enable Restore of a pre-source Saved target that existing
+shared-Run source checks already refuse. Native fork source-publication
+remains unsupported. The prepared separate generated four-week HTTP
+oracle signs after actual W2–W4 Tour transitions and six matches; it
+must preserve old hashes and show the next-season birth after migration
+through the existing scoped Gen II chain and cold read. Until the new
+test and existing unit checks actually pass, this is a review candidate,
+not accepted behavior.

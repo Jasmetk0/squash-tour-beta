@@ -23,6 +23,7 @@ from beta_engine.infrastructure.db.models import (
 RUN_PROSPECT_SOURCE_COMPONENT_KEY = "run_prospect_source"
 RUN_PROSPECT_SOURCE_SCHEMA = "run_prospect_source_snapshot.v1"
 RUN_PROSPECT_EPOCH_SCHEMA = "run_prospect_source_epochs.v2"
+RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA = "run_prospect_source_epochs.v3"
 
 
 def native_birth_requires_source_epochs(session, *, run_id):
@@ -83,18 +84,40 @@ class RunProspectSourceEpochs:
 RunProspectSource = RunProspectSourceSnapshot | RunProspectSourceEpochs
 
 
+def _absent_source(run_id: str) -> RunProspectSourceSnapshot:
+    # Precisely the existing in-memory absence used by global-slot sporting
+    # replay. This is NOT a canonical persisted v1 prospect-source snapshot.
+    return RunProspectSourceSnapshot(
+        "run_prospect_source.v1", run_id, (), hashlib.sha256(b"[]").hexdigest()
+    )
+
+
 def validate_run_prospect_source_extension(
-    previous: RunProspectSource, current: RunProspectSource,
+    previous: RunProspectSource | None, current: RunProspectSource | None,
 ) -> None:
     """Authenticated receipt origins may keep or append exact historical epochs.
 
     Both inputs must already have passed the strict Saved component parser.
     A newer v1 snapshot alone cannot prove preservation of historical sources.
+    Only a v3 initial-absence chain may extend a previously absent source.
     """
+    message = "Native source changes require an exact historical source epoch prefix"
+    if previous is None:
+        if current is None:
+            return
+        if (
+            isinstance(current, RunProspectSourceEpochs)
+            and current.schema_version == RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA
+            and current.epochs[:1] == ((0, _absent_source(current.run_id)),)
+        ):
+            return
+        raise ValueError(message)
+    if current is None:
+        raise ValueError(message)
     before = previous.epochs if isinstance(previous, RunProspectSourceEpochs) else ((0, previous),)
     after = current.epochs if isinstance(current, RunProspectSourceEpochs) else ((0, current),)
     if previous.run_id != current.run_id or after[:len(before)] != before:
-        raise ValueError("Native source changes require an exact historical source epoch prefix")
+        raise ValueError(message)
 
 
 def _snapshot_component(snapshot: RunProspectSourceSnapshot) -> dict:
@@ -107,12 +130,16 @@ def _snapshot_component(snapshot: RunProspectSourceSnapshot) -> dict:
 
 
 def _epoch_component(epochs: tuple[tuple[int, RunProspectSourceSnapshot], ...], run_id: str) -> dict:
+    absent_first = bool(epochs and epochs[0] == (0, _absent_source(run_id)))
     content = {
-        "schema_version": RUN_PROSPECT_EPOCH_SCHEMA,
+        "schema_version": (
+            RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA if absent_first else RUN_PROSPECT_EPOCH_SCHEMA
+        ),
         "run_id": run_id,
         "epochs": [
-            {"effective_from_ordinal": ordinal, "source": _snapshot_component(snapshot)}
-            for ordinal, snapshot in epochs
+            {"effective_from_ordinal": ordinal,
+             "source": None if absent_first and index == 0 else _snapshot_component(snapshot)}
+            for index, (ordinal, snapshot) in enumerate(epochs)
         ],
     }
     return {**content, "fingerprint": hashlib.sha256(
@@ -285,8 +312,19 @@ def capture_saved_run_prospect_source(
     if live is None:
         raise ValueError("Cannot publish an empty Run prospect source")
     if old is None:
-        content[RUN_PROSPECT_SOURCE_COMPONENT_KEY] = _snapshot_component(live)
-        return live
+        # A first source before global Tour authority exists retains the
+        # original v1 contract. Once v5 already has Saved origins, its
+        # historical commands and empty birth events bind the absent source.
+        # A v1 snapshot effective from zero would retroactively rewrite that
+        # authority even if every newly signed player is due in the future.
+        tour = content.get("calendar_tour_authority")
+        state = tour.get("state") if isinstance(tour, dict) else None
+        if not (isinstance(state, dict) and state.get("schema_version") == "calendar_tour_authority.v5"):
+            content[RUN_PROSPECT_SOURCE_COMPONENT_KEY] = _snapshot_component(live)
+            return live
+        if (state.get("run_id"), state.get("branch_id")) != (run_id, branch_id) or branch_id is None:
+            raise ValueError("First late source requires its exact Saved global Tour owner")
+        old = _absent_source(run_id)
     earlier = old.epochs[-1][1] if isinstance(old, RunProspectSourceEpochs) else old
     additions = _added_records(earlier, live)
     if not additions:
@@ -314,7 +352,7 @@ def capture_saved_run_prospect_source(
     component = _epoch_component(epochs, run_id)
     content[RUN_PROSPECT_SOURCE_COMPONENT_KEY] = component
     return RunProspectSourceEpochs(
-        schema_version=RUN_PROSPECT_EPOCH_SCHEMA, run_id=run_id,
+        schema_version=component["schema_version"], run_id=run_id,
         epochs=epochs, fingerprint=component["fingerprint"],
     )
 
@@ -359,7 +397,8 @@ def load_saved_run_prospect_source(
         raise ValueError("Run prospect source component must be an object")
     if raw.get("schema_version") == RUN_PROSPECT_SOURCE_SCHEMA:
         return _parse_snapshot(raw, run_id=run_id)
-    if raw.get("schema_version") != RUN_PROSPECT_EPOCH_SCHEMA:
+    schema = raw.get("schema_version")
+    if schema not in (RUN_PROSPECT_EPOCH_SCHEMA, RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA):
         raise ValueError("Run prospect source component schema is unsupported")
     if set(raw) != {"schema_version", "run_id", "epochs", "fingerprint"} or raw["run_id"] != run_id:
         raise ValueError("Source epochs contain unknown fields or a foreign Run")
@@ -378,9 +417,14 @@ def load_saved_run_prospect_source(
             raise ValueError("Prospect source epochs are not strictly chronological")
         if not epochs and ordinal != 0:
             raise ValueError("Original prospect source epoch must begin at zero")
-        if not isinstance(entry["source"], dict):
-            raise ValueError("Prospect epoch source must be immutable snapshot data")
-        snapshot = _parse_snapshot(entry["source"], run_id=run_id)
+        if not epochs and schema == RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA:
+            if entry["source"] is not None:
+                raise ValueError("Initial absence epoch must contain only the explicit null source")
+            snapshot = _absent_source(run_id)
+        else:
+            if not isinstance(entry["source"], dict):
+                raise ValueError("Prospect epoch source must be immutable snapshot data")
+            snapshot = _parse_snapshot(entry["source"], run_id=run_id)
         if epochs:
             additions = _added_records(epochs[-1][1], snapshot)
             if not additions or any(
@@ -392,7 +436,7 @@ def load_saved_run_prospect_source(
     if raw["fingerprint"] != expected:
         raise ValueError("Run prospect epoch chain fingerprint mismatch")
     return RunProspectSourceEpochs(
-        schema_version=RUN_PROSPECT_EPOCH_SCHEMA, run_id=run_id,
+        schema_version=schema, run_id=run_id,
         epochs=tuple(epochs), fingerprint=expected,
     )
 

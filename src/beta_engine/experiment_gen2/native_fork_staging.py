@@ -24,7 +24,8 @@ from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.migration_plan import _fork_dependencies, inspect_snapshot
 
-SCHEMA = "g2.l5.stock_native_fork_inputs.v1"
+SCHEMA_V1 = "g2.l5.stock_native_fork_inputs.v1"
+SCHEMA = "g2.l5.stock_native_fork_inputs.v2"
 # Like L2, break immutable long components into frame and referenced elements.
 # Do not duplicate the original full runtime blob on each referenced prefix.
 NATIVE_SPLITS = (
@@ -117,46 +118,42 @@ def _get_record(store, digest):
     return SimpleNamespace(**meta, payload=payload, content_hash=row["content_hash"])
 
 
-def _competition(record, records):
+def _original_sporting(record):
     from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
-    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
 
-    if record.payload_schema_version != SAVED_SCHEMA:
-        # Cold Gen II reads must not use a stock prevalidated-session shortcut.
-        # Full source authentication was done during staging. Here the exact
-        # Saved envelope and external root are independently bound, and every
-        # original sporting model is strictly decoded and scoped again.
-        content = record.payload["content"]
-        cp_raw = content["calendar_player_sporting_checkpoint"]
-        tour_raw = content["calendar_tour_authority"]
-        if any(set(value) != {"state", "fingerprint"} for value in (cp_raw, tour_raw)):
-            raise G2IntegrityError("Original sporting component shape differs")
-        cp = parse_checkpoint_json(json.dumps(cp_raw["state"]))
-        tour = parse_tour_json(json.dumps(tour_raw["state"]))
-        if (cp.schema_version, tour.schema_version) != (
-                "calendar_sporting_checkpoint.v13", "calendar_tour_authority.v5"):
-            raise G2IntegrityError("Unsupported original competition checkpoint or Tour in fork staging")
-        if (cp.run_id, cp.branch_id, cp.fingerprint) != (
-                record.run_id, record.branch_id, cp_raw["fingerprint"]):
-            raise G2IntegrityError("Original competition has a foreign owner or fingerprint")
-        if (tour.run_id, tour.branch_id, tour.fingerprint, tour.checkpoint_fingerprint,
-                tour.week.ordinal) != (record.run_id, record.branch_id, tour_raw["fingerprint"],
-                                       cp.fingerprint, cp.week.ordinal):
-            raise G2IntegrityError("Original Tour differs from its owned competition checkpoint")
-        if any((m.run_id, m.branch_id) != (record.run_id, record.branch_id)
-               for m in cp.played_continuations):
-            raise G2IntegrityError("Original competition contains unauthorized match evidence")
-        return cp
-    runtime = load_runtime(record.payload)
-    source = records[runtime.baseline.source_binding.source.revision_id]
-    inherited = _competition(source, records)
+    # Cold Gen II reads must not use a stock prevalidated-session shortcut.
+    # The complete stock Saved envelope and external root are independently bound.
+    content = record.payload["content"]
+    cp_raw = content["calendar_player_sporting_checkpoint"]
+    tour_raw = content["calendar_tour_authority"]
+    if any(set(value) != {"state", "fingerprint"} for value in (cp_raw, tour_raw)):
+        raise G2IntegrityError("Original sporting component shape differs")
+    cp = parse_checkpoint_json(json.dumps(cp_raw["state"]))
+    tour = parse_tour_json(json.dumps(tour_raw["state"]))
+    if (cp.schema_version, tour.schema_version) != (
+            "calendar_sporting_checkpoint.v13", "calendar_tour_authority.v5"):
+        raise G2IntegrityError("Unsupported original competition checkpoint or Tour in fork staging")
+    if (cp.run_id, cp.branch_id, cp.fingerprint) != (
+            record.run_id, record.branch_id, cp_raw["fingerprint"]):
+        raise G2IntegrityError("Original competition has a foreign owner or fingerprint")
+    if (tour.run_id, tour.branch_id, tour.fingerprint, tour.checkpoint_fingerprint,
+            tour.week.ordinal) != (record.run_id, record.branch_id, tour_raw["fingerprint"],
+                                   cp.fingerprint, cp.week.ordinal):
+        raise G2IntegrityError("Original Tour differs from its owned competition checkpoint")
+    if any((m.run_id, m.branch_id) != (record.run_id, record.branch_id)
+           for m in cp.played_continuations):
+        raise G2IntegrityError("Original competition contains unauthorized match evidence")
+    return cp, tour
+
+
+def _owned_fork_view(runtime, inherited):
     view = ForkCompetitionView(runtime, inherited)
     matches = view.played_continuations
     count = len(inherited.played_continuations)
     if matches[:count] != inherited.played_continuations:
         raise G2IntegrityError("Native fork inherited match prefix differs")
-    if any((m.run_id, m.branch_id) != (record.run_id, record.branch_id)
+    if any((m.run_id, m.branch_id) != (runtime.run_id, runtime.branch_id)
            for m in matches[count:]):
         raise G2IntegrityError("Native fork owned suffix has a foreign owner")
     if len({m.match_id for m in matches}) != len(matches):
@@ -164,8 +161,64 @@ def _competition(record, records):
     return view
 
 
-def open_staged_fork(path, *, run_id, branch_id, expected_head, expected_content_hash, expected_root):
-    """Cold, read-only reopen; no stock DB, replay, simulated ownership, or writes."""
+def _competition(record, records):
+    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
+
+    if record.payload_schema_version != SAVED_SCHEMA:
+        return _original_sporting(record)[0]
+    runtime = load_runtime(record.payload)
+    source = records[runtime.baseline.source_binding.source.revision_id]
+    return _owned_fork_view(runtime, _competition(source, records))
+
+
+def _source_context(record, records):
+    """Build the shared reducer's source inputs solely from anchored Saved envelopes."""
+    from beta_engine.infrastructure.db.calendar_standalone_match_state import (
+        _parse_saved_calendar_match_evidence,
+    )
+    from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
+    from beta_engine.infrastructure.db.player_health_state import load_saved_health
+    from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
+    from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+
+    if record.payload_schema_version == SAVED_SCHEMA:
+        runtime = load_runtime(record.payload)
+        original = records[runtime.baseline.source_binding.source.revision_id]
+        inherited = _source_context(original, records)
+        result = SimpleNamespace(**vars(inherited))
+        result.history_tours = (*getattr(inherited, "history_tours", ()), inherited.tour)
+        result.checkpoint = _owned_fork_view(runtime, inherited.checkpoint)
+        result.tour, result.health, result.lifecycle = runtime.tour, runtime.health, runtime.lifecycle
+        result.inherited_command_ids = getattr(inherited, "inherited_command_ids", set()) | {
+            r.command_id for r in inherited.tour.receipts}
+    else:
+        cp, tour = _original_sporting(record)
+        scope = {"run_id": record.run_id, "branch_id": record.branch_id}
+        opening = _parse_saved_calendar_match_evidence(record.payload, **scope)
+        lifecycle = load_saved_lifecycle(record.payload, **scope)
+        health = load_saved_health(record.payload, **scope)
+        if opening is None or not lifecycle or not health:
+            raise G2IntegrityError("Original fork source is missing opening, lifecycle or Health")
+        result = SimpleNamespace(
+            checkpoint=cp, tour=tour, opening=getattr(opening, "knockout", opening),
+            world=load_saved_initial_world(record.payload, **scope),
+            lifecycle=lifecycle[-1], health=health[-1],
+        )
+    result.prospects = load_saved_run_prospect_source(record.payload, run_id=record.run_id)
+    result.final_closure = record.payload.get("run", {}).get("native_branch_closures", {}).get(
+        record.branch_id, getattr(result, "final_closure", None))
+    return result
+
+
+def _match_identities(view):
+    return [{"match_id": m.match_id, "branch_id": m.branch_id,
+             "content_hash": canonical_hash(m.model_dump(mode="json"))}
+            for m in view.played_continuations]
+
+
+def _open_staged_records(path, *, run_id, branch_id, expected_head, expected_content_hash, expected_root):
+    """Authenticated physical read of the selected immutable staging envelope."""
     path = Path(path).resolve(strict=True)
     stat = path.stat()
     with closing(L5Store.inspection_reader(str(path), run_id, (stat.st_dev, stat.st_ino))) as store:
@@ -174,10 +227,13 @@ def open_staged_fork(path, *, run_id, branch_id, expected_head, expected_content
                for table in ("l5_branches", "l5_revisions", "l5_drafts")):
             raise G2IntegrityError("Fork staging cannot have a playable pointer or draft")
         manifest = store.get_json(expected_root)
-        if (manifest["schema_version"], manifest["run_id"], manifest["branch_id"],
-                manifest["head"], manifest["source_content_hash"]) != (
-                SCHEMA, run_id, branch_id, expected_head, expected_content_hash):
+        if manifest["schema_version"] not in (SCHEMA_V1, SCHEMA) or (
+                manifest["run_id"], manifest["branch_id"], manifest["head"],
+                manifest["source_content_hash"]) != (run_id, branch_id, expected_head, expected_content_hash):
             raise G2IntegrityError("Fork staging root has a foreign identity")
+        if manifest["schema_version"] == SCHEMA and (
+                type(manifest.get("clean_draft_version")) is not int or manifest["clean_draft_version"] < 0):
+            raise G2IntegrityError("Fork staging has no valid anchored clean draft version")
         records = {rid: _get_record(store, digest) for rid, digest in manifest["records"].items()}
         if any((r.revision_id, r.run_id) != (rid, run_id) for rid, r in records.items()):
             raise G2IntegrityError("Fork staging Saved record identity differs")
@@ -190,7 +246,53 @@ def open_staged_fork(path, *, run_id, branch_id, expected_head, expected_content
         observed, required = _fork_dependencies(head, records.__getitem__, rows, {}, set())
         if observed != manifest["dependencies"] or set(records) != set(required) | {expected_head}:
             raise G2IntegrityError("Staged fork dependency manifest differs")
-        return _competition(head, records)
+        return head, records, manifest
+
+
+def open_staged_fork(path, **scope):
+    """Cold read-only reopen of v1 or v2 inputs; no stock DB or writes."""
+    head, records, _ = _open_staged_records(path, **scope)
+    return _competition(head, records)
+
+
+def prepare_staged_next_match(path, command_json, **scope):
+    """Pure next-match preparation only; cannot confirm, persist or serve a fork."""
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.native_fork_runtime_reducer import prepare_command, tour_fingerprint
+    from beta_engine.application.native_full_simulation_closure import saved_native_closure
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
+
+    command = CalendarTourCommand.model_validate_json(command_json)
+    if command.action != "next-match":
+        raise ValueError("Staged fork preparation supports only next-match")
+    head, records, manifest = _open_staged_records(path, **scope)
+    if manifest["schema_version"] != SCHEMA:
+        raise ValueError("Next-match preparation requires anchored clean draft version v2")
+    current = load_runtime(head.payload)
+    version = manifest["clean_draft_version"]
+    original = records[current.baseline.source_binding.source.revision_id]
+    sources = _source_context(original, records)
+    sources.execution_calendar = RunCalendar.from_metadata(head.payload["run"]["run_calendar"])
+    if saved_native_closure(head.payload, branch_id=head.branch_id, calendar=sources.execution_calendar):
+        raise ValueError("This native Branch is completed; extend the Run before new Tour work")
+    before = _owned_fork_view(current, sources.checkpoint)
+    preview, candidate, result = prepare_command(
+        current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=True)
+    if (candidate.run_id, candidate.branch_id, candidate.baseline, candidate.root_saved_revision_id,
+            candidate.journal) != (current.run_id, current.branch_id, current.baseline,
+                                   current.root_saved_revision_id, current.journal):
+        raise G2IntegrityError("Prepared candidate changed immutable fork identity or journal")
+    after = _owned_fork_view(candidate, sources.checkpoint)
+    old_matches, new_matches = _match_identities(before), _match_identities(after)
+    if len(new_matches) != len(old_matches) + 1 or new_matches[:-1] != old_matches:
+        raise G2IntegrityError("Prepared next-match must preserve the entire accepted match prefix")
+    return {"playable": False, "persisted": False, "clean_draft_version": version,
+            "preview": preview, "result": result,
+            "candidate_checkpoint_fingerprint": candidate.checkpoint_fingerprint,
+            "candidate_runtime_fingerprint": candidate.fingerprint,
+            "candidate_tour_fingerprint_at_next_draft_version": tour_fingerprint(candidate, version + 1),
+            "matches": new_matches}
 
 
 def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expected_content_hash):
@@ -208,18 +310,20 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
             src.backup(copy)
             row = copy.execute(
                 "SELECT b.saved_head_revision_id, d.base_revision_id, d.status, d.change_count, "
-                "r.content_hash, r.branch_id FROM run_branches b JOIN branch_working_drafts d "
+                "r.content_hash, r.branch_id, d.draft_version FROM run_branches b JOIN branch_working_drafts d "
                 "ON b.run_id=d.run_id AND b.branch_id=d.branch_id JOIN branch_saved_revisions r "
                 "ON r.run_id=b.run_id AND r.revision_id=b.saved_head_revision_id "
                 "WHERE b.run_id=? AND b.branch_id=?", (run_id, branch_id),
             ).fetchone()
-        if row != (expected_head, expected_head, "clean", 0, expected_content_hash, branch_id):
+        if (row is None or row[:6] != (expected_head, expected_head, "clean", 0, expected_content_hash, branch_id)
+                or type(row[6]) is not int or row[6] < 0):
             raise ValueError("Fork staging requires the exact clean owned stock native fork HEAD")
 
         def capture(report, records):
             entry = next((e for e in report["branches"] if e["branch_id"] == branch_id), None)
             if (entry is None or entry["migration_format"] != "stock_native_fork_overlay"
                     or entry["blockers"] != ["stock_native_fork_adapter_required"]
+                    or entry["draft_version"] != row[6]
                     or (entry["saved_head_revision_id"], entry["source_content_hash"]) !=
                        (expected_head, expected_content_hash)):
                 raise ValueError("Fork staging requires the exact clean owned stock native fork HEAD")
@@ -231,7 +335,7 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
                 root = store.put_blob(u_text({
                     "schema_version": SCHEMA, "run_id": run_id, "branch_id": branch_id,
                     "head": expected_head, "source_content_hash": expected_content_hash,
-                    "dependencies": deps, "records": roots,
+                    "clean_draft_version": row[6], "dependencies": deps, "records": roots,
                 }))
                 store.db.commit()
                 if store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
@@ -247,4 +351,5 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
         # No stock database dependency may survive in the physical target.
         os.link(staged, target)
         return {"schema_version": SCHEMA, "root": root, "head": expected_head,
-                "match_count": len(view.played_continuations), "playable": False}
+                "clean_draft_version": row[6], "match_count": len(view.played_continuations),
+                "playable": False}

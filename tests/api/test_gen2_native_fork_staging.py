@@ -11,14 +11,16 @@ from beta_engine.application.native_fork_runtime_reducer import source_inputs
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+from beta_engine.experiment_gen2.native_fork_staging import open_staged_fork, prepare_staged_next_match
+from beta_engine.experiment_gen2.ledger import u_text
+from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
 from tests.api.test_gen2_admin_restore import _digest
 from tests.api.test_gen2_internal import invoke
 from tests.api.test_native_fork_public_continuation import Tour, fork
-from tests.api.test_saved_revision_history_api import ApiServer
+from tests.api.test_saved_revision_history_api import ApiServer, _request
 
 pytestmark = pytest.mark.smoke
 
@@ -51,6 +53,12 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         execute(stock, command(inspect(stock), "next-slot", name="original-later"))
         original_later = save_tour(stock)["revision_id"]
         record = repo.get_branch_saved_revision(revision_id=nested_head)
+        original_runtime = load_runtime(record.payload)
+        clean_view = nested_tour.view()
+        assert clean_view["saved_head_revision_id"] == nested_head and clean_view["saved"]
+        clean_version = clean_view["draft_version"]
+        assert clean_version > 0
+        next_command = command(clean_view, "next-match", name="staged-next-match")
         with repo._session_factory() as session, native_read_proof_scope():
             cp = source_inputs(record, repo, session).checkpoint
             expected_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,
@@ -67,6 +75,8 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     staged = json.loads(run_cli("stage-fork-inputs", source, target, *args).stdout)
     assert staged["playable"] is False and staged["match_count"] == 3
     assert staged["head"] == nested_head and _digest(source) == original_digest
+    assert staged["schema_version"] == "g2.l5.stock_native_fork_inputs.v2"
+    assert staged["clean_draft_version"] == clean_version
     root = staged["root"]
     # No normal runtime pointer may be mounted by check_store.
     with pytest.raises(ValueError, match="does not own"):
@@ -74,6 +84,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     stat = target.stat()
     with closing(L5Store.inspection_reader(str(target), "run", (stat.st_dev, stat.st_ino))) as store:
         manifest = store.get_json(root)
+        assert manifest["clean_draft_version"] == clean_version
         assert {original_head, primary_head, nested_head} <= set(manifest["records"])
         assert original_later not in manifest["records"] and primary_later not in manifest["records"]
         original_digest_ref = manifest["records"][original_head]
@@ -90,6 +101,13 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
 
     # Move the synthetic original away before a fresh-process inspection.
     # No original stock DB path is passed or retained in the staging root.
+    # The independent oracle is a disposable stock copy captured BEFORE
+    # executing the new command. Neither staged preparation nor oracle
+    # execution changes the original generated stock checkpoint.
+    oracle = tmp_path / "stock-oracle.sqlite"
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
     moved = source.with_name("source-independent-copy.sqlite")
     source.rename(moved)
     staged_digest = _digest(target)
@@ -112,3 +130,74 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     assert run_cli("inspect-fork-inputs", target, *foreign, "--root", root, check=False).returncode != 0
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     print("GEN2_NATIVE_FORK_INPUTS_PASS", len(expected_matches), len(manifest["records"]), flush=True)
+
+    def prepare_from_staging(cmd, *, check=True):
+        request_file = tmp_path / "prepared-command.json"
+        request_file.write_text(json.dumps(cmd), encoding="utf-8")
+        return run_cli("prepare-staged-fork", target, *args, "--root", root,
+                       "--command-file", request_file, check=check)
+
+    # Reconstruct the prior input-only manifest shape on a separate synthetic
+    # copy. Old v1 staging remains readable but cannot invent a draft version.
+    legacy = tmp_path / "legacy-v1-inputs.sqlite"
+    shutil.copyfile(target, legacy)
+    with closing(L5Store(legacy, run_id="run")) as store:
+        legacy_manifest = {k: v for k, v in manifest.items() if k != "clean_draft_version"}
+        legacy_manifest["schema_version"] = "g2.l5.stock_native_fork_inputs.v1"
+        legacy_root = store.put_blob(u_text(legacy_manifest))
+    legacy_scope = {"run_id": "run", "branch_id": nested_id, "expected_head": nested_head,
+                    "expected_content_hash": record.content_hash, "expected_root": legacy_root}
+    assert open_staged_fork(legacy, **legacy_scope).fingerprint == expected_cp
+    with pytest.raises(ValueError, match="anchored clean draft version v2"):
+        prepare_staged_next_match(legacy, json.dumps(next_command), **legacy_scope)
+
+    prepared = json.loads(prepare_from_staging(next_command).stdout)
+    assert prepared["playable"] is False and prepared["persisted"] is False
+    assert prepared["clean_draft_version"] == clean_version
+    assert prepared["matches"][:-1] == expected_matches
+    assert prepared["matches"][-1]["branch_id"] == nested_id
+    assert len(prepared["matches"]) == 4
+    stale = dict(next_command, expected_tour_fingerprint="0" * 64)
+    denied_stale = prepare_from_staging(stale, check=False)
+    assert denied_stale.returncode != 0 and "Source HEAD or sporting/Tour input changed" in denied_stale.stderr
+    collision = dict(next_command, command_id="original-partial")
+    denied_collision = prepare_from_staging(collision, check=False)
+    assert denied_collision.returncode != 0 and "Command ID collides with existing sporting history" in denied_collision.stderr
+    assert _digest(target) == staged_digest and _digest(moved) == original_digest
+
+    # Compare against real production HTTP preview, confirmation and Saved
+    # sporting authority on the separate stock oracle. This is NOT a Gen II Save.
+    with ApiServer(database_url=f"sqlite:///{oracle}") as server:
+        tour = Tour(server, nested_id)
+        assert tour.view()["draft_version"] == clean_version
+        status, stock_preview = _request("POST", tour.url + "/preview", next_command)
+        assert status == 200 and stock_preview == prepared["preview"]
+        for invalid in (stale, collision):
+            code, _ = _request("POST", tour.url + "/preview", invalid)
+            assert 400 <= code < 500
+        commit = {"command": next_command, "expected_preview_fingerprint": stock_preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        status, result = _request("POST", tour.url + "/execute", commit)
+        assert status == 201 and result == prepared["result"]
+        view = tour.view()
+        assert view["draft_version"] == clean_version + 1 and not view["saved"]
+        assert view["checkpoint_fingerprint"] == prepared["candidate_checkpoint_fingerprint"]
+        assert view["tour_fingerprint"] == prepared["candidate_tour_fingerprint_at_next_draft_version"]
+        saved = tour.save()
+        stock_repo = server.app.state.runtime.repository
+        stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
+        signed = load_runtime(stock_record.payload)
+        assert signed.journal[:-1] == original_runtime.journal
+        assert signed.journal[-1].request == commit and signed.journal[-1].result == result
+        assert signed.model_copy(update={"journal": original_runtime.journal}).fingerprint == (
+            prepared["candidate_runtime_fingerprint"])
+        with stock_repo._session_factory() as session, native_read_proof_scope():
+            stock_cp = source_inputs(stock_record, stock_repo, session).checkpoint
+            stock_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,
+                              "content_hash": canonical_hash(m.model_dump(mode="json"))}
+                             for m in stock_cp.played_continuations]
+        assert stock_matches == prepared["matches"]
+    assert _digest(target) == staged_digest and _digest(moved) == original_digest
+    with pytest.raises(ValueError, match="does not own"):
+        check_store(target, "run", nested_id)
+    print("GEN2_STAGED_NEXT_MATCH_PASS", len(expected_matches), len(stock_matches), clean_version, flush=True)

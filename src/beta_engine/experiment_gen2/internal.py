@@ -146,7 +146,11 @@ def main():
     inspect_fork = subcommands.add_parser("inspect-fork-inputs", help="Read an externally anchored, unplayable fork input bundle.")
     inspect_fork.add_argument("database", type=Path)
     inspect_fork.add_argument("--root", required=True)
-    for command in (stage_fork, inspect_fork):
+    prepare_fork = subcommands.add_parser("prepare-staged-fork", help="Prepare one next-match from staged v2 inputs; never persist.")
+    prepare_fork.add_argument("database", type=Path)
+    prepare_fork.add_argument("--root", required=True)
+    prepare_fork.add_argument("--command-file", type=Path, required=True)
+    for command in (stage_fork, inspect_fork, prepare_fork):
         command.add_argument("--run", required=True)
         command.add_argument("--branch", required=True)
         command.add_argument("--saved-head", required=True)
@@ -176,15 +180,20 @@ def main():
         print(json.dumps(report, indent=2))
         return
 
-    if args.action in {"stage-fork-inputs", "inspect-fork-inputs"}:
+    if args.action in {"stage-fork-inputs", "inspect-fork-inputs", "prepare-staged-fork"}:
         configure_internal_runtime()
         from beta_engine.domain.run_packages import canonical_hash
-        from beta_engine.experiment_gen2.native_fork_staging import stage_stock_fork, open_staged_fork
+        from beta_engine.experiment_gen2.native_fork_staging import (
+            stage_stock_fork, open_staged_fork, prepare_staged_next_match,
+        )
 
         scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
                  "expected_content_hash": args.source_content_hash}
         if args.action == "stage-fork-inputs":
             print(json.dumps(stage_stock_fork(args.source, args.target, **scope), indent=2))
+        elif args.action == "prepare-staged-fork":
+            print(json.dumps(prepare_staged_next_match(
+                args.database, args.command_file.read_text(encoding="utf-8"), expected_root=args.root, **scope), indent=2))
         else:
             view = open_staged_fork(args.database, expected_root=args.root, **scope)
             print(json.dumps({"playable": False, "checkpoint_fingerprint": view.fingerprint,

@@ -74,3 +74,22 @@ source-independent cold read, and missing-source / wrong-root rejection.
 Cold original v13/v5 sporting reads use their strict model parsers and compare
 both scope/fingerprints, including the Tour's checkpoint fingerprint and clock.
 Do not call the stock prevalidated-session shortcut outside that proof context.
+
+## Read-only one-command preparation (no Gen II commit)
+Staging v2 also binds the actual clean stock Working Draft version inside the
+externally anchored root; old v1 input-only bundles remain readable but may not
+prepare commands. `prepare-staged-fork DATABASE --run RUN --branch BRANCH
+--saved-head HEAD --source-content-hash HASH --root ROOT --command-file COMMAND.json`
+strictly decodes the original opening/world, source Tour/Health/lifecycle,
+prospects, inherited command identities and current selected Run calendar
+from the actual immutable Saved inputs. Only the single next-match action is
+allowed. It uses the common deterministic native fork reducer, requires the
+exact HEAD/checkpoint/Tour inputs and refuses completed branches, inherited
+command identity collisions and stale confirmation inputs. This is a pure
+preparation preview/result with candidate fingerprints and match hashes,
+not explicit confirmation, draft update, Save, or a normal L5 Branch.
+The acceptance independently runs stock HTTP preview/execute/Save on a
+disposable oracle copy of the exact source, compares the full prepared
+preview/result, entire sporting runtime fingerprint (before journal append),
+draft version and old/new match-owner/content hashes. The original source
+and staged L5 file must remain byte-identical.

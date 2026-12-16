@@ -290,6 +290,14 @@ function viewerOfficialContext(productRunId: string, legacySimulationRunId: stri
   return { product_run_id: productRunId, product_run_display_name: `Product Run ${productRunId}`, product_run_status: 'active', product_run_storage_kind: 'custom_local', product_run_read_only: false, official_branch_id: `branch-${productRunId}`, official_branch_display_name: 'Official Branch', official_branch_status: 'active', official_branch_read_only: false, official_branch_seed: 42, legacy_simulation_run_id: legacySimulationRunId, head_checkpoint_id: 'checkpoint-a', head_checkpoint_kind: 'current_state_capture', current_season: 2027, current_week: 9, current_event_id: null, current_event_sequence: null, resolution_version: 'viewer_official_branch_v1' }
 }
 
+function expectActiveViewerHomeLinks() {
+  expect(screen.getByRole('link', { name: 'Active Run Rankings' })).toHaveAttribute('href', '/viewer/runs/product-run-1/rankings')
+  expect(screen.queryByRole('navigation', { name: 'Viewer active run quick links' })).not.toBeInTheDocument()
+  const runHrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/viewer/runs/'))
+  expect(runHrefs.some((href) => href?.includes('product-run-1'))).toBe(true)
+  expect(runHrefs.some((href) => href?.includes('legacy-run-1') || href?.includes('/viewer/runs//'))).toBe(false)
+}
+
 function editableCountryDetail() {
   return { package: { world_id: 'my_custom_world', name: 'My Custom World', description: 'Custom.', type: 'custom', status: 'active', source: 'custom_config', editable: true, deletable: true, archivable: true, version: 'v1', fingerprint: 'fingerprint-before', country_count: 1, continent_count: 1, region_count: 2, travel_region_count: 2, timezone_area_count: 2, used_by_run_count: null, validation_status: 'valid', storage: {} }, country: { code: 'GER', name: 'Germanica', flag_asset: null, region: 'EUROPE', population: 169702055, area_km2: 870516, default_population_year: 2020, default_population: 169702055, population_by_year: { '2020': 169702055 }, squash_access: 5, squash_popularity: 3, squash_tradition: 3, development_quality: 5, competition_quality: 4, elite_support: 5, court_count: 1800, travel_region: 'EUROPE', timezone_area: 'TZ_EAST', notes: 'Saved note' }, region: { code: 'EUROPE', name: 'Europe', continent_code: 'EUR' }, continent: { code: 'EUR', name: 'Europe' }, travel_region: { code: 'EUROPE', name: 'Europe', description: null }, timezone_area: { code: 'TZ_EAST', name: 'East', position: 1 }, source_path: 'config/world_packages/custom/my_custom_world/countries/GER' }
 }
@@ -3453,42 +3461,34 @@ describe('Module 17 pages through routes', () => {
   it('renders the Viewer MSA home route with active run status links without duplicate run navigation', async () => {
     localStorage.setItem('beta_engine:viewer_active_product_run_id', 'product-run-1')
     localStorage.setItem('beta_engine:viewer_active_run_id', 'legacy-run-1')
-    api.listRuns.mockResolvedValueOnce({ runs: [] })
-    api.getRun.mockResolvedValueOnce({
-      run: { run_id: 'legacy-run-1', season: 2027, seed: 5, next_event_index: 0, total_events: 0, completed_event_ids: [] },
-      season_state: { season: 2027, next_event_index: 0, completed_event_ids: [], ordered_events: [] }
-    })
-    api.getRunStatusSummary.mockResolvedValueOnce({
-      run_id: 'legacy-run-1',
-      season: 2027,
-      seed: 5,
-      progress: { next_event_index: 0, total_events: 0, completed_event_count: 0 },
-      finals: { qualification_available: false, result_available: false },
-      rollover: null,
-      source: null,
-      lineage: { child_run_count: 0 },
-      history_counts: { events: 0, ranking_snapshots: 0, race_snapshots: 0 }
-    })
-    api.listEvents.mockResolvedValueOnce({ run_id: 'legacy-run-1', events: [] })
-    api.listRankingSnapshots.mockResolvedValueOnce({ run_id: 'legacy-run-1', snapshots: [] })
-    api.listRaceSnapshots.mockResolvedValueOnce({ run_id: 'legacy-run-1', snapshots: [] })
-    api.getRunActivity.mockResolvedValueOnce({ run_id: 'legacy-run-1', items: [] })
-    api.getFinalsSummary.mockResolvedValueOnce({ run_id: 'legacy-run-1', season: 2027, qualification: null, result: null })
+    // Never queue a one-shot reply for a legacy reader that must remain silent.
+    // clearAllMocks would leave it pending for the next route.
+    // The hub header renders before the selected Saved branch is known.
+    // Hold that response so a premature read cannot race a fast mock.
+    const context = viewerOfficialContext('product-run-1', 'legacy-run-1')
+    let confirmBranch!: (value: typeof context) => void
+    const pending = new Promise<typeof context>((resolve) => { confirmBranch = resolve })
+    api.getViewerOfficialRunContext.mockReturnValue(pending)
+    const readers = [api.getViewerTournamentHistory, api.listViewerOfficialRankingHistory, api.getViewerFinalsRace]
     renderAppAt('/viewer')
     expect(await screen.findByRole('heading', { name: /MSA Squash/, level: 2 })).toBeInTheDocument()
     expect(screen.getAllByText(/legacy-run-1/)[0]).toBeInTheDocument()
     expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('product-run-1')
-    expect(api.getViewerTournamentHistory).toHaveBeenCalledWith('product-run-1')
-    expect(api.listViewerOfficialRankingHistory).toHaveBeenCalledWith('product-run-1')
-    expect(api.getViewerFinalsRace).toHaveBeenCalledWith('product-run-1')
+    for (const reader of readers) expect(reader).not.toHaveBeenCalled()
+    confirmBranch(context)
+    expect(await screen.findByLabelText('Active run summary fields')).toBeInTheDocument()
+    // The shell and Home may resolve the same Product Run independently.
+    for (const args of api.getViewerOfficialRunContext.mock.calls) {
+      expect(args).toEqual(['product-run-1'])
+    }
+    for (const reader of readers) {
+      expect(reader).toHaveBeenCalledTimes(1)
+      expect(reader).toHaveBeenCalledWith('product-run-1')
+    }
     for (const legacyReader of [api.getRun, api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots, api.getRunActivity, api.getFinalsSummary]) {
       expect(legacyReader).not.toHaveBeenCalled()
     }
-    expect(screen.getByRole('link', { name: 'Active Run Rankings' })).toHaveAttribute('href', '/viewer/runs/product-run-1/rankings')
-    expect(screen.queryByRole('navigation', { name: 'Viewer active run quick links' })).not.toBeInTheDocument()
-    const runHrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/viewer/runs/'))
-    expect(runHrefs.some((href) => href?.includes('product-run-1'))).toBe(true)
-    expect(runHrefs.some((href) => href?.includes('legacy-run-1') || href?.includes('/viewer/runs//'))).toBe(false)
+    expectActiveViewerHomeLinks()
   })
 
   it('renders top-level canonical Official Ranking without duplicate active run nav', async () => {

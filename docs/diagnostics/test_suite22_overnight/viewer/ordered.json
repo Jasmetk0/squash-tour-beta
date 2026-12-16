@@ -1,0 +1,1148 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "code": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+  "code_tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+  "phase_1a_same_as": "6034281d4f96abd309cdf533faabf92d23313bed",
+  "original_home_module_order_equal": true,
+  "phase_1a_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+  "before_module17": 196,
+  "after_total": 284,
+  "expected_tests": [
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes opens global Home at root without activating a remembered Run"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders global Home with canonical package, lab and Run entry points"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Simulate launcher overview concepts without fake results table"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Diagnostics control center overview with run guidance and category sections"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes wires Admin Calendar Compare to backend dry-run without mutation controls"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes runs Admin Calendar Compare with a persisted planning calendar target"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows empty planning calendar message and disables planning target dry-run while keeping payload available"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows safe create-template link when no persisted calendar templates exist on compare page"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Tour & Seasons hub and shell routes while keeping operational routes available"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Season Builder read-only source selection preview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Season Builder no-calendar overwrite policy branch"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps future apply request validation manual-only and preview-only with fill helper"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes does not auto-call future apply validation when audit metadata inputs change"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes clears future apply validation result when builder context changes without auto-revalidating"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes disables fill helper when dry-run reference metadata is unavailable"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows manual future apply validation errors without enabling mutation controls"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes clears future apply validation errors when builder context changes without auto-revalidating"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Concrete Season detail dashboard routes"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders category detail route and not-found route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders tournament master detail route and not-found route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders season template detail route and not-found route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders persisted Admin calendar template detail route without mutation controls"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes creates persisted Admin calendar templates and blocks invalid event payloads"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes blocks invalid persisted Admin calendar template create submissions"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Players hub route with Talent Intake and Player Database links"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes requires an explicit Run before previewing or materializing Talent Intake"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders world hub cards for Countries and Talent Preview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders read-only World Library from the registry"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders read-only Custom Worlds returned by the registry"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes opens Custom World Library detail without mutation actions"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes opens World Library detail as read-only"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes links from World Package detail to read-only package countries"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders package-scoped country detail with authored values"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps Real World Country Detail read-only even if editable is accidentally true"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps Official FAX population visible and read-only"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes opens a separate Custom population editor, validates additions, sorts, and cancels"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes makes Country and Population edit modes mutually exclusive"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes saves only population fields, refreshes queries, and displays the successful result"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps unsaved population values open when the backend rejects save"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes edits, cancels, and saves a Custom country with geography and protected fields excluded"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps unsaved Custom country values visible when the backend rejects save"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders read-only Official World Package countries page"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders editable Custom World Package source without claiming this inspection screen has edit controls"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes guards Add country by package identity and links editable Custom sources"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes hard guards the create route when built-in metadata accidentally says editable"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders package geography, fixed 2020 population, and rejects duplicate create years"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes submits the canonical create payload, retains backend errors, and navigates after success"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes requires delete confirmation, preserves stale errors, and navigates only on success"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows unavailable Timezone Areas for a built-in legacy package"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes authors ordered Timezone Areas in an editable custom package and surfaces API errors"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes creates a country with Timezone Area independent from Travel Region"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes preserves and changes country Timezone Area independent from Travel Region"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes handles World Package countries API errors"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Clone Official World section for Official World detail"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes previews Official World clone with dry_run true and shows no-write result"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes creates Official World clone with dry_run false and shows package, validation, and detail link"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes displays structured clone errors when clone response is not ok"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes displays formatted API errors for clone network failures"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes handles World Library detail validation API errors"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes handles World Library API errors"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes redirects the legacy country detail route to Official FAX World countries"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes redirects legacy Countries and combined package routes to World Packages"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders the Viewer MSA home route as the MSA homepage shell"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders top-level canonical Official Ranking without duplicate active run nav"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Finals route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Finals qualification detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Finals result detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Rollover route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders rollover season detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders diagnostics route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders world generation route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders runs browser route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders activity route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders season calendar route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders week detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Bootstrap/Lineage route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Season Chain route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders planned event detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders Event detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders ranking snapshot detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders race snapshot detail route"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders concrete season calendar preview with read-only event summary and first 10 note"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders concrete season calendar preview no-calendar state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes renders concrete season calendar preview invalid-label state without calendar fetch"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows guarded create-only apply rejection and non-applied response safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes shows empty apply-response validation preview message for non-applied response payload"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Module 17 pages through routes keeps post-apply verification pending while refreshed data is fetching"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows clean interpretation for clean status with zero counts"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels groups malformed severity into unknown issue summary with missing code fallback"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows unknown registry metadata fallback when issue code is missing from registry"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows blocking-errors interpretation when apply preview has errors"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows unavailable interpretation for malformed apply preview status/counts"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows unknown apply-response issue code fallback when metadata is unavailable"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Validation severity interpretation panels shows compact empty issue-code metadata state when apply response issue code list is empty"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ValidationIssueCodeRegistryPanel shows loading state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ValidationIssueCodeRegistryPanel shows error state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ValidationIssueCodeRegistryPanel shows empty registry state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "SeasonTemplateSlotValidationPanel issue code registry fallback shows fallback metadata for unknown issue codes"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreflightConsistencyPanel prefers structured preflight preview issue codes when available"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreflightConsistencyPanel falls back to bracketed preflight diagnostics when preview is missing"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreflightConsistencyPanel falls back to bracketed preflight diagnostics when preview is malformed"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreflightConsistencyPanel shows no selected report state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreflightConsistencyPanel shows no preflight and no dry-run result messages"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreflightConsistencyPanel shows all codes represented when preflight preview matches"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreflightConsistencyPanel shows missing structured preflight code message"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreflightConsistencyPanel handles malformed preview safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreviewSummaryPanel shows unavailable message when preview is missing"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreviewSummaryPanel shows normalized rows for valid preview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreviewSummaryPanel handles malformed fields safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotValidationPreviewSummaryPanel dedupes and normalizes issue code arrays consistently for summary and consistency source selection"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ApplyResponseVsTargetValidationComparisonPanel shows mismatch details when apply preview and refetched target validation differ"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ApplyResponseVsTargetValidationComparisonPanel normalizes missing and malformed optional validation fields to n/a without rendering undefined"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "ApplyResponseVsTargetValidationComparisonPanel shows no match when shape count is missing on one side"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreviewSummaryPanel shows unavailable message when preview is missing"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreviewSummaryPanel shows normalized rows for valid preview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictPreviewSummaryPanel handles malformed fields safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "DryRunTemplateConflictSummaryPanel shows unavailable message when no dry-run preview is present"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "DryRunTemplateConflictSummaryPanel renders normalized summary rows for valid summary"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "DryRunTemplateConflictSummaryPanel handles malformed summary fields with n/a or none safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "DryRunTemplateConflictSummaryPanel renders unavailable summary with available false and zero counts"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "PreflightTemplateConflictSummaryPanel shows unavailable message when no authoritative summary is present"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "PreflightTemplateConflictSummaryPanel renders normalized summary rows for valid summary"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "PreflightTemplateConflictSummaryPanel handles malformed summary fields with n/a or none safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "PreflightTemplateConflictSummaryPanel renders unavailable summary with available false and zero counts"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel A) shows unavailable/n-a when no data is provided"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel B) selected report only"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel B2) selected backend overview is preferred over conflicting summary"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel B3) malformed selected backend overview falls back to summary"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel B4) malformed selected availability falls back to report presence while keeping valid selected status/count"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel C) preflight preview and summary available"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel D) dry-run preview and summary available"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel E) handles malformed summary/preview safely with n/a"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel F) backend preflight overview is preferred over conflicting derived values"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel G) backend dry-run overview is preferred over conflicting derived values"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel H) malformed backend overview falls back to derived preview/summary"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel uses backend overview values across selected, preflight, and dry-run surfaces"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateConflictDiagnosticsOverviewPanel keeps derived fallback continuity across all three surfaces when backend overviews are absent"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "SeasonTemplateSlotConflictPanel renders clean/info/missing/no-conflicts/hidden-count states"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "SeasonTemplateSlotConflictPanel shows fallback metadata when conflict code is unknown"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictCodeRegistryPanel shows loading state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictCodeRegistryPanel shows no data state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "TemplateSlotConflictCodeRegistryPanel shows empty codes state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles missing overview safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles malformed overview safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows valid overview rows"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows unsafe duplicate overview state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles missing summary safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles malformed summary safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows valid summary rows"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles missing contract safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles malformed contract safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows valid contract rows"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows unsafe duplicate contract state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles missing fingerprint safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles malformed fingerprint safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows valid fingerprint rows"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles missing review reference safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels handles malformed review reference safely"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows valid review reference rows"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows unsafe review reference state"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels renders candidate identity readiness overview rows safely in dry-run identity readiness panel"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows unavailable message when candidate identity readiness overview is missing"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels shows n/a for malformed candidate identity readiness overview row values"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels readCandidateIdentityReadinessOverview returns null for missing identity readiness"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels readCandidateIdentityReadinessOverview returns null for missing overview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels readCandidateIdentityReadinessOverview normalizes valid overview"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Candidate identity panels readCandidateIdentityReadinessOverview normalizes malformed overview to n/a"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid future apply reference contract data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed future apply reference contract data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid future apply request validation preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed future apply request validation preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels keeps future apply request validation preview display-only with apply execution disabled"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels keeps future apply reference contract display-only with apply execution disabled"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid create-only apply execution preflight preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed create-only apply execution preflight preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid create-only apply audit metadata preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid disabled execution contract summary data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed disabled execution contract summary data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid final guarded apply readiness checklist data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed final guarded apply readiness checklist data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid guarded apply execution gate specification data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed guarded apply execution gate specification data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed create-only apply audit metadata preview data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders future apply reference contract from dry run preview without apply buttons"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid future apply execution boundary contract data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed future apply execution boundary contract data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels renders valid future apply execution decision summary data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply preview panels handles missing and malformed future apply execution decision summary data"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders create-only preflight panel from manual validation without apply/execute buttons and no eager endpoint calls"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders future apply execution decision summary from manual validation without mutation behavior"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders create-only audit metadata preview from manual validation result with no apply or execute button"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders disabled execution contract summary from manual validation result without apply/execute endpoints"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders final guarded apply readiness checklist from manual validation result with no apply or execute button"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders guarded apply execution gate specification from manual validation with no apply or execute button"
+    ],
+    [
+      "src/App.module17.test.tsx",
+      "Future apply validation UI safety renders future apply execution boundary contract from manual validation without apply/execute endpoints"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 3AQ completion audit keeps Viewer routes free of direct generic ViewerShellPage placeholders"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 4I run-scoped inline route cleanup audit keeps obvious run-scoped Viewer link construction on shared helpers in inspected Viewer sources"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 4H run-scoped route helper audit keeps run-scoped Viewer helpers aligned with App route patterns and encodes dynamic segments"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 4B navigation canonicalization exposes expected top-level Viewer route helper paths"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 4B navigation canonicalization keeps Viewer nav Records and Country Ranking ownership canonical"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 4B navigation canonicalization renders canonicalized Viewer routes and tournament alias without forbidden Viewer actions"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders premium MSA homepage scaffold sections without active-run authoritative data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders the active run picker with available runs and no active run state"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety stores selected active run locally and updates homepage active-run links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows an empty state when the active run picker has no runs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows an unavailable state when the active run picker cannot load runs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders the Viewer Run Browser with available run metadata and safe links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active Viewer run status on the Run Browser when local storage is set"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows the no-data state when the Run Browser has no runs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows a temporary unavailable state when the Run Browser cannot load run metadata"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety updates and persists local Viewer context from the selector controls"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety updates local Viewer week through the real calendar context selector"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety navigates the topbar search input to canonical q search results without fake results"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety navigates an empty topbar search submit to the search shell without a query string"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows sports-facing empty states on top-level Viewer pages when no active run is selected"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows no-data state on H2H when no active run is selected"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows deferred H2H state and sample player links without player params"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows matched H2H player cards, links, and numeric differences without fake outcomes"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows safe missing state for unavailable comparison player ids"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety keeps player compare route consistent with H2H comparison behavior"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety limits Rivalries to selected publications and keeps the remaining H2H subroutes on active-run metadata"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor no-data state when no active run is selected"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor inputs and sample player profile links without player params"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor selected player cards, links, numeric input differences, and deferred outputs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows Match Predictor safe missing-player state and keeps shortcut routes consistent"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders deferred prediction subpages with no active run empty state"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows conservative active-run metadata and links on deferred prediction subpages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Search player results with profile and country links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Search country results with country and top-player links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Search tournament results with scheduled season and week, planned and published links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows safe active-run Search empty and no-match states without raw payloads"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active run status, safe links, and small real summaries on the Viewer homepage"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows a sports-facing unavailable state when active-run homepage APIs fail"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows canonical current Official Ranking metadata for the active Product Run"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows canonical Finals Race standings for the active Product Run"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows canonical ranking empty-player state and race empty snapshot state for active runs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows top-level Season Hub metadata when an active Viewer run exists"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Current Week events matching the selected Viewer week"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows canonical tournament catalog metadata on /viewer/tour/tournaments"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows canonical tournament catalog metadata on /viewer/tournaments"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows conservative active-run Tour deferred subpages with safe source links only"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run top-level tournament and current-week empty states without event metadata"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety links top-level History activity, week, tournament, and snapshot metadata safely"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety does not invent History links from unverified legacy activity records"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run Records and Stats source metadata with deferred groups and safe links"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Stats/Records subpages without active run data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run metadata, safe links, and route-specific deferred copy on Stats/Records subpages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run History Records and Stats empty metadata states without fake leaders"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run top-level Players metadata without redirecting to the run-scoped page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run top-level Countries metadata without redirecting to the run-scoped page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety rejects malformed public player identities and never links country fields without IDs"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows empty states on active-run top-level Players and Countries hubs without metadata"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer ranking and race snapshot pages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety offers the real Saved Calendar link without changing source data when the Viewer week changes"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety does not render forbidden mutating Viewer buttons or links on top-level shell pages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer season calendar page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer tournaments/events page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer players page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer countries/nations page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety preserves the real run-scoped Viewer history/activity page"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders sports-facing Viewer Finals summary from existing Finals summary data only"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Viewer Finals qualification subpage metadata, links, and collapsed technical data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows deferred state for missing or unrecognized Viewer Finals qualification data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Viewer Finals result subpage metadata, player/source links, and collapsed technical data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows deferred state for missing or unrecognized Viewer Finals result data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows deferred states when Viewer Finals qualification and result data are missing"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders read-only Viewer planned event detail without commissioner controls"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety routes shared shortcuts to same pages/components"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders all required Viewer Phase 1K top-level and run-scoped routes without forbidden Viewer actions"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety keeps context-aware mode switcher mappings identity-safe across Viewer and Admin routes"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Rankings subpages without active run data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run metadata, safe links, and route-specific deferred copy on Rankings subpages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Saved Players subpages without active run data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows only verified Saved player rows, status cohorts and safe links on Players subpages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders conservative Country Ranking without active run data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety renders Countries subpages without active run data"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run metadata, safe links, samples, and deferred copy on Country Ranking"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety shows active-run metadata, safe links, samples, and route-specific deferred copy on Countries subpages"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety Admin routes still render"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety reads Predictor inputs from the SimulationRun and opens the selected Product Run profile"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety keeps the deferred Countries GETs on the SimulationRun and opens the selected Product Run profile"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety restores a matching legacy profile URL on Product Run 404 with its query and fragment intact"
+    ],
+    [
+      "src/App.viewerPhase1A.test.tsx",
+      "Viewer Phase 1B/1C/1D routes and safety refuses the legacy redirect for an unrelated 404 or an incoherent Product Run"
+    ]
+  ]
+}

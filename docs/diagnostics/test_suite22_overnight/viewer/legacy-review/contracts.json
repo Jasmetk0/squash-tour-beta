@@ -1,0 +1,1040 @@
+{
+  "baseline": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "module": "web/src/App.viewerPhase1A.test.tsx",
+    "sha256": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+    "last_module_revision": "a03e3beebfd7dee23b7e49c311f53ddf5bc8f3d5",
+    "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+  },
+  "matrix_sha256": "b57679fa05242bc7adff99a54bbbcfb98c287312298ff44c042a0a09e23cdb55",
+  "candidate": {
+    "sha": "6034281d4f96abd309cdf533faabf92d23313bed",
+    "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc"
+  },
+  "scope": "App-level React Router component contracts with mocked HTTP. Does not verify service, persistence, real seasons or Gen II. No skips or changed budgets. Matrix ordinals join all changed or initially red cases to original names and production paths.",
+  "comparison": "SHA-256 of each declaration including the test callback and original budget, omitting trailing whitespace. Shared renderAppAt gains an opt-in router probe and setTestActiveRun defaults to the old paired identity. The original default official response is now a named fixture. Distinct test IDs use the same mapping in stored selection and the official context DTO because ViewerRunSelector synchronizes the SimulationRun after hydration. The Product-only Predictor case resolves to null. The default paired context preserves the earlier web fixture. Split contexts and the custom Home response include a test revision ID and revision-based resolution. See the separate route audit for the HTTP schema boundary. Aggregate hashes use compact ASCII JSON and preserve Vitest order.",
+  "baseline_cases": 84,
+  "candidate_cases": 88,
+  "additional_contracts": [
+    {
+      "ordinal": 85,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > reads Predictor inputs from the SimulationRun and opens the selected Product Run profile",
+      "source": [
+        2679,
+        2699
+      ],
+      "declaration_sha256": "d586311b6471cef765f02a270eb1bc13c9413dc14f4c2b702eb48bd75e3dcac5",
+      "helpers": {
+        "mockPredictorPlayers": [
+          392,
+          421
+        ],
+        "prepareSplitProfile": [
+          803,
+          811
+        ],
+        "expectSelectedContext": [
+          813,
+          816
+        ],
+        "expectSelectedProfile": [
+          818,
+          832
+        ]
+      },
+      "candidate": "Sample and exact pair each fetch only from the active SimulationRun. Follow the actual player link. Verify the canonical Product roster, profile, country href, final route and storage.",
+      "limits": "No colliding Product exists in this mocked namespace. The direct profile URL and a 404 redirect both satisfy the destination requirement."
+    },
+    {
+      "ordinal": 86,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > keeps the deferred Countries GETs on the SimulationRun and opens the selected Product Run profile",
+      "source": [
+        2701,
+        2723
+      ],
+      "declaration_sha256": "529d85cc48641b1604a01697fb7b5c2095bd3b07434ab8db114a3c0e89b4c16e",
+      "helpers": {
+        "mockDeferredNations": [
+          668,
+          705
+        ],
+        "mockDeferredHistory": [
+          707,
+          741
+        ],
+        "expectDeferredCountryReads": [
+          743,
+          748
+        ],
+        "prepareSplitProfile": [
+          803,
+          811
+        ],
+        "expectSelectedContext": [
+          813,
+          816
+        ],
+        "expectSelectedProfile": [
+          818,
+          832
+        ]
+      },
+      "candidate": "Both legacy country pages request the exact five SimulationRun sources. A deliberately older status summary cannot override direct event, ranking or race listings. Follow the sample player link to the selected Product roster.",
+      "limits": "The player link supplies the positive control. A two-letter legacy country URL is outside the canonical profile schema."
+    },
+    {
+      "ordinal": 87,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > restores a matching legacy profile URL on Product Run 404 with its query and fragment intact",
+      "source": [
+        2725,
+        2733
+      ],
+      "declaration_sha256": "7f07175b34e90b65ba06fb579f086790843cca49141e444a9e262d5197ebc334",
+      "helpers": {
+        "prepareSplitProfile": [
+          803,
+          811
+        ],
+        "expectSelectedProfile": [
+          818,
+          832
+        ],
+        "expectNoLegacyFallback": [
+          344,
+          349
+        ]
+      },
+      "candidate": "A direct matching legacy URL receives Product 404. Verify the selected Product, path suffix, query, fragment and selected public profile.",
+      "limits": "This is a compatibility check on an explicit old URL. It never requires current UI to produce legacy URLs."
+    },
+    {
+      "ordinal": 88,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > refuses the legacy redirect for an unrelated 404 or an incoherent Product Run",
+      "source": [
+        2735,
+        2756
+      ],
+      "declaration_sha256": "ea602d8e8721d2e577e19f22f72f9e47684305dbaa0e8880b365ab4c0759c569",
+      "helpers": {
+        "prepareSplitProfile": [
+          803,
+          811
+        ],
+        "expectNoPublicDirectoryOrEventReads": [
+          309,
+          314
+        ],
+        "expectSelectedContext": [
+          813,
+          816
+        ]
+      },
+      "candidate": "A missing unrelated Product and an incoherent Product matching the selected SimulationRun retain their error pages. Return to the browser without a roster or legacy player read.",
+      "limits": "Covers a 404 on an unrelated ID and a 409 on a matching legacy ID."
+    }
+  ],
+  "unchanged_declarations": 60,
+  "unchanged_ordinals_and_hashes_sha256": "c05788345964b67d4dd8e2e761f9b6bc7bda9aeaab99b1357d3a8307fad2b4cb",
+  "candidate_ordinal_title_start_line_sha256": "0135e3d8f8ef2f97e23d5bea4482c3c254b6fffacdff30e3f9fcb69821e3440b",
+  "renamed_ordinals": [
+    26,
+    28,
+    35,
+    51,
+    76,
+    78,
+    79,
+    81
+  ],
+  "shared_helpers": {
+    "resetApiMocks": [
+      123,
+      281
+    ],
+    "viewerContext": [
+      100,
+      121
+    ],
+    "renderAppAt": [
+      789,
+      799
+    ],
+    "setTestActiveRun": [
+      760,
+      777
+    ],
+    "prepareViewerPage": [
+      461,
+      467
+    ],
+    "mountMetadataPage": [
+      483,
+      489
+    ],
+    "onlyDataRow": [
+      510,
+      515
+    ],
+    "cells": [
+      517,
+      519
+    ],
+    "expectSavedSearchReads": [
+      315,
+      321
+    ],
+    "expectNoLegacyFallback": [
+      344,
+      349
+    ],
+    "expectNoLegacyMetadataReads": [
+      340,
+      342
+    ],
+    "LocationProbe": [
+      784,
+      787
+    ]
+  },
+  "review": [
+    {
+      "helpers": {},
+      "baseline": "Active Run status in browser after local selection.",
+      "candidate": "Check the localized Active run region, exact stored product ID, active card and both unchanged storage keys, with differing Product and legacy IDs.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 13,
+      "source": [
+        1177,
+        1195
+      ],
+      "declaration_sha256": "0d18e3745a8888938525598c402f3aff3f30b8c42f4612a15d3d90814d0bca41"
+    },
+    {
+      "helpers": {
+        "LocationProbe": [
+          784,
+          787
+        ],
+        "expectNoPublicDirectoryOrEventReads": [
+          309,
+          314
+        ]
+      },
+      "baseline": "Navigate through the topbar on Enter, nonempty or empty query, without fake results.",
+      "candidate": "Keep topbar keyboard interaction, exact Search heading, searchbox value and explicit no-Run notice. Inspect the router pathname and query, forbid all four result GETs. Empty input must produce exactly /viewer/search.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 18,
+      "source": [
+        1245,
+        1259
+      ],
+      "declaration_sha256": "22742a067ad92bfe9941e6c84a324bf2fca6a4b4794f2ec757136a1a11aaddc3"
+    },
+    {
+      "helpers": {
+        "LocationProbe": [
+          784,
+          787
+        ],
+        "expectNoPublicDirectoryOrEventReads": [
+          309,
+          314
+        ]
+      },
+      "baseline": "Navigate through the topbar on Enter, nonempty or empty query, without fake results.",
+      "candidate": "Keep topbar keyboard interaction, exact Search heading, searchbox value and explicit no-Run notice. Inspect the router pathname and query, forbid all four result GETs. Empty input must produce exactly /viewer/search.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 19,
+      "source": [
+        1261,
+        1275
+      ],
+      "declaration_sha256": "55db62b4a33a7ccb17a0d742010344ff42753981dfc57836d4bebd1af2d89c2b"
+    },
+    {
+      "helpers": {
+        "checkSelectedRivalry": [
+          351,
+          390
+        ]
+      },
+      "baseline": "Three H2H routes with safe event and player links, no fabricated aggregate.",
+      "candidate": "Keep links to Published Open and Player One on both deferred pages. Rivalries checks the exact input and event controls, absence of GET before explicit selection, exactly one verified result request, returned score and encoded links to the same event and player IDs. Keep all no-legacy and no-fabrication assertions.",
+      "limits": "Rivalries now uses stable P1 and P2 IDs from a selected result. Its former unselected Player One sample no longer exists.",
+      "ordinal": 26,
+      "source": [
+        1433,
+        1450
+      ],
+      "declaration_sha256": "ae553baffa87e43366f8a63aa2c46d6a1f26c43112309ae9c8ed26e114fac1af",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > limits Rivalries to selected publications and keeps the remaining H2H subroutes on active-run metadata"
+    },
+    {
+      "helpers": {},
+      "baseline": "No selected SimulationRun means no player reads or predictions.",
+      "candidate": "Check no reads without either ID and with only a distinct Product Run and a deep-linked pair. Keep exact unavailable copy and read-only actions.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 27,
+      "source": [
+        1453,
+        1473
+      ],
+      "declaration_sha256": "3ad850103cce3ff14a63909a84853e7be19a3fa0c23c633f0a1098ee8f18b622"
+    },
+    {
+      "helpers": {
+        "mockPredictorPlayers": [
+          392,
+          421
+        ],
+        "expectDeferredPredictorOutputs": [
+          423,
+          434
+        ]
+      },
+      "baseline": "No parameters, safe sample and navigation, no invented outputs.",
+      "candidate": "Keep the two original rows, first-50 GET parameters and all five destinations. Check exact input heading, no detail requests and three deferred-output statements. Historical href checks use paired IDs only. Case 85 separately follows the profile link with distinct IDs and checks the resulting Product Run.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 28,
+      "source": [
+        1475,
+        1493
+      ],
+      "declaration_sha256": "c47c3eb336fe3e2de987b702265fe8c0c59f7ad88bde444fab26a6057eb002b8",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > shows Match Predictor inputs and sample player profile links without player params"
+    },
+    {
+      "helpers": {
+        "mockPredictorPlayers": [
+          392,
+          421
+        ],
+        "expectDeferredPredictorOutputs": [
+          423,
+          434
+        ]
+      },
+      "baseline": "Two cards, six numeric differences (+5,+4,+7,-1,+7,-3), profile and country destinations and H2H URL, no false prediction.",
+      "candidate": "Two exact detail reads on the selected legacy SimulationRun. Preserve all six signed differences, both cards, profile and country links, H2H query and output guards. A conflicting discovery name and OVR must never win. Protect hidden traits, raw payload and percentages. Historical href checks use paired IDs only. Case 85 separately follows the profile link with distinct IDs and checks the resulting Product Run.",
+      "limits": "Remove just the required exact negative disclosure from the text searched for forbidden output. An invented probability or second occurrence still fails.",
+      "ordinal": 29,
+      "source": [
+        1495,
+        1523
+      ],
+      "declaration_sha256": "bd9e5b2376befb1d6cd67225fa7ae9d713049ecd12cb62f3fd50ead3532edc3f"
+    },
+    {
+      "helpers": {
+        "mockPredictorPlayers": [
+          392,
+          421
+        ],
+        "expectDeferredPredictorOutputs": [
+          423,
+          434
+        ]
+      },
+      "baseline": "Missing P404 on the Match Predictor shortcut cannot produce a prediction.",
+      "candidate": "Require two exact detail reads, an explicit P404 error, no partial player cards or comparison, plain H2H destination and no raw, numeric or inferred outputs.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 30,
+      "source": [
+        1525,
+        1540
+      ],
+      "declaration_sha256": "d537e15a435b8559e516d012fe9f638a093912103e4472fda4aa787b2e778a16"
+    },
+    {
+      "helpers": {},
+      "baseline": "Full active six-route or 70-route mount loop.",
+      "candidate": "Preserve the entire individual test declaration byte-for-byte, with the original 5000 or 20000 ms limit.",
+      "limits": "Timeout-only in the initial run. The isolated 642e rerun passed both original limits.",
+      "ordinal": 32,
+      "source": [
+        1564,
+        1574
+      ],
+      "declaration_sha256": "ede3546bdc37372e0abc1df22a85063065990b4fffddc8f2aecdc14fc0ada69b"
+    },
+    {
+      "helpers": {
+        "mockEmptySearchCalendar": [
+          305,
+          308
+        ]
+      },
+      "baseline": "Positive results with player, country and top-player destinations.",
+      "candidate": "Use matching country/roster pairs and verified empty calendar/history. Keep exact identities and encoded URLs in the correct Players or Countries region. Exercise the missing counterpart under case 36. Every recorded search GET uses the selected Product Run.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 33,
+      "source": [
+        1576,
+        1591
+      ],
+      "declaration_sha256": "0d7ac6a17bb84a467856efa5228b5e8e963977d6d5ff341c3614fe7afcd456ce"
+    },
+    {
+      "helpers": {
+        "mockEmptySearchCalendar": [
+          305,
+          308
+        ]
+      },
+      "baseline": "Positive results with player, country and top-player destinations.",
+      "candidate": "Use matching country/roster pairs and verified empty calendar/history. Keep exact identities and encoded URLs in the correct Players or Countries region. Exercise the missing counterpart under case 36. Every recorded search GET uses the selected Product Run.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 34,
+      "source": [
+        1593,
+        1608
+      ],
+      "declaration_sha256": "f750204cd3895d03c9b945ab5123134862f80af2f33e6c7a9e5daa90976061ac"
+    },
+    {
+      "helpers": {},
+      "baseline": "Planned event, selected week and tournament destination for GOLD-1.",
+      "candidate": "Verify the same planned and published URLs, public name, exact stored season 2028/2029 and W12, and reject a week-only URL. Keep no legacy reads. Every recorded search GET uses the selected Product Run.",
+      "limits": "The week-only link is intentionally removed by ViewerSearchPage.tsx lines 99-100. No claim that a season-ambiguous destination remains supported.",
+      "ordinal": 35,
+      "source": [
+        1610,
+        1624
+      ],
+      "declaration_sha256": "95b36b294e00b0264990b7ab579cf02b50ee37ebd988ce0f8ea145b00e130a8d",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run Search tournament results with scheduled season and week, planned and published links"
+    },
+    {
+      "helpers": {
+        "expectNoPublicDirectoryOrEventReads": [
+          309,
+          314
+        ],
+        "mockEmptySearchCalendar": [
+          305,
+          308
+        ]
+      },
+      "baseline": "Empty prompt with no reads, genuine no match and no private fields.",
+      "candidate": "Keep existing no-match and payload negatives. Verify four GETs absent for empty input. Separately withhold results and no-match copy on a foreign calendar, a missing country or a missing player. Every recorded search GET uses the selected Product Run. A rejected join must suppress all three results regions.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 36,
+      "source": [
+        1626,
+        1664
+      ],
+      "declaration_sha256": "59a9839b80a26b4d13633aff9972381c7dcbfed20a4cf3ed933bb67a3897d4f7"
+    },
+    {
+      "helpers": {},
+      "baseline": "Active Home shows Run A, exact branch, S30 W40, one publication and selection, latest tournament and history links.",
+      "candidate": "Keep two tournaments and one publication, supply one unpublished row. Use ordinal 1869 for S30 W40, verify named counts, both links and race selection. Reject the old missing tournament and the old ordinal separately with all previews withheld. Require the public year 2030, no current event in the test response and no legacy GET fallback on either a missing or a valid preview.",
+      "limits": "rankingHistoryBrowsing.ts lines 10-13,47 use 30*61+40-1=1869 in this legacy projection. Prior 1830 is S30 W1. The public clock is 2030, week 40. repositories.py lines 7578 through 7592 project a year for this legacy clock while the race and ranking sources use a season index. No universal calendar assumption.",
+      "ordinal": 37,
+      "source": [
+        1666,
+        1784
+      ],
+      "declaration_sha256": "4b6b0129497e60990f0f1115a0e20f7f82b4c332460c7108f2ec8cfba076ad1a"
+    },
+    {
+      "helpers": {},
+      "baseline": "Show exactly the selected season/week and matching calendar destination.",
+      "candidate": "Reject the original foreign Branch, then verify the same positive link and exclusions for another week and another season on the matching Saved Branch.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 43,
+      "source": [
+        1923,
+        1937
+      ],
+      "declaration_sha256": "05e27a27e2b47d78bf533260dcd98268a799554acc4fe31af68f47b6704a3a64"
+    },
+    {
+      "helpers": {},
+      "baseline": "Separate empty tournament catalog and current week.",
+      "candidate": "Keep both empty states, exact Saved week copy, no legacy metadata and read-only actions.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 47,
+      "source": [
+        1966,
+        1975
+      ],
+      "declaration_sha256": "71eb32d12d8cd038b42c613dea6ae72298e10e9c27489791d18597949b0f7d1f"
+    },
+    {
+      "helpers": {
+        "expectNoRunPage": [
+          469,
+          481
+        ]
+      },
+      "baseline": "No selection on all Stats, Rankings, Players or Countries subroutes suppresses data and mutations.",
+      "candidate": "Keep all 11, 5, 3 or 4 respective routes and headings with exact route-specific prompts. Assert no public directory, calendar, history, ranking, race or relevant legacy readers. No. 1 additionally forbids individual detail GET.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 51,
+      "source": [
+        2012,
+        2019
+      ],
+      "declaration_sha256": "6bebd66ef68c0c9c987eb38b888dce6760c0c1e22ed4f7908464eb936ef656c3",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > renders Stats/Records subpages without active run data"
+    },
+    {
+      "helpers": {
+        "checkPublishedTitles": [
+          521,
+          528
+        ],
+        "checkTournamentStats": [
+          530,
+          536
+        ],
+        "checkCountryStats": [
+          538,
+          545
+        ],
+        "checkDeferredMetadata": [
+          497,
+          508
+        ],
+        "expectSafeMetadata": [
+          491,
+          495
+        ]
+      },
+      "baseline": "All 11 Stats routes have public metadata or deferred evidence, safe links, no fake leaders.",
+      "candidate": "Preserve all old checks on eight deferred pages. Check verified titles, scheduled/completed/published counts, Saved country metrics and exact source destinations on the three live readers. No legacy fallback or fabricated leaders.",
+      "limits": "Live routes no longer display generic deferred copy, common ranking/race counts or an unrelated ranking destination.",
+      "ordinal": 52,
+      "source": [
+        2021,
+        2033
+      ],
+      "declaration_sha256": "2d45b84a66c59612e9144ce793c402b6c036d034f869ee003fbfd01867503525"
+    },
+    {
+      "helpers": {},
+      "baseline": "Malformed player identity and incomplete country identifiers must never become links.",
+      "candidate": "Retain the malformed player guard. Require the exact invalid-country alert and no untrusted plain text, malformed links or anonymous country URL. Retain the multi-fault row. An otherwise valid EGY country with no top player is accepted. Adding only a top player name must trigger the same invalid-source guard.",
+      "limits": "A previously shown unknown top-player label is now withheld with the entire malformed row.",
+      "ordinal": 56,
+      "source": [
+        2073,
+        2103
+      ],
+      "declaration_sha256": "152f9df7b18abdab47c24479247be990a7e4219af78c1645f0a615e1ae45bc41"
+    },
+    {
+      "helpers": {},
+      "baseline": "Full active six-route or 70-route mount loop.",
+      "candidate": "Preserve the entire individual test declaration byte-for-byte, with the original 5000 or 20000 ms limit.",
+      "limits": "Timeout-only in the initial run. The isolated 642e rerun passed both original limits.",
+      "ordinal": 74,
+      "source": [
+        2335,
+        2418
+      ],
+      "declaration_sha256": "1ff51dc60d60ea90dd8cd5e947f57190a9bab03fc431fb8dce95ae8b76f3abd6"
+    },
+    {
+      "helpers": {
+        "expectNoRunPage": [
+          469,
+          481
+        ]
+      },
+      "baseline": "No selection on all Stats, Rankings, Players or Countries subroutes suppresses data and mutations.",
+      "candidate": "Keep all 11, 5, 3 or 4 respective routes and headings with exact route-specific prompts. Assert no public directory, calendar, history, ranking, race or relevant legacy readers. No. 1 additionally forbids individual detail GET.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 76,
+      "source": [
+        2435,
+        2444
+      ],
+      "declaration_sha256": "0b4deea9474acd6d6094a24f53edccbcd1af048705e9caddb4e4bc1e7472117f",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > renders Rankings subpages without active run data"
+    },
+    {
+      "helpers": {
+        "checkDeferredMetadata": [
+          497,
+          508
+        ],
+        "expectSafeMetadata": [
+          491,
+          495
+        ]
+      },
+      "baseline": "All five ranking subroutes protected against invented leaders, safe links and no legacy metadata.",
+      "candidate": "Keep original checks on all four deferred pages. No. 1 displays the exact #1769 ranking and source Branch, links to the ranking and all publications, no detail read on mount. Explicit failed GET must never become a verified leader.",
+      "limits": "Published No. 1 History no longer presents unrelated tournament or race metadata. The case checks unavailable detail. The adjacent focused suite covers successful leader verification.",
+      "ordinal": 77,
+      "source": [
+        2446,
+        2473
+      ],
+      "declaration_sha256": "4ee84b46fb06e3e1735aff299d77e6b74e11e2dcd52762d796188d2ffc8b3352"
+    },
+    {
+      "helpers": {
+        "expectNoRunPage": [
+          469,
+          481
+        ]
+      },
+      "baseline": "No selection on all Stats, Rankings, Players or Countries subroutes suppresses data and mutations.",
+      "candidate": "Keep all 11, 5, 3 or 4 respective routes and headings with exact route-specific prompts. Assert no public directory, calendar, history, ranking, race or relevant legacy readers. No. 1 additionally forbids individual detail GET.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 78,
+      "source": [
+        2475,
+        2479
+      ],
+      "declaration_sha256": "e54f2a4228d381747d33df7476394cb47bb842e9deca1f722abf40e8bf88a0a9",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > renders Saved Players subpages without active run data"
+    },
+    {
+      "helpers": {
+        "rejectLegacyPlayerData": [
+          564,
+          580
+        ],
+        "checkDirectoryRows": [
+          582,
+          594
+        ],
+        "expectPublicPlayerDataOnly": [
+          554,
+          562
+        ]
+      },
+      "baseline": "Three directories, sample counts, identity, safe age/rating and links. Reject private source, ranking and race payloads.",
+      "candidate": "Use both original identities, ages and ratings with EGY/NZL, verified totals and an active/retired split. Check all, active and retired rows, exact category links, IDs, player/country links, selected Run directory and all original negative patterns. Reject the old count of 124 with two rows and injected quality/override data. Test both individual injected fields as well as the combination.",
+      "limits": "No public counterpart for Admin quality, snapshot summaries, shortcut links that were removed, or linked ID text. IDs are verified as public cells and names link to career. Product Run roster explicitly rejects the former two-letter codes.",
+      "ordinal": 79,
+      "source": [
+        2481,
+        2502
+      ],
+      "declaration_sha256": "a0861b31c3c14b13057e7d030f2aacec03ffcebc78370d4dd00c65fd156329a8",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > shows only verified Saved player rows, status cohorts and safe links on Players subpages"
+    },
+    {
+      "helpers": {
+        "expectNoRunPage": [
+          469,
+          481
+        ]
+      },
+      "baseline": "No selection on all Stats, Rankings, Players or Countries subroutes suppresses data and mutations.",
+      "candidate": "Keep all 11, 5, 3 or 4 respective routes and headings with exact route-specific prompts. Assert no public directory, calendar, history, ranking, race or relevant legacy readers. No. 1 additionally forbids individual detail GET.",
+      "limits": "Same route obligation. The active UI or valid DTO has changed.",
+      "ordinal": 81,
+      "source": [
+        2518,
+        2523
+      ],
+      "declaration_sha256": "c478d8e9d2c82c33ec7ff5973eb8959646520d9d6f6488a389feebe66bea39ac",
+      "new_title": "Viewer Phase 1B/1C/1D routes and safety > renders Countries subpages without active run data"
+    },
+    {
+      "helpers": {
+        "checkSavedCountries": [
+          604,
+          645
+        ],
+        "checkHostingNations": [
+          647,
+          666
+        ],
+        "expectSavedCountryDataOnly": [
+          596,
+          602
+        ],
+        "mockDeferredNations": [
+          668,
+          705
+        ],
+        "mockDeferredHistory": [
+          707,
+          741
+        ],
+        "expectDeferredCountryReads": [
+          743,
+          748
+        ]
+      },
+      "baseline": "All four Countries pages preserve safe metadata and destinations, no synthetic rankings or links to an unknown top player.",
+      "candidate": "Keep all legacy assertions on Talent Pipeline and Records. All Countries validates counts, OVR, top-player link and null-ID handling, rejects a named top player without ID. Hosting Nations checks actual host, total, completed count, season count and latest scheduled event destination. No legacy fallback for these two readers. Isolate an orphan top name in a valid NZL row. Require all five exact legacy GETs. The paired href checks cover historical link emission. Case 86 separately follows the public player link with distinct IDs.",
+      "limits": "Country/nation sample totals and snapshot summaries remain only on the two legacy pages. The public directories use 3-letter country codes and the verified calendar. An emitted EG country href cannot demonstrate successful public navigation. The Product country profile requires a three-letter code.",
+      "ordinal": 83,
+      "source": [
+        2622,
+        2669
+      ],
+      "declaration_sha256": "48b3c569c9d79c4dddef65d1407656f23770042c62d831ac7980f70e5a74d4d9"
+    }
+  ],
+  "route_review": {
+    "baseline_pin": "642e209574408af660c8c44713e6e6133812aad9",
+    "candidate_pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+    "identical_sources": {
+      "web/src/App.tsx": {
+        "blob_sha256": "2a426d2fabd898e696b99bd22eaf7e1ce17b6cdf58a69823344a244320a29602",
+        "line_ranges": [
+          [
+            295,
+            308
+          ]
+        ],
+        "contract": "The nested run path routes both player and country profiles through the Product Run boundary."
+      },
+      "web/src/viewer/ViewerProductRunRouteContext.tsx": {
+        "blob_sha256": "abbec9fb1a2481e301b4351db0b0ba56d2b1fce4d9c5c89b9be00c7b26d1ef0a",
+        "line_ranges": [
+          [
+            41,
+            73
+          ]
+        ],
+        "contract": "On context success, update both IDs. A 404 can trigger replacement only if the path matches the active SimulationRun and a Product Run remains selected. Preserve suffix, query and fragment. A 409 reports inconsistent context."
+      },
+      "web/src/viewer/useViewerOfficialRunContext.ts": {
+        "blob_sha256": "4bd3078f38947020484266c01165fcc2b02bbe583436defbd8dbbb32c87ce6a2",
+        "line_ranges": [
+          [
+            4,
+            13
+          ]
+        ],
+        "contract": "The URL segment is the Product Run query identity. 404 and 409 are terminal responses."
+      },
+      "web/src/components/ViewerRunSelector.tsx": {
+        "blob_sha256": "8dbb0f727bf2cf1de08bc00a03fa2dbaeed0ab3bcc2a021e2ff25390c9460f75",
+        "line_ranges": [
+          [
+            27,
+            31
+          ]
+        ],
+        "contract": "Synchronize the mapped SimulationRun on hydration."
+      },
+      "web/src/viewer/viewerRoutes.ts": {
+        "blob_sha256": "c3ab22bf73e8ded3c53fd3b733c4aeec05714335fec5d452645edf9ec33e9ba0",
+        "line_ranges": [
+          [
+            231,
+            241
+          ]
+        ],
+        "contract": "Profile path constructors take a Product Run ID."
+      },
+      "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx": {
+        "blob_sha256": "922234bd6cd9559e7dc42fe897463728f941a601a5e323e3cf0c5cc03604ae57",
+        "line_ranges": [
+          [
+            113,
+            150
+          ],
+          [
+            228,
+            250
+          ]
+        ],
+        "contract": "Discovery and selected detail use the active SimulationRun. The page passes that same ID to its link renderers."
+      },
+      "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx": {
+        "blob_sha256": "25cb54f3d839ba0eba375ad9c440b152cbeda36617b7354aaa7b10c164e5553f",
+        "line_ranges": [
+          [
+            27,
+            70
+          ],
+          [
+            86,
+            107
+          ],
+          [
+            196,
+            221
+          ]
+        ],
+        "contract": "The two remaining deferred routes request five SimulationRun sources and prefer direct lists over status counts. The same active ID is passed to the sample and source links."
+      },
+      "web/src/pages/viewer/people/viewerPeopleRender.tsx": {
+        "blob_sha256": "2bb8b87c0fb78efafc8bb458f6c415e30648704fa5f0f0a16b44a2bf0825c52d",
+        "line_ranges": [
+          [
+            44,
+            53
+          ],
+          [
+            71,
+            91
+          ]
+        ],
+        "contract": "Legacy sample links use the supplied run ID, country code and top-player ID."
+      },
+      "web/src/pages/viewer/deferred/viewerDeferredLinks.ts": {
+        "blob_sha256": "01c1d2d759b97578b5b40d20330aa44e1184ebfb301828c3ea89aef7afa51aee",
+        "line_ranges": [
+          [
+            99,
+            112
+          ]
+        ],
+        "contract": "Legacy Countries shortcut URLs interpolate the supplied run ID."
+      },
+      "web/src/pages/ViewerRunPlayersCountriesPage.tsx": {
+        "blob_sha256": "673a13e7f230b3ce0b039491530607166b9ad3aafba8f1dbbb07ae7937f28b8a",
+        "line_ranges": [
+          [
+            387,
+            398
+          ],
+          [
+            548,
+            589
+          ],
+          [
+            745,
+            759
+          ],
+          [
+            801,
+            811
+          ]
+        ],
+        "contract": "Public roster GET uses the Product Run and verified Viewer Branch. Country detail requires a three-letter code."
+      },
+      "web/src/pages/viewer/people/ViewerCountriesPage.tsx": {
+        "blob_sha256": "46c4d702088bab28168215a61e393078153d8071fb1ed3123497419b4a26a1e1",
+        "line_ranges": [
+          [
+            34,
+            56
+          ]
+        ],
+        "contract": "Hub rejection of a top player name without an ID is independent of rating and country code checks."
+      },
+      "web/src/pages/viewer/people/viewerSavedCountries.ts": {
+        "blob_sha256": "5b92541efb89a3fe1d1dada72dc5a18a5d5256609b5ea4905213c1ddb164f730",
+        "line_ranges": [
+          [
+            34,
+            55
+          ]
+        ],
+        "contract": "The All Countries validator checks the same orphan-name relationship separately."
+      },
+      "web/src/pages/viewer/people/viewerPlayerDirectory.ts": {
+        "blob_sha256": "79f6be3ec98cc174a33fb46578d7039a9cb110a1d7dd2f06ae2e4c1c7ba47090",
+        "line_ranges": [
+          [
+            21,
+            26
+          ],
+          [
+            43,
+            50
+          ]
+        ],
+        "contract": "A public roster row has an exact number of keys as well as an explicit allowlist."
+      },
+      "web/src/pages/viewer/rankings/rankingHistoryBrowsing.ts": {
+        "blob_sha256": "9b000c040fbf8c31e6967d2c5a45b918966081e02823144585d92a8c40f3af59",
+        "line_ranges": [
+          [
+            10,
+            13
+          ],
+          [
+            43,
+            50
+          ]
+        ],
+        "contract": "This legacy projection verifies index, week and ordinal together."
+      },
+      "web/src/api/types.ts": {
+        "blob_sha256": "7b89b13e1ab2dc98203101eb5d095338f4c49e6907aa706941a20e51cd57dad8",
+        "line_ranges": [
+          [
+            7922,
+            7941
+          ]
+        ],
+        "contract": "The client type omits the Saved head ID and currently narrows checkpoint values to strings."
+      },
+      "src/beta_engine/api/schemas.py": {
+        "blob_sha256": "60aab75622438ee8ce51e4d5f55adfdf82ec4ef1a5fd2099b2372dab8c0c889e",
+        "line_ranges": [
+          [
+            2250,
+            2269
+          ]
+        ],
+        "contract": "The server response requires a Saved head revision ID and accepts nullable checkpoints."
+      },
+      "src/beta_engine/api/routers/viewer_run_context.py": {
+        "blob_sha256": "5d1e747c8c60d7dcefebb8bf5b6a49ae6211524fb76fd5a87e23ec666dba1946",
+        "line_ranges": [
+          [
+            16,
+            26
+          ]
+        ],
+        "contract": "Official context lookup uses the Product Run ID. Missing and incoherent contexts are distinct statuses."
+      },
+      "src/beta_engine/application/viewer_people_read_model.py": {
+        "blob_sha256": "271bbc89e501c24b2d633dd0780a7cdea2f38f9f3f6ee3736cb2dd66d97be4b2",
+        "line_ranges": [
+          [
+            48,
+            53
+          ]
+        ],
+        "contract": "Public country codes have length three."
+      },
+      "src/beta_engine/infrastructure/db/repositories.py": {
+        "blob_sha256": "d2ee590753d88fd1174577edacf1d63becd966537d3c78183ce9fb2334f4b8e6",
+        "line_ranges": [
+          [
+            859,
+            878
+          ],
+          [
+            2543,
+            2577
+          ],
+          [
+            7456,
+            7496
+          ],
+          [
+            7572,
+            7593
+          ],
+          [
+            8578,
+            8601
+          ]
+        ],
+        "contract": "Revision-based context publishes the calendar year. Only the legacy fallback uses the 61-week conversion, and both current event fields are null."
+      },
+      "src/beta_engine/infrastructure/db/models.py": {
+        "blob_sha256": "0c481fb33c020f3eb5679aa6aed34925853962b65bec3ade64d60d4eb056290c",
+        "line_ranges": [
+          [
+            1095,
+            1099
+          ],
+          [
+            1112,
+            1131
+          ],
+          [
+            1160,
+            1168
+          ],
+          [
+            1196,
+            1198
+          ]
+        ],
+        "contract": "The simulation and Product IDs are separate fields. Their existence as fields does not prove a colliding pair can actually be created."
+      },
+      "docs/VIEWER_CANONICAL_PEOPLE_DETAILS_V1.md": {
+        "blob_sha256": "cd0561d9934bb2295f83b88c55c1c753cf9dc42f73b6e0003668c3089659706e",
+        "line_ranges": [
+          [
+            3,
+            19
+          ]
+        ],
+        "contract": "Player and Country profiles use canonical Product Run projections."
+      },
+      "web/src/pages/viewer/ViewerHomePage.tsx": {
+        "blob_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+        "line_ranges": [
+          [
+            35,
+            56
+          ],
+          [
+            122,
+            171
+          ]
+        ],
+        "contract": "The Home summary and public GETs also depend on a nonempty selected SimulationRun ID."
+      },
+      "web/src/viewer/activeRun.ts": {
+        "blob_sha256": "62969f6986ad72911d21fe9567d340c794aa61983b778ada38aa0ae87bcbc714",
+        "line_ranges": [
+          [
+            52,
+            74
+          ]
+        ],
+        "contract": "Selection changes and clearing a legacy ID both notify subscribers."
+      },
+      "src/beta_engine/application/run_container_creation_service.py": {
+        "blob_sha256": "15b5d0c7136ecbc35af877ed6371f703cc55b5fb5d0dbf4b4221096e30aa08a8",
+        "line_ranges": [
+          [
+            79,
+            111
+          ]
+        ],
+        "contract": "An initial canonical Saved Branch is created without a legacy SimulationRun."
+      },
+      "src/beta_engine/infrastructure/db/run_branch_archive.py": {
+        "blob_sha256": "bed6c613d4d742c11362770e80137fffc90f40e858a938cb2d4497137c745345",
+        "line_ranges": [
+          [
+            635,
+            645
+          ]
+        ],
+        "contract": "The legacy ID is checked for direct conflicts during archive import."
+      },
+      "tests/api/test_viewer_official_run_context_api.py": {
+        "blob_sha256": "992cd635976478cf9b1b30fb5a1a16ad8ce619fca0a467a9898768944a9c4433",
+        "line_ranges": [
+          [
+            52,
+            72
+          ]
+        ],
+        "contract": "Source reference only. The existing real API case expects a Saved head with null legacy and checkpoint values."
+      },
+      "tests/api/test_admin_official_branch_selection_api.py": {
+        "blob_sha256": "bb3e0ae76b27e01ce8179fdc6e392e56424e9c7cb9c58a7fd8b14dec72c5c8b6",
+        "line_ranges": [
+          [
+            14,
+            37
+          ]
+        ],
+        "contract": "Separate legacy fork and selection controls do not establish that both Products resolve valid current Saved heads."
+      },
+      "docs/VIEWER_CANONICAL_HOME_V1.md": {
+        "blob_sha256": "fb2235d0159f4264d5784a8121b8b167e17e0cae4fc9dcfb8f6a8badd9c451a2",
+        "line_ranges": [
+          [
+            3,
+            27
+          ]
+        ],
+        "contract": "Home reads the selected Product Run and canonical public sources. The availability requirement with a null legacy ID needs product review."
+      }
+    },
+    "default_web_fixture": {
+      "fields": 18,
+      "normalized_sha256": "1986bb250c977e69c2393311791f8beff77e1970b1830ad14c7bdfb3b3b2df44",
+      "comparison": "All original default fields match after replacing the optional SimulationRun parameter with its paired default. This is a browser fixture. The tests do not exercise server-side response validation."
+    },
+    "selection_policy": "Historical exact URLs are asserted only on paired Product and Simulation IDs. The new split-ID cases follow the real link and assert the resulting Product, selected Branch, storage and public roster. A direct Product link or a correct 404 recovery satisfies that destination contract.",
+    "scope_limit": "The active profile tests use distinct Product and Simulation IDs in one mocked namespace. Any unknown Product returns 404, except the dedicated 409 case. A different Product whose ID equals the selected SimulationRun is studied only in an isolated diagnostic. No persisted customer career or allocation path is exercised."
+  }
+}

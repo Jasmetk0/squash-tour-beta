@@ -1,0 +1,454 @@
+{
+  "scope": "Clean worktree attempts on one module, including focused diagnostics and web builds. The separate fault log covers deliberately modified local copies. Durations refer to independent processes and may vary under load. A focused selection does not establish a result for the remaining declarations.",
+  "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+  "attempts": [
+    {
+      "head": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:18:22.751815+00:00",
+      "completed": "2026-12-15T01:19:10.259666+00:00",
+      "max_workers": 1,
+      "wall_s": 47.50732479300018,
+      "user_s": 25.833052,
+      "sys_s": 1.776838,
+      "rss_kib": 667532,
+      "inblock": 0,
+      "oublock": 48360,
+      "returncode": 1,
+      "key": "baseline-viewer-642e2095",
+      "module_sha256": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+      "log_sha256": "890dfc21e63a54805929db5a71ed9c2339ce191718dbb56f00087173fd7607be",
+      "vitest_json_sha256": "591629d40a953ef9a886b28e6a68a4ec3160bbaff6b824ec83fc5ebd7f16abd8",
+      "ordered_id_file_sha256": "4d3433f4816c0e60273f269a27b471c853b1350a8b6bae802da66a0200ca36fc",
+      "declared": 84,
+      "executed": "all 84",
+      "passed": 60,
+      "failures": [
+        {
+          "ordinal": 13,
+          "ms": 1079.769,
+          "headline": "Error: Unable to find a label with the text of: Run Browser active run"
+        },
+        {
+          "ordinal": 18,
+          "ms": 207.053,
+          "headline": "TestingLibraryElementError: Unable to find a label with the text of: Read-only Viewer search shell"
+        },
+        {
+          "ordinal": 19,
+          "ms": 186.775,
+          "headline": "TestingLibraryElementError: Unable to find a label with the text of: Read-only Viewer search shell"
+        },
+        {
+          "ordinal": 26,
+          "ms": 1043.666,
+          "headline": "Error: Unable to find role=\"heading\" and name \"Rivalries\""
+        },
+        {
+          "ordinal": 27,
+          "ms": 27.091,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, y"
+        },
+        {
+          "ordinal": 28,
+          "ms": 213.533,
+          "headline": "TestingLibraryElementError: Unable to find an accessible element with the role \"heading\" and name \"Predictor Inputs\""
+        },
+        {
+          "ordinal": 29,
+          "ms": 213.607,
+          "headline": "TestingLibraryElementError: Unable to find an accessible element with the role \"heading\" and name \"Player A\""
+        },
+        {
+          "ordinal": 30,
+          "ms": 60.664,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: Player data is not available for this run yet.. This could be because the text is broken up by multiple elements. In this"
+        },
+        {
+          "ordinal": 33,
+          "ms": 1027.019,
+          "headline": "Error: Unable to find role=\"link\" and name \"Ali Farag\""
+        },
+        {
+          "ordinal": 34,
+          "ms": 1020.356,
+          "headline": "Error: Unable to find a label with the text of: Countries"
+        },
+        {
+          "ordinal": 35,
+          "ms": 1022.789,
+          "headline": "Error: Unable to find role=\"link\" and name \"Planned Event: GOLD-1\""
+        },
+        {
+          "ordinal": 36,
+          "ms": 48.151,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No Product Run search context is available yet.. This could be because the text is broken up by multiple elements. In thi"
+        },
+        {
+          "ordinal": 37,
+          "ms": 1089.131,
+          "headline": "Error: expect(element).toHaveTextContent()"
+        },
+        {
+          "ordinal": 43,
+          "ms": 1056.198,
+          "headline": "Error: Unable to find role=\"link\" and name \"Exact selected week\""
+        },
+        {
+          "ordinal": 47,
+          "ms": 1099.644,
+          "headline": "Error: Unable to find an element with the text: No canonical events are scheduled for this selected week.. This could be because the text is broken up by multiple elements. In this case, you"
+        },
+        {
+          "ordinal": 51,
+          "ms": 1045.068,
+          "headline": "Error: Unable to find role=\"heading\" and name \"Title Leaders\""
+        },
+        {
+          "ordinal": 52,
+          "ms": 1022.293,
+          "headline": "Error: Unable to find role=\"heading\" and name \"Title Leaders\""
+        },
+        {
+          "ordinal": 56,
+          "ms": 1098.058,
+          "headline": "Error: Unable to find an element with the text: Unknown Top Player. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text m"
+        },
+        {
+          "ordinal": 76,
+          "ms": 1406.283,
+          "headline": "Error: Unable to find role=\"heading\" and name \"No.1 History\""
+        },
+        {
+          "ordinal": 77,
+          "ms": 1356.199,
+          "headline": "Error: Unable to find role=\"heading\" and name \"No.1 History\""
+        },
+        {
+          "ordinal": 78,
+          "ms": 19.998,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, y"
+        },
+        {
+          "ordinal": 79,
+          "ms": 20.493,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No full player directory is shown until a real player directory read model exists.. This could be because the text is bro"
+        },
+        {
+          "ordinal": 81,
+          "ms": 19.68,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, y"
+        },
+        {
+          "ordinal": 83,
+          "ms": 24.515,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No full country directory is shown until a real country directory read model exists.. This could be because the text is b"
+        }
+      ],
+      "elapsed_ms": 32171.288330078125
+    },
+    {
+      "head": "c38ef3a6883576ec901db64e64dd4e2493ddd565",
+      "tree": "809befeb8d1f38200ac7e0ac70e3e479e211904e",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:17:26.142438+00:00",
+      "completed": "2026-12-15T01:18:10.472972+00:00",
+      "max_workers": 1,
+      "wall_s": 44.330134570000155,
+      "user_s": 30.358432,
+      "sys_s": 2.191793,
+      "rss_kib": 561352,
+      "inblock": 46776,
+      "oublock": 50048,
+      "returncode": 1,
+      "key": "candidate-viewer",
+      "module_sha256": "fe57ddfa3b3b664b583bdb1a89e952ec1951ff5ff5c766c67cd67bf4d4b65068",
+      "log_sha256": "9c2af63c6234f5d0ae751f425f59151a9bf494859bb3cbfed33eadba3af1897e",
+      "vitest_json_sha256": "b8261f635aa8f499fe3d55a64bb7b48165ecb608c125d8cb0671d94dee3edb5e",
+      "ordered_id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "declared": 84,
+      "executed": "all 84",
+      "passed": 80,
+      "failures": [
+        {
+          "ordinal": 13,
+          "ms": 162.348,
+          "headline": "AssertionError: expected 'browser-run-active' to be 'unrelated legacy run' // Object.is equality"
+        },
+        {
+          "ordinal": 28,
+          "ms": 1278.293,
+          "headline": "Error: Unable to find role=\"link\" and name \"P1\""
+        },
+        {
+          "ordinal": 29,
+          "ms": 112.716,
+          "headline": "Error: expect(element).toBeInTheDocument()"
+        },
+        {
+          "ordinal": 83,
+          "ms": 336.417,
+          "headline": "Error: expect(element).toHaveTextContent()"
+        }
+      ],
+      "elapsed_ms": 26842.239013671875
+    },
+    {
+      "head": "22785482a70958adf64709bb8c8575b12f3869be",
+      "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx",
+        "-t",
+        "Exact terminal titles for the ordinals in executed"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:19:34.264939+00:00",
+      "completed": "2026-12-15T01:19:58.634618+00:00",
+      "max_workers": 1,
+      "wall_s": 24.369180483000036,
+      "user_s": 15.676490000000001,
+      "sys_s": 1.6699739999999998,
+      "rss_kib": 410876,
+      "inblock": 1408,
+      "oublock": 47176,
+      "returncode": 0,
+      "key": "candidate-viewer-context",
+      "module_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+      "log_sha256": "11c33ec3a4085520f974b8b029fe7af89b5b373e10b6265fe99d6864e18b3980",
+      "vitest_json_sha256": "aa2af33698937bdd1f58e06e1109b61c423b3bed37b32e01cf89686d08ada9b3",
+      "ordered_id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "declared": 84,
+      "executed": [
+        13,
+        27,
+        28,
+        29,
+        30,
+        79,
+        81,
+        83
+      ],
+      "passed": 8,
+      "failures": [],
+      "elapsed_ms": 4995.90283203125
+    },
+    {
+      "head": "22785482a70958adf64709bb8c8575b12f3869be",
+      "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:20:04.340574+00:00",
+      "completed": "2026-12-15T01:20:47.406400+00:00",
+      "max_workers": 1,
+      "wall_s": 43.06479578900007,
+      "user_s": 29.387648,
+      "sys_s": 3.0224070000000003,
+      "rss_kib": 681872,
+      "inblock": 0,
+      "oublock": 46712,
+      "returncode": 0,
+      "key": "candidate-viewer-22785482a",
+      "module_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+      "log_sha256": "ef477f0e77ff740184ff68984dda930cff1d8f966b8c76d966852dbd3f0ff524",
+      "vitest_json_sha256": "5873b0471d89d580290856c58f2afb9d3d7de4e6731d6270cb6547fb4e707599",
+      "ordered_id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "declared": 84,
+      "executed": "all 84",
+      "passed": 84,
+      "failures": [],
+      "elapsed_ms": 26614.798828125
+    },
+    {
+      "head": "22785482a70958adf64709bb8c8575b12f3869be",
+      "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+      "args": [
+        "build"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:20:50.856652+00:00",
+      "completed": "2026-12-15T01:22:35.044948+00:00",
+      "max_workers": 1,
+      "wall_s": 104.18530008400012,
+      "user_s": 76.486288,
+      "sys_s": 3.5906949999999997,
+      "rss_kib": 1159972,
+      "inblock": 31912,
+      "oublock": 20128,
+      "returncode": 0,
+      "key": "candidate-viewer-build",
+      "module_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+      "log_sha256": "7b7e6bd1c70e6378c08dedcd9dfac08ab2e20c1dcf81eef8ec3547e36a584c16",
+      "errors": [],
+      "warnings": {
+        "mixed_static_and_dynamic_imports": [
+          "web/src/api/atpReferencePackages.ts",
+          "web/src/api/atpCalendarReferencePackages.ts",
+          "web/src/api/runEditionEntryTiming.ts",
+          "web/src/api/runHomeReadiness.ts",
+          "web/src/api/savedTour.ts",
+          "web/src/api/tournamentHybridRanking.ts"
+        ],
+        "minified_chunk_over_500_kb": true
+      }
+    },
+    {
+      "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "tree": "200897deab8101594eb651264e041294ad3597c3",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx",
+        "-t",
+        "Exact terminal titles for the ordinals in executed"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:48:26.471045+00:00",
+      "completed": "2026-12-15T01:48:57.107908+00:00",
+      "max_workers": 1,
+      "wall_s": 30.636328948000028,
+      "user_s": 20.347447,
+      "sys_s": 2.340933,
+      "rss_kib": 415228,
+      "inblock": 11168,
+      "oublock": 49256,
+      "returncode": 0,
+      "key": "viewer-v2-focus-6034281d4f",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "log_sha256": "e371bd4e964bd50c9c426db06cd3a6b6bb298b47d834e751afbe0c0c3a1ba417",
+      "vitest_json_sha256": "39d318613fa6c2adb7dae8cc2d39dbfab7722fa57963a0ed62c00ea868d9d2b8",
+      "ordered_id_file_sha256": "14df64c4f5aa0dc135d5aaa52352205ead1c886cb68c8884c0687f0fd145f495",
+      "declared": 88,
+      "executed": [
+        13,
+        26,
+        27,
+        28,
+        29,
+        30,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        47,
+        51,
+        52,
+        56,
+        76,
+        77,
+        78,
+        79,
+        81,
+        83,
+        85,
+        86,
+        87,
+        88
+      ],
+      "passed": 26,
+      "failures": [],
+      "elapsed_ms": 13289.73046875
+    },
+    {
+      "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "tree": "200897deab8101594eb651264e041294ad3597c3",
+      "args": [
+        "src/App.viewerPhase1A.test.tsx"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:49:01.196374+00:00",
+      "completed": "2026-12-15T01:49:51.544784+00:00",
+      "max_workers": 1,
+      "wall_s": 50.347539352999775,
+      "user_s": 35.277606000000006,
+      "sys_s": 2.592825,
+      "rss_kib": 563888,
+      "inblock": 0,
+      "oublock": 46376,
+      "returncode": 0,
+      "key": "viewer-v2-full-6034281d4f",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "log_sha256": "599239fa501ba0818e0f54a7e482f2b0555d289904e3c7838a54f650e31b8991",
+      "vitest_json_sha256": "085e5b80df2e46c97c45f5fa56eba104408be4c07fea43e260bd5cbe585ebdc4",
+      "ordered_id_file_sha256": "14df64c4f5aa0dc135d5aaa52352205ead1c886cb68c8884c0687f0fd145f495",
+      "declared": 88,
+      "executed": "all 88",
+      "passed": 88,
+      "failures": [],
+      "elapsed_ms": 31058.52392578125
+    },
+    {
+      "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "tree": "200897deab8101594eb651264e041294ad3597c3",
+      "args": [
+        "build"
+      ],
+      "node": "v20.20.2",
+      "npm": "10.8.2",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T01:49:52.154202+00:00",
+      "completed": "2026-12-15T01:51:41.641738+00:00",
+      "max_workers": 1,
+      "wall_s": 109.48647856099979,
+      "user_s": 81.533845,
+      "sys_s": 3.718843,
+      "rss_kib": 1126756,
+      "inblock": 16848,
+      "oublock": 19184,
+      "returncode": 0,
+      "key": "viewer-v2-build-6034281d4f",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "log_sha256": "9beace90f6e391b483619381a62255dca9be5c4b8a7240007ca7c2b65cd6a22c",
+      "errors": [],
+      "warnings": {
+        "mixed_static_and_dynamic_imports": [
+          "web/src/api/atpReferencePackages.ts",
+          "web/src/api/atpCalendarReferencePackages.ts",
+          "web/src/api/runEditionEntryTiming.ts",
+          "web/src/api/runHomeReadiness.ts",
+          "web/src/api/savedTour.ts",
+          "web/src/api/tournamentHybridRanking.ts"
+        ],
+        "minified_chunk_over_500_kb": true
+      }
+    }
+  ]
+}

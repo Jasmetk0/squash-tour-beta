@@ -1,0 +1,867 @@
+[
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "src/App.viewerPhase1A.test.tsx"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:22:19.388850+00:00",
+    "completed": "2026-12-15T02:24:10.199971+00:00",
+    "returncode": 0,
+    "wall_s": 110.8108246439997,
+    "user_s": 82.336573,
+    "sys_s": 4.20533,
+    "rss_kib": 657064,
+    "inblock": 15544,
+    "oublock": 50176,
+    "stats": {
+      "numTotalTestSuites": 24,
+      "numPassedTestSuites": 24,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 284,
+      "numPassedTests": 284,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "a80d1ebbc288e9c926e3c6b69d9ae072aefc5e3b021c03f361447e761b997e00",
+    "executed": 284,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "both",
+    "change": null
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "build"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:24:10.649814+00:00",
+    "completed": "2026-12-15T02:26:01.162536+00:00",
+    "returncode": 0,
+    "wall_s": 110.51234869000018,
+    "user_s": 81.915291,
+    "sys_s": 3.751112,
+    "rss_kib": 1305496,
+    "inblock": 0,
+    "oublock": 20104,
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "build",
+    "change": null
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:26:01.542318+00:00",
+    "completed": "2026-12-15T02:26:22.464988+00:00",
+    "returncode": 0,
+    "wall_s": 20.921902099000363,
+    "user_s": 13.73945,
+    "sys_s": 1.196852,
+    "rss_kib": 427352,
+    "inblock": 32,
+    "oublock": 47720,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "standalone",
+    "change": null
+  },
+  {
+    "head": "fe60f0be2648a3f6cb7feb18bdb339de4e206486",
+    "tree": "fbf4291238436790383da263951adadcc2e88266",
+    "diff": [
+      "web/src/App.module17.test.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "e66ef1f5f8b626ab8e0287f227af2d5cbe3ceca9b8cf3270ac7450bf5784860e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation|detect one-shot replies left in Home by a previous test"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:26:22.857376+00:00",
+    "completed": "2026-12-15T02:26:41.073600+00:00",
+    "returncode": 1,
+    "wall_s": 18.215869919999932,
+    "user_s": 12.794527,
+    "sys_s": 1.468008,
+    "rss_kib": 427056,
+    "inblock": 0,
+    "oublock": 48208,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 197,
+      "numPassedTests": 1,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes detect one-shot replies left in Home by a previous test",
+        18.433883000001515,
+        "AssertionError: expected 'getRun,getRunStatusSummary,listEvents\u2026' to be '' // Object.is equality"
+      ]
+    ],
+    "names_sha256": "b201c7916b920d82a6edaf6030d33e4ba5b8e540078a195ad3235cc38b622deb",
+    "executed": 2,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "before-queue",
+    "change": {
+      "before": "  it('renders top-level canonical Official Ranking without duplicate active run nav'",
+      "after": "\n  it('detect one-shot replies left in Home by a previous test', async () => {\n    const queue = { getRun: api.getRun, getRunStatusSummary: api.getRunStatusSummary, listEvents: api.listEvents,\n      listRankingSnapshots: api.listRankingSnapshots, listRaceSnapshots: api.listRaceSnapshots,\n      getRunActivity: api.getRunActivity, getFinalsSummary: api.getFinalsSummary }\n    const stale = []\n    for (const [name, reader] of Object.entries(queue)) {\n      const expected = { run_id: 'next-product-run' }\n      reader.mockResolvedValue(expected)\n      const actual = await reader('next-product-run')\n      if (actual !== expected) stale.push(name)\n    }\n    expect(stale.join(',')).toBe('')\n  })\n  it('renders top-level canonical Official Ranking without duplicate active run nav'",
+      "occurrence": 1,
+      "path": "web/src/App.module17.test.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/App.module17.test.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "c61e882e914d81ae481fce49e46b98f474e694854f50726239d94e1a1f1ec465"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation|detect one-shot replies left in Home by a previous test"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:26:41.379759+00:00",
+    "completed": "2026-12-15T02:26:59.124023+00:00",
+    "returncode": 0,
+    "wall_s": 17.743792051000128,
+    "user_s": 13.830608999999999,
+    "sys_s": 1.688102,
+    "rss_kib": 427552,
+    "inblock": 0,
+    "oublock": 46752,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 197,
+      "numPassedTests": 2,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "b201c7916b920d82a6edaf6030d33e4ba5b8e540078a195ad3235cc38b622deb",
+    "executed": 2,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "after-queue",
+    "change": {
+      "before": "  it('renders top-level canonical Official Ranking without duplicate active run nav'",
+      "after": "\n  it('detect one-shot replies left in Home by a previous test', async () => {\n    const queue = { getRun: api.getRun, getRunStatusSummary: api.getRunStatusSummary, listEvents: api.listEvents,\n      listRankingSnapshots: api.listRankingSnapshots, listRaceSnapshots: api.listRaceSnapshots,\n      getRunActivity: api.getRunActivity, getFinalsSummary: api.getFinalsSummary }\n    const stale = []\n    for (const [name, reader] of Object.entries(queue)) {\n      const expected = { run_id: 'next-product-run' }\n      reader.mockResolvedValue(expected)\n      const actual = await reader('next-product-run')\n      if (actual !== expected) stale.push(name)\n    }\n    expect(stale.join(',')).toBe('')\n  })\n  it('renders top-level canonical Official Ranking without duplicate active run nav'",
+      "occurrence": 1,
+      "path": "web/src/App.module17.test.tsx"
+    }
+  },
+  {
+    "head": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+    "tree": "dd5c33c66ae699191a6cede9e34a40fcac3df987",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+      "web/src/App.module17.test.tsx": "fe4cf1112ba088e4ecd37b83ce30df61650de4127c324fe0037b375e8541e269"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:26:59.489467+00:00",
+    "completed": "2026-12-15T02:27:17.063306+00:00",
+    "returncode": 0,
+    "wall_s": 17.57321562099969,
+    "user_s": 13.4997,
+    "sys_s": 1.581109,
+    "rss_kib": 428632,
+    "inblock": 0,
+    "oublock": 46744,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "85e4aabee4c6d843d9d16267d297a3effb5fbeeff26fb7e95e79730c65522660",
+    "phase": "prior-context",
+    "change": {
+      "before": "getViewerOfficialRunContext(normalizedActiveProductRunId)",
+      "after": "getViewerOfficialRunContext(normalizedActiveRunId ?? \"\")",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+    "tree": "dd5c33c66ae699191a6cede9e34a40fcac3df987",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+      "web/src/App.module17.test.tsx": "fe4cf1112ba088e4ecd37b83ce30df61650de4127c324fe0037b375e8541e269"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:27:17.408574+00:00",
+    "completed": "2026-12-15T02:27:32.242169+00:00",
+    "returncode": 0,
+    "wall_s": 14.833023981999759,
+    "user_s": 11.572045999999999,
+    "sys_s": 1.542657,
+    "rss_kib": 423164,
+    "inblock": 0,
+    "oublock": 46744,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "86b241baa6f5087fa391e7a8aeeea83a33bd56527dc0b8f0df62c1659fe3f59f",
+    "phase": "prior-unverified",
+    "change": {
+      "before": "{canRenderActiveRunData ? (",
+      "after": "{false ? (",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:27:32.639264+00:00",
+    "completed": "2026-12-15T02:27:48.633103+00:00",
+    "returncode": 1,
+    "wall_s": 15.993148237000241,
+    "user_s": 12.198960000000001,
+    "sys_s": 1.849105,
+    "rss_kib": 423640,
+    "inblock": 0,
+    "oublock": 46736,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        304.17950999999994,
+        "AssertionError: expected [ 'legacy-run-1' ] to deeply equal [ 'product-run-1' ]"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "85e4aabee4c6d843d9d16267d297a3effb5fbeeff26fb7e95e79730c65522660",
+    "phase": "context",
+    "change": {
+      "before": "getViewerOfficialRunContext(normalizedActiveProductRunId)",
+      "after": "getViewerOfficialRunContext(normalizedActiveRunId ?? \"\")",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:27:48.951886+00:00",
+    "completed": "2026-12-15T02:28:04.803578+00:00",
+    "returncode": 1,
+    "wall_s": 15.851073226000153,
+    "user_s": 11.560422999999998,
+    "sys_s": 1.498491,
+    "rss_kib": 409216,
+    "inblock": 0,
+    "oublock": 49296,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        1484.239528,
+        "Error: Unable to find a label with the text of: Active run summary fields"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "86b241baa6f5087fa391e7a8aeeea83a33bd56527dc0b8f0df62c1659fe3f59f",
+    "phase": "unverified",
+    "change": {
+      "before": "{canRenderActiveRunData ? (",
+      "after": "{false ? (",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:28:05.104896+00:00",
+    "completed": "2026-12-15T02:28:21.741230+00:00",
+    "returncode": 1,
+    "wall_s": 16.635699273999307,
+    "user_s": 12.602477,
+    "sys_s": 1.743514,
+    "rss_kib": 414864,
+    "inblock": 0,
+    "oublock": 46952,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        228.53966500000024,
+        "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "db9edb9815f157b405dc261603e12ccb7a4ef57a8f7a13159bf24d2f17f9f426",
+    "phase": "early-history",
+    "change": {
+      "before": "enabled: sourceReady, retry: false",
+      "after": "enabled: queryEnabled, retry: false",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:28:22.117298+00:00",
+    "completed": "2026-12-15T02:28:37.429659+00:00",
+    "returncode": 1,
+    "wall_s": 15.311537769999632,
+    "user_s": 10.91613,
+    "sys_s": 1.802769,
+    "rss_kib": 419376,
+    "inblock": 112,
+    "oublock": 46792,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        1202.830978,
+        "Error: Unable to find a label with the text of: Active run summary fields"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "98a20d25c0ac20d2d5fc0859b5eb488bdbad1c6b9469ec58c3744d11bd905943",
+    "phase": "wrong-run",
+    "change": {
+      "before": "getViewerFinalsRace(normalizedActiveProductRunId)",
+      "after": "getViewerFinalsRace(normalizedActiveRunId ?? \"\")",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:28:37.792718+00:00",
+    "completed": "2026-12-15T02:28:55.663764+00:00",
+    "returncode": 1,
+    "wall_s": 17.870409963000384,
+    "user_s": 12.847551999999999,
+    "sys_s": 1.610045,
+    "rss_kib": 420920,
+    "inblock": 0,
+    "oublock": 46760,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        1216.4970949999988,
+        "Error: Unable to find a label with the text of: Active run summary fields"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "1a97b5cc7a1e2d848a21a011131fab6f916062b03bf950feebf66c733427eede",
+    "phase": "no-history",
+    "change": {
+      "before": "enabled: sourceReady, retry: false",
+      "after": "enabled: false, retry: false",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:28:56.094341+00:00",
+    "completed": "2026-12-15T02:29:19.327926+00:00",
+    "returncode": 1,
+    "wall_s": 23.232416722999915,
+    "user_s": 18.161027,
+    "sys_s": 1.7604170000000001,
+    "rss_kib": 417916,
+    "inblock": 0,
+    "oublock": 46744,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        1839.4081289999995,
+        "Error: Unable to find a label with the text of: Active run summary fields"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "c1bda330d8a8112fa462aee2966e6fd10efbd2d5b0eff78ea8da754745f9a656",
+    "phase": "link",
+    "change": {
+      "before": "buildViewerHomeActiveRunLinks(normalizedActiveProductRunId)",
+      "after": "buildViewerHomeActiveRunLinks(normalizedActiveRunId ?? \"\")",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [
+      "web/src/pages/viewer/ViewerHomePage.tsx"
+    ],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:29:19.653202+00:00",
+    "completed": "2026-12-15T02:29:39.362347+00:00",
+    "returncode": 1,
+    "wall_s": 19.708510190000197,
+    "user_s": 15.958565,
+    "sys_s": 1.635356,
+    "rss_kib": 384556,
+    "inblock": 0,
+    "oublock": 46712,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 16,
+      "numFailedTestSuites": 2,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [
+      [
+        "src/App.module17.test.tsx",
+        "Module 17 pages through routes renders the Viewer MSA home route with active run status links without duplicate run navigation",
+        1077.8585250000033,
+        "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times"
+      ]
+    ],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "failed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "2eb61f3867e7da829e194816c6d48c609c14c7b019ad45c501c14486d5a8db71",
+    "phase": "double-read",
+    "change": {
+      "before": "getViewerTournamentHistory(normalizedActiveProductRunId)",
+      "after": "Promise.all([getViewerTournamentHistory(normalizedActiveProductRunId), getViewerTournamentHistory(normalizedActiveProductRunId)]).then(([first]) => first)",
+      "occurrence": 1,
+      "path": "web/src/pages/viewer/ViewerHomePage.tsx"
+    }
+  },
+  {
+    "head": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+    "tree": "94cc3c317ddf11c8542b8b2d93dbe259b4c50f55",
+    "diff": [],
+    "files": {
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "web/package.json": "8f8174ed74b7e17657df192398b8c5d01217354cf909e49ea5ffca5dd18c5b12",
+      "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e"
+    },
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "cpu": [
+      1
+    ],
+    "args": [
+      "src/App.module17.test.tsx",
+      "-t",
+      "renders the Viewer MSA home route with active run status links without duplicate run navigation"
+    ],
+    "max_workers": 1,
+    "started": "2026-12-15T02:29:39.683310+00:00",
+    "completed": "2026-12-15T02:29:59.628202+00:00",
+    "returncode": 0,
+    "wall_s": 19.944287985999836,
+    "user_s": 15.153592999999999,
+    "sys_s": 2.426522,
+    "rss_kib": 419476,
+    "inblock": 0,
+    "oublock": 47136,
+    "stats": {
+      "numTotalTestSuites": 18,
+      "numPassedTestSuites": 18,
+      "numFailedTestSuites": 0,
+      "numPendingTestSuites": 0,
+      "numTotalTests": 196,
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "numTodoTests": 0
+    },
+    "failures": [],
+    "names_sha256": "443c2202d0c3a2844f48b1364f336a03ec451861ed45901da90983d2b5fd2d49",
+    "executed": 1,
+    "target_status": "passed",
+    "source": "web/src/pages/viewer/ViewerHomePage.tsx",
+    "source_sha256": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "phase": "recovered",
+    "change": null
+  }
+]

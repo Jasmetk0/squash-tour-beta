@@ -6,11 +6,15 @@ import viewerRunSelectorSource from './components/ViewerRunSelector.tsx?raw'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
-import type { ViewerPlayers, ViewerPlayer, ViewerCountries, ViewerCountry } from './api/types'
+import * as client from './api/client'
+import type {
+  RunPlayerDetail, RunPlayerListItem, ViewerPlayers, ViewerPlayer, ViewerCountries, ViewerCountry,
+  ViewerTournamentResult, ViewerTournamentResultPlayer, ViewerOfficialRunContext
+} from './api/types'
 import { calendarEvent, historyEvent, savedCalendar, savedHistory, savedRankings, savedRace, rankingPublication, racePublication } from './test/viewerCalendarFixtures'
 import { getModeSwitcherTarget } from './viewer/modeSwitcherRoutes'
 import { viewerDropdowns } from './viewer/viewerNavigation'
@@ -93,6 +97,29 @@ vi.mock('./api/client', async (importOriginal) => {
   }
 })
 
+function viewerContext(productRunId: string, simulationRunId: string | null = productRunId): ViewerOfficialRunContext {
+  return {
+    product_run_id: productRunId,
+    product_run_display_name: productRunId,
+    product_run_status: 'active',
+    product_run_storage_kind: 'custom_local',
+    product_run_read_only: false,
+    official_branch_id: `${productRunId}-official`,
+    official_branch_display_name: 'Official',
+    official_branch_status: 'active',
+    official_branch_read_only: false,
+    official_branch_seed: 7,
+    legacy_simulation_run_id: simulationRunId,
+    head_checkpoint_id: 'checkpoint',
+    head_checkpoint_kind: 'week',
+    current_season: 2029,
+    current_week: 1,
+    current_event_id: null,
+    current_event_sequence: null,
+    resolution_version: 'viewer_official_branch_v1'
+  }
+}
+
 function resetApiMocks(): void {
   api.getCountriesMetadata.mockResolvedValue({ country_count: 0 })
   api.getTournamentTemplatesMetadata.mockResolvedValue({ template_count: 0 })
@@ -120,26 +147,7 @@ function resetApiMocks(): void {
       }))
     }
   })
-  api.getViewerOfficialRunContext.mockImplementation(async (productRunId: string) => ({
-    product_run_id: productRunId,
-    product_run_display_name: productRunId,
-    product_run_status: 'active',
-    product_run_storage_kind: 'custom_local',
-    product_run_read_only: false,
-    official_branch_id: `${productRunId}-official`,
-    official_branch_display_name: 'Official',
-    official_branch_status: 'active',
-    official_branch_read_only: false,
-    official_branch_seed: 7,
-    legacy_simulation_run_id: productRunId,
-    head_checkpoint_id: 'checkpoint',
-    head_checkpoint_kind: 'week',
-    current_season: 2029,
-    current_week: 1,
-    current_event_id: null,
-    current_event_sequence: null,
-    resolution_version: 'viewer_official_branch_v1'
-  }))
+  api.getViewerOfficialRunContext.mockImplementation(async (productRunId: string) => viewerContext(productRunId))
   api.getViewerRunCalendar.mockImplementation(async (run: string) => ({
     ...savedCalendar([calendarEvent({ event_id: 'E1', event_name: 'Canonical Event E1', season: '2029/30', season_week: 2 })], run),
     viewer_branch_id: `${run}-official`,
@@ -294,6 +302,23 @@ function publicCountry(): ViewerCountry {
   return { country_code: 'EGY', player_count: 1, active_player_count: 1, retired_player_count: 0,
     average_current_ovr: 120, top_player_id: 'P1', top_player_name: 'Player One', top_player_current_ovr: 120 }
 }
+function mockEmptySearchCalendar(run: string): void {
+  api.getViewerRunCalendar.mockResolvedValue({ ...savedCalendar([], run), viewer_branch_id: `${run}-official` })
+  api.getViewerTournamentHistory.mockResolvedValue({ ...savedHistory([], run), viewer_branch_id: `${run}-official` })
+}
+function expectNoPublicDirectoryOrEventReads(): void {
+  expect(api.getViewerPlayers).not.toHaveBeenCalled()
+  expect(api.getViewerCountries).not.toHaveBeenCalled()
+  expect(api.getViewerRunCalendar).not.toHaveBeenCalled()
+  expect(api.getViewerTournamentHistory).not.toHaveBeenCalled()
+}
+function expectSavedSearchReads(): void {
+  for (const reader of [api.getViewerPlayers, api.getViewerCountries, api.getViewerRunCalendar, api.getViewerTournamentHistory]) {
+    expect(reader).toHaveBeenCalledWith('search run')
+    for (const args of reader.mock.calls) expect(args).toEqual(['search run'])
+  }
+  expectNoLegacyFallback()
+}
 function mockCanonicalMetadata(run: string): void {
   const event = calendarEvent({ event_id: 'EVENT-LATEST', event_name: 'Published Open', season: '2029/2030', season_week: 1, status: 'completed' })
   api.getViewerRunCalendar.mockResolvedValue({ ...savedCalendar([event], run), viewer_branch_id: `${run}-official` })
@@ -316,6 +341,412 @@ function expectNoLegacyMetadataReads(): void {
   for (const reader of [api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots, api.getRunActivity, api.getFinalsSummary]) expect(reader).not.toHaveBeenCalled()
 }
 
+function expectNoLegacyFallback(): void {
+  expect(api.getRun).not.toHaveBeenCalled()
+  expect(api.listRunPlayers).not.toHaveBeenCalled()
+  expect(api.listRunNations).not.toHaveBeenCalled()
+  expectNoLegacyMetadataReads()
+}
+
+async function checkSelectedRivalry(): Promise<void> {
+  const result: ViewerTournamentResult = {
+    schema_version: 'viewer_tournament_result.v1',
+    product_run_id: 'h2h run', viewer_branch_id: 'h2h run-official',
+    event_id: 'EVENT-LATEST', completed_season_index: 29, completed_week: 1,
+    champion_player_id: 'P1', finalist_player_id: 'P2', qualification_winner_ids: [],
+    players: ['P1', 'P2'].map<ViewerTournamentResultPlayer>(id => ({
+      player_id: id, draw_type: 'main', seed_number: null, qualifier: false,
+      main_entry_status: 'direct', reached_stage: id === 'P1' ? 'champion' : 'finalist',
+      final_round_number: 1, eliminated_by_player_id: id === 'P1' ? null : 'P1',
+      last_match_id: 'final', wins: id === 'P1' ? 1 : 0, losses: id === 'P1' ? 0 : 1,
+      byes_received: 0, walkovers_received: 0, retired_or_walkover_loss: false,
+      group_index: null, group_position: null, played_group_wins: null,
+      group_walkovers_received: null, knockout_reached_stage: null
+    })),
+    matches: [{
+      match_id: 'final', draw_type: 'main', round_number: 1, bracket_position: 1,
+      winner_player_id: 'P1', loser_player_id: 'P2', scoreline: '3-2'
+    }]
+  }
+  api.getViewerTournamentResult.mockResolvedValue(result)
+  const user = userEvent.setup()
+  const source = await screen.findByRole('checkbox', { name: 'Include tournament: Published Open' })
+  expect(source).not.toBeChecked()
+  const submit = screen.getByRole('button', { name: 'Calculate H2H from selected publications' })
+  expect(submit).toBeDisabled()
+  await user.type(screen.getByLabelText('Player A ID'), 'P1')
+  await user.type(screen.getByLabelText('Player B ID'), 'P2')
+  await user.click(source)
+  expect(api.getViewerTournamentResult).not.toHaveBeenCalled()
+  expect(screen.queryByRole('table', { name: 'Exact H2H outcome records' })).not.toBeInTheDocument()
+  await user.click(submit)
+  const outcomes = await screen.findByRole('table', { name: 'Exact H2H outcome records' })
+  expect(api.getViewerTournamentResult).toHaveBeenCalledTimes(1)
+  expect(api.getViewerTournamentResult).toHaveBeenCalledWith('h2h run', 'EVENT-LATEST')
+  expect(outcomes).toHaveTextContent('3-2')
+  expect(within(outcomes).getByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/tournaments/EVENT-LATEST')
+  expect(screen.getByRole('link', { name: 'P1' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/players/P1/career')
+  expect(screen.getByRole('link', { name: 'P2' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/players/P2/career')
+}
+
+function mockPredictorPlayers(mode: 'sample' | 'pair' | 'missing'): void {
+  const players: RunPlayerListItem[] = [
+    { player_id: 'P1', name: 'Player One', country_code: 'EGY', age: 28,
+      source_type: 'planner_generated', override_id: null, quality_band: 'Elite', is_top_band: true,
+      origin_source_type: 'planner_generated', origin_quality_band: 'Elite', origin_override_id: null,
+      origin_season: 2030, technique: 90, movement: 91, physical: 88, mental: 92, overall: 95 },
+    { player_id: 'P2', name: 'Player Two', country_code: 'NZL', age: 31,
+      source_type: 'planner_generated', override_id: null, quality_band: 'A', is_top_band: true,
+      origin_source_type: 'planner_generated', origin_quality_band: 'A', origin_override_id: null,
+      origin_season: 2030, technique: 86, movement: 84, physical: 89, mental: 85, overall: 90 }
+  ]
+  // Distinguish the comparison's exact GETs from the discovery sample.
+  const sample = mode === 'pair' ? [{ ...players[0], name: 'Discovery only', overall: 77 }, players[1]]
+    : mode === 'missing' ? [players[0]] : players
+  api.listRunPlayers.mockResolvedValue({
+    run_id: 'phase-3ac-run', total: sample.length, limit: 50, offset: 0, players: sample
+  })
+  api.getRunPlayerDetail.mockImplementation(async (run: string, id: string): Promise<RunPlayerDetail> => {
+    const player = players.find(p => p.player_id === id)
+    if (run !== 'phase-3ac-run' || !player) throw new Error('Unresolved player')
+    return {
+      ...player, play_style: 'balanced', archetype: 'all-round',
+      consistency: 84, clutch: 80, recovery: 83, talent_seed_value: null, talent_sequence: null,
+      hidden_traits: {
+        potential_ceiling: 100, growth_curve: 'raw_secret', professionalism: 90, ambition: 89,
+        travel_tolerance: 75, schedule_aggression: 80, injury_proneness: 12, resilience: 85
+      }
+    }
+  })
+}
+
+function expectDeferredPredictorOutputs(): void {
+  const list = within(screen.getByRole('list', { name: 'Deferred Predictor Outputs' }))
+  const disclaimer = 'No match-win probability, odds or simulated result is calculated.'
+  expect(list.getByText('There is no connected prediction read model for this Run.')).toBeInTheDocument()
+  expect(list.getByText(disclaimer)).toBeInTheDocument()
+  expect(list.getByText('No historical Saved Branch H2H or future event is inferred from these player attributes.')).toBeInTheDocument()
+  // Exclude only the exact, mandatory denial. A second occurrence still fails.
+  const otherText = (document.body.textContent ?? '').replace(disclaimer, '').replace(/\s+/g, ' ')
+  expect(otherText).not.toMatch(/predicted winner|win probability|upset chance|H2H record|match result|betting odds|3-1 H2H/i)
+  expect(otherText).not.toMatch(/"source_type"|planner_generated|"players"|hidden_traits|raw_secret|Discovery only|Unresolved player/i)
+  expect(document.body).not.toHaveTextContent(/[0-9]+%|[0-9]+\.[0-9]+/)
+}
+
+
+const deferredStatsPages = [
+  ['/viewer/stats/no1-weeks', 'Weeks at No.1', 'No weeks-at-No.1 table is shown until a real ranking history read model exists.'],
+  ['/viewer/stats/streaks', 'Streaks', 'No streak table is shown until a real streak records read model exists.'],
+  ['/viewer/stats/upsets', 'Biggest Upsets', 'No upset table is shown until real match and ranking history read models exist.'],
+  ['/viewer/stats/best-seasons', 'Best Seasons', 'No best-season table is shown until a real season statistics read model exists.'],
+  ['/viewer/stats/player-stats', 'Player Stats', 'No player statistics table is shown until a real player statistics read model exists.'],
+  ['/viewer/stats/awards', 'Awards', 'No awards are shown until a real awards read model exists.'],
+  ['/viewer/stats/hall-of-fame', 'Hall of Fame', 'No Hall of Fame entries are shown until a real Hall of Fame read model exists.'],
+  ['/viewer/stats/era-rankings', 'Era Rankings', 'No era rankings are shown until a real era comparison read model exists.'],
+] as const
+
+const deferredRankingPages = [
+  ['/viewer/rankings/next-gen', 'Next Gen Race', 'No Next Gen ranking table is shown until a real Next Gen ranking read model exists.'],
+  ['/viewer/rankings/elo', 'Elo Ranking', 'No Elo ranking table is shown until a real Elo ranking read model exists.'],
+  ['/viewer/rankings/power', 'Power Rating', 'No Power Rating table is shown until a real Power Rating read model exists.'],
+  ['/viewer/rankings/form', 'Form Ranking', 'No form ranking table is shown until a real form ranking read model exists.'],
+] as const
+
+const publishedStatsPages = [
+  ['/viewer/stats/title-leaders', 'Leaders by published titles', checkPublishedTitles],
+  ['/viewer/stats/tournament-stats', 'Saved Tournament Stats', checkTournamentStats],
+  ['/viewer/stats/country-stats', 'Saved Country Stats', checkCountryStats]
+] as const
+
+function prepareViewerPage(run?: string): void {
+  cleanup()
+  vi.clearAllMocks()
+  resetApiMocks()
+  if (run) setTestActiveRun(run, 'unrelated legacy run')
+  else clearTestActiveRun()
+}
+
+async function expectNoRunPage(route: string, title: string, notice: string): Promise<void> {
+  prepareViewerPage()
+  renderAppAt(route)
+  expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+  expect(screen.getByText(notice)).toBeInTheDocument()
+  expectNoPublicDirectoryOrEventReads()
+  expect(api.listViewerOfficialRankingHistory).not.toHaveBeenCalled()
+  expect(api.getViewerFinalsRace).not.toHaveBeenCalled()
+  expect(api.getViewerOfficialRanking).not.toHaveBeenCalled()
+  expect(api.getViewerRankingTable).not.toHaveBeenCalled()
+  expectNoLegacyFallback()
+  expectNoForbiddenViewerActions()
+}
+
+async function mountMetadataPage(route: string, title: string, setup?: () => void): Promise<void> {
+  prepareViewerPage('metadata run')
+  mockCanonicalMetadata('metadata run')
+  setup?.()
+  renderAppAt(route)
+  expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+}
+
+function expectSafeMetadata(): void {
+  expectNoLegacyFallback()
+  expect(document.body).not.toHaveTextContent(/raw_secret|Fake record holder|GOAT ranking payload|invented winner|award payload/)
+  expectNoForbiddenViewerActions()
+}
+
+async function checkDeferredMetadata(route: string, title: string, deferredCopy: string): Promise<void> {
+  await mountMetadataPage(route, title)
+  expect(screen.getByText(deferredCopy)).toBeInTheDocument()
+  const metadata = await screen.findByLabelText(title + ' source metadata')
+  expect(await within(metadata).findByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/tournaments/EVENT-LATEST')
+  expect(metadata).toHaveTextContent('Product Runmetadata run')
+  expect(metadata).toHaveTextContent('Completed tournaments1')
+  expect(metadata).toHaveTextContent('Official Ranking publications1')
+  expect(metadata).toHaveTextContent('Finals Race publications1')
+  expect(within(metadata).getByRole('link', { name: 'Season 29 W1 · #1769' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/rankings/1769')
+  expectSafeMetadata()
+}
+
+async function onlyDataRow(name: string): Promise<HTMLElement> {
+  const table = await screen.findByRole('table', { name })
+  const rows = within(table).getAllByRole('row')
+  expect(rows).toHaveLength(2)
+  return rows[1]
+}
+
+function cells(row: HTMLElement): string[] {
+  return within(row).getAllByRole('cell').map(cell => cell.textContent?.trim().replace(/\s+/g, ' ') ?? '')
+}
+
+async function checkPublishedTitles(): Promise<void> {
+  const row = await onlyDataRow('Published title leaderboard')
+  expect(cells(row).slice(0, 4)).toEqual(['1', 'P1', '1', '1'])
+  expect(within(row).getByRole('link', { name: 'P1' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/players/P1/career')
+  expect(within(row).getByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/tournaments/EVENT-LATEST')
+  expect(api.getViewerRunCalendar).toHaveBeenCalledWith('metadata run')
+  expect(api.getViewerTournamentHistory).toHaveBeenCalledWith('metadata run')
+}
+
+async function checkTournamentStats(): Promise<void> {
+  const row = await onlyDataRow('Tournament statistics by season and category')
+  expect(cells(row).slice(0, 7)).toEqual(['2029/2030', 'PLATINUM', '1', '1', '1', '1', '1'])
+  expect(within(row).getByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/calendar/EVENT-LATEST')
+  expect(api.getViewerRunCalendar).toHaveBeenCalledWith('metadata run')
+  expect(api.getViewerTournamentHistory).toHaveBeenCalledWith('metadata run')
+}
+
+async function checkCountryStats(): Promise<void> {
+  const row = await onlyDataRow('Public country statistics')
+  expect(cells(row)).toEqual(['EGY', '1', '1', '0', '100%', '120', 'Player One'])
+  expect(within(row).getByRole('link', { name: 'EGY' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/countries/EGY')
+  expect(within(row).getByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/players/P1/career')
+  expect(api.getViewerCountries).toHaveBeenCalledWith('metadata run')
+  expect(api.listRunNations).not.toHaveBeenCalled()
+}
+
+
+const playerDirectories = [
+  ['/viewer/players/all', 'All Players', 'All public players', ['P-A', 'P-B']],
+  ['/viewer/players/active', 'Active Players', 'Active public players', ['P-A']],
+  ['/viewer/players/retired', 'Retired Players', 'Retired public players', ['P-B']]
+] as const
+
+function expectPublicPlayerDataOnly(): void {
+  expect(api.listRunPlayers).not.toHaveBeenCalled()
+  expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+  expectNoLegacyMetadataReads()
+  expect(document.body).not.toHaveTextContent(/source_type|origin_source_type|override_id|origin_override_id|raw_secret|hidden event payload|hidden ranking payload|hidden race payload/i)
+  expect(document.body).not.toHaveTextContent(/quality[_ ]band|\belite\b|hidden-override|hidden-origin-band|hidden-origin-override|planner_generated|manual_override|potential_ovr/i)
+  expect(document.body).not.toHaveTextContent(/Player Directory Row|Active status value|Retired status value|Prospect score|Form score value|Player bio|Awards list|Storyline card|Fake player list/i)
+  expectNoForbiddenViewerActions()
+}
+
+async function rejectLegacyPlayerData(roster: ViewerPlayers): Promise<void> {
+  const [first, second] = roster.players
+  for (const source of [
+    { ...roster, player_count: 124 },
+    { ...roster, players: [{ ...first, quality_band: 'elite' }, second] },
+    { ...roster, players: [{ ...first, override_id: 'hidden-override' }, second] },
+    { ...roster, players: [{ ...first, quality_band: 'elite', override_id: 'hidden-override' }, second] }
+  ]) {
+    prepareViewerPage('phase-3ak-run')
+    api.getViewerPlayers.mockResolvedValue(source)
+    renderAppAt('/viewer/players/all')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Player source does not match this Run/Viewer Branch or contains forbidden data.')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Actual Player A' })).not.toBeInTheDocument()
+    expectPublicPlayerDataOnly()
+  }
+}
+
+function checkDirectoryRows(table: HTMLElement, ids: readonly string[]): void {
+  const rows = within(table).getAllByRole('row').slice(1)
+  expect(rows.map(row => cells(row)[1])).toEqual(ids)
+  for (const row of rows) {
+    const expected = cells(row)[1] === 'P-A'
+      ? ['Actual Player A', 'P-A', 'EGY', '24', '85', 'Initial World', 'Active']
+      : ['Actual Player B', 'P-B', 'NZL', '29', '75', 'Initial World', 'Retired']
+    expect(cells(row)).toEqual(expected)
+    const [name, id, code] = expected
+    expect(within(row).getByRole('link', { name })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/players/' + id + '/career')
+    expect(within(row).getByRole('link', { name: code })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/countries/' + code)
+  }
+}
+
+function expectSavedCountryDataOnly(): void {
+  expect(api.listRunNations).not.toHaveBeenCalled()
+  expectNoLegacyMetadataReads()
+  expect(document.body).not.toHaveTextContent(/manual_override_count|planner_generated_count|rollover_carried_count|raw_secret|hidden event payload|hidden ranking payload|hidden race payload/i)
+  expect(document.body).not.toHaveTextContent(/Fake country ranking|Hosting record row|Talent pipeline rank|Medal table|Award winner|Country record value|Storyline card/i)
+  expectNoForbiddenViewerActions()
+}
+
+async function checkSavedCountries(): Promise<void> {
+  const egypt: ViewerCountry = {
+    country_code: 'EGY', player_count: 18, active_player_count: 16, retired_player_count: 2,
+    average_current_ovr: 82.5, top_player_id: 'ALI-1', top_player_name: 'Ali Farag', top_player_current_ovr: 94
+  }
+  const nz: ViewerCountry = {
+    country_code: 'NZL', player_count: 6, active_player_count: 3, retired_player_count: 3,
+    average_current_ovr: null, top_player_id: null, top_player_name: null, top_player_current_ovr: null
+  }
+  for (const malformed of [
+    { ...nz, top_player_name: 'Known Top Name', top_player_current_ovr: 88, average_current_ovr: 76.25 },
+    { ...nz, top_player_name: 'Known Top Name' }
+  ]) {
+    prepareViewerPage('phase-3al-run')
+    api.getViewerCountries.mockResolvedValue(publicCountries('phase-3al-run', [egypt, malformed]))
+    renderAppAt('/viewer/countries/all')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Directory contains invalid data or does not match the verified Run and Viewer Branch.')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByText('Known Top Name')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ali Farag' })).not.toBeInTheDocument()
+    expectSavedCountryDataOnly()
+  }
+
+  prepareViewerPage('phase-3al-run')
+  api.getViewerCountries.mockResolvedValue(publicCountries('phase-3al-run', [egypt, nz]))
+  renderAppAt('/viewer/countries/all')
+  expect(await screen.findByRole('heading', { name: 'All Countries', level: 2 })).toBeInTheDocument()
+  const directory = await screen.findByRole('table', { name: 'Verified Saved country directory' })
+  const rows = within(directory).getAllByRole('row').slice(1)
+  expect(rows.map(cells)).toEqual([
+    ['EGY', '18', '16', '2', '82.5', 'Ali Farag', '94'],
+    ['NZL', '6', '3', '3', '—', '—', '—']
+  ])
+  expect(within(directory).getByRole('link', { name: 'EGY' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/countries/EGY')
+  expect(within(directory).getByRole('link', { name: 'Ali Farag' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/players/ALI-1/career')
+  expect(within(rows[1]).getAllByRole('link')).toHaveLength(1)
+  expect(within(rows[1]).getByRole('link', { name: 'NZL' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/countries/NZL')
+  expect(screen.getByText('phase-3al-run-official')).toBeInTheDocument()
+  expect(screen.getByText('Country count').parentElement).toHaveTextContent('Country count2')
+  expect(api.getViewerCountries).toHaveBeenCalledWith('phase-3al-run')
+  expectSavedCountryDataOnly()
+}
+
+async function checkHostingNations(): Promise<void> {
+  prepareViewerPage('phase-3al-run')
+  const events = [
+    calendarEvent({ event_id: 'EVENT-A', season_week: 2, status: 'completed' }),
+    calendarEvent({ event_id: 'EVENT-B', event_name: 'Scheduled Open', season_week: 4, status: 'planned' })
+  ]
+  api.getViewerRunCalendar.mockResolvedValue({
+    ...savedCalendar(events, 'phase-3al-run'), viewer_branch_id: 'phase-3al-run-official'
+  })
+  renderAppAt('/viewer/countries/hosting')
+  expect(await screen.findByRole('heading', { name: 'Hosting Nations', level: 2 })).toBeInTheDocument()
+  const row = await onlyDataRow('Saved event counts by hosting country')
+  expect(cells(row)).toEqual(['EGY', '2', '1', '1', '2028/2029 · W4 · Scheduled Open'])
+  expect(within(row).getByRole('link', { name: 'EGY' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/countries/EGY')
+  expect(within(row).getByRole('link', { name: 'Scheduled Open' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/calendar/EVENT-B')
+  expect(screen.getByText('phase-3al-run-official')).toBeInTheDocument()
+  expect(api.getViewerRunCalendar).toHaveBeenCalledWith('phase-3al-run')
+  expect(api.getViewerCountries).not.toHaveBeenCalled()
+  expectSavedCountryDataOnly()
+}
+
+function mockDeferredNations(): void {
+  api.listRunNations.mockResolvedValue({
+    run_id: 'phase-3al-run',
+    total: 64,
+    limit: 50,
+    offset: 0,
+    nations: [
+      {
+        country_code: 'EG',
+        country_name: 'Egypt',
+        total_players: 18,
+        average_overall: 82.5,
+        average_age: 26.4,
+        top_band_count: 5,
+        manual_override_count: 99,
+        planner_generated_count: 88,
+        rollover_carried_count: 77,
+        top_player_id: 'ALI-1',
+        top_player_name: 'Ali Farag',
+        top_player_overall: 94
+      },
+      {
+        country_code: 'NZ',
+        country_name: 'New Zealand',
+        total_players: 6,
+        average_overall: 76.25,
+        average_age: 29.1,
+        top_band_count: 1,
+        manual_override_count: 0,
+        planner_generated_count: 6,
+        rollover_carried_count: 0,
+        top_player_id: null,
+        top_player_name: 'Known Top Name',
+        top_player_overall: 88
+      }
+    ]
+  })
+}
+
+function mockDeferredHistory(earlierSummary = false): void {
+  // The split-ID case gives the fallback an earlier snapshot than the three direct GETs.
+  const eventCount = earlierSummary ? 1 : 2
+  api.getRunStatusSummary.mockResolvedValue({
+    run_id: 'phase-3al-run',
+    season: 2035,
+    seed: 44,
+    progress: { next_event_index: eventCount, total_events: 5, completed_event_count: eventCount },
+    finals: { qualification_available: false, result_available: false },
+    rollover: null,
+    source: { source_type: 'fresh_seed', parent_run_id: null },
+    lineage: { child_run_count: 0 },
+    history_counts: {
+      events: eventCount, ranking_snapshots: earlierSummary ? 1 : 3, race_snapshots: earlierSummary ? 1 : 4
+    }
+  })
+  api.listEvents.mockResolvedValue({
+    run_id: 'phase-3al-run',
+    events: [
+      { event_sequence: 1, event_id: 'EVENT-A', season: 2035, week: 2, template_id: 'TEMP-A', tournament_result: { raw_secret: 'hidden event payload' } },
+      { event_sequence: 2, event_id: 'EVENT-B', season: 2035, week: 4, template_id: 'TEMP-B', tournament_result: { raw_secret: 'hidden event payload' } }
+    ]
+  })
+  api.listRankingSnapshots.mockResolvedValue({ run_id: 'phase-3al-run', snapshots: [
+    { snapshot_sequence: 1, snapshot_kind: 'ranking', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden ranking payload' } },
+    { snapshot_sequence: 2, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } },
+    { snapshot_sequence: 3, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } }
+  ] })
+  api.listRaceSnapshots.mockResolvedValue({ run_id: 'phase-3al-run', snapshots: [
+    { snapshot_sequence: 4, snapshot_kind: 'race', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden race payload' } },
+    { snapshot_sequence: 5, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
+    { snapshot_sequence: 6, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
+    { snapshot_sequence: 7, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } }
+  ] })
+}
+
+function expectDeferredCountryReads(): void {
+  expect(api.listRunNations.mock.calls).toEqual([['phase-3al-run', { limit: 50, offset: 0 }]])
+  for (const read of [api.getRunStatusSummary, api.listEvents, api.listRankingSnapshots, api.listRaceSnapshots]) {
+    expect(read.mock.calls).toEqual([['phase-3al-run']])
+  }
+}
+
 function topRankingRows(count: number): Array<Record<string, unknown>> {
   return Array.from({ length: count }, (_, index) => ({
     position: index + 1,
@@ -326,9 +757,23 @@ function topRankingRows(count: number): Array<Record<string, unknown>> {
   }))
 }
 
-function setTestActiveRun(runId: string): void {
-  localStorage.setItem('beta_engine:viewer_active_run_id', runId)
-  localStorage.setItem('beta_engine:viewer_active_product_run_id', runId)
+function setTestActiveRun(
+  productRun: string, simulationRun: string | null = productRun, otherProductStatus: 404 | 409 = 404
+): void {
+  if (simulationRun === null) localStorage.removeItem('beta_engine:viewer_active_run_id')
+  else localStorage.setItem('beta_engine:viewer_active_run_id', simulationRun)
+  localStorage.setItem('beta_engine:viewer_active_product_run_id', productRun)
+  // The App selector resolves the official Branch and synchronizes its legacy ID on mount.
+  if (simulationRun !== productRun) {
+    api.getViewerOfficialRunContext.mockImplementation(async (id: string) => {
+      if (id !== productRun) throw new client.ApiError('Branch context unavailable', otherProductStatus)
+      return {
+        ...viewerContext(productRun, simulationRun),
+        saved_head_revision_id: 'selected-revision',
+        resolution_version: 'viewer_saved_revision_v2'
+      }
+    })
+  }
 }
 
 function clearTestActiveRun(): void {
@@ -336,16 +781,56 @@ function clearTestActiveRun(): void {
   localStorage.removeItem('beta_engine:viewer_active_product_run_id')
 }
 
-function renderAppAt(route: string): void {
+function LocationProbe(): JSX.Element {
+  const { pathname, search, hash } = useLocation()
+  return <span hidden data-testid="viewer-test-url">{pathname}{search}{hash}</span>
+}
+
+function renderAppAt(route: string, observeLocation = false): void {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[route]}>
+        {observeLocation && <LocationProbe />}
         <App />
       </MemoryRouter>
     </QueryClientProvider>
   )
 }
+
+const selectedProduct = 'selected product'
+
+function prepareSplitProfile(simulation: string, playerId: string, otherProductStatus: 404 | 409 = 404): void {
+  prepareViewerPage()
+  localStorage.removeItem('beta_engine:last_run_id')
+  setTestActiveRun(selectedProduct, simulation, otherProductStatus)
+  api.getViewerPlayers.mockImplementation(async (id: string) => {
+    if (id !== selectedProduct) throw new client.ApiError('Unknown roster', 404)
+    return publicRoster(id, [publicPlayer(playerId, 'Selected Saved player')])
+  })
+}
+
+function expectSelectedContext(simulation: string): void {
+  expect(localStorage.getItem('beta_engine:viewer_active_product_run_id')).toBe(selectedProduct)
+  expect(localStorage.getItem('beta_engine:viewer_active_run_id')).toBe(simulation)
+}
+
+async function expectSelectedProfile(simulation: string, playerId: string, suffix = ''): Promise<void> {
+  expect(await screen.findByText('Selected Saved player')).toBeInTheDocument()
+  expect(screen.getByLabelText('Viewer Product Run context')).toHaveTextContent('selected product-official')
+  expect(screen.getByTestId('viewer-test-url').textContent).toBe(
+    `/viewer/runs/selected%20product/players/${playerId}/career${suffix}`
+  )
+  expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith(selectedProduct)
+  expect(api.getViewerPlayers.mock.calls).toEqual([[selectedProduct]])
+  expect(screen.getByRole('link', { name: 'Country page' })).toHaveAttribute(
+    'href', '/viewer/runs/selected%20product/countries/EGY'
+  )
+  expectSelectedContext(simulation)
+  expect(localStorage.getItem('beta_engine:last_run_id')).toBe(simulation)
+  expectNoForbiddenViewerActions()
+}
+
 
 function interactiveLabels(): string[] {
   return [...screen.queryAllByRole('button'), ...screen.queryAllByRole('link')].map((element) => element.textContent?.trim() ?? '')
@@ -690,7 +1175,7 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
   })
 
   it('shows active Viewer run status on the Run Browser when local storage is set', async () => {
-    setTestActiveRun('browser-run-active')
+    setTestActiveRun('browser-run-active', 'unrelated legacy run')
     api.listRuns.mockResolvedValue({
       runs: [
         { run_id: 'browser-run-active', season: 2034, seed: 55, progress: { next_event_index: 1, total_events: 6, completed_event_count: 1 }, source_type: 'fresh_seed', parent_run_id: null, child_run_count: 0 }
@@ -699,8 +1184,13 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
 
     renderAppAt('/viewer/runs')
 
-    const activeRunPanel = await screen.findByLabelText('Run Browser active run')
+    const activeRunPanel = await screen.findByRole('region', { name: 'Active run' })
     expect(activeRunPanel).toHaveTextContent('Current active Viewer run id: browser-run-active')
+    const card = await screen.findByRole('article', { name: 'Run browser-run-active' })
+    expect(within(card).getByText('Active Viewer run')).toBeInTheDocument()
+    expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('browser-run-active')
+    expect(localStorage.getItem('beta_engine:viewer_active_product_run_id')).toBe('browser-run-active')
+    expect(localStorage.getItem('beta_engine:viewer_active_run_id')).toBe('unrelated legacy run')
     expectNoForbiddenViewerActions()
   })
 
@@ -754,30 +1244,34 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
 
   it('navigates the topbar search input to canonical q search results without fake results', async () => {
     const user = userEvent.setup()
-    renderAppAt('/viewer')
+    renderAppAt('/viewer', true)
 
     const searchInput = await screen.findByRole('textbox', { name: 'Search players, countries, tournaments' })
     await user.type(searchInput, 'Paris{Enter}')
 
     expect(await screen.findByRole('heading', { name: 'Search', level: 2 })).toBeInTheDocument()
     expect(screen.getByText('Search: Paris')).toBeInTheDocument()
-    expect(screen.getAllByLabelText('Read-only Viewer search shell')[0]).toHaveValue('Paris')
-    await expectNoSelectedRunNotice()
+    expect(screen.getByTestId('viewer-test-url').textContent).toBe('/viewer/search?q=Paris')
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('Paris')
+    expect(screen.getByText('Select a Run to search.')).toBeInTheDocument()
+    expectNoPublicDirectoryOrEventReads()
     expect(screen.queryByText(/Paris can reclaim/i)).not.toBeInTheDocument()
   })
 
   it('navigates an empty topbar search submit to the search shell without a query string', async () => {
     const user = userEvent.setup()
-    renderAppAt('/viewer')
+    renderAppAt('/viewer', true)
 
     const searchInput = await screen.findByRole('textbox', { name: 'Search players, countries, tournaments' })
     await user.click(searchInput)
     await user.keyboard('{Enter}')
 
     expect(await screen.findByRole('heading', { name: 'Search', level: 2 })).toBeInTheDocument()
-    expect(screen.getAllByLabelText('Read-only Viewer search shell')[0]).toHaveValue('')
+    expect(screen.getByTestId('viewer-test-url').textContent).toBe('/viewer/search')
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('')
     expect(screen.queryByText(/Search query:/)).not.toBeInTheDocument()
-    await expectNoSelectedRunNotice()
+    expect(screen.getByText('Select a Run to search.')).toBeInTheDocument()
+    expectNoPublicDirectoryOrEventReads()
   })
 
   it('shows sports-facing empty states on top-level Viewer pages when no active run is selected', async () => {
@@ -936,14 +1430,19 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expectNoForbiddenViewerActions()
   })
 
-  it('keeps H2H subroutes as conservative active-run metadata pages', async () => {
-    for (const [route, title] of [['/viewer/h2h/rivalries', 'Rivalries'], ['/viewer/h2h/most-played', 'Most Played Matchups'], ['/viewer/h2h/finals-rivalries', 'Finals Rivalries']]) {
-      cleanup(); resetApiMocks(); setTestActiveRun('h2h run'); mockCanonicalMetadata('h2h run')
+  it('limits Rivalries to selected publications and keeps the remaining H2H subroutes on active-run metadata', async () => {
+    for (const [route, title] of [['/viewer/h2h/rivalries', 'H2H in Published Tournaments'], ['/viewer/h2h/most-played', 'Most Played Matchups'], ['/viewer/h2h/finals-rivalries', 'Finals Rivalries']]) {
+      prepareViewerPage('h2h run')
+      mockCanonicalMetadata('h2h run')
       api.getViewerPlayers.mockResolvedValue(publicRoster('h2h run', [publicPlayer()]))
       renderAppAt(route)
       expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(await screen.findByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/tournaments/EVENT-LATEST')
-      expect(screen.getByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/players/P1/career')
+      if (route === '/viewer/h2h/rivalries') {
+        await checkSelectedRivalry()
+      } else {
+        expect(await screen.findByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/tournaments/EVENT-LATEST')
+        expect(screen.getByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/h2h%20run/players/P1/career')
+      }
       expectNoLegacyMetadataReads(); expect(api.listRunPlayers).not.toHaveBeenCalled()
       expect(document.body).not.toHaveTextContent(/3-1 H2H|win probability|predicted winner|raw_secret/)
       expectNoForbiddenViewerActions()
@@ -957,55 +1456,54 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     renderAppAt('/viewer/predictions')
 
     expect(await screen.findByRole('heading', { name: 'Match Predictor', level: 2 })).toBeInTheDocument()
-    expect(screen.getByText('No data is available for this run yet.')).toBeInTheDocument()
+    expect(screen.getByText('No active SimulationRun is selected. Player details and predictions are unavailable.')).toBeInTheDocument()
+    expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+    expect(api.listRunPlayers).not.toHaveBeenCalled()
+    expectNoForbiddenViewerActions()
+
+    cleanup()
+    setTestActiveRun('only a Product Run', null)
+    renderAppAt('/viewer/predictions?playerA=P1&playerB=P2')
+    expect(await screen.findByText('No active SimulationRun is selected. Player details and predictions are unavailable.')).toBeInTheDocument()
+    expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('only a Product Run')
+    expect(localStorage.getItem('beta_engine:viewer_active_run_id')).toBeNull()
+    expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
     expect(api.listRunPlayers).not.toHaveBeenCalled()
     expectNoForbiddenViewerActions()
   })
 
-  it('shows Match Predictor deferred inputs and sample player profile links without player params', async () => {
+  it('shows Match Predictor inputs and sample player profile links without player params', async () => {
     setTestActiveRun('phase-3ac-run')
-    api.listRunPlayers.mockResolvedValue({
-      run_id: 'phase-3ac-run',
-      total: 2,
-      limit: 50,
-      offset: 0,
-      players: [
-        { player_id: 'P1', name: 'Player One', country_code: 'EGY', age: 28, source_type: 'planner_generated', override_id: null, quality_band: 'Elite', is_top_band: true, origin_source_type: 'planner_generated', origin_quality_band: 'Elite', origin_override_id: null, origin_season: 2030, technique: 90, movement: 91, physical: 88, mental: 92, overall: 95 },
-        { player_id: 'P2', name: 'Player Two', country_code: 'NZL', age: 31, source_type: 'planner_generated', override_id: null, quality_band: 'A', is_top_band: true, origin_source_type: 'planner_generated', origin_quality_band: 'A', origin_override_id: null, origin_season: 2030, technique: 86, movement: 84, physical: 89, mental: 85, overall: 90 }
-      ]
-    })
+    mockPredictorPlayers('sample')
 
     renderAppAt('/viewer/predictions')
 
     expect(await screen.findByRole('heading', { name: 'Match Predictor', level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Predictor Inputs' })).toBeInTheDocument()
-    expect(screen.getAllByText('This preview is not connected for this data shape yet.').length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: 'Choose exact player IDs' })).toBeInTheDocument()
+    expect(screen.getByText('Enter two player IDs to inspect stored attributes.')).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/phase-3ac-run/players/P1/career')
     expect(await screen.findByRole('link', { name: 'P1' })).toHaveAttribute('href', '/viewer/runs/phase-3ac-run/players/P1/career')
-    expect(screen.getByRole('link', { name: 'Open active run players' })).toHaveAttribute('href', '/viewer/runs/phase-3ac-run/players')
+    expect(screen.getByRole('link', { name: 'Open active Run players' })).toHaveAttribute('href', '/viewer/runs/phase-3ac-run/players')
     expect(screen.getByRole('link', { name: 'Open Viewer search' })).toHaveAttribute('href', '/viewer/search')
     expect(screen.getByRole('link', { name: 'Open H2H comparison' })).toHaveAttribute('href', '/viewer/h2h')
     expect(api.listRunPlayers).toHaveBeenCalledWith('phase-3ac-run', { limit: 50, offset: 0 })
+    expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+    expectDeferredPredictorOutputs()
     expectNoForbiddenViewerActions()
   })
 
   it('shows Match Predictor selected player cards, links, numeric input differences, and deferred outputs', async () => {
     setTestActiveRun('phase-3ac-run')
-    api.listRunPlayers.mockResolvedValue({
-      run_id: 'phase-3ac-run',
-      total: 2,
-      limit: 50,
-      offset: 0,
-      players: [
-        { player_id: 'P1', name: 'Player One', country_code: 'EGY', age: 28, source_type: 'planner_generated', override_id: null, quality_band: 'Elite', is_top_band: true, origin_source_type: 'planner_generated', origin_quality_band: 'Elite', origin_override_id: null, origin_season: 2030, technique: 90, movement: 91, physical: 88, mental: 92, overall: 95 },
-        { player_id: 'P2', name: 'Player Two', country_code: 'NZL', age: 31, source_type: 'planner_generated', override_id: null, quality_band: 'A', is_top_band: true, origin_source_type: 'planner_generated', origin_quality_band: 'A', origin_override_id: null, origin_season: 2030, technique: 86, movement: 84, physical: 89, mental: 85, overall: 90 }
-      ]
-    })
+    mockPredictorPlayers('pair')
 
     renderAppAt('/viewer/predictions?playerA=P1&playerB=P2')
 
     expect(await screen.findByRole('heading', { name: 'Match Predictor', level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Player A' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Player A' })).toBeInTheDocument()
+    expect(api.listRunPlayers).toHaveBeenCalledWith('phase-3ac-run', { limit: 50, offset: 0 })
+    expect(api.getRunPlayerDetail).toHaveBeenCalledTimes(2)
+    expect(api.getRunPlayerDetail).toHaveBeenCalledWith('phase-3ac-run', 'P1')
+    expect(api.getRunPlayerDetail).toHaveBeenCalledWith('phase-3ac-run', 'P2')
     expect(screen.getByRole('heading', { name: 'Player B' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Input Comparison' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/phase-3ac-run/players/P1/career')
@@ -1020,31 +1518,24 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expect(comparison).toHaveTextContent('Mental difference+7')
     expect(comparison).toHaveTextContent('Age difference-3')
     expect(screen.getByRole('link', { name: 'Open H2H comparison' })).toHaveAttribute('href', '/viewer/h2h?playerA=P1&playerB=P2')
-    expect(screen.getByText('No prediction is shown until a real prediction read model exists.')).toBeInTheDocument()
-    expect(screen.getByText('No odds are shown until a real odds read model exists.')).toBeInTheDocument()
-    expect(document.body).not.toHaveTextContent(/predicted winner|win probability|upset chance|H2H record|match result|betting odds|3-1 H2H|"source_type"|planner_generated/i)
-    expect(document.body).not.toHaveTextContent(/[0-9]+%|[0-9]+\.[0-9]+/)
+    expectDeferredPredictorOutputs()
     expectNoForbiddenViewerActions()
   })
 
   it('shows Match Predictor safe missing-player state and keeps shortcut routes consistent', async () => {
-    setTestActiveRun('phase-3ac-run')
-    api.listRunPlayers.mockResolvedValue({
-      run_id: 'phase-3ac-run',
-      total: 1,
-      limit: 50,
-      offset: 0,
-      players: [
-        { player_id: 'P1', name: 'Player One', country_code: 'EGY', age: 28, source_type: 'planner_generated', override_id: null, quality_band: 'Elite', is_top_band: true, origin_source_type: 'planner_generated', origin_quality_band: 'Elite', origin_override_id: null, origin_season: 2030, technique: 90, movement: 91, physical: 88, mental: 92, overall: 95 }
-      ]
-    })
+    setTestActiveRun('unrelated Product Run', 'phase-3ac-run')
+    mockPredictorPlayers('missing')
 
     renderAppAt('/viewer/predictions/match-predictor?playerA=P1&playerB=P404')
 
     expect(await screen.findByRole('heading', { name: 'Match Predictor', level: 2 })).toBeInTheDocument()
-    expect(screen.getAllByText('Player data is not available for this run yet.').length).toBeGreaterThan(0)
-    expect(screen.getByText('No prediction is shown until a real prediction read model exists.')).toBeInTheDocument()
-    expect(document.body).not.toHaveTextContent(/predicted winner|win probability|upset chance|H2H record|match result|betting odds|3-1 H2H|"players"/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent('One or both player details could not be retrieved. No comparison is shown.')
+    expect(api.getRunPlayerDetail).toHaveBeenCalledTimes(2)
+    expect(api.getRunPlayerDetail).toHaveBeenCalledWith('phase-3ac-run', 'P1')
+    expect(api.getRunPlayerDetail).toHaveBeenCalledWith('phase-3ac-run', 'P404')
+    expect(screen.queryByRole('heading', { name: /^(Player [AB]|Input Comparison)$/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open H2H comparison' })).toHaveAttribute('href', '/viewer/h2h')
+    expectDeferredPredictorOutputs()
     expectNoForbiddenViewerActions()
   })
 
@@ -1083,53 +1574,90 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
   })
 
   it('shows active-run Search player results with profile and country links', async () => {
-    setTestActiveRun('search run')
+    setTestActiveRun('search run', 'unrelated legacy run')
+    mockEmptySearchCalendar('search run')
     api.getViewerPlayers.mockResolvedValue(publicRoster('search run', [publicPlayer('ALI-1', 'Ali Farag', 'EGY', 34, 190)]))
+    api.getViewerCountries.mockResolvedValue(publicCountries('search run', [{
+      ...publicCountry(), average_current_ovr: 190,
+      top_player_id: 'ALI-1', top_player_name: 'Ali Farag', top_player_current_ovr: 190
+    }]))
     renderAppAt('/viewer/search?q=ali')
-    expect(await screen.findByRole('link', { name: 'Ali Farag' })).toHaveAttribute('href', '/viewer/runs/search%20run/players/ALI-1/career')
-    expect(screen.getByRole('link', { name: 'EGY' })).toHaveAttribute('href', '/viewer/runs/search%20run/countries/EGY')
-    expect(api.getViewerPlayers).toHaveBeenCalledWith('search run')
-    expect(api.listRunPlayers).not.toHaveBeenCalled()
+    const players = within(await screen.findByRole('region', { name: 'Players' }))
+    expect(players.getByRole('link', { name: 'Ali Farag' })).toHaveAttribute('href', '/viewer/runs/search%20run/players/ALI-1/career')
+    expect(players.getByRole('link', { name: 'EGY' })).toHaveAttribute('href', '/viewer/runs/search%20run/countries/EGY')
+    expectSavedSearchReads()
     expect(document.body).not.toHaveTextContent(/potential_ovr|planner_generated|raw_secret/)
     expectNoForbiddenViewerActions()
   })
 
   it('shows active-run Search country results with country and top-player links', async () => {
-    setTestActiveRun('search run')
+    setTestActiveRun('search run', 'unrelated legacy run')
+    mockEmptySearchCalendar('search run')
+    api.getViewerPlayers.mockResolvedValue(publicRoster('search run', [publicPlayer()]))
     api.getViewerCountries.mockResolvedValue(publicCountries('search run', [publicCountry()]))
     renderAppAt('/viewer/search?q=egy')
-    const countries = within(await screen.findByLabelText('Countries'))
-    expect((await countries.findAllByRole('link', { name: 'EGY' }))[0]).toHaveAttribute('href', '/viewer/runs/search%20run/countries/EGY')
+    const countries = within(await screen.findByRole('region', { name: 'Countries' }))
+    const countryLinks = countries.getAllByRole('link', { name: 'EGY' })
+    expect(countryLinks).toHaveLength(2)
+    for (const link of countryLinks) {
+      expect(link).toHaveAttribute('href', '/viewer/runs/search%20run/countries/EGY')
+    }
     expect(countries.getByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/viewer/runs/search%20run/players/P1/career')
-    expect(api.getViewerCountries).toHaveBeenCalledWith('search run')
-    expect(api.listRunNations).not.toHaveBeenCalled()
+    expectSavedSearchReads()
     expectNoForbiddenViewerActions()
   })
 
-  it('shows active-run Search tournament results with planned, week, and detail links', async () => {
-    setTestActiveRun('search run')
-    const event = calendarEvent({ event_id: 'GOLD-1', event_name: 'Gold Open', template_id: 'TEMP-GOLD', category: 'GOLD', season_week: 12 })
+  it('shows active-run Search tournament results with scheduled season and week, planned and published links', async () => {
+    setTestActiveRun('search run', 'unrelated legacy run')
+    const event = calendarEvent({ event_id: 'GOLD-1', event_name: 'Gold Open', template_id: 'TEMP-GOLD', category: 'GOLD', season_week: 12, status: 'completed' })
     api.getViewerRunCalendar.mockResolvedValue({ ...savedCalendar([event], 'search run'), viewer_branch_id: 'search run-official' })
     api.getViewerTournamentHistory.mockResolvedValue({ ...savedHistory([historyEvent(event, { result_published: true, champion_player_id: 'P1', finalist_player_id: 'P2' })], 'search run'), viewer_branch_id: 'search run-official' })
     renderAppAt('/viewer/search?q=gold')
-    expect(await screen.findByRole('link', { name: 'Planned Event: GOLD-1' })).toHaveAttribute('href', '/viewer/runs/search%20run/calendar/GOLD-1')
-    expect(screen.getByRole('link', { name: 'Week Detail: W12' })).toHaveAttribute('href', '/viewer/runs/search%20run/weeks/12')
-    expect(screen.getByRole('link', { name: 'Tournament Detail: GOLD-1' })).toHaveAttribute('href', '/viewer/runs/search%20run/tournaments/GOLD-1')
-    expect(api.getRun).not.toHaveBeenCalled(); expect(api.listEvents).not.toHaveBeenCalled()
+    const results = within(await screen.findByRole('region', { name: 'Tournaments' }))
+    expect(results.getByRole('link', { name: 'Gold Open' })).toHaveAttribute('href', '/viewer/runs/search%20run/calendar/GOLD-1')
+    expect(results.getByText('2028/2029')).toBeInTheDocument()
+    expect(results.getByText('Scheduled week').parentElement).toHaveTextContent('W12')
+    expect(results.getByRole('link', { name: 'Open tournament result' })).toHaveAttribute('href', '/viewer/runs/search%20run/tournaments/GOLD-1')
+    expect(document.querySelector('a[href$="/weeks/12"]')).toBeNull()
+    expectSavedSearchReads()
     expectNoForbiddenViewerActions()
   })
 
   it('shows safe active-run Search empty and no-match states without raw payloads', async () => {
-    setTestActiveRun('search run'); renderAppAt('/viewer/search')
+    setTestActiveRun('search run', 'unrelated legacy run')
+    renderAppAt('/viewer/search')
     expect(await screen.findByRole('heading', { name: 'Search', level: 2 })).toBeInTheDocument()
-    expect(screen.getByText('No Product Run search context is available yet.')).toBeInTheDocument()
-    expect(api.getViewerPlayers).not.toHaveBeenCalled()
-    cleanup()
-    api.getViewerPlayers.mockResolvedValue(publicRoster('search run', [publicPlayer()]))
-    api.getViewerRunCalendar.mockResolvedValue(savedCalendar([], 'search run'))
-    api.getViewerTournamentHistory.mockResolvedValue(savedHistory([], 'search run'))
+    expect(screen.getByText('Enter and submit a search term.')).toBeInTheDocument()
+    expectNoPublicDirectoryOrEventReads()
+    expectNoForbiddenViewerActions()
+    // Neither a foreign calendar nor an incomplete roster join proves there are no matches.
+    function validSearchSources(): void {
+      prepareViewerPage('search run')
+      api.getViewerPlayers.mockResolvedValue(publicRoster('search run', [publicPlayer()]))
+      api.getViewerCountries.mockResolvedValue(publicCountries('search run', [publicCountry()]))
+      mockEmptySearchCalendar('search run')
+    }
+    for (const invalidate of [
+      () => api.getViewerRunCalendar.mockResolvedValue(savedCalendar([], 'search run')),
+      () => api.getViewerCountries.mockResolvedValue(publicCountries('search run')),
+      () => api.getViewerPlayers.mockResolvedValue(publicRoster('search run'))
+    ]) {
+      validSearchSources()
+      invalidate()
+      renderAppAt('/viewer/search?q=egy')
+      expect(await screen.findByRole('alert')).toHaveTextContent('Some canonical searchable metadata is temporarily unavailable.')
+      expect(screen.queryByText('No matching Viewer results found.')).not.toBeInTheDocument()
+      expect(screen.queryAllByRole('region', { name: /^(Players|Countries|Tournaments)$/ })).toHaveLength(0)
+      expect(screen.queryByRole('link', { name: 'Player One' })).not.toBeInTheDocument()
+      expectSavedSearchReads()
+      expect(document.body).not.toHaveTextContent(/raw_secret|potential_ovr|planner_generated/)
+      expectNoForbiddenViewerActions()
+    }
+    validSearchSources()
     renderAppAt('/viewer/search?q=nomatch')
     expect(await screen.findByText('No matching Viewer results found.')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expectSavedSearchReads()
     expect(screen.queryByRole('link', { name: 'Player One' })).not.toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/raw_secret|potential_ovr|planner_generated/)
     expectNoForbiddenViewerActions()
@@ -1151,13 +1679,14 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
       legacy_simulation_run_id: 'run-a',
       head_checkpoint_id: 'checkpoint',
       head_checkpoint_kind: 'week',
-      current_season: 30,
+      saved_head_revision_id: 'run-a-saved-1869',
+      current_season: 2030,
       current_week: 40,
-      current_event_id: 'E2',
-      current_event_sequence: 2,
-      resolution_version: 'viewer_official_branch_v1'
+      current_event_id: null,
+      current_event_sequence: null,
+      resolution_version: 'viewer_saved_revision_v2'
     })
-    api.getViewerTournamentHistory.mockResolvedValue({
+    const history = {
       schema_version: 'viewer_tournament_history.v1',
       product_run_id: 'run-a',
       viewer_branch_id: 'run-a-official',
@@ -1184,16 +1713,19 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
         result_published: true,
         champion_player_id: 'P1',
         finalist_player_id: 'P2'
-      }]
-    })
-    api.listViewerOfficialRankingHistory.mockResolvedValue({
+      }, historyEvent(calendarEvent({
+        event_id: 'E1', event_name: 'Unpublished Open', season: '2030/31', season_week: 39
+      }))]
+    }
+    // The existing RankingWeek projection uses 61 weeks. S30 W40 is ordinal 1869.
+    const rankings = {
       schema_version: 'viewer_official_ranking_history.v1',
       product_run_id: 'run-a',
       viewer_branch_id: 'run-a-official',
-      public_head_ordinal: 1830,
+      public_head_ordinal: 1869,
       publication_count: 1,
-      publications: [{ season_index: 30, week: 40, week_ordinal: 1830, snapshot_fingerprint: 'b'.repeat(64), policy_id: 'best-15', best_n: 15, row_count: 48 }]
-    })
+      publications: [{ season_index: 30, week: 40, week_ordinal: 1869, snapshot_fingerprint: 'b'.repeat(64), policy_id: 'best-15', best_n: 15, row_count: 48 }]
+    }
     api.getViewerFinalsRace.mockResolvedValue({
       schema_version: 'viewer_finals_race_history.v1',
       product_run_id: 'run-a',
@@ -1213,20 +1745,41 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
       }]
     })
 
+    // Either original inconsistency alone must withhold every Home preview.
+    for (const [tournaments, rankingHistory] of [
+      [{ ...history, tournaments: history.tournaments.slice(0, 1) }, rankings],
+      [history, { ...rankings, public_head_ordinal: 1830, publications: [{ ...rankings.publications[0], week_ordinal: 1830 }] }]
+    ] as const) {
+      api.getViewerTournamentHistory.mockResolvedValue(tournaments)
+      api.listViewerOfficialRankingHistory.mockResolvedValue(rankingHistory)
+      renderAppAt('/viewer')
+      expect(await screen.findByText(/Saved Viewer Branch or public histories do not agree/)).toBeInTheDocument()
+      expect(screen.queryByLabelText('Active run summary fields')).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Canonical Diamond' })).not.toBeInTheDocument()
+      expect(screen.queryByText(/ordinal (1830|1869)|Target season 30/i)).not.toBeInTheDocument()
+      expectNoLegacyFallback()
+      expectNoForbiddenViewerActions()
+      cleanup()
+    }
+    api.getViewerTournamentHistory.mockResolvedValue(history)
+    api.listViewerOfficialRankingHistory.mockResolvedValue(rankings)
     renderAppAt('/viewer')
 
     expect(await screen.findByRole('heading', { name: 'Active Viewer run: run-a' })).toBeInTheDocument()
     const statusPanel = screen.getByLabelText('Active Viewer run status')
     await waitFor(() => expect(statusPanel).toHaveTextContent('Run A'))
     expect(statusPanel).toHaveTextContent('run-a-official')
-    expect(statusPanel).toHaveTextContent('30')
-    expect(statusPanel).toHaveTextContent('40')
-    expect(statusPanel).toHaveTextContent('1')
+    expect(statusPanel).toHaveTextContent('Current season2030')
+    expect(statusPanel).toHaveTextContent('Current week40')
+    expect(statusPanel).toHaveTextContent('Completed tournaments1')
+    expect(statusPanel).toHaveTextContent('Ranking publications1')
     expect(statusPanel).toHaveTextContent('Selection published')
     expect(screen.getByRole('link', { name: 'Canonical Diamond' })).toHaveAttribute('href', '/viewer/runs/run-a/tournaments/E2')
-    expect(screen.getByText(/ordinal 1830/i)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Unpublished Open' })).not.toBeInTheDocument()
+    expect(screen.getByText(/ordinal 1869/i)).toBeInTheDocument()
     expect(screen.getByText(/Target season 30/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open active run history' })).toHaveAttribute('href', '/viewer/runs/run-a/history')
+    expectNoLegacyFallback()
     expectNoForbiddenViewerActions()
   })
   it('shows a sports-facing unavailable state when active-run homepage APIs fail', async () => {
@@ -1368,9 +1921,14 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expectNoLegacyMetadataReads(); expectNoForbiddenViewerActions()
   })
   it('shows active-run Current Week events matching the selected Viewer week', async () => {
-    setTestActiveRun('week run')
+    setTestActiveRun('week run', 'unrelated legacy run')
     const events = [calendarEvent({ event_id: 'MATCHING', event_name: 'Exact selected week', season: '2004/05', season_week: 10 }), calendarEvent({ event_id: 'OTHER-WEEK', event_name: 'Wrong week', season: '2004/05', season_week: 11 }), calendarEvent({ event_id: 'OTHER-SEASON', event_name: 'Wrong season', season: '2005/06', season_week: 10 })]
     api.getViewerRunCalendar.mockResolvedValue(savedCalendar(events, 'week run'))
+    renderAppAt('/viewer/tour/current-week')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Calendar belongs to another Run/Viewer Branch or contains invalid public data. No events are shown.')
+    expect(screen.queryByRole('link', { name: 'Exact selected week' })).not.toBeInTheDocument()
+    cleanup()
+    api.getViewerRunCalendar.mockResolvedValue({ ...savedCalendar(events, 'week run'), viewer_branch_id: 'week run-official' })
     renderAppAt('/viewer/tour/current-week')
     expect(await screen.findByRole('link', { name: 'Exact selected week' })).toHaveAttribute('href', '/viewer/runs/week%20run/calendar/MATCHING')
     expect(screen.queryByRole('link', { name: 'Wrong week' })).not.toBeInTheDocument()
@@ -1412,7 +1970,7 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     renderAppAt('/viewer/tour/tournaments')
     expect(await screen.findByText('The saved calendar has no tournaments.')).toBeInTheDocument()
     cleanup(); renderAppAt('/viewer/tour/current-week')
-    expect(await screen.findByText('No canonical events are scheduled for this selected week.')).toBeInTheDocument()
+    expect(await screen.findByText('No events are present in the Saved calendar for this selected week.')).toBeInTheDocument()
     expectNoLegacyMetadataReads(); expectNoForbiddenViewerActions()
   })
 
@@ -1451,63 +2009,26 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
   })
 
 
-  it('renders conservative deferred Stats/Records subpages without active run data', async () => {
-    const routes = [
-      ['/viewer/stats/title-leaders', 'Title Leaders', 'No title leader table is shown until a real records read model exists.'],
-      ['/viewer/stats/no1-weeks', 'Weeks at No.1', 'No weeks-at-No.1 table is shown until a real ranking history read model exists.'],
-      ['/viewer/stats/streaks', 'Streaks', 'No streak table is shown until a real streak records read model exists.'],
-      ['/viewer/stats/upsets', 'Biggest Upsets', 'No upset table is shown until real match and ranking history read models exist.'],
-      ['/viewer/stats/best-seasons', 'Best Seasons', 'No best-season table is shown until a real season statistics read model exists.'],
-      ['/viewer/stats/player-stats', 'Player Stats', 'No player statistics table is shown until a real player statistics read model exists.'],
-      ['/viewer/stats/tournament-stats', 'Tournament Stats', 'No tournament statistics table is shown until a real tournament statistics read model exists.'],
-      ['/viewer/stats/country-stats', 'Country Stats', 'No country statistics table is shown until a real country statistics read model exists.'],
-      ['/viewer/stats/awards', 'Awards', 'No awards are shown until a real awards read model exists.'],
-      ['/viewer/stats/hall-of-fame', 'Hall of Fame', 'No Hall of Fame entries are shown until a real Hall of Fame read model exists.'],
-      ['/viewer/stats/era-rankings', 'Era Rankings', 'No era rankings are shown until a real era comparison read model exists.']
-    ] as const
-
-    for (const [route, title] of routes) {
-      cleanup()
-      resetApiMocks()
-      clearTestActiveRun()
-      renderAppAt(route)
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      await expectNoSelectedRunNotice()
-      expect(api.getRunStatusSummary).not.toHaveBeenCalled()
-      expectNoForbiddenViewerActions()
+  it('renders Stats/Records subpages without active run data', async () => {
+    for (const [route, title] of publishedStatsPages) {
+      await expectNoRunPage(route, title, 'Select a Product Run first.')
+    }
+    for (const [route, title] of deferredStatsPages) {
+      await expectNoRunPage(route, title, 'No Product Run is selected yet.')
     }
   })
 
   it('shows active-run metadata, safe links, and route-specific deferred copy on Stats/Records subpages', async () => {
-    const routes = [
-      ['/viewer/stats/title-leaders', 'Title Leaders', 'No title leader table is shown until a real records read model exists.'],
-      ['/viewer/stats/no1-weeks', 'Weeks at No.1', 'No weeks-at-No.1 table is shown until a real ranking history read model exists.'],
-      ['/viewer/stats/streaks', 'Streaks', 'No streak table is shown until a real streak records read model exists.'],
-      ['/viewer/stats/upsets', 'Biggest Upsets', 'No upset table is shown until real match and ranking history read models exist.'],
-      ['/viewer/stats/best-seasons', 'Best Seasons', 'No best-season table is shown until a real season statistics read model exists.'],
-      ['/viewer/stats/player-stats', 'Player Stats', 'No player statistics table is shown until a real player statistics read model exists.'],
-      ['/viewer/stats/tournament-stats', 'Tournament Stats', 'No tournament statistics table is shown until a real tournament statistics read model exists.'],
-      ['/viewer/stats/country-stats', 'Country Stats', 'No country statistics table is shown until a real country statistics read model exists.'],
-      ['/viewer/stats/awards', 'Awards', 'No awards are shown until a real awards read model exists.'],
-      ['/viewer/stats/hall-of-fame', 'Hall of Fame', 'No Hall of Fame entries are shown until a real Hall of Fame read model exists.'],
-      ['/viewer/stats/era-rankings', 'Era Rankings', 'No era rankings are shown until a real era comparison read model exists.']
-    ] as const
-
-    for (const [route, title, deferredCopy] of routes) {
-      cleanup(); resetApiMocks(); setTestActiveRun('metadata run'); mockCanonicalMetadata('metadata run')
-      renderAppAt(route)
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(screen.getByText(deferredCopy)).toBeInTheDocument()
-      const metadata = await screen.findByLabelText(title + ' source metadata')
-      expect(await within(metadata).findByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/tournaments/EVENT-LATEST')
-      expect(metadata).toHaveTextContent('Product Runmetadata run')
-      expect(metadata).toHaveTextContent('Completed tournaments1')
-      expect(metadata).toHaveTextContent('Official Ranking publications1')
-      expect(metadata).toHaveTextContent('Finals Race publications1')
-      expect(within(metadata).getByRole('link', { name: 'Season 29 W1 · #1769' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/rankings/1769')
-      expectNoLegacyMetadataReads()
-      expect(document.body).not.toHaveTextContent(/raw_secret|Fake record holder|GOAT ranking payload|invented winner|award payload/)
-      expectNoForbiddenViewerActions()
+    for (const [route, title, check] of publishedStatsPages) {
+      await mountMetadataPage(route, title, () => {
+        api.getViewerCountries.mockResolvedValue(publicCountries('metadata run', [publicCountry()]))
+      })
+      await check()
+      expect(screen.getByText('metadata run-official')).toBeInTheDocument()
+      expectSafeMetadata()
+    }
+    for (const [route, title, copy] of deferredStatsPages) {
+      await checkDeferredMetadata(route, title, copy)
     }
   })
 
@@ -1555,13 +2076,30 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     renderAppAt('/viewer/players')
     expect(await screen.findByRole('alert')).toHaveTextContent('invalid or foreign source data')
     expect(screen.queryByRole('link', { name: 'Unknown Player' })).not.toBeInTheDocument()
+    const unnamed: ViewerCountry = {
+      ...publicCountry(), top_player_id: null, top_player_name: null,
+      top_player_current_ovr: null, average_current_ovr: null
+    }
+    for (const invalid of [
+      { ...publicCountry(), country_code: '', top_player_id: null, top_player_name: 'Unknown Top Player' },
+      { ...unnamed, top_player_name: 'Unknown Top Player' }
+    ]) {
+      cleanup()
+      api.getViewerCountries.mockResolvedValue(publicCountries('people run', [invalid]))
+      renderAppAt('/viewer/countries')
+      expect(await screen.findByRole('alert')).toHaveTextContent('Country summary does not match the saved source or contains invalid public data.')
+      expect(screen.queryByText('Unknown Top Player')).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Unknown Top Player' })).not.toBeInTheDocument()
+      expect(document.querySelector('a[href$="/countries/"]')).toBeNull()
+      expectSavedCountryDataOnly()
+    }
     cleanup()
-    api.getViewerCountries.mockResolvedValue(publicCountries('people run', [{ ...publicCountry(), country_code: '', top_player_id: null, top_player_name: 'Unknown Top Player' }]))
+    api.getViewerCountries.mockResolvedValue(publicCountries('people run', [unnamed]))
     renderAppAt('/viewer/countries')
-    expect(await screen.findByText('Unknown Top Player')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Unknown Top Player' })).not.toBeInTheDocument()
-    expect(document.querySelector('a[href$="/countries/"]')).toBeNull()
-    expectNoForbiddenViewerActions()
+    const summary = await screen.findByLabelText('Countries canonical Product Run summary')
+    expect(within(summary).getAllByRole('link', { name: 'EGY' })[0]).toHaveAttribute('href', '/viewer/runs/people%20run/countries/EGY')
+    expect(summary.querySelector('a[href*="/players/"]')).toBeNull()
+    expectSavedCountryDataOnly()
   })
 
   it('shows empty states on active-run top-level Players and Countries hubs without metadata', async () => {
@@ -1894,200 +2432,74 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
   })
 
 
-  it('renders conservative deferred Rankings subpages without active run data', async () => {
-    const routes = [
-      ['/viewer/rankings/next-gen', 'Next Gen Race'],
-      ['/viewer/rankings/elo', 'Elo Ranking'],
-      ['/viewer/rankings/power', 'Power Rating'],
-      ['/viewer/rankings/form', 'Form Ranking'],
-      ['/viewer/rankings/no1-history', 'No.1 History']
-    ] as const
-
-    for (const [route, title] of routes) {
-      cleanup()
-      resetApiMocks()
-      clearTestActiveRun()
-      renderAppAt(route)
-
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      await expectNoSelectedRunNotice()
-      expect(api.getRunStatusSummary).not.toHaveBeenCalled()
-      expect(api.listRankingSnapshots).not.toHaveBeenCalled()
-      expectNoForbiddenViewerActions()
+  it('renders Rankings subpages without active run data', async ({ onTestFinished }) => {
+    const detail = vi.spyOn(client, 'getViewerOfficialRankingHistoryDetail').mockRejectedValue(new Error('Unexpected detail read'))
+    onTestFinished(() => { detail.mockRestore() })
+    for (const [route, title] of deferredRankingPages) {
+      await expectNoRunPage(route, title, 'No Product Run is selected yet.')
+      expect(detail).not.toHaveBeenCalled()
     }
+    await expectNoRunPage('/viewer/rankings/no1-history', 'Published No. 1 History', 'Select a Product Run first.')
+    expect(detail).not.toHaveBeenCalled()
   })
 
-  it('shows active-run metadata, safe links, and route-specific deferred copy on Rankings subpages', async () => {
-    const routes = [
-      ['/viewer/rankings/next-gen', 'Next Gen Race', 'No Next Gen ranking table is shown until a real Next Gen ranking read model exists.'],
-      ['/viewer/rankings/elo', 'Elo Ranking', 'No Elo ranking table is shown until a real Elo ranking read model exists.'],
-      ['/viewer/rankings/power', 'Power Rating', 'No Power Rating table is shown until a real Power Rating read model exists.'],
-      ['/viewer/rankings/form', 'Form Ranking', 'No form ranking table is shown until a real form ranking read model exists.'],
-      ['/viewer/rankings/no1-history', 'No.1 History', 'No No.1 history table is shown until a real ranking history read model exists.']
-    ] as const
-
-    for (const [route, title, deferredCopy] of routes) {
-      cleanup(); resetApiMocks(); setTestActiveRun('metadata run'); mockCanonicalMetadata('metadata run')
-      renderAppAt(route)
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(screen.getByText(deferredCopy)).toBeInTheDocument()
-      const metadata = await screen.findByLabelText(title + ' source metadata')
-      expect(await within(metadata).findByRole('link', { name: 'Published Open' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/tournaments/EVENT-LATEST')
-      expect(metadata).toHaveTextContent('Product Runmetadata run')
-      expect(metadata).toHaveTextContent('Completed tournaments1')
-      expect(metadata).toHaveTextContent('Official Ranking publications1')
-      expect(metadata).toHaveTextContent('Finals Race publications1')
-      expect(within(metadata).getByRole('link', { name: 'Season 29 W1 · #1769' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/rankings/1769')
-      expectNoLegacyMetadataReads()
-      expect(document.body).not.toHaveTextContent(/raw_secret|Fake record holder|GOAT ranking payload|invented winner|award payload/)
-      expectNoForbiddenViewerActions()
+  it('shows active-run metadata, safe links, and route-specific deferred copy on Rankings subpages', async ({ onTestFinished }) => {
+    for (const [route, title, copy] of deferredRankingPages) {
+      await checkDeferredMetadata(route, title, copy)
     }
-  })
 
-
-  it('renders conservative deferred Players subpages without active run data', async () => {
-    const routes = [
-      ['/viewer/players/all', 'All Players'],
-      ['/viewer/players/active', 'Active Players'],
-      ['/viewer/players/retired', 'Retired Players']
-    ] as const
-
-    for (const [route, title] of routes) {
-      cleanup()
-      resetApiMocks()
-      clearTestActiveRun()
-      renderAppAt(route)
-
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(screen.getByText('No data is available for this run yet.')).toBeInTheDocument()
-      expect(api.listRunPlayers).not.toHaveBeenCalled()
-      expect(api.getRunStatusSummary).not.toHaveBeenCalled()
-      expect(api.listEvents).not.toHaveBeenCalled()
-      expect(api.listRankingSnapshots).not.toHaveBeenCalled()
-      expect(api.listRaceSnapshots).not.toHaveBeenCalled()
-      expectNoForbiddenViewerActions()
-    }
-  })
-
-  it('shows active-run metadata, safe links, samples, and route-specific deferred copy on Players subpages', async () => {
-    const routes = [
-      ['/viewer/players/all', 'All Players', 'No full player directory is shown until a real player directory read model exists.'],
-      ['/viewer/players/active', 'Active Players', 'No active-player list is shown until a real player status read model exists.'],
-      ['/viewer/players/retired', 'Retired Players', 'No retired-player list is shown until a real player career-status read model exists.']
-    ] as const
-
-    for (const [route, title, deferredCopy] of routes) {
-      cleanup()
-      resetApiMocks()
-      setTestActiveRun('phase-3ak-run')
-      api.listRunPlayers.mockResolvedValue({
-        run_id: 'phase-3ak-run',
-        total: 124,
-        limit: 50,
-        offset: 0,
-        players: [
-          {
-            player_id: 'P-A',
-            name: 'Actual Player A',
-            country_code: 'EG',
-            age: 24,
-            source_type: 'planner_generated',
-            override_id: 'hidden-override',
-            quality_band: 'elite',
-            is_top_band: true,
-            origin_source_type: 'manual_override',
-            origin_quality_band: 'hidden-origin-band',
-            origin_override_id: 'hidden-origin-override',
-            origin_season: 2030,
-            technique: 81,
-            movement: 82,
-            physical: 83,
-            mental: 84,
-            overall: 85
-          },
-          {
-            player_id: 'P-B',
-            name: 'Actual Player B',
-            country_code: 'NZ',
-            age: 29,
-            source_type: 'manual_override',
-            override_id: null,
-            quality_band: null,
-            is_top_band: false,
-            origin_source_type: null,
-            origin_quality_band: null,
-            origin_override_id: null,
-            origin_season: null,
-            technique: 71,
-            movement: 72,
-            physical: 73,
-            mental: 74,
-            overall: 75
-          }
-        ]
+    const detail = vi.spyOn(client, 'getViewerOfficialRankingHistoryDetail').mockRejectedValue(new Error('raw_secret'))
+    onTestFinished(() => { detail.mockRestore() })
+    await mountMetadataPage('/viewer/rankings/no1-history', 'Published No. 1 History', () => {
+      const ranking = { ...rankingPublication(1), season_index: 29, week_ordinal: 1769, row_count: 2 }
+      api.listViewerOfficialRankingHistory.mockResolvedValue({
+        ...savedRankings([ranking]), product_run_id: 'metadata run',
+        viewer_branch_id: 'metadata run-official', public_head_ordinal: 1769
       })
-      api.getRunStatusSummary.mockResolvedValue({
-        run_id: 'phase-3ak-run',
-        season: 2034,
-        seed: 33,
-        progress: { next_event_index: 2, total_events: 5, completed_event_count: 2 },
-        finals: { qualification_available: false, result_available: false },
-        rollover: null,
-        source: { source_type: 'fresh_seed', parent_run_id: null },
-        lineage: { child_run_count: 0 },
-        history_counts: { events: 2, ranking_snapshots: 3, race_snapshots: 4 }
-      })
-      api.listEvents.mockResolvedValue({
-        run_id: 'phase-3ak-run',
-        events: [
-          { event_sequence: 1, event_id: 'EVENT-A', season: 2034, week: 2, template_id: 'TEMP-A', tournament_result: { raw_secret: 'hidden event payload' } },
-          { event_sequence: 2, event_id: 'EVENT-B', season: 2034, week: 4, template_id: 'TEMP-B', tournament_result: { raw_secret: 'hidden event payload' } }
-        ]
-      })
-      api.listRankingSnapshots.mockResolvedValue({ run_id: 'phase-3ak-run', snapshots: [
-        { snapshot_sequence: 1, snapshot_kind: 'ranking', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden ranking payload' } },
-        { snapshot_sequence: 2, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } },
-        { snapshot_sequence: 3, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } }
-      ] })
-      api.listRaceSnapshots.mockResolvedValue({ run_id: 'phase-3ak-run', snapshots: [
-        { snapshot_sequence: 4, snapshot_kind: 'race', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 5, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 6, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 7, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } }
-      ] })
+    })
+    const row = await onlyDataRow('Publications for No. 1 verification')
+    expect(cells(row).slice(1, 4)).toEqual(['1', '1769', '2'])
+    expect(screen.getByText('metadata run-official')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'All ranking publications' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/rankings')
+    expect(within(row).getByRole('link', { name: 'Open ranking #1769' })).toHaveAttribute('href', '/viewer/runs/metadata%20run/rankings/1769')
+    expect(api.listViewerOfficialRankingHistory).toHaveBeenCalledWith('metadata run')
+    expect(detail).not.toHaveBeenCalled()
+    await userEvent.setup().click(within(row).getByRole('button', { name: 'Verify No. 1 (GET)' }))
+    expect(await within(row).findByRole('alert')).toHaveTextContent('Publication detail is unavailable.')
+    expect(detail).toHaveBeenCalledTimes(1)
+    expect(detail).toHaveBeenCalledWith('metadata run', 1769)
+    expect(row).not.toHaveTextContent('Verified No. 1')
+    expectSafeMetadata()
+  })
 
-      renderAppAt(route)
-
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(screen.getByText(deferredCopy)).toBeInTheDocument()
-      const metadata = await screen.findByLabelText(`${title} source metadata`)
-      expect(metadata).toHaveTextContent('Active run IDphase-3ak-run')
-      expect(metadata).toHaveTextContent('Total player count124')
-      expect(metadata).toHaveTextContent('Returned/sample player count2/2')
-      expect(metadata).toHaveTextContent('Completed/persisted event count2')
-      expect(metadata).toHaveTextContent('Ranking snapshot count3')
-      expect(metadata).toHaveTextContent('Race snapshot count4')
-
-      const samples = screen.getByLabelText(`${title} safe sample players`)
-      expect(within(samples).getByRole('link', { name: 'Actual Player A' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/players/P-A/career')
-      expect(within(samples).getByRole('link', { name: 'P-A' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/players/P-A/career')
-      expect(within(samples).getByRole('link', { name: 'EG' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/countries/EG')
-      expect(samples).toHaveTextContent('Age24')
-      expect(samples).toHaveTextContent('Power Rating85')
-      expect(samples).toHaveTextContent('Quality bandelite')
-
-      expect(screen.getByRole('link', { name: 'Open active run players' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/players')
-      expect(screen.getByRole('link', { name: 'Open active run countries' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/countries')
-      expect(screen.getByRole('link', { name: 'Open active run rankings' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/rankings')
-      expect(screen.getByRole('link', { name: 'Open active run tournaments' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/tournaments')
-      expect(screen.getByRole('link', { name: 'Open Viewer search' })).toHaveAttribute('href', '/viewer/search')
-      expect(screen.getByRole('link', { name: 'Open run browser' })).toHaveAttribute('href', '/viewer/runs')
-      expect(document.body).not.toHaveTextContent(/source_type|origin_source_type|override_id|origin_override_id|raw_secret|hidden event payload|hidden ranking payload|hidden race payload/i)
-      expect(document.body).not.toHaveTextContent(/Player Directory Row|Active status value|Retired status value|Prospect score|Form score value|Player bio|Awards list|Storyline card|Fake player list/i)
-      expectNoForbiddenViewerActions()
+  it('renders Saved Players subpages without active run data', async () => {
+    for (const [route, title] of playerDirectories) {
+      await expectNoRunPage(route, title, 'Select a Product Run first.')
     }
   })
 
+  it('shows only verified Saved player rows, status cohorts and safe links on Players subpages', async () => {
+    const roster = publicRoster('phase-3ak-run', [
+      publicPlayer('P-A', 'Actual Player A', 'EGY', 24, 85),
+      { ...publicPlayer('P-B', 'Actual Player B', 'NZL', 29, 75), status: 'retired' }
+    ])
+    await rejectLegacyPlayerData(roster)
+    for (const [route, title, table, ids] of playerDirectories) {
+      prepareViewerPage('phase-3ak-run')
+      api.getViewerPlayers.mockResolvedValue(roster)
+      renderAppAt(route)
+      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+      checkDirectoryRows(await screen.findByRole('table', { name: table }), ids)
+      expect(screen.getByText('phase-3ak-run-official')).toBeInTheDocument()
+      expect(screen.getByText('Total players').parentElement).toHaveTextContent('Total players2')
+      expect(screen.getByText('29 · W1')).toBeInTheDocument()
+      const categories = within(screen.getByRole('navigation', { name: 'Player categories' }))
+      expect(categories.getByRole('link', { current: 'page' })).toHaveAttribute('href', route)
+      expect(screen.getByRole('link', { name: 'Open selected Run directory' })).toHaveAttribute('href', '/viewer/runs/phase-3ak-run/players')
+      expect(api.getViewerPlayers).toHaveBeenCalledWith('phase-3ak-run')
+      expectPublicPlayerDataOnly()
+    }
+  })
 
   it('renders conservative Country Ranking without active run data', async () => {
     clearTestActiveRun()
@@ -2103,29 +2515,11 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expectNoForbiddenViewerActions()
   })
 
-  it('renders conservative deferred Countries subpages without active run data', async () => {
-    const routes = [
-      ['/viewer/countries/all', 'All Countries'],
-      ['/viewer/countries/hosting', 'Hosting Nations'],
-      ['/viewer/countries/talent-pipeline', 'Talent Pipeline'],
-      ['/viewer/countries/records', 'Country Records']
-    ] as const
-
-    for (const [route, title] of routes) {
-      cleanup()
-      resetApiMocks()
-      clearTestActiveRun()
-      renderAppAt(route)
-
-      expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
-      expect(screen.getByText('No data is available for this run yet.')).toBeInTheDocument()
-      expect(api.listRunNations).not.toHaveBeenCalled()
-      expect(api.getRunStatusSummary).not.toHaveBeenCalled()
-      expect(api.listEvents).not.toHaveBeenCalled()
-      expect(api.listRankingSnapshots).not.toHaveBeenCalled()
-      expect(api.listRaceSnapshots).not.toHaveBeenCalled()
-      expectNoForbiddenViewerActions()
-    }
+  it('renders Countries subpages without active run data', async () => {
+    await expectNoRunPage('/viewer/countries/all', 'All Countries', 'Select a Product Run first.')
+    await expectNoRunPage('/viewer/countries/hosting', 'Hosting Nations', 'No Product Run is selected.')
+    await expectNoRunPage('/viewer/countries/talent-pipeline', 'Talent Pipeline', 'No data is available for this run yet.')
+    await expectNoRunPage('/viewer/countries/records', 'Country Records', 'No data is available for this run yet.')
   })
 
   it('shows active-run metadata, safe links, samples, and deferred copy on Country Ranking', async () => {
@@ -2226,88 +2620,25 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
   })
 
   it('shows active-run metadata, safe links, samples, and route-specific deferred copy on Countries subpages', async () => {
+    await checkSavedCountries()
+    await checkHostingNations()
     const routes = [
-      ['/viewer/countries/all', 'All Countries', 'No full country directory is shown until a real country directory read model exists.'],
-      ['/viewer/countries/hosting', 'Hosting Nations', 'No hosting nation table is shown until a real hosting read model exists.'],
       ['/viewer/countries/talent-pipeline', 'Talent Pipeline', 'No talent pipeline table is shown until a real country talent read model exists.'],
       ['/viewer/countries/records', 'Country Records', 'No country records table is shown until a real country records read model exists.']
     ] as const
 
     for (const [route, title, deferredCopy] of routes) {
-      cleanup()
-      resetApiMocks()
+      prepareViewerPage()
       setTestActiveRun('phase-3al-run')
-      api.listRunNations.mockResolvedValue({
-        run_id: 'phase-3al-run',
-        total: 64,
-        limit: 50,
-        offset: 0,
-        nations: [
-          {
-            country_code: 'EG',
-            country_name: 'Egypt',
-            total_players: 18,
-            average_overall: 82.5,
-            average_age: 26.4,
-            top_band_count: 5,
-            manual_override_count: 99,
-            planner_generated_count: 88,
-            rollover_carried_count: 77,
-            top_player_id: 'ALI-1',
-            top_player_name: 'Ali Farag',
-            top_player_overall: 94
-          },
-          {
-            country_code: 'NZ',
-            country_name: 'New Zealand',
-            total_players: 6,
-            average_overall: 76.25,
-            average_age: 29.1,
-            top_band_count: 1,
-            manual_override_count: 0,
-            planner_generated_count: 6,
-            rollover_carried_count: 0,
-            top_player_id: null,
-            top_player_name: 'Known Top Name',
-            top_player_overall: 88
-          }
-        ]
-      })
-      api.getRunStatusSummary.mockResolvedValue({
-        run_id: 'phase-3al-run',
-        season: 2035,
-        seed: 44,
-        progress: { next_event_index: 2, total_events: 5, completed_event_count: 2 },
-        finals: { qualification_available: false, result_available: false },
-        rollover: null,
-        source: { source_type: 'fresh_seed', parent_run_id: null },
-        lineage: { child_run_count: 0 },
-        history_counts: { events: 2, ranking_snapshots: 3, race_snapshots: 4 }
-      })
-      api.listEvents.mockResolvedValue({
-        run_id: 'phase-3al-run',
-        events: [
-          { event_sequence: 1, event_id: 'EVENT-A', season: 2035, week: 2, template_id: 'TEMP-A', tournament_result: { raw_secret: 'hidden event payload' } },
-          { event_sequence: 2, event_id: 'EVENT-B', season: 2035, week: 4, template_id: 'TEMP-B', tournament_result: { raw_secret: 'hidden event payload' } }
-        ]
-      })
-      api.listRankingSnapshots.mockResolvedValue({ run_id: 'phase-3al-run', snapshots: [
-        { snapshot_sequence: 1, snapshot_kind: 'ranking', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden ranking payload' } },
-        { snapshot_sequence: 2, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } },
-        { snapshot_sequence: 3, snapshot_kind: 'ranking', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden ranking payload' } }
-      ] })
-      api.listRaceSnapshots.mockResolvedValue({ run_id: 'phase-3al-run', snapshots: [
-        { snapshot_sequence: 4, snapshot_kind: 'race', source_event_id: 'EVENT-A', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 5, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 6, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } },
-        { snapshot_sequence: 7, snapshot_kind: 'race', source_event_id: 'EVENT-B', payload: { raw_secret: 'hidden race payload' } }
-      ] })
+      mockDeferredNations()
+      mockDeferredHistory()
 
       renderAppAt(route)
 
       expect(await screen.findByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
       expect(screen.getByText(deferredCopy)).toBeInTheDocument()
-      const metadata = await screen.findByLabelText(`${title} source metadata`)
+      await waitFor(() => expect(screen.getByLabelText(`${title} source metadata`)).not.toHaveTextContent('Loading'))
+      const metadata = screen.getByLabelText(`${title} source metadata`)
       expect(metadata).toHaveTextContent('Active run IDphase-3al-run')
       expect(metadata).toHaveTextContent('Total country/nation count64')
       expect(metadata).toHaveTextContent('Returned/sample country count2/2')
@@ -2330,7 +2661,7 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
       expect(screen.getByRole('link', { name: 'Open active run tournaments' })).toHaveAttribute('href', '/viewer/runs/phase-3al-run/tournaments')
       expect(screen.getByRole('link', { name: 'Open Viewer search' })).toHaveAttribute('href', '/viewer/search')
       expect(screen.getByRole('link', { name: 'Open run browser' })).toHaveAttribute('href', '/viewer/runs')
-      expect(api.listRunNations).toHaveBeenCalledWith('phase-3al-run', { limit: 50, offset: 0 })
+      expectDeferredCountryReads()
       expect(document.body).not.toHaveTextContent(/manual_override_count|planner_generated_count|rollover_carried_count|raw_secret|hidden event payload|hidden ranking payload|hidden race payload/i)
       expect(document.body).not.toHaveTextContent(/Fake country ranking|Hosting record row|Talent pipeline rank|Medal table|Award winner|Country record value|Storyline card/i)
       expectNoForbiddenViewerActions()
@@ -2343,5 +2674,84 @@ describe('Viewer Phase 1B/1C/1D routes and safety', () => {
     expect(screen.getByRole('navigation', { name: 'Global Admin navigation' })).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Global Admin navigation' })).getByRole('link', { name: 'Packages' })).toHaveAttribute('href', '/admin/packages')
     expect(screen.queryByTestId('viewer-primary-nav')).not.toBeInTheDocument()
+  })
+
+  it('reads Predictor inputs from the SimulationRun and opens the selected Product Run profile', async () => {
+    const simulation = 'phase-3ac-run'
+    for (const mode of ['sample', 'pair'] as const) {
+      prepareSplitProfile(simulation, 'P1')
+      mockPredictorPlayers(mode)
+      const route = mode === 'pair' ? '/viewer/predictions?playerA=P1&playerB=P2' : '/viewer/predictions'
+      renderAppAt(route, true)
+      const player = await screen.findByRole('link', { name: 'Player One' })
+      expect(api.listRunPlayers.mock.calls).toEqual([[simulation, { limit: 50, offset: 0 }]])
+      expect(api.getRunPlayerDetail).toHaveBeenCalledTimes(mode === 'pair' ? 2 : 0)
+      if (mode === 'pair') {
+        expect(api.getRunPlayerDetail).toHaveBeenCalledWith(simulation, 'P1')
+        expect(api.getRunPlayerDetail).toHaveBeenCalledWith(simulation, 'P2')
+      }
+      expectNoPublicDirectoryOrEventReads()
+      expectSelectedContext(simulation)
+      await userEvent.setup().click(player)
+      await expectSelectedProfile(simulation, 'P1')
+      expect(api.getRunPlayerDetail).toHaveBeenCalledTimes(mode === 'pair' ? 2 : 0)
+    }
+  })
+
+  it('keeps the deferred Countries GETs on the SimulationRun and opens the selected Product Run profile', async () => {
+    const simulation = 'phase-3al-run'
+    for (const title of ['Talent Pipeline', 'Country Records']) {
+      prepareSplitProfile(simulation, 'ALI-1')
+      mockDeferredNations()
+      mockDeferredHistory(true)
+      renderAppAt(title === 'Talent Pipeline' ? '/viewer/countries/talent-pipeline' : '/viewer/countries/records', true)
+      await waitFor(() => {
+        const panel = screen.getByLabelText(`${title} source metadata`)
+        expect(panel).toHaveTextContent('Completed/persisted event count2')
+        expect(panel).toHaveTextContent('Ranking snapshot count3')
+        expect(panel).toHaveTextContent('Race snapshot count4')
+      })
+      const directory = await screen.findByLabelText(`${title} safe sample countries`)
+      expectDeferredCountryReads()
+      expectNoPublicDirectoryOrEventReads()
+      expectSelectedContext(simulation)
+      await userEvent.setup().click(within(directory).getByRole('link', { name: 'Ali Farag' }))
+      await expectSelectedProfile(simulation, 'ALI-1')
+      expectDeferredCountryReads()
+      expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+    }
+  })
+
+  it('restores a matching legacy profile URL on Product Run 404 with its query and fragment intact', async () => {
+    prepareSplitProfile('active-legacy', 'P1')
+    const suffix = '?origin=search%20results#identity'
+    renderAppAt('/viewer/runs/active-legacy/players/P1/career' + suffix, true)
+    await expectSelectedProfile('active-legacy', 'P1', suffix)
+    expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('active-legacy')
+    expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+    expectNoLegacyFallback()
+  })
+
+  it('refuses the legacy redirect for an unrelated 404 or an incoherent Product Run', async () => {
+    for (const [requested, status, message] of [
+      ['other-legacy', 404, 'Product Run not found'],
+      ['active-legacy', 409, 'Official Viewer Branch is incoherent']
+    ] as const) {
+      prepareSplitProfile('active-legacy', 'P1', status)
+      const path = `/viewer/runs/${requested}/players/P1/career`
+      renderAppAt(path, true)
+      expect(await screen.findByRole('heading', { name: message })).toBeInTheDocument()
+      expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith(requested)
+      expect(screen.getByTestId('viewer-test-url').textContent).toBe(path)
+      expectSelectedContext('active-legacy')
+      const back = screen.getByRole('link', { name: 'Return to Product Runs' })
+      expect(back).toHaveAttribute('href', '/viewer/runs')
+      await userEvent.setup().click(back)
+      expect(await screen.findByRole('heading', { name: 'Run Browser', level: 2 })).toBeInTheDocument()
+      expectNoPublicDirectoryOrEventReads()
+      expect(api.getRunPlayerDetail).not.toHaveBeenCalled()
+      expectSelectedContext('active-legacy')
+      expectNoForbiddenViewerActions()
+    }
   })
 })

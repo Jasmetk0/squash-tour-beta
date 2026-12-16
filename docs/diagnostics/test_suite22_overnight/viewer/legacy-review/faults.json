@@ -1,0 +1,1145 @@
+{
+  "pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+  "prior": "22785482a70958adf64709bb8c8575b12f3869be",
+  "source_web_trees": {
+    "6034281d4f96abd309cdf533faabf92d23313bed": "2d40e2c118fd5b0b543637f3731667ee00c0a8b9",
+    "22785482a70958adf64709bb8c8575b12f3869be": "17113025c0a0db6e5334fe968b68e5dabce2fe41"
+  },
+  "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+  "runner_sha256": "8ce2300140f8fa67e4ac13954fd92da2890006e0dd43d7d11c9509b565f754ef",
+  "scope": "One disposable Git clone in sparse mode with only tracked web/ and the root ignore rules. Full Git IDs identify parents. Each active web/ entry is present. Fresh locked npm install in the clone. Each Vitest process has distinct output, one worker and the same CPU setting. Each fault group is simultaneous. A filtered result establishes nothing about the unselected cases.",
+  "groups": {
+    "original": {
+      "changes": [
+        {
+          "ordinal": 36,
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            180
+          ],
+          "mutation": "Accept inconsistent country/roster data after the shape check."
+        },
+        {
+          "ordinal": 37,
+          "path": "web/src/pages/viewer/viewerHomePublicSources.ts",
+          "lines": [
+            44
+          ],
+          "mutation": "Ignore mismatch between declared tournament count and actual history."
+        },
+        {
+          "ordinal": 77,
+          "path": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+          "lines": [
+            105
+          ],
+          "mutation": "Read the No. 1 detail before explicit verification."
+        },
+        {
+          "ordinal": 79,
+          "path": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+          "lines": [
+            104
+          ],
+          "mutation": "Mix retired and active players on the filtered directory."
+        }
+      ],
+      "file_sha256": {
+        "web/src/pages/viewer/explore/ViewerSearchPage.tsx": {
+          "clean": "ec797a215b9c228875c509f6a829f99f758cb0ebe69a67f80ad33f7f52a3cf17",
+          "changed": "e4fa11a6a2cdeff544fb237173329a4c6bf70f39f3f22adec6b28794d2fea8ea"
+        },
+        "web/src/pages/viewer/viewerHomePublicSources.ts": {
+          "clean": "6a220ad62096d43cef62eb06faf9e568addfbacc43cc3606ba3e93eb1a2eec90",
+          "changed": "465d05280cf17b5efada2f805217511caf5004603277bcbd0a28b1ba424b4620"
+        },
+        "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx": {
+          "clean": "9db28200f5217dbca1bf33ce0db6f2bf2e6c5d56e83d0fba0ead018ecf7b71f2",
+          "changed": "3657f54539729143e7a578563a38f7066a153e5d3a871d62b5179ad3fe710372"
+        },
+        "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx": {
+          "clean": "161cb7a134a5b3584615da135706f9f03968c0fdb0c772eeea3325759f4935a5",
+          "changed": "a0cdb7ef950d81c8ae985581661148eec519a63299d55e202def273adb2233f3"
+        }
+      }
+    },
+    "boundaries": {
+      "changes": [
+        {
+          "ordinal": 56,
+          "path": "web/src/pages/viewer/people/ViewerCountriesPage.tsx",
+          "lines": [
+            44
+          ],
+          "mutation": "Accept a nonempty top name without an ID in the Countries hub."
+        },
+        {
+          "ordinal": 79,
+          "path": "web/src/pages/viewer/people/viewerPlayerDirectory.ts",
+          "lines": [
+            47,
+            48
+          ],
+          "mutation": "Ignore only quality_band in the exact-key and allowlist checks."
+        },
+        {
+          "ordinal": 83,
+          "path": "web/src/pages/viewer/people/viewerSavedCountries.ts",
+          "lines": [
+            47
+          ],
+          "mutation": "Accept a nonempty top name without an ID in the Saved directory."
+        },
+        {
+          "ordinal": 85,
+          "path": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx",
+          "lines": [
+            11,
+            114,
+            142
+          ],
+          "mutation": "Request Predictor discovery from Product Run instead of SimulationRun, leaving the mock response unchanged."
+        },
+        {
+          "ordinal": 86,
+          "path": "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx",
+          "lines": [
+            18,
+            39,
+            55
+          ],
+          "mutation": "Request the event listing from Product Run instead of SimulationRun, leaving the mock response unchanged."
+        },
+        {
+          "ordinal": 87,
+          "path": "web/src/viewer/ViewerProductRunRouteContext.tsx",
+          "lines": [
+            66
+          ],
+          "mutation": "Drop the original fragment during 404 recovery."
+        },
+        {
+          "ordinal": 88,
+          "path": "web/src/viewer/ViewerProductRunRouteContext.tsx",
+          "lines": [
+            60
+          ],
+          "mutation": "Also redirect an incoherent Product Run on a matching legacy path."
+        }
+      ],
+      "file_sha256": {
+        "web/src/pages/viewer/people/ViewerCountriesPage.tsx": {
+          "clean": "46c4d702088bab28168215a61e393078153d8071fb1ed3123497419b4a26a1e1",
+          "changed": "0458b4dbe0a5360928ead080cbb3817f7f70f492975347ffc315f562ff11ec79"
+        },
+        "web/src/pages/viewer/people/viewerPlayerDirectory.ts": {
+          "clean": "79f6be3ec98cc174a33fb46578d7039a9cb110a1d7dd2f06ae2e4c1c7ba47090",
+          "changed": "9a30a09368a956b6ade2df84955b5495a5cf7eec2d77abd18fb23176bc7ebf27"
+        },
+        "web/src/pages/viewer/people/viewerSavedCountries.ts": {
+          "clean": "5b92541efb89a3fe1d1dada72dc5a18a5d5256609b5ea4905213c1ddb164f730",
+          "changed": "26454a72850fc2b17991df6dc482c76c67e77139151150aaa546232956af7200"
+        },
+        "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx": {
+          "clean": "922234bd6cd9559e7dc42fe897463728f941a601a5e323e3cf0c5cc03604ae57",
+          "changed": "6e3f8a8d56f7eed7feea51bcb8d16dcaef0326dcf4be60334103b2138c7cb6a8"
+        },
+        "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx": {
+          "clean": "25cb54f3d839ba0eba375ad9c440b152cbeda36617b7354aaa7b10c164e5553f",
+          "changed": "41589a365c713ffcaeeec528fc78337a321d1a1ef3a7bd56215ef3f1477cdc75"
+        },
+        "web/src/viewer/ViewerProductRunRouteContext.tsx": {
+          "clean": "abbec9fb1a2481e301b4351db0b0ba56d2b1fce4d9c5c89b9be00c7b26d1ef0a",
+          "changed": "7c947238f1ed78746374b949404a2223bae3b5725faf9cc0ecb3de75a3c67044"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "stage": "control",
+      "key": "viewer-v2-control-6034281d4fa",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "declared": 88,
+      "unselected": 72,
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 352.068
+        },
+        {
+          "ordinal": 28,
+          "status": "passed",
+          "duration_ms": 444.473
+        },
+        {
+          "ordinal": 29,
+          "status": "passed",
+          "duration_ms": 408.842
+        },
+        {
+          "ordinal": 33,
+          "status": "passed",
+          "duration_ms": 258.248
+        },
+        {
+          "ordinal": 36,
+          "status": "passed",
+          "duration_ms": 937.658
+        },
+        {
+          "ordinal": 37,
+          "status": "passed",
+          "duration_ms": 1068.372
+        },
+        {
+          "ordinal": 56,
+          "status": "passed",
+          "duration_ms": 431.014
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 285.424
+        },
+        {
+          "ordinal": 77,
+          "status": "passed",
+          "duration_ms": 570.866
+        },
+        {
+          "ordinal": 78,
+          "status": "passed",
+          "duration_ms": 352.408
+        },
+        {
+          "ordinal": 79,
+          "status": "passed",
+          "duration_ms": 1103.215
+        },
+        {
+          "ordinal": 83,
+          "status": "passed",
+          "duration_ms": 1006.077
+        },
+        {
+          "ordinal": 85,
+          "status": "passed",
+          "duration_ms": 602.287
+        },
+        {
+          "ordinal": 86,
+          "status": "passed",
+          "duration_ms": 451.001
+        },
+        {
+          "ordinal": 87,
+          "status": "passed",
+          "duration_ms": 179.67
+        },
+        {
+          "ordinal": 88,
+          "status": "passed",
+          "duration_ms": 356.032
+        }
+      ],
+      "vitest_json_sha256": "3f4d67e504abefe74e5eb1bcfc6618871b0177fd74f71b68df304d6580c9b091",
+      "id_file_sha256": "14df64c4f5aa0dc135d5aaa52352205ead1c886cb68c8884c0687f0fd145f495",
+      "expected_faults": [],
+      "actual_failures": [],
+      "process": {
+        "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+        "tree": "200897deab8101594eb651264e041294ad3597c3",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:51:48.443874+00:00",
+        "completed": "2026-12-15T01:52:12.852376+00:00",
+        "wall_s": 24.407987598999625,
+        "user_s": 16.198179,
+        "sys_s": 1.708821,
+        "rss_kib": 423356,
+        "inblock": 0,
+        "oublock": 47792,
+        "returncode": 0
+      }
+    },
+    {
+      "stage": "original",
+      "key": "viewer-v2-original-6034281d4fa",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "declared": 88,
+      "unselected": 72,
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 476.754
+        },
+        {
+          "ordinal": 28,
+          "status": "passed",
+          "duration_ms": 423.929
+        },
+        {
+          "ordinal": 29,
+          "status": "passed",
+          "duration_ms": 562.48
+        },
+        {
+          "ordinal": 33,
+          "status": "passed",
+          "duration_ms": 245.719
+        },
+        {
+          "ordinal": 36,
+          "status": "failed",
+          "duration_ms": 1469.495,
+          "locations": [
+            1648
+          ],
+          "headline": "Error: Unable to find role=\"alert\""
+        },
+        {
+          "ordinal": 37,
+          "status": "failed",
+          "duration_ms": 1114.055,
+          "locations": [
+            1756
+          ],
+          "headline": "Error: Unable to find an element with the text: /Saved Viewer Branch or public histories do not agree/. This could be because the text is broken up by multiple elements. In this case, you can pro"
+        },
+        {
+          "ordinal": 56,
+          "status": "passed",
+          "duration_ms": 477.787
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 569.924
+        },
+        {
+          "ordinal": 77,
+          "status": "failed",
+          "duration_ms": 651.676,
+          "locations": [
+            2466
+          ],
+          "headline": "AssertionError: expected \"getViewerOfficialRankingHistoryDetail\" to not be called at all, but actually been called 1 times"
+        },
+        {
+          "ordinal": 78,
+          "status": "passed",
+          "duration_ms": 189.368
+        },
+        {
+          "ordinal": 79,
+          "status": "failed",
+          "duration_ms": 723.457,
+          "locations": [
+            584,
+            2492
+          ],
+          "headline": "AssertionError: expected [ 'P-A', 'P-B' ] to deeply equal [ 'P-A' ]"
+        },
+        {
+          "ordinal": 83,
+          "status": "passed",
+          "duration_ms": 1085.494
+        },
+        {
+          "ordinal": 85,
+          "status": "passed",
+          "duration_ms": 519.318
+        },
+        {
+          "ordinal": 86,
+          "status": "passed",
+          "duration_ms": 464.405
+        },
+        {
+          "ordinal": 87,
+          "status": "passed",
+          "duration_ms": 190.596
+        },
+        {
+          "ordinal": 88,
+          "status": "passed",
+          "duration_ms": 526.069
+        }
+      ],
+      "vitest_json_sha256": "11a306a35b281c192bb0aa0a816a48cc55b3b6adef919d2748f441e173e6cba8",
+      "id_file_sha256": "14df64c4f5aa0dc135d5aaa52352205ead1c886cb68c8884c0687f0fd145f495",
+      "expected_faults": [
+        36,
+        37,
+        77,
+        79
+      ],
+      "actual_failures": [
+        36,
+        37,
+        77,
+        79
+      ],
+      "process": {
+        "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+        "tree": "200897deab8101594eb651264e041294ad3597c3",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:52:13.578395+00:00",
+        "completed": "2026-12-15T01:52:39.092339+00:00",
+        "wall_s": 25.512021536000248,
+        "user_s": 15.968425000000002,
+        "sys_s": 1.7682689999999999,
+        "rss_kib": 423192,
+        "inblock": 0,
+        "oublock": 48200,
+        "returncode": 1
+      }
+    },
+    {
+      "stage": "boundaries",
+      "key": "viewer-v2-boundaries-6034281d4fa",
+      "module_sha256": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+      "declared": 88,
+      "unselected": 72,
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 468.323
+        },
+        {
+          "ordinal": 28,
+          "status": "passed",
+          "duration_ms": 449.831
+        },
+        {
+          "ordinal": 29,
+          "status": "passed",
+          "duration_ms": 423.176
+        },
+        {
+          "ordinal": 33,
+          "status": "passed",
+          "duration_ms": 250.348
+        },
+        {
+          "ordinal": 36,
+          "status": "passed",
+          "duration_ms": 1247.963
+        },
+        {
+          "ordinal": 37,
+          "status": "passed",
+          "duration_ms": 1064.579
+        },
+        {
+          "ordinal": 56,
+          "status": "failed",
+          "duration_ms": 1371.768,
+          "locations": [
+            2090
+          ],
+          "headline": "Error: Unable to find role=\"alert\""
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 355.79
+        },
+        {
+          "ordinal": 77,
+          "status": "passed",
+          "duration_ms": 677.386
+        },
+        {
+          "ordinal": 78,
+          "status": "passed",
+          "duration_ms": 216.11
+        },
+        {
+          "ordinal": 79,
+          "status": "failed",
+          "duration_ms": 1286.679,
+          "locations": [
+            575,
+            2486
+          ],
+          "headline": "Error: Unable to find role=\"alert\""
+        },
+        {
+          "ordinal": 83,
+          "status": "failed",
+          "duration_ms": 1216.774,
+          "locations": [
+            620,
+            2623
+          ],
+          "headline": "Error: Unable to find role=\"alert\""
+        },
+        {
+          "ordinal": 85,
+          "status": "failed",
+          "duration_ms": 255.702,
+          "locations": [
+            2687
+          ],
+          "headline": "AssertionError: expected [ [ 'selected product', …(1) ] ] to deeply equal [ [ 'phase-3ac-run', …(1) ] ]"
+        },
+        {
+          "ordinal": 86,
+          "status": "failed",
+          "duration_ms": 80.511,
+          "locations": [
+            746,
+            2715
+          ],
+          "headline": "AssertionError: expected [ [ 'selected product' ] ] to deeply equal [ [ 'phase-3al-run' ] ]"
+        },
+        {
+          "ordinal": 87,
+          "status": "failed",
+          "duration_ms": 129.024,
+          "locations": [
+            821,
+            2729
+          ],
+          "headline": "AssertionError: expected '/viewer/runs/selected%20product/playe…' to be '/viewer/runs/selected%20product/playe…' // Object.is equality"
+        },
+        {
+          "ordinal": 88,
+          "status": "failed",
+          "duration_ms": 1398.481,
+          "locations": [
+            2750
+          ],
+          "headline": "Error: Unable to find role=\"heading\" and name \"Run Browser\""
+        }
+      ],
+      "vitest_json_sha256": "254dcdec9618a858029cf4072db7230cdfdb7d2a9b29c4a3ffd270177aabd41a",
+      "id_file_sha256": "14df64c4f5aa0dc135d5aaa52352205ead1c886cb68c8884c0687f0fd145f495",
+      "expected_faults": [
+        56,
+        79,
+        83,
+        85,
+        86,
+        87,
+        88
+      ],
+      "actual_failures": [
+        56,
+        79,
+        83,
+        85,
+        86,
+        87,
+        88
+      ],
+      "process": {
+        "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+        "tree": "200897deab8101594eb651264e041294ad3597c3",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:52:39.547974+00:00",
+        "completed": "2026-12-15T01:53:08.492629+00:00",
+        "wall_s": 28.944360145000246,
+        "user_s": 17.204696,
+        "sys_s": 1.6183539999999998,
+        "rss_kib": 412748,
+        "inblock": 0,
+        "oublock": 47928,
+        "returncode": 1
+      }
+    },
+    {
+      "stage": "routes",
+      "key": "viewer-v2-routes-6034281d4fa",
+      "module_sha256": "6ad919d4573f5c7a217f8c4339c3b37292b8e9881c0634431b960ef584050f85",
+      "declared": 91,
+      "unselected": 88,
+      "rows": [
+        {
+          "ordinal": 89,
+          "status": "failed",
+          "duration_ms": 682.08,
+          "locations": [
+            2786
+          ],
+          "observed": {
+            "emitted": "/viewer/runs/phase-3ac-run/players/P1/career",
+            "location": "/viewer/runs/phase-3ac-run/players/P1/career",
+            "product": "phase-3ac-run",
+            "simulation": "other simulation",
+            "rosterRequests": [
+              [
+                "phase-3ac-run"
+              ]
+            ],
+            "profile": "Other Product player"
+          }
+        },
+        {
+          "ordinal": 90,
+          "status": "failed",
+          "duration_ms": 295.041,
+          "locations": [
+            2811
+          ],
+          "observed": {
+            "emitted": "/viewer/runs/phase-3al-run/countries/EG",
+            "location": "/viewer/runs/phase-3al-run/countries/EG",
+            "product": "phase-3al-run",
+            "result": "Invalid country code.",
+            "rosterRequests": [],
+            "countryRequests": []
+          }
+        },
+        {
+          "ordinal": 91,
+          "status": "failed",
+          "duration_ms": 366.307,
+          "locations": [
+            2856
+          ],
+          "observed": {
+            "withBinding": {
+              "product": "selected product",
+              "simulation": "mapped legacy",
+              "currentSummary": true,
+              "noRun": false,
+              "tournaments": 1,
+              "rankings": 1,
+              "race": 1
+            },
+            "withoutBinding": {
+              "product": "selected product",
+              "simulation": null,
+              "currentSummary": false,
+              "noRun": true,
+              "tournaments": 0,
+              "rankings": 0,
+              "race": 0
+            }
+          }
+        }
+      ],
+      "vitest_json_sha256": "2de6fd9d9954813cd16308f40556bc1c6bead74a88d2d51200d88fb597edd863",
+      "id_file_sha256": "85496ad0fc09a476b555b790cb56f233440af368a3256b62300589d46991e1a4",
+      "expected_faults": [
+        89,
+        90,
+        91
+      ],
+      "actual_failures": [
+        89,
+        90,
+        91
+      ],
+      "process": {
+        "head": "6034281d4f96abd309cdf533faabf92d23313bed",
+        "tree": "200897deab8101594eb651264e041294ad3597c3",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:53:09.033281+00:00",
+        "completed": "2026-12-15T01:53:28.578080+00:00",
+        "wall_s": 19.544458718999977,
+        "user_s": 11.945159,
+        "sys_s": 1.681231,
+        "rss_kib": 420872,
+        "inblock": 0,
+        "oublock": 48024,
+        "returncode": 1
+      }
+    },
+    {
+      "stage": "prior-control",
+      "key": "viewer-v2-prior-control-6034281d4fa",
+      "module_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+      "declared": 84,
+      "unselected": 79,
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 646.586
+        },
+        {
+          "ordinal": 56,
+          "status": "passed",
+          "duration_ms": 422.978
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 687.231
+        },
+        {
+          "ordinal": 79,
+          "status": "passed",
+          "duration_ms": 1217.567
+        },
+        {
+          "ordinal": 83,
+          "status": "passed",
+          "duration_ms": 1399.772
+        }
+      ],
+      "vitest_json_sha256": "ebe74ea442f67af8babe978207c2983b37e71fb593883f52916b2255154c72d9",
+      "id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "expected_faults": [],
+      "actual_failures": [],
+      "process": {
+        "head": "22785482a70958adf64709bb8c8575b12f3869be",
+        "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:53:29.368813+00:00",
+        "completed": "2026-12-15T01:53:50.853562+00:00",
+        "wall_s": 21.48427440000023,
+        "user_s": 13.78641,
+        "sys_s": 1.619543,
+        "rss_kib": 418736,
+        "inblock": 0,
+        "oublock": 47776,
+        "returncode": 0
+      }
+    },
+    {
+      "stage": "prior-boundaries",
+      "key": "viewer-v2-prior-boundaries-6034281d4fa",
+      "module_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+      "declared": 84,
+      "unselected": 79,
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 454.667
+        },
+        {
+          "ordinal": 56,
+          "status": "passed",
+          "duration_ms": 345.621
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 765.47
+        },
+        {
+          "ordinal": 79,
+          "status": "passed",
+          "duration_ms": 1224.573
+        },
+        {
+          "ordinal": 83,
+          "status": "passed",
+          "duration_ms": 1276.238
+        }
+      ],
+      "vitest_json_sha256": "2f901094446e81032b1d75260103d05c75240fd7a6859b038fbd5aa7deab7b5f",
+      "id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "expected_faults": [],
+      "actual_failures": [],
+      "process": {
+        "head": "22785482a70958adf64709bb8c8575b12f3869be",
+        "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:53:51.354114+00:00",
+        "completed": "2026-12-15T01:54:12.777210+00:00",
+        "wall_s": 21.422647939999933,
+        "user_s": 13.712695,
+        "sys_s": 1.688386,
+        "rss_kib": 410324,
+        "inblock": 0,
+        "oublock": 47728,
+        "returncode": 0
+      }
+    }
+  ],
+  "diagnostic_names": {
+    "89": "diagnostic preserves the selected product when the legacy ID also resolves as a Product Run",
+    "90": "diagnostic checks whether the emitted two-letter country URL can open a public country profile",
+    "91": "diagnostic compares Home public reads with and without a mapped legacy ID"
+  },
+  "appended_test_bytes_sha256": "e5112e099198db53d1a9822057efc6c02f2254ec4da876bb7a35e684b420b7a7",
+  "restored_clean": true,
+  "conflict_redirect_observation": {
+    "ordinal": 88,
+    "unexpected_final_url": "/viewer/runs/selected%20product/players/P1/career",
+    "evidence": "The post-click failure message includes the router location. After the 409 redirect guard was removed, the selected profile opened instead of returning to the browser."
+  },
+  "first_review_experiment": {
+    "scope": "Earlier full-clone comparison at the first corrected test pin. The same four source mutations were repeated on the final candidate. The original 642e cases in this earlier comparison were already failing before injection.",
+    "pin": "22785482a70958adf64709bb8c8575b12f3869be",
+    "tree": "0ce08edd1f78c7fc2bd420b1842a0b3e949079dc",
+    "test_source_sha256": "c3b6645ec140beb14426dcbaf263c7a7b1a3cd5816fd86c8f6432e6ea53747f0",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "healthy": {
+      "key": "viewer-probe-control-22785482a7a",
+      "vitest_json_sha256": "eb0594c68cbd64c7461a1d9fd4c07e64713807a544344d0dc911be5241e4e1f0",
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 725.189
+        },
+        {
+          "ordinal": 33,
+          "status": "passed",
+          "duration_ms": 282.739
+        },
+        {
+          "ordinal": 36,
+          "status": "passed",
+          "duration_ms": 1105.649
+        },
+        {
+          "ordinal": 37,
+          "status": "passed",
+          "duration_ms": 1093.119
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 648.63
+        },
+        {
+          "ordinal": 77,
+          "status": "passed",
+          "duration_ms": 869.335
+        },
+        {
+          "ordinal": 78,
+          "status": "passed",
+          "duration_ms": 284.225
+        },
+        {
+          "ordinal": 79,
+          "status": "passed",
+          "duration_ms": 886.515
+        }
+      ],
+      "runner": {
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:22:50.608322+00:00",
+        "completed": "2026-12-15T01:23:13.661854+00:00",
+        "wall_s": 23.0532637660001,
+        "user_s": 14.678328,
+        "sys_s": 1.88713,
+        "rss_kib": 411352,
+        "inblock": 8,
+        "oublock": 47872,
+        "returncode": 0
+      },
+      "ordered_id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "declared_cases": 84,
+      "selected_ordinals": [
+        13,
+        33,
+        36,
+        37,
+        76,
+        77,
+        78,
+        79
+      ],
+      "unselected_count": 76
+    },
+    "faults": [
+      {
+        "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+        "line": 180,
+        "healthy_sha256": "ec797a215b9c228875c509f6a829f99f758cb0ebe69a67f80ad33f7f52a3cf17",
+        "changed_sha256": "e4fa11a6a2cdeff544fb237173329a4c6bf70f39f3f22adec6b28794d2fea8ea",
+        "mutation": "Accept inconsistent country/roster data after the shape check.",
+        "expected_failure": 36
+      },
+      {
+        "path": "web/src/pages/viewer/viewerHomePublicSources.ts",
+        "line": 44,
+        "healthy_sha256": "6a220ad62096d43cef62eb06faf9e568addfbacc43cc3606ba3e93eb1a2eec90",
+        "changed_sha256": "465d05280cf17b5efada2f805217511caf5004603277bcbd0a28b1ba424b4620",
+        "mutation": "Ignore mismatch between declared tournament count and actual history.",
+        "expected_failure": 37
+      },
+      {
+        "path": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+        "line": 105,
+        "healthy_sha256": "9db28200f5217dbca1bf33ce0db6f2bf2e6c5d56e83d0fba0ead018ecf7b71f2",
+        "changed_sha256": "3657f54539729143e7a578563a38f7066a153e5d3a871d62b5179ad3fe710372",
+        "mutation": "Read the No. 1 detail before explicit verification.",
+        "expected_failure": 77
+      },
+      {
+        "path": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+        "line": 104,
+        "healthy_sha256": "161cb7a134a5b3584615da135706f9f03968c0fdb0c772eeea3325759f4935a5",
+        "changed_sha256": "a0cdb7ef950d81c8ae985581661148eec519a63299d55e202def273adb2233f3",
+        "mutation": "Mix retired and active players on the filtered directory.",
+        "expected_failure": 79
+      }
+    ],
+    "isolated": {
+      "key": "viewer-probe-isolated-22785482a7a",
+      "vitest_json_sha256": "b86c2f2e09157bdfdd45923bcf4d199c818df50bdf977eee22a13e898b11a762",
+      "rows": [
+        {
+          "ordinal": 13,
+          "status": "passed",
+          "duration_ms": 422.685
+        },
+        {
+          "ordinal": 33,
+          "status": "passed",
+          "duration_ms": 313.004
+        },
+        {
+          "ordinal": 36,
+          "status": "failed",
+          "duration_ms": 1471.924,
+          "headline": "Error: Unable to find role=\"alert\"",
+          "locations": [
+            1514
+          ]
+        },
+        {
+          "ordinal": 37,
+          "status": "failed",
+          "duration_ms": 1132.254,
+          "headline": "Error: Unable to find an element with the text: /Saved Viewer Branch or public histories do not agree/. This could be because the text is broken up by multiple elements. In this case, you can provide ",
+          "locations": [
+            1620
+          ]
+        },
+        {
+          "ordinal": 76,
+          "status": "passed",
+          "duration_ms": 653.746
+        },
+        {
+          "ordinal": 77,
+          "status": "failed",
+          "duration_ms": 809.694,
+          "headline": "AssertionError: expected \"getViewerOfficialRankingHistoryDetail\" to not be called at all, but actually been called 1 times",
+          "locations": [
+            2311
+          ]
+        },
+        {
+          "ordinal": 78,
+          "status": "passed",
+          "duration_ms": 224.046
+        },
+        {
+          "ordinal": 79,
+          "status": "failed",
+          "duration_ms": 768.953,
+          "headline": "AssertionError: expected [ 'P-A', 'P-B' ] to deeply equal [ 'P-A' ]",
+          "locations": [
+            577,
+            2337
+          ]
+        }
+      ],
+      "runner": {
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:23:14.072092+00:00",
+        "completed": "2026-12-15T01:23:36.972206+00:00",
+        "wall_s": 22.899827174999928,
+        "user_s": 13.952762,
+        "sys_s": 1.698091,
+        "rss_kib": 422248,
+        "inblock": 0,
+        "oublock": 47928,
+        "returncode": 1
+      },
+      "ordered_id_file_sha256": "3a197f8b645a6b41d281a863c323414076bb59552c4457536db9fc43fc1a0849",
+      "declared_cases": 84,
+      "selected_ordinals": [
+        13,
+        33,
+        36,
+        37,
+        76,
+        77,
+        78,
+        79
+      ],
+      "unselected_count": 76
+    },
+    "restored_clean": true,
+    "original": {
+      "pin": "642e209574408af660c8c44713e6e6133812aad9",
+      "key": "viewer-probe-original-22785482a7a",
+      "vitest_json_sha256": "7d07b9ea6ceb2300f7b86327390b3a12c38e605c70dd9414942169132e183c61",
+      "full_unmodified_report_sha256": "591629d40a953ef9a886b28e6a68a4ec3160bbaff6b824ec83fc5ebd7f16abd8",
+      "comparison": [
+        {
+          "ordinal": 13,
+          "status": "failed",
+          "duration_ms": 1158.71,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "Error: Unable to find a label with the text of: Run Browser active run",
+          "locations": [
+            702
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 33,
+          "status": "failed",
+          "duration_ms": 1135.926,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "Error: Unable to find role=\"link\" and name \"Ali Farag\"",
+          "locations": [
+            1089
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 36,
+          "status": "failed",
+          "duration_ms": 166.451,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No Product Run search context is available yet.. This could be because the text is broken up by multiple elements. In thi",
+          "locations": [
+            1125
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 37,
+          "status": "failed",
+          "duration_ms": 1200.67,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "Error: expect(element).toHaveTextContent()",
+          "locations": [
+            1220
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 76,
+          "status": "failed",
+          "duration_ms": 1815.17,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "Error: Unable to find role=\"heading\" and name \"No.1 History\"",
+          "locations": [
+            1912
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 77,
+          "status": "failed",
+          "duration_ms": 1803.376,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "Error: Unable to find role=\"heading\" and name \"No.1 History\"",
+          "locations": [
+            1932
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 78,
+          "status": "failed",
+          "duration_ms": 120.587,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, y",
+          "locations": [
+            1962
+          ],
+          "same_locations": true
+        },
+        {
+          "ordinal": 79,
+          "status": "failed",
+          "duration_ms": 68.658,
+          "same_first_error_as_clean_baseline": true,
+          "headline": "TestingLibraryElementError: Unable to find an element with the text: No full player directory is shown until a real player directory read model exists.. This could be because the text is bro",
+          "locations": [
+            2062
+          ],
+          "same_locations": true
+        }
+      ],
+      "runner": {
+        "node": "v20.20.2",
+        "npm": "10.8.2",
+        "cpu": [
+          1
+        ],
+        "max_workers": 1,
+        "started": "2026-12-15T01:23:38.147676+00:00",
+        "completed": "2026-12-15T01:24:00.789472+00:00",
+        "wall_s": 22.639562338999895,
+        "user_s": 12.309771,
+        "sys_s": 1.059075,
+        "rss_kib": 392956,
+        "inblock": 128,
+        "oublock": 48104,
+        "returncode": 1
+      },
+      "restored_clean": true,
+      "scope": "Same product file hashes and exact injected bytes as the candidate probe. Only the original eight tests selected by their original titles ran in this probe. Each is compared against its ordinal in the complete unmodified 84-case run. The narrower module scope is a limitation.",
+      "ordered_id_file_sha256": "4d3433f4816c0e60273f269a27b471c853b1350a8b6bae802da66a0200ca36fc",
+      "declared_cases": 84,
+      "selected_ordinals": [
+        13,
+        33,
+        36,
+        37,
+        76,
+        77,
+        78,
+        79
+      ],
+      "unselected_count": 76
+    }
+  },
+  "reported_issues": {
+    "89": "Distinct selected Product maps to a SimulationRun ID that also resolves to another Product. Click the selected Predictor player with a valid matching Saved roster on each Product. Compare the selected Product, roster and displayed name.",
+    "90": "Use paired IDs in the legacy Talent Pipeline sample and click the EG country link. Serve matching EGY country and player fixtures if asked. Observe the actual URL and invalid-code response.",
+    "91": "Mount Home twice with one set of verified public histories, identical Saved head and matching Product. Vary only the legacy ID in context and local selection. Each mount waits for selector synchronization. Compare actual GET counts and summary visibility."
+  }
+}

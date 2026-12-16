@@ -1,0 +1,1703 @@
+{
+  "schema": 1,
+  "baseline": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "module": "web/src/App.viewerPhase1A.test.tsx",
+    "sha256": "6d46c5354f2e96fa6eae6bd799e1e6a9887e9bba4b0e692465ad2588496253be",
+    "last_module_revision": "a03e3beebfd7dee23b7e49c311f53ddf5bc8f3d5",
+    "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+  },
+  "initial_report": {
+    "sha256": {
+      "related-test.json": "b9da23b8dca8f08beea49a75f3ebaa7b86771baa81d48e66153ec6659b468e0c",
+      "related-test.log": "ddc0e073278a77bf574d414bd42ae0bc4725071a04a99462d96aa501d53e485f"
+    },
+    "node": "20.20.2",
+    "vitest": "4.1.12",
+    "context": "Contended CPU, unchanged web tree, 84 cases in this file. Assertions matched against the JSON, text reporter and ordered Vitest list. Timing is diagnostic only.",
+    "module_elapsed_ms": 95107.82641601562,
+    "pass": 58,
+    "assertion_failures": 24,
+    "timeouts": 2
+  },
+  "history": {
+    "d5f1332ba7": {
+      "sha": "d5f1332ba73b22dc08830b9bfd2338bddf29dcdb",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): searchable, URL-shareable paged Run Browser in CS/EN"
+    },
+    "b54e4ba5af": {
+      "sha": "b54e4ba5af59b379ec55ce1443de63fea502aeac",
+      "date": "2026-11-22",
+      "topic": "Submit Viewer search queries through the URL with navigation regression tests"
+    },
+    "1c78760330": {
+      "sha": "1c78760330073102ad9700bf322242b297d91336",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): localize Search result shell in CS/EN"
+    },
+    "b4f09b28da": {
+      "sha": "b4f09b28daf75bb700cc9eeb5b34b05ba598883b",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): activate bounded public H2H for Rivalries while preserving deferred global rankings"
+    },
+    "47ea87f889": {
+      "sha": "47ea87f8896e6531cd46b64f65eefa937acb0167",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): H2H from up to eight explicitly selected verified published tournament results"
+    },
+    "ef43b8cf22": {
+      "sha": "ef43b8cf223f94752bf04784245e0d65032f9c50",
+      "date": "2026-11-27",
+      "topic": "feat(viewer): connect verified H2H records to exact match links and expose selected sources"
+    },
+    "e18be1f492": {
+      "sha": "e18be1f492517a3f25bf8fe92f714376287de16a",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): resolve predictor inputs by verified exact active-Run player GETs"
+    },
+    "ff6ba76e58": {
+      "sha": "ff6ba76e58531623cbef32a75b01aeeacac33303",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): audit Match Predictor discovery row integrity"
+    },
+    "53eff95ad3": {
+      "sha": "53eff95ad3a6d486b3ddbdd8ab2ad1d5ea733a5c",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): verify search sources against selected Saved Viewer Branch"
+    },
+    "03fbfd7570": {
+      "sha": "03fbfd7570cc10c693075ebfad539b43ffffe648",
+      "date": "2026-11-27",
+      "topic": "fix(viewer): recover search reads and verify country summaries consistently"
+    },
+    "f3973db1a5": {
+      "sha": "f3973db1a513d1bb8e555b9e5743bb4df4e90a92",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): compare country OVR evidence against roster and render public fields only"
+    },
+    "0748f24162": {
+      "sha": "0748f24162427a2924e1424eabd0c8f177b6c196",
+      "date": "2026-11-27",
+      "topic": "feat(viewer): bound global search result rendering and show saved tournament names"
+    },
+    "ffba055a63": {
+      "sha": "ffba055a6381312420946f22108053e2d521e575",
+      "date": "2026-11-27",
+      "topic": "fix(viewer): search names without accents and preserve exact tournament season and location"
+    },
+    "0c767e668c": {
+      "sha": "0c767e668c278025019b49909f07ac4ecf27609d",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): gate Home previews on one authenticated Saved Viewer Branch"
+    },
+    "da80073c90": {
+      "sha": "da80073c909a65b335759ca5a8913d3fea198955",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): validate public Home preview source agreement"
+    },
+    "b0bff7bdb5": {
+      "sha": "b0bff7bdb5f9e7d3db46f431b0b4f91ec40ea54c",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): enforce canonical Home tournament history projection shape"
+    },
+    "3bde8d5f56": {
+      "sha": "3bde8d5f569685acc61924614383cdd333f2d938",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): verify selected-week Saved Calendar Run and Branch before display"
+    },
+    "03181269ef": {
+      "sha": "03181269efc56da266de596b83486a8989a46f49",
+      "date": "2026-11-27",
+      "topic": "fix(viewer): distinguish saved calendar from historical state and publication chronology"
+    },
+    "a44a874fa2": {
+      "sha": "a44a874fa2d88ee389a7f01ab0b3ac425958978f",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): include multi-week calendar events in selected week"
+    },
+    "695077e003": {
+      "sha": "695077e003e64aac49b3b3ea3b9c412546309a67",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): connect title leader route without changing other deferred stats"
+    },
+    "6a079f7e10": {
+      "sha": "6a079f7e10e22fe78be46430fddd4cf3f5923181",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): route Tournament Stats alongside verified title leaders"
+    },
+    "a9afacc365": {
+      "sha": "a9afacc3653e1ce249c015361296352ebc0a3904",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): activate Country Stats alongside existing verified public statistics"
+    },
+    "a1c4f8f5d2": {
+      "sha": "a1c4f8f5d271ec3815205139a9f41cc86f532414",
+      "date": "2026-11-22",
+      "topic": "fix(viewer): fail closed on foreign or invalid saved country hub payloads"
+    },
+    "0b262f366a": {
+      "sha": "0b262f366a3a7a2e8a0556116900489f53b698b9",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): reject contradictory country OVR summaries"
+    },
+    "b460215979": {
+      "sha": "b460215979d2b17a762939f340d08824929a3a41",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): activate No.1 published history while leaving other rankings deferred"
+    },
+    "af12731c2d": {
+      "sha": "af12731c2d61d5540a62151b6e1d9e8a35f5f2fe",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): browse source-verified published No.1 ranking leaders on demand"
+    },
+    "9ac6f76952": {
+      "sha": "9ac6f76952df529e2cbf1f929d7f88bc8d5f1a50",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): remove Admin-only player sample placeholders for all three Saved directories"
+    },
+    "98afd6da51": {
+      "sha": "98afd6da515270a49cd22849c19ce3cbdcb29c35",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): implement all active retired Saved player directories with verified public GET"
+    },
+    "d4d513901f": {
+      "sha": "d4d513901fbbbfb6bfd8ec4fac39466878fec267",
+      "date": "2026-11-24",
+      "topic": "fix(viewer): show actual player status and scope countries to directory cohort"
+    },
+    "49284b434f": {
+      "sha": "49284b434f99904a0b6f2e6c2dd4025781672fed",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): route All Countries alongside Hosting Nations using Saved public data"
+    },
+    "c9a891b331": {
+      "sha": "c9a891b331b7796b9ddabbfc4e36c23da1523c14",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): route Hosting Nations to verified public Saved calendar"
+    },
+    "d0b12f51a5": {
+      "sha": "d0b12f51a5b0ed5507020f29e6e1f1ea792f9982",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): complete all Saved countries directory with search and verified public metrics"
+    },
+    "e2f5de191b": {
+      "sha": "e2f5de191b73506aa406799ed794ec0001031a69",
+      "date": "2026-11-22",
+      "topic": "feat(viewer): list verified Saved calendar hosting nations without current-run leakage"
+    }
+  },
+  "focused_neighbors": {
+    "ViewerRunBrowserReadModel:128": {
+      "file": "web/src/pages/viewer/ViewerRunBrowserReadModel.test.tsx",
+      "line": 128,
+      "name": "ViewerRunBrowserPage Product Run read model > marks only the active Product Run without mutating storage",
+      "initial_report": "collected_only"
+    },
+    "ViewerRunBrowserReadModel:171": {
+      "file": "web/src/pages/viewer/ViewerRunBrowserReadModel.test.tsx",
+      "line": 171,
+      "name": "ViewerRunBrowserPage Product Run read model > keeps an active Product Run panel even when the run is absent from the list",
+      "initial_report": "collected_only"
+    },
+    "ViewerRunBrowserPage.browse:146": {
+      "file": "web/src/pages/viewer/ViewerRunBrowserPage.browse.test.tsx",
+      "line": 146,
+      "name": "Viewer Run Browser URL browsing (local filtering over mocked GET only) > pages 61 Runs without changing the active Run or fetching new data",
+      "initial_report": "collected_only"
+    },
+    "ViewerTopbar:102": {
+      "file": "web/src/components/ViewerTopbar.test.tsx",
+      "line": 102,
+      "name": "ViewerTopbar > navigates Viewer search submissions to the canonical search route with encoded query text",
+      "initial_report": "collected_only"
+    },
+    "ViewerSearchPage:111": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 111,
+      "name": "Viewer Search submission (mocked GET API) > submits by Enter and button, preserving other parameters and waiting for submission while typing",
+      "initial_report": "passed"
+    },
+    "ViewerSearchPage:163": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 163,
+      "name": "Viewer Search submission (mocked GET API) > keeps the empty context and makes no API calls without a Run, including a localized submission",
+      "initial_report": "passed"
+    },
+    "ViewerH2HSubroutePage:77": {
+      "file": "web/src/pages/viewer/deferred/ViewerH2HSubroutePage.test.tsx",
+      "line": 77,
+      "name": "ViewerH2HSubroutePage canonical people boundary > uses only Product Run canonical metadata including player samples",
+      "initial_report": "passed"
+    },
+    "ViewerSelectedPublishedH2HPage:152": {
+      "file": "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.test.tsx",
+      "line": 152,
+      "name": "real-source-shape, explicitly bounded published tournament H2H (mocked GET) > lists only published events with exact Saved Branch and never prefetches match details",
+      "initial_report": "passed"
+    },
+    "ViewerSelectedPublishedH2HPage:165": {
+      "file": "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.test.tsx",
+      "line": 165,
+      "name": "real-source-shape, explicitly bounded published tournament H2H (mocked GET) > loads only a selected publication after explicit click and derives only exact pair outcomes",
+      "initial_report": "passed"
+    },
+    "ViewerSelectedPublishedH2HPage:283": {
+      "file": "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.test.tsx",
+      "line": 283,
+      "name": "real-source-shape, explicitly bounded published tournament H2H (mocked GET) > does not send any result GET for an invalid or identical player pair",
+      "initial_report": "passed"
+    },
+    "ViewerMatchPredictorPage.exactPlayers:74": {
+      "file": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.exactPlayers.test.tsx",
+      "line": 74,
+      "name": "Viewer Match Predictor: verified exact IDs, no prediction model (mocked GET only) > resolves URL player #900 by exact GET outside the first 50 and displays no invented odds",
+      "initial_report": "passed"
+    },
+    "ViewerMatchPredictorPage.exactPlayers:87": {
+      "file": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.exactPlayers.test.tsx",
+      "line": 87,
+      "name": "Viewer Match Predictor: verified exact IDs, no prediction model (mocked GET only) > withholds detail GETs for same IDs, missing IDs, whitespace or excessive URL IDs",
+      "initial_report": "passed"
+    },
+    "ViewerMatchPredictorPage.exactPlayers:99": {
+      "file": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.exactPlayers.test.tsx",
+      "line": 99,
+      "name": "Viewer Match Predictor: verified exact IDs, no prediction model (mocked GET only) > rejects mismatched player identity or malformed numeric attributes without a false preview",
+      "initial_report": "passed"
+    },
+    "ViewerMatchPredictorPage.exactPlayers:116": {
+      "file": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.exactPlayers.test.tsx",
+      "line": 116,
+      "name": "Viewer Match Predictor: verified exact IDs, no prediction model (mocked GET only) > keeps exact comparison available when the first-50 sample errors or belongs to another Run",
+      "initial_report": "passed"
+    },
+    "ViewerMatchPredictorPage.exactPlayers:185": {
+      "file": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.exactPlayers.test.tsx",
+      "line": 185,
+      "name": "Viewer Match Predictor: verified exact IDs, no prediction model (mocked GET only) > does not issue any GET without an active SimulationRun",
+      "initial_report": "passed"
+    },
+    "ViewerPredictionDeferredPage:29": {
+      "file": "web/src/pages/viewer/deferred/ViewerPredictionDeferredPage.test.tsx",
+      "line": 29,
+      "name": "ViewerPredictionDeferredPage > renders the existing no-active-run empty state without forbidden Viewer actions",
+      "initial_report": "collected_only"
+    },
+    "ViewerSearchPage:236": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 236,
+      "name": "Viewer Search submission (mocked GET API) > withholds all matches if a source names a foreign Branch or inconsistent roster counts",
+      "initial_report": "passed"
+    },
+    "ViewerSearchPage:250": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 250,
+      "name": "Viewer Search submission (mocked GET API) > rejects a country rating summary that contradicts the verified public roster",
+      "initial_report": "passed"
+    },
+    "ViewerSearchPage:355": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 355,
+      "name": "Viewer Search submission (mocked GET API) > matches terms across verified player fields rather than requiring a single combined field",
+      "initial_report": "passed"
+    },
+    "ViewerSearchPage:298": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 298,
+      "name": "Viewer Search submission (mocked GET API) > finds tournaments by host city, retains exact season labels and avoids an ambiguous week-only link",
+      "initial_report": "passed"
+    },
+    "ViewerSearchPage:212": {
+      "file": "web/src/pages/viewer/explore/ViewerSearchPage.test.tsx",
+      "line": 212,
+      "name": "Viewer Search submission (mocked GET API) > localizes a true zero-result search and failed canonical GET without hiding the source error",
+      "initial_report": "passed"
+    },
+    "ViewerHomePage:201": {
+      "file": "web/src/pages/viewer/ViewerHomePage.test.tsx",
+      "line": 201,
+      "name": "ViewerHomePage canonical sources > renders canonical Home summaries for the active Product Run",
+      "initial_report": "collected_only"
+    },
+    "ViewerHomePage:222": {
+      "file": "web/src/pages/viewer/ViewerHomePage.test.tsx",
+      "line": 222,
+      "name": "ViewerHomePage canonical sources > keeps canonical run-scoped links encoded and Viewer-only",
+      "initial_report": "collected_only"
+    },
+    "ViewerHomePage:334": {
+      "file": "web/src/pages/viewer/ViewerHomePage.test.tsx",
+      "line": 334,
+      "name": "ViewerHomePage canonical sources > withholds every Home summary if ranking belongs to a different Viewer Branch",
+      "initial_report": "collected_only"
+    },
+    "ViewerHomePage:349": {
+      "file": "web/src/pages/viewer/ViewerHomePage.test.tsx",
+      "line": 349,
+      "name": "ViewerHomePage canonical sources > rejects forged tournament counts, ranking head and Finals publication index",
+      "initial_report": "collected_only"
+    },
+    "ViewerTourCurrentWeekPage:95": {
+      "file": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.test.tsx",
+      "line": 95,
+      "name": "Viewer Current Week requires exact Saved Run/Branch evidence (mocked GET) > shows only verified Saved events for the selected week with canonical links",
+      "initial_report": "collected_only"
+    },
+    "ViewerTourCurrentWeekPage:107": {
+      "file": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.test.tsx",
+      "line": 107,
+      "name": "Viewer Current Week requires exact Saved Run/Branch evidence (mocked GET) > shows ongoing multi-week calendar events without including past or future events",
+      "initial_report": "collected_only"
+    },
+    "ViewerTourCurrentWeekPage:148": {
+      "file": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.test.tsx",
+      "line": 148,
+      "name": "Viewer Current Week requires exact Saved Run/Branch evidence (mocked GET) > rejects a foreign Branch or corrupt event count instead of rendering its rows",
+      "initial_report": "collected_only"
+    },
+    "ViewerTourCurrentWeekPage:165": {
+      "file": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.test.tsx",
+      "line": 165,
+      "name": "Viewer Current Week requires exact Saved Run/Branch evidence (mocked GET) > distinguishes a real empty selected week from GET failure",
+      "initial_report": "collected_only"
+    },
+    "ViewerPublishedTitleLeadersPage:121": {
+      "file": "web/src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.test.tsx",
+      "line": 121,
+      "name": "Title leaders derived from the verified Saved public tournament history (mocked GET) > does not request public data until a Product Run is selected",
+      "initial_report": "passed"
+    },
+    "ViewerPublishedTitleLeadersPage:140": {
+      "file": "web/src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.test.tsx",
+      "line": 140,
+      "name": "Title leaders derived from the verified Saved public tournament history (mocked GET) > ranks actual published wins, excludes unpublished, and links exact player and latest event IDs",
+      "initial_report": "passed"
+    },
+    "ViewerPublishedTournamentStatsPage:109": {
+      "file": "web/src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.test.tsx",
+      "line": 109,
+      "name": "Tournament Stats from verified Saved public tournament calendar and results (mocked GET) > does not fetch or invent a saved source without a Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerPublishedTournamentStatsPage:127": {
+      "file": "web/src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.test.tsx",
+      "line": 127,
+      "name": "Tournament Stats from verified Saved public tournament calendar and results (mocked GET) > separates scheduled, completed, published, unique winners and hosting countries using exact saved facts",
+      "initial_report": "passed"
+    },
+    "ViewerSavedCountryStatsPage:96": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedCountryStatsPage.test.tsx",
+      "line": 96,
+      "name": "Country Stats from the verified Saved public countries snapshot (mocked GET) > never calls public country GET without an explicitly selected Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerSavedCountryStatsPage:114": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedCountryStatsPage.test.tsx",
+      "line": 114,
+      "name": "Country Stats from the verified Saved public countries snapshot (mocked GET) > uses actual country counts, source-clock, percent of active players, and exact public links",
+      "initial_report": "passed"
+    },
+    "ViewerCountriesPage.sourceGuard:77": {
+      "file": "web/src/pages/viewer/people/ViewerCountriesPage.sourceGuard.test.tsx",
+      "line": 77,
+      "name": "Viewer Country Hub fail-closed public Saved source (mocked GET) > displays validated public country identities and canonical profile links",
+      "initial_report": "passed"
+    },
+    "ViewerCountriesPage.sourceGuard:89": {
+      "file": "web/src/pages/viewer/people/ViewerCountriesPage.sourceGuard.test.tsx",
+      "line": 89,
+      "name": "Viewer Country Hub fail-closed public Saved source (mocked GET) > rejects foreign Branch, inconsistent count and unexpected private fields; explicit GET retry can recover",
+      "initial_report": "passed"
+    },
+    "ViewerCountriesPage.sourceGuard:127": {
+      "file": "web/src/pages/viewer/people/ViewerCountriesPage.sourceGuard.test.tsx",
+      "line": 127,
+      "name": "Viewer Country Hub fail-closed public Saved source (mocked GET) > does not manufacture a sample row from an empty but valid Saved country list",
+      "initial_report": "passed"
+    },
+    "ViewerTopLevelRouteSourceGuard:127": {
+      "file": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "line": 127,
+      "name": "Viewer top-level route source guard > keeps top-level Viewer route registration locked",
+      "initial_report": "collected_only"
+    },
+    "ViewerTopLevelRouteSourceGuard:186": {
+      "file": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "line": 186,
+      "name": "Viewer top-level route source guard > keeps top-level and deferred Viewer sources read-only",
+      "initial_report": "collected_only"
+    },
+    "ViewerRankingDeferredPage:162": {
+      "file": "web/src/pages/viewer/deferred/ViewerRankingDeferredPage.test.tsx",
+      "line": 162,
+      "name": "ViewerRankingDeferredPage canonical sources > renders canonical source metadata and encoded source links",
+      "initial_report": "passed"
+    },
+    "ViewerNo1PublishedHistoryPage:105": {
+      "file": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.test.tsx",
+      "line": 105,
+      "name": "On-demand No. 1 History from individually verified Saved ranking publications (mocked GET) > never queries publication history without an explicitly selected Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerNo1PublishedHistoryPage:123": {
+      "file": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.test.tsx",
+      "line": 123,
+      "name": "On-demand No. 1 History from individually verified Saved ranking publications (mocked GET) > renders real publication metadata but fetches no full ranking details until the user asks",
+      "initial_report": "passed"
+    },
+    "ViewerNo1PublishedHistoryPage:139": {
+      "file": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.test.tsx",
+      "line": 139,
+      "name": "On-demand No. 1 History from individually verified Saved ranking publications (mocked GET) > proves actual No. 1 ID and points from just the requested matching historical snapshot",
+      "initial_report": "passed"
+    },
+    "ViewerNo1PublishedHistoryPage:164": {
+      "file": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.test.tsx",
+      "line": 164,
+      "name": "On-demand No. 1 History from individually verified Saved ranking publications (mocked GET) > rejects a different Branch and an incorrect fingerprint, then GET-only retry succeeds",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:96": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 96,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > never calls public or private player GETs without a selected Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:114": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 114,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > shows the entire all-player Saved roster with correct public metrics and canonical links",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:135": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 135,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > distinguishes active and retired rows in the mixed roster, including English labels",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:163": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 163,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > shows only active players, including Run prospects without pretending they entered the Tour",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:175": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 175,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > shows only retired players and preserves unavailable OVR as unknown",
+      "initial_report": "passed"
+    },
+    "ViewerSavedPlayerDirectoriesPage:215": {
+      "file": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.test.tsx",
+      "line": 215,
+      "name": "All / Active / Retired Player pages from verified public Saved GET > fails closed on wrong Branch, mismatched counts and leaked private attributes until GET recovery",
+      "initial_report": "passed"
+    },
+    "ViewerAllCountriesPage:90": {
+      "file": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.test.tsx",
+      "line": 90,
+      "name": "All Countries from the verified public Saved Viewer Branch (mocked GET) > does not fetch or fabricate a directory without an explicitly selected Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerAllCountriesPage:108": {
+      "file": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.test.tsx",
+      "line": 108,
+      "name": "All Countries from the verified public Saved Viewer Branch (mocked GET) > shows every saved country, exact public counts, null OVR and canonical country/player links",
+      "initial_report": "passed"
+    },
+    "ViewerAllCountriesPage:158": {
+      "file": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.test.tsx",
+      "line": 158,
+      "name": "All Countries from the verified public Saved Viewer Branch (mocked GET) > fails closed on a foreign Branch, duplicate code and private field, then allows explicit GET recovery",
+      "initial_report": "passed"
+    },
+    "ViewerHostingNationsPage:88": {
+      "file": "web/src/pages/viewer/deferred/ViewerHostingNationsPage.test.tsx",
+      "line": 88,
+      "name": "Hosting Nations from verified public Saved calendar (mocked GET) > never fetches without a selected Product Run",
+      "initial_report": "passed"
+    },
+    "ViewerHostingNationsPage:104": {
+      "file": "web/src/pages/viewer/deferred/ViewerHostingNationsPage.test.tsx",
+      "line": 104,
+      "name": "Hosting Nations from verified public Saved calendar (mocked GET) > groups actual calendar events by host country without treating planned tournaments as completed",
+      "initial_report": "passed"
+    },
+    "ViewerHostingNationsPage:151": {
+      "file": "web/src/pages/viewer/deferred/ViewerHostingNationsPage.test.tsx",
+      "line": 151,
+      "name": "Hosting Nations from verified public Saved calendar (mocked GET) > rejects cross-branch, duplicate events and invalid host country, with explicit GET recovery",
+      "initial_report": "passed"
+    }
+  },
+  "failures": [
+    {
+      "ordinal": 13,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active Viewer run status on the Run Browser when local storage is set",
+      "test_location": {
+        "line": 692,
+        "column": 3
+      },
+      "failure_line": 702,
+      "failure_column": 41,
+      "ms": 1861.3650940000007,
+      "message": "TestingLibraryElementError: Unable to find a label with the text of: Run Browser active run",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/ViewerRunBrowserPage.tsx",
+          "lines": [
+            27,
+            140,
+            144,
+            185
+          ]
+        }
+      ],
+      "evolution": [
+        "d5f1332ba7"
+      ],
+      "focused_neighbors": [
+        "ViewerRunBrowserReadModel:128",
+        "ViewerRunBrowserReadModel:171",
+        "ViewerRunBrowserPage.browse:146"
+      ],
+      "finding": "The current localized region is Active run. The old Run Browser active run accessible name is gone.",
+      "required_checks": "Exact active ID in the region, unchanged remembered selection and read-only actions."
+    },
+    {
+      "ordinal": 18,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > navigates the topbar search input to canonical q search results without fake results",
+      "test_location": {
+        "line": 755,
+        "column": 3
+      },
+      "failure_line": 764,
+      "failure_column": 19,
+      "ms": 475.580199,
+      "message": "TestingLibraryElementError: Unable to find a label with the text of: Read-only Viewer search shell",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/components/ViewerTopbar.tsx",
+          "lines": [
+            43,
+            47
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            211,
+            223,
+            278,
+            288
+          ]
+        }
+      ],
+      "evolution": [
+        "b54e4ba5af",
+        "1c78760330"
+      ],
+      "focused_neighbors": [
+        "ViewerTopbar:102",
+        "ViewerSearchPage:111",
+        "ViewerSearchPage:163"
+      ],
+      "finding": "The submitted form has a Viewer search landmark and a Search searchbox. The old read-only shell and no-run message no longer exist.",
+      "required_checks": "Submit through the topbar. Check the URL with and without q, result heading, submitted value, no-Run notice, no fabricated results or reads."
+    },
+    {
+      "ordinal": 19,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > navigates an empty topbar search submit to the search shell without a query string",
+      "test_location": {
+        "line": 769,
+        "column": 3
+      },
+      "failure_line": 778,
+      "failure_column": 19,
+      "ms": 331.0993930000004,
+      "message": "TestingLibraryElementError: Unable to find a label with the text of: Read-only Viewer search shell",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/components/ViewerTopbar.tsx",
+          "lines": [
+            43,
+            47
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            211,
+            223,
+            278,
+            288
+          ]
+        }
+      ],
+      "evolution": [
+        "b54e4ba5af",
+        "1c78760330"
+      ],
+      "focused_neighbors": [
+        "ViewerTopbar:102",
+        "ViewerSearchPage:111",
+        "ViewerSearchPage:163"
+      ],
+      "finding": "The submitted form has a Viewer search landmark and a Search searchbox. The old read-only shell and no-run message no longer exist.",
+      "required_checks": "Submit through the topbar. Check the URL with and without q, result heading, submitted value, no-Run notice, no fabricated results or reads."
+    },
+    {
+      "ordinal": 26,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > keeps H2H subroutes as conservative active-run metadata pages",
+      "test_location": {
+        "line": 939,
+        "column": 3
+      },
+      "failure_line": 944,
+      "failure_column": 27,
+      "ms": 1142.6120960000044,
+      "message": "TestingLibraryElementError: Unable to find role=\"heading\" and name \"Rivalries\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerH2HSubroutePage.tsx",
+          "lines": [
+            36,
+            37
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerSelectedPublishedH2HPage.tsx",
+          "lines": [
+            24,
+            118,
+            350
+          ]
+        }
+      ],
+      "evolution": [
+        "b4f09b28da",
+        "47ea87f889",
+        "ef43b8cf22"
+      ],
+      "focused_neighbors": [
+        "ViewerH2HSubroutePage:77",
+        "ViewerSelectedPublishedH2HPage:152",
+        "ViewerSelectedPublishedH2HPage:165",
+        "ViewerSelectedPublishedH2HPage:283"
+      ],
+      "finding": "Only Rivalries now exposes the bounded selected-publications comparison. Most Played and Finals Rivalries retain deferred metadata.",
+      "required_checks": "Keep both deferred event and player links, verify the scoped event picker, no premature result GET or aggregate, no legacy reads or private fields."
+    },
+    {
+      "ordinal": 27,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows Match Predictor no-data state when no active run is selected",
+      "test_location": {
+        "line": 954,
+        "column": 3
+      },
+      "failure_line": 960,
+      "failure_column": 19,
+      "ms": 190.98991399999795,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Legacy SimulationRun, exact player GETs plus discovery",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx",
+          "lines": [
+            16,
+            47,
+            89,
+            110,
+            113,
+            163,
+            188,
+            257
+          ]
+        }
+      ],
+      "evolution": [
+        "e18be1f492",
+        "ff6ba76e58"
+      ],
+      "focused_neighbors": [
+        "ViewerMatchPredictorPage.exactPlayers:74",
+        "ViewerMatchPredictorPage.exactPlayers:87",
+        "ViewerMatchPredictorPage.exactPlayers:99",
+        "ViewerMatchPredictorPage.exactPlayers:116",
+        "ViewerMatchPredictorPage.exactPlayers:185"
+      ],
+      "finding": "Discovery and comparison are separate. A first-page sample cannot substitute for either exact player detail. Copy now states the missing prediction model explicitly.",
+      "required_checks": "No Run means no reads. No pair means verified discovery with links. An exact pair must preserve every ordinary numeric difference and safe link. Missing detail must suppress comparison. No odds, prediction, private metadata or fabricated outcome."
+    },
+    {
+      "ordinal": 28,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows Match Predictor deferred inputs and sample player profile links without player params",
+      "test_location": {
+        "line": 965,
+        "column": 3
+      },
+      "failure_line": 981,
+      "failure_column": 19,
+      "ms": 1458.7339769999962,
+      "message": "TestingLibraryElementError: Unable to find an accessible element with the role \"heading\" and name \"Predictor Inputs\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Legacy SimulationRun, exact player GETs plus discovery",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx",
+          "lines": [
+            16,
+            47,
+            89,
+            110,
+            113,
+            163,
+            188,
+            257
+          ]
+        }
+      ],
+      "evolution": [
+        "e18be1f492",
+        "ff6ba76e58"
+      ],
+      "focused_neighbors": [
+        "ViewerMatchPredictorPage.exactPlayers:74",
+        "ViewerMatchPredictorPage.exactPlayers:87",
+        "ViewerMatchPredictorPage.exactPlayers:99",
+        "ViewerMatchPredictorPage.exactPlayers:116",
+        "ViewerMatchPredictorPage.exactPlayers:185"
+      ],
+      "finding": "Discovery and comparison are separate. A first-page sample cannot substitute for either exact player detail. Copy now states the missing prediction model explicitly.",
+      "required_checks": "No Run means no reads. No pair means verified discovery with links. An exact pair must preserve every ordinary numeric difference and safe link. Missing detail must suppress comparison. No odds, prediction, private metadata or fabricated outcome."
+    },
+    {
+      "ordinal": 29,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows Match Predictor selected player cards, links, numeric input differences, and deferred outputs",
+      "test_location": {
+        "line": 992,
+        "column": 3
+      },
+      "failure_line": 1008,
+      "failure_column": 19,
+      "ms": 874.9098220000014,
+      "message": "TestingLibraryElementError: Unable to find an accessible element with the role \"heading\" and name \"Player A\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Legacy SimulationRun, exact player GETs plus discovery",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx",
+          "lines": [
+            16,
+            47,
+            89,
+            110,
+            113,
+            163,
+            188,
+            257
+          ]
+        }
+      ],
+      "evolution": [
+        "e18be1f492",
+        "ff6ba76e58"
+      ],
+      "focused_neighbors": [
+        "ViewerMatchPredictorPage.exactPlayers:74",
+        "ViewerMatchPredictorPage.exactPlayers:87",
+        "ViewerMatchPredictorPage.exactPlayers:99",
+        "ViewerMatchPredictorPage.exactPlayers:116",
+        "ViewerMatchPredictorPage.exactPlayers:185"
+      ],
+      "finding": "Discovery and comparison are separate. A first-page sample cannot substitute for either exact player detail. Copy now states the missing prediction model explicitly.",
+      "required_checks": "No Run means no reads. No pair means verified discovery with links. An exact pair must preserve every ordinary numeric difference and safe link. Missing detail must suppress comparison. No odds, prediction, private metadata or fabricated outcome."
+    },
+    {
+      "ordinal": 30,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows Match Predictor safe missing-player state and keeps shortcut routes consistent",
+      "test_location": {
+        "line": 1030,
+        "column": 3
+      },
+      "failure_line": 1045,
+      "failure_column": 19,
+      "ms": 182.5099640000044,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: Player data is not available for this run yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Legacy SimulationRun, exact player GETs plus discovery",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerMatchPredictorPage.tsx",
+          "lines": [
+            16,
+            47,
+            89,
+            110,
+            113,
+            163,
+            188,
+            257
+          ]
+        }
+      ],
+      "evolution": [
+        "e18be1f492",
+        "ff6ba76e58"
+      ],
+      "focused_neighbors": [
+        "ViewerMatchPredictorPage.exactPlayers:74",
+        "ViewerMatchPredictorPage.exactPlayers:87",
+        "ViewerMatchPredictorPage.exactPlayers:99",
+        "ViewerMatchPredictorPage.exactPlayers:116",
+        "ViewerMatchPredictorPage.exactPlayers:185"
+      ],
+      "finding": "Discovery and comparison are separate. A first-page sample cannot substitute for either exact player detail. Copy now states the missing prediction model explicitly.",
+      "required_checks": "No Run means no reads. No pair means verified discovery with links. An exact pair must preserve every ordinary numeric difference and safe link. Missing detail must suppress comparison. No odds, prediction, private metadata or fabricated outcome."
+    },
+    {
+      "ordinal": 32,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows conservative active-run metadata and links on deferred prediction subpages",
+      "test_location": {
+        "line": 1073,
+        "column": 3
+      },
+      "failure_line": 1073,
+      "failure_column": 3,
+      "ms": 5343.9996799999935,
+      "message": "Error: Test timed out in 5000ms.",
+      "diagnosis": "timeout_only",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPredictionDeferredPage.tsx",
+          "lines": [
+            19,
+            33,
+            43
+          ]
+        }
+      ],
+      "evolution": [],
+      "focused_neighbors": [
+        "ViewerPredictionDeferredPage:29"
+      ],
+      "finding": "The six-route active metadata loop hit its 5 s budget. The focused neighbor covers the no-Run condition only. No failed assertion identifies stale copy.",
+      "required_checks": "Rerun unchanged in isolation. Keep all six full mounts, both links, read-only and no invented odds checks. No wider timeout."
+    },
+    {
+      "ordinal": 33,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run Search player results with profile and country links",
+      "test_location": {
+        "line": 1085,
+        "column": 3
+      },
+      "failure_line": 1089,
+      "failure_column": 25,
+      "ms": 1817.7397180000044,
+      "message": "TestingLibraryElementError: Unable to find role=\"link\" and name \"Ali Farag\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            90,
+            106,
+            163,
+            180,
+            226,
+            261,
+            293,
+            350
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/people/viewerCountryRosterJoin.ts",
+          "lines": [
+            14
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/tour/viewerTournamentCatalog.ts",
+          "lines": [
+            23,
+            30
+          ]
+        }
+      ],
+      "evolution": [
+        "53eff95ad3",
+        "03fbfd7570",
+        "f3973db1a5"
+      ],
+      "focused_neighbors": [
+        "ViewerSearchPage:111",
+        "ViewerSearchPage:236",
+        "ViewerSearchPage:250",
+        "ViewerSearchPage:355"
+      ],
+      "finding": "Single-sided mocks fail the country-to-roster and paired calendar-to-history joins. Every source must match one Product Run and verified Viewer Branch.",
+      "required_checks": "Use agreeing public sources, exact player, country and top-player links, no private reads or payload, preserve the rejected mismatched sources."
+    },
+    {
+      "ordinal": 34,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run Search country results with country and top-player links",
+      "test_location": {
+        "line": 1097,
+        "column": 3
+      },
+      "failure_line": 1101,
+      "failure_column": 43,
+      "ms": 1153.0160299999989,
+      "message": "TestingLibraryElementError: Unable to find a label with the text of: Countries",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            90,
+            106,
+            163,
+            180,
+            226,
+            261,
+            293,
+            350
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/people/viewerCountryRosterJoin.ts",
+          "lines": [
+            14
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/tour/viewerTournamentCatalog.ts",
+          "lines": [
+            23,
+            30
+          ]
+        }
+      ],
+      "evolution": [
+        "53eff95ad3",
+        "03fbfd7570",
+        "f3973db1a5"
+      ],
+      "focused_neighbors": [
+        "ViewerSearchPage:111",
+        "ViewerSearchPage:236",
+        "ViewerSearchPage:250",
+        "ViewerSearchPage:355"
+      ],
+      "finding": "Single-sided mocks fail the country-to-roster and paired calendar-to-history joins. Every source must match one Product Run and verified Viewer Branch.",
+      "required_checks": "Use agreeing public sources, exact player, country and top-player links, no private reads or payload, preserve the rejected mismatched sources."
+    },
+    {
+      "ordinal": 35,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run Search tournament results with planned, week, and detail links",
+      "test_location": {
+        "line": 1109,
+        "column": 3
+      },
+      "failure_line": 1115,
+      "failure_column": 25,
+      "ms": 1216.9334610000005,
+      "message": "TestingLibraryElementError: Unable to find role=\"link\" and name \"Planned Event: GOLD-1\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            183,
+            194,
+            293,
+            350
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/tour/viewerTournamentCatalog.ts",
+          "lines": [
+            23,
+            30
+          ]
+        }
+      ],
+      "evolution": [
+        "0748f24162",
+        "ffba055a63"
+      ],
+      "focused_neighbors": [
+        "ViewerSearchPage:298"
+      ],
+      "finding": "The canonical event link uses its stored name. The week is contextual metadata. A week-only URL cannot identify a season.",
+      "required_checks": "Keep exact planned and published destinations and the scheduled week with season. Verify no ambiguous week-only link or legacy reads."
+    },
+    {
+      "ordinal": 36,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows safe active-run Search empty and no-match states without raw payloads",
+      "test_location": {
+        "line": 1122,
+        "column": 3
+      },
+      "failure_line": 1125,
+      "failure_column": 19,
+      "ms": 220.38544700000057,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No Product Run search context is available yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/explore/ViewerSearchPage.tsx",
+          "lines": [
+            90,
+            106,
+            226,
+            261,
+            278,
+            288
+          ]
+        }
+      ],
+      "evolution": [
+        "53eff95ad3",
+        "03fbfd7570"
+      ],
+      "focused_neighbors": [
+        "ViewerSearchPage:163",
+        "ViewerSearchPage:212",
+        "ViewerSearchPage:236"
+      ],
+      "finding": "The empty query prompt differs from a missing Run. The former no-match fixture used a foreign Branch and lacked a matching country.",
+      "required_checks": "Check no reads on empty input, actual no matches on valid public sources and a distinct failed-closed state for inconsistent sources."
+    },
+    {
+      "ordinal": 37,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active run status, safe links, and small real summaries on the Viewer homepage",
+      "test_location": {
+        "line": 1138,
+        "column": 3
+      },
+      "failure_line": 1220,
+      "failure_column": 45,
+      "ms": 1354.7506270000013,
+      "message": "Error: expect(element).toHaveTextContent()",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/ViewerHomePage.tsx",
+          "lines": [
+            86,
+            93,
+            139,
+            150
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/viewerHomePublicSources.ts",
+          "lines": [
+            38,
+            44,
+            92,
+            99
+          ]
+        }
+      ],
+      "evolution": [
+        "0c767e668c",
+        "da80073c90",
+        "b0bff7bdb5"
+      ],
+      "focused_neighbors": [
+        "ViewerHomePage:201",
+        "ViewerHomePage:222",
+        "ViewerHomePage:334",
+        "ViewerHomePage:349"
+      ],
+      "finding": "The summary mock declares two tournaments but supplies only one. Home validates public counts before showing any canonical summary.",
+      "required_checks": "Keep two tournaments and one publication, all summaries and links, reject the inconsistent count separately, no fabricated or legacy data."
+    },
+    {
+      "ordinal": 43,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run Current Week events matching the selected Viewer week",
+      "test_location": {
+        "line": 1370,
+        "column": 3
+      },
+      "failure_line": 1375,
+      "failure_column": 25,
+      "ms": 1172.2975389999992,
+      "message": "TestingLibraryElementError: Unable to find role=\"link\" and name \"Exact selected week\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.tsx",
+          "lines": [
+            36,
+            48,
+            67,
+            100,
+            115
+          ]
+        }
+      ],
+      "evolution": [
+        "3bde8d5f56",
+        "03181269ef",
+        "a44a874fa2"
+      ],
+      "focused_neighbors": [
+        "ViewerTourCurrentWeekPage:95",
+        "ViewerTourCurrentWeekPage:107",
+        "ViewerTourCurrentWeekPage:148",
+        "ViewerTourCurrentWeekPage:165"
+      ],
+      "finding": "The populated mock has a foreign Branch. The valid empty selection now describes the Saved calendar explicitly.",
+      "required_checks": "Keep exact season/week inclusion and both exclusions, reject foreign Branch data, distinguish real empty week and empty catalog."
+    },
+    {
+      "ordinal": 47,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run top-level tournament and current-week empty states without event metadata",
+      "test_location": {
+        "line": 1408,
+        "column": 3
+      },
+      "failure_line": 1415,
+      "failure_column": 25,
+      "ms": 1406.177810000001,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No canonical events are scheduled for this selected week.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.tsx",
+          "lines": [
+            36,
+            48,
+            67,
+            100,
+            115
+          ]
+        }
+      ],
+      "evolution": [
+        "3bde8d5f56",
+        "03181269ef",
+        "a44a874fa2"
+      ],
+      "focused_neighbors": [
+        "ViewerTourCurrentWeekPage:95",
+        "ViewerTourCurrentWeekPage:107",
+        "ViewerTourCurrentWeekPage:148",
+        "ViewerTourCurrentWeekPage:165"
+      ],
+      "finding": "The populated mock has a foreign Branch. The valid empty selection now describes the Saved calendar explicitly.",
+      "required_checks": "Keep exact season/week inclusion and both exclusions, reject foreign Branch data, distinguish real empty week and empty catalog."
+    },
+    {
+      "ordinal": 51,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > renders conservative deferred Stats/Records subpages without active run data",
+      "test_location": {
+        "line": 1454,
+        "column": 3
+      },
+      "failure_line": 1474,
+      "failure_column": 27,
+      "ms": 1109.8573199999955,
+      "message": "TestingLibraryElementError: Unable to find role=\"heading\" and name \"Title Leaders\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerStatsDeferredPage.tsx",
+          "lines": [
+            19,
+            22
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.tsx",
+          "lines": [
+            15,
+            69,
+            210
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.tsx",
+          "lines": [
+            19,
+            82,
+            245
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerSavedCountryStatsPage.tsx",
+          "lines": [
+            15,
+            89,
+            261
+          ]
+        }
+      ],
+      "evolution": [
+        "695077e003",
+        "6a079f7e10",
+        "a9afacc365"
+      ],
+      "focused_neighbors": [
+        "ViewerPublishedTitleLeadersPage:121",
+        "ViewerPublishedTitleLeadersPage:140",
+        "ViewerPublishedTournamentStatsPage:109",
+        "ViewerPublishedTournamentStatsPage:127",
+        "ViewerSavedCountryStatsPage:96",
+        "ViewerSavedCountryStatsPage:114"
+      ],
+      "finding": "Title leaders, tournament stats and country stats are live Saved readers. Eight other routes retain deferred metadata.",
+      "required_checks": "Protect every prior deferred route, preserve all no-Run gates, check publication and country facts and safe source links on the three live routes, reject legacy reads and fake leaders."
+    },
+    {
+      "ordinal": 52,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run metadata, safe links, and route-specific deferred copy on Stats/Records subpages",
+      "test_location": {
+        "line": 1481,
+        "column": 3
+      },
+      "failure_line": 1499,
+      "failure_column": 27,
+      "ms": 1164.9364820000046,
+      "message": "TestingLibraryElementError: Unable to find role=\"heading\" and name \"Title Leaders\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerStatsDeferredPage.tsx",
+          "lines": [
+            19,
+            22
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPublishedTitleLeadersPage.tsx",
+          "lines": [
+            15,
+            69,
+            210
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPublishedTournamentStatsPage.tsx",
+          "lines": [
+            19,
+            82,
+            245
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerSavedCountryStatsPage.tsx",
+          "lines": [
+            15,
+            89,
+            261
+          ]
+        }
+      ],
+      "evolution": [
+        "695077e003",
+        "6a079f7e10",
+        "a9afacc365"
+      ],
+      "focused_neighbors": [
+        "ViewerPublishedTitleLeadersPage:121",
+        "ViewerPublishedTitleLeadersPage:140",
+        "ViewerPublishedTournamentStatsPage:109",
+        "ViewerPublishedTournamentStatsPage:127",
+        "ViewerSavedCountryStatsPage:96",
+        "ViewerSavedCountryStatsPage:114"
+      ],
+      "finding": "Title leaders, tournament stats and country stats are live Saved readers. Eight other routes retain deferred metadata.",
+      "required_checks": "Protect every prior deferred route, preserve all no-Run gates, check publication and country facts and safe source links on the three live routes, reject legacy reads and fake leaders."
+    },
+    {
+      "ordinal": 56,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > rejects malformed public player identities and never links country fields without IDs",
+      "test_location": {
+        "line": 1552,
+        "column": 3
+      },
+      "failure_line": 1561,
+      "failure_column": 25,
+      "ms": 1389.1926079999976,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: Unknown Top Player. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/people/ViewerCountriesPage.tsx",
+          "lines": [
+            35,
+            53,
+            103,
+            111
+          ]
+        }
+      ],
+      "evolution": [
+        "a1c4f8f5d2",
+        "0b262f366a"
+      ],
+      "focused_neighbors": [
+        "ViewerCountriesPage.sourceGuard:77",
+        "ViewerCountriesPage.sourceGuard:89",
+        "ViewerCountriesPage.sourceGuard:127"
+      ],
+      "finding": "A malformed country row is now withheld wholesale. The prior check required showing the untrusted top name as plain text.",
+      "required_checks": "Require an alert and absence of the untrusted name, links and fabricated IDs. Preserve the separate malformed-player rejection."
+    },
+    {
+      "ordinal": 74,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > renders all required Viewer Phase 1K top-level and run-scoped routes without forbidden Viewer actions",
+      "test_location": {
+        "line": 1797,
+        "column": 3
+      },
+      "failure_line": 1797,
+      "failure_column": 3,
+      "ms": 20065.863912,
+      "message": "Error: Test timed out in 20000ms.",
+      "diagnosis": "timeout_only",
+      "runtime": "Mixed Viewer routes, no selected Run plus explicit deep links",
+      "source": [
+        {
+          "path": "web/src/App.tsx",
+          "lines": [
+            239,
+            310
+          ]
+        },
+        {
+          "path": "web/src/components/ViewerTopbar.tsx",
+          "lines": [
+            43,
+            47
+          ]
+        }
+      ],
+      "evolution": [],
+      "focused_neighbors": [
+        "ViewerTopLevelRouteSourceGuard:127",
+        "ViewerTopLevelRouteSourceGuard:186"
+      ],
+      "finding": "A 70-route App mount loop hit its 20 s budget. The static route guard does not perform those mounts. No individual assertion was reported.",
+      "required_checks": "Rerun unchanged in isolation. Keep all 70 routes, primary nav, season/week control, mode and forbidden-action negatives. No wider timeout."
+    },
+    {
+      "ordinal": 76,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > renders conservative deferred Rankings subpages without active run data",
+      "test_location": {
+        "line": 1897,
+        "column": 3
+      },
+      "failure_line": 1912,
+      "failure_column": 27,
+      "ms": 2044.3081419999944,
+      "message": "TestingLibraryElementError: Unable to find role=\"heading\" and name \"No.1 History\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerRankingDeferredPage.tsx",
+          "lines": [
+            25,
+            26
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+          "lines": [
+            23,
+            104,
+            145,
+            238,
+            268
+          ]
+        }
+      ],
+      "evolution": [
+        "b460215979",
+        "af12731c2d"
+      ],
+      "focused_neighbors": [
+        "ViewerRankingDeferredPage:162",
+        "ViewerNo1PublishedHistoryPage:105",
+        "ViewerNo1PublishedHistoryPage:123",
+        "ViewerNo1PublishedHistoryPage:139",
+        "ViewerNo1PublishedHistoryPage:164"
+      ],
+      "finding": "Only No. 1 History now browses verified publications and lazily loads an explicitly selected detail.",
+      "required_checks": "Keep all four metadata pages and their links, no-Run gates, publication evidence, no implicit detail, fake No. 1 or legacy reads."
+    },
+    {
+      "ordinal": 77,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run metadata, safe links, and route-specific deferred copy on Rankings subpages",
+      "test_location": {
+        "line": 1920,
+        "column": 3
+      },
+      "failure_line": 1932,
+      "failure_column": 27,
+      "ms": 2700.128960999995,
+      "message": "TestingLibraryElementError: Unable to find role=\"heading\" and name \"No.1 History\"",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerRankingDeferredPage.tsx",
+          "lines": [
+            25,
+            26
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerNo1PublishedHistoryPage.tsx",
+          "lines": [
+            23,
+            104,
+            145,
+            238,
+            268
+          ]
+        }
+      ],
+      "evolution": [
+        "b460215979",
+        "af12731c2d"
+      ],
+      "focused_neighbors": [
+        "ViewerRankingDeferredPage:162",
+        "ViewerNo1PublishedHistoryPage:105",
+        "ViewerNo1PublishedHistoryPage:123",
+        "ViewerNo1PublishedHistoryPage:139",
+        "ViewerNo1PublishedHistoryPage:164"
+      ],
+      "finding": "Only No. 1 History now browses verified publications and lazily loads an explicitly selected detail.",
+      "required_checks": "Keep all four metadata pages and their links, no-Run gates, publication evidence, no implicit detail, fake No. 1 or legacy reads."
+    },
+    {
+      "ordinal": 78,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > renders conservative deferred Players subpages without active run data",
+      "test_location": {
+        "line": 1948,
+        "column": 3
+      },
+      "failure_line": 1962,
+      "failure_column": 21,
+      "ms": 120.9582389999996,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPlayersDeferredPage.tsx",
+          "lines": [
+            9
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+          "lines": [
+            34,
+            212,
+            223
+          ]
+        }
+      ],
+      "evolution": [
+        "9ac6f76952",
+        "98afd6da51",
+        "d4d513901f"
+      ],
+      "focused_neighbors": [
+        "ViewerSavedPlayerDirectoriesPage:96",
+        "ViewerSavedPlayerDirectoriesPage:114",
+        "ViewerSavedPlayerDirectoriesPage:135",
+        "ViewerSavedPlayerDirectoriesPage:163",
+        "ViewerSavedPlayerDirectoriesPage:175",
+        "ViewerSavedPlayerDirectoriesPage:215"
+      ],
+      "finding": "All three directories switched from legacy samples to a public Saved roster. Administrative quality bands and legacy status and event totals have no public field here.",
+      "required_checks": "Keep no-Run gates, true mixed roster, active and retired filtering, exact public age, rating, player and country destinations. Require private fields and legacy sample reads to be absent."
+    },
+    {
+      "ordinal": 79,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run metadata, safe links, samples, and route-specific deferred copy on Players subpages",
+      "test_location": {
+        "line": 1972,
+        "column": 3
+      },
+      "failure_line": 2062,
+      "failure_column": 21,
+      "ms": 161.85241599999426,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No full player directory is shown until a real player directory read model exists.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Product Run, Saved Viewer Branch",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerPlayersDeferredPage.tsx",
+          "lines": [
+            9
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerSavedPlayerDirectoriesPage.tsx",
+          "lines": [
+            34,
+            212,
+            223
+          ]
+        }
+      ],
+      "evolution": [
+        "9ac6f76952",
+        "98afd6da51",
+        "d4d513901f"
+      ],
+      "focused_neighbors": [
+        "ViewerSavedPlayerDirectoriesPage:96",
+        "ViewerSavedPlayerDirectoriesPage:114",
+        "ViewerSavedPlayerDirectoriesPage:135",
+        "ViewerSavedPlayerDirectoriesPage:163",
+        "ViewerSavedPlayerDirectoriesPage:175",
+        "ViewerSavedPlayerDirectoriesPage:215"
+      ],
+      "finding": "All three directories switched from legacy samples to a public Saved roster. Administrative quality bands and legacy status and event totals have no public field here.",
+      "required_checks": "Keep no-Run gates, true mixed roster, active and retired filtering, exact public age, rating, player and country destinations. Require private fields and legacy sample reads to be absent."
+    },
+    {
+      "ordinal": 81,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > renders conservative deferred Countries subpages without active run data",
+      "test_location": {
+        "line": 2106,
+        "column": 3
+      },
+      "failure_line": 2121,
+      "failure_column": 21,
+      "ms": 156.89405799999076,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No data is available for this run yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Saved Product Run directories plus deferred legacy SimulationRun samples",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx",
+          "lines": [
+            29,
+            31
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.tsx",
+          "lines": [
+            29,
+            160,
+            172
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerHostingNationsPage.tsx",
+          "lines": [
+            27,
+            218,
+            230
+          ]
+        }
+      ],
+      "evolution": [
+        "49284b434f",
+        "c9a891b331",
+        "d0b12f51a5",
+        "e2f5de191b"
+      ],
+      "focused_neighbors": [
+        "ViewerAllCountriesPage:90",
+        "ViewerAllCountriesPage:108",
+        "ViewerAllCountriesPage:158",
+        "ViewerHostingNationsPage:88",
+        "ViewerHostingNationsPage:104",
+        "ViewerHostingNationsPage:151"
+      ],
+      "finding": "All Countries and Hosting Nations are verified public directories. Talent Pipeline and Records retain the original legacy samples.",
+      "required_checks": "Keep all no-Run gates, the two complete legacy sample checks including missing IDs, exact saved country and actual host facts and safe links. No invented host ranking or private fields."
+    },
+    {
+      "ordinal": 83,
+      "title": "Viewer Phase 1B/1C/1D routes and safety > shows active-run metadata, safe links, samples, and route-specific deferred copy on Countries subpages",
+      "test_location": {
+        "line": 2228,
+        "column": 3
+      },
+      "failure_line": 2309,
+      "failure_column": 21,
+      "ms": 161.94676700000127,
+      "message": "TestingLibraryElementError: Unable to find an element with the text: No full country directory is shown until a real country directory read model exists.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.",
+      "diagnosis": "stale_route_or_fixture",
+      "runtime": "Saved Product Run directories plus deferred legacy SimulationRun samples",
+      "source": [
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerCountriesDeferredPage.tsx",
+          "lines": [
+            29,
+            31
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerAllCountriesPage.tsx",
+          "lines": [
+            29,
+            160,
+            172
+          ]
+        },
+        {
+          "path": "web/src/pages/viewer/deferred/ViewerHostingNationsPage.tsx",
+          "lines": [
+            27,
+            218,
+            230
+          ]
+        }
+      ],
+      "evolution": [
+        "49284b434f",
+        "c9a891b331",
+        "d0b12f51a5",
+        "e2f5de191b"
+      ],
+      "focused_neighbors": [
+        "ViewerAllCountriesPage:90",
+        "ViewerAllCountriesPage:108",
+        "ViewerAllCountriesPage:158",
+        "ViewerHostingNationsPage:88",
+        "ViewerHostingNationsPage:104",
+        "ViewerHostingNationsPage:151"
+      ],
+      "finding": "All Countries and Hosting Nations are verified public directories. Talent Pipeline and Records retain the original legacy samples.",
+      "required_checks": "Keep all no-Run gates, the two complete legacy sample checks including missing IDs, exact saved country and actual host facts and safe links. No invented host ranking or private fields."
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "scope": "Read-only Git, retained Vitest JSON and recorded process reports. No rerun, server, production edit or remote check. App-level routes use mocked HTTP readers.",
+  "files_sha256": {
+    "web/src/App.module17.test.tsx": "52cdcf8d417f24c59d7dffa9765b6cb62e9daf207bbc004205b3307b4850903e",
+    "web/src/App.viewerPhase1A.test.tsx": "962ef1f30046ded1d0124b8f6dd50584795b271fa8a264733d0dd1dcff507afc",
+    "web/src/pages/viewer/ViewerHomePage.tsx": "24e44855c6731102737ee86754952884f00c2830201cfcd7eb9effe47d855771",
+    "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+  },
+  "input_sha256": {
+    "home17-final-results.json": "3539ebbf66df2ede1593407a0d17951d1904b5398f2f46f0e078cdcb16ba1b66",
+    "home17-results.json": "cbae476aedfdb421251dc564f0471871701cb5367ddfd32e140e6aac1343f2cc",
+    "contracts.json": "c3551ac2ff3fae95dfd4c02e2b0aa667782ffac755ac20088e60a7d3a1a70297",
+    "faults.json": "52b90b016b515bfca7413f51881f1b3703aa0125f1bc81345a8f5d03926fe7f5"
+  },
+  "change": "Only the two test modules changed. Preserved all 196 Home module names and order. Viewer module and source under test byte-identical to the 6034281d pre-Home pin. Existing 84 Viewer slots include eight renamed titles plus four appended cases. No skip, todo or only declarations in either module.",
+  "viewer_renamed_slots": [
+    26,
+    28,
+    35,
+    51,
+    76,
+    78,
+    79,
+    81
+  ],
+  "home_method": "Independently reconstructed each altered blob from the Git pin and first literal replacement. SHA-256, tree, per-file evidence, expected target result and failure counts checked. Matching changes across runs must produce the same bytes. Each final production mutation ran alone. The queue sentinel edits tests only.",
+  "home_attempts": {
+    "home17": [
+      {
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "phase": "control",
+        "exit": 1,
+        "executed": 196,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "candidate",
+        "exit": 0,
+        "executed": 196,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "standalone",
+        "exit": 0,
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "early-history",
+        "exit": 1,
+        "altered_sha256": "db9edb9815f157b405dc261603e12ccb7a4ef57a8f7a13159bf24d2f17f9f426",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "wrong-run",
+        "exit": 1,
+        "altered_sha256": "98a20d25c0ac20d2d5fc0859b5eb488bdbad1c6b9469ec58c3744d11bd905943",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "no-history",
+        "exit": 1,
+        "altered_sha256": "1a97b5cc7a1e2d848a21a011131fab6f916062b03bf950feebf66c733427eede",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "link",
+        "exit": 1,
+        "altered_sha256": "c1bda330d8a8112fa462aee2966e6fd10efbd2d5b0eff78ea8da754745f9a656",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "recovered",
+        "exit": 0,
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      }
+    ],
+    "home17-final": [
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "both",
+        "exit": 0,
+        "executed": 284,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "build",
+        "exit": 0
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "standalone",
+        "exit": 0,
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "fe60f0be2648a3f6cb7feb18bdb339de4e206486",
+        "phase": "before-queue",
+        "exit": 1,
+        "altered_sha256": "e66ef1f5f8b626ab8e0287f227af2d5cbe3ceca9b8cf3270ac7450bf5784860e",
+        "executed": 2,
+        "target_status": "passed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "after-queue",
+        "exit": 0,
+        "altered_sha256": "c61e882e914d81ae481fce49e46b98f474e694854f50726239d94e1a1f1ec465",
+        "executed": 2,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "prior-context",
+        "exit": 0,
+        "altered_sha256": "85e4aabee4c6d843d9d16267d297a3effb5fbeeff26fb7e95e79730c65522660",
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "df64731965dc4e59f1c4102a3c36560b3d4ea368",
+        "phase": "prior-unverified",
+        "exit": 0,
+        "altered_sha256": "86b241baa6f5087fa391e7a8aeeea83a33bd56527dc0b8f0df62c1659fe3f59f",
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "context",
+        "exit": 1,
+        "altered_sha256": "85e4aabee4c6d843d9d16267d297a3effb5fbeeff26fb7e95e79730c65522660",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "unverified",
+        "exit": 1,
+        "altered_sha256": "86b241baa6f5087fa391e7a8aeeea83a33bd56527dc0b8f0df62c1659fe3f59f",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "early-history",
+        "exit": 1,
+        "altered_sha256": "db9edb9815f157b405dc261603e12ccb7a4ef57a8f7a13159bf24d2f17f9f426",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "wrong-run",
+        "exit": 1,
+        "altered_sha256": "98a20d25c0ac20d2d5fc0859b5eb488bdbad1c6b9469ec58c3744d11bd905943",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "no-history",
+        "exit": 1,
+        "altered_sha256": "1a97b5cc7a1e2d848a21a011131fab6f916062b03bf950feebf66c733427eede",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "link",
+        "exit": 1,
+        "altered_sha256": "c1bda330d8a8112fa462aee2966e6fd10efbd2d5b0eff78ea8da754745f9a656",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "double-read",
+        "exit": 1,
+        "altered_sha256": "2eb61f3867e7da829e194816c6d48c609c14c7b019ad45c501c14486d5a8db71",
+        "executed": 1,
+        "target_status": "failed",
+        "failed": 1
+      },
+      {
+        "pin": "fa3a86d31589129e22894a0418c7a2503ff979d0",
+        "phase": "recovered",
+        "exit": 0,
+        "executed": 1,
+        "target_status": "passed",
+        "failed": 0
+      }
+    ]
+  },
+  "home_findings": "15 final records include 7 production mutations on fa3a86d3 and 2 on df647319, not 15 independent final mutants. Both wrong context ID and omitted active summary passed the earlier draft. All seven affected the expected final assertion. The pre-fix home test passed while its immediate successor saw queued legacy replies. The successor and target passed together after one-shot removal. Full pair passed 196 + 88 with a clean build reported.",
+  "home_limit": "Deferred context, three precise single reads, cold and resolved context checks, Product links and seven silent legacy reader assertions cover this selected paired-ID fixture. The sentinel only sampled the seven silent readers. It cannot establish all possible orderings or sandbox unobserved late asynchronous calls.",
+  "viewer_original_comparison": {
+    "pin": "22785482a70958adf64709bb8c8575b12f3869be",
+    "baseline_failed_before_and_after": [
+      13,
+      33,
+      36,
+      37,
+      76,
+      77,
+      78,
+      79
+    ],
+    "earlier_draft_failed_with_group": [
+      36,
+      37,
+      77,
+      79
+    ]
+  },
+  "viewer_stages": [
+    {
+      "pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "label": "control",
+      "active": 16,
+      "not_selected": 72,
+      "failed_ordinals": [],
+      "vitest_json_sha256": "3f4d67e504abefe74e5eb1bcfc6618871b0177fd74f71b68df304d6580c9b091"
+    },
+    {
+      "pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "label": "original",
+      "active": 16,
+      "not_selected": 72,
+      "failed_ordinals": [
+        36,
+        37,
+        77,
+        79
+      ],
+      "vitest_json_sha256": "11a306a35b281c192bb0aa0a816a48cc55b3b6adef919d2748f441e173e6cba8"
+    },
+    {
+      "pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "label": "boundaries",
+      "active": 16,
+      "not_selected": 72,
+      "failed_ordinals": [
+        56,
+        79,
+        83,
+        85,
+        86,
+        87,
+        88
+      ],
+      "vitest_json_sha256": "254dcdec9618a858029cf4072db7230cdfdb7d2a9b29c4a3ffd270177aabd41a"
+    },
+    {
+      "pin": "6034281d4f96abd309cdf533faabf92d23313bed",
+      "label": "routes",
+      "active": 3,
+      "not_selected": 88,
+      "failed_ordinals": [
+        89,
+        90,
+        91
+      ],
+      "vitest_json_sha256": "2de6fd9d9954813cd16308f40556bc1c6bead74a88d2d51200d88fb597edd863"
+    },
+    {
+      "pin": "22785482a70958adf64709bb8c8575b12f3869be",
+      "label": "prior-control",
+      "active": 5,
+      "not_selected": 79,
+      "failed_ordinals": [],
+      "vitest_json_sha256": "ebe74ea442f67af8babe978207c2983b37e71fb593883f52916b2255154c72d9"
+    },
+    {
+      "pin": "22785482a70958adf64709bb8c8575b12f3869be",
+      "label": "prior-boundaries",
+      "active": 5,
+      "not_selected": 79,
+      "failed_ordinals": [],
+      "vitest_json_sha256": "2f901094446e81032b1d75260103d05c75240fd7a6859b038fbd5aa7deab7b5f"
+    }
+  ],
+  "viewer_limit": "Four original changes and seven review changes were injected in simultaneous groups at 6034281d. The earlier 22785482 draft passed all five selected controls under the second group, with three false negatives and four missing cases. The unchanged Viewer module at fa3a86d3 passed all 88 cases, but the grouped failures do not imply 11 independent kills on that later pin.",
+  "open_route_observations": [
+    "A synthetic Product and SimulationRun collision routed the player profile to another Product. Existence of a real colliding career was not established.",
+    "A two-letter EG country URL showed the invalid-code response. Href evidence alone is not a working destination.",
+    "Without a mapped legacy ID, the selected Product produced no Home summary and no public-reader calls. The paired-ID Home guard does not cover that case."
+  ],
+  "open_route_limit": "The three deliberately failing diagnostics were appended only in a disposable checkout. No product change or release clearance follows."
+}

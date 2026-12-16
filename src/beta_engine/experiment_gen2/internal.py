@@ -229,12 +229,13 @@ def main():
         chain_restore.add_argument("--" + option, required=True)
     chain_restore.add_argument("--explicit-confirmation", action="store_true", required=True)
 
-    serve_fork = subcommands.add_parser("serve-native-fork", help="Serve one externally pinned typed native fork, API-only.")
+    serve_fork = subcommands.add_parser("serve-native-fork", help="Serve one externally pinned typed native fork (API-only by default).")
     serve_fork.add_argument("database", type=Path)
     for option in ("root", "run", "branch", "saved-head", "source-content-hash",
                    "current-saved-head", "current-saved-root", "expected-tail"):
         serve_fork.add_argument("--" + option, required=True)
     serve_fork.add_argument("--port", type=int, required=True)
+    serve_fork.add_argument("--web", action="store_true", help="Serve the trusted local native fork browser shell")
 
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
@@ -404,7 +405,9 @@ def main():
             expected_content_hash=args.source_content_hash, expected_root=args.root,
             expected_current_head=args.current_saved_head, expected_current_root=args.current_saved_root,
             expected_tail=args.expected_tail, port=args.port,
-            capability=os.environ.get("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY"))
+            capability=os.environ.get("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY"), web=args.web)
+        if args.web:
+            print(f"Gen II scoped Admin http://127.0.0.1:{args.port}/internal-gen2/native-fork?run={args.run}&branch={args.branch}", flush=True)
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
 

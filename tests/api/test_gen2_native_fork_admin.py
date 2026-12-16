@@ -57,7 +57,7 @@ def _call(method, url, expected, *, capability=None, snapshot=None, body=None, h
 
 
 @contextmanager
-def _serve(path, args, current, tail, capability, *, with_process=False, crash_at=None):
+def _serve(path, args, current, tail, capability, *, with_process=False, crash_at=None, web=False):
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     env = {**os.environ, "SQUASH_NATIVE_FORK_ADMIN_CAPABILITY": capability}
@@ -65,7 +65,10 @@ def _serve(path, args, current, tail, capability, *, with_process=False, crash_a
         invocation = invoke("serve-native-fork", path, *args,
                             "--current-saved-head", current[0], "--current-saved-root", current[1],
                             "--expected-tail", tail, "--port", port)
+        if web:
+            invocation.append("--web")
     else:
+        assert not web, "Crash injection is API-only"
         # The production CLI intentionally strips G2_* at supported runtime
         # configuration. Use the existing test-only post-config injection
         # convention in a disposable child, never a production CLI override.
@@ -695,6 +698,102 @@ def test_native_fork_admin_http_shared_read_projections(tmp_path, monkeypatch):
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_READ_PROJECTION_PASS", len(expected), len(expected[0][0]["players"]),
           len(before), len(after), sr["stock_content_hash"], flush=True)
+
+
+
+@pytest.mark.skipif(os.environ.get("SQUASH_NATIVE_FORK_BROWSER_TEST") != "1",
+                    reason="Dedicated real Chrome gate requires trusted built client")
+def test_native_fork_admin_browser_play_save_and_reopen(tmp_path, monkeypatch):
+    """One real browser mutation and independent stock Save/replay; no private data."""
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "browser-source.sqlite", "browser-staged.sqlite", "browser-native.sqlite", "browser-oracle.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready(stock, 52, population=8)
+        execute(stock, command(inspect(stock), "next-match", name="browser-source-partial"))
+        source_head = save_tour(stock)["revision_id"]
+        branch = fork(stock, source_head, name="Native browser Admin")["branch_id"]
+        tour = Tour(stock, branch)
+        tour.execute("next-match", "browser-fork-partial")
+        head = tour.save()["revision_id"]
+        record = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, record)
+        assert len(before) == 2 and initial["saved"]
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", record.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour/native-fork"
+    capability = secrets.token_hex(32)
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    def browser(base, mode):
+        process = subprocess.run(
+            ["node", "web/scripts/native-fork-browser.mjs", base.rsplit(":", 1)[1], "run", branch, mode],
+            env={**os.environ, "SQUASH_NATIVE_FORK_ADMIN_CAPABILITY": capability},
+            capture_output=True, text=True, timeout=600)
+        assert process.returncode == 0, process.stderr.replace(capability, '[redacted]')[-1500:]
+        lines = [line for line in process.stdout.splitlines()
+                 if line.startswith("GEN2_NATIVE_FORK_BROWSER_PASS ")]
+        assert len(lines) == 1, "Real browser completion marker missing"
+        return json.loads(lines[0].split(" ", 1)[1])
+
+    with _serve(native, args, current, GENESIS, capability, web=True) as base:
+        url = base + scope_path
+        _call("GET", url + "/browser-inspection", 401)
+        clean = call("GET", url + "/browser-inspection", 200)
+        assert clean["inspection"] == initial
+        actual = browser(base, "play")
+        assert actual["before"] == head and actual["after"] != head
+        report = call("GET", url, 200)["report"]
+        assert report["saved_head"] == actual["after"] and report["saved"]
+        saved = call("GET", url + "/browser-inspection", 200)
+        assert saved["snapshot"] == actual["snapshot"]
+        assert saved["inspection"]["saved"] and saved["inspection"]["saved_head_revision_id"] == actual["after"]
+
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        cmd = actual["command"]
+        assert cmd["action"] == "next-match" and cmd["expected_saved_head"] == head
+        status, preview = _request("POST", tour.url + "/preview", cmd)
+        assert status == 200
+        status, _ = _request("POST", tour.url + "/execute", {"command": cmd,
+            "expected_preview_fingerprint": preview["preview_fingerprint"], "explicit_confirmation": True})
+        assert status == 201
+        stock_saved = tour.save()
+        stock_view = tour.view()
+        assert {**stock_view, "saved_head_revision_id": report["saved_head"]} == saved["inspection"]
+        repo = stock.app.state.runtime.repository
+        stock_record = repo.get_branch_saved_revision(revision_id=stock_saved["revision_id"])
+        after = _matches(repo, stock_record)
+        assert len(after) == len(before) + 1
+        latest = next(m["match_id"] for m in after if m["match_id"] not in {x["match_id"] for x in before})
+        playback = stock.base_url + f"/admin/runs/run/branches/{branch}/authoritative-simulation/calendar-continuation"
+        status, replay = _request("GET", playback + f"/{latest}/replay")
+        assert status == 200 and replay["exact_replay"]
+
+    immutable = _rows(native)
+    with _serve(native, args, (report["saved_head"], report["saved_root"]), GENESIS, capability, web=True) as base:
+        url = base + scope_path
+        cold = browser(base, "read")
+        assert cold["before"] == cold["after"] == report["saved_head"]
+        assert cold["snapshot"] == saved["snapshot"] and cold["command"] is None
+        assert call("GET", url + "/browser-inspection", 200) == saved
+        assert call("GET", url + f"/matches/{latest}/replay", 200) == replay
+    assert _rows(native) == immutable
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_BROWSER_STOCK_PARITY_PASS", len(before), len(after), report["saved_head"], flush=True)
 
 
 def test_native_fork_admin_http_save_intent_crash_recovery(tmp_path, monkeypatch):

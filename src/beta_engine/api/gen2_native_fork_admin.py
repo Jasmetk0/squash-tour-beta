@@ -1,4 +1,4 @@
-"""Explicit local API-only adapter for one authenticated typed native fork.
+"""Explicit local adapter for one authenticated typed native fork.
 
 Not the ordinary Gen II Admin or a stock inspection DTO. A trusted operator
 pins the migration input and current HEAD/root/tail at process startup. A
@@ -14,7 +14,8 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import conflict
@@ -118,9 +119,22 @@ def _safe_call(operation, *args, **kwargs):
         raise conflict(ValueError("Native fork store is unavailable or changed; reopen")) from exc
 
 
+_WEB_PAGE = "/internal-gen2/native-fork"
+_WEB_ASSET = re.compile(r"^/assets/[A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:js|css|svg|png|jpg|webp|woff2?)$")
+
+
+def _native_web_build():
+    # Only the trusted build alongside this checkout. No caller-supplied path.
+    dist = Path(__file__).resolve().parents[3] / "web" / "dist"
+    index, assets = dist / "index.html", dist / "assets"
+    if any(p.is_symlink() for p in (dist, index, assets)) or not index.is_file() or not assets.is_dir():
+        raise ValueError("Build the trusted local web client before starting --web")
+    return index, assets
+
+
 def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
                                  expected_content_hash, expected_root, expected_current_head,
-                                 expected_current_root, expected_tail, port, capability):
+                                 expected_current_root, expected_tail, port, capability, web=False):
     if not all(_identity(value) for value in (run_id, branch_id, expected_head, expected_current_head)):
         raise ValueError("Explicit scoped native Run/Branch/HEAD identities are required")
     if not all(re.fullmatch(_HASH, value or "") for value in (
@@ -132,6 +146,7 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
         raise ValueError("A local 32-byte random hexadecimal Admin capability is required")
     if Path(database).is_symlink():
         raise ValueError("Use the actual dedicated database file, not a symlink")
+    web_build = _native_web_build() if web else None
     path = Path(database).resolve(strict=True)
     stat = path.stat()
     scope = {
@@ -153,11 +168,18 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     @app.middleware("http")
     async def restrict_local(request: Request, call_next):
         headers = request.headers
+        # The capability-in-memory browser must first load a data-free shell.
+        # This exception is limited to fixed GET/HEAD static paths in opt-in
+        # mode. It never authenticates an API or a mutating request.
+        static = bool(web_build and request.method in ("GET", "HEAD") and (
+            request.url.path == _WEB_PAGE or _WEB_ASSET.fullmatch(request.url.path)))
         if (headers.getlist("host") != [host]
                 or headers.getlist("origin") not in ([], [origin])
                 or headers.getlist("sec-fetch-site") not in ([], ["none"], ["same-origin"])
-                or request.method not in ("GET", "POST")):
+                or (request.method not in ("GET", "POST") and not static)):
             response = JSONResponse(status_code=403, content={"detail": "Local scoped Admin only"})
+        elif static:
+            response = await call_next(request)
         else:
             auth = headers.getlist("authorization")
             if (len(auth) != 1 or not auth[0].isascii()
@@ -170,7 +192,24 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
                 response = await call_next(request)
         response.headers.update({"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
                                  "Referrer-Policy": "no-referrer"})
+        if web_build:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
         return response
+
+    if web_build:
+        index, assets = web_build
+
+        @app.api_route(_WEB_PAGE, methods=["GET", "HEAD"], include_in_schema=False)
+        async def native_fork_page(request: Request):
+            if (request.query_params.getlist("run") != [run_id]
+                    or request.query_params.getlist("branch") != [branch_id]
+                    or set(request.query_params.keys()) != {"run", "branch"}):
+                raise HTTPException(404)
+            return FileResponse(index)
+
+        app.mount("/assets", StaticFiles(directory=assets), name="native-fork-assets")
 
     def anchor():
         return {**scope, "expected_current_head": current["saved_head"],
@@ -230,6 +269,25 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     @app.get(prefix + "/inspection")
     async def inspection():
         return project("inspection")
+
+    @app.get(prefix + "/browser-inspection")
+    async def browser_inspection():
+        # One verified chain projection, not two cold reads and not an active
+        # window shortcut. Bind the native snapshot to the actual stock-shaped
+        # inspection before the client may use either for a Preview.
+        view = project("inspection")
+        if (view["run_id"], view["branch_id"]) != (run_id, branch_id):
+            raise conflict(ValueError("Native fork inspection has foreign scope"))
+        for field, key in (("saved_head_revision_id", "saved_head"),
+                           ("draft_version", "draft_version"), ("saved", "saved"),
+                           ("checkpoint_fingerprint", "checkpoint_fingerprint"),
+                           ("tour_fingerprint", "tour_fingerprint")):
+            if view[field] != current[key]:
+                raise conflict(ValueError("Native fork inspection differs from pinned position"))
+        return {"schema_version": "gen2_native_fork_browser_inspection.v1",
+                "run_id": run_id, "branch_id": branch_id, "snapshot": snapshot(),
+                "saved_root": current["saved_root"], "draft_link": current["draft_link"],
+                "supported_actions": list(_PREPARE), "inspection": view}
 
     @app.get(prefix + "/save-status")
     async def save_status(expected_draft_version: Annotated[int, Query(ge=1)],

@@ -1,0 +1,72 @@
+### 2011
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2011) · 65 edic k rešerši; 0 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Brisbane International [alias] | — | ATP 250 | 2011-01-02 – 2011-01-09 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2011-01-03 – 2011-01-08 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | ATP 250 | 2011-01-03 – 2011-01-09 | @@STATUS:hong_kong@@ |
+| `auckland` | ASB Classic [alias] | — | ATP 250 | 2011-01-10 – 2011-01-15 | @@STATUS:auckland@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2011-01-10 – 2011-01-15 | @@STATUS:sydney_2019@@ |
+| `cordoba` | Santiago | Santiago | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:cordoba@@ |
+| `johannesburg_2011` | SA Tennis Open Johannesburg (2010–2011) [alias] | — | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:johannesburg_2011@@ |
+| `sofia` | Zagreb | Zagreb | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:sofia@@ |
+| `dallas` | Dallas Open [alias] | — | ATP 250 | 2011-02-07 – 2011-02-13 | @@STATUS:dallas@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2011-02-07 – 2011-02-13 | @@STATUS:rotterdam@@ |
+| `sao_paulo` | Costa do Sauípe | Costa do Sauípe | ATP 250 | 2011-02-07 – 2011-02-12 | @@STATUS:sao_paulo@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2011-02-14 – 2011-02-20 | @@STATUS:buenos_aires@@ |
+| `lyon` | Marseille | Marseille | ATP 250 | 2011-02-14 – 2011-02-20 | @@STATUS:lyon@@ |
+| `rio` | Memphis | Memphis | ATP 500 | 2011-02-14 – 2011-02-20 | @@STATUS:rio@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2011-02-21 – 2011-02-26 | @@STATUS:acapulco@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2011-02-21 – 2011-02-27 | @@STATUS:delray_beach@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2011-02-21 – 2011-02-26 | @@STATUS:dubai@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2011-03-10 – 2011-03-20 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2011-03-23 – 2011-04-03 | @@STATUS:miami@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:houston@@ |
+| `marrakech` | Casablanca | Casablanca | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:marrakech@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2011-04-10 – 2011-04-17 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2011-04-18 – 2011-04-24 | @@STATUS:barcelona@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2011-04-24 – 2011-05-01 | @@STATUS:munich@@ |
+| `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:belgrade_2012@@ |
+| `estoril` | Estoril | Estoril | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:estoril@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2011-05-01 – 2011-05-08 | @@STATUS:madrid@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2011-05-08 – 2011-05-15 | @@STATUS:rome@@ |
+| `lyon_old` | Nice | Nice | ATP 250 | 2011-05-15 – 2011-05-21 | @@STATUS:lyon_old@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:queens_club@@ |
+| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:eastbourne@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:s_hertogenbosch@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2011-07-04 – 2011-07-10 | @@STATUS:newport@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:bastad@@ |
+| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:stuttgart@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2011-07-18 – 2011-07-24 | @@STATUS:atlanta@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2011-07-18 – 2011-07-24 | @@STATUS:hamburg@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:gstaad@@ |
+| `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:los_cabos@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:umag@@ |
+| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2011-07-31 – 2011-08-06 | @@STATUS:kitzbuhel@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2011-07-31 – 2011-08-07 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2011-08-08 – 2011-08-14 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2011-08-14 – 2011-08-21 | @@STATUS:cincinnati@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2011-08-21 – 2011-08-27 | @@STATUS:winston_salem@@ |
+| `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2011-09-19 – 2011-09-25 | @@STATUS:belgrade_clay_2021@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2011-09-19 – 2011-09-25 | @@STATUS:metz@@ |
+| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2011-09-26 – 2011-10-02 | @@STATUS:bangkok_2013@@ |
+| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2011-09-26 – 2011-10-02 | @@STATUS:chengdu@@ |
+| `beijing` | China Open [alias] | — | ATP 500 | 2011-10-03 – 2011-10-09 | @@STATUS:beijing@@ |
+| `tokyo` | Japan Open [alias] | — | ATP 500 | 2011-10-03 – 2011-10-09 | @@STATUS:tokyo@@ |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2011-10-09 – 2011-10-16 | @@STATUS:shanghai@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:stockholm@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:st_petersburg@@ |
+| `vienna` | Vienna | Vienna | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:vienna@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:basel@@ |
+| `brussels` | Valencia | Valencia | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:brussels@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2011-11-07 – 2011-11-13 | @@STATUS:paris_masters@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2011-11-20 – 2011-11-27 | @@STATUS:atp_finals@@ |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

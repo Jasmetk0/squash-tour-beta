@@ -1,0 +1,364 @@
+{
+  "schema": 1,
+  "baseline_commit": "c2f9c8630d9fc27d3e6a29552078bc161bd8916e",
+  "profiles": 313,
+  "done": 293,
+  "open": 20,
+  "unstarted": 2240,
+  "seasons": {
+    "1990": {
+      "done": 0,
+      "open": 2,
+      "unstarted": 77,
+      "next": [
+        "auckland",
+        "sydney_2019",
+        "dallas"
+      ]
+    },
+    "1991": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 80,
+      "next": [
+        "brisbane",
+        "wellington_1992",
+        "auckland"
+      ]
+    },
+    "1992": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 82,
+      "next": [
+        "brisbane",
+        "wellington_1992",
+        "auckland"
+      ]
+    },
+    "1993": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 88,
+      "next": [
+        "brisbane",
+        "doha",
+        "kuala_lumpur_jan_1993"
+      ]
+    },
+    "1994": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 89,
+      "next": [
+        "brisbane",
+        "doha",
+        "oahu_1994"
+      ]
+    },
+    "1995": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 84,
+      "next": [
+        "brisbane",
+        "doha",
+        "auckland"
+      ]
+    },
+    "1996": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 82,
+      "next": [
+        "brisbane",
+        "doha",
+        "auckland"
+      ]
+    },
+    "1997": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 79,
+      "next": [
+        "brisbane",
+        "doha",
+        "auckland"
+      ]
+    },
+    "1998": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 78,
+      "next": [
+        "brisbane",
+        "doha",
+        "auckland"
+      ]
+    },
+    "1999": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 70,
+      "next": [
+        "brisbane",
+        "doha",
+        "auckland"
+      ]
+    },
+    "2000": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 69,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2001": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 69,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2002": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 66,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2003": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 67,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2004": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 67,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2005": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 67,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2006": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 67,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2007": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 66,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2008": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2009": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2010": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2011": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2012": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2013": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 65,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2014": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 64,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2015": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 66,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2016": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 66,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2017": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 68,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2018": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 68,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2019": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 67,
+      "next": [
+        "brisbane",
+        "doha",
+        "hong_kong"
+      ]
+    },
+    "2020": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 32,
+      "next": [
+        "doha",
+        "adelaide",
+        "auckland"
+      ]
+    },
+    "2021": {
+      "done": 0,
+      "open": 0,
+      "unstarted": 62,
+      "next": [
+        "antalya_2021",
+        "delray_beach",
+        "melbourne_1_2021"
+      ]
+    },
+    "2022": {
+      "done": 57,
+      "open": 2,
+      "unstarted": 10,
+      "next": [
+        "florence_2022",
+        "gijon_2022",
+        "brussels"
+      ]
+    },
+    "2023": {
+      "done": 62,
+      "open": 4,
+      "unstarted": 0,
+      "next": []
+    },
+    "2024": {
+      "done": 65,
+      "open": 1,
+      "unstarted": 0,
+      "next": []
+    },
+    "2025": {
+      "done": 60,
+      "open": 1,
+      "unstarted": 0,
+      "next": []
+    },
+    "2026": {
+      "done": 49,
+      "open": 10,
+      "unstarted": 0,
+      "next": []
+    }
+  }
+}

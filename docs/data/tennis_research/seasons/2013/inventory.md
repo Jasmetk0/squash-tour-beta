@@ -1,0 +1,72 @@
+### 2013
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2013) · 65 edic k rešerši; 0 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Brisbane International [alias] | — | ATP 250 | 2012-12-30 – 2013-01-06 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2012-12-31 – 2013-01-05 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | ATP 250 | 2012-12-31 – 2013-01-06 | @@STATUS:hong_kong@@ |
+| `auckland` | ASB Classic [alias] | — | ATP 250 | 2013-01-07 – 2013-01-12 | @@STATUS:auckland@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2013-01-07 – 2013-01-12 | @@STATUS:sydney_2019@@ |
+| `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2013-02-04 – 2013-02-10 | @@STATUS:cordoba@@ |
+| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2013-02-04 – 2013-02-10 | @@STATUS:montpellier@@ |
+| `sofia` | Zagreb | Zagreb | ATP 250 | 2013-02-04 – 2013-02-10 | @@STATUS:sofia@@ |
+| `dallas` | San Jose | San Jose | ATP 250 | 2013-02-11 – 2013-02-17 | @@STATUS:dallas@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2013-02-11 – 2013-02-17 | @@STATUS:rotterdam@@ |
+| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2013-02-11 – 2013-02-17 | @@STATUS:sao_paulo@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:buenos_aires@@ |
+| `lyon` | Marseille | Marseille | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:lyon@@ |
+| `rio` | Memphis | Memphis | ATP 500 | 2013-02-18 – 2013-02-24 | @@STATUS:rio@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:acapulco@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2013-02-25 – 2013-03-03 | @@STATUS:delray_beach@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:dubai@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2013-03-07 – 2013-03-17 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2013-03-20 – 2013-03-31 | @@STATUS:miami@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:houston@@ |
+| `marrakech` | Casablanca | Casablanca | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:marrakech@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2013-04-14 – 2013-04-21 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2013-04-22 – 2013-04-28 | @@STATUS:barcelona@@ |
+| `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2013-04-22 – 2013-04-28 | @@STATUS:belgrade_clay_2021@@ |
+| `estoril` | Oeiras | Oeiras | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:estoril@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:munich@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2013-05-05 – 2013-05-12 | @@STATUS:madrid@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2013-05-12 – 2013-05-19 | @@STATUS:rome@@ |
+| `geneva` | Düsseldorf | Düsseldorf | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:geneva@@ |
+| `lyon_old` | Nice | Nice | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:lyon_old@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:queens_club@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2013-06-16 – 2013-06-22 | @@STATUS:s_hertogenbosch@@ |
+| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2013-06-17 – 2013-06-22 | @@STATUS:eastbourne@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:bastad@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:newport@@ |
+| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:stuttgart@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2013-07-15 – 2013-07-21 | @@STATUS:hamburg@@ |
+| `los_cabos` | Bogotá | Bogotá | ATP 250 | 2013-07-15 – 2013-07-21 | @@STATUS:los_cabos@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:atlanta@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:gstaad@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:umag@@ |
+| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2013-07-28 – 2013-08-03 | @@STATUS:kitzbuhel@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2013-07-29 – 2013-08-04 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2013-08-05 – 2013-08-11 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2013-08-11 – 2013-08-18 | @@STATUS:cincinnati@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2013-08-18 – 2013-08-24 | @@STATUS:winston_salem@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:metz@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:st_petersburg@@ |
+| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:bangkok_2013@@ |
+| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:chengdu@@ |
+| `beijing` | China Open [alias] | — | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:beijing@@ |
+| `tokyo` | Japan Open [alias] | — | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:tokyo@@ |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2013-10-07 – 2013-10-13 | @@STATUS:shanghai@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:stockholm@@ |
+| `vienna` | Vienna | Vienna | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:vienna@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2013-10-21 – 2013-10-27 | @@STATUS:basel@@ |
+| `brussels` | Valencia | Valencia | ATP 500 | 2013-10-21 – 2013-10-27 | @@STATUS:brussels@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2013-10-28 – 2013-11-03 | @@STATUS:paris_masters@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2013-11-04 – 2013-11-11 | @@STATUS:atp_finals@@ |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

@@ -1,0 +1,72 @@
+### 2012
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2012) · 65 edic k rešerši; 0 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Brisbane International [alias] | — | ATP 250 | 2012-01-01 – 2012-01-08 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2012-01-02 – 2012-01-07 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | ATP 250 | 2012-01-02 – 2012-01-08 | @@STATUS:hong_kong@@ |
+| `auckland` | ASB Classic [alias] | — | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:auckland@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:sydney_2019@@ |
+| `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:cordoba@@ |
+| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:montpellier@@ |
+| `sofia` | Zagreb | Zagreb | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:sofia@@ |
+| `dallas` | Dallas Open [alias] | — | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:dallas@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2012-02-13 – 2012-02-19 | @@STATUS:rotterdam@@ |
+| `sao_paulo` | São Paulo | São Paulo | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:sao_paulo@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:buenos_aires@@ |
+| `lyon` | Marseille | Marseille | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:lyon@@ |
+| `rio` | Memphis | Memphis | ATP 500 | 2012-02-20 – 2012-02-26 | @@STATUS:rio@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2012-02-27 – 2012-03-03 | @@STATUS:acapulco@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2012-02-27 – 2012-03-04 | @@STATUS:delray_beach@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2012-02-27 – 2012-03-03 | @@STATUS:dubai@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2012-03-08 – 2012-03-18 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2012-03-21 – 2012-04-01 | @@STATUS:miami@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:houston@@ |
+| `marrakech` | Casablanca | Casablanca | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:marrakech@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2012-04-15 – 2012-04-22 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2012-04-23 – 2012-04-29 | @@STATUS:barcelona@@ |
+| `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2012-04-23 – 2012-04-29 | @@STATUS:belgrade_clay_2021@@ |
+| `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:belgrade_2012@@ |
+| `estoril` | Oeiras | Oeiras | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:estoril@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:munich@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2012-05-06 – 2012-05-13 | @@STATUS:madrid@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2012-05-13 – 2012-05-20 | @@STATUS:rome@@ |
+| `lyon_old` | Nice | Nice | ATP 250 | 2012-05-20 – 2012-05-26 | @@STATUS:lyon_old@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:queens_club@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2012-06-17 – 2012-06-23 | @@STATUS:s_hertogenbosch@@ |
+| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2012-06-18 – 2012-06-23 | @@STATUS:eastbourne@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:newport@@ |
+| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:stuttgart@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:umag@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2012-07-16 – 2012-07-22 | @@STATUS:atlanta@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2012-07-16 – 2012-07-22 | @@STATUS:gstaad@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2012-07-16 – 2012-07-22 | @@STATUS:hamburg@@ |
+| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2012-07-22 – 2012-07-28 | @@STATUS:kitzbuhel@@ |
+| `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2012-07-23 – 2012-07-29 | @@STATUS:los_cabos@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2012-07-30 – 2012-08-05 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2012-08-06 – 2012-08-12 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2012-08-12 – 2012-08-19 | @@STATUS:cincinnati@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2012-08-19 – 2012-08-25 | @@STATUS:winston_salem@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:metz@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:st_petersburg@@ |
+| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:bangkok_2013@@ |
+| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:chengdu@@ |
+| `beijing` | China Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:beijing@@ |
+| `tokyo` | Japan Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:tokyo@@ |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2012-10-07 – 2012-10-14 | @@STATUS:shanghai@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:stockholm@@ |
+| `vienna` | Vienna | Vienna | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:vienna@@ |
+| `brussels` | Valencia | Valencia | ATP 500 | 2012-10-21 – 2012-10-28 | @@STATUS:brussels@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2012-10-22 – 2012-10-28 | @@STATUS:basel@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2012-10-29 – 2012-11-04 | @@STATUS:paris_masters@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2012-11-05 – 2012-11-12 | @@STATUS:atp_finals@@ |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

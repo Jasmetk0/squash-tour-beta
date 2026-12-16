@@ -1,0 +1,72 @@
+### 2010
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2010) · 65 edic k rešerši; 0 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Brisbane International [alias] | — | ATP 250 | 2010-01-03 – 2010-01-10 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2010-01-04 – 2010-01-09 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | ATP 250 | 2010-01-04 – 2010-01-10 | @@STATUS:hong_kong@@ |
+| `auckland` | ASB Classic [alias] | — | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:auckland@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:sydney_2019@@ |
+| `cordoba` | Santiago | Santiago | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:cordoba@@ |
+| `johannesburg_2011` | SA Tennis Open Johannesburg (2010–2011) [alias] | — | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:johannesburg_2011@@ |
+| `sofia` | Zagreb | Zagreb | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:sofia@@ |
+| `dallas` | Dallas Open [alias] | — | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:dallas@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2010-02-08 – 2010-02-14 | @@STATUS:rotterdam@@ |
+| `sao_paulo` | Costa do Sauípe | Costa do Sauípe | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:sao_paulo@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:buenos_aires@@ |
+| `lyon` | Marseille | Marseille | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:lyon@@ |
+| `rio` | Memphis | Memphis | ATP 500 | 2010-02-15 – 2010-02-21 | @@STATUS:rio@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:acapulco@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2010-02-22 – 2010-02-28 | @@STATUS:delray_beach@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:dubai@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2010-03-11 – 2010-03-21 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2010-03-24 – 2010-04-04 | @@STATUS:miami@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:houston@@ |
+| `marrakech` | Casablanca | Casablanca | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:marrakech@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2010-04-11 – 2010-04-18 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2010-04-19 – 2010-04-25 | @@STATUS:barcelona@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2010-04-25 – 2010-05-02 | @@STATUS:rome@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |
+| `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:belgrade_2012@@ |
+| `estoril` | Estoril | Estoril | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:estoril@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |
+| `lyon_old` | Nice | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:queens_club@@ |
+| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:s_hertogenbosch@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2010-07-05 – 2010-07-11 | @@STATUS:newport@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:bastad@@ |
+| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:stuttgart@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2010-07-19 – 2010-07-25 | @@STATUS:atlanta@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2010-07-19 – 2010-07-25 | @@STATUS:hamburg@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2010-07-25 – 2010-08-01 | @@STATUS:gstaad@@ |
+| `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:los_cabos@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:umag@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2010-08-01 – 2010-08-08 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2010-08-09 – 2010-08-15 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2010-08-15 – 2010-08-22 | @@STATUS:cincinnati@@ |
+| `winston_salem` | New Haven | New Haven | ATP 250 | 2010-08-22 – 2010-08-28 | @@STATUS:winston_salem@@ |
+| `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:belgrade_clay_2021@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:metz@@ |
+| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:bangkok_2013@@ |
+| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:chengdu@@ |
+| `beijing` | China Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:beijing@@ |
+| `tokyo` | Japan Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:tokyo@@ |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2010-10-10 – 2010-10-17 | @@STATUS:shanghai@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:stockholm@@ |
+| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:montpellier@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:st_petersburg@@ |
+| `vienna` | Vienna | Vienna | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:vienna@@ |
+| `brussels` | Valencia | Valencia | ATP 500 | 2010-10-31 – 2010-11-07 | @@STATUS:brussels@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2010-11-01 – 2010-11-07 | @@STATUS:basel@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2010-11-07 – 2010-11-14 | @@STATUS:paris_masters@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2010-11-21 – 2010-11-28 | @@STATUS:atp_finals@@ |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

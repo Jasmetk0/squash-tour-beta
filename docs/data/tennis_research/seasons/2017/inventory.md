@@ -1,0 +1,75 @@
+### 2017
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2017) · 68 edic k rešerši; 0 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Brisbane International [alias] | — | ATP 250 | 2017-01-01 – 2017-01-08 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2017-01-02 – 2017-01-07 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | ATP 250 | 2017-01-02 – 2017-01-08 | @@STATUS:hong_kong@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2017-01-08 – 2017-01-14 | @@STATUS:sydney_2019@@ |
+| `auckland` | ASB Classic [alias] | — | ATP 250 | 2017-01-09 – 2017-01-14 | @@STATUS:auckland@@ |
+| `cordoba` | Quito | Quito | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:cordoba@@ |
+| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:montpellier@@ |
+| `sofia` | Sofia Open [alias] | — | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:sofia@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:buenos_aires@@ |
+| `dallas` | Memphis | Memphis | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:dallas@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2017-02-13 – 2017-02-19 | @@STATUS:rotterdam@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:delray_beach@@ |
+| `lyon` | Marseille | Marseille | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:lyon@@ |
+| `rio` | Rio Open [alias] | — | ATP 500 | 2017-02-20 – 2017-02-26 | @@STATUS:rio@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:acapulco@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:dubai@@ |
+| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2017-02-27 – 2017-03-06 | @@STATUS:sao_paulo@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2017-03-09 – 2017-03-19 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2017-03-22 – 2017-04-02 | @@STATUS:miami@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:houston@@ |
+| `marrakech` | Grand Prix Hassan II [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:marrakech@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2017-04-16 – 2017-04-23 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2017-04-24 – 2017-04-30 | @@STATUS:barcelona@@ |
+| `belgrade_clay_2021` | Budapest | Budapest | ATP 250 | 2017-04-24 – 2017-04-30 | @@STATUS:belgrade_clay_2021@@ |
+| `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:estoril@@ |
+| `istanbul_2018` | Istanbul Open (2018) [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:istanbul_2018@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:munich@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2017-05-07 – 2017-05-14 | @@STATUS:madrid@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2017-05-14 – 2017-05-21 | @@STATUS:rome@@ |
+| `geneva` | Geneva Open [alias] | — | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:geneva@@ |
+| `lyon_old` | Lyon | Lyon | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:lyon_old@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:s_hertogenbosch@@ |
+| `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:stuttgart@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:queens_club@@ |
+| `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2017-06-25 – 2017-07-01 | @@STATUS:antalya_2019@@ |
+| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2017-06-26 – 2017-07-01 | @@STATUS:eastbourne@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:bastad@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:newport@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:umag@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:atlanta@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:gstaad@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2017-07-24 – 2017-07-30 | @@STATUS:hamburg@@ |
+| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:kitzbuhel@@ |
+| `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:los_cabos@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2017-07-31 – 2017-08-06 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2017-08-07 – 2017-08-13 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2017-08-13 – 2017-08-20 | @@STATUS:cincinnati@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2017-08-20 – 2017-08-26 | @@STATUS:winston_salem@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:metz@@ |
+| `st_petersburg` | Saint Petersburg | Saint Petersburg | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:st_petersburg@@ |
+| `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:chengdu@@ |
+| `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:shenzhen_2018@@ |
+| `beijing` | China Open [alias] | — | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:beijing@@ |
+| `tokyo` | Japan Open [alias] | — | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:tokyo@@ |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2017-10-08 – 2017-10-15 | @@STATUS:shanghai@@ |
+| `brussels` | Antwerp | Antwerp | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:brussels@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:stockholm@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:basel@@ |
+| `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:vienna@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2017-10-30 – 2017-11-05 | @@STATUS:paris_masters@@ |
+| `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2017-11-07 – 2017-11-11 | @@STATUS:next_gen_atp_finals@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2017-11-12 – 2017-11-19 | @@STATUS:atp_finals@@ |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

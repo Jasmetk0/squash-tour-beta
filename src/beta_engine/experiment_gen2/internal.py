@@ -30,19 +30,23 @@ def _read_only(path):
 
 def check_store(path, run_id, branch_id):
     """Reject foreign or stock databases before opening a writable L5 connection."""
-    from beta_engine.experiment_gen2.l5store import FORMAT_L5
+    from beta_engine.experiment_gen2.l5store import FORMAT_L5, is_native_fork_header
 
     with closing(_read_only(path)) as db:
         try:
             meta = dict(db.execute("SELECT key, value FROM l5_meta"))
             branch = db.execute(
-                "SELECT 1 FROM l5_branches WHERE branch_id=?",
+                "SELECT r.header FROM l5_branches b JOIN l5_revisions r "
+                "ON r.revision_id=b.head_revision_id AND r.root=b.head_root "
+                "AND r.branch_id=b.branch_id WHERE b.branch_id=?",
                 (branch_id,),
             ).fetchone()
         except sqlite3.DatabaseError as exc:
             raise ValueError("Gen II requires a separately migrated L5 database") from exc
     if meta.get("format") != FORMAT_L5 or meta.get("run_id") != run_id or branch is None:
         raise ValueError("Gen II database does not own the selected Run and Branch")
+    if is_native_fork_header(json.loads(branch[0])):
+        raise ValueError("Native fork migration needs its dedicated internal draft reader")
 
 
 def plan_migration(source, *, run_id):
@@ -156,6 +160,20 @@ def main():
         command.add_argument("--saved-head", required=True)
         command.add_argument("--source-content-hash", required=True)
 
+    activate_draft = subcommands.add_parser("activate-native-fork-draft", help="Activate one disposable staged copy; no product Save or serve.")
+    inspect_draft = subcommands.add_parser("inspect-native-fork-draft", help="Cold replay a pinned native Working Draft.")
+    execute_draft = subcommands.add_parser("execute-native-fork-draft", help="Persist one explicitly confirmed next-match in a native Working Draft.")
+    for command in (activate_draft, inspect_draft, execute_draft):
+        command.add_argument("database", type=Path)
+        command.add_argument("--root", required=True)
+        command.add_argument("--run", required=True)
+        command.add_argument("--branch", required=True)
+        command.add_argument("--saved-head", required=True)
+        command.add_argument("--source-content-hash", required=True)
+    for command in (inspect_draft, execute_draft):
+        command.add_argument("--expected-tail", required=True)
+    execute_draft.add_argument("--command-file", type=Path, required=True)
+
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
@@ -200,6 +218,23 @@ def main():
                               "matches": [{"match_id": m.match_id, "branch_id": m.branch_id,
                                            "content_hash": canonical_hash(m.model_dump(mode="json"))}
                                           for m in view.played_continuations]}, indent=2))
+        return
+
+    if args.action in {"activate-native-fork-draft", "inspect-native-fork-draft", "execute-native-fork-draft"}:
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_fork_draft import (
+            activate_native_fork_draft, inspect_native_fork_draft, execute_native_fork_draft,
+        )
+        scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
+                 "expected_content_hash": args.source_content_hash, "expected_root": args.root}
+        if args.action == "activate-native-fork-draft":
+            report = activate_native_fork_draft(args.database, **scope)
+        elif args.action == "inspect-native-fork-draft":
+            report = inspect_native_fork_draft(args.database, expected_tail=args.expected_tail, **scope)
+        else:
+            report = execute_native_fork_draft(args.database, args.command_file.read_text(encoding="utf-8"),
+                                               expected_tail=args.expected_tail, **scope)
+        print(json.dumps(report, indent=2))
         return
 
     database = args.database.resolve(strict=True)

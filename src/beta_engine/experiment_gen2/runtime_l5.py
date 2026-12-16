@@ -69,6 +69,7 @@ from beta_engine.experiment_gen2.l5store import (
     ClosedSeq,
     L5Store,
     digest_text,
+    is_native_fork_header,
 )
 from beta_engine.experiment_gen2.ledger import (
     GENESIS,
@@ -371,6 +372,8 @@ class L5Runtime(L2Runtime):
         self._decode(rid, root, header)
 
     def _decode(self, rid, root, header):
+        if is_native_fork_header(header):
+            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.domain.calendar.run_calendar import RunCalendar
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,

@@ -217,36 +217,45 @@ def _match_identities(view):
             for m in view.played_continuations]
 
 
-def _open_staged_records(path, *, run_id, branch_id, expected_head, expected_content_hash, expected_root):
+def _require_empty_staging(store):
+    if any(store.db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+           for table in ("l5_branches", "l5_revisions", "l5_drafts")):
+        raise G2IntegrityError("Fork staging cannot have a playable pointer or draft")
+
+
+def _read_staged_records(store, *, run_id, branch_id, expected_head, expected_content_hash, expected_root):
+    """Read pinned input envelopes in the caller's single SQLite snapshot."""
+    manifest = store.get_json(expected_root)
+    if manifest["schema_version"] not in (SCHEMA_V1, SCHEMA) or (
+            manifest["run_id"], manifest["branch_id"], manifest["head"],
+            manifest["source_content_hash"]) != (run_id, branch_id, expected_head, expected_content_hash):
+        raise G2IntegrityError("Fork staging root has a foreign identity")
+    if manifest["schema_version"] == SCHEMA and (
+            type(manifest.get("clean_draft_version")) is not int or manifest["clean_draft_version"] < 0):
+        raise G2IntegrityError("Fork staging has no valid anchored clean draft version")
+    records = {rid: _get_record(store, digest) for rid, digest in manifest["records"].items()}
+    if any((r.revision_id, r.run_id) != (rid, run_id) for rid, r in records.items()):
+        raise G2IntegrityError("Fork staging Saved record identity differs")
+    head = records[expected_head]
+    if (head.branch_id, head.content_hash) != (branch_id, expected_content_hash):
+        raise G2IntegrityError("Staged fork HEAD differs")
+    rows = {rid: {k: getattr(r, k) for k in ("revision_id", "branch_id", "content_hash",
+                                              "kind", "payload_schema_version", "sequence")}
+            for rid, r in records.items()}
+    observed, required = _fork_dependencies(head, records.__getitem__, rows, {}, set())
+    if observed != manifest["dependencies"] or set(records) != set(required) | {expected_head}:
+        raise G2IntegrityError("Staged fork dependency manifest differs")
+    return head, records, manifest
+
+
+def _open_staged_records(path, **scope):
     """Authenticated physical read of the selected immutable staging envelope."""
     path = Path(path).resolve(strict=True)
     stat = path.stat()
-    with closing(L5Store.inspection_reader(str(path), run_id, (stat.st_dev, stat.st_ino))) as store:
+    with closing(L5Store.inspection_reader(str(path), scope["run_id"], (stat.st_dev, stat.st_ino))) as store:
         store.db.execute("BEGIN")
-        if any(store.db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
-               for table in ("l5_branches", "l5_revisions", "l5_drafts")):
-            raise G2IntegrityError("Fork staging cannot have a playable pointer or draft")
-        manifest = store.get_json(expected_root)
-        if manifest["schema_version"] not in (SCHEMA_V1, SCHEMA) or (
-                manifest["run_id"], manifest["branch_id"], manifest["head"],
-                manifest["source_content_hash"]) != (run_id, branch_id, expected_head, expected_content_hash):
-            raise G2IntegrityError("Fork staging root has a foreign identity")
-        if manifest["schema_version"] == SCHEMA and (
-                type(manifest.get("clean_draft_version")) is not int or manifest["clean_draft_version"] < 0):
-            raise G2IntegrityError("Fork staging has no valid anchored clean draft version")
-        records = {rid: _get_record(store, digest) for rid, digest in manifest["records"].items()}
-        if any((r.revision_id, r.run_id) != (rid, run_id) for rid, r in records.items()):
-            raise G2IntegrityError("Fork staging Saved record identity differs")
-        head = records[expected_head]
-        if (head.branch_id, head.content_hash) != (branch_id, expected_content_hash):
-            raise G2IntegrityError("Staged fork HEAD differs")
-        rows = {rid: {k: getattr(r, k) for k in ("revision_id", "branch_id", "content_hash",
-                                                  "kind", "payload_schema_version", "sequence")}
-                for rid, r in records.items()}
-        observed, required = _fork_dependencies(head, records.__getitem__, rows, {}, set())
-        if observed != manifest["dependencies"] or set(records) != set(required) | {expected_head}:
-            raise G2IntegrityError("Staged fork dependency manifest differs")
-        return head, records, manifest
+        _require_empty_staging(store)
+        return _read_staged_records(store, **scope)
 
 
 def open_staged_fork(path, **scope):
@@ -255,18 +264,12 @@ def open_staged_fork(path, **scope):
     return _competition(head, records)
 
 
-def prepare_staged_next_match(path, command_json, **scope):
-    """Pure next-match preparation only; cannot confirm, persist or serve a fork."""
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
-    from beta_engine.application.native_fork_runtime_reducer import prepare_command
+def _fork_command_inputs(head, records, manifest):
     from beta_engine.application.native_full_simulation_closure import saved_native_closure
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
+    from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
-    command = CalendarTourCommand.model_validate_json(command_json)
-    if command.action != "next-match":
-        raise ValueError("Staged fork preparation supports only next-match")
-    head, records, manifest = _open_staged_records(path, **scope)
     if manifest["schema_version"] != SCHEMA:
         raise ValueError("Next-match preparation requires anchored clean draft version v2")
     current = load_runtime(head.payload)
@@ -274,8 +277,21 @@ def prepare_staged_next_match(path, command_json, **scope):
     original = records[current.baseline.source_binding.source.revision_id]
     sources = _source_context(original, records)
     sources.execution_calendar = RunCalendar.from_metadata(head.payload["run"]["run_calendar"])
+    # Actual stock Execute reads from the inherited source, while stock replay
+    # selects the command's Saved revision. Do not select one on their behalf
+    # when it would introduce an unproved source-epoch semantic difference.
+    if sources.prospects != load_saved_run_prospect_source(head.payload, run_id=head.run_id):
+        raise ValueError("Native fork prospect sources differ between Execute and Saved replay")
     if saved_native_closure(head.payload, branch_id=head.branch_id, calendar=sources.execution_calendar):
         raise ValueError("This native Branch is completed; extend the Run before new Tour work")
+    return current, version, sources
+
+
+def _prepare_next_match(head, current, version, sources, command):
+    from beta_engine.application.native_fork_runtime_reducer import prepare_command
+
+    if command.action != "next-match":
+        raise ValueError("Staged fork preparation supports only next-match")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
         current, command, sources, saved_head=head.revision_id, draft_version=version, is_saved=True)
@@ -287,6 +303,17 @@ def prepare_staged_next_match(path, command_json, **scope):
     old_matches, new_matches = _match_identities(before), _match_identities(after)
     if len(new_matches) != len(old_matches) + 1 or new_matches[:-1] != old_matches:
         raise G2IntegrityError("Prepared next-match must preserve the entire accepted match prefix")
+    return preview, candidate, result, new_matches
+
+
+def prepare_staged_next_match(path, command_json, **scope):
+    """Pure next-match preparation only; cannot confirm, persist or serve a fork."""
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+
+    command = CalendarTourCommand.model_validate_json(command_json)
+    head, records, manifest = _open_staged_records(path, **scope)
+    current, version, sources = _fork_command_inputs(head, records, manifest)
+    preview, candidate, result, new_matches = _prepare_next_match(head, current, version, sources, command)
     return {"playable": False, "persisted": False, "clean_draft_version": version,
             "preview": preview, "result": result,
             "candidate_checkpoint_fingerprint": candidate.checkpoint_fingerprint,

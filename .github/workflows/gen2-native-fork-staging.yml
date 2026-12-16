@@ -1,5 +1,5 @@
 # Generated eight-player Saved-v2 fixture; no private artifacts.
-name: Gen II stock native fork next-match preparation acceptance
+name: Gen II stock native fork Working Draft acceptance
 on:
   push:
     branches:
@@ -8,6 +8,7 @@ on:
       - work/phase9-gen2-native-fork-staging-strict
       - work/phase9-gen2-native-fork-next-match
       - work/phase9-gen2-native-fork-next-match-confirmation
+      - work/phase9-gen2-native-fork-working-draft
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,8 +45,8 @@ jobs:
         run: |
           python -I tools/build_gen2_canonical.py
           python -I tools/build_gen2_canonical.py --check
-          python -m py_compile src/beta_engine/experiment_gen2/internal.py src/beta_engine/experiment_gen2/migration_plan.py src/beta_engine/experiment_gen2/native_fork_staging.py tests/api/test_gen2_native_fork_staging.py
-      - name: Cold physical inputs and real stock next-match preparation parity
+          python -m py_compile src/beta_engine/experiment_gen2/internal.py src/beta_engine/experiment_gen2/migration_plan.py src/beta_engine/experiment_gen2/native_fork_staging.py src/beta_engine/experiment_gen2/native_fork_draft.py src/beta_engine/experiment_gen2/runtime_l5.py src/beta_engine/experiment_gen2/l5store.py tests/api/test_gen2_native_fork_staging.py
+      - name: Cold physical inputs and confirmed native Working Draft parity
         env:
           GITHUB_EVENT_NAME: workflow_dispatch
         run: |

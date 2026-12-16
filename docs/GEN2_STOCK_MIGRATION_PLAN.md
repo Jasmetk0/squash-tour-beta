@@ -93,3 +93,46 @@ disposable oracle copy of the exact source, compares the full prepared
 preview/result, entire sporting runtime fingerprint (before explicit confirmation appends its receipt and journal entry; the confirmed stock Tour/version is verified separately),
 draft version and old/new match-owner/content hashes. The original source
 and staged L5 file must remain byte-identical.
+
+
+## Internal typed migration boundary and one confirmed Working Draft
+
+The isolated native-fork draft experiment activates an explicitly selected
+empty staged v2 copy, after authenticating the externally pinned input root and
+exact stock Saved head, content hash, owner and clean draft version. A distinct
+native authority header at migration sequence 1 preserves the stock HEAD ID;
+it is not a new stock Saved revision or full ancestry import. Normal Gen II
+Admin/ordinary L5 open, audit and lineage reject this authority. No product
+routing, Save, Viewer, Restore or ordinary L5 write-gate change is granted.
+
+The internal CLI `activate-native-fork-draft`, `execute-native-fork-draft`
+and `inspect-native-fork-draft` use the exact Run, Branch, source HEAD,
+source content hash and staged root. Execute additionally requires a reviewed
+commit (same stock CalendarTourCommit, explicit confirmation and preview
+fingerprint) and externally reviewed draft tail; inspect requires that tail too.
+The first command is limited to next-match. Under BEGIN IMMEDIATE the writer
+proves the exact header/HEAD, single-pointer boundary and actual empty draft,
+uses the shared reducer and confirmation, appends one canonical hash-linked
+journal row, and commits atomically. No Saved HEAD movement. Exact lost-response
+retry returns the already confirmed result; a different request conflicts.
+The cold reader re-runs sporting preparation and confirmation and compares
+the complete result and runtime/Tour/checkpoint/match proofs; changing a row
+and rehashing it does not establish sporting authority. The caller must retain
+the returned tail, and the migration base still requires the external input
+root. This is not a fully authenticated external backup mechanism.
+
+Actual stock Execute selects inherited prospects while stock replay selects
+the command Saved revision's prospects. This slice fails closed if those
+validated prospect sources differ; changed-epoch support requires separate
+stock-semantic evidence. No source reinterpretation or stock fix here.
+
+The bounded synthetic acceptance extends the eight-player nested fork oracle:
+two rollback injection points, ordinary-route rejection, exact real stock
+HTTP Execute/Save parity, persisted Working Draft and fresh-process recovery,
+stale/conflicting retry and rehashed journal/header rejection. The whole
+selected input set is materialized on each reopen, so this is not FAX-scale
+latency evidence; holding BEGIN IMMEDIATE during replay is a deliberate
+bounded-first implementation, not a throughput design. Multi-command drafts,
+atomic Saved revision plus audit and draft cleanup, recovery after actual
+process crash, parallel writer stress, Restore, pre-migration ancestry export
+and product HTTP routing remain separate obligations.

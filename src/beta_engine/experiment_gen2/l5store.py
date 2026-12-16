@@ -34,6 +34,14 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
+NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
+NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
+
+
+def is_native_fork_header(header):
+    return (header.get("authority") == NATIVE_FORK_AUTHORITY
+            or header.get("kind") == NATIVE_FORK_MIGRATION)
+
 MAX_BODY_BYTES = 1 << 31
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
 XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
@@ -287,6 +295,8 @@ class L5Store:
                 raise G2IntegrityError("Cycle in Saved revision lineage")
             seen.add(rid)
             header = self.read_header(run_id, rid, root)
+            if is_native_fork_header(header):
+                raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
             owner = header.get("sporting_branch_id", header["branch_id"])
             if sporting is None:
                 sporting = owner

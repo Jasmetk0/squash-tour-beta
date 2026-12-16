@@ -12,7 +12,11 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fork_staging import open_staged_fork, prepare_staged_next_match
-from beta_engine.experiment_gen2.ledger import u_text
+from beta_engine.experiment_gen2.ledger import GENESIS, draft_link_of, sha, u_text
+from beta_engine.experiment_gen2.native_fork_draft import (
+    activate_native_fork_draft, execute_native_fork_draft, inspect_native_fork_draft,
+)
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
@@ -210,3 +214,107 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     with pytest.raises(ValueError, match="does not own"):
         check_store(target, "run", nested_id)
     print("GEN2_STAGED_NEXT_MATCH_PASS", len(expected_matches), len(stock_matches), clean_version, flush=True)
+
+    # Work only on a disposable copy of the already-green staging bundle, not
+    # the original source or prior input-proof file. Native draft authority is
+    # deliberately incompatible with the normal L5 product runtime.
+    draftdb = tmp_path / "native-draft.sqlite"
+    shutil.copyfile(target, draftdb)
+    scope = {"run_id": "run", "branch_id": nested_id, "expected_head": nested_head,
+             "expected_content_hash": record.content_hash, "expected_root": root}
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_fork_activate_before_commit")
+        with pytest.raises(RuntimeError, match="native_fork_activate_before_commit"):
+            activate_native_fork_draft(draftdb, **scope)
+    assert open_staged_fork(draftdb, **scope).fingerprint == expected_cp
+    activated = json.loads(run_cli("activate-native-fork-draft", draftdb, *args, "--root", root).stdout)
+    assert activated["saved_head"] == nested_head and activated["draft_version"] == clean_version
+    assert activated["draft_link"] == GENESIS and activated["matches"] == expected_matches
+    assert not activated["playable"] and not activated["persisted"]
+    with pytest.raises(ValueError, match="Native fork migration needs"):
+        check_store(draftdb, "run", nested_id)
+    with closing(L5Store(draftdb, run_id="run")) as store:
+        with pytest.raises(ValueError, match="Native fork migration needs"):
+            L5Runtime.open(store, "run", nested_id, semantic=True)
+        with pytest.raises(ValueError, match="Native fork migration needs"):
+            store.authenticated_lineage("run", nested_id)
+    with pytest.raises(ValueError, match="cannot have a playable pointer"):
+        activate_native_fork_draft(draftdb, **scope)
+    assert inspect_native_fork_draft(draftdb, expected_tail=GENESIS, **scope) == activated
+
+    # No write for an unconfirmed request, stale tail or wrong preview.
+    def execute_draft(request, tail=GENESIS):
+        return execute_native_fork_draft(draftdb, json.dumps(request), expected_tail=tail, **scope)
+
+    with pytest.raises(ValueError):
+        execute_draft(dict(commit, explicit_confirmation=False))
+    with pytest.raises(ValueError, match="tail differs"):
+        execute_draft(commit, "f" * 64)
+    with pytest.raises(ValueError, match="Confirmed preview differs"):
+        execute_draft(dict(commit, expected_preview_fingerprint="0" * 64))
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_fork_draft_before_commit")
+        with pytest.raises(RuntimeError, match="native_fork_draft_before_commit"):
+            execute_draft(commit)
+    with closing(sqlite3.connect(draftdb)) as db:
+        assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
+    assert inspect_native_fork_draft(draftdb, expected_tail=GENESIS, **scope) == activated
+
+    request_file = tmp_path / "confirmed-command.json"
+    request_file.write_text(json.dumps(commit), encoding="utf-8")
+    durable = json.loads(run_cli("execute-native-fork-draft", draftdb, *args, "--root", root,
+                                "--expected-tail", GENESIS, "--command-file", request_file).stdout)
+    assert durable["persisted"] and not durable["saved"] and not durable["playable"]
+    assert durable["saved_head"] == nested_head and durable["migration_root"] == activated["migration_root"]
+    assert durable["draft_version"] == clean_version + 1 and durable["draft_link"] != GENESIS
+    assert durable["result"] == result and durable["matches"] == stock_matches
+    assert durable["runtime_fingerprint"] == signed.fingerprint
+    assert durable["checkpoint_fingerprint"] == view["checkpoint_fingerprint"]
+    assert durable["tour_fingerprint"] == view["tour_fingerprint"]
+    link = durable["draft_link"]
+    # Fresh process cold replay, plus idempotent lost-response retry with the
+    # previously reviewed GENESIS tail. The exact row count cannot increase.
+    cold = json.loads(run_cli("inspect-native-fork-draft", draftdb, *args, "--root", root,
+                             "--expected-tail", link).stdout)
+    assert cold == durable
+    assert execute_draft(commit) == durable
+    with pytest.raises(ValueError, match="pending command conflicts"):
+        execute_draft(dict(commit, expected_preview_fingerprint="0" * 64))
+    with pytest.raises(ValueError, match="tail differs"):
+        inspect_native_fork_draft(draftdb, expected_tail=GENESIS, **scope)
+    with closing(sqlite3.connect(draftdb)) as db:
+        assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (1,)
+        assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
+        assert db.execute("SELECT head_revision_id, head_root FROM l5_branches").fetchone() == (
+            nested_head, activated["migration_root"])
+
+    # A perfectly rehashed journal with altered result is not sporting proof.
+    # A rehashed migration pointer must not replace the independently pinned
+    # stock input authority either. Test each on another disposable copy.
+    forged = tmp_path / "native-draft-forged.sqlite"
+    shutil.copyfile(draftdb, forged)
+    with closing(sqlite3.connect(forged)) as db:
+        raw = db.execute("SELECT body FROM l5_drafts").fetchone()[0]
+        body = json.loads(raw)
+        body["runtime_fingerprint"] = "0" * 64
+        raw = u_text(body)
+        forged_link = draft_link_of("run", nested_id, activated["migration_root"], GENESIS, 1, sha(raw))
+        db.execute("UPDATE l5_drafts SET body=?, link=?", (raw.encode("utf-8"), forged_link))
+        db.commit()
+    with pytest.raises(ValueError, match="differs from confirmed sporting replay"):
+        inspect_native_fork_draft(forged, expected_tail=forged_link, **scope)
+    foreign_root = tmp_path / "native-migration-forged.sqlite"
+    shutil.copyfile(draftdb, foreign_root)
+    with closing(sqlite3.connect(foreign_root)) as db:
+        header = json.loads(db.execute("SELECT header FROM l5_revisions").fetchone()[0])
+        header["clean_draft_version"] += 1
+        raw = u_text(header)
+        forged_root = sha(raw)
+        db.execute("UPDATE l5_revisions SET root=?, header=?", (forged_root, raw.encode("utf-8")))
+        db.execute("UPDATE l5_branches SET head_root=?", (forged_root,))
+        db.commit()
+    with pytest.raises(ValueError, match="HEAD differs from externally anchored inputs"):
+        inspect_native_fork_draft(foreign_root, expected_tail=link, **scope)
+    assert _digest(target) == staged_digest and _digest(moved) == original_digest
+    print("GEN2_NATIVE_FORK_DRAFT_PASS", len(stock_matches), clean_version, durable["draft_version"], flush=True)

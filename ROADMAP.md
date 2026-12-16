@@ -8,6 +8,17 @@ full, custom and compact branch data exports, historical career and season
 views, and performance on a modest Windows PC. Selective Save and the advanced
 interfaces and analyses named in §31.41 are later milestones.
 
+## Generation II engineering roadmap — 14 December 2026
+
+The owner-approved [Gen II development roadmap](docs/GEN2_DEVELOPMENT_ROADMAP.md)
+records five engineering stages, multidimensional performance and storage
+measurement, immutable benchmark references, and the agreed development
+priorities. See also the [private storage plan](docs/SQUASH_ENGINE_PRIVATE_STORAGE_PLAN.md)
+and [extended FAX season 2 scenario](docs/FAX_REFERENCE_SEASON_2_VARIANT.md).
+These subordinate planning documents do not amend the Master, release gates,
+or the mandatory 80-Edition reference scenario. Implementation is scheduled
+only after the current Phase 6 work is evaluated.
+
 ## External-release compliance — owner decision 29 November 2026
 
 Independent of the internal Master pre-alpha acceptance, the coordinating ChatGPT technical lead must plan and maintain the [product-wide release compliance register and GO/NO-GO gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for every external release candidate. Identify material risks during development; before external testing or public distribution verify rights, licences, privacy, security, platforms, commercial obligations and other applicable requirements for the exact artifact and intended markets. Resolve or exclude blockers; obtain qualified review when needed and explicit owner approval. The [historical tennis rights gate](docs/TENNIS_DATA_RIGHTS_RELEASE_GATE.md) is one specialised track. This does not change the internal sporting scope or replace its tests.

@@ -478,7 +478,7 @@ class CalendarTourService:
     @with_paused_cyclic_gc
     def player_career(self, *, run_id, branch_id, player_id, as_of_ordinal=None):
         """Read only the authenticated Saved Tour; never Working changes or other Branches."""
-        from beta_engine.application.calendar_tour_player_career import native_player_career
+        from beta_engine.application.calendar_tour_player_career import saved_player_career_response
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
             is_native_fork,
@@ -496,10 +496,10 @@ class CalendarTourService:
                 raise ValueError("Player career requires a Saved configured Tour")
             from beta_engine.application.native_career_identity import saved_career_world
             world = saved_career_world(world, signed, rev.saved_revision.payload)
-            return {
-                **native_player_career(signed, world, player_id, as_of_ordinal=as_of_ordinal),
-                "saved_head_revision_id": rev.saved_head_revision_id,
-            }
+            return saved_player_career_response(
+                signed, world, saved_revision_id=rev.saved_head_revision_id,
+                player_id=player_id, as_of_ordinal=as_of_ordinal,
+            )
 
     @with_paused_cyclic_gc
     def season_summary(self, *, run_id, branch_id, season_index, compare_to=None):

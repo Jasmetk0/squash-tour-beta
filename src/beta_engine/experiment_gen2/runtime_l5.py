@@ -69,6 +69,7 @@ from beta_engine.experiment_gen2.l5store import (
     ClosedSeq,
     L5Store,
     digest_text,
+    is_native_fork_header,
 )
 from beta_engine.experiment_gen2.ledger import (
     GENESIS,
@@ -371,6 +372,8 @@ class L5Runtime(L2Runtime):
         self._decode(rid, root, header)
 
     def _decode(self, rid, root, header):
+        if is_native_fork_header(header):
+            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.domain.calendar.run_calendar import RunCalendar
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,
@@ -1504,21 +1507,19 @@ class L5Runtime(L2Runtime):
         return {"pointer": new_pointer_id, "revision_id": revision_id, "root": root}
 
     def ancestors(self):
-        """(revision id, root) of HEAD and its ancestors, newest first (authenticated walk)."""
-        out, rid, root = [], self.head_id, self.head_root
-        while rid is not None:
-            header = self.store.read_header(self.run_id, rid, root)
-            out.append((rid, root))
-            rid, root = header["parent_revision_id"], header["parent_root"]
-        return out
+        """Authenticated newest-first reachable revisions, including shared fork ancestry."""
+        return [(rid, root) for rid, root, _ in self.store.authenticated_lineage(
+            self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root))]
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
-                restored_viewer_branch_id=None, semantic=True):
+                restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
         self._check_head()
         checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
+        if expected_data_version is not None and checked_version != (expected_data_version,):
+            raise G2ConflictError("Saved history changed since Restore review")
         found = next(((rid, root) for rid, root in self.ancestors() if rid == target_revision_id), None)
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")

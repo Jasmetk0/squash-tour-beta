@@ -19,10 +19,26 @@ with patch('beta_engine.experiment_gen2.internal.check_store') as check:
     from beta_engine.main import app
 check.assert_called_once()
 assert 'beta_engine.api.routes' not in sys.modules
-routes = set(app.openapi()['paths'])
+# The non-experimental pilot has an exact scoped route/method allowlist.
+# History and Restore were added to this pilot, not to the stock router graph.
+routes = {path: set(operations) for path, operations in app.openapi()['paths'].items()}
 root = '/admin/runs/run/branches/branch'
-assert routes == {'/health', root + '/packages/fax-opening/adoptions',
-                  *(root + '/calendar-tour' + suffix for suffix in ('', '/preview', '/execute', '/save'))}
+tour = root + '/calendar-tour'
+history = tour + '/saved-revisions'
+target = history + '/{target_id}'
+expected = {
+    '/health': {'get'},
+    root + '/packages/fax-opening/adoptions': {'get'},
+    tour: {'get'},
+    tour + '/preview': {'post'},
+    tour + '/execute': {'post'},
+    tour + '/save': {'post'},
+    history: {'get'},
+    target: {'get'},
+    target + '/restore-preflight': {'get'},
+    target + '/restore': {'post'},
+}
+assert routes == expected, (routes, expected)
 """
     env = dict(os.environ, SQUASH_ENGINE_MODE="gen2", SQUASH_GEN2_DATABASE=__file__,
                SQUASH_GEN2_BRANCH_ID="branch", SQUASH_GEN2_RUN_ID="run", SQUASH_GEN2_READ_V2="0")

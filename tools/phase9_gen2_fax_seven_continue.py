@@ -88,6 +88,10 @@ def check_position(view, head, week, draws):
     assert {b for b in view["transition_blockers"] if b.startswith("saved_draw_required:")} == {
         "saved_draw_required:" + eid for eid in draws
     }
+    if week == 6:
+        # Match the original stock _cold acceptance, not only the subset
+        # of Draw blockers. A new unrelated blocker is not a W6 parity pass.
+        assert view["transition_blockers"] == ["saved_draw_required:FAX-ACCEPT-WT-008"]
 
 
 def play_actual(target, head, w4_state, w4_matches, w4_editions, w6_state, w6_matches, w6_editions):

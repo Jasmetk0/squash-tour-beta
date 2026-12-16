@@ -20,6 +20,7 @@ from beta_engine.domain.tournaments.canonical_knockout_feeders import (
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     native_progress,
     saved_ranked_point_table,
+    validate_ranked_publication_week,
 )
 from beta_engine.domain.tournaments.point_award_authority import (
     TournamentPointAwardAuthority,
@@ -73,11 +74,6 @@ def prepare_native_canonical_ranked_awards(
         raise ValueError(
             "Native canonical point projection requires exact same-week play"
         )
-    if plan.calendar.weeks_per_year != 61:
-        raise ValueError(
-            "Canonical point authority requires its existing 61-week ranking clock"
-        )
-
     table = saved_ranked_point_table(event)
 
     progress = native_progress(plan, matches)
@@ -90,6 +86,9 @@ def prepare_native_canonical_ranked_awards(
 
     accepted = {match.match_id: match for match in matches}
     terminal = accepted[plan.topology.terminal_group_id]
+    validate_ranked_publication_week(terminal.week)
+    # This point DTO records season/week labels. Native publication uses the
+    # actual RunWeekPosition and never the legacy RankingWeek.ordinal.
     week = RankingWeek(season_index=terminal.week.season_index, week=terminal.week.week)
     if (event.calendar_year, event.year_week) != (
         terminal.week.calendar_position.calendar_year,

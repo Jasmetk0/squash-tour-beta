@@ -62,20 +62,27 @@ def fax_source(tmp_path_factory):
     return fax.fax_source.__wrapped__(tmp_path_factory)
 
 
-def authored_source(server, repo, source, size, *, ranked=False):
+def authored_source(
+    server, repo, source, size, *, ranked=False, play_week=None, end_week=None,
+):
     view = inspect(server)
     clock = view["state"]["week"]["calendar"]
     event = next(e for e in source[0].events if e.main_draw_size == size)
-    play_week = 7 if ranked else 4
+    if play_week is None:
+        play_week = 7 if ranked else 4
+    if end_week is None:
+        end_week = play_week
+    run_clock = RunCalendar.from_metadata(clock)
+    source_date = run_clock.position_at_ordinal(run_clock.ordinal(0, play_week))
     raw = event.model_dump(mode="json")
     raw.update(
         event_name="Disposable native acceptance, not original FAX",
         season_week=play_week,
         start_season_week=play_week,
-        end_season_week=play_week,
-        duration_in_season_weeks=1,
-        calendar_year=2000,
-        year_week=36 + play_week,
+        end_season_week=end_week,
+        duration_in_season_weeks=end_week - play_week + 1,
+        calendar_year=source_date.calendar_year,
+        year_week=source_date.year_week,
         ranking_status="ranked" if ranked else "unranked",
         ranking_configuration_legacy=False,
         ranking_points_table={

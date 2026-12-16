@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "pr": 2227,
+  "previous_checks": {
+    "on": "4a510026db3d2f8dd72e1ae3fd6ed11b57bcb7fa",
+    "CodeScene": {
+      "id": 152275079376,
+      "status": "success"
+    },
+    "SonarCloud": {
+      "id": 152275602068,
+      "status": "failure",
+      "reported_new_duplication_percent": 3.2,
+      "maximum_percent": 3
+    }
+  },
+  "candidate": "6478451d46bcb3ab05e6059edb8e37be254ee66b",
+  "matrix": {
+    "before": "4a510026db3d2f8dd72e1ae3fd6ed11b57bcb7fa",
+    "after": "6478451d46bcb3ab05e6059edb8e37be254ee66b",
+    "sourcePath": "web/src/test/viewerSource.test.ts",
+    "typescript": "5.9.3",
+    "grouped": 7,
+    "keys": 15,
+    "count": 37,
+    "uniqueTitles": 37,
+    "guards": {
+      "runControl": 9,
+      "runQuery": 6,
+      "playerControl": 2,
+      "playerQuery": 1,
+      "homeImports": 2,
+      "no1Imports": 3,
+      "ranking": 1,
+      "publishedNo1": 1,
+      "titles": 0,
+      "tournaments": 0,
+      "countries": 0,
+      "prediction": 1,
+      "dispatcher": 1,
+      "matches": 6,
+      "archive": 4
+    },
+    "orderedMatrixSha256": "461dc8814570be86b9fc9e5e0b2a5d91f8f8d7dcec308121c57a3f241ee7e0f1",
+    "orderedInjectedPairsSha256": "1d321e8841b70d1170b8afffcdae27db4fc71a330e3e9b701635377273c5e0a6",
+    "rawFiles": 9,
+    "sourceTableSha256": "13c2a69bb5291a402b3d54ecfd0f00eacedeee86023b46a483f0b074c0435d2d",
+    "positiveCheckSha256": "4f7391c3d97832586b0c812f0c1e8ae2fbd769de2c7c2b23063958c6e49201f8",
+    "assertionsAndTransportSha256": "d7576483c1883dcb183d4002022d3d234946980fd6a129dd29a49077dbf3066b",
+    "method": "Read both test blobs using TypeScript. Resolve each typed group or singleton and literal anchor to [title, guard, from, to] in registration order. Verify the statements of the grouping helper and test body, exact equality of all 37 rows and unique placement of each anchor. Also compare the unchanged 15-entry source and inspection table, positive registration and remaining assertion bodies as bytes. The second ordered digest uses [title, guard, source path, source SHA-256, changed SHA-256] from JavaScript replace. Both digests are SHA-256 of compact JSON.stringify in UTF-8. Only this test changed, so input file bytes are identical.",
+    "independent": {
+      "method": "Separate static Python literal parsing by a second reviewer. Expand seven groups and three named anchors. Compare all 37 ordered records and their 12 owners and confirm the assertions after the argument destructuring are unchanged. The hash uses compact UTF-8 JSON without a newline. No runtime execution by that reviewer.",
+      "orderedMatrixSha256": "461dc8814570be86b9fc9e5e0b2a5d91f8f8d7dcec308121c57a3f241ee7e0f1"
+    }
+  },
+  "comparison": {
+    "before": {
+      "source_sha256": "d58026da70882f23d50b8f21cfe5c823f1e502d0c2598ce0507b001e4ab51844",
+      "exact_pairs": 0,
+      "masked_pairs": 18,
+      "longest_masked_example": [
+        180,
+        "web/src/test/viewerSource.test.ts",
+        [
+          55,
+          74
+        ],
+        "web/src/test/viewerSource.test.ts",
+        [
+          75,
+          94
+        ]
+      ]
+    },
+    "after": {
+      "source_sha256": "8910fff0d8c83eed7287d96e9739778bd481a0baa900338e49eb658f2ccc8664",
+      "exact_pairs": 0,
+      "masked_pairs": 0,
+      "longest_masked_example": null
+    },
+    "method": "Local token comparison only. Ignore trivia and import declarations. Require a nonoverlapping match of 100 tokens spanning ten source lines on both sides. Preserve identifiers and punctuation. Compare both unmodified tokens and a second pass normalizing ordinary strings and no-substitution templates. Limit scope to ten touched TypeScript files. Exact remote duplicated-line metrics require the external analyzer.",
+    "counting": "Use each file in git diff --name-only 642e2095 <pin> -- web/src. Iterate syntax leaves in order except import declarations and trivia. Start a pair when the next 100 tokens agree but the preceding tokens do not both exist and agree. Extend the exact match up to the next mismatch or the later start, then require ten physical lines on each side. Other candidate pairs may overlap these same lines."
+  },
+  "replay": {
+    "reference": "quality-replay.json",
+    "test_code_sha": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+    "environment": {
+      "node": "20.20.2",
+      "npm": "10.8.2",
+      "vitest": "4.1.12",
+      "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      "cpu": [
+        3
+      ],
+      "nice": 13
+    },
+    "cost_window": "Wall from before npm or tsc process launch through child exit. CPU seconds and I/O block counter deltas via RUSAGE_CHILDREN. Max RSS in KiB is a process high-water mark. No runner, queue, build, deployment or Actions run.",
+    "id_hash_rule": "SHA256 of compact ASCII JSON arrays [relative path, 1-based ordinal within file, full name] sorted lexicographically by path then ordinal.",
+    "setup_interruption_input": {
+      "path": "web/src/test/viewerSource.test.ts",
+      "before": "new Response('{}', { status: 200 })",
+      "after": "new Response('{}', { status: 199 })",
+      "source_sha256": "8910fff0d8c83eed7287d96e9739778bd481a0baa900338e49eb658f2ccc8664",
+      "fault_sha256": "e82925005123862fcac9d22d2aea44f8f79de2c3d1c8e9f349293bd855b819cb"
+    },
+    "comparison": "The 101 clean identities match cases.json. Every row also matches in each deliberate edit run, including the exact assertion excerpts retained in faults.json. The interruption uses the revised file bytes. Exit, passed, failed and identity digests were independently cross-checked against quality-replay.json.",
+    "columns": [
+      "case_group",
+      "exit",
+      "passed",
+      "failed",
+      "wall_s",
+      "user_s",
+      "sys_s",
+      "maxrss_kib",
+      "inblock",
+      "oublock",
+      "started",
+      "ended",
+      "id_sha256",
+      "report_sha256"
+    ],
+    "rows": [
+      [
+        "original",
+        0,
+        30,
+        0,
+        178.68481894999968,
+        12.301748,
+        2.086217,
+        184652,
+        48,
+        3592,
+        "2026-12-15T04:59:22.858219+00:00",
+        "2026-12-15T05:02:21.878882+00:00",
+        "3d2817bc6553446bb8cebda22c78c9d81cf7f4cd49f3ed8c0681d4da19911d00",
+        "c4cf2211575277e9a0c1ab9f4c7d23d3222369de57ead55b39d2d32c75fe1a2f"
+      ],
+      [
+        "additional",
+        0,
+        67,
+        0,
+        68.54551746400102,
+        4.663683000000001,
+        0.6507519999999999,
+        199508,
+        40,
+        3000,
+        "2026-12-15T04:56:38.032690+00:00",
+        "2026-12-15T04:57:47.086926+00:00",
+        "be3b118ad94c8127c98ebee554d1305ce7a85b4ed2406630073dee2afad75b02",
+        "8409786c998e8506459780f58db535f1be30d4a254641f78f95137db040c3429"
+      ],
+      [
+        "downstream",
+        0,
+        4,
+        0,
+        23.56003329000123,
+        1.764782,
+        0.427279,
+        123212,
+        0,
+        512,
+        "2026-12-15T05:02:26.831855+00:00",
+        "2026-12-15T05:02:50.674594+00:00",
+        "5ce650bd8efc6af0dadc69a6876617cf6fff87a54273500c7cc1727324e6fbc8",
+        "ec19249c64f465ec569f53943eeba8cf1b32e708eceea7991d8b0c043e74d7f1"
+      ],
+      [
+        "tsc",
+        0,
+        null,
+        null,
+        86.18664611399981,
+        7.961634,
+        0.371198,
+        263212,
+        4056,
+        8,
+        "2026-12-15T04:57:49.155672+00:00",
+        "2026-12-15T04:59:16.664125+00:00",
+        null,
+        null
+      ],
+      [
+        "seven_faults",
+        1,
+        22,
+        8,
+        204.4629356209989,
+        12.168331,
+        2.03725,
+        193916,
+        8,
+        3704,
+        "2026-12-15T05:03:02.717478+00:00",
+        "2026-12-15T05:06:27.180890+00:00",
+        "3d2817bc6553446bb8cebda22c78c9d81cf7f4cd49f3ed8c0681d4da19911d00",
+        "9f4efe5dd7bff73e2ac30e90eb6994618b1708fc049bda7a1066aca387318763"
+      ],
+      [
+        "transport_fault",
+        1,
+        1,
+        1,
+        85.8556029980009,
+        4.911042,
+        1.169958,
+        185484,
+        168,
+        3592,
+        "2026-12-15T05:06:47.584678+00:00",
+        "2026-12-15T05:08:13.440699+00:00",
+        "89f197002561fb8c840984ff16159e29f45886903b1a4c8bd6e81c36fcd44e1f",
+        "f532561032d9986cf290ae7963d7e35f396a15550b4a5a1c422fc3c12cf1630f"
+      ],
+      [
+        "interrupted_setup",
+        1,
+        1,
+        1,
+        58.117492052999296,
+        3.486394,
+        0.70394,
+        179260,
+        0,
+        2928,
+        "2026-12-15T05:08:27.968614+00:00",
+        "2026-12-15T05:09:26.086509+00:00",
+        "c742d3a11ee5d1eb70f1b69894ee38223392fe0c017c65902ff3ef28d5bd42ca",
+        "3cb6d97b525d67dc356aebfae10e8a193c92519fb95f9cde01835d0225910b2f"
+      ]
+    ]
+  },
+  "scope_limit": "Local tests and source comparison. Provider duplication attribution and candidate percentage were not available. No remote acceptance credit.",
+  "independent_all_web_scan": {
+    "sha256_by_short_pin": {
+      "4a510026": "f5761f8ed16546bc8f24203b332682021a291f4152fe887cbb6a69fbed7c4a86",
+      "6478451d": "c3d91794cd72d7eb241b527594aa19ad0ccf6f730aa16a36e6f7e63adb1521ca"
+    },
+    "groups_touching_new_lines_before": 1,
+    "groups_touching_new_lines_after": 0,
+    "unchanged_groups": 4
+  }
+}

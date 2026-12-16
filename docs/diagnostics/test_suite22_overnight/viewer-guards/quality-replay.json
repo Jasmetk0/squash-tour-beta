@@ -1,0 +1,406 @@
+{
+  "schema": 1,
+  "pr": 2227,
+  "previous_head": "a5a00f02cfb2e5773c163f8629372ab68e87a40f",
+  "previous_test_code": "74924e2a2683c0dd84041a75d39561d572825800",
+  "candidate": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+  "reported_check": {
+    "id": 152260793543,
+    "status": "failure",
+    "sha": "a5a00f02cfb2e5773c163f8629372ab68e87a40f",
+    "provider": "CodeScene",
+    "observations": [
+      [
+        "viewerSourceControls.ts",
+        "checkExtraEvents complexity",
+        10,
+        9
+      ],
+      [
+        "viewerSourceControls.ts",
+        "mean complexity across 8 functions",
+        4.38,
+        4
+      ],
+      [
+        "viewerSourceReaders.ts",
+        "primitive arguments percent",
+        57.9,
+        30
+      ],
+      [
+        "viewerSourceReaders.ts",
+        "string arguments percent",
+        57.9,
+        39
+      ],
+      [
+        "viewerSourceReaders.ts",
+        "expectQuery parameters",
+        5,
+        4
+      ]
+    ]
+  },
+  "local_source_check": {
+    "before": "a5a00f02cfb2e5773c163f8629372ab68e87a40f",
+    "after": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+    "typescript": "5.9.3",
+    "method": "Local syntax counters only. Include each declared function and count one plus if, loops, cases, catch, conditional expressions, optional chains, and logical or nullish operators including nullish assignment in its body. Include nested callbacks under their owner. Count explicit string parameters over all top-level function parameters. This is a transparent proxy. Only the external provider can report the official values.",
+    "metrics": {
+      "a5a00f02cfb2e5773c163f8629372ab68e87a40f": {
+        "changedFileDigests": {
+          "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts": "6902b53192ed4f0188e15f4fa4aa24b7a34d557f242dcd71cbd8bc0cfb31aebe",
+          "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts": "b5a3ff338aa8061bcf6535d86bebbb242415c4fa794b5c1bb6edb15259763aa4",
+          "web/src/test/viewerSource.test.ts": "5ae41c4425ad3db836dce89e9fd8fb04a1466726aa997706fa3275d0e490b57f",
+          "web/src/test/viewerSourceControls.ts": "a5424d7a6ab8d938471269d3d91fa6f9d3791252df0883e6fcae74dcfd7b231e",
+          "web/src/test/viewerSourceReaders.ts": "eede6399ac044835e435b433ce5c49011fb62e487ea93c35921b6f6f3b858ddb"
+        },
+        "controls": {
+          "score": {
+            "owner": 4,
+            "buttonSignature": 1,
+            "checkForm": 5,
+            "localHandlers": 5,
+            "expectLocalViewerActions": 4,
+            "checkExtraEvents": 10,
+            "sourceForWriteCheck": 6,
+            "navigationCopy": 3
+          },
+          "mean": 4.75
+        },
+        "readers": {
+          "functions": 12,
+          "parameters": 26,
+          "stringArguments": 15,
+          "explicitStringPercent": 57.69,
+          "maximumParameters": 5,
+          "queryParameters": 5,
+          "signatures": {
+            "checkStaticImports": [
+              "file: ts.SourceFile"
+            ],
+            "sourceWithoutRankingValidators": [
+              "file: ts.SourceFile"
+            ],
+            "expectRankingHelper": [
+              "name: string",
+              "source: string"
+            ],
+            "expectTourDispatcher": [
+              "source: string"
+            ],
+            "component": [
+              "file: ts.SourceFile",
+              "name: string",
+              "exported = true"
+            ],
+            "directBindings": [
+              "body: ts.Block"
+            ],
+            "productReader": [
+              "source: string",
+              "name: string",
+              "binding: string",
+              "exported = true"
+            ],
+            "expectSharedProductRun": [
+              "source: string",
+              "scope: keyof typeof sharedReaders"
+            ],
+            "expectPublishedProductRun": [
+              "source: string",
+              "name: string",
+              "domain: 'player' | 'tournament'"
+            ],
+            "expectQuery": [
+              "body: ts.Block",
+              "name: string",
+              "key: string",
+              "read: string",
+              "enabled: string"
+            ],
+            "expectMatchResult": [
+              "file: ts.SourceFile"
+            ],
+            "expectTourProductRun": [
+              "source: string",
+              "kind: 'matches' | 'archive'"
+            ]
+          }
+        }
+      },
+      "4f19bdc5be9edfb7669707da2d2e8d73836aca58": {
+        "changedFileDigests": {
+          "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts": "328758fb20be217c2d156d443f794051c666a143c16ac438ea9b36423dccc32f",
+          "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts": "65a729ae79a186c1534ac9063e3e8a00fc895c1db2bf604f0104a2cc7314d3d1",
+          "web/src/test/viewerSource.test.ts": "d58026da70882f23d50b8f21cfe5c823f1e502d0c2598ce0507b001e4ab51844",
+          "web/src/test/viewerSourceControls.ts": "bed3c6dabc1ef9fd14bbf36c4ba0dd3358b7400bc198055b4cdd3d639891963d",
+          "web/src/test/viewerSourceReaders.ts": "ef493f80481273f94ad93c4a2e65722e781a126517d6e4941d860b9659f8005e"
+        },
+        "controls": {
+          "score": {
+            "owner": 4,
+            "buttonSignature": 1,
+            "checkForm": 4,
+            "localHandlers": 5,
+            "expectLocalViewerActions": 4,
+            "isInput": 3,
+            "checkInputs": 3,
+            "checkExtraEvents": 6,
+            "sourceForWriteCheck": 6,
+            "navigationCopy": 3
+          },
+          "mean": 3.9
+        },
+        "readers": {
+          "functions": 12,
+          "parameters": 18,
+          "stringArguments": 3,
+          "explicitStringPercent": 16.67,
+          "maximumParameters": 2,
+          "queryParameters": 2,
+          "signatures": {
+            "checkStaticImports": [
+              "file: ts.SourceFile"
+            ],
+            "sourceWithoutRankingValidators": [
+              "file: ts.SourceFile"
+            ],
+            "expectRankingHelper": [
+              "file: ts.SourceFile"
+            ],
+            "expectTourDispatcher": [
+              "file: ts.SourceFile"
+            ],
+            "component": [
+              "file: ts.SourceFile",
+              "contract: ComponentContract"
+            ],
+            "directBindings": [
+              "body: ts.Block"
+            ],
+            "productReader": [
+              "file: ts.SourceFile",
+              "contract: ReaderContract"
+            ],
+            "expectSharedProductRun": [
+              "source: string",
+              "scope: keyof typeof sharedReaders"
+            ],
+            "expectPublishedProductRun": [
+              "source: string",
+              "reader: PublishedReader"
+            ],
+            "expectQuery": [
+              "body: ts.Block",
+              "contract: QueryContract"
+            ],
+            "expectMatchResult": [
+              "file: ts.SourceFile"
+            ],
+            "expectTourProductRun": [
+              "source: string",
+              "kind: 'matches' | 'archive'"
+            ]
+          }
+        }
+      }
+    },
+    "contracts": {
+      "rawImports": {
+        "count": 34,
+        "sha256": "bc5743120869c5b4e7c39ea5a629aafbf9a82ae4bf86c3b7b188c08b41c326ca"
+      },
+      "negativeAnchors": {
+        "count": 37,
+        "sha256": "c6e3cfab94a7241d64199171b85da90bcc0d6c06863d2e2e1756c6a7489eb920"
+      },
+      "transport": {
+        "count": 1,
+        "sha256": "46c7f2b1aac274bab386a1b50efeb6fb3b3c020c065b763875da7554c1bf71e4"
+      },
+      "expectations": {
+        "count": 99,
+        "sha256": "5255c7803949b46d1838f5a97e5028fcb18919dc0eaa9ad1397e44cde3afbd2d"
+      },
+      "rawPatterns": {
+        "count": 27,
+        "sha256": "f10bb74746bb830bf88cc427f24cffa1a72449627c3022f3a1ed1dd07182ada3"
+      }
+    },
+    "comparison_method": {
+      "order": "Read the five file names in Git diff --name-only order. Parse each with TypeScript, visit nodes depth-first with ts.forEachChild. Each of the following arrays must match before hashing. SHA-256 is over UTF-8 JSON.stringify of the ordered array.",
+      "rawImports": "getText() of each top-level import declaration whose moduleSpecifier.text ends with ?raw",
+      "negativeAnchors": "getText() of the array elements of the variable mutations in viewerSource.test.ts",
+      "transport": "One string containing viewerSource.test.ts from the comment // The eight allowlisted through end of file",
+      "expectations": "Property name text of calls with a property-access callee whose receiver getText() starts with expect(",
+      "rawPatterns": "getText() of every regular expression literal",
+      "boundary": "Matcher name equality does not establish argument equality. See independent review plus executed tests and fault checks."
+    }
+  },
+  "review_sha256": "819ed399cc3b5dc01367300c53ca45f7478549b2a248ae3c196389b89aff7270",
+  "environment": {
+    "node": "20.20.2",
+    "npm": "10.8.2",
+    "vitest": "4.1.12",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "cpu": [
+      3
+    ],
+    "nice": 13
+  },
+  "commands": {
+    "original_modules": [
+      "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts"
+    ],
+    "additive_module": "src/test/viewerSource.test.ts",
+    "downstream": "src/pages/viewer/ViewerPhase1FinalReleaseGuard.test.ts",
+    "vitest": "CI=true npm run test -- --maxWorkers=1 --no-cache --no-passWithNoTests --reporter=default --reporter=json --outputFile.json=<private-report> <files>",
+    "typecheck": "tsc --noEmit --pretty false --extendedDiagnostics with a temporary project extending web/tsconfig.json. Ten changed source files plus src/test/setup.ts and their imports.",
+    "method_filter": "reads canonical Countries from the encoded Product Run route|getViewerCountries sends one bodyless GET"
+  },
+  "cost_window": "Wall from before npm or tsc process launch through child exit. CPU seconds and I/O block counter deltas via RUSAGE_CHILDREN. Max RSS in KiB is a process high-water mark. No runner, queue, build, deployment or Actions run.",
+  "id_hash_rule": "SHA256 of compact ASCII JSON arrays [relative path, 1-based ordinal within file, full name] sorted lexicographically by path then ordinal.",
+  "identity": "Exact [relative path, ordinal, full name, outcome] equality to cases.json and faults.json across all clean Vitest groups, the seven simultaneous edits, HTTP method change and interrupted setup. The setup probe uses the revised test file bytes below. Test title filters count only the named cases.",
+  "interrupted_input": {
+    "path": "web/src/test/viewerSource.test.ts",
+    "before": "new Response('{}', { status: 200 })",
+    "after": "new Response('{}', { status: 199 })",
+    "source_sha256": "d58026da70882f23d50b8f21cfe5c823f1e502d0c2598ce0507b001e4ab51844",
+    "fault_sha256": "66d8dd55ce1c71e79eebbf77c66135da2c370224de119046597da16331249118"
+  },
+  "results": {
+    "original": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:37:17.174589+00:00",
+      "ended": "2026-12-15T04:41:04.468346+00:00",
+      "wall_s": 227.02324887400027,
+      "user_s": 13.113389999999999,
+      "sys_s": 2.012606,
+      "maxrss_kib": 185440,
+      "inblock": 2504,
+      "oublock": 3488,
+      "exit": 0,
+      "report_sha256": "4fd06682ef4ae20351ec9717c51c4090b9d65e8a72ade4b809250c1861650eed",
+      "id_sha256": "3d2817bc6553446bb8cebda22c78c9d81cf7f4cd49f3ed8c0681d4da19911d00",
+      "clean": true,
+      "count": 30,
+      "passed": 30,
+      "failed": 0
+    },
+    "additional": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:21:32.679768+00:00",
+      "ended": "2026-12-15T04:23:02.233603+00:00",
+      "wall_s": 89.5113877499989,
+      "user_s": 5.429951,
+      "sys_s": 0.727884,
+      "maxrss_kib": 186576,
+      "inblock": 904,
+      "oublock": 3000,
+      "exit": 0,
+      "report_sha256": "3bebf0d4f359a921a2ea29da2bef354430fc494d8be3a3946691b1be1bda881c",
+      "id_sha256": "be3b118ad94c8127c98ebee554d1305ce7a85b4ed2406630073dee2afad75b02",
+      "clean": true,
+      "count": 67,
+      "passed": 67,
+      "failed": 0
+    },
+    "downstream": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:42:52.779192+00:00",
+      "ended": "2026-12-15T04:43:31.434890+00:00",
+      "wall_s": 38.227266843001416,
+      "user_s": 2.0386960000000003,
+      "sys_s": 0.41245299999999996,
+      "maxrss_kib": 122880,
+      "inblock": 568,
+      "oublock": 472,
+      "exit": 0,
+      "report_sha256": "ea2c650842b350cbb48b686bc21e84387991e176e19b06a67e827bdded3a2f32",
+      "id_sha256": "5ce650bd8efc6af0dadc69a6876617cf6fff87a54273500c7cc1727324e6fbc8",
+      "clean": true,
+      "count": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "tsc": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "started": "2026-12-15T04:41:06.776104+00:00",
+      "ended": "2026-12-15T04:42:44.466922+00:00",
+      "wall_s": 97.22646852700018,
+      "user_s": 8.025956,
+      "sys_s": 0.444208,
+      "maxrss_kib": 262572,
+      "inblock": 20728,
+      "oublock": 16,
+      "exit": 0,
+      "clean": true,
+      "ts": "5.9.3",
+      "scope": "target"
+    },
+    "seven_faults": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:43:47.180198+00:00",
+      "ended": "2026-12-15T04:46:55.038240+00:00",
+      "wall_s": 187.85763678999865,
+      "user_s": 11.784279999999999,
+      "sys_s": 1.7001929999999998,
+      "maxrss_kib": 189056,
+      "inblock": 32,
+      "oublock": 3544,
+      "exit": 1,
+      "report_sha256": "8b982b5de560672ec216e013c33e1e028126fd6a7bf4912d3d98a6372a789e01",
+      "id_sha256": "3d2817bc6553446bb8cebda22c78c9d81cf7f4cd49f3ed8c0681d4da19911d00",
+      "count": 30,
+      "passed": 22,
+      "failed": 8
+    },
+    "transport_fault": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:47:13.563320+00:00",
+      "ended": "2026-12-15T04:48:34.442900+00:00",
+      "wall_s": 80.8792130769998,
+      "user_s": 4.505041,
+      "sys_s": 0.97472,
+      "maxrss_kib": 183412,
+      "inblock": 40,
+      "oublock": 3480,
+      "exit": 1,
+      "report_sha256": "e5934a62e836ede386a7517fda591442e6de5a98cfe044d025febab6f9dd058f",
+      "id_sha256": "89f197002561fb8c840984ff16159e29f45886903b1a4c8bd6e81c36fcd44e1f",
+      "count": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "interrupted_setup": {
+      "pin": "4f19bdc5be9edfb7669707da2d2e8d73836aca58",
+      "tree": "68dabe008d52c0ca381a450acea8525ca3d94f75",
+      "started": "2026-12-15T04:48:47.404753+00:00",
+      "ended": "2026-12-15T04:49:29.286207+00:00",
+      "wall_s": 41.880983256000036,
+      "user_s": 4.300714999999999,
+      "sys_s": 0.6970099999999999,
+      "maxrss_kib": 190228,
+      "inblock": 0,
+      "oublock": 3192,
+      "exit": 1,
+      "report_sha256": "6a8c1e3fe708210d6f4f0f79a6c06559f09e04f0f237cf6a799a11aff79536e5",
+      "id_sha256": "c742d3a11ee5d1eb70f1b69894ee38223392fe0c017c65902ff3ef28d5bd42ca",
+      "count": 2,
+      "passed": 1,
+      "failed": 1
+    }
+  },
+  "workflow_run_id": null
+}

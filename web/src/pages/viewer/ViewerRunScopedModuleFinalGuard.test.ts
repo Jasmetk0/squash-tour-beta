@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import appSource from '../../App.tsx?raw'
 import { viewerAppRoutePaths } from '../../test/viewerAppRouteSource'
+import { viewerSource } from '../../test/viewerSource'
+import { expectLocalViewerActions } from '../../test/viewerSourceControls'
 import viewerRoutesSource from '../../viewer/viewerRoutes.ts?raw'
 import viewerRunCalendarSource from '../ViewerRunCalendarPage.tsx?raw'
 import viewerRunHistoryFinalsSource from '../ViewerRunHistoryFinalsPage.tsx?raw'
@@ -9,13 +11,13 @@ import viewerRunPlayersCountriesSource from '../ViewerRunPlayersCountriesPage.ts
 import viewerRunSnapshotsSource from '../ViewerRunSnapshotsPage.tsx?raw'
 import viewerRunTournamentsSource from '../ViewerRunTournamentsPage.tsx?raw'
 
-const completedRunScopedSources = [
-  viewerRunSnapshotsSource,
-  viewerRunPlayersCountriesSource,
-  viewerRunCalendarSource,
-  viewerRunTournamentsSource,
-  viewerRunHistoryFinalsSource
-]
+const completedRunScopedSources = Object.entries({
+  'ViewerRunSnapshotsPage.tsx': viewerRunSnapshotsSource,
+  'ViewerRunPlayersCountriesPage.tsx': viewerRunPlayersCountriesSource,
+  'ViewerRunCalendarPage.tsx': viewerRunCalendarSource,
+  'ViewerRunTournamentsPage.tsx': viewerRunTournamentsSource,
+  'ViewerRunHistoryFinalsPage.tsx': viewerRunHistoryFinalsSource,
+}).map(([name, source]) => viewerSource(name, source))
 
 const expectedRunScopedRoutePatterns = [
   '/viewer/runs/:runId/calendar',
@@ -94,17 +96,17 @@ describe('Viewer run-scoped module final source guard', () => {
   })
 
   it('keeps completed run-scoped Viewer sources Viewer-only and read-only', () => {
-    for (const source of completedRunScopedSources) {
+    for (const file of completedRunScopedSources) {
+      const source = file.text
       expect(source).not.toContain('/admin')
-      expect(source).not.toContain('<button')
-      expect(source).not.toContain('type="submit"')
+      expectLocalViewerActions(file)
       expect(source).not.toMatch(forbiddenMutationCalls)
       expect(source).not.toMatch(forbiddenMutationLabelText)
     }
   })
 
   it('keeps completed run-scoped Viewer sources free of unsafe hardcoded route templates', () => {
-    for (const source of completedRunScopedSources) {
+    for (const { text: source } of completedRunScopedSources) {
       for (const unsafeTemplate of unsafeRunScopedRouteTemplates) {
         expect(source).not.toMatch(unsafeTemplate)
       }
@@ -112,7 +114,7 @@ describe('Viewer run-scoped module final source guard', () => {
   })
 
   it('keeps completed run-scoped Viewer production sources free of fake or invented claim language', () => {
-    for (const source of completedRunScopedSources) {
+    for (const { text: source } of completedRunScopedSources) {
       expect(source).not.toMatch(forbiddenFakeClaimLanguage)
     }
   })

@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
+import { viewerSource } from '../../test/viewerSource'
+import { expectLocalViewerActions, sourceForWriteCheck } from '../../test/viewerSourceControls'
 import rankingPreviewSource from '../../viewer/RankingPreviewTable.tsx?raw'
 import racePreviewSource from '../../viewer/RacePreviewTable.tsx?raw'
 import viewerRoutesSource from '../../viewer/viewerRoutes.ts?raw'
 import viewerRunPlayersCountriesSource from '../ViewerRunPlayersCountriesPage.tsx?raw'
 
+const roster = viewerSource('ViewerRunPlayersCountriesPage.tsx', viewerRunPlayersCountriesSource)
+
 const forbiddenMutationLabelText = />\s*(?:Simulate|Generate|Persist|Apply|Execute|Delete|Edit|Import|Rollover|Rebuild|Override|Save changes|Commit|Regenerate|Repair|Merge|Overwrite)\s*</i
 const forbiddenClientMutationCall = /\b(?:post|put|patch|delete)[A-Z][A-Za-z]*\(|\.(?:post|put|patch|delete)\s*\(/i
-const forbiddenTargetPageControlSource = /<button|type=\"submit\"/i
 const forbiddenVisibleMutationLabel = />\s*(?:Simulate|Generate|Persist|Apply|Execute|Delete|Edit|Import|Rollover|Rebuild|Override|Save changes|Commit|Regenerate|Repair|Merge|Overwrite)\s*</i
 const forbiddenFakeClaim = /world champion|grand slam|career high no\. 1|Team Championship|medals?|Top 100|fake profile|fixture profile/i
 
@@ -49,8 +52,8 @@ describe('Player/country preview route source guard', () => {
 
   it('keeps player/country list and target page source read-only without Admin controls or mutation calls', () => {
     expect(viewerRunPlayersCountriesSource).not.toContain('/admin')
-    expect(viewerRunPlayersCountriesSource).not.toMatch(forbiddenTargetPageControlSource)
-    expect(viewerRunPlayersCountriesSource).not.toMatch(forbiddenClientMutationCall)
+    expectLocalViewerActions(roster)
+    expect(sourceForWriteCheck(roster)).not.toMatch(forbiddenClientMutationCall)
     expect(viewerRunPlayersCountriesSource).not.toMatch(forbiddenVisibleMutationLabel)
   })
 

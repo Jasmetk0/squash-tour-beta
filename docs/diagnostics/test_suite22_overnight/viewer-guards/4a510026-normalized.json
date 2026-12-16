@@ -1,0 +1,71 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "base_web_src_tree": "df8547cc100c585b8ddb94340b01ee4290f2ce32",
+  "pin": "4a510026db3d2f8dd72e1ae3fd6ed11b57bcb7fa",
+  "changed": [
+    "web/src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+    "web/src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+    "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+    "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+    "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+    "web/src/test/viewerLocalActions.ts",
+    "web/src/test/viewerSource.test.ts",
+    "web/src/test/viewerSource.ts",
+    "web/src/test/viewerSourceControls.ts",
+    "web/src/test/viewerSourceReaders.ts"
+  ],
+  "other_ts_or_tsx": 875,
+  "method": "TypeScript 5.9.3 leaf syntax tokens, omit imports and JSX text. Replace strings and template tokens with a common value. Compare exact normalized sequences of at least 100 tokens against all changed files and the other checked-in TS/TSX files under web/src. Includes overlapping self-matches. Intersect new-file coordinates with Git -U0 additions. No Sonar threshold prediction. No production behaviour inference.",
+  "groups": [
+    {
+      "a": "web/src/test/viewerSource.test.ts",
+      "b": "web/src/test/viewerSource.test.ts",
+      "a_first": 56,
+      "a_last": 96,
+      "b_first": 55,
+      "b_last": 94,
+      "windows": 27,
+      "overlap_new": true
+    },
+    {
+      "a": "web/src/pages/viewer/ViewerReadModelRouteIntegration.test.tsx",
+      "b": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "a_first": 102,
+      "a_last": 159,
+      "b_first": 80,
+      "b_last": 137,
+      "windows": 11,
+      "overlap_new": false
+    },
+    {
+      "a": "web/src/App.viewerPhase1A.test.tsx",
+      "b": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "a_first": 1798,
+      "a_last": 1869,
+      "b_first": 80,
+      "b_last": 137,
+      "windows": 25,
+      "overlap_new": false
+    },
+    {
+      "a": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "b": "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "a_first": 82,
+      "a_last": 136,
+      "b_first": 81,
+      "b_last": 135,
+      "windows": 5,
+      "overlap_new": false
+    },
+    {
+      "a": "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "b": "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "a_first": 127,
+      "a_last": 138,
+      "b_first": 126,
+      "b_last": 137,
+      "windows": 1,
+      "overlap_new": false
+    }
+  ]
+}

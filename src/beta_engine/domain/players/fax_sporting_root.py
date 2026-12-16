@@ -13,6 +13,31 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 
+class NativeSportingRoot(FrozenInput):
+    """W1 custom Tour before play. No historic exhibition or FAX publication."""
+
+    schema_version: Literal["native_sporting_root.v1"] = "native_sporting_root.v1"
+    run_id: str = Field(min_length=1)
+    branch_id: str = Field(min_length=1)
+    week: RunWeekPosition
+    source_saved_head: str = Field(min_length=1)
+    source_initial_world_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_health_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    package_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    bootstrap_policy: PlayerSportingBootstrapPolicy
+    players: tuple[PlayerSportingRecord, ...] = Field(min_length=1)
+    tournaments: ClassVar[tuple] = ()
+    weekly_advances: ClassVar[tuple] = ()
+    played_continuations: ClassVar[tuple] = ()
+    week_events: ClassVar[tuple] = ()
+    continuations: ClassVar[tuple] = ()
+    closures: ClassVar[tuple] = ()
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+
 class FaxSportingRoot(FrozenInput):
     schema_version: Literal["fax_sporting_root.v1"] = "fax_sporting_root.v1"
     run_id: str

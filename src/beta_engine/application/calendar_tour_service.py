@@ -46,7 +46,6 @@ from beta_engine.domain.players.turn_pro import (
 )
 from beta_engine.domain.players.turn_pro_model import (
     TurnProModelPolicy,
-    build_turn_pro_candidates,
     decide_turn_pro,
     default_turn_pro_model_policy,
     traits_from_world,
@@ -105,6 +104,36 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
     TournamentApplicationSubmissionStore,
     record_valid_application_submission_batch,
 )
+
+
+def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None):
+    """Initial native policy and empty Official ranking for a configured Tour."""
+    policy = CalendarTourPolicy(
+        effective_week=effective_week,
+        ranking=OfficialRankingPolicy(
+            policy_id="native-tour.initial.v1",
+            best_n=best_n,
+        ),
+    )
+    ranking = calculate_calendar_official_ranking(
+        run_id=cp.run_id,
+        branch_id=cp.branch_id,
+        run_calendar=clock,
+        week=ranking_week(cp.week),
+        policy=policy.ranking,
+        players=(),
+        results=(),
+    )
+    return CalendarTourState(
+        run_id=cp.run_id,
+        branch_id=cp.branch_id,
+        week=effective_week,
+        checkpoint_fingerprint=cp.fingerprint,
+        lifecycle_fingerprint=lifecycle.fingerprint,
+        policies=(policy,),
+        rankings=(ranking,),
+        pre_tour_turn_pro=pre_tour,
+    )
 
 
 def _lifecycle_history(world, week, state, *, pre_tour=None):
@@ -1580,31 +1609,8 @@ class CalendarTourService:
             if persist:
                 for item in life:
                     put_lifecycle(session, item)
-            policy = CalendarTourPolicy(
-                effective_week=effective_week,
-                ranking=OfficialRankingPolicy(
-                    policy_id="native-tour.initial.v1",
-                    best_n=command.data.get("best_n", 15),
-                ),
-            )
-            ranking = calculate_calendar_official_ranking(
-                run_id=cp.run_id,
-                branch_id=cp.branch_id,
-                run_calendar=clock,
-                week=ranking_week(cp.week),
-                policy=policy.ranking,
-                players=(),
-                results=(),
-            )
-            state = CalendarTourState(
-                run_id=cp.run_id,
-                branch_id=cp.branch_id,
-                week=effective_week,
-                checkpoint_fingerprint=cp.fingerprint,
-                lifecycle_fingerprint=life[-1].fingerprint,
-                policies=(policy,),
-                rankings=(ranking,),
-                pre_tour_turn_pro=pre_tour,
+            state = initial_tour(
+                clock, cp, life[-1], effective_week, best_n=command.data.get("best_n", 15), pre_tour=pre_tour
             )
         elif command.action == "adopt-saved-draw":
             from beta_engine.application.native_canonical_draw_adoption import (

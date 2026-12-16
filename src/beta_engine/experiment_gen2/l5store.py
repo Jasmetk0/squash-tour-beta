@@ -34,6 +34,9 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
+NATIVE_CREATION = "g2_l5_creation"
+NATIVE_SCHEMA = "gen2.native_run.v1"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
 NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
@@ -278,11 +281,21 @@ class L5Store:
         self.counters.headers_read += 1
         return header
 
+    def _check_creation(self, header):
+        summary = self.get_json(header["summary"])
+        facts = summary.get("facts") if isinstance(summary, dict) else None
+        origin = facts.get("native_creation") if isinstance(facts, dict) else None
+        if (header.get("payload_schema_version") != NATIVE_SCHEMA or header.get("steps") != []
+                or not isinstance(origin, dict) or "migrated_from" in facts
+                or origin.get("revision_id") != header["revision_id"]
+                or origin.get("run_id") != self.run_id or origin.get("branch_id") != header["branch_id"]
+                or header.get("change_summary") != {"kind": NATIVE_CREATION, "native_creation": origin}):
+            raise G2IntegrityError("Invalid native creation history")
+
     def authenticated_lineage(self, run_id, branch_id, *, expected_head=None):
         """Newest-first L5 header chain, with explicit pointer / sporting owner edges.
 
-        The migration revision is the available history boundary, not the
-        complete pre-migration stock Saved lineage. No payload reconstruction
+        A creation or migration root bounds the available L5 history. No payload reconstruction
         or replay here. Never infer ancestry from sequence alone (forks reset it).
         """
         head = self.branch_head(run_id, branch_id)
@@ -306,6 +319,9 @@ class L5Store:
                     or header["sequence"] < 1):
                 raise G2IntegrityError("Saved revision has a foreign sporting owner or sequence")
             if child is not None:
+                if ((child.get("payload_schema_version") == NATIVE_SCHEMA)
+                        != (header.get("payload_schema_version") == NATIVE_SCHEMA)):
+                    raise G2IntegrityError("Saved history crosses a native creation boundary")
                 if child["kind"] == "g2_ledger_fork":
                     fork, change = child.get("fork") or {}, child["change_summary"]
                     if (not isinstance(fork, dict) or not isinstance(change, dict)
@@ -323,15 +339,21 @@ class L5Store:
                     raise G2IntegrityError("Saved revision does not extend its own pointer sequence")
             chain.append((rid, root, header))
             parent, parent_root = header["parent_revision_id"], header["parent_root"]
-            if header["kind"] == "g2_l5_migration":
+            if header["kind"] in ROOT_KINDS:
+                if header["kind"] == NATIVE_CREATION:
+                    self._check_creation(header)
+                elif header.get("payload_schema_version") == NATIVE_SCHEMA:
+                    raise G2IntegrityError("Native creation cannot be relabelled as migration")
                 if (parent is not None or parent_root is not None or header["sequence"] != 1
                         or header["branch_id"] != sporting):
+                    if header["kind"] == NATIVE_CREATION:
+                        raise G2IntegrityError("Native creation has a foreign lineage")
                     raise G2IntegrityError("Migration revision has a foreign lineage")
                 break
             if not isinstance(parent, str) or not parent or not isinstance(parent_root, str) or not parent_root:
                 raise G2IntegrityError("Saved lineage does not reach its migration base")
             child, rid, root = header, parent, parent_root
-        if not chain or chain[-1][2]["kind"] != "g2_l5_migration":
+        if not chain or chain[-1][2]["kind"] not in ROOT_KINDS:
             raise G2IntegrityError("Saved lineage does not reach its migration base")
         return chain
 

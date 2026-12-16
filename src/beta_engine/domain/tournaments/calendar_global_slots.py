@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 from pydantic_core import to_json
-from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
 
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -860,6 +860,7 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
     )
     competition_root: (
         FaxSportingRoot
+        | NativeSportingRoot
         | CalendarSportingCheckpoint
         | CalendarNativeSportingCheckpoint
         | CalendarNativeCompetitionCheckpoint

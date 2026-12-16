@@ -21,14 +21,14 @@ from beta_engine.experiment_gen2.l5store import (
 from beta_engine.experiment_gen2.ledger import (
     GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text,
 )
-from beta_engine.experiment_gen2.native_fork_draft import DRAFT_SCHEMA, _base, _confirmed, _report, _row
+from beta_engine.experiment_gen2.native_fork_draft import DRAFT_SCHEMA, _base_and_staged, _confirmed, _report, _row
 from beta_engine.experiment_gen2.native_fork_restore import CHECKPOINT_SCHEMA, _build_restore
 from beta_engine.experiment_gen2.native_fork_saved import (
     AUDIT_SCHEMA, _ReadOnlyProofSink, _build_saved, _require_new_identity,
 )
 from beta_engine.experiment_gen2.native_fork_staging import (
     _fork_command_inputs, _get_record, _match_identities, _owned_fork_view, _walkover_evidence,
-    _read_staged_records, _restore_scope, _withdrawal_evidence,
+    _restore_scope, _withdrawal_evidence,
 )
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
@@ -268,11 +268,13 @@ def _chain(store, scope, expected_current_head, expected_current_root):
             raise G2IntegrityError("Native continuation needs the independently anchored migration prefix")
         nodes.append((rid, root, header))
         rid, root = header["parent_revision_id"], header["parent_root"]
-    state = _base(store, scope)
+    # Reuse the complete independently verified input envelopes only in this
+    # SQLite transaction. The first read checks every content hash and dependency;
+    # every new cold read/write transaction must still authenticate them anew.
+    state, records, manifest = _base_and_staged(store, scope)
     if (rid, root, header) != (state[0].revision_id, state[5], state[4]):
         raise G2IntegrityError("Native chain migration boundary differs from exact anchored inputs")
     migration_root = root
-    _, records, manifest = _read_staged_records(store, **scope)
     origin = _restore_scope(state[0], manifest)
     report = {**_report(state, GENESIS, None), "saved_root": root, "viewer_branch_id": origin["viewer_branch_id"]}
     history = {rid: state}

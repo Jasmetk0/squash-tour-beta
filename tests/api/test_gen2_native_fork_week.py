@@ -6,6 +6,7 @@ import sqlite3
 
 import pytest
 
+from beta_engine.experiment_gen2 import native_fork_chain, native_fork_draft
 from beta_engine.experiment_gen2.ledger import GENESIS
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fork_chain import (
@@ -130,7 +131,27 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
     cold = json.loads(run_cli("inspect-native-chain", native, *args, "--root", root,
                               "--current-saved-head", saved["saved_head"], "--current-saved-root", saved["saved_root"],
                               "--expected-tail", GENESIS).stdout)
-    assert cold == saved and inspect_native_chain(native, expected_tail=GENESIS, **current, **scope) == saved
+    assert cold == saved
+    # Use the real persisted multi-revision chain and count physical staged
+    # envelope reads, including the old alias if this test is run on the control.
+    original_read = native_fork_draft._read_staged_records
+    staged_reads = []
+
+    def counted_read(store, **kwargs):
+        assert store.db.in_transaction
+        staged_reads.append(kwargs["expected_root"])
+        return original_read(store, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(native_fork_draft, "_read_staged_records", counted_read)
+        if hasattr(native_fork_chain, "_read_staged_records"):
+            patch.setattr(native_fork_chain, "_read_staged_records", counted_read)
+        for expected_reads in (1, 2):
+            assert inspect_native_chain(native, expected_tail=GENESIS, **current, **scope) == saved
+            assert staged_reads == [root] * expected_reads
+    # Neither a persistent cache nor a skipped integrity check may make a
+    # later transaction appear faster.
     assert _digest(native) == digest and _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_STAGED_READS_PASS", len(staged_reads), "reads in 2 independent transactions", flush=True)
     print("GEN2_NATIVE_FORK_WEEK_PASS", len(matches), saved["verified_revisions"],
           stock_view["state"]["week"]["week"], saved["stock_content_hash"], flush=True)

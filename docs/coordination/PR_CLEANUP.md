@@ -1,0 +1,76 @@
+# PR cleanup and continuous Gen I retirement
+
+16 December 2026 · owner approval required for any closure. No branch or artifact deletion. Preserve review history and exact heads. This is the first actionable tranche of [inventory](INVENTORY.md).
+
+## Batch A — two redundant open PRs, proposed for approval now
+
+Compared each of the 244 original open PR heads with buuk `fa4cd02dc5227768f75b3d12d3501a40ded30a68`. 243 comparisons returned results, one (#1991) failed. Only these two heads are exact ancestors; they have no direct open PR targeting their head branch in the audited set. Their implementation and tests are already in reachable history. Before closing recheck live head, open dependants and unresolved substantive review; mark as already contained, do not claim a new merge or delete the branch.
+
+| PR | Exact head | Compare proof | Proposed closure |
+| --- | --- | --- | --- |
+| [#1810](https://github.com/Jasmetk0/squash-tour-beta/pull/1810) | `bb0cfdbfa22c13c542ea24ff9f77f165064e109f` | [1007 ahead / 0 behind](https://github.com/Jasmetk0/squash-tour-beta/compare/bb0cfdbfa22c13c542ea24ff9f77f165064e109f...fa4cd02dc5227768f75b3d12d3501a40ded30a68) | Redundant after integration |
+| [#1809](https://github.com/Jasmetk0/squash-tour-beta/pull/1809) | `ebbe995b348961d15cbcc283b280ef8f5dfaeffb` | [1006 ahead / 0 behind](https://github.com/Jasmetk0/squash-tour-beta/compare/ebbe995b348961d15cbcc283b280ef8f5dfaeffb...fa4cd02dc5227768f75b3d12d3501a40ded30a68) | Redundant after integration |
+
+## Batch B — 12 historical diagnostics, proposed for retirement review
+
+Source files and titles were inspected; these are explicitly bounded diagnostic or experiment proposals. No direct open base dependants were found. Exact-head PR-event runs below are completed. Artifact lookup returned zero live artifacts for these **specific returned runs**; body-linked push/manual runs and artifact references need separate review. Some contain unique tests or diagnostic scripts. Closing the proposal retains files and GitHub discussion; extract any still-needed reusable assertion or benchmark into the active contract register before closure. Keep their results including failures, and the original branches. Owner can approve the batch after that check. No closure until done.
+
+| PR | Head | Exact-head PR runs | Direct dependants | Live artifacts listed |
+| --- | --- | --- | ---: | ---: |
+| [#2162](https://github.com/Jasmetk0/squash-tour-beta/pull/2162) | 6eb0974e4582cdb56b814734a4d1528f3f6eb806 | [49137238264](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49137238264) success | 0 | 0 |
+| [#2141](https://github.com/Jasmetk0/squash-tour-beta/pull/2141) | 23164730dcc247b0cd0cad5b5d751ae59f710969 | [49021041363](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49021041363) success, [49021041380](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49021041380) success | 0 | 0 |
+| [#2134](https://github.com/Jasmetk0/squash-tour-beta/pull/2134) | db96d0b01810c23163a564d33f48914e7a1e877d | [49014854603](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49014854603) success, [49014854612](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49014854612) success | 0 | 0 |
+| [#1958](https://github.com/Jasmetk0/squash-tour-beta/pull/1958) | 4c4cdee39b455c962d33e2860935d6554f726142 | [46530077992](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46530077992) failure | 0 | 0 |
+| [#1952](https://github.com/Jasmetk0/squash-tour-beta/pull/1952) | a5e70a77772e9ac59c28de8a329c4e0e133e7704 | [46410445384](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46410445384) success | 0 | 0 |
+| [#1824](https://github.com/Jasmetk0/squash-tour-beta/pull/1824) | b9960f1c12f10ef1ad912189a19544f99d208f98 | [43966814206](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43966814206) failure, [43966814217](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43966814217) success | 0 | 0 |
+| [#1822](https://github.com/Jasmetk0/squash-tour-beta/pull/1822) | c68ded8e78f08bd501422df6e45becfd641e6453 | [43956334202](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43956334202) success, [43956334331](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43956334331) success | 0 | 0 |
+| [#1818](https://github.com/Jasmetk0/squash-tour-beta/pull/1818) | 6ffacf079e002bbf0dea3db2df7ef18167ef99f7 | [43958004449](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004449) failure, [43958004212](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004212) success, [43958004122](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004122) success, [43958004173](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004173) success, [43958004507](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004507) success, [43958004206](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004206) success, [43958004169](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43958004169) success | 0 | 0 |
+| [#1817](https://github.com/Jasmetk0/squash-tour-beta/pull/1817) | fac6146f7361186348f8f6ed410cd77dccfa1ec8 | [43931906798](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43931906798) success, [43931906962](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43931906962) failure | 0 | 0 |
+| [#1816](https://github.com/Jasmetk0/squash-tour-beta/pull/1816) | 94936cb07eab555b7f207186e60f78dd158441b5 | [43930338950](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43930338950) success, [43930337697](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43930337697) failure | 0 | 0 |
+| [#1815](https://github.com/Jasmetk0/squash-tour-beta/pull/1815) | 8ae82c117733ae7cecd2ca1b3246e898c1f088d5 | [43919075062](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43919075062) failure, [43919075227](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43919075227) success | 0 | 0 |
+| [#1813](https://github.com/Jasmetk0/squash-tour-beta/pull/1813) | b1fee69d4841b140fd8e6337d406437eaaee3335 | [43909573683](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/43909573683) success | 0 | 0 |
+
+- #1813: preserve ATP unsupported-scale diagnostic and relevant input restrictions.
+- #1815/#1816/#1817/#1818/#1822/#1824: preserve W12 real sport, cold read, paired A/B, write growth, HTTP attribution and CPU call graph respectively. These historically measured Gen I/Saved paths; do not infer Gen II parity or speedup.
+- #1952/#1958: preserve cross-platform giant diagnostic results and the incomplete/failing cells. Do not retry the whole matrix to close metadata.
+- #2134: paired archive experiment rejected migration-time archive writes for FAX v4; retain negative result and deferred read reconstruction contract.
+- #2141/#2162: preserve integrated FAX and W5/W7 compatibility contracts. Retain any unique test not covered by the accepted Phase 9 suite.
+- Hold #2033 separately because its delta contains actual runtime code and a test. Keep #1991 unresolved due to the comparison error. No action on owner-only #2056.
+
+## Batch C — after consolidated acceptance
+
+Source deltas were compared file-by-file at the exact #2247 head `461c2c38df8b62b27456179db0244cef8f453fd0`. Counts require equal Git blob SHA; differing or missing files need semantic review, not automatic deletion. These are candidates for disposition only after the parent is accepted and on current buuk. Preserve any direct dependant and inspect the actual integrated tree. Do not merge the source PR again by default.
+
+| PR | Exact source files in #2247 | Total changed paths | Remaining mismatch |
+| --- | ---: | ---: | --- |
+| [#2195](https://github.com/Jasmetk0/squash-tour-beta/pull/2195) | 2 | 2 | None |
+| [#2196](https://github.com/Jasmetk0/squash-tour-beta/pull/2196) | 2 | 3 | edition_inspection.py |
+| [#2198](https://github.com/Jasmetk0/squash-tour-beta/pull/2198) | 2 | 6 | fax_finals_race.py, history_lookup.py, runtime_l5.py, test_fax_finals_publication.py |
+| [#2199](https://github.com/Jasmetk0/squash-tour-beta/pull/2199) | 0 | 2 | slot_encoding.py, test_gen2_internal.py |
+| [#2200](https://github.com/Jasmetk0/squash-tour-beta/pull/2200) | 3 | 3 | None |
+| [#2201](https://github.com/Jasmetk0/squash-tour-beta/pull/2201) | 2 | 3 | automatic_entry_validation.py |
+| [#2202](https://github.com/Jasmetk0/squash-tour-beta/pull/2202) | 2 | 5 | fax_finals_race.py, history_lookup.py, runtime_l5.py |
+| [#2204](https://github.com/Jasmetk0/squash-tour-beta/pull/2204) | 6 | 10 | gen2_admin.py, active_read.py, edition_inspection.py, test_gen2_cooperative_history.py |
+| [#2205](https://github.com/Jasmetk0/squash-tour-beta/pull/2205) | 8 | 11 | opening_main.py, fax_regular_sources.py, test_fax_second_season.py |
+| [#2206](https://github.com/Jasmetk0/squash-tour-beta/pull/2206) | 2 | 3 | runtime_l5.py |
+| [#2208](https://github.com/Jasmetk0/squash-tour-beta/pull/2208) | 0 | 3 | runtime_l5.py, slot_encoding.py, test_gen2_internal.py |
+| [#2210](https://github.com/Jasmetk0/squash-tour-beta/pull/2210) | 4 | 5 | fax_finals_entry.py |
+| [#2211](https://github.com/Jasmetk0/squash-tour-beta/pull/2211) | 1 | 2 | test_fax_w61_overlap.py |
+| [#2212](https://github.com/Jasmetk0/squash-tour-beta/pull/2212) | 4 | 5 | automatic_entry_validation.py |
+| [#2213](https://github.com/Jasmetk0/squash-tour-beta/pull/2213) | 4 | 5 | gen2_admin.py |
+| [#2214](https://github.com/Jasmetk0/squash-tour-beta/pull/2214) | 3 | 3 | None |
+| [#2215](https://github.com/Jasmetk0/squash-tour-beta/pull/2215) | 1 | 2 | active_read.py |
+| [#2218](https://github.com/Jasmetk0/squash-tour-beta/pull/2218) | 2 | 3 | runtime_l5.py |
+| [#2220](https://github.com/Jasmetk0/squash-tour-beta/pull/2220) | 2 | 3 | runtime_l5.py |
+| [#2230](https://github.com/Jasmetk0/squash-tour-beta/pull/2230) | 2 | 4 | active_read.py, edition_inspection.py |
+| [#2232](https://github.com/Jasmetk0/squash-tour-beta/pull/2232) | 8 | 8 | None |
+| [#2234](https://github.com/Jasmetk0/squash-tour-beta/pull/2234) | 3 | 4 | fax_finals_entry.py |
+| #2251 | 2 | 3 | edition_inspection.py includes added failed-append guard |
+
+The four exact-file matches (#2195, #2200, #2214, #2232) are the strongest next group after integration. The remaining source chain and #2189/#2169 require ancestry, byte or behavioral equivalence checks. #2197/#2203/#2209 were already handled by merged #2245. Keep historical #2177/#2233/#2242 as evidence until their unique content is in current documentation. Do not close active storage, package, player or CI work by title.
+
+## Continuous Gen I retirement
+
+Do not wait for final cutover. For every candidate legacy path, identify its owner/callers, existing saved formats and unique tests. Separate obsolete implementation-only helpers from shared sporting rules, readers, recovery, migration, historical evidence and currently used standard Admin. Check the latest tree, actual execution coverage, negative tests and deterministic comparison. Prepare small removal PRs only when all relevant replacements are established. Reuse #2217's inventory and #2242's contract map; no blanket name-based removal. Keep compatibility/restore paths until supported migration and rollback are verified. No legacy deletion in this documentation PR.
+
+For each future batch record the original SHA, replacement/absence evidence, dependency and review check, owner approval, close result and retained refs. For obsolete diagnostics record where the negative and positive results and any unique test now live. Closing PR metadata must not be used as evidence that its changes are merged.

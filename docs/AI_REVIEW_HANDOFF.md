@@ -1,8 +1,10 @@
 # AI coordination and review
 
-**Effective 16 December 2026** · [Master §36.10](../SQUASH_ENGINE_MASTER_VISION.md) · [Current assignments](coordination/ASSIGNMENTS.md) · [Prior handoff in full](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/docs/AI_REVIEW_HANDOFF.md)
+**Effective 16 December 2026** · [Master §36.10](../SQUASH_ENGINE_MASTER_VISION.md) · [Current assignments](coordination/ASSIGNMENTS.md) · [Prior handoff in full](AI_REVIEW_HANDOFF_EVIDENCE.md) · [Continuity register](coordination/CONTINUITY.md)
 
 ## Ownership
+
+Default lead model Sol High; reserve greater effort for a specific justified analysis or implementation. Use SonarCloud and CodeScene as advisory inputs. Check actual required checks and validated defects. Prioritize integrating existing deltas and preserving expiring references.
 
 Radim sets product direction, transfers briefs and authorizes merges. The lead verifies the live repository, chooses one integration path, owns shared interfaces and conflicting files, reviews returned changes, and records the next decision. A specialist implements one bounded result or performs an explicitly read-only review. Do not assume another chat has received a brief or started work.
 
@@ -44,4 +46,4 @@ or cover the separate acceptance workflows; it complements review and isolation.
 
 ## Prompt to paste into a NEW Claude Code chat
 
-Historical anchor for older links. [November trial prompt and ledger](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/docs/AI_REVIEW_HANDOFF.md#prompt-to-paste-into-a-new-claude-code-chat). The dated queue is inactive.
+Historical anchor for older links. [November trial prompt and ledger](AI_REVIEW_HANDOFF_EVIDENCE.md#prompt-to-paste-into-a-new-claude-code-chat). The dated queue is inactive.

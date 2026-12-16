@@ -65,7 +65,7 @@ Viewer never exposes internal technical alerts or future-only information. Publi
 | --- | --- |
 | What should the product do? | New explicit owner decisions, then the [Master Vision](SQUASH_ENGINE_MASTER_VISION.md), then the [technical constitution](PROJECT_CONSTITUTION_TECHNICAL_PLAN.md). Keep decision labels intact. |
 | What works on a given revision? | [Current state](CURRENT_STATE.md) and its pinned evidence. Verify current code and checks. |
-| What comes next? | [Roadmap](ROADMAP.md) and [work assignments](docs/coordination/ASSIGNMENTS.md). |
+| What comes next? | [Roadmap](ROADMAP.md), [continuity register](docs/coordination/CONTINUITY.md) and [work assignments](docs/coordination/ASSIGNMENTS.md). |
 | Who owns a change? | [Agent rules](AGENTS.md) and [handoff protocol](docs/AI_REVIEW_HANDOFF.md). |
 | What must pass? | [Test policy](docs/PRE_ALPHA_TEST_POLICY.md), relevant acceptance workflows and the Master. |
 | What can be shared? | [Release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) and [risk register](docs/RELEASE_RISK_REGISTER.md). |

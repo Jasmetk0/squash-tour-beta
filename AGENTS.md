@@ -19,7 +19,9 @@ Never collapse status labels. A `[DECIDED]` rule, `[PROVISIONAL]` direction, `[T
 ## Start here and working model
 
 Read [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) and the
-applicable Master clauses. Verify the live base, branches, open assignments,
+applicable Master clauses. Consult [continuity register](docs/coordination/CONTINUITY.md)
+for the affected workstream and its unresolved acceptance. A summary omission is
+not a closure. Verify the live base, branches, open assignments,
 review and actual code before choosing work. All packages simulate squash.
 
 **Owner direction, 16 December 2026 · Master §36.10.** Radim owns product
@@ -29,6 +31,12 @@ larger separable tasks to specialist chats or Codex with one writer per shared
 boundary. Follow [the handoff protocol](docs/AI_REVIEW_HANDOFF.md). Historical
 Work or Claude labels do not require a tool, model or subscription. Use the
 lightest adequate available effort and reuse results on unchanged inputs.
+Sol High is the owner’s normal lead setting; escalate effort only for justified
+architecture, integrity or difficult review. Prefer combining proven changes.
+SonarCloud and CodeScene advise review; a validated material defect or an actual
+required check can block, an advisory score alone cannot. Do not remove historical
+proof or standalone legacy contracts without mapping their replacement. Prepare
+proven redundant Gen I paths for owner-reviewed removal continuously.
 
 Use an isolated checkout and disposable copies. Preserve user installations,
 saves, history and original branches. Never merge, destroy data, retire an

@@ -8,7 +8,11 @@ Pracuj v Jasmetk0/squash-tour-beta podle AGENTS.md, Masteru, [stavu](../../CURRE
 
 ## 0 · Hlavní koordinátor
 
-**Ponechat zde.** Doporučený model Astra High až Extra High. Základ buuk a řetězec [#2247](https://github.com/Jasmetk0/squash-tour-beta/pull/2247), [#2253](https://github.com/Jasmetk0/squash-tour-beta/pull/2253), [#2254](https://github.com/Jasmetk0/squash-tour-beta/pull/2254). Větev pro případnou integraci `integration/phase9-owner-review`. Spravuji pořadí, společná rozhraní, finální workflow, dokumentaci a doporučení pro Radima. Nejprve přezkoumám W4/W6 a výsledné rozdíly v datech. Před sloučením každého navazujícího kroku ověřím změnu základu, skutečný checkout, relevantní Ready kontroly, výsledek restartu a replaye. Žádné automatické přepínání Draft ani souběžné přepisování původních PR.
+**Ponechat zde.** Výchozí model Sol High; Astra selektivně pro složitou integraci, integritu nebo nezávislou revizi. Základ buuk a řetězec [#2247](https://github.com/Jasmetk0/squash-tour-beta/pull/2247), [#2253](https://github.com/Jasmetk0/squash-tour-beta/pull/2253), [#2254](https://github.com/Jasmetk0/squash-tour-beta/pull/2254). Větev pro případnou integraci `integration/phase9-owner-review`. Spravuji pořadí, společná rozhraní, finální workflow, dokumentaci a doporučení pro Radima. Nejprve přezkoumám W4/W6 a výsledné rozdíly v datech. Před sloučením každého navazujícího kroku ověřím změnu základu, skutečný checkout, relevantní Ready kontroly, výsledek restartu a replaye. Žádné automatické přepínání Draft ani souběžné přepisování původních PR.
+
+## P0 · Uchování referenčního checkpointu
+
+Nejdřív [zabezpeč původní ZIP](FAX_RETENTION.md) před 22. 12. 23:36 CET. Ověř ZIP digest, obnovitelný soubor a původní SHA při práci na soukromém hostiteli. Nekompresuj ani nemigruj jedinou kopii. Odpovědnost za bezpečné uchování má hlavní koordinátor. Dokud není kopie ověřená, neoznačuj úkol za splněný.
 
 ## 1 · První Codex se soukromým lokálním během
 

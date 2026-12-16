@@ -180,47 +180,62 @@ def save_native_fork_draft(path, *, expected_tail, expected_draft_version,
             raise
 
 
+def _replay_first_saved(store, scope, expected_saved_head, expected_saved_root):
+    """Authenticate and replay the first child, also when it is a Restore ancestor."""
+    db = store.db
+    base = _base(store, scope)
+    head, _, _, _, migration_header, migration_root = base
+    if store.read_header(head.run_id, head.revision_id, migration_root) != migration_header:
+        raise G2IntegrityError("Native Saved base differs from pinned inputs")
+    header = store.read_header(head.run_id, expected_saved_head, expected_saved_root)
+    if (header.get("authority"), header.get("kind"), header.get("sequence"),
+            header.get("parent_revision_id"), header.get("parent_root")) != (
+            NATIVE_FORK_AUTHORITY, NATIVE_FORK_SAVED, 2, head.revision_id, migration_root):
+        raise G2IntegrityError("Native Saved successor has a foreign lineage")
+    _require_new_identity(store, scope, expected_saved_head)
+    event = store.get_json(header["confirmed_step"])
+    request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
+    observed, signed = _confirmed(base, request)
+    if observed != event:
+        raise G2IntegrityError("Native Saved step differs from confirmed sporting replay")
+    tail = draft_link_of(head.run_id, head.branch_id, migration_root, GENESIS, 1, sha(u_text(event)))
+    if tail != header["confirmed_draft_link"]:
+        raise G2IntegrityError("Native Saved step differs from confirmed draft link")
+    observed_header, report = _build_saved(
+        _ReadOnlyProofSink(store), base, observed, signed, revision_id=expected_saved_head,
+        audit_event_id=header["audit_event_id"], tail=tail, viewer=header["viewer_branch_id"])
+    if observed_header != header or report["saved_root"] != expected_saved_root:
+        raise G2IntegrityError("Native Saved header differs from complete sporting replay")
+    audit_rows = db.execute(
+        "SELECT audit_event_id,run_id,branch_id,saved_revision_id,event_digest FROM l5_native_fork_audit "
+        "WHERE saved_revision_id=?", (expected_saved_head,)
+    ).fetchall()
+    if audit_rows != [(header["audit_event_id"], head.run_id, head.branch_id,
+                       expected_saved_head, header["audit_root"])]:
+        raise G2IntegrityError("Native Saved audit row differs from bound audit")
+    record = _stock_record(base, signed, revision_id=expected_saved_head,
+                           expected_viewer_branch_id=header["viewer_branch_id"], event=observed)
+    return base, header, report, record
+
+
+def _require_current_saved(store, scope, expected_saved_head, expected_saved_root):
+    if store.branch_head(scope["run_id"], scope["branch_id"]) != (expected_saved_head, expected_saved_root):
+        raise G2ConflictError("Native Saved HEAD differs from external review anchor")
+    db = store.db
+    if (db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() != (1,)
+            or db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() != (2,)
+            or db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() != (0,)
+            or db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() != (1,)):
+        raise G2IntegrityError("Native Saved store has a foreign pointer, revision, audit or pending draft")
+    return _replay_first_saved(store, scope, expected_saved_head, expected_saved_root)
+
+
 def inspect_native_fork_saved(path, *, expected_saved_head, expected_saved_root, **scope):
     """Cold, read-only re-execution of the one committed step from the pinned base."""
     path = Path(path).resolve(strict=True)
     stat = path.stat()
     with closing(L5Store.inspection_reader(str(path), scope["run_id"], (stat.st_dev, stat.st_ino))) as store:
-        db = store.db
-        db.execute("BEGIN")
-        base = _base(store, scope)
-        head, _, _, _, migration_header, migration_root = base
-        if store.read_header(head.run_id, head.revision_id, migration_root) != migration_header:
-            raise G2IntegrityError("Native Saved base differs from pinned inputs")
-        if store.branch_head(head.run_id, head.branch_id) != (expected_saved_head, expected_saved_root):
-            raise G2ConflictError("Native Saved HEAD differs from external review anchor")
-        if (db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() != (1,)
-                or db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() != (2,)
-                or db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() != (0,)):
-            raise G2IntegrityError("Native Saved store has a foreign pointer, revision or pending draft")
-        header = store.read_header(head.run_id, expected_saved_head, expected_saved_root)
-        if (header.get("authority"), header.get("kind"), header.get("sequence"),
-                header.get("parent_revision_id"), header.get("parent_root")) != (
-                NATIVE_FORK_AUTHORITY, NATIVE_FORK_SAVED, 2, head.revision_id, migration_root):
-            raise G2IntegrityError("Native Saved successor has a foreign lineage")
-        _require_new_identity(store, scope, expected_saved_head)
-        event = store.get_json(header["confirmed_step"])
-        request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
-        observed, signed = _confirmed(base, request)
-        if observed != event:
-            raise G2IntegrityError("Native Saved step differs from confirmed sporting replay")
-        tail = draft_link_of(head.run_id, head.branch_id, migration_root, GENESIS, 1, sha(u_text(event)))
-        if tail != header["confirmed_draft_link"]:
-            raise G2IntegrityError("Native Saved step differs from confirmed draft link")
-        observed_header, report = _build_saved(
-            _ReadOnlyProofSink(store), base, observed, signed, revision_id=expected_saved_head,
-            audit_event_id=header["audit_event_id"], tail=tail, viewer=header["viewer_branch_id"])
-        if observed_header != header or report["saved_root"] != expected_saved_root:
-            raise G2IntegrityError("Native Saved header differs from complete sporting replay")
-        audit_rows = db.execute(
-            "SELECT audit_event_id,run_id,branch_id,saved_revision_id,event_digest FROM l5_native_fork_audit"
-        ).fetchall()
-        if audit_rows != [(header["audit_event_id"], head.run_id, head.branch_id,
-                           expected_saved_head, header["audit_root"])]:
-            raise G2IntegrityError("Native Saved audit row differs from bound audit")
+        store.db.execute("BEGIN")
+        _, _, report, _ = _require_current_saved(store, scope, expected_saved_head, expected_saved_root)
         store.assert_same_file()
         return report

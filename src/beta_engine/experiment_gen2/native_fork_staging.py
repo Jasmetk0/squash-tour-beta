@@ -25,7 +25,8 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.migration_plan import _fork_dependencies, inspect_snapshot
 
 SCHEMA_V1 = "g2.l5.stock_native_fork_inputs.v1"
-SCHEMA = "g2.l5.stock_native_fork_inputs.v2"
+SCHEMA_V2 = "g2.l5.stock_native_fork_inputs.v2"
+SCHEMA = "g2.l5.stock_native_fork_inputs.v3"
 # Like L2, break immutable long components into frame and referenced elements.
 # Do not duplicate the original full runtime blob on each referenced prefix.
 NATIVE_SPLITS = (
@@ -226,11 +227,11 @@ def _require_empty_staging(store):
 def _read_staged_records(store, *, run_id, branch_id, expected_head, expected_content_hash, expected_root):
     """Read pinned input envelopes in the caller's single SQLite snapshot."""
     manifest = store.get_json(expected_root)
-    if manifest["schema_version"] not in (SCHEMA_V1, SCHEMA) or (
+    if manifest["schema_version"] not in (SCHEMA_V1, SCHEMA_V2, SCHEMA) or (
             manifest["run_id"], manifest["branch_id"], manifest["head"],
             manifest["source_content_hash"]) != (run_id, branch_id, expected_head, expected_content_hash):
         raise G2IntegrityError("Fork staging root has a foreign identity")
-    if manifest["schema_version"] == SCHEMA and (
+    if manifest["schema_version"] in (SCHEMA_V2, SCHEMA) and (
             type(manifest.get("clean_draft_version")) is not int or manifest["clean_draft_version"] < 0):
         raise G2IntegrityError("Fork staging has no valid anchored clean draft version")
     records = {rid: _get_record(store, digest) for rid, digest in manifest["records"].items()}
@@ -239,6 +240,8 @@ def _read_staged_records(store, *, run_id, branch_id, expected_head, expected_co
     head = records[expected_head]
     if (head.branch_id, head.content_hash) != (branch_id, expected_content_hash):
         raise G2IntegrityError("Staged fork HEAD differs")
+    if manifest["schema_version"] == SCHEMA:
+        _restore_scope(head, manifest)
     rows = {rid: {k: getattr(r, k) for k in ("revision_id", "branch_id", "content_hash",
                                               "kind", "payload_schema_version", "sequence")}
             for rid, r in records.items()}
@@ -246,6 +249,21 @@ def _read_staged_records(store, *, run_id, branch_id, expected_head, expected_co
     if observed != manifest["dependencies"] or set(records) != set(required) | {expected_head}:
         raise G2IntegrityError("Staged fork dependency manifest differs")
     return head, records, manifest
+
+
+def _restore_scope(head, manifest):
+    """Only v3 anchors the persistent stock draft identity/unchanged Viewer."""
+    if manifest["schema_version"] != SCHEMA:
+        raise ValueError("Native Restore requires anchored stock draft identity v3")
+    scope = manifest.get("restore_scope")
+    if (not isinstance(scope, dict) or set(scope) != {
+            "draft_id", "viewer_branch_id", "viewer_writable", "native_task_parents_absent"}
+            or not isinstance(scope["draft_id"], str) or not scope["draft_id"]
+            or not isinstance(scope["viewer_branch_id"], str) or not scope["viewer_branch_id"]
+            or scope["viewer_writable"] is not True or scope["native_task_parents_absent"] is not True
+            or head.payload["run"].get("viewer_branch_id") != scope["viewer_branch_id"]):
+        raise G2IntegrityError("Native Restore scope differs from anchored clean stock authority")
+    return scope
 
 
 def _open_staged_records(path, **scope):
@@ -259,7 +277,7 @@ def _open_staged_records(path, **scope):
 
 
 def open_staged_fork(path, **scope):
-    """Cold read-only reopen of v1 or v2 inputs; no stock DB or writes."""
+    """Cold read-only reopen of v1/v2/v3 inputs; no stock DB or writes."""
     head, records, _ = _open_staged_records(path, **scope)
     return _competition(head, records)
 
@@ -270,8 +288,8 @@ def _fork_command_inputs(head, records, manifest):
     from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
-    if manifest["schema_version"] != SCHEMA:
-        raise ValueError("Next-match preparation requires anchored clean draft version v2")
+    if manifest["schema_version"] not in (SCHEMA_V2, SCHEMA):
+        raise ValueError("Next-match preparation requires anchored clean draft version v2 or v3")
     current = load_runtime(head.payload)
     version = manifest["clean_draft_version"]
     original = records[current.baseline.source_binding.source.revision_id]
@@ -354,6 +372,9 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
                     or (entry["saved_head_revision_id"], entry["source_content_hash"]) !=
                        (expected_head, expected_content_hash)):
                 raise ValueError("Fork staging requires the exact clean owned stock native fork HEAD")
+            restore_scope = report["native_restore_scope"]
+            if entry["historical_saved_viewer_branch_id"] != restore_scope["viewer_branch_id"]:
+                raise ValueError("Restore staging requires the exact unchanged current Saved Viewer Branch")
             deps = entry["stock_native_fork_dependencies"]
             ids = sorted(set(deps["required_saved_revision_ids"]) | {expected_head})
             with closing(L5Store(staged, create=True, run_id=run_id)) as store:
@@ -362,7 +383,8 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
                 root = store.put_blob(u_text({
                     "schema_version": SCHEMA, "run_id": run_id, "branch_id": branch_id,
                     "head": expected_head, "source_content_hash": expected_content_hash,
-                    "clean_draft_version": row[6], "dependencies": deps, "records": roots,
+                    "clean_draft_version": row[6], "restore_scope": restore_scope,
+                    "dependencies": deps, "records": roots,
                 }))
                 store.db.commit()
                 if store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
@@ -371,7 +393,7 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
                     raise G2IntegrityError("Fork staging SQLite integrity failed")
             return root
 
-        root = inspect_snapshot(snapshot, run_id, capture=capture)
+        root = inspect_snapshot(snapshot, run_id, capture=capture, capture_native_restore_branch=branch_id)
         view = open_staged_fork(staged, run_id=run_id, branch_id=branch_id,
                                expected_head=expected_head, expected_content_hash=expected_content_hash,
                                expected_root=root)

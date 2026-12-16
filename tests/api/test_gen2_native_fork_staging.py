@@ -12,12 +12,16 @@ from beta_engine.application.native_fork_runtime_reducer import source_inputs, t
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.native_fork_staging import _get_record, open_staged_fork, prepare_staged_next_match
+from beta_engine.experiment_gen2.native_fork_staging import _get_record, _restore_scope, open_staged_fork, prepare_staged_next_match
 from beta_engine.experiment_gen2.ledger import GENESIS, draft_link_of, sha, u_text
 from beta_engine.experiment_gen2.native_fork_draft import (
     activate_native_fork_draft, execute_native_fork_draft, inspect_native_fork_draft,
 )
 from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft, inspect_native_fork_saved
+from beta_engine.experiment_gen2.native_fork_restore import (
+    preview_native_fork_restore, restore_native_fork_saved, inspect_native_fork_restored,
+)
+from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
@@ -80,7 +84,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     staged = json.loads(run_cli("stage-fork-inputs", source, target, *args).stdout)
     assert staged["playable"] is False and staged["match_count"] == 3
     assert staged["head"] == nested_head and _digest(source) == original_digest
-    assert staged["schema_version"] == "g2.l5.stock_native_fork_inputs.v2"
+    assert staged["schema_version"] == "g2.l5.stock_native_fork_inputs.v3"
     assert staged["clean_draft_version"] == clean_version
     root = staged["root"]
     # No normal runtime pointer may be mounted by check_store.
@@ -147,7 +151,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     legacy = tmp_path / "legacy-v1-inputs.sqlite"
     shutil.copyfile(target, legacy)
     with closing(L5Store(legacy, run_id="run")) as store:
-        legacy_manifest = {k: v for k, v in manifest.items() if k != "clean_draft_version"}
+        legacy_manifest = {k: v for k, v in manifest.items() if k not in {"clean_draft_version", "restore_scope"}}
         legacy_manifest["schema_version"] = "g2.l5.stock_native_fork_inputs.v1"
         legacy_root = store.put_blob(u_text(legacy_manifest))
     legacy_scope = {"run_id": "run", "branch_id": nested_id, "expected_head": nested_head,
@@ -157,6 +161,18 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         prepare_staged_next_match(legacy, json.dumps(next_command), **legacy_scope)
 
     prepared = json.loads(prepare_from_staging(next_command).stdout)
+    # Old v2 bundles still support exactly the previous preparation behavior,
+    # but cannot claim the actual stock draft identity required for Restore.
+    legacy_v2 = tmp_path / "legacy-v2-inputs.sqlite"
+    shutil.copyfile(target, legacy_v2)
+    with closing(L5Store(legacy_v2, run_id="run")) as store:
+        v2_manifest = {k: v for k, v in manifest.items() if k != "restore_scope"}
+        v2_manifest["schema_version"] = "g2.l5.stock_native_fork_inputs.v2"
+        v2_root = store.put_blob(u_text(v2_manifest))
+    assert prepare_staged_next_match(legacy_v2, json.dumps(next_command),
+                                     **{**legacy_scope, "expected_root": v2_root}) == prepared
+    with pytest.raises(ValueError, match="anchored stock draft identity v3"):
+        _restore_scope(record, v2_manifest)
     assert prepared["playable"] is False and prepared["persisted"] is False
     assert prepared["clean_draft_version"] == clean_version
     assert prepared["matches"][:-1] == expected_matches
@@ -219,6 +235,40 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
                               "content_hash": canonical_hash(m.model_dump(mode="json"))}
                              for m in stock_cp.played_continuations]
         assert stock_matches == prepared["matches"]
+        assert manifest["restore_scope"]["draft_id"] == stock_save["working_draft"]["draft_id"]
+        assert manifest["restore_scope"]["viewer_branch_id"] == stock_save["viewer_branch_id"]
+        # Actual independent production HTTP preflight and Restore on the
+        # stock ORACLE only, after capturing the previously verified Save.
+        restore_url = server.base_url + f"/run-containers/run/branches/{nested_id}/saved-revisions/{nested_head}"
+        restore_status, stock_restore_review = _request("GET", restore_url + "/restore-preflight")
+        assert restore_status == 200 and stock_restore_review["can_restore"], stock_restore_review
+        restore_status, stock_restored = _request("POST", restore_url + "/restore", {
+            "expected_head_saved_revision_id": stock_restore_review["saved_head_revision_id"],
+            "expected_draft_version": stock_restore_review["draft_version"],
+            "expected_current_viewer_branch_id": stock_restore_review["current_viewer_branch_id"],
+            "explicit_confirmation": True,
+        })
+        assert restore_status == 201, stock_restored
+        stock_restored_view = tour.view()
+        restored_revision = stock_restored["saved_revision"]
+        assert stock_restored_view["saved_head_revision_id"] == restored_revision["revision_id"]
+        assert stock_restored_view["saved"] and stock_restored_view["draft_version"] == clean_version + 3
+        restored_stock_record = stock_repo.get_branch_saved_revision(revision_id=restored_revision["revision_id"])
+        assert load_runtime(restored_stock_record.payload).fingerprint == original_runtime.fingerprint
+        # Restore HTTP returns the checkpoint projection and audit ID. Read the
+        # actual rows on the disposable oracle for full deterministic equality.
+        with stock_repo._session_factory() as session:
+            audit_row = session.get(BranchRevisionAuditEventModel, stock_restored["audit_event_id"])
+            checkpoint_row = session.get(BranchSavedRevisionCheckpointModel, stock_restored["safety_checkpoint"]["checkpoint_id"])
+            assert audit_row is not None and checkpoint_row is not None
+            stock_restore_audit = {key: getattr(audit_row, key) for key in (
+                "audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
+            stock_restore_audit["payload"] = json.loads(audit_row.payload_json)
+            stock_restore_checkpoint = {key: getattr(checkpoint_row, key) for key in (
+                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
+                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
+                "content_hash_algorithm", "content_hash")}
+            assert {k: stock_restore_checkpoint[k] for k in stock_restored["safety_checkpoint"]} == stock_restored["safety_checkpoint"]
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     with pytest.raises(ValueError, match="does not own"):
         check_store(target, "run", nested_id)
@@ -474,3 +524,138 @@ save_native_fork_draft(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(sys.
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     print("GEN2_NATIVE_FORK_SAVED_PASS", len(stock_matches), durable["draft_version"],
           gen2_saved["draft_version"], gen2_saved["stock_content_hash"], flush=True)
+
+    # Restore appends a NEW immutable revision and a real safety checkpoint;
+    # neither the prior Save nor its history may be rewritten or deleted.
+    restoredb = tmp_path / "native-restored.sqlite"
+    shutil.copyfile(saveddb, restoredb)
+    review_args = {"expected_current_head": gen2_saved["saved_head"],
+                   "expected_current_root": gen2_saved["saved_root"], "target_saved_head": nested_head}
+    cli_review = ("--current-saved-head", gen2_saved["saved_head"], "--current-saved-root", gen2_saved["saved_root"],
+                  "--target-saved-head", nested_head)
+    native_review = json.loads(run_cli("preview-native-fork-restore", restoredb, *args, "--root", root,
+                                      *cli_review).stdout)
+    assert {k: native_review[k] for k in stock_restore_review} == stock_restore_review
+    assert native_review["draft_id"] == stock_restored["safety_checkpoint"]["draft_id"]
+    restore_request = {
+        **review_args, "expected_draft_version": native_review["draft_version"],
+        "expected_current_viewer_branch_id": native_review["current_viewer_branch_id"],
+        "explicit_confirmation": True, "restore_revision_id": restored_revision["revision_id"],
+        "checkpoint_id": stock_restored["safety_checkpoint"]["checkpoint_id"],
+        "audit_event_id": stock_restored["audit_event_id"],
+    }
+    def restore_now(**overrides):
+        return restore_native_fork_saved(restoredb, **{**restore_request, **overrides}, **scope)
+
+    with closing(sqlite3.connect(restoredb)) as db:
+        restore_blobs = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0]
+
+    def assert_saved_after_restore_failure():
+        with closing(sqlite3.connect(restoredb)) as db:
+            assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (2,)
+            assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+            assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (1,)
+            assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == (restore_blobs,)
+            assert db.execute("SELECT head_revision_id,head_root FROM l5_branches").fetchone() == (
+                gen2_saved["saved_head"], gen2_saved["saved_root"])
+            assert db.execute("SELECT 1 FROM sqlite_master WHERE name='l5_native_fork_restore_checkpoint'").fetchone() is None
+
+    for changes, message in [
+        ({"explicit_confirmation": False}, "requires explicit confirmation"),
+        ({"expected_current_root": "f" * 64}, "external review anchor"),
+        ({"target_saved_head": original_head}, "not the pinned migrated Saved base"),
+        ({"expected_draft_version": clean_version}, "review is stale"),
+        ({"expected_current_viewer_branch_id": "unreviewed-viewer"}, "review is stale"),
+        ({"restore_revision_id": primary_head}, "collides with staged history"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            restore_now(**changes)
+        assert_saved_after_restore_failure()
+    with monkeypatch.context() as fault:
+        fault.setenv("G2_FAULT", "native_fork_restore_after_revision")
+        with pytest.raises(RuntimeError, match="native_fork_restore_after_revision"):
+            restore_now()
+    assert_saved_after_restore_failure()
+    crashed = subprocess.run([sys.executable, "-c", """
+import json
+import os
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from beta_engine.experiment_gen2.native_fork_restore import restore_native_fork_saved
+os.environ["G2_CRASH"] = "native_fork_restore_before_commit"
+restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(sys.argv[3]))
+""", str(restoredb), json.dumps(restore_request), json.dumps(scope)], capture_output=True, text=True, timeout=120)
+    assert crashed.returncode == 91, crashed.stderr
+    assert_saved_after_restore_failure()
+    assert inspect_native_fork_saved(restoredb, expected_saved_head=gen2_saved["saved_head"],
+                                     expected_saved_root=gen2_saved["saved_root"], **scope) == gen2_saved
+
+    restored = json.loads(run_cli("restore-native-fork-saved", restoredb, *args, "--root", root,
+                                 *cli_review, "--expected-draft-version", str(native_review["draft_version"]),
+                                 "--expected-current-viewer-branch-id", native_review["current_viewer_branch_id"],
+                                 "--explicit-confirmation", "--restore-revision-id", restore_request["restore_revision_id"],
+                                 "--checkpoint-id", restore_request["checkpoint_id"],
+                                 "--audit-event-id", restore_request["audit_event_id"]).stdout)
+    assert restored["saved"] and restored["persisted"] and not restored["playable"]
+    assert restored["saved_head"] == restored_revision["revision_id"]
+    assert restored["target_saved_head"] == nested_head and restored["previous_saved_head"] == saved["revision_id"]
+    assert restored["draft_link"] == GENESIS and restored["draft_version"] == stock_restored_view["draft_version"]
+    assert restored["stock_sequence"] == restored_revision["sequence"]
+    assert restored["stock_content_hash"] == restored_revision["content_hash"] == restored_stock_record.content_hash
+    assert restored["safety_checkpoint"] == stock_restore_checkpoint
+    assert restored["audit_event"] == stock_restore_audit
+    assert restored["runtime_fingerprint"] == original_runtime.fingerprint
+    assert restored["checkpoint_fingerprint"] == stock_restored_view["checkpoint_fingerprint"]
+    assert restored["tour_fingerprint"] == stock_restored_view["tour_fingerprint"]
+    assert restored["previous_matches"] == stock_matches and restored["matches"] == expected_matches
+    with closing(L5Store(restoredb, run_id="run")) as store:
+        report_record = _get_record(store, restored["record_root"])
+        previous_record = _get_record(store, gen2_saved["record_root"])
+        assert report_record.payload == restored_stock_record.payload
+        assert report_record.change_summary == restored_stock_record.change_summary
+        assert previous_record.payload == stock_record.payload and previous_record.content_hash == stock_record.content_hash
+        assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (3,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (2,)
+        assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_restore_checkpoint").fetchone() == (1,)
+        assert store.branch_head("run", nested_id) == (restored["saved_head"], restored["saved_root"])
+        with pytest.raises(ValueError, match="Native fork migration needs"):
+            store.authenticated_lineage("run", nested_id)
+    with pytest.raises(ValueError, match="Native fork migration needs"):
+        check_store(restoredb, "run", nested_id)
+    with pytest.raises(ValueError, match="external review anchor"):
+        restore_now()
+    restored_digest = _digest(restoredb)
+    cold = json.loads(run_cli("inspect-native-fork-restored", restoredb, *args, "--root", root,
+                             "--new-saved-head", restored["saved_head"], "--expected-saved-root", restored["saved_root"]).stdout)
+    assert cold == restored and _digest(restoredb) == restored_digest
+
+    def inspect_restored_copy(path, anchor=restored["saved_root"]):
+        return inspect_native_fork_restored(path, expected_saved_head=restored["saved_head"],
+                                            expected_saved_root=anchor, **scope)
+
+    checkpoint_corrupt = tmp_path / "native-restored-checkpoint-corrupt.sqlite"
+    shutil.copyfile(restoredb, checkpoint_corrupt)
+    with closing(sqlite3.connect(checkpoint_corrupt)) as db:
+        db.execute("UPDATE l5_native_fork_restore_checkpoint SET checkpoint_digest=?", ("0" * 64,))
+        db.commit()
+    with pytest.raises(ValueError, match="safety checkpoint differs"):
+        inspect_restored_copy(checkpoint_corrupt)
+    forged_restore = tmp_path / "native-restored-header-forged.sqlite"
+    shutil.copyfile(restoredb, forged_restore)
+    with closing(sqlite3.connect(forged_restore)) as db:
+        header = json.loads(db.execute("SELECT header FROM l5_revisions WHERE sequence=3").fetchone()[0])
+        header["target_root"] = "f" * 64
+        raw = u_text(header)
+        forged_root = sha(raw)
+        db.execute("UPDATE l5_revisions SET header=?,root=? WHERE sequence=3", (raw.encode("utf-8"), forged_root))
+        db.execute("UPDATE l5_branches SET head_root=?", (forged_root,))
+        db.commit()
+    with pytest.raises(ValueError, match="header differs from complete replay"):
+        inspect_restored_copy(forged_restore, forged_root)
+    assert _digest(restoredb) == restored_digest and _digest(saveddb) == saved_db_digest
+    assert _digest(draftdb) == dirty_digest and _digest(target) == staged_digest and _digest(moved) == original_digest
+    print("GEN2_NATIVE_FORK_RESTORE_PASS", len(stock_matches), len(restored["matches"]),
+          gen2_saved["draft_version"], restored["draft_version"], restored["stock_content_hash"],
+          restored["safety_checkpoint"]["content_hash"], flush=True)

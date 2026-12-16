@@ -150,7 +150,7 @@ def main():
     inspect_fork = subcommands.add_parser("inspect-fork-inputs", help="Read an externally anchored, unplayable fork input bundle.")
     inspect_fork.add_argument("database", type=Path)
     inspect_fork.add_argument("--root", required=True)
-    prepare_fork = subcommands.add_parser("prepare-staged-fork", help="Prepare one next-match from staged v2 inputs; never persist.")
+    prepare_fork = subcommands.add_parser("prepare-staged-fork", help="Prepare one next-match from staged v2/v3 inputs; never persist.")
     prepare_fork.add_argument("database", type=Path)
     prepare_fork.add_argument("--root", required=True)
     prepare_fork.add_argument("--command-file", type=Path, required=True)
@@ -165,7 +165,10 @@ def main():
     execute_draft = subcommands.add_parser("execute-native-fork-draft", help="Persist one explicitly confirmed next-match in a native Working Draft.")
     save_draft = subcommands.add_parser("save-native-fork-draft", help="Atomically publish one native Saved successor and audit.")
     inspect_saved = subcommands.add_parser("inspect-native-fork-saved", help="Read-only replay of one pinned native Saved successor.")
-    for command in (activate_draft, inspect_draft, execute_draft, save_draft, inspect_saved):
+    preview_restore = subcommands.add_parser("preview-native-fork-restore", help="Review exact anchored native Restore.")
+    restore_saved = subcommands.add_parser("restore-native-fork-saved", help="Append one confirmed native Restore and safety checkpoint.")
+    inspect_restored = subcommands.add_parser("inspect-native-fork-restored", help="Cold replay native Restore and prior Saved successor.")
+    for command in (activate_draft, inspect_draft, execute_draft, save_draft, inspect_saved, preview_restore, restore_saved, inspect_restored):
         command.add_argument("database", type=Path)
         command.add_argument("--root", required=True)
         command.add_argument("--run", required=True)
@@ -180,8 +183,19 @@ def main():
     save_draft.add_argument("--expected-viewer-branch-id", required=True)
     save_draft.add_argument("--revision-id", required=True)
     save_draft.add_argument("--audit-event-id", required=True)
-    inspect_saved.add_argument("--new-saved-head", required=True)
-    inspect_saved.add_argument("--expected-saved-root", required=True)
+    for command in (inspect_saved, inspect_restored):
+        command.add_argument("--new-saved-head", required=True)
+        command.add_argument("--expected-saved-root", required=True)
+    for command in (preview_restore, restore_saved):
+        command.add_argument("--current-saved-head", required=True)
+        command.add_argument("--current-saved-root", required=True)
+        command.add_argument("--target-saved-head", required=True)
+    restore_saved.add_argument("--expected-draft-version", type=int, required=True)
+    restore_saved.add_argument("--expected-current-viewer-branch-id", required=True)
+    restore_saved.add_argument("--restore-revision-id", required=True)
+    restore_saved.add_argument("--checkpoint-id", required=True)
+    restore_saved.add_argument("--audit-event-id", required=True)
+    restore_saved.add_argument("--explicit-confirmation", action="store_true", required=True)
 
     audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
     audit.add_argument("database", type=Path)
@@ -260,6 +274,30 @@ def main():
         else:
             report = inspect_native_fork_saved(args.database, expected_saved_head=args.new_saved_head,
                                                expected_saved_root=args.expected_saved_root, **scope)
+        print(json.dumps(report, indent=2))
+        return
+
+    if args.action in {"preview-native-fork-restore", "restore-native-fork-saved", "inspect-native-fork-restored"}:
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_fork_restore import (
+            preview_native_fork_restore, restore_native_fork_saved, inspect_native_fork_restored,
+        )
+        scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
+                 "expected_content_hash": args.source_content_hash, "expected_root": args.root}
+        if args.action == "inspect-native-fork-restored":
+            report = inspect_native_fork_restored(args.database, expected_saved_head=args.new_saved_head,
+                                                  expected_saved_root=args.expected_saved_root, **scope)
+        else:
+            review = {"expected_current_head": args.current_saved_head, "expected_current_root": args.current_saved_root,
+                      "target_saved_head": args.target_saved_head, **scope}
+            if args.action == "preview-native-fork-restore":
+                report = preview_native_fork_restore(args.database, **review)
+            else:
+                report = restore_native_fork_saved(
+                    args.database, expected_draft_version=args.expected_draft_version,
+                    expected_current_viewer_branch_id=args.expected_current_viewer_branch_id,
+                    explicit_confirmation=args.explicit_confirmation, restore_revision_id=args.restore_revision_id,
+                    checkpoint_id=args.checkpoint_id, audit_event_id=args.audit_event_id, **review)
         print(json.dumps(report, indent=2))
         return
 

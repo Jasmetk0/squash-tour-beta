@@ -171,3 +171,39 @@ This experiment supports exactly one post-migration Saved successor. Additional
 commands on that successor, ordinary HTTP routing, Viewer edits, complete
 pre-migration lineage, native Restore, scale/throughput and concurrent writer
 stress remain separate. No migration of real user data is implied.
+
+
+## First native Restore with actual stock draft identity
+
+Input bundle v3 extends the same independently pinned clean v2 Saved proof with
+the actual persistent stock draft ID, current unchanged active/writable Viewer
+and absence of pending native task parents (production predicate on the
+disposable stock copy). v1 remains read-only, v2 can still prepare and execute
+the previous path but neither can invent a Restore draft ID. v3 intentionally
+refuses an unavailable Viewer, mismatch between live/saved Viewer, or pending
+native task; global Viewer/task migration is not implied.
+
+The internal read-only Restore preflight pins the current first native Saved
+successor and migration-base target, clean version, unchanged Viewer and root.
+The explicit Restore appends a third typed immutable revision rather than a
+pointer rewind. It retains the current Run calendar/horizon, uses the target
+state, builds the full stock-compatible branch_restore Saved envelope, the
+pre-restore safety checkpoint hash with actual stock draft_id/version, and the
+audit. Their physical records/indexes, new Saved revision and HEAD CAS share
+one transaction; the prior Saved successor and its confirmed fourth match
+remain reachable and unmodified even when the restored target has three
+matches. Cold replay independently re-executes the prior Saved step and
+re-derives the exact restored envelope, safety checkpoint, audit and header
+from externally pinned authorities. This internal path does not switch Viewer
+or write a normal K-26 audited anchor.
+
+The synthetic acceptance attempts the real production HTTP stock preflight
+and Restore on its disposable oracle only, compares full restored content,
+content/checkpoint hashes, version, audit and safety identity (deterministic
+fields excluding wall-clock creation timestamps), tests stale/foreign
+reviews, explicit confirmation, rollback and actual process death before
+COMMIT, cold replay and forged header/checkpoint rejection. Prior v2
+preparation stays executable. Scope limitation: one first Saved successor
+and Restore to its pinned migration base only, no branch-wide product routing,
+arbitrary/repeated descendants, cross-Viewer Restore, task migration, real
+checkpoint/FAX scale or full pre-migration ancestry.

@@ -37,11 +37,12 @@ HEADER_L5 = "g2.l5.header.v1"
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
 NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
+NATIVE_FORK_RESTORE = "g2_l5_native_fork_restore"
 
 
 def is_native_fork_header(header):
     return (header.get("authority") == NATIVE_FORK_AUTHORITY
-            or header.get("kind") in {NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED})
+            or header.get("kind") in {NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE})
 
 MAX_BODY_BYTES = 1 << 31
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page

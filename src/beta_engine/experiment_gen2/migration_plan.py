@@ -94,7 +94,7 @@ def _fork_dependencies(revision, records, rows, manifests, visiting):
     return manifest, required
 
 
-def inspect_snapshot(path, run_id, *, capture=None):
+def inspect_snapshot(path, run_id, *, capture=None, capture_native_restore_branch=None):
     """Use actual stock repository verification on a disposable stable copy."""
     from beta_engine.api.deps import build_runtime
     from beta_engine.experiment_gen2.l2 import CP_KEY, TOUR_KEY
@@ -212,6 +212,31 @@ def inspect_snapshot(path, run_id, *, capture=None):
                 *(["one_or_more_branch_inputs_unsupported"] if any(e["blockers"] for e in entries) else []),
             ],
         }
+        if capture_native_restore_branch is not None:
+            from sqlalchemy import select, text
+            from beta_engine.infrastructure.db.models import BranchWorkingDraftModel
+            from beta_engine.infrastructure.db.full_simulation_command_scope import pending_native_task_parents
+
+            selected = capture_native_restore_branch
+            actual_viewer = next(b for b in branches if b.branch_id == run.viewer_branch_id)
+            if run.read_only or actual_viewer.read_only or actual_viewer.status != "active":
+                raise ValueError("Restore staging requires an active writable Saved Viewer Branch")
+            with repo._session_factory() as session:
+                session.execute(text("BEGIN"))
+                actual = session.scalar(select(BranchWorkingDraftModel).where(
+                    BranchWorkingDraftModel.run_id == run_id,
+                    BranchWorkingDraftModel.branch_id == selected))
+                previous = drafts.get(selected)
+                if (actual is None or previous is None or not actual.draft_id
+                        or (actual.base_revision_id, actual.status, actual.change_count,
+                            actual.draft_version) != previous[:4]):
+                    raise ValueError("Restore staging requires the actual clean stock draft identity")
+                if pending_native_task_parents(session, run_id=run_id, branch_id=selected):
+                    raise ValueError("Stop the pending native Full Simulation before Restore staging")
+                report["native_restore_scope"] = {
+                    "draft_id": actual.draft_id, "viewer_branch_id": run.viewer_branch_id,
+                    "viewer_writable": True, "native_task_parents_absent": True,
+                }
         report["plan_fingerprint"] = canonical_hash(report)
         # Internal-only capture while authenticated records and the disposable
         # repository are live. Normal plan callers still receive just the report.

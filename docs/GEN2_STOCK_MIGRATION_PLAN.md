@@ -365,3 +365,21 @@ Saved payload at season 1 week 1, including cold reopening and read projections.
 An ordinary transition at the last week and a season transition before the
 last week remain rejected. No FAX season run, ordinary product routing or private
 checkpoint is implied.
+
+
+### Scoped native fork played/non-played slot evidence candidate
+
+The typed chain now admits actual reviewed group walkovers through existing
+next-match/next-slot dispatch. After authenticating all source and fork owners,
+the shared reducer resolves the frozen slot. The chain verifies separate
+immutable played and non-played ID sets, exact unchanged earlier evidence,
+unchanged inherited owners, unique and disjoint identities, exact new owned
+selection and player effects derived only from newly actually played matches.
+The ordinary standalone staged-next-match pilot retains its prior limit.
+No new withdrawal operation, rule invention, new Saved format, or ordinary
+Admin routing is implied. Result confirmation and week transitions may not
+change accepted W/O evidence. The generated real HTTP/SQLite oracle resolves
+a signed withdrawal, single W/O, played remainder and mixed slot, checks
+reverse resolution order, forged W/O receipt rejection and full Saved/cold
+read parity; W/O must not enter MatchEngine replay. This is a focused candidate,
+not full FAX acceptance.

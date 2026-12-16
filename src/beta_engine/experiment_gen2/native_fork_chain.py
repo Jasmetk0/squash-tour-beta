@@ -14,6 +14,7 @@ import os
 
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import prepare_command
+from beta_engine.domain.players.calendar_native_competition import terminal_players
 from beta_engine.experiment_gen2.l5store import (
     NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE, L5Store, digest_text,
 )
@@ -26,16 +27,14 @@ from beta_engine.experiment_gen2.native_fork_saved import (
     AUDIT_SCHEMA, _ReadOnlyProofSink, _build_saved, _require_new_identity,
 )
 from beta_engine.experiment_gen2.native_fork_staging import (
-    _fork_command_inputs, _get_record, _match_identities, _owned_fork_view, _prepare_next_match,
+    _fork_command_inputs, _get_record, _match_identities, _owned_fork_view, _walkover_evidence,
     _read_staged_records, _restore_scope,
 )
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
 
 def _prepare_reviewed_command(head, current, version, sources, command, *, is_saved=True):
-    if command.action == "next-match":
-        return _prepare_next_match(head, current, version, sources, command, is_saved=is_saved)
-    if command.action not in {"next-slot", "confirm-result", "transition", "season-transition"}:
+    if command.action not in {"next-match", "next-slot", "confirm-result", "transition", "season-transition"}:
         raise ValueError("Native chain command is outside the reviewed sporting scope")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
@@ -44,31 +43,56 @@ def _prepare_reviewed_command(head, current, version, sources, command, *, is_sa
             candidate.journal) != (current.run_id, current.branch_id, current.baseline,
                                    current.root_saved_revision_id, current.journal):
         raise G2IntegrityError("Prepared candidate changed immutable fork identity or journal")
-    old, new = _match_identities(before), _match_identities(_owned_fork_view(candidate, sources.checkpoint))
-    if command.action != "next-slot":
-        if new != old:
-            raise G2IntegrityError("Native result confirmation or transition changed accepted sporting matches")
+    after = _owned_fork_view(candidate, sources.checkpoint)
+    old, new = _match_identities(before), _match_identities(after)
+    old_wo, new_wo = _walkover_evidence(before), _walkover_evidence(after)
+    if command.action not in {"next-match", "next-slot"}:
+        if new != old or new_wo != old_wo:
+            raise G2IntegrityError("Native result confirmation or transition changed accepted sporting evidence")
         if command.action == "confirm-result" and candidate.week != current.week:
             raise G2IntegrityError("Native result confirmation changed the sporting week")
         if command.action in {"transition", "season-transition"} and candidate.week.ordinal != current.week.ordinal + 1:
             raise G2IntegrityError("Native transition did not advance exactly one sporting week")
         return preview, candidate, result, new
-    # Explicitly fail closed on walkovers until a distinct actual stock
-    # walkover oracle is proven. Do not treat them as played matches.
-    if result["impact"].get("walkover_match_ids"):
-        raise ValueError("Native chain next-slot walkovers need a separate verified contract")
+    # The shared reducer resolves the actual frozen slot. Compare distinct
+    # played and non-played evidence against its reviewed selected IDs; a
+    # walkover is not a MatchEngine result and cannot create player effects.
     old_map, new_map = ({m["match_id"]: m for m in rows} for rows in (old, new))
+    old_wo_map, new_wo_map = ({w.match_id: w for w in rows} for rows in (old_wo, new_wo))
     selected = result["impact"]["selected_match_ids"]
+    walkovers = result["impact"].get("walkover_match_ids", [])
+    played_ids, wo_ids = set(selected) - set(walkovers), set(walkovers)
     if (len(old_map) != len(old) or len(new_map) != len(new)
+            or len(old_wo_map) != len(old_wo) or len(new_wo_map) != len(new_wo)
             or not selected or len(set(selected)) != len(selected)
+            or len(wo_ids) != len(walkovers) or not wo_ids <= set(selected)
+            or walkovers != [mid for mid in selected if mid in wo_ids]
             or any(new_map.get(mid) != row for mid, row in old_map.items())
-            or set(new_map) - set(old_map) != set(selected)
-            or set(selected) & set(old_map)
-            or any(new_map[mid]["branch_id"] != head.branch_id for mid in selected)
+            or any(new_wo_map.get(mid) != row for mid, row in old_wo_map.items())
+            or set(new_map) - set(old_map) != played_ids
+            or set(new_wo_map) - set(old_wo_map) != wo_ids
+            or set(selected) & (set(old_map) | set(old_wo_map))
+            or any(new_map[mid]["branch_id"] != head.branch_id for mid in played_ids)
+            or any(new_wo_map[mid].branch_id != head.branch_id for mid in wo_ids)
             or result["match_ids"] != selected):
-        raise G2IntegrityError("Prepared next-slot changed earlier sporting identities or selected match set")
+        raise G2IntegrityError("Prepared slot changed earlier evidence or the reviewed played/walkover set")
+    # Keep the original next-match accepted-prefix contract, including the
+    # zero-play case (only the explicitly selected non-played record is new).
+    if command.action == "next-match" and (len(selected) != 1
+            or len(new) != len(old) + len(played_ids) or new[:len(old)] != old):
+        raise G2IntegrityError("Prepared next-match must preserve the entire accepted match prefix")
+    if (candidate.week != current.week or candidate.lifecycle != current.lifecycle
+            or candidate.health != current.health or candidate.advances != current.advances
+            or candidate.tournaments != current.tournaments):
+        raise G2IntegrityError("Prepared slot changed non-slot sporting authority")
+    new_plays = tuple(m for m in after.played_continuations if m.match_id in played_ids)
+    if candidate.players != terminal_players(current.players, new_plays):
+        raise G2IntegrityError("Prepared slot effects differ from newly played matches")
+    if any((w.week, w.slot_number, w.source_checkpoint_fingerprint) != (
+            candidate.week, result["slot"], result["snapshot_fingerprint"])
+           for mid, w in new_wo_map.items() if mid in wo_ids):
+        raise G2IntegrityError("Prepared walkover differs from the frozen slot")
     return preview, candidate, result, new
-
 
 def _state(record, header, report, records, manifest):
     # Re-bind each individual command's exact Saved record/calendar and

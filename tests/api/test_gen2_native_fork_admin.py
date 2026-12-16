@@ -1167,3 +1167,200 @@ def test_native_fork_admin_http_season_boundary_birth_and_cold_pins(tmp_path, mo
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_SEASON_BOUNDARY_PASS", "S0W4-to-S1W1", "born-native-15",
           len(initial_matches), sr["draft_version"], sr["stock_content_hash"], flush=True)
+
+
+def test_native_fork_admin_http_walkover_and_played_slot_parity(tmp_path, monkeypatch):
+    """Actual stock fork withdrawal; played and non-played results stay distinct."""
+    from tests.api.test_calendar_native_group_withdrawal import checkpoint
+    from tests.api.test_calendar_native_groups import ready_groups
+
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle, reverse = (tmp_path / name for name in (
+        "wo-source.sqlite", "wo-staged.sqlite", "wo-native.sqlite",
+        "wo-oracle.sqlite", "wo-reverse.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready_groups(stock, groups=1, hybrid=False, group_win_points=0)
+        execute(stock, command(inspect(stock), "next-slot", name="first-group-day"))
+        origin = save_tour(stock)["revision_id"]
+        source_record = repo.get_branch_saved_revision(revision_id=origin)
+        content = source_record.payload["content"]
+        assert content["calendar_player_sporting_checkpoint"]["state"]["schema_version"] == "calendar_sporting_checkpoint.v13"
+        assert content["calendar_tour_authority"]["state"]["schema_version"] == "calendar_tour_authority.v5"
+        pid = checkpoint(stock).played_continuations[-1].result.loser_player_id
+        branch = fork(stock, origin, name="Native W/O oracle")["branch_id"]
+        tour = Tour(stock, branch)
+        tour.execute("withdraw-group", "actual-withdrawal", edition_id="native-groups",
+                     data={"player_id": pid, "reason_category": "injury"})
+        head = tour.save()["revision_id"]
+        record = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, record)
+        assert initial["saved"] and len(before) == 2
+        slot = initial["next_slot"]
+        wo_id = next(m["match_id"] for m in slot["matches"] if m.get("completion") == "walkover")
+        played_id = next(m["match_id"] for m in slot["matches"] if m.get("completion") != "walkover")
+        assert slot["remaining"] == 2
+        assert initial["groups"]["native-groups"]["withdrawals"][0]["player_id"] == pid
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", record.content_hash)
+    staging = run_cli("stage-fork-inputs", source, staged, *args, check=False)
+    assert staging.returncode == 0, staging.stderr
+    stage = json.loads(staging.stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    shutil.copyfile(native, reverse)
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour/native-fork"
+    scope = {"run_id": "run", "branch_id": branch, "expected_head": head,
+             "expected_content_hash": record.content_hash, "expected_root": stage["root"],
+             "expected_current_head": current[0], "expected_current_root": current[1]}
+    capability = secrets.token_hex(32)
+
+    expected = []
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        for index, (action, data) in enumerate((
+            ("next-match", {"match_id": wo_id}), ("next-slot", None), ("next-slot", None),
+        )):
+            view = tour.view()
+            cmd = command(view, action, name=f"wo-forward-{index}", data=data)
+            status, preview = _request("POST", tour.url + "/preview", cmd)
+            assert status == 200, preview
+            commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                      "explicit_confirmation": True}
+            status, result = _request("POST", tour.url + "/execute", commit)
+            assert status == 201, result
+            dirty = tour.view()
+            assert not dirty["saved"] and dirty["draft_version"] == initial["draft_version"] + index + 1
+            if index == 0:
+                assert preview["impact"]["walkover_match_ids"] == [wo_id]
+                assert result["match_ids"] == [wo_id] and dirty["players"] == initial["players"]
+            elif index == 1:
+                assert result["match_ids"] == [played_id]
+            else:
+                assert len(result["match_ids"]) == 2
+                assert len(result["impact"]["walkover_match_ids"]) == 1
+            expected.append((cmd, preview, commit, result, dirty))
+        assert tour.view()["next_slot"] is None
+        saved = tour.save()
+        stock_repo = stock.app.state.runtime.repository
+        stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
+        stock_matches = _matches(stock_repo, stock_record)
+        stock_runtime = load_runtime(stock_record.payload)
+        stock_view = tour.view()
+        group = stock_view["groups"]["native-groups"]
+        assert len(stock_matches) == 4 and len(group["walkovers"]) == 2
+        assert len(stock_view["edition_evidence"]["native-groups"]["matches"]) == 4
+        assert all(m["rally_count"] > 0 for m in stock_view["edition_evidence"]["native-groups"]["matches"])
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    with _serve(native, args, current, GENESIS, capability) as base:
+        url = base + scope_path
+        clean = call("GET", url, 200)
+        assert call("GET", url + "/inspection", 200) == initial
+        pristine = _rows(native)
+        cmd, preview, commit, result, dirty = expected[0]
+        assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
+        assert _rows(native) == pristine
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        first = call("GET", url, 200)
+        assert first["report"]["matches"] == before
+        assert call("GET", url + "/inspection", 200) == dirty
+        assert call("GET", url + "/inspection", 200)["players"] == initial["players"]
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+
+    # An attacker rehashing a changed W/O receipt still cannot pass replay.
+    bad = tmp_path / "forged-walkover.sqlite"
+    shutil.copyfile(native, bad)
+    with closing(sqlite3.connect(bad)) as db:
+        raw = db.execute("SELECT body FROM l5_drafts WHERE seq=1").fetchone()[0]
+        event = json.loads(raw)
+        event["result"]["impact"]["walkover_match_ids"] = []
+        forged = u_text(event)
+        fake_tail = draft_link_of("run", branch, current[1], GENESIS, 1, sha(forged))
+        db.execute("UPDATE l5_drafts SET body=?,link=? WHERE seq=1", (forged.encode(), fake_tail))
+        db.commit()
+    with pytest.raises(G2IntegrityError, match="sporting replay"):
+        inspect_native_chain(bad, expected_tail=fake_tail, **scope)
+
+    # Reopen at the real externally retained W/O tail before continuing.
+    with _serve(native, args, current, first["report"]["draft_link"], capability) as base:
+        url = base + scope_path
+        assert call("GET", url, 200) == first
+        previous = first
+        for index, (cmd, preview, commit, result, dirty) in enumerate(expected[1:], 1):
+            call("POST", url + "/execute", 409, body=commit, snapshot=clean["snapshot"])
+            assert call("POST", url + "/preview", 200, body=cmd, snapshot=previous["snapshot"]) == preview
+            assert call("POST", url + "/execute", 201, body=commit, snapshot=previous["snapshot"]) == result
+            previous = call("GET", url, 200)
+            assert call("GET", url + "/inspection", 200) == dirty
+            assert len(previous["report"]["matches"]) == 2 + index
+            if index == 1:
+                second = previous
+                second_view = dirty
+        assert previous["report"]["pending_steps"] == 3
+        assert previous["report"]["runtime_fingerprint"] == stock_runtime.fingerprint
+        assert previous["report"]["matches"] == stock_matches
+        saved = call("POST", url + "/save", 201, body=_save_body(previous["report"]), snapshot=previous["snapshot"])
+        sr = saved["report"]
+        assert sr["verified_revisions"] == 2 and sr["draft_link"] == GENESIS
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, sr["record_root"])
+            assert actual.payload == stock_record.payload and actual.change_summary == stock_record.change_summary
+            assert sr["stock_content_hash"] == _translated_hash(
+                stock_record, revision_id=sr["saved_head"], parent_revision_id=head,
+                change_summary=stock_record.change_summary)
+            runtime = load_runtime(actual.payload)
+            owned_wo = tuple(w for slot in runtime.global_slots for w in slot.walkovers)
+            assert len(owned_wo) == 2 and all(w.branch_id == branch and w.result.loser_player_id == pid for w in owned_wo)
+            assert {w.match_id for w in owned_wo}.isdisjoint({m["match_id"] for m in sr["matches"]})
+            assert store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (2,)
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+
+    # Resolve the same frozen slot in the reverse order on a separate copy:
+    # actual match first, W/O-only next-slot second. Sporting state is equal,
+    # even though the receipt/journal order itself is deliberately different.
+    with _serve(reverse, args, current, GENESIS, capability) as base:
+        url = base + scope_path
+        old = call("GET", url, 200)
+        played = command(initial, "next-match", name="wo-reverse-first", data={"match_id": played_id})
+        preview = call("POST", url + "/preview", 200, body=played, snapshot=old["snapshot"])
+        assert preview["impact"]["snapshot_fingerprint"] == expected[0][1]["impact"]["snapshot_fingerprint"]
+        commit = {"command": played, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        result = call("POST", url + "/execute", 201, body=commit, snapshot=old["snapshot"])
+        assert result["match_ids"] == [played_id]
+        other = call("GET", url, 200)
+        other_view = call("GET", url + "/inspection", 200)
+        assert other_view["next_slot"]["snapshot_fingerprint"] == preview["impact"]["snapshot_fingerprint"]
+        cmd = command(other_view, "next-slot", name="wo-reverse-last")
+        preview = call("POST", url + "/preview", 200, body=cmd, snapshot=other["snapshot"])
+        assert preview["impact"]["walkover_match_ids"] == [wo_id]
+        commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        call("POST", url + "/execute", 201, body=commit, snapshot=other["snapshot"])
+        reverse_end = call("GET", url, 200)["report"]
+        reverse_view = call("GET", url + "/inspection", 200)
+        assert reverse_end["checkpoint_fingerprint"] == second["report"]["checkpoint_fingerprint"]
+        assert reverse_end["matches"] == second["report"]["matches"]
+        assert reverse_view["players"] == second_view["players"] == other_view["players"]
+        assert reverse_view["groups"] == second_view["groups"]
+
+    with _serve(native, args, (sr["saved_head"], sr["saved_root"]), GENESIS, capability) as base:
+        url = base + scope_path
+        assert call("GET", url, 200)["report"] == sr
+        pristine = _rows(native)
+        assert call("GET", url + "/inspection", 200) == {**stock_view, "saved_head_revision_id": sr["saved_head"]}
+        call("GET", url + f"/matches/{wo_id}/replay", 409)
+        assert _rows(native) == pristine
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_WALKOVER_PASS", len(before), len(stock_matches), len(owned_wo),
+          sr["verified_revisions"], sr["stock_content_hash"], flush=True)

@@ -148,6 +148,12 @@ def _original_sporting(record):
     return cp, tour
 
 
+def _walkover_evidence(view):
+    """Accepted non-played slot records, never projected as MatchEngine results."""
+    slots = getattr(view, "history_global_slots", getattr(view, "events", ()))
+    return tuple(w for slot in slots for w in getattr(slot, "walkovers", ()))
+
+
 def _owned_fork_view(runtime, inherited):
     view = ForkCompetitionView(runtime, inherited)
     matches = view.played_continuations
@@ -159,6 +165,18 @@ def _owned_fork_view(runtime, inherited):
         raise G2IntegrityError("Native fork owned suffix has a foreign owner")
     if len({m.match_id for m in matches}) != len(matches):
         raise G2IntegrityError("Native fork match identity is duplicated")
+    # An inherited W/O must remain at its original owner. Its ID cannot be
+    # reused as a played match or as another non-played result.
+    inherited_walkovers = _walkover_evidence(inherited)
+    walkovers = _walkover_evidence(view)
+    if walkovers[:len(inherited_walkovers)] != inherited_walkovers:
+        raise G2IntegrityError("Native fork inherited walkover prefix differs")
+    if any((w.run_id, w.branch_id) != (runtime.run_id, runtime.branch_id)
+           for w in walkovers[len(inherited_walkovers):]):
+        raise G2IntegrityError("Native fork owned walkover has a foreign owner")
+    resolved = [m.match_id for m in matches] + [w.match_id for w in walkovers]
+    if len(set(resolved)) != len(resolved):
+        raise G2IntegrityError("Native fork played/non-played identity is duplicated")
     return view
 
 

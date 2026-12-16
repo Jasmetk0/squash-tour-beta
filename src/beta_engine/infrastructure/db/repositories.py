@@ -4973,8 +4973,16 @@ class SimulationPersistenceRepository:
                     NativeForkRuntimeService(self)._context(session, run_id, branch_id)
                 elif state.working_draft.draft_schema_version != RUN_WORKING_DRAFT_SCHEMA_VERSION:
                     raise ValueError("dirty Working Draft uses an unsupported schema")
+                if any(isinstance(change, dict) and change.get("kind") == "player_package_standalone_match"
+                       for change in state.working_draft.changes):
+                    from beta_engine.application.player_package_working_draft import pending_player_package_match_fingerprint
+                    pending_player_package_match_fingerprint(
+                        session, run_id=run_id, branch_id=branch_id,
+                        saved_revision=state.saved_revision, changes=state.working_draft.changes,
+                    )
                 component_change_kinds = {
                     "run_package_state",
+                    "player_package_standalone_match",
                     "run_tournament_lab_drafts",
                     "player_health_state",
                     "native_fork_runtime",
@@ -5073,6 +5081,7 @@ class SimulationPersistenceRepository:
                 and change.get("kind")
                 in {
                     "run_package_state",
+                    "player_package_standalone_match",
                     "run_tournament_lab_drafts",
                     "player_health_state",
                 }
@@ -6512,7 +6521,15 @@ class SimulationPersistenceRepository:
                 "draft_version": draft.draft_version,
                 "has_unsaved_changes": changed,
                 "can_save": changed
-                and draft.status == CLEAN_WORKING_DRAFT_STATUS
+                and (
+                    draft.status == CLEAN_WORKING_DRAFT_STATUS
+                    or draft.status == DIRTY_WORKING_DRAFT_STATUS
+                    and bool(state.working_draft.changes)
+                    and all(isinstance(change, dict)
+                            and change.get("kind") == "player_package_standalone_match"
+                            and change.get("fingerprint") == component["fingerprint"]
+                            for change in state.working_draft.changes)
+                )
                 and not run.read_only
                 and not branch.read_only
                 and branch.status == "active",
@@ -6717,6 +6734,14 @@ class SimulationPersistenceRepository:
                         expected_run_package_fingerprint is not None
                         or expected_run_tournament_lab_draft_fingerprint is not None
                         or expected_player_health_fingerprint is not None
+                        or (
+                            expected_calendar_match_fingerprint is not None
+                            and bool(state.working_draft.changes)
+                            and all(isinstance(change, dict)
+                                    and change.get("kind") == "player_package_standalone_match"
+                                    and change.get("fingerprint") == expected_calendar_match_fingerprint
+                                    for change in state.working_draft.changes)
+                        )
                     )
                     and draft.status == DIRTY_WORKING_DRAFT_STATUS
                 )
@@ -6770,6 +6795,7 @@ class SimulationPersistenceRepository:
                                     and change.get("kind")
                                     in {
                                         "run_package_state",
+                                        "player_package_standalone_match",
                                         "run_tournament_lab_drafts",
                                         "player_health_state",
                                     }

@@ -107,6 +107,7 @@ export function PackagesHomePage():JSX.Element {
   return <section className="panel package-index">
     <div className="page-intro"><h2>{cs?'Balíčky':'Packages'}</h2>
       <p className="subtitle">{cs?'Rozcestník zdrojových kategorií. World má přenosný registr; ATP Tour má samostatný historický referenční Setup.':'Source-category hub. World has a portable registry; ATP Tour has a separate historical reference Setup.'}</p></div>
+    <p><Link to="/admin/packages/players">{cs?'Hráčské balíčky — import a verze':'Player Packages — import and versions'}</Link></p>
     <p><Link className="button-link" to="/admin/packages/all">{cs?'Všechny balíčky':'All packages'} →</Link></p>
     <p><Link to="/admin/packages/atp-tour-reference">{cs
       ? 'ATP Tour 1990–2026: historické Category + Series'
@@ -129,7 +130,7 @@ export function PackagesHomePage():JSX.Element {
         <p>{cat==='hybrid'
           ? (cs?'Samostatný hybridní registr není podporován; závislosti z balíčku nedělají hybridní balíček.':'No independent hybrid registry is supported; dependencies do not constitute a hybrid package.')
           : cat==='players'
-            ? (cs?'Přenosný obsah hráčských balíčků zatím není definován.':'Portable Player-package payload is not specified yet.')
+            ? (cs?'Import CSV/XLSX, oprava polí a verzované zdrojové balíčky.':'CSV/XLSX import, field repairs and versioned source packages.')
             : (cs?'Otevřít seznam této kategorie.':'Browse this category.')}</p>
         <small className="status">{(cat==='world'||cat==='countries') && query.isSuccess ? quantity(inCategory(items,cat).length,cs,['registrovaný','registrované','registrovaných'],['registered package','registered packages']) : (cs ? (cat==='world'||cat==='countries' ? (query.isPending ? 'Načítám registr…' : 'Registr není ověřen') : 'Samostatný registr není dostupný') : (cat==='world'||cat==='countries' ? (query.isPending ? 'Loading registry…' : 'Registry unverified') : 'Independent registry unavailable'))}</small>
       </Link>)}</div>
@@ -180,6 +181,7 @@ export function PackagesListPage():JSX.Element {
         : 'ATP Tour 1990–2026 – source Category/Series Setup'}</Link>
         {' · '}<span className="status">{cs?'Samostatné historické reference':'Separate historical references'}</span>
       </p>}
+    {cat==='all'&&<p><Link to="/admin/packages/players">{cs?'Hráčské balíčky — samostatný registr':'Player Packages — source registry'}</Link></p>}
     {!registrySupported && <p role="status" className="status">{cs?'Z této kategorie zatím nemáme ověřený inventář balíčků.':'A verified package inventory for this category is not yet available.'}</p>}
     {registrySupported && query.isPending && <p role="status">{cs?'Načítám…':'Loading…'}</p>}
     {registrySupported && query.isError && <><p role="alert" className="error">{cs ? 'Registr balíčků se nepodařilo načíst: ' : 'Package registry failed to load: '}{formatApiError(query.error)}</p><RetryRead cs={cs} what="catalog" fetching={query.isFetching} onRetry={() => { void query.refetch() }} /></>}

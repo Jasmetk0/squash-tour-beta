@@ -152,6 +152,13 @@ def derive_bootstrap_lifecycle(
         derive_calendar_bootstrap_lifecycle,
     )
 
+    from beta_engine.domain.players.player_package_runtime import (
+        PlayerPackageInitialWorldState, derive_player_package_lifecycle,
+    )
+    if isinstance(world, PlayerPackageInitialWorldState):
+        if policy is not None and policy != world.lifecycle_policy:
+            raise ValueError("Player Package lifecycle policy differs from its stored premise")
+        return derive_player_package_lifecycle(world)
     if isinstance(world, CalendarInitialWorldState):
         if policy is not None and policy != world.lifecycle_policy:
             raise ValueError("Calendar lifecycle policy differs from the adopted world")
@@ -451,12 +458,18 @@ def load_saved_lifecycle(payload, *, run_id, branch_id):
 
         world = load_saved_initial_world(payload, run_id=run_id, branch_id=branch_id)
         state = states[0]
-        if world is None or world.schema_version != "initial_world_state.v2" or state.week.calendar != world.run_calendar:
+        if world is None or world.schema_version not in {"initial_world_state.v2", "initial_world_state.v3"} or state.week.calendar != world.run_calendar:
             raise ValueError("Saved calendar lifecycle differs from its InitialWorld clock")
         if (state.policy != world.lifecycle_policy or
             tuple((p.player_id, p.birth_year, p.birth_year_week, p.age, p.source_generation_fingerprint) for p in state.players) !=
             tuple((p.player_id, p.birth_year, p.birth_year_week, p.age_years_at_season_start, p.source_generation_fingerprint) for p in world.players)):
             raise ValueError("Saved calendar lifecycle differs from its InitialWorld players")
+        if world.schema_version == "initial_world_state.v3":
+            from beta_engine.domain.players.player_package_runtime import derive_player_package_lifecycle
+            expected = derive_player_package_lifecycle(world)
+            # V3 has no weekly/lifecycle owner. Never accept invented progression.
+            if len(states) != 1 or state != expected:
+                raise ValueError("Saved Player Package lifecycle differs from its authored opening premise")
         if len(states)>1:
             from beta_engine.domain.tournaments.calendar_tour import parse_tour_json, lifecycle_calendars, tour_turn_pro_decisions
             from beta_engine.domain.players.calendar_prospect_birth import (

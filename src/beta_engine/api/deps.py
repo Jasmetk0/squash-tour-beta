@@ -101,6 +101,8 @@ def build_runtime(*, database_url: str | None = None) -> ApiRuntime:
     session_factory = create_session_factory(engine)
     repository = SimulationPersistenceRepository(engine=engine, session_factory=session_factory)
     repository.bootstrap_schema()
+    from beta_engine.infrastructure.db.player_package_sources import initialize_player_package_source_schema
+    initialize_player_package_source_schema(engine)
     return ApiRuntime(repository=repository)
 
 

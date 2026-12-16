@@ -48,6 +48,7 @@ class PackageType(str, Enum):
     SERIES = "Series"
     CALENDAR = "Calendar"
     SETUP = "Setup"
+    PLAYER = "Player"
 
 
 class SourceReference(BaseModel):
@@ -79,6 +80,18 @@ class PackageEntity(BaseModel):
         )
 
 
+def _check_player_entity_types(entity: dict) -> None:
+    if "entity_schema_version" in entity and type(entity["entity_schema_version"]) is not int:
+        raise ValueError("Player entity_schema_version must be an integer")
+    if "valid" in entity and type(entity["valid"]) is not bool:
+        raise ValueError("Player valid must be a boolean")
+    refs = entity.get("references", ())
+    if isinstance(refs, (list, tuple)):
+        for ref in refs:
+            if isinstance(ref, dict) and type(ref.get("minimum_schema_version", 1)) is not int:
+                raise ValueError("Player reference minimum_schema_version must be an integer")
+
+
 class CanonicalPackageDocument(BaseModel):
     """Immutable reviewed input. Setup children are frozen full documents."""
 
@@ -94,6 +107,23 @@ class CanonicalPackageDocument(BaseModel):
     parent_source_fingerprint: str | None = Field(
         default=None, pattern=SHA256_HEX_PATTERN
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_player_wire_types(cls, value):
+        # Do not change coercion or serialized defaults of the five older types.
+        if not isinstance(value, dict) or value.get("package_type") != "Player":
+            return value
+        for key in ("schema_version", "source_version"):
+            if key in value and type(value[key]) is not int:
+                raise ValueError(f"Player {key} must be an integer")
+        raw_entities = value.get("entities", ())
+        if not isinstance(raw_entities, (list, tuple)):
+            return value
+        for entity in raw_entities:
+            if isinstance(entity, dict):
+                _check_player_entity_types(entity)
+        return value
 
     @model_validator(mode="after")
     def validate_shape(self):
@@ -242,6 +272,8 @@ class PackagePreview(BaseModel):
     automatically_resolvable: tuple[str, ...]
     invalid: tuple[str, ...]
     conflicts: tuple[str, ...]
+    # Player-only target review; omit entirely to preserve older Package hashes.
+    player_review: dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @property
     def preview_fingerprint(self) -> str:

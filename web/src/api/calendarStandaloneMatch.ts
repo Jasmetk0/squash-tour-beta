@@ -1,6 +1,6 @@
 /** Run-owned opening-week BO5 exhibition. Not a tournament or ranking publication. */
 export type CalendarMatchView = {
-  schema_version: 'calendar_standalone_match_inspection.v1'
+  schema_version: 'calendar_standalone_match_inspection.v1' | 'calendar_standalone_match_inspection.v2'
   run_id: string
   branch_id: string
   run_calendar: { schema_version: string; weeks_per_year: number; season_start_year_week: number; start_year: number; season_count: number }
@@ -13,7 +13,7 @@ export type CalendarMatchView = {
   saved: boolean
 }
 export type CalendarPlayedMatch = {
-  schema_version: 'calendar_standalone_match.v1'
+  schema_version: 'calendar_standalone_match.v1' | 'calendar_standalone_match.v2'
   run_id: string; branch_id: string; match_id: string; command_id: string
   week: { season_index: number; week: number; calendar: CalendarMatchView['run_calendar'] }
   result: {
@@ -45,7 +45,7 @@ const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64
 
 export function validateCalendarMatchView(value: unknown, runId: string, branchId: string, expectedHead: string): CalendarMatchView {
   const v = value as CalendarMatchView
-  if (!v || v.schema_version !== 'calendar_standalone_match_inspection.v1'
+  if (!v || !['calendar_standalone_match_inspection.v1','calendar_standalone_match_inspection.v2'].includes(v.schema_version)
     || v.run_id !== runId || v.branch_id !== branchId || v.saved_head_revision_id !== expectedHead
     || !Number.isSafeInteger(v.draft_version) || v.draft_version < 0
     || !hash(v.initial_world_fingerprint) || !Array.isArray(v.player_ids)
@@ -55,7 +55,7 @@ export function validateCalendarMatchView(value: unknown, runId: string, branchI
     || v.run_calendar.weeks_per_year < 1
     || typeof v.saved !== 'boolean') throw Error('Calendar match response does not match the selected Saved Run/Branch/HEAD')
   if (v.match) {
-    if (v.match.schema_version !== 'calendar_standalone_match.v1'
+    if (v.match.schema_version !== (v.schema_version === 'calendar_standalone_match_inspection.v2' ? 'calendar_standalone_match.v2' : 'calendar_standalone_match.v1')
       || v.match.run_id !== runId || v.match.branch_id !== branchId
       || v.match.week.week !== 1 || v.match.week.season_index !== 0
       || v.match.week.calendar.weeks_per_year !== v.run_calendar.weeks_per_year

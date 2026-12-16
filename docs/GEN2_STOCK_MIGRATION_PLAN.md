@@ -303,3 +303,16 @@ DTOs at clean, dirty, saved and cold-reopened positions (only independently
 allocated Saved IDs and their derived fingerprint are translated). The test
 proves read-only rows and rejects foreign scope/unknown player or match.
 This is not a full Admin/Viewer/browser integration or a scale claim.
+
+
+### Scoped common Save status candidate
+Use the actual stock calendar_tour_save_status.v1 projection, including the
+recorded exact dirty version/Tour fingerprint, after each physical reader has
+independently authenticated its current context. The scoped adapter supports
+the same read-only statuses not_saved, saved, superseded. The test deliberately
+discards the Save response body and recovers status against the authenticated
+still-running process; the next cold restart is explicitly pinned to the
+separately retained new HEAD/root. A cold process with only the old external
+position and an unreceived new root still refuses startup. Recovery from that
+distinct crash window requires an externally retained intent and proof of
+exactly its unique committed child, not trust in a local pointer.

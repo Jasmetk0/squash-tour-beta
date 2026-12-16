@@ -568,7 +568,17 @@ def test_native_fork_admin_http_shared_read_projections(tmp_path, monkeypatch):
         assert "manual_save_required" in expected[-1][2]["blockers"]
         status, _ = _request("GET", playback + f"/{old_match}/replay")
         assert status != 200
+        dirty_view = expected[-1][0]
+        query = ("/save-status?expected_draft_version=" + str(dirty_view["draft_version"])
+                 + "&expected_calendar_tour_fingerprint=" + dirty_view["tour_fingerprint"])
+        wrong_query = query.replace(dirty_view["tour_fingerprint"], "0"*64)
+        status, stock_not_saved = _request("GET", tour.url + query)
+        assert status == 200 and stock_not_saved["status"] == "not_saved"
         stock_saved = tour.save()
+        status, stock_status_saved = _request("GET", tour.url + query)
+        assert status == 200 and stock_status_saved["status"] == "saved"
+        status, stock_superseded = _request("GET", tour.url + wrong_query)
+        assert status == 200 and stock_superseded["status"] == "superseded"
         expected.append(read_stock())
         actual_stock = stock.app.state.runtime.repository.get_branch_saved_revision(revision_id=stock_saved["revision_id"])
         after = _matches(stock.app.state.runtime.repository, actual_stock)
@@ -608,14 +618,52 @@ def test_native_fork_admin_http_shared_read_projections(tmp_path, monkeypatch):
         dirty = call("GET", url, 200)
         verify_projection(url, expected[1])
         call("GET", url + f"/matches/{old_match}/replay", 409)
-        saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
-        sr = saved["report"]
+        read_before = _rows(native)
+        assert call("GET", url + query, 200) == stock_not_saved
+        assert _rows(native) == read_before
+        # The client keeps the pre-write expectation but discards the entire
+        # Save receipt. The still-running authenticated process retains its
+        # verified new position; recover the status without resending Save.
+        req = request.Request(url + "/save", method="POST",
+                              headers={"Content-Type": "application/json",
+                                       "Authorization": "Bearer " + capability,
+                                       "X-Gen2-Snapshot": dirty["snapshot"]},
+                              data=json.dumps(_save_body(dirty["report"])).encode())
+        with request.urlopen(req, timeout=120) as response:
+            assert response.status == 201
+        read_before = _rows(native)
+        recovered = call("GET", url + query, 200)
+        assert recovered["status"] == "saved"
+        sr = call("GET", url, 200)["report"]
+        expected_status_saved = {**stock_status_saved, "saved_head_revision_id": sr["saved_head"]}
+        assert recovered == expected_status_saved
+        assert call("GET", url + wrong_query, 200) == stock_superseded
+        call("GET", url + "/save-status", 422)
+        assert _rows(native) == read_before
+        with closing(sqlite3.connect(native.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (2,)
+            assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (1,)
+            assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         verify_projection(url, expected[2], new_head=sr["saved_head"])
         assert call("GET", url + f"/matches/{latest_match}/replay", 200) == new_replay
+    # A new process with only the old external pins cannot simply trust the
+    # local current pointer, even though Save status recovery worked live.
+    immutable = _rows(native)
+    with monkeypatch.context() as startup:
+        startup.setenv("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY", capability)
+        denied = run_cli("serve-native-fork", native, *args, "--current-saved-head", current[0],
+                         "--current-saved-root", current[1], "--expected-tail", dirty["report"]["draft_link"],
+                         "--port", _free_port(), check=False)
+    assert denied.returncode != 0 and "HEAD differs from external review anchor" in denied.stderr
+    assert _rows(native) == immutable
     with _serve(native, args, (sr["saved_head"], sr["saved_root"]), GENESIS, capability) as base:
         url = base + scope_path + "/native-fork"
         verify_projection(url, expected[2], new_head=sr["saved_head"])
+        assert call("GET", url + query, 200) == expected_status_saved
+        assert call("GET", url + wrong_query, 200) == stock_superseded
         assert call("GET", url + f"/matches/{latest_match}/replay", 200) == new_replay
+    print("GEN2_NATIVE_FORK_SAVE_STATUS_PASS", stock_not_saved["status"],
+          recovered["status"], stock_superseded["status"], sr["draft_version"], flush=True)
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_READ_PROJECTION_PASS", len(expected), len(expected[0][0]["players"]),
           len(before), len(after), sr["stock_content_hash"], flush=True)

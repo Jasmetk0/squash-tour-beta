@@ -344,6 +344,20 @@ def read_native_chain_projection(path, *, expected_current_head, expected_curren
                                            branch_id=head.branch_id)
         elif projection == "replay":
             result = native_fork_replay(signed, current, sources, match_id=identity)
+        elif projection == "save-status":
+            from beta_engine.application.calendar_tour_save_status import (
+                SaveExpectation, native_save_summary_matches, project_save_status,
+            )
+            from beta_engine.application.native_fork_runtime_reducer import tour_fingerprint
+
+            if not isinstance(identity, SaveExpectation):
+                raise ValueError("A reviewed Save expectation is required")
+            result = project_save_status(
+                run_id=head.run_id, branch_id=head.branch_id, revision=head, draft=draft,
+                current_fingerprint=tour_fingerprint(current, version),
+                unchanged=not steps and current == signed, expected=identity,
+                matches_save=lambda: native_save_summary_matches(head, identity),
+            )
         else:
             raise ValueError("Unknown reviewed native fork projection")
         store.assert_same_file()

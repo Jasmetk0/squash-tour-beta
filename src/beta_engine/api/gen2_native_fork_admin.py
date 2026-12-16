@@ -10,9 +10,10 @@ from hmac import compare_digest
 from pathlib import Path
 import re
 import sqlite3
+from typing import Annotated
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
@@ -193,6 +194,13 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     @app.get(prefix + "/inspection")
     async def inspection():
         return project("inspection")
+
+    @app.get(prefix + "/save-status")
+    async def save_status(expected_draft_version: Annotated[int, Query(ge=1)],
+                          expected_calendar_tour_fingerprint: Annotated[str, Query(pattern=_HASH)]):
+        from beta_engine.application.calendar_tour_save_status import SaveExpectation
+
+        return project("save-status", SaveExpectation(expected_draft_version, expected_calendar_tour_fingerprint))
 
     @app.get(prefix + "/players/{player_id}")
     async def player(player_id: str):

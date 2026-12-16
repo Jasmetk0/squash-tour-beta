@@ -11,6 +11,15 @@ failures and the difference between representative W52 and late FAX.
 The second FAX schedule, 25-season acceptance, reference Windows hardware,
 quality gates, release clearance and owner approval remain outstanding.
 
+# Phase 10 · native L5 creation (candidate, 16 December 2026)
+
+Based on #2254 at `637396937bc13b21decb34bd37add27c84869f6f`.
+The [internal creation path](docs/GEN2_NATIVE_CREATION.md) starts a small
+configured custom Tour directly in L5. It reuses shared rules and creates
+a parentless native Saved revision. The empty Run, full Admin integration
+and reference FAX W6 acceptance are separate. See [the Phase 9 evidence](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7786954197)
+and the draft PR for the tested boundary. No merge or release approval.
+
 # Export and independent recovery evidence — 12 December 2026 (candidate)
 
 Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and

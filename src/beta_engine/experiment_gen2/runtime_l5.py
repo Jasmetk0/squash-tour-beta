@@ -66,6 +66,8 @@ from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5,
+    NATIVE_CREATION,
+    NATIVE_SCHEMA,
     ClosedSeq,
     L5Store,
     digest_text,
@@ -476,7 +478,15 @@ class L5Runtime(L2Runtime):
         self._journal_digests = None
         if self.mirror is not None:
             self.mirror.close()
-        self.mirror = _Mirror(payload, self.run_id, self.branch_id)
+        native = header["payload_schema_version"] == NATIVE_SCHEMA
+        if (native != ("native_creation" in summary["facts"])
+                or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
+                or (header["kind"] == NATIVE_CREATION and not native)):
+            raise G2IntegrityError("Inconsistent native opening authority")
+        if native:
+            from beta_engine.experiment_gen2.native_creation import validate_origin
+            validate_origin(self)
+        self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
         if self.k27_enabled and self.source is not None:
             k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
@@ -1781,9 +1791,7 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
 
 
 def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
-    store = rt.store
-    full_events = src.cp.events
-    state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
+    state = src.state
     root = state.competition_root_tour
     facts = {"initial_ranking_ordinal": src.clock.ordinal(state.rankings[0].week.season_index,
                                                           state.rankings[0].week.week),
@@ -1794,6 +1802,15 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
         from beta_engine.experiment_gen2 import saved_draw
 
         facts[saved_draw.KEY] = draw_plans
+    return write_initial_root(src, rt, run_id, branch_id, facts, kind="g2_l5_migration",
+                              change={"migrated_from": facts["migrated_from"]},
+                              payload_schema=src.header["payload_schema_version"])
+
+
+def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
+    """Serialize validated starting authority into a fresh L5 ledger."""
+    store = rt.store
+    state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
@@ -1812,7 +1829,8 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
     rt._saved_life, rt._saved_health, rt._draft_life, rt._draft_health = life, health, [], []
     rt.state, rt.cp = state, cp
     rt._validated = _tour_elements(state)
-    rt.mirror = _Mirror(src.payload, run_id, branch_id)
+    if kind != NATIVE_CREATION:
+        rt.mirror = _Mirror(src.payload, run_id, branch_id)
     rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
     production_cp = src.state.checkpoint_fingerprint
     with rt._step_scope():
@@ -1842,8 +1860,8 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
-              "kind": "g2_l5_migration", "payload_schema_version": src.header["payload_schema_version"],
-              "change_summary": {"kind": "g2_l5_migration", "migrated_from": facts["migrated_from"]},
+              "kind": kind, "payload_schema_version": payload_schema,
+              "change_summary": {"kind": kind, **change},
               "top": top, "components": components, "summary": rt.sink.put_blob(u_text(summary)), "steps": [],
               "tour_fingerprint": rt.tour_fingerprint, "checkpoint_fingerprint": rt.cp_fp}
     db = store.db

@@ -122,7 +122,7 @@ def _model_dump(obj):
 class _Mirror:
     """In-memory production tables for the small DB-backed Saved components."""
 
-    def __init__(self, payload, run_id, branch_id):
+    def __init__(self, payload, run_id, branch_id, *, native=False):
         from sqlalchemy import create_engine
         from sqlalchemy.orm import Session
 
@@ -136,7 +136,20 @@ class _Mirror:
 
         self.run_id, self.branch_id = run_id, branch_id
         self.engine = create_engine("sqlite://")
-        Base.metadata.create_all(self.engine)
+        if native:
+            # Private in-memory projections for shared Entry and transition rules.
+            # No stock Run history, Saved, Working Draft or migration tables.
+            from beta_engine.infrastructure.db.models import (
+                PlayerTourEntryTriggerModel, RunBranchModel, RunContainerModel,
+                RunProspectModel, TournamentApplicationSubmissionAuthorityModel,
+                StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+            )
+            for model in (RunContainerModel, RunBranchModel, RunProspectModel,
+                          StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+                          PlayerTourEntryTriggerModel, TournamentApplicationSubmissionAuthorityModel):
+                model.__table__.create(self.engine)
+        else:
+            Base.metadata.create_all(self.engine)
         self.session = Session(self.engine)
         from beta_engine.infrastructure.db.models import RunBranchModel, RunContainerModel
 

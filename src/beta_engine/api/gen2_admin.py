@@ -1,4 +1,4 @@
-"""Dedicated, opt-in Admin API for a single migrated Gen II Run/Branch."""
+"""Dedicated, opt-in Admin API for a single Gen II Run/Branch."""
 
 from contextlib import asynccontextmanager, closing, nullcontext
 from pathlib import Path
@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
+from beta_engine.experiment_gen2.l5store import NATIVE_CREATION
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
@@ -364,8 +365,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
                         "run_id": run_id, "branch_id": branch_id,
                         "sporting_branch_id": runtime.branch_id,
                         "saved_head_revision_id": runtime.head_id, "head_root": runtime.head_root,
-                        "migration_base_revision_id": chain[-1][0],
-                        "includes_pre_migration_history": False,
+                        **({"native_root_revision_id": chain[-1][0]}
+                           if chain[-1][2]["kind"] == NATIVE_CREATION else
+                           {"migration_base_revision_id": chain[-1][0],
+                            "includes_pre_migration_history": False}),
                         "total_count": len(chain),
                         "saved_revisions": [_history_entry(runtime, item) for item in reversed(selected)],
                         "next_before_revision_id": selected[-1][0] if more else None,

@@ -131,6 +131,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest="action", required=True)
 
+    new = subcommands.add_parser("create", help="Review or confirm a new native L5 custom Tour.")
+    new.add_argument("database", type=Path)
+    new.add_argument("--name", required=True)
+    new.add_argument("--world", required=True)
+    new.add_argument("--seed", type=int, required=True)
+    new.add_argument("--players", type=int, required=True)
+    new.add_argument("--weeks", type=int, default=52)
+    new.add_argument("--offset", type=int, default=1)
+    new.add_argument("--year", type=int, default=2000)
+    new.add_argument("--seasons", type=int, default=2)
+    new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
+
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
     copy.add_argument("target", type=Path)
@@ -236,7 +248,7 @@ def main():
         serve_fork.add_argument("--" + option, required=True)
     serve_fork.add_argument("--port", type=int, required=True)
 
-    audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the migration root.")
+    audit = subcommands.add_parser("audit", help="Replay committed Gen II commands from the initial L5 revision.")
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
     audit.add_argument("--branch", required=True)
@@ -250,6 +262,27 @@ def main():
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     args = parser.parse_args()
+    if args.action == "create":
+        configure_internal_runtime()
+        from beta_engine.domain.calendar.run_calendar import RunCalendar
+        from beta_engine.application.run_calendar_initial_pool_preview_service import (
+            RunCalendarInitialPoolPreviewRequest,
+        )
+        from beta_engine.experiment_gen2.native_creation import create
+
+        try:
+            result = create(
+                args.database, name=args.name, confirmation=args.confirm,
+                clock=RunCalendar(args.weeks, args.offset, args.year, args.seasons),
+                generation=RunCalendarInitialPoolPreviewRequest(
+                    world_package_id=args.world, seed=args.seed, target_pool_size=args.players),
+            )
+        except FileExistsError as exc:
+            parser.error(f"Choose an unused database path. Existing file: {exc}")
+        except (KeyError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
     if args.action == "plan-migration":
         print(json.dumps(plan_migration(args.source, run_id=args.run), indent=2))
         return

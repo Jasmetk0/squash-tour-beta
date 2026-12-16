@@ -155,6 +155,8 @@ def _require_clean_review(runtime):
         raise ValueError("Saved Draw review requires a clean Saved Tour")
     require_resolved_entry(runtime)
     facts = runtime.summary["facts"]
+    if "native_creation" in facts:
+        raise ValueError("This native custom Tour has no reviewed FAX Saved Draw source")
     if not facts["root_prefix_verified"] or not has_saved_draw_sources(runtime):
         raise ValueError("Saved Draw review requires an authenticated migration")
 

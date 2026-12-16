@@ -1,0 +1,480 @@
+{
+  "scope": "Internal Large Initial Cohort test diagnostic, 2026-12-15 UTC",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "31b4533667b50dbb515a651adb026189692c85e0",
+  "candidate_tree": "99b99ab6f0845e7e18380c8181a9ef1e113c9cf9",
+  "same_src_web_scripts_between_failure_and_base": true,
+  "candidate_workflow_unchanged": true,
+  "hosted_failure": {
+    "run": {
+      "conclusion": "failure",
+      "created_at": "2026-12-15T03:28:07Z",
+      "event": "workflow_dispatch",
+      "head_sha": "b6881bac54fe7aebef3d4c752df9b51cb6d42403",
+      "id": 49455216172,
+      "path": ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-15T03:28:07Z",
+      "status": "completed",
+      "updated_at": "2026-12-15T03:29:29Z"
+    },
+    "job": {
+      "completed_at": "2026-12-15T03:29:29Z",
+      "conclusion": "failure",
+      "created_at": "2026-12-15T03:28:09Z",
+      "head_sha": "b6881bac54fe7aebef3d4c752df9b51cb6d42403",
+      "id": 152238420828,
+      "name": "Real 1000 players UI, SQLite Save and restart",
+      "run_attempt": 1,
+      "run_id": 49455216172,
+      "started_at": "2026-12-15T03:28:11Z",
+      "status": "completed"
+    },
+    "failed_step": {
+      "completed_at": "2026-12-15T03:29:24Z",
+      "conclusion": "failure",
+      "name": "Real 1000 player preview, Adopt, Save, ranking and restart",
+      "number": 9,
+      "started_at": "2026-12-15T03:28:45Z",
+      "status": "completed"
+    },
+    "workflow_elapsed_s": 82.0,
+    "job_wait_s": 2.0,
+    "job_runtime_s": 78.0,
+    "job_runtime_minutes": 1.3,
+    "browser_step_s": 39.0,
+    "billed_minutes": null,
+    "artifact": {
+      "id": 16838534021,
+      "name": "large-cohort-browser-49455216172",
+      "size_bytes": 6143431,
+      "trace": "large-cohort-run/artifacts/after-restart.zip",
+      "stage": "first roster page before ranking or restart"
+    },
+    "historical_sample_predating_permalinks": {
+      "pr": 1576,
+      "run": 39654078733,
+      "job": 119409611626,
+      "checkout": "ee7f7b97c0b3055ea11abdab1509b598403496e5",
+      "created": "2026-10-21T18:35:21Z",
+      "job_s": 192,
+      "job_wait_s": 43,
+      "browser_step_s": 141,
+      "elapsed_s": 235
+    }
+  },
+  "captured_table_replay": {
+    "accepted_after": 25,
+    "accepted_before": 0,
+    "actual_ms": 5005.24,
+    "call": "isqi@213",
+    "captured_response_bodies_sha256": {
+      "1855": "cdc471b2163648fa16318d753093e874a774e2c0c8d89cc68f4b434390cca8e6",
+      "1856": "25872c3ede27f0b8d9875d6d07af78526741dd5ca5a96fba760fb5c953ddb838",
+      "1860": "c272c4646045fe6f6c9395b28b756b56b4a4a7ef3f0070824daf4c8e07bfe2af",
+      "3236": "b6f39016f73b66295187c0484df30e41b94d7bde966292bffc3905468e39296a"
+    },
+    "code": {
+      "scripts/admin_large_cohort_browser.py": "1462249cca0fc6e27dfbf11c21561b34133fb2706fb272ec374a6fe24cf4c684",
+      "scripts/admin_world_country_checks.py": "5aceb526167e19a580b93d0c2ffe141f3fbb7cd4d403eeee6eae3b0d0f69038a",
+      "tests/application/test_country_roster_browser_links.py": "8b74e0e3d34eb0242957d31324375818d65e8cce608126301208c6d024d7f2fa"
+    },
+    "country": "POL",
+    "dom_index": 204,
+    "first": "P-2000-POL-0001",
+    "ordered_ids_sha256": "4e0173558d4876650923176ac9b8bc6a0981de7f2bf7d96d6d6c0bcf3e256778",
+    "ordered_links_sha256": "bd121c10784c2f6d01238550d93a0cb49eb32ca37aaa25dd7209bde4ff472558",
+    "outer_entries": 5,
+    "rejected_by_fault": {
+      "cross_run": 25,
+      "duplicate": 25,
+      "duplicate_return": 25,
+      "duplicate_scope": 25,
+      "hash": 25,
+      "historical": 25,
+      "id_prefix": 25,
+      "missing": 25,
+      "missing_href": 25,
+      "missing_return": 25,
+      "other_country": 25,
+      "other_origin": 25,
+      "other_scope": 25,
+      "page_drift": 25,
+      "prepared": 25,
+      "wrong_branch": 25,
+      "wrong_head": 25,
+      "wrong_player": 25,
+      "wrong_year": 25
+    },
+    "request_indices": [
+      1855,
+      1856,
+      1860,
+      3236
+    ],
+    "roster": 552,
+    "rows": 25,
+    "scope_sha256": "2d4a8464768b0aefe9b47faa04341dc37d9609288d0d2f0d709e1713a810e675",
+    "selector": "internal:role=table[name=\"Saved country roster\"i] >> a[href$=\"/people/P-2000-POL-0001\"]",
+    "table_sha256": "b56def5e82634c649c7f035f3e671f9b2697c2519fe9d11a61b77731a413e399",
+    "timeout_ms": 5000,
+    "trace_frames": 212,
+    "trace_sha256": "8b9bab9498693dbf59f14c33962023f7193317755c80132fcadd4237e3b7c666",
+    "world_generated": 1000,
+    "zip_sha256": "3f2b04f5bf259c5309569486801564c449a2829aafd72b09a9b320fcd4d69354",
+    "network": {
+      "1855": "POST Preview 200",
+      "1856": "POST Adopt 201",
+      "1860": "POST Save 201",
+      "3233": "GET packages 200",
+      "3236": "GET saved-players 200"
+    }
+  },
+  "path_history": {
+    "permalink_merge": "de25e61ae395a5af85d93f5570eca94b0e392f42",
+    "adds_return": "63470a9b7c3d2d745a2e02943c10cec0c3f119a6",
+    "checks_scope": "3850b61f061539571607ee6e750938eee7ebd76f",
+    "old_adapter": "73ddac6bdf766ce74141d7043599793888ac3ce0",
+    "merge_changed_files": 13,
+    "merge_intersection_with_then_base_and_2224": [],
+    "paths_at_1656_and_base": [
+      ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      "scripts/admin_large_cohort_browser.py",
+      "web/src/components/GeneratedPlayerReviewInspector.tsx",
+      "web/src/components/RunInitialWorldSetupPanel.tsx",
+      "web/src/api/runInitialWorldSetup.ts"
+    ],
+    "paths_at_2224": [
+      ".github/workflows/prealpha-large-initial-cohort-browser.yml",
+      "scripts/admin_first_tournament_smoke.py",
+      "scripts/admin_world_country_checks.py",
+      "scripts/admin_large_cohort_browser.py",
+      "web/src/components/GeneratedPlayerReviewInspector.tsx",
+      "web/src/components/RunInitialWorldSetupPanel.tsx",
+      "web/src/api/runInitialWorldSetup.ts"
+    ],
+    "optional_inputs_only": [
+      "web/src/pages/RunWorldCountrySavedPlayers.tsx",
+      "web/src/pages/countrySavedRosterPermalink.ts",
+      "web/src/pages/SavedPlayerIdentityPage.tsx",
+      "web/src/pages/RunWorldPage.tsx"
+    ],
+    "workflow_created": "fc27ce02c846ef0796a2a1db40c788126be0caab",
+    "country_assertion_added": "fbb144d9a54896ad1d64706ec650d536c205257a",
+    "projection": [
+      {
+        "merges": 611,
+        "oldest": "7022bb7109a79768b2d834ddd552c33b072e4001",
+        "newest": "642e209574408af660c8c44713e6e6133812aad9",
+        "at_base": 29,
+        "at_2224": 36,
+        "with_four_route_inputs": 55,
+        "extra_vs_2224": [
+          1924,
+          1930,
+          1801,
+          1701,
+          1656,
+          1648,
+          1631,
+          1502,
+          1443,
+          1410,
+          1409,
+          1408,
+          1404,
+          1403,
+          1402,
+          1368,
+          1355,
+          1354,
+          1352
+        ],
+        "illustrative_added_job_minutes_at_192s_each": 60.8
+      },
+      {
+        "merges": 453,
+        "oldest": "89cc337e50e2556f7f71a9e42f2c4552a44eb939",
+        "newest": "642e209574408af660c8c44713e6e6133812aad9",
+        "at_base": 19,
+        "at_2224": 24,
+        "with_four_route_inputs": 39,
+        "extra_vs_2224": [
+          1924,
+          1930,
+          1801,
+          1701,
+          1656,
+          1648,
+          1631,
+          1502,
+          1443,
+          1410,
+          1409,
+          1408,
+          1404,
+          1403,
+          1402
+        ],
+        "illustrative_added_job_minutes_at_192s_each": 48.0
+      },
+      {
+        "merges": 425,
+        "oldest": "1433880ab94e841b0a7bbb65cc83a9d7fc1690fa",
+        "newest": "642e209574408af660c8c44713e6e6133812aad9",
+        "at_base": 2,
+        "at_2224": 6,
+        "with_four_route_inputs": 18,
+        "extra_vs_2224": [
+          1924,
+          1930,
+          1801,
+          1701,
+          1656,
+          1648,
+          1631,
+          1502,
+          1443,
+          1410,
+          1409,
+          1408
+        ],
+        "illustrative_added_job_minutes_at_192s_each": 38.4
+      },
+      {
+        "merges": 118,
+        "oldest": "e5531ecfec4e88a42d3b4a4745f9dd6e91e86396",
+        "newest": "642e209574408af660c8c44713e6e6133812aad9",
+        "at_base": 0,
+        "at_2224": 0,
+        "with_four_route_inputs": 2,
+        "extra_vs_2224": [
+          1924,
+          1930
+        ],
+        "illustrative_added_job_minutes_at_192s_each": 6.4
+      }
+    ],
+    "limits": "First-parent merged PR path intersections only. No event filters, draft states, cancellations, queue, billing, extra commits or observed Actions totals."
+  },
+  "local_environment": {
+    "platform": "Linux x86_64, one CPU affinity, nice +10",
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "pydantic": "2.14.2",
+    "node": "20.20.2",
+    "npm": "10.8.2",
+    "vitest": "4.1.12",
+    "esbuild": "0.25.12",
+    "playwright_browser_replay_only": "1.62.0",
+    "ruff": "0.17.7",
+    "sha256": {
+      ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "web/package-lock.json": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+      ".github/workflows/prealpha-large-initial-cohort-browser.yml": "d711418964bb6c517d9d1a5f98a2c157f3549b79251617d5dbe90c00a2994436",
+      "web/src/pages/RunWorldCountrySavedPlayers.tsx": "e7d26a29fa647197b451e7f7a072857de277c4f2776c0b960a702d7f74477b22",
+      "web/src/pages/countrySavedRosterPermalink.ts": "8cec07ec3332a5b440a0e137a9eef6b02f3aa3e48f805b4db243063399695d77",
+      "web/src/pages/SavedPlayerIdentityPage.tsx": "47fe0e8ca9f184ff016dc19fc376f712d781590c5f9cc289a56f12e98ba7e21f",
+      "web/src/pages/RunWorldPage.tsx": "c4b2a207e301002f1404d7fbb1acaf0449078990690252f74fff2970adb24597"
+    }
+  },
+  "pytest": {
+    "new_only": {
+      "passed": 4,
+      "pytest_s": 1.68,
+      "nodes": [
+        "tests/application/test_country_roster_browser_links.py::test_each_player_owns_one_link_and_the_last_profile_keeps_the_exact_roster_page",
+        "tests/application/test_country_roster_browser_links.py::test_player_path_and_saved_scope_follow_browser_encoding",
+        "tests/application/test_country_roster_browser_links.py::test_partial_player_matches_foreign_runs_and_missing_or_ambiguous_returns_fail",
+        "tests/application/test_country_roster_browser_links.py::test_return_cannot_switch_saved_source_country_filters_or_page"
+      ]
+    },
+    "with_existing_inventory_and_profile": {
+      "passed": 13,
+      "pytest_s": 37.13,
+      "nodes": [
+        "tests/application/test_saved_players_inventory.py::test_large_saved_roster_paginates_with_exact_total",
+        "tests/application/test_saved_players_inventory.py::test_filters_and_shared_source_are_restricted_to_saved_records",
+        "tests/application/test_saved_players_inventory.py::test_duplicate_identity_and_cross_branch_fail_closed",
+        "tests/application/test_saved_players_inventory.py::test_ranked_only_after_verifiable_published_head",
+        "tests/application/test_saved_players_inventory.py::test_empty_saved_revision_does_not_fall_back_to_legacy_or_future_state",
+        "tests/application/test_saved_players_inventory.py::test_ranking_status_filter_is_saved_only_server_side_before_paging",
+        "tests/application/test_country_roster_browser_links.py::test_each_player_owns_one_link_and_the_last_profile_keeps_the_exact_roster_page",
+        "tests/application/test_country_roster_browser_links.py::test_player_path_and_saved_scope_follow_browser_encoding",
+        "tests/application/test_country_roster_browser_links.py::test_partial_player_matches_foreign_runs_and_missing_or_ambiguous_returns_fail",
+        "tests/application/test_country_roster_browser_links.py::test_return_cannot_switch_saved_source_country_filters_or_page",
+        "tests/application/test_saved_player_profile.py::test_empty_profile_and_unresolved_player_never_invent_history",
+        "tests/application/test_saved_player_profile.py::test_current_published_rank_and_real_tournament_finishes_are_bounded",
+        "tests/application/test_saved_player_profile.py::test_rejects_cross_branch_ranking_packages_and_stale_identity"
+      ],
+      "usage": {
+        "wall_s": 70.706,
+        "user_s": 4.235282,
+        "system_s": 0.275692,
+        "max_rss_kib": 130556,
+        "inblock": 24,
+        "oublock": 48,
+        "status": 0
+      }
+    }
+  },
+  "vitest": {
+    "files": [
+      "web/src/pages/countrySavedRosterPermalink.test.ts",
+      "web/src/pages/RunWorldCountryRosterSearch.test.tsx",
+      "web/src/pages/SavedPlayerCountryRosterReturn.test.tsx"
+    ],
+    "attempts": [
+      {
+        "timeout_ms": 5000,
+        "files": "all_three",
+        "passed": 17,
+        "timeouts": [
+          {
+            "test": "searches all 55 saved players by name/ID BEFORE pagination, not 25 local rows",
+            "elapsed_ms": 5944
+          },
+          {
+            "test": "combines exact status with the search and can clear only the filters",
+            "elapsed_ms": 6442
+          },
+          {
+            "test": "jumps to the actual global third page and rejects malformed or future pages",
+            "elapsed_ms": 5749
+          },
+          {
+            "test": "filters ranked and unranked saved identities on the server before paging",
+            "elapsed_ms": 5246
+          }
+        ],
+        "elapsed_s": 108.76
+      },
+      {
+        "timeout_ms": 5000,
+        "files": "search_only",
+        "passed": 7,
+        "timeouts": [
+          {
+            "test": "searches all 55 saved players by name/ID BEFORE pagination, not 25 local rows",
+            "elapsed_ms": 6649
+          },
+          {
+            "test": "combines exact status with the search and can clear only the filters",
+            "elapsed_ms": 5294
+          },
+          {
+            "test": "jumps to the actual global third page and rejects malformed or future pages",
+            "elapsed_ms": 5601
+          },
+          {
+            "test": "resets a numeric jump on filtered search, explicit prepared toggle and new HEAD",
+            "elapsed_ms": 5136
+          },
+          {
+            "test": "filters ranked and unranked saved identities on the server before paging",
+            "elapsed_ms": 5309
+          }
+        ],
+        "elapsed_s": 66.66
+      },
+      {
+        "timeout_ms": 30000,
+        "files": "search_only",
+        "passed": 12,
+        "timeouts": [],
+        "elapsed_s": 69.2
+      }
+    ]
+  },
+  "projection_replay": {
+    "canonical_page_one_matches": true,
+    "generated_count": 1000,
+    "inblock": 88,
+    "last_page_rows": 2,
+    "oublock": 368,
+    "pages": 23,
+    "pages_sha256": "9fa0ec8a371a7406b926d0061f2c11b8f33e6690f9c68d2dbca5206c122f4d33",
+    "player_ids_sha256": "d5426766bb34f636fccc53f557d90cccd1b1695529b04d3e35a996d295a08bd3",
+    "players": 552,
+    "profile_count": 4,
+    "profiles_sha256": "d345ddb7da50c3ae250fc7e62a303d3d078a4df2350f2bf6dd064cf77d10ad49",
+    "rss_kib": 194980,
+    "stored_hash_verified": true,
+    "system_s": 0.319882,
+    "user_s": 3.837611,
+    "wall_s": 53.33546997400117
+  },
+  "browser_component_replay": {
+    "candidate": {
+      "back_to_page_23": true,
+      "bundle_sha256": "7a4b59a5f4f13add26c45fd0a744f56cdad7f0fbaa3a12e87f9c52a7f23d0448",
+      "captured_packages_sha256": "3c83dbe4464788262fc5ef00a04143c33ef813047a687ab8cdd3430023f4e375",
+      "children": {
+        "inblock": 0,
+        "max_rss_kib": 139652,
+        "oublock": 27464,
+        "system_s": 1.113342,
+        "user_s": 3.927207
+      },
+      "chromium": "151.0.7922.173",
+      "entry_sha256": "e724532c54ace138da7f50e35234868994752cdddc5d8e46535f1437d2ad241b",
+      "expect_ms": 5000,
+      "frame_204_hrefs_match": true,
+      "last_profile_verified": true,
+      "main_pages": "UI and adapter each requested pages 1 through 23 once in order before revisit",
+      "old_selector_count": 0,
+      "probe_sha256": "dc6e0d07157c818efb86c84f104a563a3924c09e71a12aaa7a16186af422f07e",
+      "profile_id_hash": "622432794b97c05f48f3c8d2101b037a92abab2861eb5a8f6bd622c5f2095dfe",
+      "profile_requests": 1,
+      "python": {
+        "inblock": 0,
+        "max_rss_kib": 55520,
+        "oublock": 8,
+        "system_s": 0.127154,
+        "user_s": 0.6583319999999999
+      },
+      "request_count": 111,
+      "response_errors": 0,
+      "source_sha256": "5aceb526167e19a580b93d0c2ffe141f3fbb7cd4d403eeee6eae3b0d0f69038a",
+      "wall_s": 76.37957430799906
+    },
+    "pre_encoding_adjustment_local_only": {
+      "back_to_page_23": true,
+      "bundle_sha256": "7a4b59a5f4f13add26c45fd0a744f56cdad7f0fbaa3a12e87f9c52a7f23d0448",
+      "captured_packages_sha256": "3c83dbe4464788262fc5ef00a04143c33ef813047a687ab8cdd3430023f4e375",
+      "children": {
+        "inblock": 13872,
+        "max_rss_kib": 139380,
+        "oublock": 28080,
+        "system_s": 1.434775,
+        "user_s": 4.638968
+      },
+      "chromium": "151.0.7922.173",
+      "entry_sha256": "e724532c54ace138da7f50e35234868994752cdddc5d8e46535f1437d2ad241b",
+      "expect_ms": 5000,
+      "frame_204_hrefs_match": true,
+      "last_profile_verified": true,
+      "main_pages": "UI and adapter each requested pages 1 through 23 once in order before revisit",
+      "old_selector_count": 0,
+      "probe_sha256": "dc6e0d07157c818efb86c84f104a563a3924c09e71a12aaa7a16186af422f07e",
+      "profile_id_hash": "622432794b97c05f48f3c8d2101b037a92abab2861eb5a8f6bd622c5f2095dfe",
+      "profile_requests": 1,
+      "python": {
+        "inblock": 5848,
+        "max_rss_kib": 55544,
+        "oublock": 48,
+        "system_s": 0.215781,
+        "user_s": 0.872479
+      },
+      "request_count": 111,
+      "response_errors": 0,
+      "source_sha256": "03a0ffb22d13495ccefa4292bd29409fd1b8215910296621e40f42e251d369b7",
+      "wall_s": 95.6316328339999
+    }
+  },
+  "limits": [
+    "Only browser_component_replay.candidate used the final adapter in Chromium. Both probes used immutable projection responses and a route harness.",
+    "No live candidate SQLite/ranking/restart result is asserted here. No cost reduction, runner-minute claim or external clearance.",
+    "Process resource usage is getrusage CPU seconds, peak RSS KiB and block counters. Child peak is the largest child, independent of parent RSS. Wall time includes contention."
+  ]
+}

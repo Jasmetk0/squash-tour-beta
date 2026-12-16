@@ -154,6 +154,12 @@ def _walkover_evidence(view):
     return tuple(w for slot in slots for w in getattr(slot, "walkovers", ()))
 
 
+def _withdrawal_evidence(view):
+    """Signed administrative evidence, distinct from played and walkover results."""
+    slots = getattr(view, "history_global_slots", getattr(view, "events", ()))
+    return tuple(w for slot in slots for w in getattr(slot, "group_withdrawals", ()))
+
+
 def _owned_fork_view(runtime, inherited):
     view = ForkCompetitionView(runtime, inherited)
     matches = view.played_continuations
@@ -177,6 +183,15 @@ def _owned_fork_view(runtime, inherited):
     resolved = [m.match_id for m in matches] + [w.match_id for w in walkovers]
     if len(set(resolved)) != len(resolved):
         raise G2IntegrityError("Native fork played/non-played identity is duplicated")
+    inherited_withdrawals = _withdrawal_evidence(inherited)
+    withdrawals = _withdrawal_evidence(view)
+    if withdrawals[:len(inherited_withdrawals)] != inherited_withdrawals:
+        raise G2IntegrityError("Native fork inherited withdrawal prefix differs")
+    if any((w.run_id, w.branch_id) != (runtime.run_id, runtime.branch_id)
+           for w in withdrawals[len(inherited_withdrawals):]):
+        raise G2IntegrityError("Native fork owned withdrawal has a foreign owner")
+    if len({(w.branch_id, w.command_id) for w in withdrawals}) != len(withdrawals):
+        raise G2IntegrityError("Native fork withdrawal identity is duplicated")
     return view
 
 

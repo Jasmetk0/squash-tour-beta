@@ -1364,3 +1364,183 @@ def test_native_fork_admin_http_walkover_and_played_slot_parity(tmp_path, monkey
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_WALKOVER_PASS", len(before), len(stock_matches), len(owned_wo),
           sr["verified_revisions"], sr["stock_content_hash"], flush=True)
+
+
+
+def test_native_fork_admin_http_withdrawal_authority_parity(tmp_path, monkeypatch):
+    """Sign a withdrawal on the migrated fork, then resolve its non-played slot."""
+    from tests.api.test_calendar_native_group_withdrawal import checkpoint
+    from tests.api.test_calendar_native_groups import ready_groups
+
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "withdraw-source.sqlite", "withdraw-staged.sqlite", "withdraw-native.sqlite",
+        "withdraw-oracle.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready_groups(stock, groups=1, hybrid=False, group_win_points=0)
+        execute(stock, command(inspect(stock), "next-slot", name="first-group-day"))
+        origin = save_tour(stock)["revision_id"]
+        content = repo.get_branch_saved_revision(revision_id=origin).payload["content"]
+        assert content["calendar_player_sporting_checkpoint"]["state"]["schema_version"] == "calendar_sporting_checkpoint.v13"
+        assert content["calendar_tour_authority"]["state"]["schema_version"] == "calendar_tour_authority.v5"
+        pid = checkpoint(stock).played_continuations[-1].result.loser_player_id
+        branch = fork(stock, origin, name="Native withdrawal authority")["branch_id"]
+        tour = Tour(stock, branch)
+        # Preserve the frozen second-day slot and actual fork-owned play;
+        # choose the pairing that does not contain the future withdrawn player.
+        other = next(m for m in tour.view()["next_slot"]["matches"]
+                     if pid not in (m["player_a_id"], m["player_b_id"]))
+        tour.execute("next-match", "other-second-day", data={"match_id": other["match_id"]})
+        head = tour.save()["revision_id"]
+        original = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, original)
+        assert initial["saved"] and len(before) == 3
+        assert initial["next_slot"]["remaining"] == 1
+        assert not initial["groups"]["native-groups"].get("withdrawals")
+
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", original.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope = {"run_id": "run", "branch_id": branch, "expected_head": head,
+             "expected_content_hash": original.content_hash, "expected_root": stage["root"],
+             "expected_current_head": current[0], "expected_current_root": current[1]}
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour/native-fork"
+    capability = secrets.token_hex(32)
+    cmd = command(initial, "withdraw-group", name="reviewed-withdrawal",
+                  edition_id="native-groups", data={"player_id": pid,
+                  "reason_category": "injury", "note": "Reviewed generated fixture"})
+    bad_commands = [
+        {**cmd, "expected_saved_head": "foreign"},
+        {**cmd, "edition_id": "foreign"},
+        {**cmd, "data": {**cmd["data"], "player_id": "foreign"}},
+        {**cmd, "data": {"player_id": pid}},
+        {**cmd, "data": {**cmd["data"], "reason_category": "invented"}},
+    ]
+
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        for bad in bad_commands:
+            assert _request("POST", tour.url + "/preview", bad)[0] == 409
+        code, preview = _request("POST", tour.url + "/preview", cmd)
+        assert code == 200, preview
+        assert tour.view() == initial
+        commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        code, result = _request("POST", tour.url + "/execute", commit)
+        assert code == 201, result
+        assert _request("POST", tour.url + "/execute", commit) == (201, result)
+        dirty = tour.view()
+        assert dirty["players"] == initial["players"] and not dirty["saved"]
+        assert len(result["remaining_walkover_match_ids"]) == 2
+        assert len(dirty["groups"]["native-groups"]["withdrawals"]) == 1
+        duplicate = command(dirty, "withdraw-group", name="duplicate-withdrawal",
+                            edition_id="native-groups", data=cmd["data"])
+        assert _request("POST", tour.url + "/preview", duplicate)[0] == 409
+        wo_id = next(m["match_id"] for m in dirty["next_slot"]["matches"]
+                     if m.get("completion") == "walkover")
+        wo_cmd = command(dirty, "next-slot", name="withdrawal-induced-wo")
+        code, wo_preview = _request("POST", tour.url + "/preview", wo_cmd)
+        assert code == 200, wo_preview
+        wo_commit = {"command": wo_cmd, "expected_preview_fingerprint": wo_preview["preview_fingerprint"],
+                     "explicit_confirmation": True}
+        code, wo_result = _request("POST", tour.url + "/execute", wo_commit)
+        assert code == 201, wo_result
+        assert wo_result["match_ids"] == [wo_id]
+        assert wo_result["impact"]["walkover_match_ids"] == [wo_id]
+        second_dirty = tour.view()
+        assert second_dirty["players"] == initial["players"]
+        saved = tour.save()
+        stock_repo = stock.app.state.runtime.repository
+        stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
+        stock_matches = _matches(stock_repo, stock_record)
+        stock_runtime = load_runtime(stock_record.payload)
+        stock_view = tour.view()
+        assert stock_matches == before
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    with _serve(native, args, current, GENESIS, capability) as base:
+        url = base + scope_path
+        clean = call("GET", url, 200)
+        assert "withdraw-group" in clean["supported_actions"]
+        assert call("GET", url + "/inspection", 200) == initial
+        pristine = _rows(native)
+        for bad in bad_commands:
+            call("POST", url + "/preview", 409, body=bad, snapshot=clean["snapshot"])
+            assert _rows(native) == pristine
+        assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
+        call("POST", url + "/execute", 409, body={**commit, "explicit_confirmation": False},
+             snapshot=clean["snapshot"])
+        call("POST", url + "/execute", 409, body={**commit, "expected_preview_fingerprint": "f" * 64},
+             snapshot=clean["snapshot"])
+        assert _rows(native) == pristine
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        first = call("GET", url, 200)
+        assert first["report"]["matches"] == before
+        assert call("GET", url + "/inspection", 200) == dirty
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        pristine = _rows(native)
+        call("POST", url + "/preview", 409, body=duplicate, snapshot=first["snapshot"])
+        assert _rows(native) == pristine
+
+    forged_db = tmp_path / "forged-withdrawal.sqlite"
+    shutil.copyfile(native, forged_db)
+    with closing(sqlite3.connect(forged_db)) as db:
+        event = json.loads(db.execute("SELECT body FROM l5_drafts WHERE seq=1").fetchone()[0])
+        event["result"]["withdrawal"]["reason_category"] = "travel"
+        raw = u_text(event)
+        fake_tail = draft_link_of("run", branch, current[1], GENESIS, 1, sha(raw))
+        db.execute("UPDATE l5_drafts SET body=?,link=? WHERE seq=1", (raw.encode(), fake_tail))
+        db.commit()
+    with pytest.raises(G2IntegrityError, match="sporting replay"):
+        inspect_native_chain(forged_db, expected_tail=fake_tail, **scope)
+
+    with _serve(native, args, current, first["report"]["draft_link"], capability) as base:
+        url = base + scope_path
+        assert call("GET", url, 200) == first
+        assert call("GET", url + "/inspection", 200) == dirty
+        call("POST", url + "/execute", 409, body=wo_commit, snapshot=clean["snapshot"])
+        assert call("POST", url + "/preview", 200, body=wo_cmd, snapshot=first["snapshot"]) == wo_preview
+        assert call("POST", url + "/execute", 201, body=wo_commit, snapshot=first["snapshot"]) == wo_result
+        pending = call("GET", url, 200)
+        assert pending["report"]["pending_steps"] == 2
+        assert pending["report"]["matches"] == before
+        assert pending["report"]["runtime_fingerprint"] == stock_runtime.fingerprint
+        assert call("GET", url + "/inspection", 200) == second_dirty
+        sr = call("POST", url + "/save", 201, body=_save_body(pending["report"]),
+                  snapshot=pending["snapshot"])["report"]
+        assert sr["verified_revisions"] == 2 and sr["draft_link"] == GENESIS
+        with closing(L5Store(native, run_id="run")) as store:
+            actual = _get_record(store, sr["record_root"])
+            assert actual.payload == stock_record.payload and actual.change_summary == stock_record.change_summary
+            assert sr["stock_content_hash"] == _translated_hash(
+                stock_record, revision_id=sr["saved_head"], parent_revision_id=head,
+                change_summary=stock_record.change_summary)
+            runtime = load_runtime(actual.payload)
+            owned = [w for slot in runtime.global_slots for w in slot.group_withdrawals]
+            walkovers = [w for slot in runtime.global_slots for w in slot.walkovers]
+            assert len(owned) == len(walkovers) == 1
+            assert owned[0].model_dump(mode="json") == result["withdrawal"]
+            assert walkovers[0].withdrawal_fingerprint == owned[0].fingerprint
+            assert walkovers[0].match_id == wo_id and walkovers[0].branch_id == branch
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+
+    with _serve(native, args, (sr["saved_head"], sr["saved_root"]), GENESIS, capability) as base:
+        url = base + scope_path
+        assert call("GET", url, 200)["report"] == sr
+        assert call("GET", url + "/inspection", 200) == {**stock_view, "saved_head_revision_id": sr["saved_head"]}
+        call("GET", url + f"/matches/{wo_id}/replay", 409)
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_WITHDRAWAL_PASS", len(before), len(owned), len(walkovers),
+          sr["verified_revisions"], sr["stock_content_hash"], flush=True)

@@ -383,3 +383,21 @@ a signed withdrawal, single W/O, played remainder and mixed slot, checks
 reverse resolution order, forged W/O receipt rejection and full Saved/cold
 read parity; W/O must not enter MatchEngine replay. This is a focused candidate,
 not full FAX acceptance.
+
+
+### Scoped native fork group withdrawal authority candidate
+
+The typed chain and local scoped HTTP adapter admit the already shared
+stock group withdrawal command. Existing stock eligibility restrictions
+remain in force (pure groups, zero Official group-win rewards, actual
+prior play, unfinished group, one withdrawal per group). The chain binds
+an exact new owner, source HEAD/checkpoint, command identity and signed
+reason; prior withdrawal records, accepted played and W/O results, week,
+physical players, lifecycle, Health, and other Tour authority cannot change.
+All other reviewed commands must preserve withdrawal records.
+The generated actual stock oracle stages a fork after real play in a
+partially resolved frozen slot, signs a withdrawal, rejects invalid and
+duplicate requests, reopens its confirmed draft pin, resolves the induced
+W/O, and verifies complete stock Saved/reopen parity and forged-record
+rejection. This remains a scoped pilot, not ordinary Admin routing or a
+new eligibility/points policy.

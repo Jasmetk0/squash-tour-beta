@@ -28,13 +28,14 @@ from beta_engine.experiment_gen2.native_fork_saved import (
 )
 from beta_engine.experiment_gen2.native_fork_staging import (
     _fork_command_inputs, _get_record, _match_identities, _owned_fork_view, _walkover_evidence,
-    _read_staged_records, _restore_scope,
+    _read_staged_records, _restore_scope, _withdrawal_evidence,
 )
 from beta_engine.experiment_gen2.runtime_l2 import _fault
 
 
 def _prepare_reviewed_command(head, current, version, sources, command, *, is_saved=True):
-    if command.action not in {"next-match", "next-slot", "confirm-result", "transition", "season-transition"}:
+    if command.action not in {"next-match", "next-slot", "confirm-result", "transition", "season-transition",
+                              "withdraw-group"}:
         raise ValueError("Native chain command is outside the reviewed sporting scope")
     before = _owned_fork_view(current, sources.checkpoint)
     preview, candidate, result = prepare_command(
@@ -46,6 +47,43 @@ def _prepare_reviewed_command(head, current, version, sources, command, *, is_sa
     after = _owned_fork_view(candidate, sources.checkpoint)
     old, new = _match_identities(before), _match_identities(after)
     old_wo, new_wo = _walkover_evidence(before), _walkover_evidence(after)
+    old_withdrawals, new_withdrawals = (
+        {(w.branch_id, w.command_id): w for w in _withdrawal_evidence(view)}
+        for view in (before, after))
+    if command.action == "withdraw-group":
+        key = (head.branch_id, command.command_id)
+        withdrawal = new_withdrawals.get(key)
+        # One stock-audited administrative record, no accepted result or
+        # physical effect. A historical slot may be extended with metadata
+        # or inherited by reference, but not rewritten as new played evidence.
+        if (key in old_withdrawals or withdrawal is None
+                or {k: v for k, v in new_withdrawals.items() if k != key} != old_withdrawals
+                or (withdrawal.run_id, withdrawal.branch_id, withdrawal.edition_id,
+                    withdrawal.week, withdrawal.source_saved_head,
+                    withdrawal.source_checkpoint_fingerprint, withdrawal.command_id,
+                    withdrawal.player_id, withdrawal.reason_category, withdrawal.note,
+                    withdrawal.operator_label, withdrawal.audit_reason) != (
+                    current.run_id, current.branch_id, command.edition_id, current.week,
+                    head.revision_id, current.checkpoint_fingerprint, command.command_id,
+                    command.data["player_id"], command.data["reason_category"],
+                    command.data.get("note", ""), command.operator_label, command.audit_reason)
+                or result.get("withdrawal") != withdrawal.model_dump(mode="json")
+                or result.get("withdrawal_fingerprint") != withdrawal.fingerprint
+                or result.get("checkpoint_fingerprint") != candidate.checkpoint_fingerprint
+                or not result.get("remaining_walkover_match_ids")
+                or len(set(result["remaining_walkover_match_ids"])) != len(result["remaining_walkover_match_ids"])
+                or set(result["remaining_walkover_match_ids"]) & (
+                    {m["match_id"] for m in old} | {w.match_id for w in old_wo})
+                or new != old or new_wo != old_wo
+                or candidate.week != current.week or candidate.players != current.players
+                or candidate.health != current.health or candidate.lifecycle != current.lifecycle
+                or candidate.advances != current.advances or candidate.tournaments != current.tournaments
+                or candidate.tour != current.tour.model_copy(update={
+                    "checkpoint_fingerprint": candidate.checkpoint_fingerprint})):
+            raise G2IntegrityError("Prepared withdrawal changed sporting authority or audited identity")
+        return preview, candidate, result, new
+    if new_withdrawals != old_withdrawals:
+        raise G2IntegrityError("Native command changed signed withdrawal evidence")
     if command.action not in {"next-match", "next-slot"}:
         if new != old or new_wo != old_wo:
             raise G2IntegrityError("Native result confirmation or transition changed accepted sporting evidence")
@@ -418,6 +456,10 @@ def prepare_native_chain_next_slot(path, command_json, **scope):
     return _prepare_native_chain(path, command_json, required_action=("next-slot",), **scope)
 
 
+def prepare_native_chain_withdrawal(path, command_json, **scope):
+    return _prepare_native_chain(path, command_json, required_action=("withdraw-group",), **scope)
+
+
 def prepare_native_chain_week_command(path, command_json, **scope):
     return _prepare_native_chain(path, command_json,
                                  required_action=("confirm-result", "transition", "season-transition"), **scope)
@@ -470,6 +512,10 @@ def execute_native_chain_next_match(path, request_json, **scope):
 
 def execute_native_chain_next_slot(path, request_json, **scope):
     return _execute_native_chain(path, request_json, required_action=("next-slot",), **scope)
+
+
+def execute_native_chain_withdrawal(path, request_json, **scope):
+    return _execute_native_chain(path, request_json, required_action=("withdraw-group",), **scope)
 
 
 def execute_native_chain_week_command(path, request_json, **scope):

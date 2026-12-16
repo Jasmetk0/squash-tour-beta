@@ -25,6 +25,7 @@ from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, read_native_chain_projection, prepare_native_chain_next_match, prepare_native_chain_next_slot,
     prepare_native_chain_week_command, execute_native_chain_next_match,
     execute_native_chain_next_slot, execute_native_chain_week_command,
+    prepare_native_chain_withdrawal, execute_native_chain_withdrawal,
     save_native_chain_draft, preview_native_chain_save_intent, preview_native_chain_restore,
     preview_native_chain_restore_intent, restore_native_chain,
 )
@@ -34,6 +35,7 @@ _HASH = r"^[0-9a-f]{64}$"
 _PREPARE = {
     "next-match": prepare_native_chain_next_match,
     "next-slot": prepare_native_chain_next_slot,
+    "withdraw-group": prepare_native_chain_withdrawal,
     "confirm-result": prepare_native_chain_week_command,
     "transition": prepare_native_chain_week_command,
     "season-transition": prepare_native_chain_week_command,
@@ -41,6 +43,7 @@ _PREPARE = {
 _EXECUTE = {
     "next-match": execute_native_chain_next_match,
     "next-slot": execute_native_chain_next_slot,
+    "withdraw-group": execute_native_chain_withdrawal,
     "confirm-result": execute_native_chain_week_command,
     "transition": execute_native_chain_week_command,
     "season-transition": execute_native_chain_week_command,

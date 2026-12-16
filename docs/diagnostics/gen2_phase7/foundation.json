@@ -1,0 +1,93 @@
+{
+  "owner_merged": [
+    2171,
+    2192
+  ],
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "foundation_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "playable_tree": "fdfbb63e2f63b77333fb778e349cec45630c5d37",
+  "evidence": 49398109134,
+  "ancestry": [
+    {
+      "pr": 2183,
+      "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2178,
+      "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2179,
+      "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2182,
+      "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2174,
+      "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2171,
+      "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2185,
+      "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "behind": 0,
+      "github_merged": true
+    },
+    {
+      "pr": 2186,
+      "sha": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "behind": 0,
+      "github_merged": false
+    },
+    {
+      "pr": 2187,
+      "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "behind": 0,
+      "github_merged": false
+    }
+  ],
+  "retargeted": [
+    2189,
+    2190
+  ],
+  "already_included_do_not_reapply": [
+    2186,
+    2187
+  ],
+  "playable": {
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "standalone_fax": "924b982acc7e7f914aa6549c239429609c2a69d7",
+    "contains_fax": true,
+    "standalone_conflicts": [
+      "src/beta_engine/api/gen2_admin.py"
+    ],
+    "cs_check": 152036984323,
+    "cs_result": "failure",
+    "pr_threads_2189": 79
+  },
+  "baseline_sonar": {
+    "check": 152032191759,
+    "result": "failure on security rating C"
+  },
+  "document_heads_checked": [
+    "ad73046437f1ec0bca2aac925b2d4df79ff315bd",
+    "5470f6796c5416d6f48f70b31a494a310193de58"
+  ]
+}

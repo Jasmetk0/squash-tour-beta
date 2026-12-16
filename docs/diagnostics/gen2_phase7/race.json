@@ -1,0 +1,111 @@
+{
+  "run": 49396556734,
+  "worker": 152034627125,
+  "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "probe": "721ee5beac8d2098c372917adc147543ace7d0e5",
+  "scope": "Isolated synthetic 914-player/3432-award timing. No historical lookup, W61 acceptance, concurrent reader or save.",
+  "columns": [
+    "step",
+    "wall_s",
+    "cpu_s",
+    "sql_calls",
+    "read_bytes",
+    "write_bytes",
+    "rss_high_water_kib"
+  ],
+  "first": [
+    [
+      "inputs",
+      0.100326,
+      0.100316,
+      0,
+      0,
+      0,
+      115016
+    ],
+    [
+      "calculate",
+      0.046574,
+      0.046575,
+      0,
+      0,
+      0,
+      125512
+    ],
+    [
+      "selection",
+      0.034765,
+      0.034766,
+      0,
+      0,
+      0,
+      127100
+    ],
+    [
+      "capture",
+      0.632702,
+      0.526371,
+      915,
+      638976,
+      114688,
+      143368
+    ],
+    [
+      "digest",
+      0.004829,
+      0.004829,
+      0,
+      0,
+      0,
+      143368
+    ]
+  ],
+  "repeat_with_profiler": [
+    [
+      "inputs",
+      0.031146,
+      0.031134,
+      0,
+      0,
+      0,
+      143368
+    ],
+    [
+      "calculate",
+      0.069744,
+      0.069746,
+      0,
+      0,
+      0,
+      143368
+    ],
+    [
+      "selection",
+      0.214007,
+      0.213969,
+      0,
+      0,
+      0,
+      143368
+    ],
+    [
+      "capture",
+      0.505486,
+      0.505454,
+      915,
+      0,
+      0,
+      144368
+    ],
+    [
+      "digest",
+      0.003875,
+      0.003876,
+      0,
+      0,
+      0,
+      144368
+    ]
+  ],
+  "fingerprint_match": true
+}

@@ -1,0 +1,920 @@
+{
+  "schema": "gen2.phase4.engine_fifa.v1",
+  "scope": "Internal diagnostics only. No merge or release authorization.",
+  "engine": {
+    "pr": 2184,
+    "sha": "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+    "branch": "work/gen2-segment-original-seeds-20261214",
+    "base_pr": 2174,
+    "base_sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+    "opt_in": "SQUASH_GEN2_CPP_SEGMENT_DRAWS",
+    "default": "off",
+    "release_risk": [
+      "GEN2-NATIVE-01",
+      "GEN2-NATIVE-02"
+    ],
+    "prior": {
+      "run": 49173180122,
+      "job": 151268513467,
+      "order": "DEFFED",
+      "players": 1040,
+      "weeks": 5,
+      "editions": 16,
+      "commands": 290,
+      "matches": 342,
+      "saves": 194,
+      "candidates": {
+        "D": {
+          "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+          "trial_s": [
+            148.72979756600006,
+            141.7421771180001
+          ],
+          "mean_s": 145.23598734200007,
+          "play_s": 71.4462035995,
+          "slots_s": 49.806909911999895,
+          "cpu_s": 143.864217013,
+          "replay_s": 63.91485828349994,
+          "save_s": 4.869912428499944,
+          "reopen_s": 1.4548200525000254,
+          "peak_mib": 1098.392578125
+        },
+        "E": {
+          "sha": "352affb74c0e40efb1f5d571436caf1e8f698c5f",
+          "trial_s": [
+            141.546453924,
+            137.62497062299997
+          ],
+          "mean_s": 139.58571227349998,
+          "play_s": 69.07982924199993,
+          "slots_s": 47.593633163000135,
+          "cpu_s": 138.345762266,
+          "replay_s": 60.37784707099996,
+          "save_s": 4.847401447499891,
+          "reopen_s": 1.3710005525000497,
+          "peak_mib": 1097.443359375
+        },
+        "F": {
+          "sha": "9fa869a74aa682ba0c4028554565f24546822c10",
+          "trial_s": [
+            139.2523507510001,
+            138.97980111499987
+          ],
+          "mean_s": 139.116075933,
+          "play_s": 68.10018795100007,
+          "slots_s": 46.67318739999973,
+          "cpu_s": 137.82185471399998,
+          "replay_s": 60.83461457350006,
+          "save_s": 4.850032235499896,
+          "reopen_s": 1.4112503124999876,
+          "peak_mib": 1096.609375
+        }
+      },
+      "input_sha256": "c93fa53de961d4e036c6abe8027f46917eab18a3f07aa673c3bae89f4b42a524",
+      "setup_sha": "2be5d39e682824e14a43f304174f6880659f87dc",
+      "schedule_sha": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+      "e_against_d_pct": -3.890409788859628,
+      "f_against_e_pct": -0.3364501515597751,
+      "decision": "F changes sign versus E between ordered pairs. E preserves the existing Python seed derivation. Only the separate paired run below compares the final PR SHA.",
+      "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+      "native_draws_per_E_or_F_phase": 593537
+    },
+    "platform": {
+      "run": 49239057294,
+      "description": "Off/on/on/off first draws in the same build. Match set only. No HTTP, Save or replay in timing.",
+      "matches": 24,
+      "native_draws": 43141,
+      "sha256": "2cad1b21a6f57587f2517756bf784f7caf653df237d63b605fce3ee3486bedf4",
+      "trials": [
+        {
+          "target": "ubuntu-x64",
+          "job": 151480866937,
+          "seconds": [
+            2.667814601000032,
+            2.4415998150000178,
+            2.2919007009999746,
+            2.704596457999969
+          ],
+          "delta_pct": -11.892435928365707,
+          "passed": 80,
+          "mean_off_s": 2.6862055295000005,
+          "mean_on_s": 2.366750257999996
+        },
+        {
+          "target": "ubuntu-arm64",
+          "job": 151480866421,
+          "seconds": [
+            2.2286710799999696,
+            2.006653873999994,
+            1.8780038869999771,
+            2.227860275000012
+          ],
+          "delta_pct": -12.832257835646088,
+          "passed": 80,
+          "mean_off_s": 2.2282656774999907,
+          "mean_on_s": 1.9423288804999856
+        },
+        {
+          "target": "windows-x64",
+          "job": 151480866913,
+          "seconds": [
+            3.8374644000000444,
+            3.0688239999999496,
+            3.490211899999963,
+            3.4191428000000315
+          ],
+          "delta_pct": -9.612912491669057,
+          "passed": 80,
+          "mean_off_s": 3.628303600000038,
+          "mean_on_s": 3.2795179499999563
+        }
+      ],
+      "within_build_only": true,
+      "skipped": 0,
+      "cases_per_target": {
+        "writer": 13,
+        "writer_handoff": 1,
+        "http_writer": 4,
+        "sampler_and_matches": 62
+      }
+    },
+    "gen2": {
+      "run": 49239056731,
+      "job": 151480864137,
+      "passed": 15
+    },
+    "fast_ci": {
+      "run": 49239056771,
+      "preflight_job": 151480939128,
+      "partition_count": 9,
+      "collected": 5111,
+      "status_at_checkpoint": "success",
+      "tested_merge_ref": "850858053ed10a52f393411e2dfa9b73c904901f",
+      "aggregation_job": 151496562666,
+      "distinct_nodes": 5111,
+      "passed": 5106,
+      "skipped": 5,
+      "overlaps": 0
+    },
+    "final_dense": {
+      "run": 49244122667,
+      "job": 151497627118,
+      "artifact": 16731492886,
+      "workflow_sha": "358e565b9c918a4e90deeebd97d06529d1c61d70",
+      "forked_from_driver": "2be5d39e682824e14a43f304174f6880659f87dc",
+      "pins": {
+        "control": "6c25b8b53279f75753b8b87efe826b9e59451675",
+        "trial": "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+        "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db"
+      },
+      "byte_identical_with_49173180122": false,
+      "input_sha256": "e80c79c282c00b359fab5beab1a1097a57c9fc6b420e9196b3c189a2be449c5f",
+      "input_bytes": 3559424,
+      "python": "3.11.16",
+      "sqlite": "3.46.1",
+      "cpu": "model name\t: AMD EPYC 7763 64-Core Processor",
+      "harness_sha256": "ec15845d32a4445ab1dee704a2a6cd25fb62e1eb94491a21e40c698efb4cce08",
+      "segment_sha256": "7433e5988beb5ee7215d55eafac8c47cca56a007f2c35a62a7d38e38c4e7a40e",
+      "wrapper_sha256": "cdc98f9109557713aba07ef133e9d1ee65d457ad08e39697a202c89c290b3ffb",
+      "order": "DEED",
+      "route": {
+        "players": 1040,
+        "editions": 16,
+        "weeks": 5,
+        "calendar": 52,
+        "draw_size": 8,
+        "block": 5
+      },
+      "mode": "D writer on, E writer plus opt-in sampler on. L5, K-27, serial result reuse, zero workers. Separate full Python branch comparisons run in the verification tests, outside this timing.",
+      "proof": {
+        "ordered_commands_matches_roots_sha256": "56518e398b3bf3a6452f47d587822b4435e7ab4a4b6ac874a6f8500b78632429",
+        "last_saved_root": "d08212ca186291ad07baefe5a523d4d92bcdfdbe6fdfa07a71a5eeeb7cb92a85",
+        "replay_anchor": "not-used"
+      },
+      "trials": [
+        {
+          "trial": "1D",
+          "total_s": 216.39039447799996,
+          "cpu_s": 213.85324777099999,
+          "opening_s": 2.306757300000015,
+          "play_s": 105.05335188499993,
+          "slots_s": 74.5506780209999,
+          "save_s": 6.338752945000465,
+          "reopen_s": 2.1661562400000207,
+          "replay_s": 95.92910099599999,
+          "tree_peak_mib": 1097.92578125,
+          "db_bytes": 49295360,
+          "draws_play": 0,
+          "draws_replay": 0,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "2E",
+          "total_s": 215.13566559199995,
+          "cpu_s": 212.538811407,
+          "opening_s": 2.414054978000024,
+          "play_s": 104.52851362899997,
+          "slots_s": 73.23981903400028,
+          "save_s": 6.367351954000469,
+          "reopen_s": 2.1764559650000592,
+          "replay_s": 93.40176813300002,
+          "tree_peak_mib": 1099.56640625,
+          "db_bytes": 49295360,
+          "draws_play": 593502,
+          "draws_replay": 593502,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "3E",
+          "total_s": 215.0852083709999,
+          "cpu_s": 212.52759854800001,
+          "opening_s": 2.324198260000003,
+          "play_s": 105.50866706300008,
+          "slots_s": 73.98506422199966,
+          "save_s": 6.367236559000162,
+          "reopen_s": 2.212952251000047,
+          "replay_s": 93.88066297900002,
+          "tree_peak_mib": 1094.9140625,
+          "db_bytes": 49295360,
+          "draws_play": 593502,
+          "draws_replay": 593502,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        },
+        {
+          "trial": "4D",
+          "total_s": 217.70016521800017,
+          "cpu_s": 214.932789751,
+          "opening_s": 2.352780273999997,
+          "play_s": 105.44250174400008,
+          "slots_s": 74.69995351199998,
+          "save_s": 6.3690867349995415,
+          "reopen_s": 2.2632886610001606,
+          "replay_s": 96.313530549,
+          "tree_peak_mib": 1095.26171875,
+          "db_bytes": 49295360,
+          "draws_play": 0,
+          "draws_replay": 0,
+          "commands": 290,
+          "matches": 342,
+          "saves": 194
+        }
+      ],
+      "means": {
+        "total_s": {
+          "D": 217.04527984800006,
+          "E": 215.11043698149993,
+          "delta_pct": -0.8914466455364201
+        },
+        "cpu_s": {
+          "D": 214.393018761,
+          "E": 212.53320497750002,
+          "delta_pct": -0.8674787053459365
+        },
+        "opening_s": {
+          "D": 2.329768787000006,
+          "E": 2.3691266190000135,
+          "delta_pct": 1.6893449779060488
+        },
+        "play_s": {
+          "D": 105.2479268145,
+          "E": 105.01859034600002,
+          "delta_pct": -0.21790117434254963
+        },
+        "slots_s": {
+          "D": 74.62531576649994,
+          "E": 73.61244162799997,
+          "delta_pct": -1.3572795345606514
+        },
+        "save_s": {
+          "D": 6.353919840000003,
+          "E": 6.367294256500315,
+          "delta_pct": 0.21049079681672023
+        },
+        "reopen_s": {
+          "D": 2.2147224505000906,
+          "E": 2.194704108000053,
+          "delta_pct": -0.9038759008162534
+        },
+        "replay_s": {
+          "D": 96.1213157725,
+          "E": 93.64121555600002,
+          "delta_pct": -2.5801771402816365
+        },
+        "tree_peak_mib": {
+          "D": 1096.59375,
+          "E": 1097.240234375,
+          "delta_pct": 0.05895386281382642
+        }
+      },
+      "decision": "Keep the opt-in candidate in Draft. A 0.89% mean total reduction and 0.22% mean play reduction on one machine do not support general adoption. Both totals favor E. The second play comparison favors D. Retain the Python fallback.",
+      "limit": "The two dense jobs used different source databases and runner CPU models. Compare arms only within each job. Matching schedule and hashes of the two harness components do not establish matching inputs across jobs.",
+      "status": "success"
+    }
+  },
+  "fifa": {
+    "base_pr": 2183,
+    "base_sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+    "reference": {
+      "run": 49175587748,
+      "preflight_job": 151276292181,
+      "preflight_cli_seconds": 146.24,
+      "shard_1_job": 151277518262,
+      "fork_test_seconds": 855.46,
+      "focused_preflight_job": 151276292155,
+      "gating": "CLI export only when fifa_calibration and backend_core are true. Job log end times differ by 108.95 seconds before the shared shard gate. See .github/workflows/ci.yml, lines 304–329."
+    },
+    "profile": {
+      "run": 49239584240,
+      "workflow_sha": "e467e948519ba98c268ee3ac64907c2bff34e6c9",
+      "export_job": 151482580698,
+      "fork_job": 151482580326,
+      "measurement": "CLI module's export_review called once with timing wrappers, no modification to sources. Inclusive times overlap. Exclusive values omit only timed child calls.",
+      "export": {
+        "beta_engine.application.earth_package_builder._load_research_shards": {
+          "calls": 30,
+          "inclusive_s": 55.999234575999935,
+          "exclusive_s": 55.999234575999935
+        },
+        "beta_engine.application.earth_package_builder.load_earth_research_bundle": {
+          "calls": 30,
+          "inclusive_s": 112.4507777149999,
+          "exclusive_s": 56.451543138999966
+        },
+        "scripts.audit_fifa_competition_against_2023_ranking.build_audit": {
+          "calls": 1,
+          "inclusive_s": 23.07841311499999,
+          "exclusive_s": 0.0022504470000228594
+        },
+        "scripts.audit_fifa_dimension_scores_against_prototype.build_audit": {
+          "calls": 3,
+          "inclusive_s": 34.809390421000046,
+          "exclusive_s": 0.021555016000064597
+        },
+        "scripts.audit_fifa_prototype_against_signals.build_audit": {
+          "calls": 1,
+          "inclusive_s": 11.72363489,
+          "exclusive_s": 0.00799982099999852
+        },
+        "scripts.audit_fifa_structural_feature_hypotheses.build_audit": {
+          "calls": 1,
+          "inclusive_s": 11.284402072999995,
+          "exclusive_s": 0.006757832000005237
+        },
+        "scripts.audit_fifa_structural_features_heldout.build_audit": {
+          "calls": 1,
+          "inclusive_s": 11.552060944999994,
+          "exclusive_s": 0.0007892200000014782
+        },
+        "scripts.build_fifa_country_calibration_signals._population": {
+          "calls": 10500,
+          "inclusive_s": 0.27199609699883354,
+          "exclusive_s": 0.27199609699883354
+        },
+        "scripts.build_fifa_country_calibration_signals.build_signals": {
+          "calls": 6,
+          "inclusive_s": 69.48247968200005,
+          "exclusive_s": 0.1180672330011987
+        },
+        "scripts.build_fifa_country_evidence_index.build_index": {
+          "calls": 10,
+          "inclusive_s": 114.55188822500003,
+          "exclusive_s": 0.7134183060000936
+        },
+        "scripts.build_fifa_dimension_evidence_scores.build_dimension_evidence_scores": {
+          "calls": 5,
+          "inclusive_s": 57.79168284999997,
+          "exclusive_s": 0.024838236999926266
+        },
+        "scripts.build_fifa_observation_identity_resolutions.build_big_count_resolution_set": {
+          "calls": 10,
+          "inclusive_s": 41.24610587500007,
+          "exclusive_s": 0.6611384550000992
+        },
+        "scripts.build_fifa_observation_identity_resolutions.build_professional_resolution_set": {
+          "calls": 10,
+          "inclusive_s": 38.105465829000025,
+          "exclusive_s": 0.6254523810000592
+        },
+        "scripts.build_fifa_observation_identity_resolutions.build_resolution_sets": {
+          "calls": 10,
+          "inclusive_s": 79.35693769799998,
+          "exclusive_s": 0.005365993999888019
+        },
+        "scripts.build_fifa_structural_features.build_features": {
+          "calls": 3,
+          "inclusive_s": 33.97084065399997,
+          "exclusive_s": 0.017560373999941703
+        },
+        "scripts.export_fifa_calibration_review.export_review": {
+          "calls": 1,
+          "inclusive_s": 115.07019644399999,
+          "exclusive_s": 0.045799632000026236
+        },
+        "scripts.reconcile_fifa_big_count_identities.build_report": {
+          "calls": 10,
+          "inclusive_s": 0.048254585999984556,
+          "exclusive_s": 0.048254585999984556
+        },
+        "scripts.reconcile_fifa_professional_2023_identities.build_report": {
+          "calls": 10,
+          "inclusive_s": 0.04748078800000144,
+          "exclusive_s": 0.04748078800000144
+        },
+        "scripts.review_fifa_dimension_evidence_v2.build_review": {
+          "calls": 1,
+          "inclusive_s": 23.238148492999983,
+          "exclusive_s": 0.0006943099999432434
+        }
+      },
+      "file_sha256": {
+        "fifa_competition_outcome_validation.json": "23404489bccace7961217a4a356b9dcfcdfb10866acf36d28b8fad0db8b97c62",
+        "fifa_dimension_evidence_scores.json": "33d84585413a87aeae87745d921eab61710dce4e013e7a5a85c08d1c838a0b8e",
+        "fifa_dimension_evidence_v2_review.json": "20c78990f615667c84d9d702561a2a466bdac9f9eb14717fd0cc7eee71078ecb",
+        "fifa_dimension_score_prototype_audit.json": "21cbd1c30ac4ae3c2eade38b64d3d490822394bd16ba119ba9c843da5bed03d1",
+        "fifa_prototype_signal_audit.json": "c2deb347b4a321faf75f6e5c10b6a70dca4b7ff0efd21e547474ae87a5281379",
+        "fifa_structural_feature_hypothesis_audit.json": "f9a8d368f7b4252fea4d1707a9853a3cabe82b5a7bd453e8ac54d77b7b3a4593",
+        "fifa_structural_features.json": "ba91197a2088f39be8eeaf33acd7593ca299ab92b550c5d4b6eeacd4bc76b425",
+        "fifa_structural_heldout_audit.json": "281a1fc2f349d71fd36853bc027a0e5e26a60e447190c6808e06dfaca2ea1b0e",
+        "summary.json": "27fad360469571f54acdb81a6ace8c1e3e642490e0450d011de26773ad32fd84"
+      },
+      "fork": {
+        "test": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+        "players": 8,
+        "countries": 250,
+        "pytest_seconds": 677.197,
+        "middleware_seconds": 664.687,
+        "other_seconds": 12.51,
+        "groups": {
+          "other": {
+            "count": 6,
+            "seconds": 2.138
+          },
+          "world_and_calendar": {
+            "count": 4,
+            "seconds": 62.978
+          },
+          "save": {
+            "count": 10,
+            "seconds": 201.231
+          },
+          "countries": {
+            "count": 2,
+            "seconds": 25.658
+          },
+          "pool": {
+            "count": 2,
+            "seconds": 27.535
+          },
+          "adopt": {
+            "count": 2,
+            "seconds": 28.305
+          },
+          "save_previews": {
+            "count": 8,
+            "seconds": 19.913
+          },
+          "ranking": {
+            "count": 7,
+            "seconds": 2.522
+          },
+          "positions": {
+            "count": 7,
+            "seconds": 118.85
+          },
+          "complete_empty_week": {
+            "count": 2,
+            "seconds": 83.57
+          },
+          "week_transition_preview": {
+            "count": 4,
+            "seconds": 36.157
+          },
+          "week_transition_confirm": {
+            "count": 2,
+            "seconds": 13.51
+          },
+          "create_branch": {
+            "count": 1,
+            "seconds": 42.32
+          }
+        },
+        "columns": [
+          "ordinal",
+          "method",
+          "normalized_path",
+          "seconds"
+        ],
+        "steps": [
+          [
+            1,
+            "GET",
+            "/health",
+            0.139
+          ],
+          [
+            2,
+            "POST",
+            "/run-containers",
+            0.165
+          ],
+          [
+            3,
+            "GET",
+            "/run-branches",
+            0.006
+          ],
+          [
+            4,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/preview",
+            14.889
+          ],
+          [
+            5,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/packages/source-world/fifa_earth/confirm",
+            27.302
+          ],
+          [
+            6,
+            "POST",
+            "/run-containers/{id}/branches/{id}/working-draft/save",
+            22.782
+          ],
+          [
+            7,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/preview",
+            3.629
+          ],
+          [
+            8,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/packages/source-calendar/2000-2001/confirm",
+            17.158
+          ],
+          [
+            9,
+            "POST",
+            "/run-containers/{id}/branches/{id}/working-draft/save",
+            23.649
+          ],
+          [
+            10,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+            12.654
+          ],
+          [
+            11,
+            "POST",
+            "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+            14.546
+          ],
+          [
+            12,
+            "POST",
+            "/admin/players/runs/{id}/branches/{id}/initial-pool/world-package/preview",
+            12.989
+          ],
+          [
+            13,
+            "POST",
+            "/admin/players/runs/{id}/branches/{id}/initial-world/world-package/preview",
+            14.178
+          ],
+          [
+            14,
+            "POST",
+            "/admin/players/runs/{id}/branches/{id}/initial-world/world-package",
+            14.127
+          ],
+          [
+            15,
+            "GET",
+            "/admin/players/runs/{id}/branches/{id}/initial-world/save/preview",
+            0.989
+          ],
+          [
+            16,
+            "POST",
+            "/admin/players/runs/{id}/branches/{id}/initial-world/save",
+            17.846
+          ],
+          [
+            17,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived/preview",
+            1.256
+          ],
+          [
+            18,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/prepare/initial/derived",
+            1.231
+          ],
+          [
+            19,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+            1.635
+          ],
+          [
+            20,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+            18.215
+          ],
+          [
+            21,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/publish-initial",
+            0.008
+          ],
+          [
+            22,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            17.321
+          ],
+          [
+            23,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+            40.65
+          ],
+          [
+            24,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+            1.845
+          ],
+          [
+            25,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+            18.903
+          ],
+          [
+            26,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+            0.007
+          ],
+          [
+            27,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+            0.007
+          ],
+          [
+            28,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+            1.479
+          ],
+          [
+            29,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+            19.742
+          ],
+          [
+            30,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+            9.413
+          ],
+          [
+            31,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+            9.021
+          ],
+          [
+            32,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions",
+            6.75
+          ],
+          [
+            33,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+            1.674
+          ],
+          [
+            34,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+            19.59
+          ],
+          [
+            35,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            17.383
+          ],
+          [
+            36,
+            "GET",
+            "/health",
+            0.14
+          ],
+          [
+            37,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/packages/world/fifa_earth/countries",
+            13.004
+          ],
+          [
+            38,
+            "GET",
+            "/admin/players/runs/{id}/branches/{id}/initial-world",
+            0.006
+          ],
+          [
+            39,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            17.312
+          ],
+          [
+            40,
+            "POST",
+            "/run-containers/{id}/branches",
+            42.32
+          ],
+          [
+            41,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            16.453
+          ],
+          [
+            42,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            17.231
+          ],
+          [
+            43,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/empty-week/complete",
+            42.92
+          ],
+          [
+            44,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/save/preview",
+            7.36
+          ],
+          [
+            45,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/save",
+            19.911
+          ],
+          [
+            46,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived/preview",
+            0.007
+          ],
+          [
+            47,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/transition-authorities/derived",
+            0.006
+          ],
+          [
+            48,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+            2.448
+          ],
+          [
+            49,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+            20.141
+          ],
+          [
+            50,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+            8.554
+          ],
+          [
+            51,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions/derived/preview",
+            9.169
+          ],
+          [
+            52,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/week-transitions",
+            6.76
+          ],
+          [
+            53,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save/preview",
+            2.483
+          ],
+          [
+            54,
+            "POST",
+            "/admin/runs/{id}/branches/{id}/ranking-candidates/save",
+            20.452
+          ],
+          [
+            55,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            16.089
+          ],
+          [
+            56,
+            "GET",
+            "/run-containers/{id}/branches/{id}/saved-revisions",
+            1.682
+          ],
+          [
+            57,
+            "GET",
+            "/admin/runs/{id}/branches/{id}/authoritative-simulation/position",
+            17.061
+          ]
+        ],
+        "note": "One unchanged isolated case. Different runner from the Fast CI reference. Middleware timings cover the interval around call_next, without client response transfer. Group totals are disjoint.",
+        "next": "Profile repeated package and Saved validation inside Save and position reads. Retain the independent branch and all real HTTP/SQLite and rollback checks."
+      }
+    },
+    "candidate": {
+      "sha": "df560161101bb88196b87d33f204bfa0c0c6fe7c",
+      "branch": "work/phase4-fifa-calibration-review-20261214",
+      "pr": null,
+      "description": "One validated evidence index per synchronous export, private copies for consumers, second independent index comparison before report writes. No shared cache between calls. Inputs and outputs are still internal only.",
+      "workflow_sha": "01c5f94983df3fab276ff8b4a1f755001508ce14",
+      "run": 49240384353,
+      "job": 151485199637,
+      "order": "ABBA",
+      "cli_seconds": [
+        132.23303515,
+        27.86476619199999,
+        27.506685282999968,
+        134.145374211
+      ],
+      "before_mean_s": 133.18920468049998,
+      "after_mean_s": 27.68572573749998,
+      "delta_pct": -79.2132359346137,
+      "files_and_stdout_identical": true,
+      "sha256_reference": "fifa.profile.file_sha256",
+      "tests": {
+        "passed": 16,
+        "private_manifest_invalid_at_entry": "rejected",
+        "private_manifest_invalid_at_exit": "rejected",
+        "restored_fixture": "accepted",
+        "tracked_sources": "unchanged"
+      },
+      "limit": "Paired measurements cover CLI export on a single runner. Whole-suite timing is unmeasured. No PR matrix launched.",
+      "isolation": {
+        "source": "Only the default canonical FIFA evidence index is shared. Standalone build_index calls, user-supplied research paths, prototype inputs, model versions, evaluation policies and population readings are independent.",
+        "lifetime": "A synchronous export binds a ContextVar reader to its owning thread. Every consumer gets a deep copy. Nested scopes restore their predecessor. Exiting resets the binding and invalidates captured readers even on error. A copied context on another thread or used after exit falls back to fresh validation.",
+        "source_edits": "Each export rebuilds the checked index on entry. During an export readers intentionally see copies of that entry snapshot. After all builders return, an independent canonical index is loaded and compared as JSON before the report files are written. A stale manifest, failed fingerprint or changed projected index aborts before those writes.",
+        "limitations": [
+          "Revalidation compares the projected index, including dataset and resolution digests. It is not a byte-level lock on every input file.",
+          "Transient rewrites restored before the second validation or edits after that check are not guaranteed to be noticed.",
+          "Other model, population and policy files retain their previous independent read behavior. Export into a private destination. Publication of nine files is not an atomic filesystem transaction."
+        ]
+      },
+      "before_pr": [
+        "Recheck the current #2183 base and supporting branches. Carry only the six-file export candidate, with no diagnostic workflows or edits to data.",
+        "Run the full relevant script and integration suites on the chosen base, preserve all original node IDs and outcomes and account separately for three added tests. Verify standalone custom-path builders, held-out structural data, v1/v2 disagreement gates and failed validation.",
+        "Review mutation policy for inputs outside the evidence index and concurrent writers. Decide separately if the exporter should require a single transaction over unrelated input files.",
+        "Verify the final CI timing including concurrent focused preflight, partition selection and the generated nine-file artifact. Apply CodeScene, SonarCloud and release review. No external publication of FIFA data is authorized."
+      ],
+      "same_process_edits": {
+        "run": 49241697098,
+        "job": 151489520007,
+        "workflow_sha": "ea01a40ee1b7af808c399fffaf68fcb5b8a6f785",
+        "status": "success",
+        "path": "config/earth_research/observation_manifests/fifa_earth/fifa-afghanistan-history-v1.json",
+        "fixture": "Private copied config tree. Same source and destination paths in one interpreter.",
+        "initial": "All nine output hashes match the reference.",
+        "between": "Changed the semantic hash in the same manifest. A second export rejected the mismatch and preserved all nine files.",
+        "during": "After restoring the manifest, a test callback edited the same hash after scoring and delegated to the real signal audit. Independent readers saw distinct copies of the original evidence. Final validation rejected the mismatch before any report was replaced.",
+        "restored": "Restoring the original bytes and exporting again reproduced all nine outputs byte for byte."
+      }
+    }
+  },
+  "captured_utc": "2026-12-14T08:47:05.338Z"
+}

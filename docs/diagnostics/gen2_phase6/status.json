@@ -1,0 +1,456 @@
+{
+  "stage": 3,
+  "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "handoff": "355fa7455111c62d397fa92c6ebcf6521be31d94",
+  "pins": {
+    "2169": {
+      "sha": "8a0cc886c5d286d510bee027394c9a8db3961bc4",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false,
+      "latest": "924b982acc7e7f914aa6549c239429609c2a69d7"
+    },
+    "2171": {
+      "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2174": {
+      "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2178": {
+      "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2179": {
+      "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2182": {
+      "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2183": {
+      "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2185": {
+      "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "base": "e8fb488147ea606d6083334c53c3f381c972e970",
+      "merged": false
+    },
+    "2186": {
+      "sha": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+      "base": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "merged": false
+    },
+    "2187": {
+      "sha": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "base": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "merged": false
+    },
+    "2190": {
+      "sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "base": "f87a401d3c399ce05a7054649ca3984274cba6cf",
+      "merged": false,
+      "draft": true
+    }
+  },
+  "candidate": "43fb8b9019f3cdd877044fa1971e23da84304231",
+  "core": "ada1fb6b340bd09518a92804eb857a7ee83e30c7",
+  "branches": [
+    "work/phase6-nine-20261214",
+    "work/phase6-unified-20261214"
+  ],
+  "workflows": [
+    {
+      "id": 49310556954,
+      "head": "ada1fb6b340bd09518a92804eb857a7ee83e30c7",
+      "scope": "focused",
+      "result": "success"
+    },
+    {
+      "id": 49310919904,
+      "head": "a51a0497e69fdbd03dd351298a0d6064b46a0937",
+      "scope": "migration and archive",
+      "result": "failed: message for truncated input"
+    },
+    {
+      "id": 49311548887,
+      "head": "4a7252324b8a1dbe99a78be13ed36998a7f179df",
+      "scope": "migration, archive and first Chromium",
+      "result": "success"
+    },
+    {
+      "id": 49312635237,
+      "head": "68a47a27192263a7e893e5cef623cefc5f78496b",
+      "scope": "focused Chromium, backend, recovery",
+      "result": "success"
+    },
+    {
+      "id": 49312825236,
+      "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+      "scope": "private FAX with independent restores",
+      "result": "success"
+    },
+    {
+      "id": 49313079210,
+      "head": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49312036850,
+      "head": "20b8119a72dd0ce2ebe922263025906d889dbcfe",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49314695714,
+      "head": "22aea3fde8fa702e8a18021219b9a8957b7b6c0b",
+      "scope": "real mutation and restore during held read",
+      "result": "success"
+    },
+    {
+      "id": 49315283203,
+      "head": "3c95ac1381891e3633acefa1864cfc572b55771b",
+      "scope": "prestart independent recovery plus altered proof refusal",
+      "result": "success"
+    },
+    {
+      "id": 49315799647,
+      "head": "db2993d2ca4e004b6279f31386acd6ae183b8084",
+      "scope": "additional FAX authority review",
+      "result": "success"
+    },
+    {
+      "id": 49314765833,
+      "head": "d533558ade77d9cb5ca2bee7f0c7ac1fbc593a71",
+      "scope": "paired cost of preparing W2 for repeated CI cases",
+      "result": "success"
+    },
+    {
+      "id": 49316742654,
+      "head": "cfecf45b27ad1c9b158496fb9952a3f825870e3b",
+      "scope": "direct Admin and recovery",
+      "result": "success"
+    },
+    {
+      "id": 49318012156,
+      "head": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+      "scope": "direct Admin, including complete reads on W4",
+      "result": "success"
+    },
+    {
+      "id": 49318035669,
+      "head": "f119bb2c0231075dfbcc2b075ed1978cfbcb544e",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49318977861,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "direct FAX with Chrome and independent replay",
+      "result": "failure: browser interrupted command. Nine restores and independent replay successful."
+    },
+    {
+      "id": 49319238039,
+      "head": "adc1d25e00ce4c2704f06f5d89b4b98267e50da9",
+      "scope": "recovery launcher pinned to direct Admin",
+      "result": "success"
+    },
+    {
+      "id": 49322630239,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "229 pytest, 6 Vitest, Chromium, real held read",
+      "result": "success"
+    },
+    {
+      "id": 49322658832,
+      "head": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49324906843,
+      "head": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "scope": "FAX Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49325006846,
+      "head": "c44d4b3a4e17089dc2fd8311fb20a92f4e9a716e",
+      "scope": "reverse order, planner and exact collection",
+      "result": "success"
+    },
+    {
+      "id": 49327686198,
+      "head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "scope": "W2 Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49332852302,
+      "head": "78d22700a911ec7ce13b72bed177d12658ea8241",
+      "scope": "feed quality.json and compare nine FIFA and two pytest outputs",
+      "result": "success"
+    },
+    {
+      "id": 49343451837,
+      "head": "1706ae6d1c74952b332e859b13111fa3c93119ba",
+      "scope": "external prestart to W2-open to W13 across directories",
+      "result": "success"
+    },
+    {
+      "id": 49344100062,
+      "head": "ad6bd37b61bfa33288b9ddb5dbe80e0955ccf84d",
+      "scope": "deadline control, parent vs patch",
+      "result": "success"
+    },
+    {
+      "id": 49352456193,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "late FAX 1000, Chrome, replay",
+      "result": "success"
+    },
+    {
+      "id": 49352462480,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "targeted integration",
+      "result": "success"
+    },
+    {
+      "id": 49352475009,
+      "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "scope": "Fast CI",
+      "result": "success"
+    },
+    {
+      "id": 49357207451,
+      "head": "d0ab777e4ec156aceaed69919c49c3e1ccbca3a0",
+      "scope": "current gates, exact test outcomes and nine FIFA reports",
+      "result": "success"
+    },
+    {
+      "id": 49354052605,
+      "head": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
+      "scope": "independent W13 restore, W14 browser on one CPU",
+      "result": "success"
+    }
+  ],
+  "checkpoints": [
+    {
+      "label": "prestart",
+      "head": "saved-revision-82266873a5f054de92cd143398855100",
+      "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+      "bytes": 145711104,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "W2-open",
+      "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "bytes": 15933440,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "W13",
+      "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+      "bytes": 126754816,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "W26",
+      "head": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3",
+      "bytes": 248299520,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "W39",
+      "head": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a",
+      "bytes": 371290112,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "W52",
+      "head": "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3",
+      "bytes": 495222784,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "before-finals",
+      "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+      "bytes": 569511936,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "after-finals",
+      "head": "gen2-saved-d3f5ae9d4a8f55bfa7064d86ca100992",
+      "root": "ad1d85e348bd3c452e31602acd10090102a3f54ca5405c137602e380cb0faa2c",
+      "bytes": 571351040,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    },
+    {
+      "label": "S2-W2",
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4",
+      "bytes": 575021056,
+      "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "retained": false,
+      "status": "verified independent restore, ephemeral worker"
+    }
+  ],
+  "browser": {
+    "fixture": "W52 W4 two live editions",
+    "players": 8,
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "result": "two real next-slot commands with two Saves and a new process",
+    "late_fax": "Passed on 60c378bf in Chrome, W61 to S2 W1, including full reads after Save and after season transition. See fax-verified.json.",
+    "latest_small": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "retry": "60c378bf209b559c3809a7a6c0225aba5ee52089"
+  },
+  "full_season": "60c378bf, Phase 6. Separate private fixed-ID run through S2 W2 passed. All 23 native, ledger and command checks match. No second-season tournaments.",
+  "unified": {
+    "pr": 2189,
+    "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+    "draft": true,
+    "source_heads": [
+      "5c5caa034698e0503f29c5e84766a7b108cb237f",
+      "780c586653a7a0a24e0c8af7a61d0afdf68b3a50",
+      "20b8119a72dd0ce2ebe922263025906d889dbcfe",
+      "f315e1982defe81a0682de52684827f76be59011",
+      "a0f5331e3fecbe768b374985bc1ca7b22e75b41e"
+    ],
+    "ancestors_verified": true,
+    "previous": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "authority_delta": "924b982acc7e7f914aa6549c239429609c2a69d7",
+    "verified_base": "43fb8b9019f3cdd877044fa1971e23da84304231",
+    "ancestor_verified": true
+  },
+  "next": "Do not merge. Clear remaining #2169 CodeScene findings. Profile qualification and execution at the verified pre-Finals boundary. Retarget #2186 and #2187 only when their parents are in buuk. Recheck common head. A second tournament season needs approved sport and calendar authorities.",
+  "local_recovery": {
+    "engine": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "launcher": "9c9e949dc6d15bf1b8472a4237682b6cb2de7947",
+    "verified_through": "W13",
+    "db_bytes": 126754816,
+    "retained": false,
+    "run": 49354052605,
+    "ledger_rows": 69,
+    "steps": 148,
+    "resumed_in_chrome": "W14 opening with 18 closed editions, preview and execute entry, explicit Save and fresh verification, CPU affinity 1"
+  },
+  "current_gates": {
+    "buuk": {
+      "sonar": "failure",
+      "reliability": "D",
+      "security": "C"
+    },
+    "pr2189": {
+      "sha": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "sonar": "success",
+      "check": 151879271127,
+      "codescene": "not reported for this non-buuk base",
+      "fast_ci": {
+        "run": 49352475009,
+        "passed": 5390,
+        "skipped": 5,
+        "overlap": 0,
+        "seconds": 1277
+      }
+    },
+    "pr2169": {
+      "sha": "924b982acc7e7f914aa6549c239429609c2a69d7",
+      "codescene": "failure",
+      "below_ten": 31,
+      "sonar": "success"
+    },
+    "pr2190": {
+      "sha": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "sonar": "success",
+      "check": 151790778251,
+      "fast_ci": {
+        "passed": 5111,
+        "skipped": 5,
+        "overlap": 0,
+        "seconds": 1367
+      }
+    }
+  },
+  "previous_pr2189_gates": {
+    "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+    "sonar": "success",
+    "check": 151772330635,
+    "codescene": "not reported for this non-buuk base",
+    "fast_ci": {
+      "passed": 5390,
+      "skipped": 5,
+      "overlap": 0,
+      "seconds": 1238
+    }
+  },
+  "verified": {
+    "run": 49352456193,
+    "job": 151877152554,
+    "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "result": "success",
+    "season": {
+      "weeks_through": 62,
+      "players": 1000,
+      "editions": 80,
+      "matches": 3396,
+      "awards": 3476,
+      "native_revisions": 23,
+      "basis": "tools/phase5_fax_annual.py verified regular totals plus FAX5_RESULT play",
+      "browser_end": "S2 W1",
+      "replay_end": "S2 W2",
+      "second_season_editions_played": 0
+    },
+    "replay": {
+      "revisions": 336,
+      "steps": 730,
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "anchor": "not-used"
+    },
+    "equivalent": {
+      "native": true,
+      "ledger": true,
+      "commands": true
+    },
+    "metrics": "fax-verified.json",
+    "browser_restarted_on_saved_head": true,
+    "all_nine_restores": true,
+    "retained_database": false,
+    "buuk_unchanged": true,
+    "windows_tested": false,
+    "product_default_changed": false,
+    "ready_for_merge": false
+  }
+}

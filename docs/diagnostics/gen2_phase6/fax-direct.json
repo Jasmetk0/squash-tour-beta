@@ -1,0 +1,377 @@
+{
+  "sha": "aa7b74a3049066e662030af0f52ab79a4ac47466",
+  "id": 49318977861,
+  "job": 151756643830,
+  "host": {
+    "platform": "ubuntu-latest",
+    "cpu": 4,
+    "memory_MiB": 15982,
+    "chrome": "158.0.8127.88",
+    "python": "3.11.16"
+  },
+  "checkpoints": [
+    {
+      "label": "prestart",
+      "head": "saved-revision-82266873a5f054de92cd143398855100",
+      "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+      "algorithm": "payload_sha256",
+      "sqlite": {
+        "sha256": "1c18ba5b841357eb9d77de659e203160592106d52118579601ac3aecbc7b985b",
+        "size": 145711104
+      },
+      "manifest": "bb8f05cd80f63c669d5f6e5b98e0c619a220c308f9beb07dba0e5d8374762321",
+      "retained": false
+    },
+    {
+      "label": "W2-open",
+      "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9",
+        "size": 15933440
+      },
+      "manifest": "6ce511c87048baa52a8a47e70b392983e3ac49fdc42d23f8f0ee6a040e1de789",
+      "retained": false
+    },
+    {
+      "label": "W13",
+      "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "dd3fb7c33657b78277d1e278e34bda45ec79fcf9234bd6c44d263616febf57e8",
+        "size": 126754816
+      },
+      "manifest": "1c3a982816769a7c53fc65405f02e2650e28b1d1a60eea09eafa49472b7ecd28",
+      "retained": false
+    },
+    {
+      "label": "W26",
+      "head": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "457f9e8bf8fe7203cfba0edfdb9eaa3d062e46efb11801b581bf3d6e160c202f",
+        "size": 248299520
+      },
+      "manifest": "cd36129438eddead496a7078027dcfab40a38a82341f90e2e78a497414ea2dee",
+      "retained": false
+    },
+    {
+      "label": "W39",
+      "head": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "f87b9ac4927e6b76841769dc7f734f71c01d9e85d9882ad1da9510ec6fbba73d",
+        "size": 371290112
+      },
+      "manifest": "a0d2cec67325d748e5df9cd4beac5985c9e9c47c9de1bea8facb62c4b1fcd41b",
+      "retained": false
+    },
+    {
+      "label": "W52",
+      "head": "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "95f6813eaceaff8481c5b90eacbe383d6ec228dcc60adc58444c4f7884a616b5",
+        "size": 495222784
+      },
+      "manifest": "d224ba6327b72f022b5c08580a5a4a7726f4523c207d25613b0cdea930d70679",
+      "retained": false
+    },
+    {
+      "label": "before-finals",
+      "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "size": 569511936
+      },
+      "manifest": "c90e1cb49a7d9ef4180d4c8b7932de0ec92880ae9068deaac59629f0e8130041",
+      "retained": false
+    },
+    {
+      "label": "after-finals",
+      "head": "gen2-saved-d3f5ae9d4a8f55bfa7064d86ca100992",
+      "root": "ad1d85e348bd3c452e31602acd10090102a3f54ca5405c137602e380cb0faa2c",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "4c3623e88e7cf27362fe94fcfcec8331dfb1895f1bf42add8b3d85c121ef178d",
+        "size": 571351040
+      },
+      "manifest": "309f90ca132378b8be7a0f619dba8d1f2fbb288021cf656a898089a29a7be50b",
+      "retained": false
+    },
+    {
+      "label": "S2-W2",
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "19d3a6e6d77b75f13e177c4acf970daa39f52f924b3dbc1aa5d6094b8ca58672",
+        "size": 575021056
+      },
+      "manifest": "56533c605c10b0644fd689119c9b5094187081cb8b97c936128f5ddd0701312a",
+      "retained": false
+    }
+  ],
+  "browser": [
+    {
+      "server_seconds": 8.176661071000126,
+      "rss_bytes": {
+        "sample_count": 1043,
+        "server": 4575227904,
+        "parent": 1663299584,
+        "workers": 2951892992,
+        "combined": 5455364096,
+        "browser_and_driver": 1768775680
+      },
+      "started": 1797267474564,
+      "light": false,
+      "clock": "server start",
+      "actions": [
+        {
+          "action": "resolve-live-entry",
+          "before": {
+            "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+            "draft": 0,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "history_running": true,
+          "preview_ms": 44701,
+          "finals_participants": 8,
+          "preview_overlap": true
+        }
+      ],
+      "requests": [
+        {
+          "route": "active",
+          "start": 1797267488814,
+          "status": 200,
+          "complete": true,
+          "ms": 1810,
+          "end": 1797267490624
+        },
+        {
+          "route": "active",
+          "start": 1797267490951,
+          "status": 200,
+          "complete": true,
+          "ms": 1757,
+          "end": 1797267492708
+        },
+        {
+          "route": "history",
+          "start": 1797267492742,
+          "status": 200,
+          "complete": true,
+          "ms": 457,
+          "end": 1797267493199
+        },
+        {
+          "route": "0",
+          "start": 1797267493220,
+          "status": 200,
+          "complete": true,
+          "ms": 6751,
+          "end": 1797267499971
+        },
+        {
+          "route": "contributions",
+          "start": 1797267499999,
+          "status": 200,
+          "complete": true,
+          "ms": 8,
+          "end": 1797267500007
+        },
+        {
+          "route": "verified",
+          "start": 1797267500052,
+          "complete": false,
+          "ms": 120001,
+          "end": 1797267620053
+        },
+        {
+          "route": "preview",
+          "start": 1797267500120,
+          "status": 200,
+          "complete": true,
+          "ms": 44636,
+          "end": 1797267544756
+        },
+        {
+          "route": "execute",
+          "start": 1797267544858,
+          "complete": false,
+          "ms": 75196,
+          "end": 1797267620054
+        }
+      ],
+      "success": false,
+      "first_screen_ms": 16187,
+      "initial": {
+        "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+        "draft": 0,
+        "saved": true,
+        "season": 1,
+        "week": 61,
+        "closed": 79
+      },
+      "mode": "parallel",
+      "first_action_ms": 16369,
+      "players": 1000,
+      "ranking": 20,
+      "repeat_active_ms": 1799,
+      "detail_ms": 6791,
+      "detail_matches": 35,
+      "elapsed_ms": 145815
+    }
+  ],
+  "finals": {
+    "select": {
+      "publication": "0154edd26c71c524580267824dc2720258384250dfa133e1d24f4ae117fb4aa8",
+      "official": "cde752abb8e52c77db7847d9745fffac7a3dcf881c1822668897c920ae62127d",
+      "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+      "best_n": 15,
+      "eligible_awards": 3432,
+      "roster": 914,
+      "participants": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+      "direct": 2,
+      "from_race": 6,
+      "withdrawals": 0,
+      "field": "c001c6e88531ef338a735d0d630d9e5eeb98e78758eb908322f5012533b01e94",
+      "draw": "ed8c00ca7cd7598f9b7cd3ee12f3da1b3ae1fa191346e8de3f5eafd9eed84e77",
+      "seed": 176941323937766,
+      "component": "14d8c5bd73740a5fa87950e9ef90fde80cfbd7df7fd86711369aef3da9bf1ea6"
+    },
+    "adopt": {
+      "saved_source": "gen2-saved-5ebe628f6c3953459e57242c662fe9e7",
+      "plan": "a2b9b322ed8c19b062e91223f2101a6e6fee6d9fac880e639e609927932c9115",
+      "edition": "cbdd5c9a6cb70f255850cf656123304e3657107bcb85020d71f19001d27e1745"
+    },
+    "play": {
+      "confirmed": 80,
+      "matches": 7,
+      "slots": [
+        2,
+        4,
+        6
+      ],
+      "rallies": 382,
+      "terminal": "78a80f78594610a2b766adbc371817d5650b3d8fe654a1d9d9eb05560c9a99d9",
+      "awards": 8,
+      "points": 5600,
+      "match_ids": "fdca95757994d57c7b30f513566e512551eade5818d2fb2a88aed7ed5e48479e"
+    },
+    "transition": {
+      "kind": "season_transition_completed",
+      "retired": 10,
+      "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+      "population": 1000,
+      "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632"
+    },
+    "continue": {
+      "kind": "week_transition_completed",
+      "retired": 10,
+      "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+      "population": 1000,
+      "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632"
+    }
+  },
+  "audit": {
+    "revisions": 336,
+    "steps": 730,
+    "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+    "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+    "anchor": "not-used"
+  },
+  "equivalent": {
+    "native": true,
+    "ledger": true,
+    "commands": true
+  },
+  "steps": [
+    [
+      7,
+      "Verify writer, private inputs and starting capacity",
+      "success"
+    ],
+    [
+      8,
+      "Native prestart, eleven announcements, independent SQLite backup and restore",
+      "success"
+    ],
+    [
+      9,
+      "Enter from the restored prestart database, play W1 and reopen",
+      "success"
+    ],
+    [
+      10,
+      "Verify source and migration, reopen an independent W2",
+      "success"
+    ],
+    [
+      11,
+      "Verify Python and C++ on W2 to W5",
+      "success"
+    ],
+    [
+      12,
+      "Reach W13, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      13,
+      "Reach W26, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      14,
+      "Reach W39, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      15,
+      "Reach W52, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      16,
+      "Public Finals announcement in W60, then freeze a clean W61 before selection",
+      "success"
+    ],
+    [
+      17,
+      "Real browser, Race, explicit Save, restart, Draw, play, confirmation and transition",
+      "failure"
+    ],
+    [
+      18,
+      "Independent fixed-ID selection, adoption, 7 matches and 8 awards",
+      "success"
+    ],
+    [
+      19,
+      "Resume after Finals, cross to S2 W2 and verify another restore",
+      "success"
+    ],
+    [
+      20,
+      "Replay the restored career from its migration without anchors",
+      "success"
+    ],
+    [
+      21,
+      "Strict native, ledger and command comparison",
+      "success"
+    ]
+  ]
+}

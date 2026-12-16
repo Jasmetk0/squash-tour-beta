@@ -1,0 +1,324 @@
+{
+  "run": 49397054469,
+  "job": 152036391924,
+  "probe": "d1ed298b28ad448d272feb77baa06402e2b8f726",
+  "head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+  "scope": "1000 players. After W5, S1 W6 start. Python and C++ checked in W2, C++ on through W5. No late-season replay or full Admin. No concurrent mutation during profiling.",
+  "reference": {
+    "rows": 23,
+    "commands": 48
+  },
+  "columns": [
+    "[wall_s,cpu_parent_s,cpu_children_s,read_bytes,write_bytes,rchar,wchar]",
+    "parent_peak_KiB",
+    "largest_child_peak_KiB",
+    "extra"
+  ],
+  "peak_scope": "High-water marks per lifetime, never add. Child CPU for joined subprocesses. No physical I/O inferred from logical transfers. 'history' adds closed edition count, events and available workers. zlib rows add original, compressed, already seen and new bytes.",
+  "samples": [
+    {
+      "tag": "open",
+      "reading": [
+        [4.67713, 4.6761, 0.00074, 0, 32768, 6429348, 48232],
+        442232,
+        365028,
+        6,
+        1000,
+        50315264
+      ]
+    },
+    {
+      "tag": "history",
+      "reading": [
+        [12.33146, 0.01933, 43.53503, 0, 73728, 121378735, 293204],
+        442232,
+        852920,
+        7,
+        42,
+        4
+      ]
+    },
+    {
+      "tag": "second_reader",
+      "reading": [
+        [12.23658, 0.01191, 43.29438, 0, 0, 121261615, 236387],
+        442232,
+        852920
+      ]
+    },
+    {
+      "tag": "warm",
+      "reading": [
+        [0.00005, 0.00005, 0, 0, 0, 114, 0],
+        442232,
+        852920
+      ]
+    },
+    {
+      "tag": "serial",
+      "reading": [
+        [35.66285, 35.55553, 0, 0, 0, 41396551, 0],
+        1057584,
+        852920
+      ]
+    },
+    {
+      "tag": "zlib-W2-open",
+      "reading": [
+        [0.34294, 0.34291, 0, 0, 0, 15933554, 0],
+        1076620,
+        852920,
+        15933440,
+        15708456,
+        0,
+        15708456
+      ]
+    },
+    {
+      "tag": "zlib-W5",
+      "reading": [
+        [1.05149, 1.05119, 0, 0, 0, 50315378, 0],
+        1076620,
+        852920,
+        50315264,
+        49765437,
+        15344848,
+        34420589
+      ]
+    },
+    {
+      "tag": "open",
+      "reading": [
+        [4.63321, 4.63211, 0.00072, 0, 32768, 6429338, 48232],
+        442820,
+        364856,
+        6,
+        1000,
+        50315264
+      ]
+    },
+    {
+      "tag": "receipts",
+      "reading": [
+        [0.0547, 0.0547, 0, 0, 0, 1237101, 0],
+        442820,
+        364856,
+        7
+      ]
+    },
+    {
+      "tag": "ranking",
+      "reading": [
+        [0.00273, 0.00273, 0, 0, 0, 109, 0],
+        442820,
+        364856,
+        300
+      ]
+    },
+    {
+      "tag": "calendar",
+      "reading": [
+        [0.85257, 0.85249, 0, 0, 0, 644, 0],
+        455936,
+        364856
+      ]
+    },
+    {
+      "tag": "checked_awards",
+      "reading": [
+        [0.28773, 0.2877, 0, 0, 0, 139373, 0],
+        455936,
+        364856,
+        [36, 52, 36, 52, 36, 52, 36]
+      ]
+    },
+    {
+      "tag": "warm_awards",
+      "reading": [
+        [0.01172, 0.01172, 0, 0, 0, 109, 0],
+        455936,
+        364856
+      ]
+    },
+    {
+      "tag": "direct_champions",
+      "reading": [
+        [11.19067, 11.18632, 0, 0, 0, 14101542, 0],
+        559852,
+        364856
+      ]
+    }
+  ],
+  "profile": {
+    "columns": [
+      "symbol",
+      "calls",
+      "self_s",
+      "cumulative_s"
+    ],
+    "warning": "CPU profiling overhead included, cumulative times nested. Do not sum.",
+    "scan": [
+      [
+        "edition_inspection.py:155:_project_tail",
+        1,
+        0.00002,
+        40.81186
+      ],
+      [
+        "edition_inspection.py:140:_scan",
+        1,
+        0.00018,
+        40.80696
+      ],
+      [
+        "edition_inspection.py:86:_week",
+        6,
+        0.0003,
+        26.90414
+      ],
+      [
+        "edition_inspection.py:74:_event",
+        42,
+        0.00146,
+        26.90382
+      ],
+      [
+        "edition_inspection.py:115:add",
+        5,
+        0.00006,
+        12.81579
+      ],
+      [
+        "edition_inspection.py:121:_record",
+        7,
+        0.00011,
+        12.81572
+      ],
+      [
+        "calendar_tour_evidence.py:24:project_edition",
+        7,
+        0.00011,
+        12.75289
+      ],
+      [
+        "calendar_tour.py:628:edition_results",
+        7,
+        0.00127,
+        12.74791
+      ],
+      [
+        "native_canonical_knockout.py:313:fingerprint",
+        7,
+        0.01383,
+        10.06706
+      ],
+      [
+        "inspection_inputs.py:55:tournament_digest",
+        7,
+        0.35828,
+        10.05323
+      ],
+      [
+        "stamina.py:340:validate_transition",
+        31915,
+        1.83155,
+        5.50868
+      ],
+      [
+        "rallies.py:441:validate_event",
+        16104,
+        0.37738,
+        4.32022
+      ],
+      [
+        "inspection_inputs.py:26:_snapshot",
+        725,
+        0.00139,
+        4.31035
+      ],
+      [
+        "content_hash.py:28:canonical_sha256",
+        79934,
+        0.10564,
+        3.22192
+      ]
+    ],
+    "awards": [
+      [
+        "fax_finals_race.py:74:checked_awards",
+        7,
+        0.00029,
+        0.01432
+      ],
+      [
+        "fax_finals_race.py:55:check_award",
+        300,
+        0.00071,
+        0.01025
+      ],
+      [
+        "calendar_tour.py:154:fingerprint",
+        300,
+        0.00033,
+        0.00752
+      ],
+      [
+        "run_packages.py:17:canonical_hash",
+        600,
+        0.00058,
+        0.00628
+      ],
+      [
+        "fax_finals_race.py:93:<genexpr>",
+        307,
+        0.00027,
+        0.00232
+      ],
+      [
+        "calendar_tour.py:94:historical_shape",
+        300,
+        0.0014,
+        0.00145
+      ],
+      [
+        "calendar_official.py:55:points",
+        600,
+        0.00009,
+        0.00009
+      ],
+      [
+        "runtime_l5.py:1591:history_edition",
+        7,
+        0.00003,
+        0.00003
+      ],
+      [
+        "calendar_tour.py:84:<lambda>",
+        300,
+        0.00003,
+        0.00003
+      ],
+      [
+        "fax_finals_race.py:95:<setcomp>",
+        7,
+        0.00002,
+        0.00002
+      ],
+      [
+        "calendar_tour.py:88:<lambda>",
+        300,
+        0.00002,
+        0.00002
+      ]
+    ]
+  },
+  "compression": {
+    "comparison": "zlib level 6 on 256 KiB boundaries, both databases from this runner, object bytes only. No claims of physical cloud retention. Different from 64 KiB transport.",
+    "raw": 66248704,
+    "compressed": 65473893,
+    "unique": 50129045,
+    "reused": 15344848,
+    "compressed_saving_pct": 1.1695489167606987,
+    "combined_saving_pct": 24.332036744447105
+  }
+}

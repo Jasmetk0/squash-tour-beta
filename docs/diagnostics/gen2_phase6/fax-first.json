@@ -1,0 +1,878 @@
+{
+  "sha": "7d69b5991d586cf0fd2c324ef5836071c025561a",
+  "id": 49312825236,
+  "job": 151734695358,
+  "host": {
+    "platform": "ubuntu-latest",
+    "cpu": 4,
+    "memory_MiB": 15700,
+    "chrome": "158.0.8127.88",
+    "python": "3.11.16"
+  },
+  "checkpoints": [
+    {
+      "label": "prestart",
+      "head": "saved-revision-82266873a5f054de92cd143398855100",
+      "root": "a807d6d2900147e499a1d887221bcc2f89f26b8761440606f05f871ba9176b03",
+      "algorithm": "payload_sha256",
+      "sqlite": {
+        "sha256": "7bda6f0d8b4722b9c5f5e332be167d2e79139f0739b4634b15efd2a3edcac1ab",
+        "size": 145711104
+      },
+      "manifest": "3922d70bad71a64e43f804758cf75715c5e643dd93167aa30d507b6a2960a4d1",
+      "retained": false
+    },
+    {
+      "label": "W2-open",
+      "head": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+      "root": "e9a639e96f345c68342be88a8cd9578d54e6f59e067ccf6d3171f9556fe32014",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "a43c423fccc35a2ab7b9361d4600879a95b55128b12e666f56749611b4a0bcb9",
+        "size": 15933440
+      },
+      "manifest": "a84da1a6ce9b27aff19294a4ffbab3d2916f277100e41de771bcb6db46653436",
+      "retained": false
+    },
+    {
+      "label": "W13",
+      "head": "gen2-saved-1d9e253516f15add985057bac365cf29",
+      "root": "b1d3551475ce5fbf3dc99effe5db23ceb393803db60dff990e8fcc89161e3adf",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "dd3fb7c33657b78277d1e278e34bda45ec79fcf9234bd6c44d263616febf57e8",
+        "size": 126754816
+      },
+      "manifest": "dd8a1beddcd6c521a44148d00155e34f8a5edd2acdb06c60075082878d20937e",
+      "retained": false
+    },
+    {
+      "label": "W26",
+      "head": "gen2-saved-0ec5a2fbcfa25f86ad63fbed35791cf6",
+      "root": "59a47772ed5510713cba04c0fd3bbebe614c698d5abe130a948e1e4d66c7b2e3",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "457f9e8bf8fe7203cfba0edfdb9eaa3d062e46efb11801b581bf3d6e160c202f",
+        "size": 248299520
+      },
+      "manifest": "8ae39095d857f96043bee08b8763fc10b9652a675a43f7d995cca4481532c67b",
+      "retained": false
+    },
+    {
+      "label": "W39",
+      "head": "gen2-saved-7bcee962d1ec5bf8b5fbebf8ee37a08d",
+      "root": "7569c5bbeb52b891ed5a42ccbf5cee8ce26d248788b6f05cea55d7e3d332b76a",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "f87b9ac4927e6b76841769dc7f734f71c01d9e85d9882ad1da9510ec6fbba73d",
+        "size": 371290112
+      },
+      "manifest": "214b7c033e86a0576116b45c0a530b210261d398ea1506117495a205897444e0",
+      "retained": false
+    },
+    {
+      "label": "W52",
+      "head": "gen2-saved-c5d62c2955df558d805f340e72549421",
+      "root": "4cc146e93ca5727b0e678a4bfebe83fd904a3ab7848bf79fdd9282cbc7ea06a3",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "95f6813eaceaff8481c5b90eacbe383d6ec228dcc60adc58444c4f7884a616b5",
+        "size": 495222784
+      },
+      "manifest": "f897116b8dc8636fd7a89eb1e09124e07e8786ef71dd40023cc23e641e319653",
+      "retained": false
+    },
+    {
+      "label": "before-finals",
+      "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+      "root": "2bf070444f3d015fa5ae869ef769e7f6ecdd343be04c5377e04c439e1640d5e1",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "5619c94e2b774d811805e6071eefe067822cc58d3880f5c86c4202271f55c395",
+        "size": 569511936
+      },
+      "manifest": "9a8d645d9fd2d1cb34372d7a1446ed7dd9e8a9f8abf35f0fc8902901280c6039",
+      "retained": false
+    },
+    {
+      "label": "after-finals",
+      "head": "gen2-saved-d3f5ae9d4a8f55bfa7064d86ca100992",
+      "root": "ad1d85e348bd3c452e31602acd10090102a3f54ca5405c137602e380cb0faa2c",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "4c3623e88e7cf27362fe94fcfcec8331dfb1895f1bf42add8b3d85c121ef178d",
+        "size": 571351040
+      },
+      "manifest": "e2364e6b47e114dcaca02d28fb483c8677614b55d82430cc09c515a58aabf6c1",
+      "retained": false
+    },
+    {
+      "label": "S2-W2",
+      "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+      "root": "83f6dd771a44f23bc3eca9e6e71dcd4f8a2802af299002f231833e808826fda4",
+      "algorithm": "L5",
+      "sqlite": {
+        "sha256": "19d3a6e6d77b75f13e177c4acf970daa39f52f924b3dbc1aa5d6094b8ca58672",
+        "size": 575021056
+      },
+      "manifest": "7232eb461a3f9d0f51f39d66828bcc5e2d5e4c9f3eb244fd954e7a4e64343385",
+      "retained": false
+    }
+  ],
+  "browser": [
+    {
+      "server_seconds": 6.26612347199989,
+      "rss_bytes": {
+        "sample_count": 1357,
+        "server": 4465414144,
+        "parent": 1646305280,
+        "workers": 2932584448,
+        "combined": 5892091904,
+        "browser_and_proxy": 1874223104
+      },
+      "started": 1797264484009,
+      "light": false,
+      "clock": "server start",
+      "actions": [
+        {
+          "action": "resolve-live-entry",
+          "before": {
+            "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+            "draft": 0,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 37789,
+          "finals_participants": 8,
+          "preview_overlap": true,
+          "execute_refresh_ms": 78338,
+          "execute_overlap": true,
+          "draft": {
+            "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+            "draft": 1,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "save_refresh_ms": 150,
+          "saved": {
+            "head": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+            "draft": 1,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        }
+      ],
+      "requests": [
+        {
+          "route": "active",
+          "start": 1797264495128,
+          "status": 200,
+          "end": 1797264496555,
+          "ms": 1427,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264496670,
+          "status": 200,
+          "end": 1797264498045,
+          "ms": 1375,
+          "complete": true
+        },
+        {
+          "route": "history",
+          "start": 1797264498082,
+          "status": 200,
+          "end": 1797264498442,
+          "ms": 360,
+          "complete": true
+        },
+        {
+          "route": "0",
+          "start": 1797264498466,
+          "status": 200,
+          "end": 1797264503488,
+          "ms": 5022,
+          "complete": true
+        },
+        {
+          "route": "contributions",
+          "start": 1797264503516,
+          "status": 200,
+          "end": 1797264503520,
+          "ms": 4,
+          "complete": true
+        },
+        {
+          "route": "verified",
+          "start": 1797264503573,
+          "end": 1797264619721,
+          "ms": 116148,
+          "complete": false
+        },
+        {
+          "route": "preview",
+          "start": 1797264503590,
+          "status": 200,
+          "end": 1797264541328,
+          "ms": 37738,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264541402,
+          "status": 201,
+          "end": 1797264619542,
+          "ms": 78140,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264619551,
+          "status": 200,
+          "end": 1797264619682,
+          "ms": 131,
+          "complete": true
+        },
+        {
+          "route": "save",
+          "start": 1797264619735,
+          "status": 201,
+          "end": 1797264619808,
+          "ms": 73,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264619809,
+          "status": 200,
+          "end": 1797264619852,
+          "ms": 43,
+          "complete": true
+        },
+        {
+          "route": "verified",
+          "start": 1797264619889,
+          "status": 200,
+          "end": 1797264712505,
+          "ms": 92616,
+          "complete": true
+        }
+      ],
+      "success": true,
+      "first_screen_ms": 12603,
+      "initial": {
+        "head": "gen2-saved-9eda92d624c35402b7da4d75dd796848",
+        "draft": 0,
+        "saved": true,
+        "season": 1,
+        "week": 61,
+        "closed": 79
+      },
+      "mode": "parallel",
+      "first_action_ms": 12654,
+      "players": 1000,
+      "ranking": 20,
+      "repeat_active_ms": 1413,
+      "detail_ms": 5051,
+      "detail_matches": 35,
+      "final": {
+        "head": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+        "draft": 1,
+        "saved": true,
+        "season": 1,
+        "week": 61,
+        "closed": 79
+      },
+      "saved_head_revision_id": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+      "final_history_ms": 92717,
+      "elapsed_ms": 228715
+    },
+    {
+      "server_seconds": 6.268193584000073,
+      "rss_bytes": {
+        "sample_count": 147,
+        "server": 613687296,
+        "parent": 613687296,
+        "workers": 0,
+        "combined": 2431356928,
+        "browser_and_proxy": 1873797120
+      },
+      "started": 1797264712996,
+      "light": true,
+      "clock": "server start",
+      "actions": [
+        {
+          "action": "adopt-saved-draw",
+          "before": {
+            "head": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+            "draft": 0,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 4697,
+          "preview_overlap": false,
+          "execute_refresh_ms": 4666,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+            "draft": 1,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "save_refresh_ms": 127,
+          "saved": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 1,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        },
+        {
+          "action": "next-slot",
+          "before": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 1,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 128,
+          "preview_overlap": false,
+          "execute_refresh_ms": 658,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 2,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        },
+        {
+          "action": "next-slot",
+          "before": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 2,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 127,
+          "preview_overlap": false,
+          "execute_refresh_ms": 494,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 3,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        },
+        {
+          "action": "next-slot",
+          "before": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 3,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 126,
+          "preview_overlap": false,
+          "execute_refresh_ms": 1045,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-cbdcdee0c65a4af0912cbdf49edf871c",
+            "draft": 4,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "save_refresh_ms": 381,
+          "saved": {
+            "head": "gen2-saved-2a3cbfecddf745bc9dacacc60ee8556d",
+            "draft": 4,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        },
+        {
+          "action": "confirm-result",
+          "before": {
+            "head": "gen2-saved-2a3cbfecddf745bc9dacacc60ee8556d",
+            "draft": 4,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 133,
+          "preview_overlap": false,
+          "execute_refresh_ms": 428,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-2a3cbfecddf745bc9dacacc60ee8556d",
+            "draft": 5,
+            "saved": false,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "save_refresh_ms": 240,
+          "saved": {
+            "head": "gen2-saved-01161511b5984742a4fbcb8bb83f6508",
+            "draft": 5,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          }
+        },
+        {
+          "action": "season-transition",
+          "before": {
+            "head": "gen2-saved-01161511b5984742a4fbcb8bb83f6508",
+            "draft": 5,
+            "saved": true,
+            "season": 1,
+            "week": 61,
+            "closed": 79
+          },
+          "preview_ms": 883,
+          "preview_overlap": false,
+          "execute_refresh_ms": 1391,
+          "execute_overlap": false,
+          "draft": {
+            "head": "gen2-saved-01161511b5984742a4fbcb8bb83f6508",
+            "draft": 6,
+            "saved": false,
+            "season": 2,
+            "week": 1,
+            "closed": 80
+          },
+          "save_refresh_ms": 301,
+          "saved": {
+            "head": "gen2-saved-c4ad68b5c1124c518483fba56c62ccf4",
+            "draft": 6,
+            "saved": true,
+            "season": 2,
+            "week": 1,
+            "closed": 80
+          }
+        }
+      ],
+      "requests": [
+        {
+          "route": "active",
+          "start": 1797264719723,
+          "status": 200,
+          "end": 1797264719803,
+          "ms": 80,
+          "complete": true
+        },
+        {
+          "route": "adoptions",
+          "start": 1797264719895,
+          "status": 200,
+          "end": 1797264722172,
+          "ms": 2277,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264722270,
+          "status": 200,
+          "end": 1797264724549,
+          "ms": 2279,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264724593,
+          "status": 201,
+          "end": 1797264729188,
+          "ms": 4595,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264729189,
+          "status": 200,
+          "end": 1797264729230,
+          "ms": 41,
+          "complete": true
+        },
+        {
+          "route": "save",
+          "start": 1797264729263,
+          "status": 201,
+          "end": 1797264729318,
+          "ms": 55,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264729320,
+          "status": 200,
+          "end": 1797264729362,
+          "ms": 42,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264729395,
+          "status": 200,
+          "end": 1797264729494,
+          "ms": 99,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264729526,
+          "status": 201,
+          "end": 1797264730109,
+          "ms": 583,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264730110,
+          "status": 200,
+          "end": 1797264730158,
+          "ms": 48,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264730211,
+          "status": 200,
+          "end": 1797264730300,
+          "ms": 89,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264730336,
+          "status": 201,
+          "end": 1797264730756,
+          "ms": 420,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264730758,
+          "status": 200,
+          "end": 1797264730808,
+          "ms": 50,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264730836,
+          "status": 200,
+          "end": 1797264730931,
+          "ms": 95,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264730965,
+          "status": 201,
+          "end": 1797264731685,
+          "ms": 720,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264731686,
+          "status": 200,
+          "end": 1797264731979,
+          "ms": 293,
+          "complete": true
+        },
+        {
+          "route": "save",
+          "start": 1797264732014,
+          "status": 201,
+          "end": 1797264732220,
+          "ms": 206,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264732222,
+          "status": 200,
+          "end": 1797264732368,
+          "ms": 146,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264732400,
+          "status": 200,
+          "end": 1797264732517,
+          "ms": 117,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264732535,
+          "status": 201,
+          "end": 1797264732791,
+          "ms": 256,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264732793,
+          "status": 200,
+          "end": 1797264732934,
+          "ms": 141,
+          "complete": true
+        },
+        {
+          "route": "save",
+          "start": 1797264732967,
+          "status": 201,
+          "end": 1797264733024,
+          "ms": 57,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264733026,
+          "status": 200,
+          "end": 1797264733173,
+          "ms": 147,
+          "complete": true
+        },
+        {
+          "route": "preview",
+          "start": 1797264733213,
+          "status": 200,
+          "end": 1797264734052,
+          "ms": 839,
+          "complete": true
+        },
+        {
+          "route": "execute",
+          "start": 1797264734099,
+          "status": 201,
+          "end": 1797264735432,
+          "ms": 1333,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264735438,
+          "status": 200,
+          "end": 1797264735469,
+          "ms": 31,
+          "complete": true
+        },
+        {
+          "route": "save",
+          "start": 1797264735494,
+          "status": 201,
+          "end": 1797264735739,
+          "ms": 245,
+          "complete": true
+        },
+        {
+          "route": "active",
+          "start": 1797264735740,
+          "status": 200,
+          "end": 1797264735772,
+          "ms": 32,
+          "complete": true
+        }
+      ],
+      "success": true,
+      "first_screen_ms": 6857,
+      "initial": {
+        "head": "gen2-saved-96523f4b23884f1ab87d51faa0fef336",
+        "draft": 0,
+        "saved": true,
+        "season": 1,
+        "week": 61,
+        "closed": 79
+      },
+      "mode": "parallel",
+      "first_action_ms": 6891,
+      "players": 1000,
+      "ranking": 20,
+      "final": {
+        "head": "gen2-saved-c4ad68b5c1124c518483fba56c62ccf4",
+        "draft": 6,
+        "saved": true,
+        "season": 2,
+        "week": 1,
+        "closed": 80
+      },
+      "saved_head_revision_id": "gen2-saved-c4ad68b5c1124c518483fba56c62ccf4",
+      "elapsed_ms": 22906
+    }
+  ],
+  "finals": {
+    "select": {
+      "publication": "0154edd26c71c524580267824dc2720258384250dfa133e1d24f4ae117fb4aa8",
+      "official": "cde752abb8e52c77db7847d9745fffac7a3dcf881c1822668897c920ae62127d",
+      "race": "bd5ffce5fd71de2d7774db9e7fa049d4f3e667a8d771e6a108c10bbbdac296bc",
+      "best_n": 15,
+      "eligible_awards": 3432,
+      "roster": 914,
+      "participants": "e089cc34ad21c9c97f2819525a3ed42e204144d824cea77b40a72a48275e659d",
+      "direct": 2,
+      "from_race": 6,
+      "withdrawals": 0,
+      "field": "c001c6e88531ef338a735d0d630d9e5eeb98e78758eb908322f5012533b01e94",
+      "draw": "ed8c00ca7cd7598f9b7cd3ee12f3da1b3ae1fa191346e8de3f5eafd9eed84e77",
+      "seed": 176941323937766,
+      "component": "14d8c5bd73740a5fa87950e9ef90fde80cfbd7df7fd86711369aef3da9bf1ea6"
+    },
+    "adopt": {
+      "saved_source": "gen2-saved-5ebe628f6c3953459e57242c662fe9e7",
+      "plan": "a2b9b322ed8c19b062e91223f2101a6e6fee6d9fac880e639e609927932c9115",
+      "edition": "cbdd5c9a6cb70f255850cf656123304e3657107bcb85020d71f19001d27e1745"
+    },
+    "play": {
+      "confirmed": 80,
+      "matches": 7,
+      "slots": [
+        2,
+        4,
+        6
+      ],
+      "rallies": 382,
+      "terminal": "78a80f78594610a2b766adbc371817d5650b3d8fe654a1d9d9eb05560c9a99d9",
+      "awards": 8,
+      "points": 5600,
+      "match_ids": "fdca95757994d57c7b30f513566e512551eade5818d2fb2a88aed7ed5e48479e"
+    },
+    "transition": {
+      "kind": "season_transition_completed",
+      "retired": 10,
+      "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+      "population": 1000,
+      "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632"
+    },
+    "continue": {
+      "kind": "week_transition_completed",
+      "retired": 10,
+      "official": "1a16b7b1a9e2b182f44aa1f6bdb67af769f8758a328f6f140c35cc9385265586",
+      "population": 1000,
+      "publication": "a521d7d1932c2802b92e2d9d54ffedf39ced3f4aaa46de774b9a4e14f0ebf632"
+    }
+  },
+  "audit": {
+    "revisions": 336,
+    "steps": 730,
+    "head": "gen2-saved-e83b69f28d685a6480f531ba85ef219a",
+    "started_at": "saved-revision-11974f2b2c6f57e4ab9a1cc3724728df",
+    "anchor": "not-used"
+  },
+  "equivalent": {
+    "native": true,
+    "ledger": true,
+    "commands": true
+  },
+  "steps": [
+    [
+      7,
+      "Verify writer, private inputs and starting capacity",
+      "success"
+    ],
+    [
+      8,
+      "Native prestart, eleven announcements, independent SQLite backup and restore",
+      "success"
+    ],
+    [
+      9,
+      "Enter from the restored prestart database, play W1 and reopen",
+      "success"
+    ],
+    [
+      10,
+      "Verify source and migration, reopen an independent W2",
+      "success"
+    ],
+    [
+      11,
+      "Verify Python and C++ on W2 to W5",
+      "success"
+    ],
+    [
+      12,
+      "Reach W13, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      13,
+      "Reach W26, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      14,
+      "Reach W39, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      15,
+      "Reach W52, verify every blob and resume on a separate restore",
+      "success"
+    ],
+    [
+      16,
+      "Public Finals announcement in W60, then freeze a clean W61 before selection",
+      "success"
+    ],
+    [
+      17,
+      "Real browser, Race, explicit Save, restart, Draw, play, confirmation and transition",
+      "success"
+    ],
+    [
+      18,
+      "Independent fixed-ID selection, adoption, 7 matches and 8 awards",
+      "success"
+    ],
+    [
+      19,
+      "Resume after Finals, cross to S2 W2 and verify another restore",
+      "success"
+    ],
+    [
+      20,
+      "Replay the restored career from its migration without anchors",
+      "success"
+    ],
+    [
+      21,
+      "Strict native, ledger and command comparison",
+      "success"
+    ]
+  ]
+}

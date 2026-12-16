@@ -1,0 +1,851 @@
+{
+  "run": 49240997012,
+  "job": 151487207767,
+  "code_sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a",
+  "branch": "diagnostic/phase4-v5-cold-20261214",
+  "source": {
+    "sha": "91a0d79e3863424b7a30bc9ca1b4381595c98148",
+    "run": 49181250025,
+    "job": 151294422772,
+    "artifacts": [
+      {
+        "id": 16713153341,
+        "name": "gen2-fax-regular-restart-v5",
+        "size_in_bytes": 353028,
+        "digest": "sha256:3b405e3d8c2fae4532339429b98bb6d59cf88b2dd6e22b7a96df63ffdefe360a"
+      },
+      {
+        "id": 16707611244,
+        "name": "gen2-fax-v5-verified-inputs-w26",
+        "size_in_bytes": 95726,
+        "digest": "sha256:5d3ee4db3978857efe7951c11b4bbd82c3761aaa5aa337ab29d0127cfc127607"
+      },
+      {
+        "id": 16706226797,
+        "name": "gen2-fax-v5-verified-inputs-w13",
+        "size_in_bytes": 46724,
+        "digest": "sha256:df552073a7bfe8591bef855a5cc482d8615873acf81eae3623b4bbd8bee2f2e0"
+      },
+      {
+        "id": 16705850459,
+        "name": "gen2-fax-v5-early-inputs-w13",
+        "size_in_bytes": 25550,
+        "digest": "sha256:9d9335adafac15fb2617d44d08a2fc3ac2baab04b9c7d2ad8384e39b1c9b3683"
+      },
+      {
+        "id": 16704443928,
+        "name": "gen2-fax-v5-early-restart-w5",
+        "size_in_bytes": 12895,
+        "digest": "sha256:e40525e91dca26d9087ac8cde28ef84dda4d5d48c85c27ea74f0b5c685fb5b45"
+      }
+    ]
+  },
+  "comparison_job": 151543655751,
+  "comparison_sha": "8f98a9a74b237c9fe203c01cf1b5862317e24adc",
+  "archive": {
+    "id": 16739776933,
+    "name": "phase4-full-restart-v5",
+    "size_in_bytes": 362933,
+    "url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16739776933",
+    "archive_download_url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16739776933/zip",
+    "expired": false,
+    "created_at": "2026-12-14T10:24:18Z",
+    "expires_at": "2027-01-13T10:24:17Z",
+    "updated_at": "2026-12-14T10:24:18Z",
+    "digest": "sha256:0b0c7b3336871bb22a6e6524873e8aca4ed719cdc7ef7d44f363653c7d995024",
+    "workflow_run": {
+      "id": 49240997012,
+      "repository_id": 1195215286,
+      "head_repository_id": 1195215286,
+      "head_branch": "diagnostic/phase4-v5-cold-20261214",
+      "head_sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a"
+    }
+  },
+  "pre_replay": false,
+  "deadline_s": 120,
+  "paired_reference_w5": {
+    "startup": 8.519207026999993,
+    "first_get": 60.43137004799996,
+    "second_get": 0.9433762959999967,
+    "players": 1000,
+    "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+  },
+  "boundaries": [
+    {
+      "week": 5,
+      "saved": 23,
+      "confirmed": 7,
+      "original_bytes": 50286592,
+      "original_sha": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "same_sqlite": true,
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "size": 50286592,
+      "state": {
+        "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+        "root": "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "checkpoint": "f7fc94f0432e2c6d99c3c693d4740efebf17681003921be8b4fae50801fe18fd",
+        "tour": "991b726fd9012c7f21c29af6de63befab9a3741cb88f956d194e4dcaf9776493",
+        "ranking": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "players": "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b",
+        "lifecycle": "c0be564c68255ae21568532951243ed2abfac917f2f5c688aa02d05c7decc129",
+        "health": "946952b500e575f26448936d5b561f12e148ffc9679b7f214a4972b67692ec45",
+        "turn_pro": "5196b61f4eaf84d0ddc9a34d6214651d2d74bc40ee8cc52b243b0bacad17332a"
+      },
+      "admin": {
+        "startup": 8.020471755000017,
+        "first_get": 12.012785367999982,
+        "second_get": 1.038064163999934,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "before": {
+        "startup": 9.022079860000076,
+        "first_get": 60.641267116999984,
+        "second_get": 1.1212921250000818,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "client": [
+        {
+          "headers": 11.992491129999962,
+          "transfer": 0.0009958730000789728,
+          "decode": 0.018521845000009307,
+          "bytes": 2209928
+        },
+        {
+          "headers": 0.8534577290000698,
+          "transfer": 0.001074744999982613,
+          "decode": 0.18263007799998832,
+          "bytes": 2209928
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 5,
+        "open": 6,
+        "confirmed": 7,
+        "admin": {
+          "startup": 8.020471755000017,
+          "first_get": 12.012785367999982,
+          "second_get": 1.038064163999934,
+          "players": 1000,
+          "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+        },
+        "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+        "bytes": 50286592,
+        "report": "cec078940d4d790a19708af79c662012b94191abfc064162e19788396a36b5be",
+        "previous": null,
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 5.048060483835665,
+      "delta_percent": -80.19041167985034
+    },
+    {
+      "week": 13,
+      "saved": 69,
+      "confirmed": 18,
+      "original_bytes": 127733760,
+      "original_sha": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "same_sqlite": true,
+      "database": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "size": 127733760,
+      "state": {
+        "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+        "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+        "checkpoint": "282c0723cec0d9d2aae9820f3bbf804624b2d308c15f2f9d6c387193a9556fba",
+        "tour": "34ad3b0f08f4fbc07db066a3defe9d1c24dfebdf84b117ecf442eeeddcb19601",
+        "ranking": "34b3e5b7475c222f50ac1fe4663d4ca076720ba9d7446ac12bc36ecd4da9b5cb",
+        "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+        "lifecycle": "ff4304432e4a77c6c997ce13093ae440d5bd888a18bcbbe4f0901f7dc688dbea",
+        "health": "1423d1cdb052efa8c838fd8ee3ee73ecdb31343a5bdc14f3d5a064e1440f5d72",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "admin": {
+        "startup": 8.019680850999976,
+        "first_get": 28.031543858000077,
+        "second_get": 0.9200533509997513,
+        "players": 1000,
+        "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+      },
+      "before": {
+        "startup": 9.274563168999975,
+        "first_get": 178.38136778199987,
+        "second_get": 1.1044731739998497,
+        "players": 1000,
+        "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+      },
+      "client": [
+        {
+          "headers": 28.004522109999925,
+          "transfer": 0.001831031999699917,
+          "decode": 0.02442022300010649,
+          "bytes": 3124329
+        },
+        {
+          "headers": 0.8867900729997018,
+          "transfer": 0.0014157610003167065,
+          "decode": 0.03126959599967449,
+          "bytes": 3124329
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 13,
+        "open": 14,
+        "confirmed": 18,
+        "admin": {
+          "startup": 8.019680850999976,
+          "first_get": 28.031543858000077,
+          "second_get": 0.9200533509997513,
+          "players": 1000,
+          "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+        },
+        "database": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+        "bytes": 127733760,
+        "report": "8358ef475a86f04a38428ab208796008409ce3d16c0879e16eca7d270a13f5a3",
+        "previous": "e05faa6576b56d01a45f1197fbed6ef7a0b028cce8ef80e4ec799eb1b2b19ef2",
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 6.363594124020772,
+      "delta_percent": -84.28560997903242
+    },
+    {
+      "week": 26,
+      "saved": 142,
+      "confirmed": 35,
+      "original_bytes": 248053760,
+      "original_sha": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "same_sqlite": true,
+      "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "size": 248053760,
+      "state": {
+        "head": "gen2-saved-2bd47ad7a614504e8dda0daca8123071",
+        "root": "cfc13816f818f6df3a0a6452ce6a7a424030d97621fd719b8a06bc802c106f9c",
+        "checkpoint": "44dcfe7085b85f01c4e3968df8f34d68ba30f2821cbe5c2e0a6518cc4accc486",
+        "tour": "93809852562cee22777503e801e44af8963ca086867ae19feee7656ce939e684",
+        "ranking": "a6149af4239adb52b97b2cca2622f5ecdcba9913543880200322944c16bcf81a",
+        "players": "f0b210f8c542aff3b15817d158939d56b38bb2d1092e02720f0130e73350bde0",
+        "lifecycle": "ce35dc74910375074f66d02d9c2518889d8a0f34641feb330fe5cb0452b29c3b",
+        "health": "edd8f4efb9182c7bf953efa537f9051f2b589db199b3ad8d398d05fd710b900b",
+        "turn_pro": "43c2311b49b264da9ef46673bc66bdba30a4a5892b90b99060a7049b866fca28"
+      },
+      "admin": {
+        "startup": 7.7696514120002576,
+        "first_get": 49.54063040999972,
+        "second_get": 1.0644063529998675,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "before": {
+        "startup": 9.272466483000244,
+        "first_get": 332.53204926800026,
+        "second_get": 1.274936436999269,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "client": [
+        {
+          "headers": 49.354826998000135,
+          "transfer": 0.0022229549999792653,
+          "decode": 0.18284192300006907,
+          "bytes": 4505682
+        },
+        {
+          "headers": 1.0240947309998774,
+          "transfer": 0.002497257999948488,
+          "decode": 0.037138931000299635,
+          "bytes": 4505682
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 26,
+        "open": 27,
+        "confirmed": 35,
+        "admin": {
+          "startup": 7.7696514120002576,
+          "first_get": 49.54063040999972,
+          "second_get": 1.0644063529998675,
+          "players": 1000,
+          "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+        },
+        "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+        "bytes": 248053760,
+        "report": "27d824182964756306c7648789b14158d8168780dd8c27c49aa3f47090d028d5",
+        "previous": "b8224df22427e3715ab5e2a49e7d1282dc70c72f7a38ca16721de77db0a4a57d",
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 6.712309603570952,
+      "delta_percent": -85.10199828285633
+    },
+    {
+      "week": 39,
+      "saved": 215,
+      "confirmed": 52,
+      "original_bytes": 373587968,
+      "original_sha": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+      "same_sqlite": true,
+      "database": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+      "size": 373587968,
+      "state": {
+        "head": "gen2-saved-0bf07a6fbd4151ef9332c2cd04b78680",
+        "root": "e479db50522276231e00032539dfc70eed11c097e709488bd4e3f0c2c5116d96",
+        "checkpoint": "e17f7a2b3f4bd87215bc64b3559a09a5fca583a3ff1a7492e6dc8a5a22e94299",
+        "tour": "3cf2ebec512f2b472e661fa93c651d2952618591ee6a4a7aa3cc1ceeec08cf61",
+        "ranking": "ce5d95d51d5c51c470973c399de3f020dac1008ae490ab931d6ba6154633542c",
+        "players": "39f9e1c3b6ee859aa368418aed2f29c5d073fc579327b5a6f0420382e013e904",
+        "lifecycle": "65c1b7afd0a932083263e9b13b67b18fe2ef56550aa486dcba68e506c2eecb7d",
+        "health": "bb959f528b019f94a12dfc55d840bf0661327f05028ea7e78e9a864163459d70",
+        "turn_pro": "9055797ff89bf945ab061ad604739a35c61d3d3ab31be0bc57095944b2234f9f"
+      },
+      "admin": {
+        "startup": 8.021127553000042,
+        "first_get": 72.77716288200008,
+        "second_get": 1.3301017359999605,
+        "players": 1000,
+        "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+      },
+      "before": {
+        "startup": 9.525295491999714,
+        "first_get": 536.212927558,
+        "second_get": 1.5997741230003157,
+        "players": 1000,
+        "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+      },
+      "client": [
+        {
+          "headers": 72.7291303990005,
+          "transfer": 0.0031490759993175743,
+          "decode": 0.04394998699990538,
+          "bytes": 5565332
+        },
+        {
+          "headers": 1.11615473799975,
+          "transfer": 0.002925256000708032,
+          "decode": 0.21030041099947994,
+          "bytes": 5565332
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 39,
+        "open": 40,
+        "confirmed": 52,
+        "admin": {
+          "startup": 8.021127553000042,
+          "first_get": 72.77716288200008,
+          "second_get": 1.3301017359999605,
+          "players": 1000,
+          "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+        },
+        "database": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+        "bytes": 373587968,
+        "report": "5223341a43e4222a2109c783976a98c976e910229bf1dfeec8134194060c49ae",
+        "previous": "8dbaa2b4f9484cb91f868e5ddc7c762fee4a5220d8b051cfd8edfabcb202190e",
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 7.367873469145926,
+      "delta_percent": -86.42756279423568
+    },
+    {
+      "week": 52,
+      "saved": 288,
+      "confirmed": 69,
+      "original_bytes": 498270208,
+      "original_sha": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+      "same_sqlite": true,
+      "database": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+      "size": 498270208,
+      "state": {
+        "head": "gen2-saved-0600b780af235a0385b8f8e5fd240183",
+        "root": "83afe73cb54b1078421987e361baf16a0f2080ed66b595aae62b4da8d5c90a76",
+        "checkpoint": "30fbc86b10d077b451aa41182a0ab5c73e64d1586400b9d171e2236ccafe95c1",
+        "tour": "a34378d871cd8b7dc0d23040028e551da909c411ce68b7d99e5d4effe4aed561",
+        "ranking": "200202bc8287397590a7d0525a436011d26babdb3466d5fd9294d141849180ba",
+        "players": "65f7d2a3b477cb97312d6cc5457ea295c73e47fd92807778ba529e6dfe9188fa",
+        "lifecycle": "f651a63d9f223f1b5468830aa67fbfc619513883e30c4f08313b7478e8a95f22",
+        "health": "ea544473c0d6e6b7318babe99076b89fa09029d4f2f2f7316dcc3faed12b52f1",
+        "turn_pro": "b936b473f232f484e96966557ce9f96defbd7b07f8f05801b874dff04a120ae7"
+      },
+      "admin": {
+        "startup": 8.022180107000167,
+        "first_get": 95.31233564000013,
+        "second_get": 1.2726448359999267,
+        "players": 1000,
+        "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+      },
+      "before": {
+        "startup": 9.525449775999732,
+        "first_get": 705.1308505180004,
+        "second_get": 1.4730102299999999,
+        "players": 1000,
+        "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+      },
+      "client": [
+        {
+          "headers": 95.07975054000053,
+          "transfer": 0.003661480999653577,
+          "decode": 0.22794227299982595,
+          "bytes": 6370293
+        },
+        {
+          "headers": 1.2166305999999167,
+          "transfer": 0.003971015000388434,
+          "decode": 0.05136985999979515,
+          "bytes": 6370293
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 52,
+        "open": 53,
+        "confirmed": 69,
+        "admin": {
+          "startup": 8.022180107000167,
+          "first_get": 95.31233564000013,
+          "second_get": 1.2726448359999267,
+          "players": 1000,
+          "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+        },
+        "database": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+        "bytes": 498270208,
+        "report": "e7b3adf2b4c5f3af091a8bd115e37fa3b5aedf05cad240cec8d7b1ce0f155348",
+        "previous": "dabefa922ff3b59d4e9a7b8e3617892b114518d50493b0a14e421fc969fe9ca0",
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 7.398106926907321,
+      "delta_percent": -86.48302856555175
+    },
+    {
+      "week": 60,
+      "saved": 331,
+      "confirmed": 79,
+      "original_bytes": 573505536,
+      "original_sha": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "same_sqlite": true,
+      "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "size": 573505536,
+      "state": {
+        "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+        "root": "6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb",
+        "checkpoint": "00b34c899131bac909eaa1e8cc650769d9116bd825383d61570b792a94d9974c",
+        "tour": "2c3b308750c587a61dfe935b291e66e4eaabd032de88203847fa1b2978cec8ff",
+        "ranking": "6a9b2704dfbf769abc0955c13cca092592f9899c1b9ac6ad57c9f2bb2aaaa236",
+        "players": "207d7f28c4abe08b67c6f45b200d735d4cf2de650ad7c870fef7bdf371ee5e7d",
+        "lifecycle": "310e40964568f68c4d99fea3f5c71a7e505a2fa473332518aef0c55cf1d14465",
+        "health": "460cb5db9935b9baff4684622fa3f0b321deda0e706ccf46cf560a4e34618874",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "admin": {
+        "startup": 8.022766000999582,
+        "first_get": 108.6734924930006,
+        "second_get": 1.4561932159995195,
+        "players": 1000,
+        "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+      },
+      "before": {
+        "startup": 9.52309431499998,
+        "first_get": 812.4037584750004,
+        "second_get": 1.8193859279999742,
+        "players": 1000,
+        "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+      },
+      "client": [
+        {
+          "headers": 108.60963259300024,
+          "transfer": 0.003469049999694107,
+          "decode": 0.05955845400058024,
+          "bytes": 6884957
+        },
+        {
+          "headers": 1.2049623399998382,
+          "transfer": 0.00357187999998132,
+          "decode": 0.24698231100046542,
+          "bytes": 6884957
+        }
+      ],
+      "sealed_boundary": {
+        "completed": 60,
+        "open": 61,
+        "confirmed": 79,
+        "admin": {
+          "startup": 8.022766000999582,
+          "first_get": 108.6734924930006,
+          "second_get": 1.4561932159995195,
+          "players": 1000,
+          "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+        },
+        "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+        "bytes": 573505536,
+        "report": "8b478a5b289c29f70c7c2bac7b92145c32ab70a89d959b753cc080010c0e9599",
+        "previous": "7baba2d8ce5dea3c7235ee1c31b25767caa4fdd1ef2f9b1d1169140bf2f2a9d7",
+        "original": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+        "ids": "1313ef662e3107855262412569980a44c4b93a08a63b24f145f4986d45b32f2e"
+      },
+      "ratio_old_to_new": 7.475638629423136,
+      "delta_percent": -86.62321642910706
+    }
+  ],
+  "finals": {
+    "schema": "v5_finals_prerequisites.v1",
+    "calendar": {
+      "packages": "a4937b64897990487217d5e64659bc37dfdfc4a87523d2e65d6972b02e795001",
+      "source": "6fd7dbefd8716c6d0f853d146bf3a385dee2606037d5fc26562d89e5a399f126",
+      "id": "FAX-ACCEPT-WT-080",
+      "category": "PLATINUM",
+      "week": 61,
+      "main": 32,
+      "qualification": 24,
+      "overrides": {
+        "acceptance_ordinal": 80,
+        "pre_alpha_release_fixture": true
+      },
+      "has_finals": false
+    },
+    "open_week": 61,
+    "season_count": 50,
+    "diagnostic_projection": {
+      "what_if_only": true,
+      "plan": "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b",
+      "cutoff_week": 60,
+      "publication": "1ea3c13ad2a93a17493e7f13f08cbcce14a0d0a414934238d2717cffb1e3ce68",
+      "transition": "v5-transition-w59",
+      "cutoff_closing_notice": false,
+      "roster": 918,
+      "confirmed": 79,
+      "excluded_late": [
+        "FAX-ACCEPT-WT-079"
+      ],
+      "eligible_awards": 3432,
+      "eligible_points": 772243,
+      "race": "80a17aa1b617931022fbf56aa2eef76b8026de06d850264e98680fc4280e3b89",
+      "eligibility": "8285e9b3ee8ec1f2279c92428aeb30cfeb42ef32ffc4038bde6514aa81a00205",
+      "field": "34d2c7b39d986ebdbd094be0b004d7ad1065106c88aab9e985a60dc4d8149df2",
+      "qualification": [
+        {
+          "seed": 1,
+          "race_rank": 1,
+          "points": 31720,
+          "source": "direct_entry",
+          "direct": [
+            "FAX-ACCEPT-WT-004"
+          ]
+        },
+        {
+          "seed": 2,
+          "race_rank": 2,
+          "points": 28790,
+          "source": "direct_entry",
+          "direct": [
+            "FAX-ACCEPT-WT-003"
+          ]
+        },
+        {
+          "seed": 3,
+          "race_rank": 3,
+          "points": 25400,
+          "source": "race",
+          "direct": []
+        },
+        {
+          "seed": 4,
+          "race_rank": 4,
+          "points": 24760,
+          "source": "race",
+          "direct": []
+        },
+        {
+          "seed": 5,
+          "race_rank": 5,
+          "points": 18130,
+          "source": "race",
+          "direct": []
+        },
+        {
+          "seed": 6,
+          "race_rank": 6,
+          "points": 17820,
+          "source": "race",
+          "direct": []
+        },
+        {
+          "seed": 7,
+          "race_rank": 7,
+          "points": 17410,
+          "source": "race",
+          "direct": []
+        },
+        {
+          "seed": 8,
+          "race_rank": 8,
+          "points": 14730,
+          "source": "race",
+          "direct": []
+        }
+      ],
+      "next_race_ranks": [
+        9,
+        10,
+        11
+      ]
+    },
+    "finals_played": false,
+    "season_transition": false,
+    "approved_field": false,
+    "official_race_frozen": false,
+    "expected_rejections": {
+      "next-slot": "Resolve the simultaneous W61 opening Entry operations first",
+      "season-transition": "Resolve the simultaneous W61 opening Entry operations first"
+    },
+    "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+    "same_database_sha256": true
+  },
+  "semantics": "The loaded marker selects week boundaries. Validate the entire played event and source, result and awards on every cold projection. Only independent replay checks all historical transitions. The what-if Race is not admission or a publication.",
+  "pre_replay_archive": {
+    "id": 16736826166,
+    "name": "phase4-before-replay-w60",
+    "size_in_bytes": 362581,
+    "url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166",
+    "archive_download_url": "https://api.github.com/repos/Jasmetk0/squash-tour-beta/actions/artifacts/16736826166/zip",
+    "expired": false,
+    "created_at": "2026-12-14T09:44:53Z",
+    "expires_at": "2027-01-13T09:44:52Z",
+    "updated_at": "2026-12-14T09:44:53Z",
+    "digest": "sha256:89708034de44809bfa82624f826a13948649dd8be823c18c9787f5d44f3f2eb9",
+    "workflow_run": {
+      "id": 49240997012,
+      "repository_id": 1195215286,
+      "head_repository_id": 1195215286,
+      "head_branch": "diagnostic/phase4-v5-cold-20261214",
+      "head_sha": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a"
+    }
+  },
+  "replay": {
+    "revisions": 330,
+    "steps": 722,
+    "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+    "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+    "anchor": "not-used"
+  },
+  "replay_seconds": 2350.693066189,
+  "archive_diff": [
+    {
+      "week": 3,
+      "changed": []
+    },
+    {
+      "week": 4,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 5,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 6,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 7,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 8,
+      "changed": [
+        "players"
+      ]
+    },
+    {
+      "week": 9,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 10,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 11,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 12,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    },
+    {
+      "week": 13,
+      "changed": [
+        "rallies",
+        "players"
+      ]
+    }
+  ],
+  "same_input_paired": {
+    "input": "4d068128848eeeb487a88cb207d2ff1a161e9f4d4ac41a89c545a33be3126cd8",
+    "through": 13,
+    "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+    "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+    "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+    "verified": [
+      "week",
+      "population",
+      "entry",
+      "revision_ids",
+      "draws",
+      "matches",
+      "slots",
+      "results",
+      "rallies",
+      "slot_hash",
+      "opportunities",
+      "opportunity_hash",
+      "new_pros",
+      "new_state"
+    ]
+  },
+  "gates": [
+    {
+      "name": "Reopen and replay every command from migration using Python",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 41
+    },
+    {
+      "name": "Audit the last completed segment if a later check failed",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 42
+    },
+    {
+      "name": "Require every measured boundary and the independent Finals checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 43
+    },
+    {
+      "name": "Strict cross-input regression against the earlier partial W2 ID archive",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 44
+    },
+    {
+      "name": "Enforce the original 120 second Admin GET deadline independently of replay",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 45
+    },
+    {
+      "name": "Verify source and tracked files",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 46
+    },
+    {
+      "name": "Keep only calendar verification reports",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 47
+    }
+  ],
+  "deadline_observations": [
+    {
+      "through": 5,
+      "request": "cold",
+      "seconds": 12.01235029299994,
+      "over_120": false
+    },
+    {
+      "through": 5,
+      "request": "warm",
+      "seconds": 1.0376448949999713,
+      "over_120": false
+    },
+    {
+      "through": 13,
+      "request": "cold",
+      "seconds": 28.031094587000098,
+      "over_120": false
+    },
+    {
+      "through": 13,
+      "request": "warm",
+      "seconds": 0.9196901420000358,
+      "over_120": false
+    },
+    {
+      "through": 26,
+      "request": "cold",
+      "seconds": 49.54017549699984,
+      "over_120": false
+    },
+    {
+      "through": 26,
+      "request": "warm",
+      "seconds": 1.0639768720002394,
+      "over_120": false
+    },
+    {
+      "through": 39,
+      "request": "cold",
+      "seconds": 72.77662225299991,
+      "over_120": false
+    },
+    {
+      "through": 39,
+      "request": "warm",
+      "seconds": 1.3296661180002047,
+      "over_120": false
+    },
+    {
+      "through": 52,
+      "request": "cold",
+      "seconds": 95.3117286380002,
+      "over_120": false
+    },
+    {
+      "through": 52,
+      "request": "warm",
+      "seconds": 1.2722228449993054,
+      "over_120": false
+    },
+    {
+      "through": 60,
+      "request": "cold",
+      "seconds": 108.67300350300047,
+      "over_120": false
+    },
+    {
+      "through": 60,
+      "request": "warm",
+      "seconds": 1.4557563389998904,
+      "over_120": false
+    }
+  ],
+  "workflow_conclusion": "failure",
+  "final_verification": {
+    "workflow_sha": "80d4346c26a13f8f23de5e61d86542871421dd9c",
+    "run": 49264658608,
+    "job": 151567147194,
+    "matching_reports": 22,
+    "verified_command_count": 722
+  }
+}

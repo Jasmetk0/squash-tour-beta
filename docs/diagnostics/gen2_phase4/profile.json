@@ -1,0 +1,93 @@
+{
+  "input": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+  "baseline": {
+    "sha": "7efc722438d7ffe5859673d848d8d44d46d7877f",
+    "run": 49238798709,
+    "job": 151480021258,
+    "untraced": {
+      "trace": false,
+      "startup": 9.019782162000013,
+      "cold": 15.718740490000016,
+      "warm": 0.6421411229999876,
+      "view": "39d8efbec23cb70f6ad6e4c9a10e8954752eb3ad2814aa9b5c5edddcbb511f9f",
+      "editions": 2,
+      "players": 1000
+    },
+    "server_boot": {
+      "store": 0.0005078070000195112,
+      "runtime": 5.076998282999966,
+      "serialize": 0.00002234100003306594
+    },
+    "cold_inclusive_seconds": {
+      "render": 0.02413280000001805,
+      "live": 0.08598018399999319,
+      "directories": 0.00019509300000208896,
+      "blobs": 0.22109868499995855,
+      "event-incl-blob": 10.452507286999946,
+      "completed": 0.22442084799996564,
+      "project": 4.148642590000009,
+      "refresh": 15.065755968000019,
+      "contributions": 0.0006871119999800612,
+      "combine": 0.001229504999969322,
+      "serialize": 0.16537832899996374
+    },
+    "calls": {
+      "render": 1,
+      "live": 1,
+      "directories": 2,
+      "blobs": 12,
+      "event-incl-blob": 8,
+      "completed": 1,
+      "project": 2,
+      "refresh": 1,
+      "contributions": 2,
+      "combine": 1
+    },
+    "after_test": "success"
+  },
+  "serial_prototype": {
+    "sha": "edd2eefcf348ec1ddc7354c5ae34352f50bf84c8",
+    "run": 49239926537,
+    "job": 151483717031,
+    "untraced": {
+      "trace": false,
+      "startup": 9.522214248000012,
+      "cold": 8.860966908999956,
+      "warm": 0.6561623730000292,
+      "view": "39d8efbec23cb70f6ad6e4c9a10e8954752eb3ad2814aa9b5c5edddcbb511f9f",
+      "editions": 2,
+      "players": 1000
+    },
+    "server_boot": {
+      "store": 0.0005618920000074468,
+      "runtime": 5.278624546999993,
+      "serialize": 0.00004649699997116841
+    },
+    "cold_inclusive_seconds": {
+      "render": 0.026224404999993567,
+      "live": 0.09117832999999109,
+      "directories": 0.00020172699998965982,
+      "blobs": 0.2228267609999648,
+      "event-incl-blob": 4.358757443999991,
+      "completed": 0.11625248500001817,
+      "project": 3.4856165100000567,
+      "refresh": 8.159752646999948,
+      "contributions": 0.0007670119999829694,
+      "combine": 0.001391646000001856,
+      "serialize": 0.1832631739999897
+    },
+    "calls": {
+      "render": 1,
+      "live": 1,
+      "directories": 2,
+      "blobs": 12,
+      "event-incl-blob": 8,
+      "completed": 1,
+      "project": 2,
+      "refresh": 1,
+      "contributions": 2,
+      "combine": 1
+    },
+    "after_test": "failed probing optional /sys/fs/cgroup/cpu.max"
+  }
+}

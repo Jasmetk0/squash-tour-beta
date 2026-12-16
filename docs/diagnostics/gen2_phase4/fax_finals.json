@@ -1,0 +1,125 @@
+{
+  "scope": "internal, fictional FAX, no sporting writes",
+  "base": "91a0d79e3863424b7a30bc9ca1b4381595c98148",
+  "history": {
+    "run": 49181250025,
+    "job": 151294422772,
+    "through": 60,
+    "open": 61,
+    "workflow_conclusion": "failure",
+    "replay": {
+      "revisions": 330,
+      "steps": 722,
+      "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+      "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "anchor": "not-used"
+    },
+    "confirmed_count": 79
+  },
+  "source": {
+    "run": 49238767615,
+    "job": 151479921264,
+    "sha": "37810fc7c981f22cf6fcca538b9a1299ad3793b5",
+    "artifact": 16627639243,
+    "sha256": "da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c",
+    "calendar": {
+      "packages": "a4937b64897990487217d5e64659bc37dfdfc4a87523d2e65d6972b02e795001",
+      "source": "6fd7dbefd8716c6d0f853d146bf3a385dee2606037d5fc26562d89e5a399f126",
+      "id": "FAX-ACCEPT-WT-080",
+      "category": "PLATINUM",
+      "week": 61,
+      "main": 32,
+      "qualification": 24,
+      "overrides": {
+        "acceptance_ordinal": 80,
+        "pre_alpha_release_fixture": true
+      },
+      "has_finals": false
+    }
+  },
+  "earlier_smoke": {
+    "run": 49239181159,
+    "job": 151481273877,
+    "sha": "812c1547b393e9f0c18af29cfd347604afad5370",
+    "passed": 4,
+    "projection": {
+      "what_if_only": true,
+      "plan": "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b",
+      "cutoff_week": 2,
+      "publication": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+      "transition": "transition-1",
+      "roster": 881,
+      "confirmed": 2,
+      "excluded_late": [],
+      "eligible_awards": 88,
+      "eligible_points": 19613,
+      "race": "9218b765aba831ea961e2690b3bb2220ac95de693e35d5458ac519787047ee2a",
+      "eligibility": "8285e9b3ee8ec1f2279c92428aeb30cfeb42ef32ffc4038bde6514aa81a00205"
+    }
+  },
+  "pair": {
+    "run": 49240192486,
+    "job": 151484565861,
+    "sha": "99c5861857fefa9e418c5c12cafdc078f8a50ac7",
+    "source_pr": 2084,
+    "source_sha": "93cf1df39367698039c2abce27f6866e83771097",
+    "fixture_blob": "b003aa8fc15319e1ed892c7e413e44c3ba2c68d5",
+    "evidence": {
+      "before_run_only": true,
+      "saved": false,
+      "actual_public_notice": false,
+      "original": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+      "with_finals": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "earlier_event_hashes_changed": 79,
+      "regular_schedules_retained": 75,
+      "old_position_80": "FAX-ACCEPT-WT-080",
+      "new_position_80": "FAX-ACCEPT-WT-FINALS",
+      "new_event": "b5edac4e2483ac1e7171d20d4a1cac165b56be1e618b858e36808819c5347e50",
+      "planned_notice": 60,
+      "play": 61
+    }
+  },
+  "runner": {
+    "sha": "1ab777a2e61b44580a5a49258520166bc48a7fc7",
+    "command": "python -u tools/gen2_fax_finals.py --through 60",
+    "requires": [
+      "fax-verification/seed.db",
+      "fax-verification/migrated.db",
+      "fax-verification/weeks.json"
+    ],
+    "purpose": "Validate an independently reproduced v5 snapshot and derive a what-if field without writing it",
+    "checks": {
+      "run": 49239912488,
+      "job": 151483671610,
+      "passed": 6,
+      "scope": "W2 migration and separate synthetic qualification/replacement unit control",
+      "w2_projection": {
+        "what_if_only": true,
+        "plan": "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b",
+        "cutoff_week": 2,
+        "publication": "b3ff69369db9b2a381e3989b3aeaddc5f169ceb9a874e68f15afd2f484f5802c",
+        "transition": "transition-1",
+        "cutoff_closing_notice": false,
+        "roster": 881,
+        "confirmed": 2,
+        "excluded_late": [],
+        "eligible_awards": 88,
+        "eligible_points": 19613,
+        "race": "9218b765aba831ea961e2690b3bb2220ac95de693e35d5458ac519787047ee2a",
+        "eligibility": "8285e9b3ee8ec1f2279c92428aeb30cfeb42ef32ffc4038bde6514aa81a00205"
+      },
+      "negative_relabel": {
+        "original": "a4937b64897990487217d5e64659bc37dfdfc4a87523d2e65d6972b02e795001",
+        "detached": "9c92b54f6d2b16f7825e85071976295bf32dde66dc7679dd22d728414d9c231c"
+      }
+    }
+  },
+  "finals_played": false,
+  "season_transition": false,
+  "blockers": [
+    "Saved position 080 is a Platinum Q24 / Main32 fixture",
+    "No Saved Finals configuration or authentic W60 notice in the reviewed v5 flow",
+    "The #2084 Finals specimen changes the original calendar and all earlier source fingerprints",
+    "The real Main-only selection, adoption and S2 proof require a distinct history"
+  ]
+}

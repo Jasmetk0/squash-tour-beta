@@ -1,0 +1,398 @@
+{
+  "run": 49401605041,
+  "job": 152052637433,
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "174781d2baf9b674802393a8b3c27f4b661f887f",
+  "order": "ABBA",
+  "fixture": "Saved v2, W6x2, 8 players, seed 231 in Tour helper, deterministic diagnostic persistence IDs",
+  "measurements": "Total includes process start and waits. CPU and IO are sums of child phase samples. RSS is max child high-water mark by run, KiB. Per-request timings end at response headers. Process read_bytes/write_bytes are Linux IO counters. rchar and wchar include logical traffic.",
+  "proofs": {
+    "lineage": true,
+    "ids": true,
+    "nodes": true,
+    "revisions": true,
+    "db_size": true,
+    "scenario_post": true,
+    "scenario_requests_except_inspect": false,
+    "restore_post": true,
+    "restore_requests_except_inspect": false,
+    "restart_post": true,
+    "restart_requests_except_inspect": false,
+    "scenario_named_non_inspect": true,
+    "restore_named_non_inspect": true,
+    "restart_named_non_inspect": true
+  },
+  "stats": {
+    "total": {
+      "values": [340.753415025, 328.461978174, 335.91922728399993, 360.0060311540001],
+      "a": 350.37972308950003,
+      "b": 332.190602729,
+      "pct": -5.191259414248089
+    },
+    "scenario": {
+      "values": [261.60181, 247.816, 252.39434, 273.75388],
+      "a": 267.677845,
+      "b": 250.10517,
+      "pct": -6.564859710373118
+    },
+    "restore": {
+      "values": [53.23645, 54.61866, 56.28831, 58.55312],
+      "a": 55.894785,
+      "b": 55.453485,
+      "pct": -0.7895190937759189
+    },
+    "restart": {
+      "values": [9.41604, 9.56478, 10.1464, 10.35574],
+      "a": 9.88589,
+      "b": 9.85559,
+      "pct": -0.3064974423142523
+    },
+    "cpu": {
+      "values": [321.0175, 310.11942999999997, 317.10202000000004, 340.92977],
+      "a": 330.973635,
+      "b": 313.610725,
+      "pct": -5.246010003183486
+    },
+    "rss": {
+      "values": [1186372, 1133304, 1157776, 1152368],
+      "a": 1169370,
+      "b": 1145540,
+      "pct": -2.037849440296912
+    },
+    "read_bytes": {
+      "values": [634880, 0, 0, 0],
+      "a": 317440,
+      "b": 0,
+      "pct": -100
+    },
+    "write_bytes": {
+      "values": [470933504, 470900736, 471203840, 470519808],
+      "a": 470726656,
+      "b": 471052288,
+      "pct": 0.06917645216165536
+    },
+    "rchar": {
+      "values": [5857680489, 5857678982, 5857786062, 5857778666],
+      "a": 5857729577.5,
+      "b": 5857732522,
+      "pct": 0.00005026691589366051
+    },
+    "wchar": {
+      "values": [510987811, 510990350, 510586790, 510586790],
+      "a": 510787300.5,
+      "b": 510788570,
+      "pct": 0.0002485378941013824
+    },
+    "inspect_count": {
+      "values": [107, 107, 107, 107],
+      "a": 107,
+      "b": 107,
+      "pct": 0
+    },
+    "inspect": {
+      "values": [90.0007, 84.106, 83.8291, 94.6544],
+      "a": 92.32755,
+      "b": 83.96754999999999,
+      "pct": -9.054718770291222
+    },
+    "preview": {
+      "values": [22.953, 21.5835, 21.9531, 24.6101],
+      "a": 23.78155,
+      "b": 21.7683,
+      "pct": -8.46559622900946
+    },
+    "execute": {
+      "values": [56.7284, 54.1569, 54.2426, 59.4573],
+      "a": 58.09285,
+      "b": 54.19975,
+      "pct": -6.701513181054118
+    },
+    "save": {
+      "values": [44.894, 43.0227, 44.3217, 46.3936],
+      "a": 45.6438,
+      "b": 43.672200000000004,
+      "pct": -4.319535183310757
+    }
+  },
+  "samples": [
+    {
+      "scenario": {
+        "rows": {
+          "other": [40, 22.3995, 22.4245, 0, 6291456, 96915807, 8539699],
+          "preview": [42, 22.953, 22.9795, 0, 49152, 541376814, 374429],
+          "save": [32, 44.894, 44.8297, 0, 26095616, 917943538, 37118932],
+          "inspect": [107, 90.0007, 90.1143, 0, 53248, 1773393947, 16124824],
+          "execute": [45, 56.7284, 55.5683, 0, 363499520, 1375051752, 363591000],
+          "comparison": [20, 22.1677, 22.1954, 0, 16384, 590686721, 154580]
+        },
+        "usage": [261.60181, 258.93512, 634880, 400465920, 5296304233, 429572097],
+        "rss_kib": 1186372,
+        "peak_sampled": {
+          ".sqlite": 40697856,
+          ".sqlite-journal": 512,
+          ".sqlite-wal": 24934272,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 64,
+        "submitted": "42070eb2ea254e56c8e71b18226e70d00f07c78af701a7a8ed303acbc006662c"
+      },
+      "restore": {
+        "rows": {
+          "other": [4, 9.5592, 9.5467, 0, 0, 16690213, 681],
+          "restore": [1, 21.7953, 21.7286, 0, 27660288, 147126022, 37120031],
+          "inspect": [4, 6.1628, 6.1673, 0, 0, 117865673, 1169845],
+          "preview": [1, 1.0206, 1.0213, 0, 0, 29348036, 15957],
+          "execute": [2, 4.287, 4.1494, 0, 42516480, 127564024, 42525200],
+          "save": [1, 2.0158, 2.0179, 0, 290816, 58072943, 286086]
+        },
+        "usage": [53.23645, 52.83261, 0, 70467584, 530346822, 81117801],
+        "rss_kib": 1117340,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 5,
+        "submitted": "5b54701c5ab7d6572d43ce5ae3cc407d7c2c970f8b701d0fcc655bac866d9eb4"
+      },
+      "restart": {
+        "rows": {
+          "other": [2, 0.3275, 0.3279, 0, 0, 352357, 189],
+          "inspect": [1, 8.7278, 8.7573, 0, 0, 30245404, 297715]
+        },
+        "usage": [9.41604, 9.24977, 0, 0, 31029434, 297913],
+        "rss_kib": 794640,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 0,
+        "submitted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "total": {
+        "wall": 340.753415025,
+        "width": 6,
+        "revisions": 37,
+        "lineage": "eeb48dfbabfb43b99a2fc1b33b4b2a35a669537821cae932a27705c3fdf1992a",
+        "nodes": "726d812b14a275de2fd922b613835ec611fff16ea22c91e97e347fc444dafc6b",
+        "ids": "9ed77f07f3d7601eff34b6d54c20e868664b180efd3bd3e969b23fc7ff222015",
+        "db_size": 40697856
+      }
+    },
+    {
+      "scenario": {
+        "rows": {
+          "other": [16, 22.4, 22.4277, 0, 6332416, 96926426, 8576771],
+          "preview": [42, 21.5835, 21.6056, 0, 53248, 541377937, 376899],
+          "save": [32, 43.0227, 43.0086, 0, 26062848, 917943378, 37118935],
+          "inspect": [107, 84.106, 84.1729, 0, 53248, 1773393412, 16124836],
+          "execute": [45, 54.1569, 53.1064, 0, 363495424, 1375051527, 363591018],
+          "comparison": [20, 21.1174, 21.1394, 0, 16384, 590686621, 154583]
+        },
+        "usage": [247.816, 246.55054, 0, 400433152, 5296297470, 429574636],
+        "rss_kib": 1133304,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 64,
+        "submitted": "42070eb2ea254e56c8e71b18226e70d00f07c78af701a7a8ed303acbc006662c"
+      },
+      "restore": {
+        "rows": {
+          "other": [4, 9.9526, 9.9514, 0, 0, 16685903, 681],
+          "restore": [1, 22.4632, 22.4112, 0, 27660288, 147128489, 37120031],
+          "inspect": [4, 6.0004, 6.0109, 0, 0, 117865685, 1169845],
+          "preview": [1, 1.0489, 1.0502, 0, 0, 29348036, 15957],
+          "execute": [2, 4.5392, 4.4043, 0, 42516480, 127564024, 42525200],
+          "save": [1, 2.0851, 2.0864, 0, 290816, 58072943, 286086]
+        },
+        "usage": [54.61866, 54.25116, 0, 70467584, 530349351, 81117801],
+        "rss_kib": 1129368,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 5,
+        "submitted": "5b54701c5ab7d6572d43ce5ae3cc407d7c2c970f8b701d0fcc655bac866d9eb4"
+      },
+      "restart": {
+        "rows": {
+          "other": [3, 0.3615, 0.3622, 0, 0, 360454, 197],
+          "inspect": [1, 8.7922, 8.79, 0, 0, 30247931, 297715]
+        },
+        "usage": [9.56478, 9.31773, 0, 0, 31032161, 297913],
+        "rss_kib": 803948,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 0,
+        "submitted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "total": {
+        "wall": 328.461978174,
+        "width": 6,
+        "revisions": 37,
+        "lineage": "eeb48dfbabfb43b99a2fc1b33b4b2a35a669537821cae932a27705c3fdf1992a",
+        "nodes": "726d812b14a275de2fd922b613835ec611fff16ea22c91e97e347fc444dafc6b",
+        "ids": "9ed77f07f3d7601eff34b6d54c20e868664b180efd3bd3e969b23fc7ff222015",
+        "db_size": 40697856
+      }
+    },
+    {
+      "scenario": {
+        "rows": {
+          "other": [16, 24.0859, 24.1289, 0, 6332416, 96924467, 8572675],
+          "preview": [42, 21.9531, 21.9794, 0, 0, 541389494, 327854],
+          "save": [32, 44.3217, 44.3041, 0, 26071040, 917945156, 37114079],
+          "inspect": [107, 83.8291, 83.9471, 0, 0, 1773411434, 16076730],
+          "execute": [45, 54.2426, 53.266, 0, 364093440, 1375072075, 363495193],
+          "comparison": [20, 21.9146, 21.9455, 0, 0, 590691485, 139684]
+        },
+        "usage": [252.39434, 251.19295, 0, 400703488, 5296401360, 429171068],
+        "rss_kib": 1157776,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 64,
+        "submitted": "42070eb2ea254e56c8e71b18226e70d00f07c78af701a7a8ed303acbc006662c"
+      },
+      "restore": {
+        "rows": {
+          "other": [3, 9.9403, 9.944, 0, 0, 16677612, 681],
+          "restore": [1, 23.3143, 23.2771, 0, 27660288, 147128489, 37120031],
+          "inspect": [4, 6.4079, 6.4062, 0, 0, 117865685, 1169845],
+          "preview": [1, 1.1128, 1.114, 0, 0, 29348036, 15957],
+          "execute": [2, 4.6988, 4.5687, 0, 42516480, 127564024, 42525200],
+          "save": [1, 2.0736, 2.0772, 0, 290816, 58072943, 286086]
+        },
+        "usage": [56.28831, 55.99729, 0, 70467584, 530349152, 81117801],
+        "rss_kib": 1119096,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 5,
+        "submitted": "5b54701c5ab7d6572d43ce5ae3cc407d7c2c970f8b701d0fcc655bac866d9eb4"
+      },
+      "restart": {
+        "rows": {
+          "other": [3, 0.376, 0.3774, 0, 0, 358522, 189],
+          "inspect": [1, 9.3521, 9.3595, 0, 0, 30247201, 297715]
+        },
+        "usage": [10.1464, 9.91178, 0, 32768, 31035550, 297921],
+        "rss_kib": 804604,
+        "peak_sampled": {
+          ".sqlite": 40697856,
+          ".sqlite-wal": 0,
+          ".sqlite-shm": 32768
+        },
+        "profile": false,
+        "technical_ids": 0,
+        "submitted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "total": {
+        "wall": 335.91922728399993,
+        "width": 6,
+        "revisions": 37,
+        "lineage": "eeb48dfbabfb43b99a2fc1b33b4b2a35a669537821cae932a27705c3fdf1992a",
+        "nodes": "726d812b14a275de2fd922b613835ec611fff16ea22c91e97e347fc444dafc6b",
+        "ids": "9ed77f07f3d7601eff34b6d54c20e868664b180efd3bd3e969b23fc7ff222015",
+        "db_size": 40697856
+      }
+    },
+    {
+      "scenario": {
+        "rows": {
+          "other": [16, 23.5511, 23.5961, 0, 6295552, 96926426, 8543787],
+          "preview": [42, 24.6101, 24.6443, 0, 0, 541387024, 327854],
+          "save": [32, 46.3936, 46.3915, 0, 26038272, 917945153, 37114079],
+          "inspect": [107, 94.6544, 94.7913, 0, 0, 1773411422, 16076730],
+          "execute": [45, 59.4573, 58.4808, 0, 363442176, 1375072057, 363495193],
+          "comparison": [20, 23.796, 23.8237, 0, 0, 590691482, 139684]
+        },
+        "usage": [273.75388, 272.59005, 0, 400019456, 5296398821, 429171068],
+        "rss_kib": 1078820,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 64,
+        "submitted": "42070eb2ea254e56c8e71b18226e70d00f07c78af701a7a8ed303acbc006662c"
+      },
+      "restore": {
+        "rows": {
+          "other": [4, 10.4891, 10.4925, 0, 0, 16679835, 673],
+          "restore": [1, 24.1235, 24.098, 0, 27660288, 147126022, 37120031],
+          "inspect": [4, 6.824, 6.831, 0, 0, 117865673, 1169845],
+          "preview": [1, 1.1471, 1.1482, 0, 0, 29348036, 15957],
+          "execute": [2, 4.8998, 4.7504, 0, 42516480, 127564024, 42525200],
+          "save": [1, 2.1141, 2.1168, 0, 290816, 58072943, 286086]
+        },
+        "usage": [58.55312, 58.196, 0, 70467584, 530346822, 81117801],
+        "rss_kib": 1152368,
+        "peak_sampled": {
+          ".sqlite-wal": 24934272,
+          ".sqlite": 40697856,
+          ".sqlite-shm": 65536
+        },
+        "profile": false,
+        "technical_ids": 5,
+        "submitted": "5b54701c5ab7d6572d43ce5ae3cc407d7c2c970f8b701d0fcc655bac866d9eb4"
+      },
+      "restart": {
+        "rows": {
+          "other": [3, 0.3775, 0.3781, 0, 0, 364755, 189],
+          "inspect": [1, 9.5545, 9.5837, 0, 0, 30244674, 297715]
+        },
+        "usage": [10.35574, 10.14372, 0, 32768, 31033023, 297921],
+        "rss_kib": 804568,
+        "peak_sampled": {
+          ".sqlite": 40697856,
+          ".sqlite-wal": 0,
+          ".sqlite-shm": 32768
+        },
+        "profile": false,
+        "technical_ids": 0,
+        "submitted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "total": {
+        "wall": 360.0060311540001,
+        "width": 6,
+        "revisions": 37,
+        "lineage": "eeb48dfbabfb43b99a2fc1b33b4b2a35a669537821cae932a27705c3fdf1992a",
+        "nodes": "726d812b14a275de2fd922b613835ec611fff16ea22c91e97e347fc444dafc6b",
+        "ids": "9ed77f07f3d7601eff34b6d54c20e868664b180efd3bd3e969b23fc7ff222015",
+        "db_size": 40697856
+      }
+    }
+  ],
+  "columns": [
+    "calls",
+    "seconds to headers",
+    "cpu_s",
+    "read_bytes",
+    "write_bytes",
+    "rchar",
+    "wchar"
+  ],
+  "note": "Phase usage omits calls. Other includes readiness polling and unclassified requests. Lineage, node, technical ID and POST checks include the four actual runs. Runner noise and two runs per arm limit interpretation."
+}

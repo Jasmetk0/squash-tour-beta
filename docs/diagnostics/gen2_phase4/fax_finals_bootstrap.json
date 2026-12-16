@@ -1,0 +1,178 @@
+{
+  "format": "phase4_native_fax_finals_bootstrap.v1",
+  "scope": "Internal pre-start, separate new disposable native FAX Run. No real season or W61 acceptance.",
+  "base": "91a0d79e3863424b7a30bc9ca1b4381595c98148",
+  "plan_pr": 2084,
+  "plan_sha": "93cf1df39367698039c2abce27f6866e83771097",
+  "branch": "work/phase4-fax-finals-bootstrap-20261214",
+  "code": "5604dab4d9637df09f75165e9597c87d93d1015f",
+  "seed": 200001,
+  "inputs": {
+    "mode": "native_v87.v1",
+    "size": 1000,
+    "calendar_fingerprint_without_plan": "5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94",
+    "calendar_fingerprint_with_plan": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+    "plan_blob": "b003aa8fc15319e1ed892c7e413e44c3ba2c68d5",
+    "plan": {
+      "schema_version": "fax_reference_finals.v1",
+      "season": "2000/2001",
+      "finals_event_id": "FAX-ACCEPT-WT-FINALS",
+      "play_week": 61,
+      "format": "knockout",
+      "capacity": 8,
+      "host_country": "CZE",
+      "region": "EUROPE",
+      "cutoff_week": 60,
+      "race_best_n": 15,
+      "eligible_categories": [
+        "GOLD",
+        "PLATINUM"
+      ],
+      "direct_entry_event_ids": [
+        "FAX-ACCEPT-WT-003",
+        "FAX-ACCEPT-WT-004"
+      ],
+      "ranking_points_table": {
+        "champion": 1800,
+        "finalist": 1100,
+        "semifinal": 650,
+        "quarterfinal": 350
+      }
+    }
+  },
+  "earlier_trial": {
+    "run": 49241717475,
+    "job": 151489586675,
+    "sha": "6668c38ef3268435b4c546cba8ca63bbc4492919",
+    "outcome": "failure",
+    "reached": "Saved pre-start history",
+    "failure": "The diagnostic passed timing-bound Editions directly to plan_regular_entries. Corrected by verifying original source fingerprints with regular_entry_sources after timing adoption.",
+    "population": {
+      "schema_version": "fax_opening_population.v1",
+      "run_id": "run-dc31fe2bcaab4ea0a0ea6aa9491d6570",
+      "branch_id": "branch-53b2ef9f905044f78a8f3d2095268f54",
+      "saved_revision_id": "saved-revision-30c12a0b4ad94ed5899373a4744627b7",
+      "world_source_fingerprint": "e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c",
+      "calendar_source_fingerprint": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+      "initial_world_fingerprint": "3dcbb64f5c00bacfc572bca2fff83e2e0c832121ff6cab77e0188327d64ab8c4",
+      "player_count": 1000,
+      "opening_professional_count": 885,
+      "ready_for_long_acceptance": false,
+      "preview": "9f180ae8db02ffe4afc5a6fc3fe0f02a388df65c0684d0306e222fde23ce7d34",
+      "rejected_stale_inputs": 2
+    },
+    "reopened": {
+      "verified_saved": "saved-revision-30c12a0b4ad94ed5899373a4744627b7",
+      "players": 1000,
+      "packages": "760c9d18a3954d43c905d9befa9d9364462539e7ef2a8eac42a2b01bb8b5212a",
+      "schedule": "d92673835dbf3cdb1ad6d561fd8408a2e2ed1ed0dc9c322deb326cc951abed85",
+      "events": 80,
+      "regular_schedules": 75,
+      "notices": 0,
+      "planned_finals_week": 61,
+      "finals_announced": false,
+      "race_frozen": false,
+      "field_confirmed": false,
+      "issues": [
+        "FAX_PRESTART_EVIDENCE_REQUIRED",
+        "FAX_FINALS_PLANNED",
+        "FAX_FINALS_MAIN_ONLY_UNSUPPORTED",
+        "FAX_ACCEPTANCE_LOWER_TOURS_ABSTRACT"
+      ],
+      "ready_for_long_acceptance": false
+    },
+    "history": {
+      "saved_revision_id": "saved-revision-277705280630410e838b88da920fc13d",
+      "ranked": 883,
+      "application_count": 4131,
+      "receipt": "4f538564aa10cc8ec1be244c4ae810ac69efcf6e792837afec8b84f193c5270e"
+    }
+  },
+  "excluded": [
+    {
+      "role": "Main-only schedule",
+      "pr": 2089,
+      "sha": "0851a2407ee50b101ee6daf1fa0944df79518362"
+    },
+    {
+      "role": "Saved Race and field for Main-only Draw",
+      "pr": 2091,
+      "sha": "23a072ccc8824de6a987d22a8c7e63386c4ec619"
+    }
+  ],
+  "release_approved": false,
+  "full_season_accepted": false,
+  "includes_sqlite": false,
+  "final_trial": {
+    "run": 49242092057,
+    "job": 151490831500,
+    "outcome": "success",
+    "calendar_and_schedule_tests": 16,
+    "artifact": {
+      "id": 16730017396,
+      "digest": "sha256:b687284ca1715122cf23e985fb5f54ffd77b9823208e664ce82859ec8b1f580d"
+    },
+    "receipts": {
+      "population": {
+        "schema_version": "fax_opening_population.v1",
+        "run_id": "run-7daeed6cdcf74a37873e513e977bd7e3",
+        "branch_id": "branch-33ee5357ef6d4764bae03ce2e5fc044c",
+        "saved_revision_id": "saved-revision-2f855c3bf8984e1fa3d31b2a6a309c68",
+        "world_source_fingerprint": "e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c",
+        "calendar_source_fingerprint": "8e34ba0142a04cae97f702fab5d3da8dd0ffa1cbd092094bba153672678fbb51",
+        "initial_world_fingerprint": "9b7feccdf88431b7e1bff8aa452d0ad5471be5202ca407a0776d50f9e610c758",
+        "player_count": 1000,
+        "opening_professional_count": 874,
+        "ready_for_long_acceptance": false,
+        "preview": "9f180ae8db02ffe4afc5a6fc3fe0f02a388df65c0684d0306e222fde23ce7d34",
+        "rejected_stale_inputs": 2
+      },
+      "reopened": {
+        "verified_saved": "saved-revision-2f855c3bf8984e1fa3d31b2a6a309c68",
+        "players": 1000,
+        "packages": "3fa62a94d76c0a48903c139990da0a2677276df4009f589260f0f44555b92335",
+        "schedule": "d92673835dbf3cdb1ad6d561fd8408a2e2ed1ed0dc9c322deb326cc951abed85",
+        "events": 80,
+        "regular_schedules": 75,
+        "notices": 0,
+        "planned_finals_week": 61,
+        "finals_announced": false,
+        "race_frozen": false,
+        "field_confirmed": false,
+        "issues": [
+          "FAX_PRESTART_EVIDENCE_REQUIRED",
+          "FAX_FINALS_PLANNED",
+          "FAX_FINALS_MAIN_ONLY_UNSUPPORTED",
+          "FAX_ACCEPTANCE_LOWER_TOURS_ABSTRACT"
+        ],
+        "ready_for_long_acceptance": false
+      },
+      "history": {
+        "saved_revision_id": "saved-revision-57621573b99943c99ef8c43f5d58acca",
+        "ranked": 870,
+        "application_count": 4111,
+        "receipt": "6e12ff4adef4b0e3c7a93ec93c6f5b9a55e8ce53873329bbe9f19f7cac58693b"
+      },
+      "reopened_history": {
+        "verified_saved": "saved-revision-57621573b99943c99ef8c43f5d58acca",
+        "players": 1000,
+        "packages": "06746f24f62f7cc3c5175e6654fe54df5a8f52b7ede6402e00f6a64d4a26c35f",
+        "schedule": "d92673835dbf3cdb1ad6d561fd8408a2e2ed1ed0dc9c322deb326cc951abed85",
+        "events": 80,
+        "regular_schedules": 75,
+        "notices": 11,
+        "planned_finals_week": 61,
+        "finals_announced": false,
+        "race_frozen": false,
+        "field_confirmed": false,
+        "issues": [
+          "FAX_PRESTART_EVIDENCE_REQUIRED",
+          "FAX_FINALS_PLANNED",
+          "FAX_FINALS_MAIN_ONLY_UNSUPPORTED",
+          "FAX_ACCEPTANCE_LOWER_TOURS_ABSTRACT"
+        ],
+        "ready_for_long_acceptance": false
+      }
+    }
+  }
+}

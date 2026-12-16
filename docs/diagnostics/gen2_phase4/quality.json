@@ -1,0 +1,519 @@
+{
+  "run": 49257759474,
+  "job": 151543655751,
+  "sha": "8f98a9a74b237c9fe203c01cf1b5862317e24adc",
+  "pr_rows": [
+    {
+      "number": "2169",
+      "sha": "245c026515fb572f66d2b77018112fc2c1b8b01d",
+      "merged": false,
+      "draft": true,
+      "state": "unstable",
+      "counts": {
+        "success": 32,
+        "skipped": 43,
+        "failure": 1
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151501458273,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151500412404,
+          "failure"
+        ]
+      ]
+    },
+    {
+      "number": "2171",
+      "sha": "2047d7b91530b10b4ef10f92072ae915ba5bf60c",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 91,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151242207344,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151241602255,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2174",
+      "sha": "6c25b8b53279f75753b8b87efe826b9e59451675",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 77,
+        "skipped": 29,
+        "cancelled": 2
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151241409249,
+          "success"
+        ],
+        [
+          "Four real Editions / two overlapping weeks / saved SQLite / actual rankings",
+          151240819555,
+          "cancelled"
+        ],
+        [
+          "Two genuine simultaneous Editions each side of Signed Season / HTTP SQLite",
+          151240819427,
+          "cancelled"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151240802907,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2178",
+      "sha": "eec38a03a5da7c6d764979cfd44bcfb3007477e9",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 10,
+        "skipped": 6
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151260799039,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151260310407,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2179",
+      "sha": "2e894eb5c949fa9db20ac05cc29c8393f2fc035f",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 16,
+        "skipped": 6
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151261631958,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151261269222,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2182",
+      "sha": "b6e33a6ac5d0a6085847bcee2ed360119f617e1c",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 11,
+        "skipped": 7
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151275624017,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151275315467,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2183",
+      "sha": "d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3",
+      "merged": false,
+      "draft": false,
+      "state": "clean",
+      "counts": {
+        "success": 29,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151276568833,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151276232002,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2184",
+      "sha": "5c8df0689457e68bb11fd31630ee317cb44bfb07",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
+        "success": 18,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151481705769,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2185",
+      "sha": "a98b396b29dc716fcf044d4eeb2d149cd28a0911",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
+        "success": 19,
+        "skipped": 4
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151489358256,
+          "success"
+        ],
+        [
+          "CodeScene Code Health Review (buuk)",
+          151488577256,
+          "success"
+        ]
+      ]
+    },
+    {
+      "number": "2186",
+      "sha": "a2ff8f68107c52fb036cb67bc71837eea31b5c0f",
+      "merged": false,
+      "draft": true,
+      "state": "clean",
+      "counts": {
+        "success": 16,
+        "skipped": 24
+      },
+      "quality": [
+        [
+          "SonarCloud Code Analysis",
+          151488399000,
+          "success"
+        ]
+      ]
+    }
+  ],
+  "buuk": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "at_utc": "2026-12-14T09:46:46Z",
+  "codescene2169": {
+    "check": 151500412404,
+    "columns": [
+      "file",
+      "rules",
+      "health",
+      "example_category",
+      "example_method"
+    ],
+    "rows": [
+      [
+        "fax_native_opening.py",
+        "4 rules",
+        "6.75",
+        "Complex+Method",
+        "saved_opening_draw"
+      ],
+      [
+        "fax_first_live_qualification.py",
+        "4 rules",
+        "6.90",
+        "Complex+Method",
+        "_choices"
+      ],
+      [
+        "fax_opening_service.py",
+        "4 rules",
+        "7.22",
+        "Complex+Method",
+        "FaxOpeningService._check_history"
+      ],
+      [
+        "automatic_entry_validation.py",
+        "4 rules",
+        "7.62",
+        "Complex+Method",
+        "stage_audit"
+      ],
+      [
+        "fax_live_entry_draw.py",
+        "4 rules",
+        "7.82",
+        "Complex+Method",
+        "_opening_receipt"
+      ],
+      [
+        "fax_opening_history.py",
+        "4 rules",
+        "7.88",
+        "Complex+Method",
+        "generate_history"
+      ],
+      [
+        "prestart_entry.py",
+        "4 rules",
+        "7.91",
+        "Complex+Method",
+        "OfficialPublication._require_consistent_rows"
+      ],
+      [
+        "fax_opening_draw.py",
+        "4 rules",
+        "7.91",
+        "Complex+Method",
+        "_applications"
+      ],
+      [
+        "pre_alpha_fax_reference_opening.py",
+        "3 rules",
+        "8.03",
+        "Complex+Method",
+        "_require_test_packages"
+      ],
+      [
+        "test_fax_opening_competition.py",
+        "4 rules",
+        "8.09",
+        "Complex+Method",
+        "_verify_prestart"
+      ],
+      [
+        "prestart_entry_timing.py",
+        "4 rules",
+        "8.16",
+        "Complex+Method",
+        "_checked_binding"
+      ],
+      [
+        "fax_opening_review.py",
+        "5 rules",
+        "8.28",
+        "Complex+Method",
+        "_following_sources"
+      ],
+      [
+        "fax_reference_entry_schedule.py",
+        "3 rules",
+        "8.28",
+        "Complex+Method",
+        "plan_regular_entries"
+      ],
+      [
+        "native_entry_validation.py",
+        "3 rules",
+        "8.28",
+        "Complex+Conditional",
+        "require_active_professional"
+      ],
+      [
+        "opening_main.py",
+        "3 rules",
+        "8.28",
+        "Complex+Method",
+        "OpeningMainTiming.resolve"
+      ],
+      [
+        "test_fax_native_following.py",
+        "4 rules",
+        "8.38",
+        "Complex+Method",
+        "_verified_publication"
+      ],
+      [
+        "fax_opening_main_review.py",
+        "3 rules",
+        "8.42",
+        "Complex+Method",
+        "_reviewed_yw36"
+      ],
+      [
+        "fax_checkpoint_probe.py",
+        "4 rules",
+        "8.55",
+        "Complex+Method",
+        "_continue"
+      ],
+      [
+        "fax_opening_play.py",
+        "3 rules",
+        "8.82",
+        "Complex+Method",
+        "_match_log"
+      ],
+      [
+        "test_fax_native_eight_main.py",
+        "3 rules",
+        "8.82",
+        "Complex+Method",
+        "_verify_publications"
+      ],
+      [
+        "fax_opening_week.py",
+        "3 rules",
+        "8.82",
+        "Complex+Method",
+        "_saved_cut"
+      ],
+      [
+        "saved_draw.py",
+        "3 rules",
+        "8.82",
+        "Complex+Method",
+        "_require_clean_review"
+      ],
+      [
+        "admin_fax_opening.py",
+        "3 rules",
+        "8.82",
+        "Code+Duplication",
+        ""
+      ],
+      [
+        "prestart_draw.py",
+        "3 rules",
+        "9.10",
+        "Complex+Method",
+        "verify_saved_participation"
+      ],
+      [
+        "fax_opening_population.py",
+        "3 rules",
+        "9.10",
+        "Complex+Method",
+        "_reviewed_packages"
+      ],
+      [
+        "test_fax_native_opening.py",
+        "3 rules",
+        "9.12",
+        "Complex+Method",
+        "test_fax_native_opening"
+      ],
+      [
+        "prestart_turn_pro.py",
+        "1 rule",
+        "9.24",
+        "Complex+Conditional",
+        "PrestartTurnPro._require_effective_week"
+      ],
+      [
+        "prestart_participation.py",
+        "2 rules",
+        "9.39",
+        "Complex+Conditional",
+        "PrestartParticipation._require_ownership"
+      ],
+      [
+        "test_automatic_prestart_validation.py",
+        "2 rules",
+        "9.39",
+        "Complex+Method",
+        "test_complete_frozen_slot_validation"
+      ],
+      [
+        "test_prestart_entry.py",
+        "1 rule",
+        "9.69",
+        "Excess+Number+of+Function+Arguments",
+        "examples"
+      ],
+      [
+        "prestart_history.py",
+        "1 rule",
+        "9.69",
+        "Complex+Method",
+        "_read_original_record"
+      ],
+      [
+        "test_fax_native_eleven_notice.py",
+        "1 rule",
+        "9.69",
+        "Excess+Number+of+Function+Arguments",
+        "_joint"
+      ]
+    ]
+  },
+  "fast_ci": [
+    {
+      "pr": 2169,
+      "run": 49244960045,
+      "job": 151516927066,
+      "passed": 5258,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2184,
+      "run": 49239056771,
+      "job": 151496562666,
+      "passed": 5106,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2185,
+      "run": 49241417227,
+      "job": 151504818288,
+      "passed": 5121,
+      "skipped": 5,
+      "overlap": 0
+    },
+    {
+      "pr": 2186,
+      "run": 49241092627,
+      "job": 151504033988,
+      "passed": 5105,
+      "skipped": 5,
+      "overlap": 0
+    }
+  ],
+  "last_check": {
+    "workflow_sha": "80d4346c26a13f8f23de5e61d86542871421dd9c",
+    "run": 49264658608,
+    "job": 151567147194,
+    "matching_reports": 22,
+    "verified_command_count": 722
+  },
+  "last_check_utc": "2026-12-14T10:25:11Z"
+}

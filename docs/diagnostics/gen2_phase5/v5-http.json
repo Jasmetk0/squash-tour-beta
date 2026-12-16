@@ -1,0 +1,936 @@
+{
+  "sha": "3e136124d762d6ef31f34d6d596bf95d3a9c7079",
+  "id": 49293055072,
+  "job": 151665202352,
+  "conclusion": "success",
+  "reports": {
+    "admin-get-05-cold.json": {
+      "through": 5,
+      "request": "cold",
+      "seconds": 12.255638395999995,
+      "over_120": false
+    },
+    "admin-get-05-warm.json": {
+      "through": 5,
+      "request": "warm",
+      "seconds": 1.0321739020000678,
+      "over_120": false
+    },
+    "admin-get-13-cold.json": {
+      "through": 13,
+      "request": "cold",
+      "seconds": 28.4506767580001,
+      "over_120": false
+    },
+    "admin-get-13-warm.json": {
+      "through": 13,
+      "request": "warm",
+      "seconds": 0.8852748679996694,
+      "over_120": false
+    },
+    "admin-get-26-cold.json": {
+      "through": 26,
+      "request": "cold",
+      "seconds": 50.473449541000264,
+      "over_120": false
+    },
+    "admin-get-26-warm.json": {
+      "through": 26,
+      "request": "warm",
+      "seconds": 0.9858878439999899,
+      "over_120": false
+    },
+    "admin-get-39-cold.json": {
+      "through": 39,
+      "request": "cold",
+      "seconds": 75.12196747800044,
+      "over_120": false
+    },
+    "admin-get-39-warm.json": {
+      "through": 39,
+      "request": "warm",
+      "seconds": 1.286246957000003,
+      "over_120": false
+    },
+    "admin-get-52-cold.json": {
+      "through": 52,
+      "request": "cold",
+      "seconds": 98.59831812899938,
+      "over_120": false
+    },
+    "admin-get-52-warm.json": {
+      "through": 52,
+      "request": "warm",
+      "seconds": 1.1471199790003084,
+      "over_120": false
+    },
+    "admin-get-60-cold.json": {
+      "through": 60,
+      "request": "cold",
+      "seconds": 110.62398242000017,
+      "over_120": false
+    },
+    "admin-get-60-warm.json": {
+      "through": 60,
+      "request": "warm",
+      "seconds": 1.357194038999296,
+      "over_120": false
+    },
+    "compare-05.json": {
+      "week": 5,
+      "saved": 23,
+      "confirmed": 7,
+      "original_bytes": 50286592,
+      "original_sha": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "same_sqlite": true,
+      "database": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "size": 50286592,
+      "state": {
+        "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+        "root": "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a",
+        "checkpoint": "f7fc94f0432e2c6d99c3c693d4740efebf17681003921be8b4fae50801fe18fd",
+        "tour": "991b726fd9012c7f21c29af6de63befab9a3741cb88f956d194e4dcaf9776493",
+        "ranking": "591faf8c2639ed423783b567de8a8fb995955589f9c77f5e228b23875ad64ef5",
+        "players": "cd47a1ca17ef414b948f69b9031ef693b4b5c193c63547a00a65ffc196f57f6b",
+        "lifecycle": "c0be564c68255ae21568532951243ed2abfac917f2f5c688aa02d05c7decc129",
+        "health": "946952b500e575f26448936d5b561f12e148ffc9679b7f214a4972b67692ec45",
+        "turn_pro": "5196b61f4eaf84d0ddc9a34d6214651d2d74bc40ee8cc52b243b0bacad17332a"
+      },
+      "admin": {
+        "startup": 7.5185307110000394,
+        "first_get": 12.256163227000002,
+        "second_get": 1.0325740679999171,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      },
+      "before": {
+        "startup": 9.022079860000076,
+        "first_get": 60.641267116999984,
+        "second_get": 1.1212921250000818,
+        "players": 1000,
+        "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38"
+      }
+    },
+    "compare-13.json": {
+      "week": 13,
+      "saved": 69,
+      "confirmed": 18,
+      "original_bytes": 127733760,
+      "original_sha": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "same_sqlite": true,
+      "database": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "size": 127733760,
+      "state": {
+        "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+        "root": "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe",
+        "checkpoint": "282c0723cec0d9d2aae9820f3bbf804624b2d308c15f2f9d6c387193a9556fba",
+        "tour": "34ad3b0f08f4fbc07db066a3defe9d1c24dfebdf84b117ecf442eeeddcb19601",
+        "ranking": "34b3e5b7475c222f50ac1fe4663d4ca076720ba9d7446ac12bc36ecd4da9b5cb",
+        "players": "f5ef4d62f5f3992e401f0ab5acc362a47115c89f226bba52c7db7c754bfb184a",
+        "lifecycle": "ff4304432e4a77c6c997ce13093ae440d5bd888a18bcbbe4f0901f7dc688dbea",
+        "health": "1423d1cdb052efa8c838fd8ee3ee73ecdb31343a5bdc14f3d5a064e1440f5d72",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "admin": {
+        "startup": 7.2693665390002025,
+        "first_get": 28.451083833999746,
+        "second_get": 0.8856694850001077,
+        "players": 1000,
+        "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+      },
+      "before": {
+        "startup": 9.274563168999975,
+        "first_get": 178.38136778199987,
+        "second_get": 1.1044731739998497,
+        "players": 1000,
+        "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30"
+      }
+    },
+    "compare-26.json": {
+      "week": 26,
+      "saved": 142,
+      "confirmed": 35,
+      "original_bytes": 248053760,
+      "original_sha": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "same_sqlite": true,
+      "database": "35b124f13130afd3b2d5cc4da8f6e32786d032d933e052fae577fe6f27cade7a",
+      "size": 248053760,
+      "state": {
+        "head": "gen2-saved-2bd47ad7a614504e8dda0daca8123071",
+        "root": "cfc13816f818f6df3a0a6452ce6a7a424030d97621fd719b8a06bc802c106f9c",
+        "checkpoint": "44dcfe7085b85f01c4e3968df8f34d68ba30f2821cbe5c2e0a6518cc4accc486",
+        "tour": "93809852562cee22777503e801e44af8963ca086867ae19feee7656ce939e684",
+        "ranking": "a6149af4239adb52b97b2cca2622f5ecdcba9913543880200322944c16bcf81a",
+        "players": "f0b210f8c542aff3b15817d158939d56b38bb2d1092e02720f0130e73350bde0",
+        "lifecycle": "ce35dc74910375074f66d02d9c2518889d8a0f34641feb330fe5cb0452b29c3b",
+        "health": "edd8f4efb9182c7bf953efa537f9051f2b589db199b3ad8d398d05fd710b900b",
+        "turn_pro": "43c2311b49b264da9ef46673bc66bdba30a4a5892b90b99060a7049b866fca28"
+      },
+      "admin": {
+        "startup": 7.267671357999916,
+        "first_get": 50.47390935500016,
+        "second_get": 0.9862365529997987,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      },
+      "before": {
+        "startup": 9.272466483000244,
+        "first_get": 332.53204926800026,
+        "second_get": 1.274936436999269,
+        "players": 1000,
+        "view": "8daa58d461ad648043146cdbb038512aad3547c1aee0b1ded6a23e5061028427"
+      }
+    },
+    "compare-39.json": {
+      "week": 39,
+      "saved": 215,
+      "confirmed": 52,
+      "original_bytes": 373587968,
+      "original_sha": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+      "same_sqlite": true,
+      "database": "8ea764c22f92c71a258d822fd117bb8dc9b958d54cd6d4d1800a51924859b409",
+      "size": 373587968,
+      "state": {
+        "head": "gen2-saved-0bf07a6fbd4151ef9332c2cd04b78680",
+        "root": "e479db50522276231e00032539dfc70eed11c097e709488bd4e3f0c2c5116d96",
+        "checkpoint": "e17f7a2b3f4bd87215bc64b3559a09a5fca583a3ff1a7492e6dc8a5a22e94299",
+        "tour": "3cf2ebec512f2b472e661fa93c651d2952618591ee6a4a7aa3cc1ceeec08cf61",
+        "ranking": "ce5d95d51d5c51c470973c399de3f020dac1008ae490ab931d6ba6154633542c",
+        "players": "39f9e1c3b6ee859aa368418aed2f29c5d073fc579327b5a6f0420382e013e904",
+        "lifecycle": "65c1b7afd0a932083263e9b13b67b18fe2ef56550aa486dcba68e506c2eecb7d",
+        "health": "bb959f528b019f94a12dfc55d840bf0661327f05028ea7e78e9a864163459d70",
+        "turn_pro": "9055797ff89bf945ab061ad604739a35c61d3d3ab31be0bc57095944b2234f9f"
+      },
+      "admin": {
+        "startup": 7.268742827999631,
+        "first_get": 75.12235904200043,
+        "second_get": 1.286658790999354,
+        "players": 1000,
+        "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+      },
+      "before": {
+        "startup": 9.525295491999714,
+        "first_get": 536.212927558,
+        "second_get": 1.5997741230003157,
+        "players": 1000,
+        "view": "5ae1e256635d9ca822d7de798177baa13504791014a4f91c39a766b04bace00e"
+      }
+    },
+    "compare-52.json": {
+      "week": 52,
+      "saved": 288,
+      "confirmed": 69,
+      "original_bytes": 498270208,
+      "original_sha": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+      "same_sqlite": true,
+      "database": "ca4e88bd313c7357881fcf63ab97539492bc4d4c2f5166f5e9a40d5a344b89be",
+      "size": 498270208,
+      "state": {
+        "head": "gen2-saved-0600b780af235a0385b8f8e5fd240183",
+        "root": "83afe73cb54b1078421987e361baf16a0f2080ed66b595aae62b4da8d5c90a76",
+        "checkpoint": "30fbc86b10d077b451aa41182a0ab5c73e64d1586400b9d171e2236ccafe95c1",
+        "tour": "a34378d871cd8b7dc0d23040028e551da909c411ce68b7d99e5d4effe4aed561",
+        "ranking": "200202bc8287397590a7d0525a436011d26babdb3466d5fd9294d141849180ba",
+        "players": "65f7d2a3b477cb97312d6cc5457ea295c73e47fd92807778ba529e6dfe9188fa",
+        "lifecycle": "f651a63d9f223f1b5468830aa67fbfc619513883e30c4f08313b7478e8a95f22",
+        "health": "ea544473c0d6e6b7318babe99076b89fa09029d4f2f2f7316dcc3faed12b52f1",
+        "turn_pro": "b936b473f232f484e96966557ce9f96defbd7b07f8f05801b874dff04a120ae7"
+      },
+      "admin": {
+        "startup": 7.2672492990004685,
+        "first_get": 98.5989260339993,
+        "second_get": 1.1474834200007535,
+        "players": 1000,
+        "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+      },
+      "before": {
+        "startup": 9.525449775999732,
+        "first_get": 705.1308505180004,
+        "second_get": 1.4730102299999999,
+        "players": 1000,
+        "view": "842cf4e8114fac94bd1cbe7996a6f80bcb44010888c44022dade7485d1f20b90"
+      }
+    },
+    "compare-60.json": {
+      "week": 60,
+      "saved": 331,
+      "confirmed": 79,
+      "original_bytes": 573505536,
+      "original_sha": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "same_sqlite": true,
+      "database": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "size": 573505536,
+      "state": {
+        "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+        "root": "6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb",
+        "checkpoint": "00b34c899131bac909eaa1e8cc650769d9116bd825383d61570b792a94d9974c",
+        "tour": "2c3b308750c587a61dfe935b291e66e4eaabd032de88203847fa1b2978cec8ff",
+        "ranking": "6a9b2704dfbf769abc0955c13cca092592f9899c1b9ac6ad57c9f2bb2aaaa236",
+        "players": "207d7f28c4abe08b67c6f45b200d735d4cf2de650ad7c870fef7bdf371ee5e7d",
+        "lifecycle": "310e40964568f68c4d99fea3f5c71a7e505a2fa473332518aef0c55cf1d14465",
+        "health": "460cb5db9935b9baff4684622fa3f0b321deda0e706ccf46cf560a4e34618874",
+        "turn_pro": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "admin": {
+        "startup": 7.2688710919992445,
+        "first_get": 110.62434134600062,
+        "second_get": 1.357589929999449,
+        "players": 1000,
+        "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+      },
+      "before": {
+        "startup": 9.52309431499998,
+        "first_get": 812.4037584750004,
+        "second_get": 1.8193859279999742,
+        "players": 1000,
+        "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1"
+      }
+    },
+    "interactive-05-1.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 1,
+      "admitted": 1,
+      "startup_s": 7.522423918999948,
+      "active": {
+        "headers": 0.6746543970000403,
+        "transfer": 0.00018925200004105136,
+        "seconds": 0.6748436490000813,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.198105046000023,
+      "active_again": {
+        "headers": 0.6350232230000756,
+        "transfer": 0.00020607699991614936,
+        "seconds": 0.6352292999999918,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 36.95636403699996,
+        "transfer": 0.0023233900000150243,
+        "seconds": 36.95868742699997,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.8403816170000482,
+        "transfer": 0.00062696399993456,
+        "seconds": 0.8410085809999828,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "active_after": {
+        "headers": 0.6592479509999976,
+        "transfer": 0.00016856100000950391,
+        "seconds": 0.6594165120000071,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 1127632,
+      "peak_concurrent_readers": 0,
+      "readers_spawned": 0,
+      "child_count": 1,
+      "tree_cpu_s": 46.84000000000002,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-05-2.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 2,
+      "admitted": 2,
+      "startup_s": 7.51760686700004,
+      "active": {
+        "headers": 0.6869316529999878,
+        "transfer": 0.00007522200007770152,
+        "seconds": 0.6870068750000655,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.205485422000038,
+      "active_again": {
+        "headers": 0.661733914000024,
+        "transfer": 0.00007043499999781488,
+        "seconds": 0.6618043490000218,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 20.798291133999896,
+        "transfer": 0.002355428000100801,
+        "seconds": 20.800646561999997,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.819914381999979,
+        "transfer": 0.0008318590000726545,
+        "seconds": 0.8207462410000517,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "active_after": {
+        "headers": 0.6355474410000852,
+        "transfer": 0.00008322399992266583,
+        "seconds": 0.6356306650000079,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 1732848,
+      "peak_concurrent_readers": 2,
+      "readers_spawned": 2,
+      "child_count": 4,
+      "tree_cpu_s": 47.339999999999996,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-05-4.json": {
+      "week": 5,
+      "bytes": 50286592,
+      "source": "6462ac2cf4e93809a065cead45a65ffe32368bbed35d81d026f4a0ed81f5f6e0",
+      "head": "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59",
+      "confirmed": 7,
+      "cpu_affinity": 4,
+      "admitted": 4,
+      "startup_s": 7.519437582000023,
+      "active": {
+        "headers": 0.6478216519999478,
+        "transfer": 0.00032451300000957417,
+        "seconds": 0.6481461649999574,
+        "bytes": 123679,
+        "status": 200
+      },
+      "time_to_active_s": 8.168464757000038,
+      "active_again": {
+        "headers": 0.6142959200000178,
+        "transfer": 0.0000712559999556106,
+        "seconds": 0.6143671759999734,
+        "bytes": 123679,
+        "status": 200
+      },
+      "action": "resolve-live-entry",
+      "preview_s": 2.0639407209999945,
+      "catalog": {
+        "headers": 0.03274374800002988,
+        "transfer": 0.00006270299991228967,
+        "seconds": 0.03280645099994217,
+        "bytes": 948,
+        "status": 200
+      },
+      "detail": {
+        "headers": 8.58536695700002,
+        "transfer": 0.00009486099997957353,
+        "seconds": 8.585461817999999,
+        "bytes": 20589,
+        "status": 200
+      },
+      "detail_again": {
+        "headers": 0.001223474999960672,
+        "transfer": 0.00005118599995057593,
+        "seconds": 0.001274660999911248,
+        "bytes": 20589,
+        "status": 200
+      },
+      "during_full": {
+        "headers": 1.27713751400006,
+        "transfer": 0.00015012299991212785,
+        "seconds": 1.2772876369999722,
+        "bytes": 123679,
+        "status": 200
+      },
+      "full": {
+        "headers": 11.948610970000004,
+        "transfer": 0.00243489700005739,
+        "seconds": 11.951045867000062,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "second_full": {
+        "headers": 11.985021815000096,
+        "transfer": 0.0025337189999845577,
+        "seconds": 11.98755553400008,
+        "bytes": 2210522,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.8446729510000068,
+        "transfer": 0.0008031600000322214,
+        "seconds": 0.845476111000039,
+        "bytes": 2209928,
+        "status": 200
+      },
+      "view": "6529a5c71ff09b2a8566337d34d7e8f54aaeb403a3306c29ef5c69531b7bdf38",
+      "contribution": {
+        "headers": 0.002412894000030974,
+        "transfer": 0.00005364000003282854,
+        "seconds": 0.0024665340000638025,
+        "bytes": 1020,
+        "status": 200
+      },
+      "active_after": {
+        "headers": 0.6518687200000386,
+        "transfer": 0.00010942400001567876,
+        "seconds": 0.6519781440000543,
+        "bytes": 123679,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 3081880,
+      "peak_concurrent_readers": 4,
+      "readers_spawned": 4,
+      "child_count": 6,
+      "tree_cpu_s": 62.309999999999995,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-13-4.json": {
+      "week": 13,
+      "bytes": 127733760,
+      "source": "95bdeddde954f7a6b60d6c098366303f524e8567cb4f26d4f3429ba3d933922f",
+      "head": "gen2-saved-df219a66099644f4a0f7a16af075d26a",
+      "confirmed": 18,
+      "cpu_affinity": 4,
+      "admitted": 4,
+      "startup_s": 7.519731280000087,
+      "active": {
+        "headers": 0.6509331350002867,
+        "transfer": 0.00012930299999425188,
+        "seconds": 0.651062438000281,
+        "bytes": 123699,
+        "status": 200
+      },
+      "time_to_active_s": 8.171653435999815,
+      "active_again": {
+        "headers": 0.5872967569998764,
+        "transfer": 0.00011804600035247859,
+        "seconds": 0.5874148030002289,
+        "bytes": 123699,
+        "status": 200
+      },
+      "action": "resolve-live-entry",
+      "preview_s": 2.176380918000177,
+      "catalog": {
+        "headers": 0.03207855599976028,
+        "transfer": 0.00006976299982852652,
+        "seconds": 0.03214831899958881,
+        "bytes": 949,
+        "status": 200
+      },
+      "detail": {
+        "headers": 8.902103217999866,
+        "transfer": 0.00009334900005342206,
+        "seconds": 8.902196566999919,
+        "bytes": 20589,
+        "status": 200
+      },
+      "detail_again": {
+        "headers": 0.001558018999730848,
+        "transfer": 0.0000719570002729597,
+        "seconds": 0.0016299760000038077,
+        "bytes": 20589,
+        "status": 200
+      },
+      "during_full": {
+        "headers": 1.4520642020002015,
+        "transfer": 0.00018025800000032177,
+        "seconds": 1.4522444600002018,
+        "bytes": 123699,
+        "status": 200
+      },
+      "full": {
+        "headers": 28.81670275400029,
+        "transfer": 0.6452855429997726,
+        "seconds": 29.46198829700006,
+        "bytes": 3124923,
+        "status": 200
+      },
+      "second_full": {
+        "headers": 28.808163085999695,
+        "transfer": 0.02400487000022622,
+        "seconds": 28.83216795599992,
+        "bytes": 3124923,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 0.8669098589998612,
+        "transfer": 0.0009289919998991536,
+        "seconds": 0.8678388509997603,
+        "bytes": 3124329,
+        "status": 200
+      },
+      "view": "95762d29cf2f7f5492eab1b55500910dac83ec230adbd162c4e9338a86dd7b30",
+      "contribution": {
+        "headers": 0.0023814850001144805,
+        "transfer": 0.000058957999954145635,
+        "seconds": 0.002440443000068626,
+        "bytes": 1021,
+        "status": 200
+      },
+      "active_after": {
+        "headers": 0.6138036290003583,
+        "transfer": 0.00010697899961087387,
+        "seconds": 0.6139106079999692,
+        "bytes": 123699,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 3442088,
+      "peak_concurrent_readers": 4,
+      "readers_spawned": 4,
+      "child_count": 6,
+      "tree_cpu_s": 120.31,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "interactive-60-4.json": {
+      "week": 60,
+      "bytes": 573505536,
+      "source": "6e0ccbc6420eeee0545b088107d521ddeb5554f322b703abc96cd5cc17603cae",
+      "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+      "confirmed": 79,
+      "cpu_affinity": 4,
+      "admitted": 4,
+      "startup_s": 7.268401450000056,
+      "active": {
+        "headers": 0.5975982489999296,
+        "transfer": 0.00011250799980189186,
+        "seconds": 0.5977107569997315,
+        "bytes": 120915,
+        "status": 200
+      },
+      "time_to_active_s": 7.866952428999866,
+      "active_again": {
+        "headers": 0.5741329110005609,
+        "transfer": 0.00011612299931584857,
+        "seconds": 0.5742490339998767,
+        "bytes": 120915,
+        "status": 200
+      },
+      "action": "blocked",
+      "preview_s": 0.5554322489997503,
+      "catalog": {
+        "headers": 0.033369768000738986,
+        "transfer": 0.00007126599939510925,
+        "seconds": 0.033441034000134096,
+        "bytes": 949,
+        "status": 200
+      },
+      "detail": {
+        "headers": 8.563502141999379,
+        "transfer": 0.00008042900026339339,
+        "seconds": 8.563582570999642,
+        "bytes": 20589,
+        "status": 200
+      },
+      "detail_again": {
+        "headers": 0.0015650900004402502,
+        "transfer": 0.000057155999456881545,
+        "seconds": 0.0016222459998971317,
+        "bytes": 20589,
+        "status": 200
+      },
+      "during_full": {
+        "headers": 1.0952107290004278,
+        "transfer": 0.00015996799993445165,
+        "seconds": 1.0953706970003623,
+        "bytes": 120915,
+        "status": 200
+      },
+      "full": {
+        "headers": 110.63599537800019,
+        "transfer": 0.6551906730001065,
+        "seconds": 111.2911860510003,
+        "bytes": 6885551,
+        "status": 200
+      },
+      "second_full": {
+        "headers": 110.62876249199962,
+        "transfer": 0.01632117000008293,
+        "seconds": 110.6450836619997,
+        "bytes": 6885551,
+        "status": 200
+      },
+      "legacy_warm": {
+        "headers": 1.0954119380003249,
+        "transfer": 0.0042875239996647,
+        "seconds": 1.0996994619999896,
+        "bytes": 6884957,
+        "status": 200
+      },
+      "view": "bb6043adc72d69f0b56e6b24a2a55ec989b40e9988140b16543fcc299b0306f1",
+      "contribution": {
+        "headers": 0.002649183999892557,
+        "transfer": 0.00004596799954015296,
+        "seconds": 0.00269515199943271,
+        "bytes": 1021,
+        "status": 200
+      },
+      "active_after": {
+        "headers": 0.558474658000705,
+        "transfer": 0.00007434999952238286,
+        "seconds": 0.5585490080002273,
+        "bytes": 120915,
+        "status": 200
+      },
+      "checks": [],
+      "tree_peak_rss_kib": 3672724,
+      "peak_concurrent_readers": 4,
+      "readers_spawned": 4,
+      "child_count": 6,
+      "tree_cpu_s": 441.57,
+      "remaining_children": 0,
+      "passed": true
+    },
+    "wire-05.json": [
+      {
+        "headers": 12.238755225999967,
+        "transfer": 0.0011019060000307945,
+        "decode": 0.015486153999972885,
+        "bytes": 2209928
+      },
+      {
+        "headers": 0.8227461599999515,
+        "transfer": 0.0006742140000142172,
+        "decode": 0.20855119600003036,
+        "bytes": 2209928
+      }
+    ],
+    "wire-13.json": [
+      {
+        "headers": 28.42824048600005,
+        "transfer": 0.0010158929999306565,
+        "decode": 0.0211204130000624,
+        "bytes": 3124329
+      },
+      {
+        "headers": 0.8578915609996329,
+        "transfer": 0.0009243660001629905,
+        "decode": 0.026257700999849476,
+        "bytes": 3124329
+      }
+    ],
+    "wire-26.json": [
+      {
+        "headers": 50.25493118300028,
+        "transfer": 0.001383047999752307,
+        "decode": 0.21685199900002772,
+        "bytes": 4505682
+      },
+      {
+        "headers": 0.953600644999824,
+        "transfer": 0.0014550350001627521,
+        "decode": 0.030639957999937906,
+        "bytes": 4505682
+      }
+    ],
+    "wire-39.json": [
+      {
+        "headers": 75.08331669600011,
+        "transfer": 0.0016036480001275777,
+        "decode": 0.03673049200006062,
+        "bytes": 5565332
+      },
+      {
+        "headers": 1.0483814809995238,
+        "transfer": 0.0014455430000452907,
+        "decode": 0.23623018099988258,
+        "bytes": 5565332
+      }
+    ],
+    "wire-52.json": [
+      {
+        "headers": 98.35971404700012,
+        "transfer": 0.0018506549995436217,
+        "decode": 0.23647746599999664,
+        "bytes": 6370293
+      },
+      {
+        "headers": 1.101606814000661,
+        "transfer": 0.0021024389998274273,
+        "decode": 0.04321232099937333,
+        "bytes": 6370293
+      }
+    ],
+    "wire-60.json": [
+      {
+        "headers": 110.57149314100025,
+        "transfer": 0.002117590999660024,
+        "decode": 0.050096149000637524,
+        "bytes": 6884957
+      },
+      {
+        "headers": 1.1033707280003,
+        "transfer": 0.002173063999180158,
+        "decode": 0.2514219270005924,
+        "bytes": 6884957
+      }
+    ]
+  },
+  "artifacts": [
+    [
+      "16753049068",
+      "47fa7acf1e55ff205e3b23ea1bcc29ade8e39d27b639831a2805115586d25711"
+    ]
+  ],
+  "buuk": "e8fb488147ea606d6083334c53c3f381c972e970",
+  "play": "16753049068 [58, 13, {}, \"6121e4e03adef59f132b3c713636e7d60593975ca3eb5bc5b87ede0e846e7adb\"]",
+  "driver": "96a32369b056bb4a0153f1366cfa914774990e3a",
+  "source": "1d1b07a27c4f72f5b48faa7dcd1bec251d1fc73a",
+  "run": 49274888249,
+  "sourceJob": 151602353985,
+  "guardedPr": "d409f68a1e9d6c643e99f835cceca9809ab11adb",
+  "filesMatchingHead": [
+    [
+      "src/beta_engine/domain/tournaments/inspection_inputs.py",
+      true,
+      2826,
+      2826
+    ],
+    [
+      "src/beta_engine/experiment_gen2/edition_inspection.py",
+      true,
+      8950,
+      8950
+    ],
+    [
+      "src/beta_engine/experiment_gen2/inspection_workers.py",
+      true,
+      4227,
+      4227
+    ],
+    [
+      "src/beta_engine/experiment_gen2/inspection_budget.py",
+      true,
+      2629,
+      2629
+    ],
+    [
+      "src/beta_engine/domain/players/calendar_continuation_match.py",
+      true,
+      12366,
+      12366
+    ],
+    [
+      "src/beta_engine/domain/tournaments/native_canonical_knockout.py",
+      false,
+      15022,
+      15335
+    ],
+    [
+      "src/beta_engine/experiment_gen2/l5store.py",
+      true,
+      20508,
+      20508
+    ]
+  ],
+  "prototype": "a0f5331e3fecbe768b374985bc1ca7b22e75b41e",
+  "conditions": "Legacy full GET on its own process. v2 first active, repeat, Preview, requested page, detail, simultaneous active request and two full requests in a separate fresh process. V5 with ordinary Platinum 080. No season completion claim.",
+  "status": "pre-replay",
+  "final": {
+    "verificationSha": "d3a769f4d4a7234b58fc13684132d575059f38b8",
+    "verificationRun": 49300749713,
+    "verificationJob": 151692081646,
+    "artifact": {
+      "name": "phase5-full-restart-v5",
+      "id": 16759436264,
+      "digest": "sha256:9a1caebfaa6416813372f3dc71163e879407efd727273857472a8be6592aa86f",
+      "expired": false,
+      "bytes": 363596
+    },
+    "unchangedReports": 29,
+    "archive": [
+      {
+        "week": 3,
+        "changed": []
+      },
+      {
+        "week": 4,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 5,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 6,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 7,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 8,
+        "changed": [
+          "players"
+        ]
+      },
+      {
+        "week": 9,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 10,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 11,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 12,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      },
+      {
+        "week": 13,
+        "changed": [
+          "rallies",
+          "players"
+        ]
+      }
+    ],
+    "replay": {
+      "revisions": 330,
+      "steps": 722,
+      "head": "gen2-saved-ec7b64c2081a5c3fb401b50b1a4f597e",
+      "started_at": "saved-revision-c8f3b91f9cb349dabdc28d3f1a8b0a89",
+      "anchor": "not-used"
+    },
+    "replaySeconds": 2392.634416349,
+    "failed": [
+      "Strict cross-input regression against the earlier partial W2 ID archive"
+    ]
+  }
+}

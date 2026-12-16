@@ -1,0 +1,82 @@
+{
+  "phase": 7,
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "foundation": "foundation.json",
+  "roadmap": "ad73046437f1ec0bca2aac925b2d4df79ff315bd",
+  "no_merge": true,
+  "open": [
+    2169,
+    2177,
+    2186,
+    2187,
+    2189,
+    2190,
+    2191,
+    2193,
+    2194,
+    2195
+  ],
+  "suite": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+  "transport": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+  "status": "bounded phase 7 evidence complete, no permission to merge",
+  "runs": {
+    "merge_tree": 49398109134,
+    "profile": 49396216987,
+    "paired": 49397847198,
+    "contracts": 152039187939,
+    "fast": 49399212682,
+    "race": 49396556734,
+    "prefix": 49397054469,
+    "storage": 49399841791,
+    "copy": 49399999167,
+    "copy_w4": 49400749222,
+    "copy_w6_and_negative": 49401605041,
+    "common": 49401963400,
+    "fast_transport": 49400903818,
+    "fast_runtime": 49401722908,
+    "private_native": 49404891727,
+    "check_snapshot": 49406159691
+  },
+  "private": {
+    "locator": "Private owner-only folder and descriptive locator, independently re-opened. No binary upload.",
+    "entries": 0,
+    "permanent_db": false,
+    "project_budget_bytes": 30000000000
+  },
+  "next": "Inspect buuk SonarCloud failure. Evaluate 2193 independently with mandatory review gates on exact head. Require explicit Saved v2 dispatch for 2195 absent matching run. Complete actual private binary recovery before multi-year runs.",
+  "heads": {
+    "2169": "924b982acc7e7f914aa6549c239429609c2a69d7",
+    "2177": "f485f3b7c789408b1f71953c21a67aa971418264",
+    "2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "2190": "3bb106e5b532c523732a19bfd5595958f058288e",
+    "2191": "81548c45d1650e551aea5a1be91559d00361038b",
+    "2193": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+    "2194": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+    "2195": "174781d2baf9b674802393a8b3c27f4b661f887f",
+    "b": "642e209574408af660c8c44713e6e6133812aad9"
+  },
+  "head_scope": "Inputs to the temporary common tree. PR 2177 points to the preceding handoff. This revision is identified by its containing commit.",
+  "documentation_review": [
+    2191
+  ],
+  "duplicate_sources": [
+    2186,
+    2187
+  ],
+  "dependency": {
+    "2189": "contains 2169, do not reapply",
+    "2194": "stacked on 2189"
+  },
+  "runtime": "174781d2baf9b674802393a8b3c27f4b661f887f",
+  "checks": "quality.json",
+  "reviews": "reviews.json",
+  "common": "common.json",
+  "pending": [
+    "buuk SonarCloud security rating C",
+    "CodeScene 2189 and 2169",
+    "deferred review checks and exact final SHA including Saved v2 W52/W61/W80",
+    "remote binary publication, private retrieval, budget and retention",
+    "late-season L5 after optimization, no new W61 claim"
+  ],
+  "storage_evidence": "storage.json"
+}

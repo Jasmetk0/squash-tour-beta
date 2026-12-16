@@ -318,6 +318,38 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
         return _draft_report(state, report, steps)
 
 
+def read_native_chain_projection(path, *, expected_current_head, expected_current_root, expected_tail,
+                                 projection, identity=None, expected_file_identity=None, **scope):
+    """Authenticate in one read transaction before using common stock projection."""
+    from types import SimpleNamespace
+    from beta_engine.application.native_fork_read_projection import (
+        native_fork_inspection, native_fork_player, native_fork_readiness, native_fork_replay,
+    )
+
+    with closing(_reader(path, scope, expected_file_identity)) as store:
+        store.db.execute("BEGIN")
+        state, _, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
+        steps, pending = _pending_chain(store, state, expected_tail=expected_tail)
+        head, current, version, sources, _, _ = _after_pending(state, pending, len(steps))
+        signed = state[1]
+        draft = SimpleNamespace(draft_version=version, status="dirty" if steps else "clean")
+        store.assert_same_file()
+        if projection == "inspection":
+            result = native_fork_inspection(head, draft, signed, current, sources)
+        elif projection == "player":
+            result = native_fork_player(head, current, run_id=head.run_id, branch_id=head.branch_id,
+                                        player_id=identity)
+        elif projection == "readiness":
+            result = native_fork_readiness(head, draft, current, sources, run_id=head.run_id,
+                                           branch_id=head.branch_id)
+        elif projection == "replay":
+            result = native_fork_replay(signed, current, sources, match_id=identity)
+        else:
+            raise ValueError("Unknown reviewed native fork projection")
+        store.assert_same_file()
+        return result
+
+
 def _prepare_native_chain(path, command_json, *, required_action, expected_current_head, expected_current_root,
                           expected_tail=GENESIS, expected_file_identity=None, **scope):
     command = CalendarTourCommand.model_validate_json(command_json)

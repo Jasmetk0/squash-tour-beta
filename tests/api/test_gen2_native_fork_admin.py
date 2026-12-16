@@ -12,6 +12,7 @@ from urllib import error, request
 import pytest
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash, saved_revision_checkpoint_content_hash
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError, draft_link_of, sha, u_text
 from beta_engine.experiment_gen2.native_fork_chain import MULTI_STEP_SCHEMA, inspect_native_chain
@@ -505,3 +506,116 @@ def test_native_fork_admin_http_two_pending_commands_one_save(tmp_path, monkeypa
     assert _digest(source) == source_digest and _digest(staged) == staged_digest
     print("GEN2_NATIVE_FORK_MULTI_DRAFT_PASS", len(before), len(stock_matches), sr["verified_revisions"],
           sr["draft_version"], sr["stock_content_hash"], flush=True)
+
+
+def test_native_fork_admin_http_shared_read_projections(tmp_path, monkeypatch):
+    """Same stock DTOs, two independent authenticated physical stores."""
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+    source, staged, native, oracle = (tmp_path / name for name in (
+        "source.sqlite", "staged.sqlite", "native.sqlite", "oracle.sqlite"))
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        repo = ready(stock, 52, population=8)
+        execute(stock, command(inspect(stock), "next-match", name="original-partial"))
+        source_head = save_tour(stock)["revision_id"]
+        branch = fork(stock, source_head, name="Native projected Admin")["branch_id"]
+        tour = Tour(stock, branch)
+        tour.execute("next-match", "fork-partial")
+        head = tour.save()["revision_id"]
+        record = repo.get_branch_saved_revision(revision_id=head)
+        initial = tour.view()
+        before = _matches(repo, record)
+        assert len(before) == 2 and initial["saved"]
+        player_id = initial["players"][0]["player_id"]
+    source_digest = _digest(source)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(oracle)) as dst:
+        src.backup(dst)
+    args = ("--run", "run", "--branch", branch, "--saved-head", head,
+            "--source-content-hash", record.content_hash)
+    stage = json.loads(run_cli("stage-fork-inputs", source, staged, *args).stdout)
+    args = (*args, "--root", stage["root"])
+    staged_digest = _digest(staged)
+    shutil.copyfile(staged, native)
+    activated = json.loads(run_cli("activate-native-fork-draft", native, *args).stdout)
+    current = (head, activated["migration_root"])
+    scope_path = f"/admin/runs/run/branches/{branch}/calendar-tour"
+    capability = secrets.token_hex(32)
+    expected = []
+    with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
+        tour = Tour(stock, branch)
+        playback = stock.base_url + f"/admin/runs/run/branches/{branch}/authoritative-simulation/calendar-continuation"
+        def read_stock():
+            view = tour.view()
+            code, player = _request("GET", tour.url + f"/players/{player_id}")
+            assert code == 200
+            code, readiness = _request("GET", tour.url + "/prospect-intake/transition-readiness")
+            assert code == 200
+            return view, player, readiness
+
+        expected.append(read_stock())
+        old_match = before[0]["match_id"]
+        status, original_replay = _request("GET", playback + f"/{old_match}/replay")
+        assert status == 200 and original_replay["exact_replay"]
+        cmd = command(initial, "next-match", name="projected-admin-match")
+        status, preview = _request("POST", tour.url + "/preview", cmd)
+        assert status == 200
+        commit = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+        status, result = _request("POST", tour.url + "/execute", commit)
+        assert status == 201
+        expected.append(read_stock())
+        assert not expected[-1][0]["saved"]
+        assert "manual_save_required" in expected[-1][2]["blockers"]
+        status, _ = _request("GET", playback + f"/{old_match}/replay")
+        assert status != 200
+        stock_saved = tour.save()
+        expected.append(read_stock())
+        actual_stock = stock.app.state.runtime.repository.get_branch_saved_revision(revision_id=stock_saved["revision_id"])
+        after = _matches(stock.app.state.runtime.repository, actual_stock)
+        assert len(after) == 3
+        latest_match = after[-1]["match_id"]
+        status, new_replay = _request("GET", playback + f"/{latest_match}/replay")
+        assert status == 200 and new_replay["exact_replay"] and new_replay["source_branch_id"] == branch
+
+    def call(method, url, status, **kwargs):
+        return _call(method, url, status, capability=capability, **kwargs)
+
+    def verify_projection(url, expected_state, new_head=None):
+        expected_view, expected_player, expected_ready = expected_state
+        if new_head:
+            expected_view = {**expected_view, "saved_head_revision_id": new_head}
+            expected_player = {**expected_player, "saved_head_revision_id": new_head}
+            expected_ready = {**expected_ready, "saved_head_revision_id": new_head}
+            expected_ready["readiness_fingerprint"] = canonical_hash({
+                k: v for k, v in expected_ready.items() if k != "readiness_fingerprint"})
+        before_read = _rows(native)
+        assert call("GET", url + "/inspection", 200) == expected_view
+        assert call("GET", url + f"/players/{player_id}", 200) == expected_player
+        assert call("GET", url + "/prospect-intake/transition-readiness", 200) == expected_ready
+        assert _rows(native) == before_read
+
+    with _serve(native, args, current, GENESIS, capability) as base:
+        url = base + scope_path + "/native-fork"
+        clean = call("GET", url, 200)
+        verify_projection(url, expected[0])
+        assert call("GET", url + f"/matches/{old_match}/replay", 200) == original_replay
+        call("GET", url + "/players/nonexistent-player", 409)
+        call("GET", url + "/matches/nonexistent-match/replay", 409)
+        _call("GET", url + "/inspection", 401)
+        call("GET", url + "/inspection", 403, headers={"Origin": "https://foreign.example"})
+        assert call("POST", url + "/preview", 200, body=cmd, snapshot=clean["snapshot"]) == preview
+        assert call("POST", url + "/execute", 201, body=commit, snapshot=clean["snapshot"]) == result
+        dirty = call("GET", url, 200)
+        verify_projection(url, expected[1])
+        call("GET", url + f"/matches/{old_match}/replay", 409)
+        saved = call("POST", url + "/save", 201, body=_save_body(dirty["report"]), snapshot=dirty["snapshot"])
+        sr = saved["report"]
+        verify_projection(url, expected[2], new_head=sr["saved_head"])
+        assert call("GET", url + f"/matches/{latest_match}/replay", 200) == new_replay
+    with _serve(native, args, (sr["saved_head"], sr["saved_root"]), GENESIS, capability) as base:
+        url = base + scope_path + "/native-fork"
+        verify_projection(url, expected[2], new_head=sr["saved_head"])
+        assert call("GET", url + f"/matches/{latest_match}/replay", 200) == new_replay
+    assert _digest(source) == source_digest and _digest(staged) == staged_digest
+    print("GEN2_NATIVE_FORK_READ_PROJECTION_PASS", len(expected), len(expected[0][0]["players"]),
+          len(before), len(after), sr["stock_content_hash"], flush=True)

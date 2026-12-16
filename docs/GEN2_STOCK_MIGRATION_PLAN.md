@@ -285,3 +285,21 @@ recent Execute result, not append a new command. Older receipt recovery,
 lost Save/Restore response recovery and broader product inspection remain
 separate. Generated stock HTTP parity, wrong-tail/forged-event rejection,
 cold restart and a single immutable Save are the intended focused gates.
+
+
+### Scoped common native-fork read projections candidate
+
+The stock native fork and dedicated Gen II chain have different physical
+verification paths. Only after each path independently authenticates its
+Saved/draft context, the same pure read projection produces the full calendar
+Tour inspection, current player detail, transition-readiness and exact
+historical match replay DTO. Stock persistence and its existing routes remain
+unchanged. The scoped loopback adapter offers these read-only endpoints below
+its native-fork prefix; they cannot select another authority or infer external
+pins. Historical replay retains the stock clean-Save requirement and reruns the
+actual deterministic MatchEngine against the original or target match's
+authenticated context. The separate synthetic actual HTTP oracle compares full
+DTOs at clean, dirty, saved and cold-reopened positions (only independently
+allocated Saved IDs and their derived fingerprint are translated). The test
+proves read-only rows and rejects foreign scope/unknown player or match.
+This is not a full Admin/Viewer/browser integration or a scale claim.

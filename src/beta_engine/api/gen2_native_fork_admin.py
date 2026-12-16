@@ -21,7 +21,7 @@ from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import GENESIS
 from beta_engine.experiment_gen2.native_fork_chain import (
-    inspect_native_chain, prepare_native_chain_next_match, prepare_native_chain_next_slot,
+    inspect_native_chain, read_native_chain_projection, prepare_native_chain_next_match, prepare_native_chain_next_slot,
     prepare_native_chain_week_command, execute_native_chain_next_match,
     execute_native_chain_next_slot, execute_native_chain_week_command,
     save_native_chain_draft, preview_native_chain_restore, restore_native_chain,
@@ -183,6 +183,28 @@ def create_native_fork_admin_app(database, *, run_id, branch_id, expected_head,
     async def inspect():
         read_report()
         return {**envelope("gen2_native_fork_snapshot.v1"), "supported_actions": list(_PREPARE)}
+
+    def project(kind, identity=None):
+        # The route cannot select an authority, arbitrary file, or other
+        # Run/Branch. The read itself cold-authenticates the exact current pin.
+        return _safe_call(read_native_chain_projection, path, expected_tail=current["draft_link"],
+                          projection=kind, identity=identity, **anchor())
+
+    @app.get(prefix + "/inspection")
+    async def inspection():
+        return project("inspection")
+
+    @app.get(prefix + "/players/{player_id}")
+    async def player(player_id: str):
+        return project("player", player_id)
+
+    @app.get(prefix + "/prospect-intake/transition-readiness")
+    async def transition_readiness():
+        return project("readiness")
+
+    @app.get(prefix + "/matches/{match_id}/replay")
+    async def historical_replay(match_id: str):
+        return project("replay", match_id)
 
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):

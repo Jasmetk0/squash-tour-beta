@@ -69,6 +69,10 @@ Source deltas were compared file-by-file at the exact #2247 head `461c2c38df8b62
 
 The four exact-file matches (#2195, #2200, #2214, #2232) are the strongest next group after integration. The remaining source chain and #2189/#2169 require ancestry, byte or behavioral equivalence checks. #2197/#2203/#2209 were already handled by merged #2245. Keep historical #2177/#2233/#2242 as evidence until their unique content is in current documentation. Do not close active storage, package, player or CI work by title.
 
+## Documentation consolidation — #2191
+
+The three owner-approved planning documents at #2191 head `81548c45d1650e551aea5a1be91559d00361038b` are carried forward byte-for-byte in #2256, with the roadmap's navigation and the newer owner decisions reconciled. This preserves the five engineering stages, private storage budget and optional 81-edition FAX scenario. Propose #2191 for disposition only after #2256 integrates, after verifying the resulting files and any new changes or dependants. No closure now.
+
 ## Continuous Gen I retirement
 
 Do not wait for final cutover. For every candidate legacy path, identify its owner/callers, existing saved formats and unique tests. Separate obsolete implementation-only helpers from shared sporting rules, readers, recovery, migration, historical evidence and currently used standard Admin. Check the latest tree, actual execution coverage, negative tests and deterministic comparison. Prepare small removal PRs only when all relevant replacements are established. Reuse #2217's inventory and #2242's contract map; no blanket name-based removal. Keep compatibility/restore paths until supported migration and rollback are verified. No legacy deletion in this documentation PR.

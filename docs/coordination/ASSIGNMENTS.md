@@ -12,7 +12,7 @@ Pracuj v Jasmetk0/squash-tour-beta podle AGENTS.md, Masteru, [stavu](../../CURRE
 
 ## P0 · Uchování referenčního checkpointu
 
-Nejdřív [zabezpeč původní ZIP](FAX_RETENTION.md) před 22. 12. 23:36 CET. Ověř ZIP digest, obnovitelný soubor a původní SHA při práci na soukromém hostiteli. Nekompresuj ani nemigruj jedinou kopii. Odpovědnost za bezpečné uchování má hlavní koordinátor. Dokud není kopie ověřená, neoznačuj úkol za splněný.
+Radim 16. 12. oznámil stažení ZIPu. [Ověř původní ZIP](FAX_RETENTION.md) na jeho soukromém počítači před 22. 12. 23:36 CET; ověř digest, nezávislou zálohu, obnovitelný soubor a původní SHA. Nezávislé vývojové úkoly mohou pokračovat souběžně. Nekompresuj ani nemigruj jedinou kopii. Odpovědnost za bezpečné uchování má hlavní koordinátor. Dokud není kopie ověřená, neoznačuj úkol za splněný.
 
 ## 1 · První Codex se soukromým lokálním během
 

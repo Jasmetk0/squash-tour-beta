@@ -23,7 +23,7 @@ The supported development target is Generation II. On this baseline, the [intern
 
 ## Urgent preservation — 22 December 2026
 
-The reference history-seven artifact is still listed, 1,166,435,563 bytes, expiry 23:36 CET on 22 December. [Retention and independent verification](docs/coordination/FAX_RETENTION.md) is P0 now. No downloaded or retained copy verified in this chat. Preserve the original ZIP privately before attempting compression, migration or performance work.
+The reference history-seven artifact is still listed, 1,166,435,563 bytes, expiry 23:36 CET on 22 December. [Retention and independent verification](docs/coordination/FAX_RETENTION.md) is P0 now. The owner reports downloading the original ZIP to his computer on 16 December. No retained-byte identity, independent backup or database restoration has been verified in this chat. Preserve the original ZIP privately, verify its digest and use a disposable copy before attempting compression, migration or performance work.
 
 ## Next integration checkpoint
 

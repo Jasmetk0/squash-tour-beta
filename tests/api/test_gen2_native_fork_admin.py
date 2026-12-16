@@ -6,6 +6,7 @@ import secrets
 import shutil
 import sqlite3
 import subprocess
+import sys
 import time
 from urllib import error, request
 
@@ -56,13 +57,39 @@ def _call(method, url, expected, *, capability=None, snapshot=None, body=None, h
 
 
 @contextmanager
-def _serve(path, args, current, tail, capability, *, with_process=False):
+def _serve(path, args, current, tail, capability, *, with_process=False, crash_at=None):
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     env = {**os.environ, "SQUASH_NATIVE_FORK_ADMIN_CAPABILITY": capability}
-    child = subprocess.Popen(invoke("serve-native-fork", path, *args,
-                                    "--current-saved-head", current[0], "--current-saved-root", current[1],
-                                    "--expected-tail", tail, "--port", port), env=env)
+    if crash_at is None:
+        invocation = invoke("serve-native-fork", path, *args,
+                            "--current-saved-head", current[0], "--current-saved-root", current[1],
+                            "--expected-tail", tail, "--port", port)
+    else:
+        # The production CLI intentionally strips G2_* at supported runtime
+        # configuration. Use the existing test-only post-config injection
+        # convention in a disposable child, never a production CLI override.
+        assert crash_at in {"native_chain_save_before_commit", "native_chain_save_after_commit"}
+        pins = dict(zip(args[::2], args[1::2], strict=True))
+        settings = {"run_id": pins["--run"], "branch_id": pins["--branch"],
+                    "expected_head": pins["--saved-head"], "expected_content_hash": pins["--source-content-hash"],
+                    "expected_root": pins["--root"], "expected_current_head": current[0],
+                    "expected_current_root": current[1], "expected_tail": tail, "port": port}
+        invocation = [sys.executable, "-c", """
+import json
+import os
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+os.environ["G2_CRASH"] = sys.argv[3]
+from beta_engine.api.gen2_native_fork_admin import create_native_fork_admin_app
+import uvicorn
+settings = json.loads(sys.argv[2])
+app = create_native_fork_admin_app(
+    sys.argv[1], capability=os.environ["SQUASH_NATIVE_FORK_ADMIN_CAPABILITY"], **settings)
+uvicorn.run(app, host="127.0.0.1", port=settings["port"], workers=1, proxy_headers=False, access_log=False)
+""", str(path), json.dumps(settings), crash_at]
+    child = subprocess.Popen(invocation, env=env)
     try:
         until = time.monotonic() + 40
         while time.monotonic() < until and child.poll() is None:
@@ -779,12 +806,11 @@ def test_native_fork_admin_http_save_intent_crash_recovery(tmp_path, monkeypatch
     # This copy remains at the pinned OLD position, never the predicted new one.
     precommit = tmp_path / "precommit-crash.sqlite"
     shutil.copyfile(native, precommit)
-    with monkeypatch.context() as fault:
-        fault.setenv("G2_CRASH", "native_chain_save_before_commit")
-        with _serve(precommit, args, current, held_tail, capability, with_process=True) as (base, child):
-            with pytest.raises(OSError):
-                call("POST", base + prefix + "/save-intent/commit", 201, body=reviewed, snapshot=dirty["snapshot"])
-            assert child.wait(timeout=10) == 91
+    with _serve(precommit, args, current, held_tail, capability, with_process=True,
+                crash_at="native_chain_save_before_commit") as (base, child):
+        with pytest.raises(OSError):
+            call("POST", base + prefix + "/save-intent/commit", 201, body=reviewed, snapshot=dirty["snapshot"])
+        assert child.wait(timeout=10) == 91
     assert inspect_native_chain(precommit, expected_tail=held_tail, **scope) == dirty["report"]
     assert _rows(precommit) == rows
     with pytest.raises(ValueError, match="external review anchor"):
@@ -792,12 +818,11 @@ def test_native_fork_admin_http_save_intent_crash_recovery(tmp_path, monkeypatch
 
     # Real process death AFTER durable commit, BEFORE the transport can return
     # a receipt. Reopen using the externally held *predicted* root only.
-    with monkeypatch.context() as fault:
-        fault.setenv("G2_CRASH", "native_chain_save_after_commit")
-        with _serve(native, args, current, held_tail, capability, with_process=True) as (base, child):
-            with pytest.raises(OSError):
-                call("POST", base + prefix + "/save-intent/commit", 201, body=reviewed, snapshot=dirty["snapshot"])
-            assert child.wait(timeout=10) == 91
+    with _serve(native, args, current, held_tail, capability, with_process=True,
+                crash_at="native_chain_save_after_commit") as (base, child):
+        with pytest.raises(OSError):
+            call("POST", base + prefix + "/save-intent/commit", 201, body=reviewed, snapshot=dirty["snapshot"])
+        assert child.wait(timeout=10) == 91
     with pytest.raises(ValueError, match="external review anchor"):
         inspect_native_chain(native, expected_tail=held_tail, **scope)
     with _serve(native, args, (planned_head, planned_root), GENESIS, capability) as base:

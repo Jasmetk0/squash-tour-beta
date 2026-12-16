@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/phase9-gen2-native-fork-save-intent
+      - work/phase9-gen2-native-fork-save-intent-crash-harness
   workflow_dispatch:
 permissions:
   contents: read

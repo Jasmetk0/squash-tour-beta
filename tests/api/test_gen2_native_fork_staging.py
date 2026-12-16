@@ -4,6 +4,7 @@ import json
 import shutil
 import sqlite3
 import subprocess
+import sys
 
 import pytest
 
@@ -16,7 +17,6 @@ from beta_engine.experiment_gen2.ledger import GENESIS, draft_link_of, sha, u_te
 from beta_engine.experiment_gen2.native_fork_draft import (
     activate_native_fork_draft, execute_native_fork_draft, inspect_native_fork_draft,
 )
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
@@ -233,9 +233,20 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     assert not activated["playable"] and not activated["persisted"]
     with pytest.raises(ValueError, match="Native fork migration needs"):
         check_store(draftdb, "run", nested_id)
+    # The ordinary runtime's supported profile must be established before
+    # importing it; importing under pytest's stock environment is too early.
+    # Require the exact native-authority guard from a real fresh process.
+    refusal = subprocess.run([sys.executable, "-c", """
+from contextlib import closing
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+with closing(L5Store(sys.argv[1], run_id="run")) as store:
+    L5Runtime.open(store, "run", sys.argv[2], semantic=True)
+""", str(draftdb), nested_id], capture_output=True, text=True, timeout=120)
+    assert refusal.returncode != 0 and "Native fork migration needs its dedicated internal draft reader" in refusal.stderr, refusal.stderr
     with closing(L5Store(draftdb, run_id="run")) as store:
-        with pytest.raises(ValueError, match="Native fork migration needs"):
-            L5Runtime.open(store, "run", nested_id, semantic=True)
         with pytest.raises(ValueError, match="Native fork migration needs"):
             store.authenticated_lineage("run", nested_id)
     with pytest.raises(ValueError, match="cannot have a playable pointer"):

@@ -9,6 +9,7 @@ on:
       - work/phase9-gen2-native-fork-next-match
       - work/phase9-gen2-native-fork-next-match-confirmation
       - work/phase9-gen2-native-fork-working-draft
+      - work/phase9-gen2-native-fork-working-draft-profile
   workflow_dispatch:
 permissions:
   contents: read

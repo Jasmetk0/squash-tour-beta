@@ -18,19 +18,28 @@ Never collapse status labels. A `[DECIDED]` rule, `[PROVISIONAL]` direction, `[T
 
 ## Start here and working model
 
-Read `CURRENT_STATE.md` for the audited baseline, gaps and next task, then
-`ROADMAP.md` for the pre-alpha dependency path. The Master chapter 36 owns the
-Development Operating Model: user = product owner and merge decision; coordinating
-ChatGPT conversation = technical lead, continuity, implementation and review coordination;
-Codex = optional bounded repository implementation or review.
-Verify current `buuk`, latest merge and actual code before choosing work. One
-coherent vertical slice per PR; prefer integration blockers over isolated polish.
-For the month-long Claude trial, current repair handoff and review checklist, use
-`docs/AI_REVIEW_HANDOFF.md`; the dated evidence is in the existing integration map.
-Update current-state evidence when its boundary changes, and consolidate Master
-updates at checkpoints/on request. Return the complete Master after changing it.
-Consider an integration checkpoint after 5–10 significant PRs or a subsystem.
-**Unified ChatGPT workflow (owner-confirmed, 15 December 2026):** Chat and Work are now one ChatGPT experience. Historical references to Work mean the coordinating technical-lead role, not a separate required mode or product capability. Use the same conversation for planning, implementation, testing, documentation and review when its tools suffice. Codex remains optional for a justified bounded task; ChatGPT and Codex draw from a shared allowance. Choose the lightest adequate available model/effort and avoid duplicate work. Prepare a Codex prompt only when actually delegating or handing off. The user owns product decisions and merge. Before any uncertain removal or modification, pause and seek owner approval; preserve history and verified contracts.
+Read [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) and the
+applicable Master clauses. Verify the live base, branches, open assignments,
+review and actual code before choosing work. All packages simulate squash.
+
+**Owner direction, 16 December 2026 · Master §36.10.** Radim owns product
+decisions and every merge. The lead conversation owns architecture, integration
+blockers, evidence, quality review and the final recommendation. Prefer assigning
+larger separable tasks to specialist chats or Codex with one writer per shared
+boundary. Follow [the handoff protocol](docs/AI_REVIEW_HANDOFF.md). Historical
+Work or Claude labels do not require a tool, model or subscription. Use the
+lightest adequate available effort and reuse results on unchanged inputs.
+
+Use an isolated checkout and disposable copies. Preserve user installations,
+saves, history and original branches. Never merge, destroy data, retire an
+uncertain contract, change licensing, visibility or distribution without
+specific owner authorization. Keep evidence on GitHub within the publication
+boundary. Do not put private careers, credentials or sensitive findings there.
+
+One coherent slice per PR. Report tested head, base and actual checkout. Update
+the state summary when that boundary changes. Consolidate Master edits at
+decision checkpoints and return the complete Master after changing it. Review
+integration after a subsystem or several significant changes.
 Pre-alpha scope comes from the entire Master, with §31.41 governing the first
 release for the functions it reschedules. Include applicable decided rules and
 sufficiently specified strong directions. Preserve PROVISIONAL/OPEN/DEFERRED labels. Resolve necessary
@@ -40,8 +49,6 @@ internal-release gates; never present red/pending final-head checks as merge-rea
 Do not claim full integration from mocks or green smoke CI. For risky changes,
 perform a distinct adversarial review pass. Technical/documentation choices are
 autonomous; genuinely open product mechanics require the owner's decision.
-
-**Newer cost-saving workflow (Master v82 §36.8):** the continuation ChatGPT chat implements directly by default. Use Codex only for a justified bounded integration/concurrency/recovery task; choose the lightest adequate available model/effort. If credits run out, continue the same branch/PR with exact commit/test handoff. Do not duplicate work or require Codex for ordinary code/frontend/docs. This supersedes the older preferred-Codex role description above. The user still owns merge.
 
 For historical ATP Tour and Grand Slam editions, read the [research and edition approval workflow](docs/ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md) before editing source data, calendar mappings or sporting profiles. Complete the historical research phase first, then submit one W52 conversion proposal per edition. Radim must explicitly approve each exact proposal before it is written to a production package. Planned tournament dates and draw capacities govern the proposal; incidental match moves and withdrawals remain source context.
 
@@ -57,7 +64,7 @@ transactional consistency from similar names. Keep all protections below.
 
 ## Current canonical product rules
 
-- **Master v87 target, owner confirmed 12 November 2026 (runtime acceptance separate):** association membership starts with a separate player-AI Turn Pro lifecycle event; applications and definitive WCs require it under the new policy. New Admin Runs default to v87, including the reference FAX/Saved Draw path; historical Runs retain their recorded policy. AI uses its own imperfect self-view, never opponents' hidden true strength. Entry is near-certain without an age/delay forcing it; a rare career ending without Turn Pro must be explicitly recorded as an exception. Exact perception/hazard parameters remain provisional. Current Claude runtime is an unmerged candidate; see Master 9.2 and `docs/AI_REVIEW_HANDOFF.md`. Do not mistake a public event or mocked test for complete career audit or acceptance.
+- **Master v87 target, owner confirmed 12 November 2026 (runtime acceptance separate):** association membership starts with a separate player-AI Turn Pro lifecycle event; applications and definitive WCs require it under the new policy. New Admin Runs default to v87, including the reference FAX/Saved Draw path; historical Runs retain their recorded policy. AI uses its own imperfect self-view, never opponents' hidden true strength. Entry is near-certain without an age/delay forcing it; a rare career ending without Turn Pro must be explicitly recorded as an exception. Exact perception/hazard parameters remain provisional. See Master 9.2 and verify the actual policy of the selected Run. Do not mistake a public event or mocked test for complete career audit or acceptance.
 
 - **Master v85 targets (implementation separate):** recorded personal milestones, career timeline/retirement summary, ordinary personal notifications for followed players, automatic domestic leaders plus major national/exceptional individual successes for followed countries. Group related notices without losing history. Season summaries show a compact national comparison, detailed tables and comparison with previous/arbitrary recorded seasons; they do not themselves pause simulation. Exact importance/selection thresholds remain calibration. See Master 21.5/25.6.1/27.25/31.40.
 

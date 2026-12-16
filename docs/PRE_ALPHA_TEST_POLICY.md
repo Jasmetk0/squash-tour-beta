@@ -1,3 +1,13 @@
+# Pre-alpha test and internal release policy
+
+## Reading CI results · 16 December 2026
+
+Use the [actual workflow](../.github/workflows/ci.yml) and the relevant acceptance files. Fast CI runs for pull requests. The [complete suite](../.github/workflows/full-test-suite.yml) currently uses manual dispatch. Never infer a post-merge or nightly pass.
+
+Record base, head, actual checkout, run/attempt, triggered areas, selected IDs, skips and job conclusions. A successful docs job records routing only. A Draft skip is unexecuted. A critical matrix pass proves its selected collection only. Preserve every relevant dedicated gate on the final candidate. [Universal final check](coordination/FAST_CI.md) is a proposal pending implementation and negative tests.
+
+Before removing a legacy test, map its unique assertions and fixtures to the shared contract, versioned reader, recovery path or retired implementation. Preserve an executable equivalent on the supported path and a red-before/green-after proof where applicable. Review assertion coverage, not just totals. Never remove by filename or generation label. Hold uncertain changes for the owner.
+
 ## Native career, season and following acceptance — 13 November 2026
 
 The Ready/manual `Native career season and follow acceptance` workflow runs the
@@ -14,8 +24,6 @@ being hidden by a test-only timeout increase. Existing native/global-slot/refere
 acceptance and full pre-alpha release checks remain independently required.
 
 ---
-
-# Pre-alpha test and internal release policy
 
 This file records the current engineering test policy for Squash Engine pre-alpha work.
 It is an implementation/development policy, not sporting product canon.
@@ -156,7 +164,7 @@ Changes to the coupled native birth/Tour writer also require the dedicated
 Earth, FAX, extended W80, short-year Season boundary and real pre-birth Edition
 Entry/award scenarios run independently in parallel. This is mandatory alongside
 the original native Tour/season/browser gates, not their replacement. The birth
-module is `smoke`, excluded from Fast CI's tiny `pr_critical` selection, but remains
+module is `smoke`, excluded from Fast CI's `pr_critical` selection, but remains
 in both its dedicated production gate and the Full Test Suite. Do not weaken
 rollback, Signed replay, Viewer isolation, restart, restore or corruption checks.
 Native runtime capability changes additionally run their real HTTP readiness
@@ -190,8 +198,8 @@ During ordinary pre-alpha construction:
 - a PR must not be presented as merge-ready while any test that is required for that PR is red;
 - adding a new focused test for the changed behavior is preferred over re-running the entire historical suite.
 
-Applicable Fast CI backend jobs run the full `pr_critical` selection, including
-for test-only changes. Test modules can share fixtures and helpers across files.
+The backend-core route runs the complete selected `pr_critical` matrix, including
+for applicable test-only changes. Dedicated Earth paths also have targeted checks. Test modules can share fixtures and helpers across files.
 Dedicated acceptance workflows use their explicit pytest paths and markers. The
 complete `Full Test Suite` workflow is manual-only.
 

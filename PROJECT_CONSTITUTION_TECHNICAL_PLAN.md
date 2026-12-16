@@ -4,7 +4,13 @@
 
 **Repository status:** subordinate repository-facing product/technical distillation; the full canonical Master is authoritative.
 **Master authority:** [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md), with its current version declared inside. See `CURRENT_STATE.md` for implemented evidence.
-**Latest selected synchronization:** Master v82, approved Run calendar/range decisions of 15 October 2026 plus preserved earlier pre-alpha frontend decisions; see `docs/PRE_ALPHA_FRONTEND_V1.md`. This is target design, not implementation evidence.
+**Earlier synchronization:** Master v82, approved Run calendar/range decisions of 15 October 2026 plus preserved earlier pre-alpha frontend decisions; see `docs/PRE_ALPHA_FRONTEND_V1.md`. This is target design, not implementation evidence.
+**Selected update · 16 December 2026.** Read Master §§31.3, 31.28, 31.37 and 31.41 together for first-release scope. Later timing in §31.41 controls the features it reschedules. The two-season W52 path includes eight Grand Slam editions. The W61 FAX reference and empty Run retain their own acceptance. Packages configure squash. Preserve labels and all applicable decisions outside this summary.
+
+**Architecture.** Generation II is the active runtime target. Keep authoritative commands and sporting rules independent of UI and persistence. A migrated store has its own lineage. Never silently mix stores, treat a dirty draft as Saved, or infer replay equivalence from matching screens. Native acceleration must preserve canonical bytes, identity and replay with a proven Python path. Review old runtime ownership separately from the durable contract it tests. [State](CURRENT_STATE.md) records current support.
+
+**Responsibility.** Master §36.10 and [the operating protocol](docs/AI_REVIEW_HANDOFF.md) govern coordination. The [release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) governs external exposure independently of internal engineering acceptance.
+
 **Synchronization rule:** this shorter repository distillation may lag details in the Master. It preserves still-valid earlier canon and records selected later decisions; synchronization must be additive unless the Master explicitly supersedes an older rule.
 
 > This constitution is a repository-facing distillation, not a lossless copy of the full Master Vision. A specified target does **not** imply that the repository already implements it. When a task depends on detail not stated here, use the latest audited Master or an explicit newer user decision rather than inventing the missing rule.

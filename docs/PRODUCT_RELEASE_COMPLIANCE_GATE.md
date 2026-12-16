@@ -32,6 +32,8 @@ The checklist is intentionally broad and must be tailored to the actual candidat
 
 ## 3. Technical-lead risk and clearance register
 
+Use the [single release register](RELEASE_RISK_REGISTER.md). Link specialist evidence by stable ID. Review public source, generated archives, CI artifacts and evidence separately, including during development.
+
 Maintain one discoverable, versioned release register; reuse specialised inventories rather than duplicating evidence. For each material item record stable ID, category, affected feature/component/source/version, owner, intended usage/channel/territory, risk and impact, applicable obligations and primary evidence, review date, mitigation/permission, residual risk, dependency on other items and status. Use **UNKNOWN**, **OPEN**, **BLOCKED**, **CLEARED_FOR_DEFINED_SCOPE**, **EXCLUDED**, or **NOT_APPLICABLE** (with rationale). Internal research approval is not external release approval. Store sensitive agreements, personal data and security details in access-controlled locations with non-sensitive references in the repository.
 
 The coordinating ChatGPT technical lead maintains the register, routes remediation to relevant agents, raises new blockers promptly and includes this track in release planning. Agents identify risks and implement bounded approved remediation. The owner approves material business/product choices, external outreach/contracts, merges and release. Qualified experts assess legal or regulatory uncertainty; no AI or owner sign-off alone can waive an applicable obligation.

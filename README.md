@@ -8,7 +8,12 @@ For a portable internal Windows test build with a bundled runtime and one-file
 startup, see [Windows preview instructions](docs/WINDOWS_PREVIEW.md). This is a
 development preview; the complete pre-alpha release gate still applies.
 
-For the current first-tournament Admin usability work, see [the first-tournament milestone status](docs/PRE_ALPHA_ADMIN_SMOKE_PROGRESS.md). It distinguishes newly implemented UI, tested behavior and work still needed before claiming a playable pre-alpha. Older task handoffs in CURRENT_STATE.md and ROADMAP.md may describe earlier baselines.\n\n## Product model
+Start with [what is integrated](CURRENT_STATE.md), [the delivery sequence](ROADMAP.md)
+and [internal Gen II setup](docs/GEN2_INTERNAL.md). FAX, ATP, FIFA and PSA describe
+different data and competition structures. The simulated sport is always squash.
+The [first-tournament milestone](docs/PRE_ALPHA_ADMIN_SMOKE_PROGRESS.md) is historical evidence.
+
+## Product model
 
 - **Viewer** is a historically faithful, read-only environment for fictional public websites; the primary current site is **MSA Squash**.
 - **Admin** creates, edits, validates, simulates, reconstructs, and audits data. **Global Admin** manages Runs and source Packages; **Run Admin** operates one Run and one active Admin branch in a selected time context.
@@ -54,24 +59,17 @@ Viewer never exposes internal technical alerts or future-only information. Publi
 - Historically versioned ranking policies and snapshots. Ranking formulae are configuration/history, not globally hard-coded constants.
 - Operation-scoped validation: unrelated incomplete data should not block an otherwise valid operation.
 
-## Project continuity
+## Find the authoritative document
 
-Start with [CURRENT_STATE.md](CURRENT_STATE.md) for verified implementation and the next Codex task, [ROADMAP.md](ROADMAP.md) for the pre-alpha path, and [Master Vision](SQUASH_ENGINE_MASTER_VISION.md) for product rules and the development model.
-
-## Documentation authority
-
-Use this order when documentation conflicts:
-
-1. explicit newer product decisions,
-2. [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md),
-3. [`PROJECT_CONSTITUTION_TECHNICAL_PLAN.md`](PROJECT_CONSTITUTION_TECHNICAL_PLAN.md), including newer post-v42 decisions recorded there,
-4. subordinate migration guidance such as [`docs/ENGINE_UX_SPEC.md`](docs/ENGINE_UX_SPEC.md),
-5. older documents, handoffs, and existing beta behavior as historical or implementation evidence only.
-
-`PROJECT_CONSTITUTION_TECHNICAL_PLAN.md` is the active shorter repository constitution governed by the canonical Master Vision. It may lag Master detail but intentionally preserves still-valid earlier canon. `Beta_Engine.docx` and documents that describe earlier phase-specific designs are non-authoritative background unless the current constitution explicitly reconfirms them. See [`ROADMAP.md`](ROADMAP.md) for the current milestone sequence.
-
-Decision status matters: **decided**, **provisional**, **target**, **open**, **deferred**, and **later** must not be silently collapsed into one level of certainty.
+| Question | Authority |
+| --- | --- |
+| What should the product do? | New explicit owner decisions, then the [Master Vision](SQUASH_ENGINE_MASTER_VISION.md), then the [technical constitution](PROJECT_CONSTITUTION_TECHNICAL_PLAN.md). Keep decision labels intact. |
+| What works on a given revision? | [Current state](CURRENT_STATE.md) and its pinned evidence. Verify current code and checks. |
+| What comes next? | [Roadmap](ROADMAP.md) and [work assignments](docs/coordination/ASSIGNMENTS.md). |
+| Who owns a change? | [Agent rules](AGENTS.md) and [handoff protocol](docs/AI_REVIEW_HANDOFF.md). |
+| What must pass? | [Test policy](docs/PRE_ALPHA_TEST_POLICY.md), relevant acceptance workflows and the Master. |
+| What can be shared? | [Release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) and [risk register](docs/RELEASE_RISK_REGISTER.md). |
 
 ## Development
 
-Backend tests use Pytest; frontend tests use Vitest. Fast CI runs a compact backend `pr_critical` baseline plus a compact frontend baseline with changed/colocated frontend tests. Long acceptance/regression coverage stays in `smoke` or the separate Full Test Suite, which runs after merge to `buuk` and nightly. Shared FAX contract/component fixtures are deliberately not called real integration tests; see [`docs/testing/fax-reference-strategy.md`](docs/testing/fax-reference-strategy.md).
+Fast CI selects checks by changed area. Backend core changes use the critical pytest matrix. Web changes use frontend tests and build. Documentation has a lightweight path. The [Full Test Suite](.github/workflows/full-test-suite.yml) currently requires manual dispatch. Internal release acceptance still includes full regression and mandatory end-to-end flows. See [FAX fixture boundaries](docs/testing/fax-reference-strategy.md). Historical handoffs and Beta_Engine.docx are background evidence.

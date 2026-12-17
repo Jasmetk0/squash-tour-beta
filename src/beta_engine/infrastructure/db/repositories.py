@@ -5950,9 +5950,17 @@ class SimulationPersistenceRepository:
                             f"Cannot restore player sporting state: {exc}"
                         ) from exc
                 restored_tour_source = None
-                if (
-                    CALENDAR_MATCH_COMPONENT_KEY in current_content
-                    or CALENDAR_MATCH_COMPONENT_KEY in target_content
+                # A native Tour can be bootstrapped without a legacy standalone
+                # match. Restore all three coupled calendar owners whenever any
+                # one exists on either side, just as Run archive materializes them.
+                if any(
+                    key in content
+                    for content in (current_content, target_content)
+                    for key in (
+                        CALENDAR_MATCH_COMPONENT_KEY,
+                        "calendar_player_sporting_checkpoint",
+                        "calendar_tour_authority",
+                    )
                 ):
                     try:
                         # These EXACT immutable payloads have just passed the

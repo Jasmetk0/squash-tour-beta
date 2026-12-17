@@ -39,7 +39,7 @@ from scripts.audit_fifa_structural_feature_hypotheses import (
 from scripts.audit_fifa_competition_against_2023_ranking import (
     build_audit as build_competition_outcome_audit,
 )
-from scripts.fifa_review_publication import publish_bundle
+from scripts.fifa_review_publication import publish_bundle, read_bundle
 from scripts.fifa_review_inputs import input_fingerprints
 
 
@@ -148,6 +148,11 @@ def _encode(report) -> bytes:
 
 def _documents(reports):
     return {_NAMES[key]: _encode(value) for key, value in reports.items()}
+
+
+def read_review(output_dir: Path) -> dict[str, bytes]:
+    """Read all nine outputs from one completed publication."""
+    return read_bundle(output_dir, frozenset((*_NAMES.values(), "summary.json")))
 
 
 def export_review(output_dir: Path) -> dict[str, object]:

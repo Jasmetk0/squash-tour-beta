@@ -2,6 +2,9 @@
 
 from contextlib import contextmanager
 import hashlib
+import json
+import os
+import stat
 import subprocess
 import sys
 import time
@@ -59,6 +62,56 @@ def gen2_save(url, view):
         "expected_draft_version": view["draft_version"],
         "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
     })["saved_revision"]["revision_id"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("action", ["prepare-staged-fork", "prepare-native-chain-next-slot"])
+def test_internal_fork_reports_only_to_new_local_file(action, tmp_path, monkeypatch, capsys):
+    from beta_engine.experiment_gen2 import internal, native_fork_chain, native_fork_staging
+
+    command_file = tmp_path / "command.json"
+    command_file.write_text("{}", encoding="utf-8")
+    args = [
+        "internal", action, str(tmp_path / "store.sqlite"), "--run", "run", "--branch", "branch",
+        "--saved-head", "head", "--source-content-hash", "hash", "--root", "root",
+        "--command-file", str(command_file),
+    ]
+    if action == "prepare-staged-fork":
+        module, fn = native_fork_staging, "prepare_staged_next_match"
+    else:
+        module, fn = native_fork_chain, "prepare_native_chain_next_slot"
+        args += ["--current-saved-head", "head", "--current-saved-root", "root"]
+
+    report = {"result": {"participant_identities": {"p": {"name": "Private player", "country_code": "ZZ"}}}}
+    calls = []
+
+    def prepare(*args, **kwargs):
+        calls.append(True)
+        return report
+
+    monkeypatch.setattr(internal, "configure_internal_runtime", lambda: None)
+    monkeypatch.setattr(module, fn, prepare)
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit) as missing:
+        internal.main()
+    assert missing.value.code == 2 and "--report-file" in capsys.readouterr().err
+    assert not calls
+
+    path = tmp_path / "private.json"
+    path.write_text("keep", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [*args, "--report-file", str(path)])
+    with pytest.raises(SystemExit) as existing:
+        internal.main()
+    assert existing.value.code == 2
+    assert capsys.readouterr().out == "" and not calls
+    assert path.read_text(encoding="utf-8") == "keep"
+
+    path.unlink()
+    internal.main()
+    assert capsys.readouterr() == ("", "")
+    assert json.loads(path.read_text(encoding="utf-8")) == report
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path, prepared_slots_w52):
@@ -204,12 +257,54 @@ def _compare_independent_stores(source, tmp_path):
         serial = {action: play("serial", action, False) for action in actions}
         assert serial["next-match"][2] != serial["next-slot"][2]
         play("corrupt", "next-slot", True)
+        _check_partial_slot_failures(source, tmp_path)
         barrier = Barrier(3)
         with ThreadPoolExecutor(max_workers=3) as threads:
             jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
             twin = threads.submit(play, "independent", "next-slot", True, barrier)
             assert {action: job.result() for action, job in jobs.items()} == serial
             assert twin.result() == serial["next-slot"]
+
+
+def _check_partial_slot_failures(source, tmp_path):
+    """Use a fresh store for each profile and retry the original reviewed action."""
+    from contextlib import closing
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2 import slot_encoding
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    def request_for(rt, action, name):
+        cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), action, name=name))
+        return {
+            "command": cmd.model_dump(mode="json"),
+            "expected_preview_fingerprint": rt.preview(cmd)[0]["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }
+
+    for index, (action, partial, reuse) in enumerate((
+        ("next-match", False, True), ("next-match", False, False),
+        ("next-slot", False, False), ("next-slot", False, True),
+        ("next-slot", True, True), ("next-match", True, True),
+    )):
+        database = tmp_path / f"slot-check-{index}.sqlite"
+        copy_database(source, database)
+        with closing(L5Store(database)) as store, closing(L5Runtime.open(store, "run", "branch")) as rt:
+            rt.reuse_result_bytes = reuse
+            if partial:
+                rt.execute(request_for(rt, "next-match", "first"))
+                rt.save("partial")
+            request = request_for(rt, action, "check")
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(slot_encoding, "_MAX_BYTES", 1)
+                _reject_changed_slot_before_journal(rt, request)
+                result = rt.execute(request)
+                assert rt.execute(request) == result and len(rt.pending) == 1
+                assert not store.serial_encoding_stats.get("reused_results")
+            rt.save("checked")
+            expected = rt.cp_fp, rt.tour_fingerprint, rt.head_root
+        with closing(L5Store(database)) as store, closing(L5Runtime.open(store, "run", "branch")) as rt:
+            assert (rt.cp_fp, rt.tour_fingerprint, rt.head_root) == expected
 
 
 def _reject_changed_slot_before_journal(rt, request):
@@ -224,7 +319,9 @@ def _reject_changed_slot_before_journal(rt, request):
         event = successor.events[-1]
         assert event is rt._slot_encoding.checkpoint_event
         observed.append(id(event))
-        event.accepted[0].result.sets[0].winner_games += 1
+        selected = result["impact"]["selected_match_ids"]
+        match = next(m for m in event.accepted if m.match_id in selected)
+        match.result.sets[0].winner_games += 1
         return planned, result, successor
 
     with pytest.MonkeyPatch.context() as patch:
@@ -310,6 +407,35 @@ def test_serial_result_bytes_are_exact_and_scoped(native_slot):
     encoding.clear()
     assert encoding.compose(owner, event) is None
     assert not encoding.entries and encoding.owner is None
+
+
+@pytest.mark.pr_critical
+def test_slot_assembly_uses_original_result_chunks_in_canonical_order(native_slot):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding, _object_parts
+
+    owner = SimpleNamespace(run_id=native_slot.run_id, branch_id=native_slot.branch_id)
+    evidence = SlotEncoding(owner, {})
+    matches = tuple(
+        calculate_match(native_slot, item, _observe_match=evidence.capture)
+        for item in native_slot.remaining[:2]
+    )
+    for match in matches:
+        raw = evidence.entries[id(match)].encoded
+        parts = _object_parts(match, "result", (raw,))
+        assert sum(part is raw for part in parts) == 1
+        assert b"".join(parts).decode() == u_text(match.model_dump(mode="json"))
+
+    for order in (matches, matches[::-1]):
+        slot = native_slot.model_copy(update={
+            "accepted": order, "inherited_match_ids": ('Žluťoučký "míček"\n🎾',)
+        })
+        assert evidence.compose(owner, slot) == u_text(slot.model_dump(mode="json"))
+    matches[-1].result.rally_log.events[-1].event_hash = "a" * 64
+    assert evidence.compose(owner, slot) is None
 
 
 @pytest.mark.pr_critical

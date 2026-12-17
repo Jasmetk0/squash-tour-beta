@@ -1,0 +1,137 @@
+"""Authenticated lookups in the current L5 prefix. No cross-command model state."""
+
+import json
+
+from beta_engine.experiment_gen2.l5store import digest_text
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+
+def read(sink, digest):
+    text = sink.get_blob(digest)  # persisted blobs are authenticated on inflation
+    if digest in sink.pending and digest_text(text) != digest:
+        raise G2IntegrityError("Pending history differs from its digest")
+    return text
+
+
+def _segments(sink, seq):
+    for digest in seq.pages:
+        page = json.loads(read(sink, digest))
+        if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != seq.name:
+            raise G2IntegrityError("Foreign history page")
+        if not isinstance(page.get("segments"), list) or not page["segments"]:
+            raise G2IntegrityError("Invalid history page")
+        yield from page["segments"]
+    yield from seq.tail
+
+
+def _member(sink, seq, digest, key):
+    body = json.loads(read(sink, digest))
+    seq._check_segment(body)
+    start, elements = body.get("start"), body.get("elements")
+    if (type(start) is not int or start < 0 or not isinstance(elements, list)
+            or not elements or start + len(elements) > seq.base):
+        raise G2IntegrityError("Invalid history segment bounds")
+    if key in body["keys"]:
+        return body
+    return None
+
+
+def locate(rt, name, key):
+    """Only authenticated directory membership and the actual key can select a segment."""
+    rt.store.assert_same_file()
+    seq = rt.closed[name]
+    members = tuple(_segments(rt.sink, seq))
+    allowed = set(members)
+    for digest, _ in rt.store.index_get(*key.split(":", 1)):
+        if digest in allowed:
+            found = _member(rt.sink, seq, digest, key)
+            if found is not None:
+                rt.counters.index_hits += 1
+                return found
+    rt.counters.index_misses += 1
+    if not seq.contains(rt.sink, key):
+        return None
+    rt.counters.scans += 1
+    for digest in members:
+        found = _member(rt.sink, seq, digest, key)
+        if found is not None:
+            return found
+    raise G2IntegrityError("Closed key has no matching segment")
+
+
+def owned(rt, record):
+    if (record.run_id, record.branch_id) != (rt.run_id, rt.branch_id):
+        raise G2IntegrityError("History belongs to another Run or Branch")
+    return record
+
+
+def decode_event(text, select_model):
+    """Use canonical member order as a parser hint only, never as schema evidence."""
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    if text.startswith('{"accepted":'):
+        model = GlobalSlot
+    elif text.startswith('{"advance":'):
+        model = CalendarNativeSportingWeek
+    else:
+        model = select_model(json.loads(text))
+    event = model.model_validate_json(text)
+    if "schema_version" not in event.model_fields_set:
+        raise G2IntegrityError("Closed event lacks an explicit schema version")
+    return event
+
+
+def _position(rt):
+    rt.store.assert_same_file()
+    db = rt.store.db
+    return (db, db.total_changes, db.execute("PRAGMA data_version").fetchone()[0],
+            rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
+            rt.draft_version, rt.closed["cp.events"].root, db.in_transaction,
+            bool(rt.pending), bool(rt.sink.pending))
+
+
+def _events(rt, match_id, select_model, known_absent):
+    segment = rt._segment_element("cp.events", "match:" + match_id)
+    if segment is None:
+        raise KeyError(match_id)
+    absent = []
+    for digest in segment["elements"]:
+        # Even a repeated negative answer requires the original authenticated
+        # bytes. The event containing the match is always decoded from scratch.
+        text = read(rt.sink, digest)
+        if digest not in known_absent:
+            event = decode_event(text, select_model)
+            owned(rt, getattr(event, "advance", event))
+            for match in getattr(event, "accepted", ()) or ():
+                if match.match_id == match_id:
+                    return owned(rt, match), frozenset(absent)
+        if len(absent) < 64:
+            absent.append(digest)
+    raise KeyError(match_id)
+
+
+def closed_match(rt, match_id, select_model):
+    """Reuse only prior negative membership checks in the same clean Saved view.
+
+    Reopen, Restore, journal replay, unsaved edits and active transactions have
+    no access to the prior proof. Keep at most two queries and 64 digests each.
+    Nothing from the caller or a stored locator can supply this evidence.
+    """
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    prior, rt._absent_matches = rt._absent_matches, ()
+    if rt._replay:
+        return _events(rt, match_id, select_model, ())[0]
+    reuse = not (rt.pending or rt.sink.pending or rt.store.db.in_transaction)
+    before = _position(rt)
+    rt._check_head()
+    current = dict(prior[1]) if reuse and prior and prior[0] == before else {}
+    match, absent = _events(rt, match_id, select_model, current.pop(match_id, ()))
+    rt._check_head()
+    if before != _position(rt):
+        raise G2ConflictError("Saved history changed during match lookup")
+    if reuse:
+        current[match_id] = absent
+        rt._absent_matches = (before, tuple(current.items())[-2:])
+    return match

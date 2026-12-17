@@ -15,6 +15,8 @@ from itertools import islice
 from types import SimpleNamespace
 from typing import NamedTuple
 
+from pydantic import BaseModel
+
 from beta_engine.domain.run_revisions import canonical_json
 
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
@@ -98,7 +100,6 @@ def _same_model_value(value, retained):
     Inspect every field, without an object-identity shortcut. Unknown value
     types conservatively use the original fingerprint/copy path instead.
     """
-    from pydantic import BaseModel
 
     pending = [(value, retained)]
     while pending:
@@ -137,7 +138,6 @@ def _same_model_value(value, retained):
 
 
 def _retained_global_other(repository, cache, source, result, *, _take_ownership=False):
-    from pydantic import BaseModel
 
     evidence_key = None
     raw = source.payload.get('content', {}).get('calendar_standalone_match')
@@ -225,11 +225,48 @@ def _decoded_global_source(repository, source, component, decode, *, _identity=N
     return result
 
 
+def _plain_model(value):
+    cls = type(value)
+    return (
+        cls.__deepcopy__ is BaseModel.__deepcopy__
+        and cls.__copy__ is BaseModel.__copy__
+        and value.__pydantic_extra__ is None
+        and getattr(value, "__pydantic_private__", None) is None
+        and type(value.__dict__) is dict
+        and all(type(key) is str for key in value.__dict__)
+    )
+
+
+def _private_copy(value, memo):
+    """Copy ordinary decoded models and tuples without dispatching scalar fields.
+
+    Only used on the already authenticated DTO graph. Unknown objects and custom
+    copy hooks retain their normal deepcopy semantics and the same alias memo.
+    """
+    if type(value) in _MODEL_SCALAR_TYPES:
+        return value
+    key = id(value)
+    if key in memo:
+        return memo[key]
+    if type(value) is tuple:
+        items = tuple(_private_copy(item, memo) for item in value)
+        return memo.setdefault(key, items)
+    if isinstance(value, BaseModel) and _plain_model(value) and id(value.__dict__) not in memo:
+        cloned = value.__copy__()
+        memo[key] = cloned
+        memo[id(value.__dict__)] = cloned.__dict__
+        for name, child in value.__dict__.items():
+            if type(child) not in _MODEL_SCALAR_TYPES:
+                cloned.__dict__[name] = _private_copy(child, memo)
+        return cloned
+    return deepcopy(value, memo)
+
+
 def _copy_decoded_value(value, attribute_hints=None):
     from beta_engine.domain.players.sporting import _SPORTING_ATTRIBUTE_COPY_MEMO_KEY
 
     memo = {_SPORTING_ATTRIBUTE_COPY_MEMO_KEY: dict(attribute_hints or {})}
-    result = deepcopy(value, memo)
+    result = _private_copy(value, memo)
     return result, memo[_SPORTING_ATTRIBUTE_COPY_MEMO_KEY]
 
 

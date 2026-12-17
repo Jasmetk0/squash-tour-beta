@@ -122,7 +122,7 @@ def _model_dump(obj):
 class _Mirror:
     """In-memory production tables for the small DB-backed Saved components."""
 
-    def __init__(self, payload, run_id, branch_id):
+    def __init__(self, payload, run_id, branch_id, *, native=False):
         from sqlalchemy import create_engine
         from sqlalchemy.orm import Session
 
@@ -136,7 +136,20 @@ class _Mirror:
 
         self.run_id, self.branch_id = run_id, branch_id
         self.engine = create_engine("sqlite://")
-        Base.metadata.create_all(self.engine)
+        if native:
+            # Private in-memory projections for shared Entry and transition rules.
+            # No stock Run history, Saved, Working Draft or migration tables.
+            from beta_engine.infrastructure.db.models import (
+                PlayerTourEntryTriggerModel, RunBranchModel, RunContainerModel,
+                RunProspectModel, TournamentApplicationSubmissionAuthorityModel,
+                StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+            )
+            for model in (RunContainerModel, RunBranchModel, RunProspectModel,
+                          StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+                          PlayerTourEntryTriggerModel, TournamentApplicationSubmissionAuthorityModel):
+                model.__table__.create(self.engine)
+        else:
+            Base.metadata.create_all(self.engine)
         self.session = Session(self.engine)
         from beta_engine.infrastructure.db.models import RunBranchModel, RunContainerModel
 
@@ -729,7 +742,8 @@ class L2Runtime:
         rev = SimpleNamespace(
             saved_head_revision_id=self.head_id,
             saved_revision=SimpleNamespace(payload=self.payload),
-            working_draft=SimpleNamespace(draft_version=self.draft_version),
+            working_draft=SimpleNamespace(draft_version=self.draft_version,
+                                          status="dirty" if self.pending else "clean"),
         )
         return (self.clock, rev, self.world, self.health, self.cp, self.saved, self.evidence)
 
@@ -944,7 +958,9 @@ class L2Runtime:
             raise ValueError("Source HEAD or sporting/Tour input changed; Save and review again")
         reserved = {e.command_id for e in (*cp.week_events, *cp.continuations, *cp.closures)}
         reserved.update(e.command_id for e in cp.played_continuations)
-        reserved.add(getattr(self.evidence, "knockout", self.evidence).command_id)
+        evidence = getattr(self.evidence, "knockout", self.evidence)
+        if evidence is not None:
+            reserved.add(evidence.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         slot, impact = prepare_global_slot(None, self._ctx(), state, command, signed=self.signed,
@@ -955,8 +971,13 @@ class L2Runtime:
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, slot
 
+    def _general_service(self, command):
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+
+        return CalendarTourService(None)
+
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
+        from beta_engine.application.calendar_tour_service import CalendarTourCommit
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         self._check_head()
@@ -983,7 +1004,7 @@ class L2Runtime:
                 else:
                     try:
                         with self._patches(captured):
-                            planned, result = CalendarTourService(None)._apply(
+                            planned, result = self._general_service(command)._apply(
                                 self.mirror.session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
                         self.mirror.session.flush()

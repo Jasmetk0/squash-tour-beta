@@ -64,6 +64,10 @@ class CalendarInitialWorldAdoptionService:
     repository: SimulationPersistenceRepository
     adapter: WorldPackageRunAdapter
 
+    def _accept_fax_target(self, request):
+        # The generic Calendar API never replaces a legacy FAX population.
+        return False
+
     def _prove_target(self, session, *, run_id, branch_id, request):
         from beta_engine.application.run_calendar_read_authority import (
             resolve_saved_run_calendar,
@@ -102,7 +106,7 @@ class CalendarInitialWorldAdoptionService:
             calendar.season_start_year_week,
             calendar.start_year,
             calendar.season_count,
-        ) == (61, 37, 2000, 50):
+        ) == (61, 37, 2000, 50) and not self._accept_fax_target(request):
             raise ValueError(
                 "Use the existing FAX player setup for the legacy sporting calendar"
             )
@@ -169,6 +173,15 @@ class CalendarInitialWorldAdoptionService:
             raise ValueError(
                 "Population source changed during generation; generate a new review"
             )
+        world = self.build_population(
+            run_id, branch_id, request, pool,
+            history_branch_id=branch_id if self._accept_fax_target(request) else None,
+        )
+        return world, pool
+
+    @staticmethod
+    def build_population(run_id, branch_id, request, pool, *, history_branch_id=None):
+        """Apply the same bootstrap and recorded Turn Pro policy to a reviewed pool."""
         calendar = RunCalendar.from_metadata(pool.run_calendar)
         bootstrap_fp = canonical_hash(
             {
@@ -215,13 +228,14 @@ class CalendarInitialWorldAdoptionService:
                     run_calendar=calendar,
                     players=players,
                     model=default_turn_pro_model_policy(),
+                    history_branch_id=history_branch_id,
                     seed=request.generation.seed,
                 )
                 if request.lifecycle_policy.requires_turn_pro
                 else None
             ),
         )
-        return world, pool
+        return world
 
     def review(self, *, run_id, branch_id, request):
         world, pool = self._candidate(

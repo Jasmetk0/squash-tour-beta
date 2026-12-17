@@ -64,6 +64,14 @@ portability/storage stream with substantial source overlap; first agree the
 runtime contract and replay/import tests on a new temporary reconciliation
 tree. No separate RNG shadow policy belongs in this candidate.
 
+Dependency order for the coordinator, not merge approval: first preserve and
+accept the pinned #2261 engine ancestry under its own gates; review this candidate
+on the resulting exact `buuk` tree; then evaluate the independently built
+graphical withdrawal and forecast-speed leaves. Test the #2257 CI reconciliation
+against that exact tree before considering any required-check protection.
+#2258 historical packages/rights and #2207 portability/recovery keep their own
+owners and approvals, rather than blocking clean generated pilot evidence.
+
 [ci]: https://github.com/Jasmetk0/squash-tour-beta/blob/0c8103ef5e84af36193396f98f5dc08c69e38830/docs/testing/GEN2_PHASE10K_OWNER_RECONCILIATION.md
 
 ## Gates not removed
@@ -86,3 +94,64 @@ tree. No separate RNG shadow policy belongs in this candidate.
 5. Formal reference FAX with the existing cold limit, historical ATP, Windows,
    release rights, branch protection, authorized hosted Fast CI and portable
    recovery remain independent. Synthetic season evidence is none of these.
+
+### Forecast knowledge boundary
+
+The opt-in scenario engine uses recorded NR tie-break evidence to mirror the
+actual field comparator. A field comparator using that record is reproducible,
+but reproducibility is not proof that a player knows the exact tie-break
+before publication. Before enabling this policy for ordinary play, decide
+whether the applicable tie order is a then-public fact; otherwise use a
+forecast that treats tied NR positions as uncertainty, without changing actual
+draw ranking or previously signed history.
+
+## Frozen local acceptance and evidence split
+
+Product review checkpoint:
+[`309dab9b7b67ac919abb2b2b5137bc547b6faddd`][product], exact tree
+`8c3791792f77061dcc2581f0bd89623ed597f22b`. The runnable source came from local
+`5557c044356805d5bb09458eee068b54d0812e3c`.
+The frontend tree `b299a2f0a7148683f1314e037737b52711edec5b` passed the
+locked TypeScript/Vite build and **4,305 tests in 425 files** (325.73 s).
+The final runtime delta passed three real HTTP/SQLite tests covering actual
+collision refusal (including Main/Q commitments), actual directional transfer
+with real play, and the forecast decision API rejecting a wrong version.
+The combined focused backend run on local `1a93ecabbe092cad7a497e24914f97df131bfbea`
+passed **79 tests, one skipped** (591.11 s); it predates the explicitly retested
+final runtime delta. The skip was for opt-in Chromium; the exact candidate's
+separate Chromium historical read passed with zero writes. Separate negative
+package tests reject foreign venue/Edition and stale endpoints (five cases).
+The lint-only follow-up on local `92795036bd15de2aadd4663856c3bbe7e6881807`
+passed those five plus the original pure forecast control (six cases).
+Open the base-v1 128-player S2 W1 checkpoint with that follow-up code: 18.05 s
+from fresh process startup to the verified read, same Saved head and root, 60
+matches and 68 ranking rows, identical SQLite bytes before/after. This is
+compatibility on a disposable copy, not a second full replay.
+
+Independently reviewable additions:
+
+- [Managed graphical withdrawal][withdrawal]: built locked UI, 26 selected
+  frontend controls, actual Chromium review/Execute/separate Save with six
+  real matches, seven ranked players, cold reopen and 17-step replay.
+  This branch extends the product checkpoint and was not in the 4,305 suite.
+- [Scoped CI/freshness][fast-ci]: local reconciliation only; no authorized
+  hosted exact-merge acceptance has occurred. Exact preview of the product
+  checkpoint found 9 textual conflicts with #2257 and 43 with #2207.
+- [Forecast cutoff optimization][forecast-perf], not adopted into product:
+  1,000 candidate choices against two prior lists of 600 entries took
+  20.4–21.7 CPU s on the direct resolver versus 0.022–0.024 CPU s reusing the
+  same cuts. Identical bounded outputs and an independent 8-step signed v2
+  replay, not an end-to-end simulation or browser benchmark.
+- Full W52 harness/evidence is separate from product runtime. For the 128
+  base-v1 profile, S1 W52 closed all eight synthetic Editions, with 15 last-week
+  matches and 17 points entries published on S2 W1. The cold S2 W1 state
+  retained 128 players, 60 real matches, 3,388 rallies, 12 actual Q feeds and
+  68 ranking award rows; 134 total revisions and a 20,127,744 B SQLite.
+  Arrival at W52 was 692.394 s; genuine W52 closure 728.277 s; S2 W1 cold
+  verification at 756.036 s, including measured cold open of 9.078 s. These
+  are segmented loopback/Saved milestones, not uninterrupted engine speed.
+
+[product]: https://github.com/Jasmetk0/squash-tour-beta/commit/309dab9b7b67ac919abb2b2b5137bc547b6faddd
+[withdrawal]: https://github.com/Jasmetk0/squash-tour-beta/commit/26eb6df4f7362ccb95eda0c888e2d3e8254795e1
+[fast-ci]: https://github.com/Jasmetk0/squash-tour-beta/commit/52bd955e4eeb10d16993210af2cdec0d6da46685
+[forecast-perf]: https://github.com/Jasmetk0/squash-tour-beta/commit/d270c63c2efa7b63a3f2b6a807f32a6911d33594

@@ -83,7 +83,8 @@ def estimate_entry(
 def compare_entry_options(policy: PublicEntryForecastPolicy, preferences, estimates):
     """Normalize stated sporting benefit over the complete frozen menu per player."""
     choices = tuple(sorted(preferences, key=lambda row: row.key))
-    if len(set(p.key for p in choices)) != len(choices) or set(estimates) != {p.key for p in choices}:
+    keys = {p.key for p in choices}
+    if len(keys) != len(choices) or set(estimates) != keys:
         raise ValueError("Forecast evidence must cover the exact complete portfolio of choices")
     menus = defaultdict(list)
     for preference in choices:

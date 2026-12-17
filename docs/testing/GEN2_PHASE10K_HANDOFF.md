@@ -134,6 +134,20 @@ Independently reviewable additions:
   frontend controls, actual Chromium review/Execute/separate Save with six
   real matches, seven ranked players, cold reopen and 17-step replay.
   This branch extends the product checkpoint and was not in the 4,305 suite.
+- [Opt-in concrete warning GUI demonstration][concrete-demo]: a separate
+  source-owned 24-player profile in the experimental managed catalogue.
+  Actual Chromium saw the Saved Main and Final warning labels, both Saved
+  draws and the actual W9 collision (Play disabled, no auto-priority).
+  A cold HTTP reopen preserved the exact head/slot and anchor-free replay.
+  Existing catalogue rows/default/fingerprints remained identical; no
+  generic source admission or stock Viewer change.
+- [Manual one-slot Portfolio lock][manual-lock]: separate API-only optional
+  leaf for an already existing eligible provisional application. Actual v1 AI
+  withdrawal was prevented for the next exact slot and the lock expired;
+  actual v2 signed release restored the genuine withdrawal and stale Preview
+  was refused. Both cold and anchor-free (eight and nine commands), and
+  ordinary v1/v2 no-lock real two-Edition paths still passed. No WC, ordinary
+  user-facing editor, after-Draw repair, new priority or sanction.
 - [Scoped CI/freshness][fast-ci]: local reconciliation only; no authorized
   hosted exact-merge acceptance has occurred. Exact preview of the product
   checkpoint found 9 textual conflicts with #2257 and 43 with #2207.
@@ -177,6 +191,33 @@ Independently reviewable additions:
   SQLite 31,240,192 B. The harness and procedure differ from the 128-player
   run; this is not a controlled engine speedup percentage. See the [exact
   256-player proof, logs and reproduction][full-season-256].
+- The **512-player concrete** run used the same exact 256 product/harness
+  setup. It reached signed W52 in 608.669 s. An actual cloud interruption
+  left one valid slot-7 Working Draft after six W52 slots were Saved. On a
+  WAL-aware disposable copy, the unmodified product authenticated and
+  recovered that exact one-command draft, then accepted the ordinary
+  idempotent retry/Save, played the last slot and closed both Editions.
+  W52 was complete at 41.054 s into the new recovery segment; exact
+  S2 W1 cold passed at 76.653 s into that segment (cold read 12.808 s).
+  Original copy, WAL and SHM hashes were unchanged. The new Saved state
+  retained 512 identities including five retired, 60 actual matches
+  (2,959 rallies, 12 genuine qualifiers), 68 ranking awards (17 W52), and
+  134 revisions in a 53,678,080 B database. Independent replay matched all
+  133 descendants without an anchor (122.494 s). Recovery segment total
+  199.231 s, child CPU 193.366 s, peak sampled aggregate RSS 1,392,160 KiB.
+  These are explicitly separate segments; there is no single uninterrupted
+  512-player efficiency comparison. See the [512-player recovery proof][full-season-512].
+- **1,000 players, bounded W10 rather than a full season:** exact product
+  checkpoint and scoped harness `34269d987f47367b385003fee5593bdeb7eaf93b`.
+  Two actual Editions, 15 real matches, 747 rallies, three genuine qualifiers,
+  17 ranking awards, two Main cuts, two Final fields with eight eligible
+  Qualification field entries; no false warning. The other six planned
+  Editions are unplayed and no season is complete. Exact saved W10 at
+  95.634 s, cold at 105.498 s (cold read 9.846 s), audit from genesis
+  30/30 independent commands, unchanged SQLite. Total 141.094 s,
+  child CPU 126.169 s, sampled process-tree peak 721,840 KiB, final SQLite
+  17,969,152 B. This is neither a long-history stress claim nor full FAX/ATP.
+  See the [bounded 1,000-player evidence and recreatable procedure][bounded-1000].
 
 [product]: https://github.com/Jasmetk0/squash-tour-beta/commit/309dab9b7b67ac919abb2b2b5137bc547b6faddd
 [withdrawal]: https://github.com/Jasmetk0/squash-tour-beta/commit/26eb6df4f7362ccb95eda0c888e2d3e8254795e1
@@ -188,3 +229,10 @@ Independently reviewable additions:
 [packed-restore]: https://github.com/Jasmetk0/squash-tour-beta/commit/d7ac5e916dcc5404f9bb7af9fa23f37fecbaba93
 
 [full-season-256]: https://github.com/Jasmetk0/squash-tour-beta/commit/cf512aa096298f6b0b7214d89d60d25d5b281f9d
+
+[manual-lock]: https://github.com/Jasmetk0/squash-tour-beta/commit/f95953589e5eb3088c063d439dbae85f6a619649
+
+[concrete-demo]: https://github.com/Jasmetk0/squash-tour-beta/commit/ca0adbafec8cbe99b74be8bcebe7091fa66c95b0
+
+[full-season-512]: https://github.com/Jasmetk0/squash-tour-beta/commit/90cc43da4ee49c3e5b162e7a584ad414bd0b4b0e
+[bounded-1000]: https://github.com/Jasmetk0/squash-tour-beta/commit/6f2bf89713230568d6acf6b7dbcc31cea3d1c0bc

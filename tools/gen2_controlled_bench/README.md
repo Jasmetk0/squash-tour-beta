@@ -123,3 +123,11 @@ All arms require one separate mutable calendar per authority. R must include
 populated slots. The timed process now imports its command helper ahead of
 the measured weeks. Its initialization remains inside the whole-process time.
 Compare intervals only within each run.
+
+## Small native-from-creation probe
+
+For a single generated career with no Gen I migration, see the
+[native Gen II scale probe](../../docs/testing/GEN2_NATIVE_SCALE_BENCHMARK.md).
+It exercises real Admin HTTP, a ranked Cup, Save, fresh server, Restore and
+standalone replay on short native scenarios. It does not replace this
+controlled migration matrix or release acceptance.

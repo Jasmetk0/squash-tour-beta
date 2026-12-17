@@ -29,8 +29,8 @@ GROUPS = tuple(
 )
 
 
-def _create(tmp_path):
-    setup = NativeScenario(name="Three authored W52 overlap windows", population=32)
+def _create(tmp_path, *, population=32, database_name="campaign.sqlite", cli=run_cli):
+    setup = NativeScenario(name="Three authored W52 overlap windows", population=population)
     geometry = {"main": 4, "qualification": 4, "qualifier_spots": 1, "main_seed_count": 1}
     entities = []
     for q_week, (ordinary, cross) in zip(Q_WEEKS, GROUPS, strict=True):
@@ -45,7 +45,7 @@ def _create(tmp_path):
             if entity is b:
                 payload["qualification_week"]["week"] = q_week
         entities.extend((a, b))
-    path, source = tmp_path / "campaign.sqlite", tmp_path / "source.json"
+    path, source = tmp_path / database_name, tmp_path / "source.json"
     doc = {
         "schema_version": 1, "package_type": "Category", "package_id": "generated-unique-mixed-campaign",
         "source_version": 1, "provenance": {"purpose": "Generated tests only; no historical tournament data"},
@@ -58,13 +58,13 @@ def _create(tmp_path):
         "--weeks", setup.width, "--offset", setup.offset, "--seasons", setup.seasons,
         "--edition-package", source,
     )
-    preview = run_cli(*args)
-    assert preview["preview_only"] and not any(tmp_path.glob("campaign.sqlite*"))
+    preview = cli(*args)
+    assert preview["preview_only"] and not any(tmp_path.glob(f"{database_name}*"))
     admitted = preview["edition_package"]
     assert admitted["schema_version"] == "native_qmain_mixed_campaign_source.v1"
     assert [g["review_week"]["week"] for g in admitted["groups"]] == [w - 2 for w in Q_WEEKS]
     assert [tuple(e["edition_id"] for e in g["editions"]) for g in admitted["groups"]] == list(GROUPS)
-    saved = run_cli(*args, "--confirm", preview["preview_fingerprint"])
+    saved = cli(*args, "--confirm", preview["preview_fingerprint"])
     assert saved == {**preview, "preview_only": False, "root": saved["root"]}
     return NativeCareer(path, saved)
 

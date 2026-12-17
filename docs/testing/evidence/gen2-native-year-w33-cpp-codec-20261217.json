@@ -1,0 +1,73 @@
+{
+  "schema": "generated-native-year-canonical-codec.v1",
+  "source_saved_head": "gen2-saved-7b39848ef91a40c8b3ec391c59123771",
+  "blobs": 10,
+  "record_sha256": [
+    "1ef701335da09921940829fd1cf181281665fe7b19550858de46c0cd0b49aa89",
+    "a95fd85e1cbd394f676fcaf09f0d14bf090c34a7ecef29bd76471e76f5a084df",
+    "19cff2a5f955a978c91b2317d12149e2bcf38d9a87b7b8baa531637ee23c09be",
+    "70d6051082c993bb7b6fc10a3cd74bcb66bc6c7cc9338e13a1e6bd409e1bfa09",
+    "16e94d8d910a87c8bed112d628f65dbe47205a743000d3c8f6e3589aa6a922cb",
+    "d5b1b9ea944489677aa6692b31fdc4dbe870e062637a21697ce81a9f156444cb",
+    "267295bee9c000d731fa824d8863aab7b89e20ad71ba3a4ce084e5756f474bfd",
+    "1c69c2936c2f69b0728754096a7e4328d7502bd619e328015dad3f9230610763",
+    "95884d0dc31405833831c0dddc9fa24747af940701cdc91e7c244a38c1d59cf1",
+    "7b37f78451cafcc736e34bf4ccfc1d8f44e9249397e3f552f6b93c58fc1d68d0"
+  ],
+  "db_sha256": "a0960b32e9ef5f74e3a142d204d79a06ddb95d8bf9ce7b30d28a700eb70081eb",
+  "native_extension_sha256": "16214ff138aa6de3135af0a9d7ea500187e98886f9260cd8dfcf1e9ace930be5",
+  "cpu_median_s": {
+    "python": 1.6066904759999998,
+    "cpp": 0.488074705999999
+  },
+  "legs": [
+    {
+      "mode": "python",
+      "wall_s": 1.7280616219998137,
+      "cpu_s": 1.7276218990000007,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "cpp",
+      "wall_s": 0.48949291200005973,
+      "cpu_s": 0.48947311399999904,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "cpp",
+      "wall_s": 0.48679177799999707,
+      "cpu_s": 0.486676297999999,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "python",
+      "wall_s": 1.5407721629999287,
+      "cpu_s": 1.5406274409999998,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "cpp",
+      "wall_s": 0.4517842899999778,
+      "cpu_s": 0.4516951899999988,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "python",
+      "wall_s": 1.507331368999985,
+      "cpu_s": 1.5032329830000002,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "python",
+      "wall_s": 1.6745193879999078,
+      "cpu_s": 1.6727535109999998,
+      "output_bytes": 104478009
+    },
+    {
+      "mode": "cpp",
+      "wall_s": 0.5583538799999133,
+      "cpu_s": 0.5581812349999993,
+      "output_bytes": 104478009
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+"""Drive and witness owned synthetic automatic Entry portfolio through live native Tour HTTP."""
+
+import json
+from collections import Counter
+
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from tests.support.gen2_http import run_cli
+from tests.support.gen2_native import NativeCareer, NativeScenario
+from tests.support.gen2_native_qmain import same_sporting_state
+
+from .auto_entry_portfolio_fixture import (
+    SCHEMA,
+    cases_for,
+    signed_outcomes,
+    stagger_simulation_slots,
+)
+
+
+def create_portfolio(directory, population, cases):
+    # This imports the actual product validator instead of emulating admission
+    # when the runtime is not yet available.
+    from beta_engine.experiment_gen2.native_entry_portfolio import (
+        SCOPE,
+        PortfolioEdition,
+    )
+
+    scenario = NativeScenario(population=population)
+    clock = RunCalendar.from_metadata(scenario.calendar)
+    source = directory / "portfolio.json"
+    entities = []
+    for case in cases:
+        payload = case.product_spec(clock).model_dump(mode="json")
+        payload.update(schema_version=SCOPE, decision_slots_per_week=2)
+        if "site_id" in PortfolioEdition.model_fields:
+            payload["site_id"] = "generated-common-site"
+        PortfolioEdition.model_validate_json(json.dumps(payload))
+        entities.append({"source_entity_id": case.edition_id, "entity_kind": SCOPE,
+                         "entity_schema_version": 1, "scope": SCOPE, "payload": payload})
+    source.write_text(json.dumps({
+        "schema_version": 1, "package_type": "Category", "package_id": "generated-automatic-portfolio-scale",
+        "source_version": 1, "explicit_scope": [SCOPE], "entities": entities,
+        "provenance": {"purpose": "Generated automatic Entry scale only; no private or historical source data"},
+    }), encoding="utf-8")
+    database = directory / "career.sqlite"
+    args = ("create", database, "--edition-package", source, "--name", scenario.name,
+            "--world", "official_fax_world", "--players", population, "--seed", 802,
+            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+    review = run_cli(*args)
+    return NativeCareer(database, run_cli(*args, "--confirm", review["preview_fingerprint"]))
+
+
+class Proof:
+    def __init__(self):
+        self.adopted = {}
+        self.latest_applications = {}
+        self.validated_origins = set()
+        self.rankings = {}
+        self.actions = Counter()
+        self.public = set()
+        self.published = None
+        self.retry_checked = False
+
+    def entry(self, tour, pending):
+        data = pending["data"]
+        # Never pass player IDs, projections, priorities, travel or a sanction.
+        assert data.keys() == {"schema_version", "stage", "ordinal", "edition_id"}
+        assert data["schema_version"] == SCHEMA and data["stage"] == pending["stage"]
+        reviewed = tour.review("resolve-live-entry", pending["command_id"], data=data)
+        reply = tour.execute(reviewed)
+        entry = reply["entry"]
+        assert entry["stage"] == data["stage"]
+        if not self.retry_checked:
+            assert entry["stage"] == "schedule" and tour.execute(reviewed) == reply
+            self.retry_checked = True
+        if entry["stage"] == "decide":
+            for eid, ranking in entry["rankings"].items():
+                assert self.rankings.setdefault(eid, ranking) == ranking
+            self.latest_applications = {(app["player_id"], app["edition_id"]): app for app in entry[
+                "portfolio_result"]["applications"]}
+            for row in entry["resolution"]["validations"]:
+                assert row["outcome"] == "valid"
+                self.validated_origins.add((row["player_id"], row["event_id"], entry["week"], entry["ordinal"]))
+        elif entry["stage"] == "draw":
+            eid = data["edition_id"]
+            assert entry["edition_id"] == eid and eid not in self.adopted
+            assert entry["ranking"] == self.rankings[eid]
+            assert entry["outcome"] == "drawn", (eid, entry["outcome"])
+            field = reply["approved_field"]
+            ids = field["direct_main_player_ids"] + field["qualification_player_ids"]
+            for pid in ids:
+                app = self.latest_applications[pid, eid]
+                assert app["status"] == "confirmed"
+                assert (pid, eid, *app["origin_position"]) in self.validated_origins
+            self.adopted[eid] = set(ids)
+        self.actions[entry["stage"]] += 1
+        return tour.save()
+
+    def drive(self, tour, target_week):
+        view = tour.view()
+        for _ in range(250):
+            assert view["state"]["week"]["season_index"] == 0
+            week = view["state"]["week"]["week"]
+            event = view["state"]["transitions"][-1].get("public_event") if view["state"]["transitions"] else None
+            if event:
+                self.public.update(event["announced_edition_ids"])
+            if week == target_week:
+                return view
+            assert week < target_week and view["saved"]
+            if pending := view.get("pending_auto_entry"):
+                view = self.entry(tour, pending)
+            elif slot := view.get("next_slot"):
+                assert not slot["conflicts"] and not slot["blockers"]
+                tour.step("next-slot", f"portfolio-play-w{week}-slot-{slot['number']}")
+                self.actions["simulated_slots"] += 1
+                view = tour.save()
+            elif view["transition_blockers"]:
+                blockers = view["transition_blockers"]
+                tag = "edition_not_terminal:"
+                assert all(item.startswith(tag) for item in blockers), blockers
+                edition = min(item[len(tag):] for item in blockers)
+                tour.step("confirm-result", f"portfolio-publish-{edition}", edition_id=edition)
+                self.actions["confirmed_results"] += 1
+                view = tour.save()
+            else:
+                tour.step("transition", f"portfolio-transition-after-w{week}")
+                self.actions["week_transitions"] += 1
+                view = tour.save()
+        raise RuntimeError("Generated portfolio exceeded its bounded command budget")
+
+    def sporting_evidence(self, view, cases):
+        expected_ids = {case.edition_id for case in cases}
+        assert self.retry_checked and self.public == expected_ids and self.adopted.keys() == expected_ids
+        awards = {(row["player_id"], award["edition_id"]): (award["qualification_points"], award["main_points"])
+                  for row in view["state"]["rankings"][-1]["rows"] for award in row["counted_results"]}
+        edition_evidence = view["edition_evidence"]
+        for eid, value in edition_evidence.items():
+            assert {a["player_id"] for a in value["results"]} == self.adopted[eid]
+        return signed_outcomes(cases, edition_evidence, awards)
+
+
+def run_portfolio(directory, players, emit):
+    # Reuse the exact independent checksum and replay contract.
+    from .auto_entry_scale import checkpoint, replay
+
+    cases = stagger_simulation_slots(cases_for(players))
+    career = create_portfolio(directory, players, cases)
+    emit("created", population=players, edition_count=len(cases), **checkpoint(career))
+    proof = Proof()
+    # Close between Entry's Main and Qualification to prove signed state
+    # progression after a process restart, and at each completed season window.
+    checkpoint_weeks = [5, *sorted({case.play_week + 1 for case in cases})]
+    for target in checkpoint_weeks:
+        with career.serve() as tour:
+            proof.published = proof.drive(tour, target)
+        emit("saved_milestone", week=target, actions=dict(proof.actions), **checkpoint(career))
+    with career.serve() as tour:
+        reopened = tour.view()
+        assert reopened["saved_head_revision_id"] == proof.published["saved_head_revision_id"]
+        same_sporting_state(reopened, proof.published)
+        evidence = proof.sporting_evidence(reopened, cases)
+    before = checkpoint(career)
+    emit("cold_reopened", **before, **evidence)
+    emit("independent_replay", **replay(career, before))
+    return before

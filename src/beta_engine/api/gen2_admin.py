@@ -254,16 +254,18 @@ def create_gen2_admin_app(database, run_id, branch_id):
         # The shared Tour read model doesn't know the sealed pair-review lane.
         # Publish exactly the guard used by native Preview; it is not a generic
         # Draft blocker and cannot affect unrelated calendar operations.
-        from beta_engine.experiment_gen2 import native_auto_entry
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
 
         if blocker := pair_review_blocker(runtime):
             view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], blocker]))
-        if entry := native_auto_entry.pending(runtime):
+        if entry := native_entry_portfolio.pending(runtime) or native_auto_entry.pending(runtime):
             view["pending_auto_entry"] = entry
             view["transition_blockers"] = list(dict.fromkeys([
                 *view["transition_blockers"], f"native_auto_entry:{entry['stage']}",
             ]))
+        if portfolio := native_entry_portfolio.public_inspection(runtime):
+            view["entry_portfolio"] = portfolio
         if entry_result := native_auto_entry.draw_outcome(runtime):
             view["auto_entry_result"] = entry_result
         # The shared inspector only compares sporting projections. An

@@ -450,6 +450,10 @@ QMAIN_PACKAGES = (NativeQMainSpec, *QMAIN_COMPOSITIONS)
 
 
 def pair_groups(pilot):
+    from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+
+    if isinstance(pilot, EntryPortfolio):
+        return ()
     if isinstance(pilot, (NativeQMainTwoSeason, NativeQMainMixedCampaign, NativeQMainReviewedCampaign)):
         return pilot.groups
     return (pilot,) if isinstance(pilot, NativeQMainPair) else ()
@@ -557,9 +561,11 @@ def is_adoption(command):
 
 
 def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
-    from beta_engine.experiment_gen2 import native_auto_entry
+    from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
     active = runtime.state.editions
+    if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+        return native_entry_portfolio.archived_authorities(runtime, pilot, active)
     if isinstance(pilot, native_auto_entry.AutoQMainSpec) and runtime.state.week.ordinal > pilot.week.ordinal and not any(
         row.edition.edition_id == pilot.edition_id for row in active
     ):
@@ -612,7 +618,11 @@ def verify_live_sources(runtime, pilot, chain):
             raise G2IntegrityError("Linked native Edition is missing its Saved scheduling proof")
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
-            if isinstance(pilot, QMAIN_COMPOSITIONS):
+            from beta_engine.experiment_gen2 import native_entry_portfolio
+
+            if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+                native_entry_portfolio.verify_planned(runtime, pilot, authority)
+            elif isinstance(pilot, QMAIN_COMPOSITIONS):
                 raise G2IntegrityError("Configured Q/Main pair contains a foreign Edition")
             continue
         spec = owned_edition(pilot, authority.edition.edition_id)
@@ -642,7 +652,11 @@ def verify_live_sources(runtime, pilot, chain):
             raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
         request = receipt.request.get("command")
         selected = _draw_participants(binding)
-        from beta_engine.experiment_gen2 import native_auto_entry
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
+
+        if isinstance(spec, native_entry_portfolio.PortfolioEdition):
+            native_entry_portfolio.verify_draw(runtime, pilot, spec, binding, receipt)
+            continue
         if isinstance(spec, native_auto_entry.AutoQMainSpec):
             native_auto_entry.verify_draw_receipt(runtime, spec, binding, receipt, selected)
             continue

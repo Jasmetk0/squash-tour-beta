@@ -51,7 +51,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
-from beta_engine.experiment_gen2 import native_auto_entry, native_qmain
+from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio, native_qmain
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -61,7 +61,7 @@ EDITION_SCOPE = "native_tour_edition"
 EDITION_SCOPES = (
     (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
     (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
-    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_auto_entry.KIND,),
+    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_auto_entry.KIND,), (native_entry_portfolio.SCOPE,),
 )
 
 
@@ -129,6 +129,13 @@ def _snapshot(documents, run_id, branch_id):
 
 
 def _read_edition(entity, clock):
+    if entity.scope == native_entry_portfolio.SCOPE:
+        if entity.entity_kind != native_entry_portfolio.SCOPE or entity.entity_schema_version != 1:
+            raise ValueError("Entry Portfolio needs exact versioned owned Editions")
+        edition = native_entry_portfolio.PortfolioEdition.model_validate_json(u_text(entity.payload))
+        if (entity.source_entity_id, edition.week.calendar) != (edition.edition_id, clock):
+            raise ValueError("Entry Portfolio source differs from its owned identity or calendar")
+        return edition
     if entity.scope == native_auto_entry.KIND:
         if entity.entity_kind != native_auto_entry.KIND or entity.entity_schema_version != 1:
             raise ValueError("Automatic Entry requires its exact versioned owned source")
@@ -174,6 +181,10 @@ def _read_edition(entity, clock):
 def _read_edition_document(entities, clock, scope):
     if any((entity.scope,) != scope for entity in entities):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
+    if scope == (native_entry_portfolio.SCOPE,):
+        return native_entry_portfolio.EntryPortfolio(tuple(sorted(
+            (_read_edition(entity, clock) for entity in entities), key=lambda edition: edition.edition_id,
+        )))
     if scope == (native_qmain.PADDED_PAIR_SCOPE,):
         if len(entities) != 2:
             raise ValueError("Native padded Q/Main Package requires exactly two owned Editions")
@@ -270,7 +281,9 @@ def _edition_evidence(package, edition):
             ],
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
-        if isinstance(edition, native_qmain.NativeQMainPaddedPair):
+        if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            schema = "native_entry_portfolio_source.v1"
+        elif isinstance(edition, native_qmain.NativeQMainPaddedPair):
             schema = "native_qmain_padded_pair_source.v1"
         elif isinstance(edition, native_qmain.NativeQMainMixedGeometryPair):
             schema = "native_qmain_mixed_geometry_pair_source.v1"

@@ -90,7 +90,8 @@ FAST_CI_IDS = (
 RUN_IDENTITY = {
     "GITHUB_RUN_ID": "1523", "GITHUB_RUN_ATTEMPT": "2",
     "GITHUB_SHA": "c" * 40, "HEAD_SHA": "a" * 40, "BASE_SHA": "b" * 40,
-    "PR_NUMBER": "42",
+    "PR_NUMBER": "42", "PR_HEAD_REF": "feature/entry",
+    "PR_HEAD_REPOSITORY_ID": "211", "GITHUB_REPOSITORY_ID": "211",
 }
 BROWSER_WORKFLOWS = {
     "prealpha-full-simulation-boundary-targets-browser.yml": 385328447,
@@ -153,6 +154,8 @@ def test_required_gate_is_unconditional_and_owns_every_fast_ci_result(ci):
         "HEAD_SHA": "${{ github.event.pull_request.head.sha }}",
         "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
         "PR_NUMBER": "${{ github.event.pull_request.number }}",
+        "PR_HEAD_REPOSITORY_ID": "${{ github.event.pull_request.head.repo.id }}",
+        "PR_HEAD_REF": "${{ github.head_ref }}",
     }
     freshness, = [step for step in jobs["changes"]["steps"] if step.get("name", "").startswith("Require this PR")]
     assert final["steps"][1] is freshness
@@ -208,7 +211,8 @@ def verified_artifact():
     }
 
 
-def run_final(ci, jobs, *, artifact=None, artifact_error="0", browser=None, **identity):
+def run_final(ci, jobs, *, artifact=None, artifact_error="0", browser=None, after_browser_response=None,
+              **identity):
     check = ci["jobs"][FINAL_ID]["steps"][0]["run"]
     with TemporaryDirectory() as commands:
         gh = Path(commands) / "gh"
@@ -233,9 +237,9 @@ else:
         sys.exit(11)
     value = mock[key]
     if isinstance(value, list):
-        current = value.pop(0)
-        path.write_text(json.dumps(mock))
-        value = current
+        value = value.pop(0)
+    mock.update(json.loads(os.environ["BROWSER_AFTER_RESPONSE"]).get(key, {}))
+    path.write_text(json.dumps(mock))
     print(json.dumps(value))
 """)
         gh.chmod(0o700)
@@ -245,7 +249,9 @@ else:
                 "PATH": commands + os.pathsep + os.environ["PATH"], "JOB_RESULTS": json.dumps(jobs),
                 "GITHUB_ARTIFACT_RESPONSE": json.dumps(verified_artifact() if artifact is None else artifact),
                 "GITHUB_ARTIFACT_ERROR": artifact_error, "GITHUB_REPOSITORY": "test/project",
-                "GITHUB_BROWSER_MOCK": str(browser_mock), **RUN_IDENTITY, **identity,
+                "GITHUB_BROWSER_MOCK": str(browser_mock),
+                "BROWSER_AFTER_RESPONSE": json.dumps(after_browser_response or {}),
+                **RUN_IDENTITY, **identity,
             },
             capture_output=True,
             text=True,
@@ -379,6 +385,8 @@ def owned_run(workflow, *, run_id=21, run_number=88, attempt=1, **change):
     return {
         "path": f".github/workflows/{workflow}", "event": "pull_request",
         "head_sha": RUN_IDENTITY["HEAD_SHA"], "pull_requests": [{"number": 42}],
+        "head_repository": {"id": int(RUN_IDENTITY["PR_HEAD_REPOSITORY_ID"])},
+        "head_branch": RUN_IDENTITY["PR_HEAD_REF"],
         "id": run_id, "workflow_id": BROWSER_WORKFLOWS[workflow], "run_number": run_number,
         "run_attempt": attempt, "status": "completed", "conclusion": "success", **change,
     }
@@ -564,3 +572,126 @@ def test_previous_successful_browser_attempt_with_expired_archive_is_not_reused(
     assert run_final(ci, needs, browser=mock).returncode == 0
     mock[f"actions/artifacts/{browser_archive(retained)['id']}"]["expired"] = True
     assert run_final(ci, needs, browser=mock).returncode == 1
+
+
+@pytest.mark.parametrize("initial", ["absent", "pending"])
+def test_short_provider_visibility_lag_can_resolve_without_a_workflow_rerun(ci, initial):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    ready = owned_run(workflow)
+    mock = browser_mock(workflow, [ready], [owned_job(flag)])
+    key = next(iter(mock))
+    old = [] if initial == "absent" else [owned_run(workflow, status="queued", conclusion=None)]
+    mock[key] = [{"total_count": len(old), "workflow_runs": old}, mock[key], deepcopy(mock[key])]
+    result = run_final(ci, needs_browser(ci, flag), browser=mock)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("older", [True, False])
+def test_unresolved_associated_source_blocks_only_if_not_older_than_verified_run(ci, older):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    unknown = owned_run(workflow, run_id=22, run_number=87 if older else 89, head_repository=None)
+    mock = browser_mock(workflow, [unknown, owned_run(workflow)], [owned_job(flag)])
+    result = run_final(ci, needs_browser(ci, flag), browser=mock)
+    assert result.returncode == (0 if older else 1), result.stderr
+
+
+def test_short_grace_never_replaces_newly_failed_latest_with_older_success(ci):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    ready = owned_run(workflow)
+    mock = browser_mock(workflow, [ready], [owned_job(flag)])
+    key = next(iter(mock))
+    latest = owned_run(workflow, run_id=22, run_number=89, status="in_progress", conclusion=None)
+    failed = {**latest, "status": "completed", "conclusion": "cancelled"}
+    mock[key] = [{"total_count": 2, "workflow_runs": [ready, owner]} for owner in (latest, failed)]
+    result = run_final(ci, needs_browser(ci, flag), browser=mock)
+    assert result.returncode == 1 and "unsuccessful" in result.stderr
+
+
+@pytest.mark.parametrize("wrong", [None, "source-repo", "source-ref", "linked-other-pr", "proof-pr",
+                                   "proof-checkout", "proof-base", "missing-source", "newer-unknown"])
+def test_fork_without_api_pr_link_requires_exact_source_and_pr_receipt(ci, wrong):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    run = owned_run(workflow, pull_requests=[], head_repository={"id": 212})
+    job = owned_job(flag)
+    foreign = owned_run(workflow, run_id=22, run_number=89, pull_requests=[], head_repository={"id": 213})
+    if wrong == "source-repo":
+        run["head_repository"]["id"] = 211
+    elif wrong == "source-ref":
+        run["head_branch"] = "feature/other"
+    elif wrong == "linked-other-pr":
+        run["pull_requests"] = [{"number": 43}]
+    elif wrong == "missing-source":
+        run.pop("head_repository")
+    elif wrong == "newer-unknown":
+        foreign["head_repository"] = None
+    elif wrong is not None:
+        field = {"proof-pr": "PR_NUMBER", "proof-checkout": "GITHUB_SHA", "proof-base": "BASE_SHA"}[wrong]
+        old = RUN_IDENTITY[field]
+        job["steps"][1]["name"] = job["steps"][1]["name"].replace(old, "9" * len(old), 1)
+    mock = browser_mock(workflow, [run, foreign], [job])
+    result = run_final(ci, needs_browser(ci, flag), browser=mock, PR_HEAD_REPOSITORY_ID="212")
+    assert result.returncode == (0 if wrong is None else 1), result.stderr
+
+
+def test_newer_unlinked_run_from_same_fork_cannot_be_bypassed_for_older_green(ci):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    older = owned_run(workflow, head_repository={"id": 212})
+    newer = owned_run(workflow, run_id=22, run_number=89, pull_requests=[], head_repository={"id": 212})
+    newest_job = owned_job(flag, run_id=22)
+    newest_job["steps"][1]["name"] = newest_job["steps"][1]["name"].replace("proof v2 42:", "proof v2 43:")
+    mock = browser_mock(workflow, [older, newer], [newest_job], run_id=22)
+    mock.update(browser_mock(workflow, [older, newer], [owned_job(flag)]))
+    result = run_final(ci, needs_browser(ci, flag), browser=mock, PR_HEAD_REPOSITORY_ID="212")
+    assert result.returncode == 1 and "exact checkout proof" in result.stderr
+
+
+@pytest.mark.parametrize("missing", ["PR_HEAD_REPOSITORY_ID", "GITHUB_REPOSITORY_ID", "PR_HEAD_REF"])
+def test_browser_scope_without_source_identity_does_not_pass(ci, missing):
+    flag = "browser_entry"
+    workflow, *_ = BROWSER_CASES[flag]
+    mock = browser_mock(workflow, [owned_run(workflow)], [owned_job(flag)])
+    result = run_final(ci, needs_browser(ci, flag), browser=mock, **{missing: ""})
+    assert result.returncode == 1 and "Invalid current PR identity" in result.stderr
+
+
+def test_second_owner_execution_can_invalidate_first_owners_proof(ci):
+    entry, career = "browser_entry", "browser_career"
+    entry_workflow, *_ = BROWSER_CASES[entry]
+    career_workflow, *_ = BROWSER_CASES[career]
+    first = owned_run(entry_workflow)
+    second = owned_run(career_workflow, run_id=22)
+    second_job = owned_job(career, run_id=22)
+    mock = browser_mock(entry_workflow, [first], [owned_job(entry)])
+    first_lookup = next(iter(mock))
+    mock.update(browser_mock(career_workflow, [second], [second_job], run_id=22))
+    needs = needs_browser(ci, entry)
+    needs["changes"]["outputs"][career] = "true"
+    assert run_final(ci, needs, browser=mock).returncode == 0
+    # The first owner is retried while checking the second owner's live archive.
+    raced = {"total_count": 1, "workflow_runs": [owned_run(entry_workflow, attempt=2, status="queued")]}
+    second_archive = f"actions/artifacts/{browser_archive(second_job)['id']}"
+    result = run_final(ci, needs, browser=mock, after_browser_response={second_archive: {first_lookup: raced}})
+    assert result.returncode == 1 and "changed during proof readback" in result.stderr
+
+
+def test_two_pending_owners_share_one_short_grace_instead_of_polling(ci):
+    replay, entry = "browser_replay", "browser_entry"
+    first_workflow, *_ = BROWSER_CASES[replay]
+    second_workflow, *_ = BROWSER_CASES[entry]
+    mock = {}
+    for owner_id, flag, workflow in ((21, replay, first_workflow), (22, entry, second_workflow)):
+        complete = owned_run(workflow, run_id=owner_id)
+        response = browser_mock(workflow, [complete], [owned_job(flag, run_id=owner_id)], run_id=owner_id)
+        key = next(iter(response))
+        pending = {**complete, "status": "in_progress", "conclusion": None}
+        response[key] = [{"total_count": 1, "workflow_runs": [pending]}, response[key], deepcopy(response[key])]
+        mock.update(response)
+    needs = needs_browser(ci, replay)
+    needs["changes"]["outputs"][entry] = "true"
+    result = run_final(ci, needs, browser=mock)
+    assert result.returncode == 1 and f"{second_workflow}: Owning browser run is pending" in result.stderr

@@ -43,7 +43,7 @@ raw image revisions in evidence, and keep benchmarks separately strict.
    check until an explicit `merge_group` path provides equivalent (or broader)
    evidence. See [GitHub required-check behavior](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
-## Frontend acceptance is currently red
+## Frontend selection and historical baseline
 
 Same-basename selection loses cross-file assertions. For example
 `ViewerPhase1FinalReleaseGuard.test.ts` reads other test files directly;
@@ -51,13 +51,14 @@ Same-basename selection loses cross-file assertions. For example
 routed. The expanded lane runs Vitest rather than assuming a dependency graph
 can be inferred from filenames. It does not exclude failing files.
 
-On the base, Node 20.20.2 independently reproduced five Viewer source-guard
+On the earlier base, Node 20.20.2 independently reproduced five Viewer source-guard
 failures from two files and 24 failures in `App.viewerPhase1A.test.tsx`.
 Some assertions no longer describe the current Viewer. Do not blanket-update
 them or weaken coverage: compare each failing contract to the owned product
-behavior before deciding whether to fix implementation or test. The candidate
-only restores a missing real QueryClient provider in the Admin diagnostics
-component tests; all five original assertions run unchanged and pass.
+behavior before deciding whether to fix implementation or test. The initial
+Admin fix restored a missing real QueryClient provider; all five original
+assertions ran unchanged and passed. The consolidated frontend proof is
+recorded separately in [the exact candidate handoff](FAST_CI_DEEP_HANDOFF.md).
 
 ## Local acceptance and hosted gap
 
@@ -170,30 +171,50 @@ within them, or guarantee that an artifact remains after Final completes.
 An expired archive therefore blocks a later Final-only rerun, including one
 considering previously successful jobs retained by an owner partial rerun.
 
-With a complete path inventory, Final selects the newest associated run by
-the pinned owner's workflow number and immutable PR head. It rejects pending,
-cancelled, failed, unassociated or changed latest records; no older green
-run substitutes for a newer red one. Within a completed successful owner run,
+With a complete path inventory, Final selects the newest applicable run
+by the pinned owner's workflow number, immutable PR head, source repository
+ID and source branch. A same-repository run still needs the provider's PR
+link. If that link is empty for a fork, the exact fork identity only selects
+a candidate: each selected job still needs the successful named browser
+command, exact PR/base/merge-bound proof and live archive. A newer run with
+unknown source cannot be bypassed to reuse an older pass. It rejects
+pending, cancelled, failed or changed latest records; no older green run
+substitutes for a newer red one. Within a completed successful owner run,
 it verifies the latest recorded execution of every relevant browser job. A
 prior successful job retained by an owner partial rerun can still count only
 for that same run and exact PR number/base/merge, with its own attempt in the
 proof. A manual browser dispatch, prior base or merely matching PR head does
-not count. The current Fast CI run separately checks live head and base.
+not count. After all relevant jobs and artifacts are read, Final rechecks
+every selected owner so a retry observed while another workflow is being
+inspected cannot silently invalidate the earlier receipt. These are bounded
+snapshots, not an atomic cross-workflow transaction; the current Fast CI run
+separately checks live head and base.
+
+[A historical owner run](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50017254496)
+confirms the provider's source repository ID and branch fields for an
+ordinary PR. It is not evidence that the new verifier, proof step name or fork
+fallback works on GitHub Actions.
 
 ### Hosted adoption gap: completion order and provider behavior
 
-- The workflows are independently scheduled. A fast browser-only Final may
-  finish first and remain non-green. Fast CI does not poll, queue duplicate
-  browsers or automatically rerun on readiness. For a stable exact merge,
-  an operator can request a **Final-only** rerun after the existing owner
-  completes. Confirm that GitHub preserves needed job outputs and that
-  only the intended job reruns before relying on this procedure. Draft
+- The workflows are independently scheduled. Final does at most one short
+  read-only reread after a two-second grace for an absent or pending owner.
+  It does not poll, queue duplicate browsers or automatically rerun on
+  readiness. A fast browser-only Final may still finish first and remain
+  non-green. For a stable exact merge, an operator can request a **Final-only**
+  rerun after the existing owner completes. GitHub documents retention of
+  [outputs from jobs outside a partial rerun](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs);
+  confirm the actual candidate check's receipts and selected jobs before
+  relying on this procedure. Draft
   browser skips remain unexecuted; Ready-for-review already triggers the
   scoped owner workflows (entry timing also runs on Draft). A base change
   requires fresh exact owner evidence, not a stale rerun.
-- A missing or ambiguous PR association (possible with forks), inexact
-  synthetic merge, pending API indexing or exhausted metadata listing fails
-  closed. GitHub evaluates owner `paths` filters over a limited changed-file
+- An ambiguous PR association, missing fork event/source metadata, inexact
+  synthetic merge, persistent API indexing lag or exhausted metadata listing
+  fails closed. The exact fork evidence route is tested with local provider
+  fixtures, not a hosted fork; organization approval and token policy can
+  still prevent the owner execution or receipt lookup. GitHub evaluates
+  owner `paths` filters over a limited changed-file
   list; an exception beyond the first 3,000 may have no independent PR run
   even if Fast CI found it. Split an oversized adoption PR or review a
   separate trigger policy. Do not equate manual or missing execution with a
@@ -202,7 +223,8 @@ not count. The current Fast CI run separately checks live head and base.
   for a disposable same-repo browser-only proof. Observe an owner pending
   result, actual named command and proof step at same merge, explicit
   Final-only rerun, retained/failed browser retry, a cancellation and stale
-  base, and only then validate the selected mixed route. Corrupt/missing
+  base. Separately observe one approved fork browser-only PR before promising
+  fork support, then validate the selected mixed route. Corrupt/missing
   evidence has deterministic local regression coverage; do not corrupt live
   artifacts for a negative drill. No hosted execution, protection or
   automation change is accomplished by this adoption note.

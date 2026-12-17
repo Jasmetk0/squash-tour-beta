@@ -49,3 +49,19 @@ frozen source plus physical week and slot evidence, and terminal ranking
 publication must all agree. Keep those invariants rather than skipping
 a Q week or substituting a generated participant. Do not equate an
 unexecuted format or a freely authored ATP example with an enabled package.
+
+## Stage 4: a second played geometry
+
+A separate W52 fixture uses 4 Main entrants, one four-person Qualification
+section, one qualifier and seven distinct professionals. It plays 3 real
+Qualification and 3 real Main matches, asserts exact 1/2/7 Q stage awards and
+next-week publication, saves after Qualification and independently replays all
+commands. The optional explicit Main seed count may only confirm the existing
+standard, not introduce a historical override.
+
+The first live attempt correctly stopped at adoption: ordinary single-section
+Draw retains unsectioned physical match IDs, while the neutral source labeled
+its logical feeder Q1. We kept exact Draw replay, node bytes and seed identity,
+verified the ordinary single-section topology, and mapped only its logical
+feeder alias. The full retry passed (29.26s); this does not change legacy
+multi-section FAX or W61 pilot fingerprints.

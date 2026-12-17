@@ -21,6 +21,7 @@ class CompositionCase:
     population: int = 16
     width: int = 52
     offset: int = 1
+    main_seed_count: int | None = None
 
     @property
     def entrants(self):
@@ -79,6 +80,8 @@ class CompositionCase:
                         "main_entrants": self.main,
                         "qualification_entrants": self.qualification,
                         "qualifier_spots": self.qualifier_spots,
+                        **({"main_seed_count": self.main_seed_count}
+                           if self.main_seed_count is not None else {}),
                     },
                     "point_table": self.points,
                 },

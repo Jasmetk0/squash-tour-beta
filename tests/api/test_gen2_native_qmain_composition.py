@@ -35,6 +35,15 @@ def test_neutral_native_w52_qmain_publishes_actual_rankings_and_replays(tmp_path
     play_composition(tmp_path, case)
 
 
+@pytest.mark.smoke
+def test_neutral_native_w52_two_round_q_feeds_single_qualifier_into_four_main(tmp_path):
+    case = CompositionCase(
+        "synthetic-neutral-w52-two-round-q", main=4, qualification=4, qualifier_spots=1,
+        main_seed_count=1,
+    )
+    play_composition(tmp_path, case)
+
+
 def play_composition(tmp_path, case):
     career = case.create(tmp_path, confirm_changed_source=True)
     event = case.edition_id

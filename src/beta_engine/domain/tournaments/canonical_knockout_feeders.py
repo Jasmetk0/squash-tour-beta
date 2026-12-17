@@ -173,8 +173,10 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
     if len({(m.week.ordinal, m.sequence) for m in matches}) != len(matches):
         raise ValueError("Canonical feeder ledger repeats chronological sequence")
     done: dict[str, str] = dict(topology.bye_winners)
+    configured = getattr(getattr(plan, "source", None), "schema_version", None) == "native_configured_qmain_player_draw.v1"
     terminals = {
-        b.section_id: max(b.nodes, key=lambda n: n.round_number).node_id
+        (b.section_id or "Q1") if configured else b.section_id:
+            max(b.nodes, key=lambda n: n.round_number).node_id
         for b in draw.qualification_brackets
     }
     q_complete = all(mid in done or mid in records for mid in terminals.values())

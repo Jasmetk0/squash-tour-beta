@@ -227,3 +227,35 @@ def test_configured_w52_boundary_uses_actual_next_season_only_if_in_horizon():
         payload[name]["season_index"] = 1
     with pytest.raises(ValueError, match="following publication week"):
         ConfiguredNativeQMainSpec.model_validate_json(json.dumps(payload))
+
+
+def test_configured_second_geometry_compiles_one_actual_four_player_q_section():
+    from beta_engine.domain.tournaments.fax_reference_bracket_topology import build_configured_qmain_topology
+    from beta_engine.experiment_gen2.native_qmain import ConfiguredNativeQMainSpec, _read_adoption
+
+    payload = configured_settings()
+    payload.update(
+        geometry={"main_entrants": 4, "qualification_entrants": 4, "qualifier_spots": 1, "main_seed_count": 1},
+        qualification_slots=[1, 2], main_slots=[3, 4],
+    )
+    del payload["point_table"]["quarterfinal"]
+    payload["point_table"]["qualification_semifinal"] = 1
+    spec = ConfiguredNativeQMainSpec.model_validate_json(json.dumps(payload))
+    assert spec.shape.population == 7 and spec.shape.standard_main_seeds == 1
+    topology = build_configured_qmain_topology(spec.source_event())
+    assert len(topology.qualification_sections) == 1
+    assert topology.qualification_sections[0].actual_match_count_if_fully_played == 3
+    assert topology.main.actual_match_count_if_fully_played == 3
+    assert set(topology.ranked_point_stages) == set(payload["point_table"])
+    assert "quarterfinal" not in topology.ranked_point_stages
+    command = {"schema_version": "native_qmain_adoption.v2", "edition_id": spec.edition_id,
+               "player_ids": [f"p{i}" for i in range(7)]}
+    assert _read_adoption(spec, command).player_ids == tuple(command["player_ids"])
+    with pytest.raises(ValueError, match="entrant count differs"):
+        _read_adoption(spec, {**command, "player_ids": [*command["player_ids"], "p8"]})
+    for bad in (
+        {**payload["point_table"], "quarterfinal": 15},
+        {k: v for k, v in payload["point_table"].items() if k != "qualification_semifinal"},
+    ):
+        with pytest.raises(ValueError, match="exact descending Main and Qualification"):
+            ConfiguredNativeQMainSpec.model_validate_json(json.dumps({**payload, "point_table": bad}))

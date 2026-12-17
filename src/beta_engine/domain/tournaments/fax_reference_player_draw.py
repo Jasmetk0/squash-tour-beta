@@ -13,6 +13,7 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
     TournamentDrawAuthorityBuilder,
+    _build_nodes,
 )
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
@@ -161,9 +162,20 @@ class FaxReferencePlayerDraw(FrozenInput):
             topology.qualification_sections,
             strict=True,
         ):
+            # For a single qualifier the existing Draw compiler has always
+            # used an unsectioned physical bracket. Its only logical feeder is
+            # Q1; accept exactly that mapping for the new configured source.
+            single = configured and len(topology.qualification_sections) == 1
+            section_id, nodes = section.section_id, section.nodes
+            if single:
+                if section_id != "Q1" or section.qualifier_placeholder_id != "Q1":
+                    raise ValueError("Configured single Qualification bracket must feed Q1")
+                section_id = None
+                nodes = _build_nodes(self.draw.event_id, "qualification", section.bracket_capacity)
             if (
-                bracket.section_id != section.section_id
-                or bracket.nodes != section.nodes
+                bracket.section_id != section_id
+                or bracket.nodes != nodes
+                or (single and bracket.bracket_size != section.bracket_capacity)
                 or len(bracket.bye_slot_indexes) != section.unplaced_byes
             ):
                 raise ValueError(

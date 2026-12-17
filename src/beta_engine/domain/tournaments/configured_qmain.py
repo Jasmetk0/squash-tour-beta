@@ -18,7 +18,7 @@ class ConfiguredQMainGeometry(FrozenInput):
 
     @model_validator(mode="after")
     def supported_shape(self):
-        if (self.main_entrants, self.qualification_entrants, self.qualifier_spots) not in {(8, 4, 2)}:
+        if (self.main_entrants, self.qualification_entrants, self.qualifier_spots) not in {(8, 4, 2), (4, 4, 1)}:
             raise ValueError("Unsupported configured Q/Main geometry")
         if self.main_seed_count is not None and self.main_seed_count != self.standard_main_seeds:
             raise ValueError("Configured Main seed count differs from the canonical seeding rule")

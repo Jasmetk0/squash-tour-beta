@@ -1,0 +1,132 @@
+{
+  "scope": "local capture uniqueness, not attestation",
+  "base": "4f020fe379e64693ef5bd6ae593d4c4b7086c1df",
+  "tested_checkout": "ac6613982a8601ccf5a07b0e7d02fe3fcd76c29b",
+  "module": "tests/domain/test_run_calendar_horizon_limits.py",
+  "focused_checks_passed": 29,
+  "negative": {
+    "duplicate_reports_at_distinct_paths": {
+      "exit": 2,
+      "comparison_emitted": false
+    }
+  },
+  "planning": {
+    "schema": 2,
+    "run_id": "1caf5659bb794d7195fa583967848a21",
+    "mode": "plan",
+    "partition": null,
+    "plan_sha256": "c216891a4164829edae5602f7e0d272898d9a5a4d4b411aaa751d6175cd56f1b",
+    "selected": 5794,
+    "case_sha256": "ca3d51f53ea5387460794f327a3ba1ae35beb5b794cbae3edf8669e2e369e1b5",
+    "fixture_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "phase_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "phase_counts": {},
+    "collection_seconds": 47.418558314999984,
+    "pytest_wall_seconds": 48.83871263399999,
+    "usage": {
+      "process": {
+        "ru_utime": 48.053699,
+        "ru_stime": 0.982892,
+        "ru_maxrss": 390356,
+        "ru_inblock": 50296,
+        "ru_oublock": 0
+      },
+      "waited_children": {
+        "ru_utime": 0.035469,
+        "ru_stime": 0.07664399999999999,
+        "ru_maxrss": 390356,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    }
+  },
+  "scoped": {
+    "schema": 2,
+    "run_id": "ec09e399820e438eb96624da9c4247a3",
+    "mode": "scoped",
+    "partition": null,
+    "plan_sha256": "c216891a4164829edae5602f7e0d272898d9a5a4d4b411aaa751d6175cd56f1b",
+    "selected": 12,
+    "case_sha256": "4066773e8b435a8d81d9b584c7debc8922d0e1bb2e0b9991f38fb3fafdd22596",
+    "fixture_sha256": "5d44a7ebcf5dadec6c373589e4bcc950c27766762e63f8eedf7c0b3e7dc6906c",
+    "phase_sha256": "302f19197a0e86fd965569bbababb2d5f061a0df204b7e7ccb244f3639f7512b",
+    "phase_counts": {
+      "setup:passed": 12,
+      "call:passed": 12,
+      "teardown:passed": 12
+    },
+    "collection_seconds": 0.017033171999969454,
+    "pytest_wall_seconds": 0.5199187270000039,
+    "usage": {
+      "process": {
+        "ru_utime": 0.83929,
+        "ru_stime": 0.07359099999999999,
+        "ru_maxrss": 66580,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      },
+      "waited_children": {
+        "ru_utime": 0.034274,
+        "ru_stime": 0.067788,
+        "ru_maxrss": 66580,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    }
+  },
+  "reference": {
+    "schema": 2,
+    "run_id": "0d0e5260e0434befb4e7ab53fc96012b",
+    "mode": "reference",
+    "partition": null,
+    "plan_sha256": "c216891a4164829edae5602f7e0d272898d9a5a4d4b411aaa751d6175cd56f1b",
+    "selected": 12,
+    "case_sha256": "4066773e8b435a8d81d9b584c7debc8922d0e1bb2e0b9991f38fb3fafdd22596",
+    "fixture_sha256": "5d44a7ebcf5dadec6c373589e4bcc950c27766762e63f8eedf7c0b3e7dc6906c",
+    "phase_sha256": "302f19197a0e86fd965569bbababb2d5f061a0df204b7e7ccb244f3639f7512b",
+    "phase_counts": {
+      "setup:passed": 12,
+      "call:passed": 12,
+      "teardown:passed": 12
+    },
+    "collection_seconds": 8.418507275000024,
+    "pytest_wall_seconds": 9.992665099999954,
+    "usage": {
+      "process": {
+        "ru_utime": 9.421738,
+        "ru_stime": 0.867914,
+        "ru_maxrss": 333224,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      },
+      "waited_children": {
+        "ru_utime": 0.056684,
+        "ru_stime": 0.12421499999999999,
+        "ru_maxrss": 333224,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    }
+  },
+  "comparison": {
+    "scope": "local execution comparison, not CI attestation",
+    "selected": 12,
+    "plan_sha256": "c216891a4164829edae5602f7e0d272898d9a5a4d4b411aaa751d6175cd56f1b",
+    "case_sha256": "4066773e8b435a8d81d9b584c7debc8922d0e1bb2e0b9991f38fb3fafdd22596",
+    "fixture_sha256": "5d44a7ebcf5dadec6c373589e4bcc950c27766762e63f8eedf7c0b3e7dc6906c",
+    "phase_sha256": "302f19197a0e86fd965569bbababb2d5f061a0df204b7e7ccb244f3639f7512b",
+    "reference": {
+      "arms": 1,
+      "collection_median_seconds": 8.418507275000024,
+      "pytest_wall_median_seconds": 9.992665099999954,
+      "post_collection_remainder_median_seconds": 1.5741578249999293
+    },
+    "scoped": {
+      "arms": 1,
+      "collection_median_seconds": 0.017033171999969454,
+      "pytest_wall_median_seconds": 0.5199187270000039,
+      "post_collection_remainder_median_seconds": 0.5028855550000344
+    },
+    "observed_wall_ratio": 19.21966757700551
+  }
+}

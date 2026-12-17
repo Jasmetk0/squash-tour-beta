@@ -13,6 +13,7 @@ from hashlib import sha256
 from importlib.metadata import distributions
 from pathlib import Path, PurePosixPath
 from time import perf_counter
+from uuid import uuid4
 
 import pytest
 
@@ -329,6 +330,8 @@ def main(argv=None):
     with report.open("x", encoding="utf-8") as output:
         json.dump(
             {
+                "schema": 2,
+                "run_id": uuid4().hex,
                 "mode": args.mode,
                 "partition": args.partition,
                 "plan_sha256": plan["plan_sha256"],

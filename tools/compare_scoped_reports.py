@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import median
 
 _HASH = re.compile(r"[0-9a-f]{64}")
+_RUN_ID = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")
 _KEYS = ("plan_sha256", "case_sha256", "fixture_sha256", "phase_sha256")
 _PHASES = ("setup", "call", "teardown")
 
@@ -24,12 +25,21 @@ def _number(value):
 def compare(reports):
     arms = {"reference": [], "scoped": []}
     identity = None
+    run_ids = set()
     for report in reports:
         if not isinstance(report, dict):
             raise TypeError("Malformed local observation")
         mode = report.get("mode")
         if mode not in ("reference", "scoped") or "partition" not in report or report["partition"] is not None:
             raise ValueError("Expected complete execution arm, not a plan or collection-only partition")
+        if type(report.get("schema")) is not int or report["schema"] != 2:
+            raise ValueError("Unsupported local report schema; capture a fresh execution pair")
+        run_id = report.get("run_id")
+        if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
+            raise ValueError("Missing or malformed local run identity")
+        if run_id in run_ids:
+            raise ValueError("Duplicate local run identity; pass each execution only once")
+        run_ids.add(run_id)
         hashes = tuple(report.get(key) for key in _KEYS)
         if not all(isinstance(value, str) and _HASH.fullmatch(value) for value in hashes):
             raise ValueError("Missing or malformed report identity")

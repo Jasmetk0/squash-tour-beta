@@ -30,3 +30,29 @@ real navigation and separate public versus any future explicitly approved
 revealed-mode numeric comparisons. Do not replace unavailable values with
 guesses, tie this work to a change in engine PR #2261, or hide the red App cases
 with an exclusion.
+
+## Product candidate: scoped resolution
+
+Match Predictor, Player Compare and the comparison alias at `/viewer/h2h`
+now share the verified Saved Public comparison reader. They resolve Product
+Run and Viewer Branch first, bind the required Saved revision on a distinct
+GET endpoint, and validate actual Saved clock and response shape. A different
+historical week does not cause a latest roster lookup; a deliberate “Use latest
+Saved week” action only changes Viewer navigation. A missing, stale, malformed
+or foreign response never produces a partial comparison. An older backend
+without the dedicated endpoint leaves the feature unavailable.
+
+The new endpoint redacts internal ratings before serializing. The interface
+renders public name, identity, country, age and status, and compares public
+age only. It does not derive odds, ability values or H2H records. It adds
+neither a reveal mode nor access to another checkpoint. The existing public
+directory endpoint and its other consumers are outside this focused change.
+
+Related Country ranking/talent/records placeholders and the two deferred
+global H2H leaderboards no longer request unrelated statistics merely to
+populate an unavailable page. They offer canonical navigation for the verified
+Saved context; selected published Rivalries remains its distinct route.
+The search result landmark now differs from the topbar's navigation landmark.
+These changes do not certify every Viewer feature or browser workflow. See
+the actual integrated proof, not the historical red counts above, for this
+product candidate.

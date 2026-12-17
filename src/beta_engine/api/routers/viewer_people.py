@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
 from beta_engine.application.viewer_people_read_model import (
@@ -32,10 +32,18 @@ def _resolve_people(
     *,
     product_run_id: str,
     runtime: ApiRuntime,
+    expected_saved_revision_id: str | None = None,
 ) -> ViewerPlayers:
     snapshot = runtime.repository.get_viewer_saved_revision_snapshot(
         product_run_id=product_run_id
     )
+    if (
+        expected_saved_revision_id is not None
+        and snapshot.revision.revision_id != expected_saved_revision_id
+    ):
+        raise ViewerOfficialRunContextConflictError(
+            "Saved Viewer Branch revision changed; refresh the Viewer context"
+        )
     branch_id = snapshot.context.official_branch_id
     payload = snapshot.revision.payload
     return resolve_viewer_players(
@@ -63,16 +71,30 @@ def _resolve_people(
     )
 
 
-@router.get(
-    "/viewer/runs/{product_run_id:path}/players",
-    response_model=ViewerPlayers,
-)
-def get_viewer_players(
+def _viewer_players_response(
     product_run_id: str,
-    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    runtime: ApiRuntime,
+    *,
+    expected_saved_revision_id: str | None = None,
 ) -> ViewerPlayers:
     try:
-        return _resolve_people(product_run_id=product_run_id, runtime=runtime)
+        roster = _resolve_people(
+            product_run_id=product_run_id,
+            runtime=runtime,
+            expected_saved_revision_id=expected_saved_revision_id,
+        )
+        if expected_saved_revision_id is not None:
+            # Remove exact OVR before serializing to the comparison client.
+            # Existing unbound directory/read-model consumers are unchanged.
+            return roster.model_copy(
+                update={
+                    "players": tuple(
+                        player.model_copy(update={"current_ovr": None})
+                        for player in roster.players
+                    ),
+                }
+            )
+        return roster
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except KeyError as exc:
@@ -82,6 +104,36 @@ def get_viewer_players(
             status_code=status.HTTP_409_CONFLICT,
             detail={"code": "viewer_players_unavailable", "message": str(exc)},
         ) from exc
+
+
+@router.get(
+    "/viewer/runs/{product_run_id:path}/players",
+    response_model=ViewerPlayers,
+)
+def get_viewer_players(
+    product_run_id: str,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+) -> ViewerPlayers:
+    return _viewer_players_response(product_run_id, runtime)
+
+
+@router.get(
+    "/viewer/runs/{product_run_id:path}/public-comparison-players",
+    response_model=ViewerPlayers,
+)
+def get_viewer_public_comparison_players(
+    product_run_id: str,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    expected_saved_revision_id: Annotated[str, Query(min_length=1, max_length=256)],
+) -> ViewerPlayers:
+    """Read only the exact requested Viewer Saved revision, with no internal OVR."""
+    # A separate endpoint makes an older server fail closed with 404, rather
+    # than treating an ignored query parameter as proof of revision binding.
+    return _viewer_players_response(
+        product_run_id,
+        runtime,
+        expected_saved_revision_id=expected_saved_revision_id,
+    )
 
 
 @router.get(

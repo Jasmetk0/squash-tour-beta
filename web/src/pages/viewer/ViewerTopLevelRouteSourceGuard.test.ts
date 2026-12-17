@@ -79,11 +79,7 @@ const canonicalReaders = [
 ]
 const viewerReaders: Record<string, readonly string[]> = {
   'ViewerRunBrowserPage.tsx': ['listRunContainers'],
-  // Existing GET-only, intentionally deferred metadata bridge. This allowance is
-  // not proof it supplies the public Saved data required by Master §§2.2, 23.7.
-  './deferred/ViewerCountriesDeferredPage.tsx': [
-    'getRunStatusSummary', 'listEvents', 'listRaceSnapshots', 'listRankingSnapshots', 'listRunNations',
-  ],
+
 }
 
 const lockedTopLevelViewerRoutes = [

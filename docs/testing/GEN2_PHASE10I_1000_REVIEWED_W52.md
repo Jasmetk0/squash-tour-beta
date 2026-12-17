@@ -68,3 +68,41 @@ The seventh W40 window had an independent WAL-aware frozen copy:
 `gen2-saved-841807abf35f48688c092fc6ca3397df`, root
 `0a62273135656b009dee7237fbf7aec0d02f7a33b86511aea95f2249faa91479`,
 zero drafts and SQLite quick check OK.
+
+## S2 W1 publication and cold reopen
+
+At cumulative **612.935 seconds** the new real server reopened S2 W1 with
+the exact same sporting projection and signed head as the preceding Save.
+The season was closed; all 130 games/16 editions were present, with
+146 counted official ranking contributions. The cold matching SQLite was
+97,423,360 B with SHA-256
+`0ab804793b2309d1b3000bbb39478e91f7e0930d6793e78108274a5998c1b1ef`,
+97 authenticated revisions, head
+`gen2-saved-f1f0478441e0468e859ddd27d17101f2`, root
+`86541cf2c6b0eae55b8c8d6f8e268c34e67a735cd18e567272c66a2d959e93c3`.
+This timing includes prior tournament/transition work, not just cold start.
+Separate anchor-free replay is not counted until independently completed.
+
+## Independent replay and resource observations
+
+**Passed.** The fresh verifier, with no replay anchor, started at the
+authentic opening revision and reproduced the exact S2 W1 head after
+126 committed command steps and 96 descendant revisions. SQLite SHA-256
+did not change. Replay took 173.555 s from the preceding cold verification
+milestone (includes launching the verifier); the complete supervisor exited
+0 at 793.844 s. Summed sampled live RSS peaked at 988,924 KiB (966 MiB);
+maximum reaped child RSS was 760,404 KiB; observed reaped CPU totaled
+788.978 s. Peak sampled WAL was 5,607,352 B. Host available memory fell to
+2,554,032 KiB during concurrent unrelated work; that is not this trial's
+memory usage. Container cgroup and aggregate physical disk writes were
+not available. Exit-time I/O counters reflect kernel accounting for the
+supervised/reaped processes, not the physical disk.
+
+The generated calendar is distinct from the earlier 36-game, 1,000-player
+pilot. A new authored run can use the same compatible sporting geometry,
+but default v1 technical Save identities make byte-for-byte comparison
+across distinct authored runs inappropriate. Exact reproducibility here
+means replay of the same captured signed history. This does not prove
+automatic intake at 1,000, denser calendars, or protected FAX/ATP.
+
+[Machine-readable exact evidence](evidence/gen2-phase10i-1000-reviewed-w52.json).

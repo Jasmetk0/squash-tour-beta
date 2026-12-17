@@ -68,6 +68,13 @@ def read_receipt(path):
         return _read(fd, path.name)
 
 
+def read_receipt_for_position(path, fingerprint):
+    if type(fingerprint) is not str or not DIGEST.fullmatch(fingerprint):
+        raise ValueError("Invalid live Saved position")
+    with private_directory(path) as fd:
+        return _read(fd, "saved-" + fingerprint + ".json")
+
+
 def publish_receipt(path, position):
     """Atomically append one verified position without overwriting existing evidence."""
     clean = validate_receipt({"schema_version": SCHEMA, **{key: position[key] for key in FIELDS - {"schema_version"}}})

@@ -51,7 +51,11 @@ python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID 
   the head changed, the Run/Branch/seed differs, a Working Draft exists,
   or live verification cannot reproduce its position. A previously valid
   receipt may be stale after an uncertain transition; inspect Admin before
-  trying another write.
+  trying another write. If the process ended without printing a path, use
+  `--resume-persisted --checkpoint-dir receipts`. This looks up only the
+  receipt for the exact live clean position; it never chooses a previous
+  file by modification time. If that position has no receipt, the tool
+  stops with `live_saved_receipt_unavailable` and does not write.
 - Ctrl+C requests a cooperative pause; SIGTERM requests a cooperative stop.
   Alternatively, pass `--control-file PATH` and write `pause` or `stop`
   to that file. Missing/empty means run. Neither interrupts an in-flight

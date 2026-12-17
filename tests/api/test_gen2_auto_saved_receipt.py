@@ -76,11 +76,11 @@ def test_real_cli_reopens_from_saved_receipt_without_granting_write_authority(tm
         behind = subprocess.run([*args, "--resume-checkpoint", str(initial), "--execute-reviewed"],
                                 capture_output=True, text=True, timeout=30, check=False)
         assert behind.returncode == 2 and json.loads(behind.stdout)["reason"] == "saved_head_changed"
-        verified = subprocess.run([*args, "--resume-checkpoint", str(signed)],
+        verified = subprocess.run([*args, "--resume-persisted"],
                                   capture_output=True, text=True, timeout=30, check=False)
         assert verified.returncode == 2 and json.loads(verified.stdout)["reason"] == "execution_authorization_required"
         assert call(client, "GET", url, 200).json()["saved_head_revision_id"] == first["saved_head"]
-        continued = subprocess.run([*args, "--resume-checkpoint", str(signed), "--execute-reviewed"],
+        continued = subprocess.run([*args, "--resume-persisted", "--execute-reviewed"],
                                    capture_output=True, text=True, timeout=30, check=True)
         result = json.loads(continued.stdout)
         assert result["reason"] == "step_budget" and result["steps"][0]["action"] == "transition"
@@ -110,4 +110,12 @@ def test_lost_save_does_not_publish_unverified_successor(tmp_path):
         assert result["saved_position"] is None
         only, = receipts.glob("saved-*.json")
         assert read_receipt(only)["saved_head"] == birth["saved_head_revision_id"]
-        assert call(client, "GET", url, 200).json()["saved_head_revision_id"] != birth["saved_head_revision_id"]
+        observed = call(client, "GET", url, 200).json()
+        assert observed["saved_head_revision_id"] != birth["saved_head_revision_id"]
+        args = [sys.executable, str(SCRIPT), base, career["run_id"], career["branch_id"],
+                "--target-ordinal", "3", "--max-steps", "1", "--seed", "231",
+                "--checkpoint-dir", str(receipts), "--resume-persisted", "--execute-reviewed"]
+        stopped = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
+        assert stopped.returncode == 2
+        assert json.loads(stopped.stdout) == {"reason": "live_saved_receipt_unavailable", "steps": [], "saved_position": None}
+        assert call(client, "GET", url, 200).json() == observed

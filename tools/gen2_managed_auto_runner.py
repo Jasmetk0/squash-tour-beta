@@ -20,9 +20,17 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 if __package__:
-    from .gen2_auto_saved_receipt import publish_receipt, read_receipt
+    from .gen2_auto_saved_receipt import (
+        publish_receipt,
+        read_receipt,
+        read_receipt_for_position,
+    )
 else:
-    from gen2_auto_saved_receipt import publish_receipt, read_receipt
+    from gen2_auto_saved_receipt import (
+        publish_receipt,
+        read_receipt,
+        read_receipt_for_position,
+    )
 
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 TOKEN = re.compile(r"[0-9a-f]{64}")
@@ -393,6 +401,22 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None):
         return {**report, "reason": "unexpected_response"}
 
 
+def verified_persisted_receipt(tour, directory, seed):
+    """Match the actual live clean position, never a file's date or alleged priority."""
+    view, _ = tour.request()
+    if (view["run_id"], view["branch_id"]) != (tour.run_id, tour.branch_id):
+        raise Stop("response_identity_changed")
+    if view["saved"] is not True:
+        raise Stop("working_draft_requires_review")
+    fingerprint = stable_saved_position(view)
+    receipt = read_receipt_for_position(directory, fingerprint)
+    if (receipt["run_id"], receipt["branch_id"], receipt["seed"], receipt["saved_head"], receipt["ordinal"]) != (
+        tour.run_id, tour.branch_id, seed, view["saved_head_revision_id"], position(view)[0],
+    ):
+        raise Stop("saved_position_mismatch")
+    return receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origin")
@@ -401,6 +425,7 @@ def main():
     starting = parser.add_mutually_exclusive_group(required=True)
     starting.add_argument("--expected-head")
     starting.add_argument("--resume-checkpoint", type=Path, help="Revalidate this previously verified clean Saved receipt")
+    starting.add_argument("--resume-persisted", action="store_true", help="Find a persisted receipt at the exact live clean position")
     parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
     parser.add_argument("--checkpoint-dir", type=Path, help="Existing private directory for durable clean Saved receipts")
     parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
@@ -410,7 +435,23 @@ def main():
     parser.add_argument("--execute-reviewed", action="store_true")
     parser.add_argument("--confirm-results", action="store_true")
     args = parser.parse_args()
+    try:
+        tour = ManagedTour(args.origin, args.run_id, args.branch_id)
+    except ValueError as exc:
+        parser.error(str(exc))
     expected_head, expected_position = args.expected_head, args.expected_position
+    if args.resume_persisted:
+        if args.checkpoint_dir is None or expected_position is not None:
+            parser.error("--resume-persisted requires --checkpoint-dir and no explicit --expected-position")
+        try:
+            active = verified_persisted_receipt(tour, args.checkpoint_dir, args.seed)
+        except Stop as stop:
+            print(json.dumps({"reason": stop.reason, "steps": [], "saved_position": None}))
+            return 2
+        except (OSError, KeyError, TypeError, ValueError):
+            print(json.dumps({"reason": "live_saved_receipt_unavailable", "steps": [], "saved_position": None}))
+            return 2
+        expected_head, expected_position = active["saved_head"], active["saved_position"]
     if args.resume_checkpoint is not None:
         if expected_position is not None:
             parser.error("--resume-checkpoint already supplies an expected position")
@@ -426,7 +467,7 @@ def main():
     old_int = signal.signal(signal.SIGINT, control.signal)
     old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
-        result = run(ManagedTour(args.origin, args.run_id, args.branch_id), Policy(
+        result = run(tour, Policy(
             expected_head, args.target_ordinal, args.max_steps, args.seed,
             args.execute_reviewed, args.confirm_results, expected_position), control=control, checkpoint=checkpoint)
     except ValueError as exc:

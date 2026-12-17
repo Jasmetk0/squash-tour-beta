@@ -52,3 +52,39 @@ acknowledgement). Browser journeys and broader focused backend checks are
 still running. The opt-in end-to-end CLI W52 witness is present but not yet
 credited. The 1,000-player scale lane uses a separate exact product base and
 its own measured harness; no real FAX/ATP claim.
+
+### 23:11 Prague · verified local integration
+
+- Assembly `0f1abe83d`: 11 focused backend checks (146.88 s); 4 actual
+  Chromium/API journeys (81.95 s) covering the assembled opt-in collision
+  demo, pre-draw withdrawal and selected Saved read. The frontend build and
+  13 focused Vitest cases passed on the same initial assembly.
+- `69951eaea`: opt-in **actual managed CLI** with durable receipts drove
+  two synthetic Q/Main editions, restarted at W10, reached S2 W1, reopened
+  cleanly, and independently replayed every one of 73 Saved commands
+  (66.49 s pytest wall). Unlike the separate scale witness, this runs the
+  actual operator CLI through its managed HTTP gateway.
+- `1964ef7a`: no-report restart can inspect the live clean position and
+  select only its exact persisted receipt, never the newest file. A lost
+  Save acknowledgement can leave an older receipt but cannot authorize a
+  write from it. Three focused tests passed (18.55 s), including the actual
+  cold CLI and refused uncertain continuation.
+- `a0df74a4`: integrated signed, read-only Main draw replacement review.
+  Two actual HTTP/SQLite checks passed (42.01 s) on the combined product
+  work; stale/replayed/future inputs and dirty histories remain blocked.
+  It cannot replace a player or approve a walkover: the original immutable
+  Feeder source still binds all match proofs, and later availability
+  and draw freeze require authorized facts.
+- `e23d4c95`: carried previously measured exact cut reuse into the **already
+  opt-in** forecast. Eleven parity/actual engine tests passed (54.20 s) on
+  the isolated combined precursor `5395a095`; targeted tests will be
+  checked again when the next integration group freezes. This is not a new
+  player policy and does not resolve open NR tie-break visibility or
+  approve use by an ordinary profile. Earlier exact CPU evidence remains
+  scoped to the cutoff calculation, not end-to-end.
+- [Local Fast CI sentinels](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/a12ec228c8b65b692b825bf489863d97d98102c4)
+  are independently reviewable; 5,798 selected in 13 shards, preserved
+  5,159 historical IDs, two actual Portfolio sentinels and 192 focused
+  evidence tests passed. No workflow/runtime/default/protection change;
+  the owner-only #2257 workflow's nine conflicts remain separate.

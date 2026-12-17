@@ -157,6 +157,39 @@ def test_appended_slots_equal_the_full_postwrite_context_and_survive_restart(
         assert all(r["schema_version"] == "calendar_tour_execution_inspection.v1" for r in narrow["results"])
 
 
+def test_appended_slot_retry_after_commit_without_a_reply(tmp_path, prepared_slots, paths):
+    from tests.api.test_crash_phase_recovery_http import EngineProcess
+    from tests.support.crash_server import CRASH_EXIT_CODE
+    from tests.support.storage_faults import integrity
+
+    control, crash = tmp_path / "control.db", tmp_path / "crash.db"
+    for path in (control, crash):
+        copy_database(prepared_slots, path)
+    suffix = "/execute?include_inspection=true"
+    with ApiServer(database_url=f"sqlite:///{control}") as server:
+        request = _approved(server, command(inspect(server), "next-slot", name="lost-slot"))
+        status, expected = _request("POST", tour_url(server) + suffix, request)
+        assert status == 201 and paths["narrow"] == 1
+        receipts = expected["inspection"]["state"]["receipts"]
+        assert [r["result"] for r in receipts if r["command_id"] == "lost-slot"] == [expected["result"]]
+
+    # Kill the writer after SQLite COMMIT, before the client sees any reply.
+    with EngineProcess(crash, phase="after_commit", suffix="/execute", directory=tmp_path) as writer:
+        with pytest.raises(OSError):
+            _request("POST", tour_url(writer) + suffix, request)
+        assert writer.process.wait(timeout=60) == CRASH_EXIT_CODE
+    assert integrity(crash) == [("ok",)]
+    committed = _dump(crash)
+    with EngineProcess(crash, directory=tmp_path) as restarted:
+        url = tour_url(restarted) + suffix
+        assert _request("POST", url, request) == (201, expected)
+        assert _dump(crash) == committed
+        other = json.loads(json.dumps(request))
+        other["command"]["seed"] += 1
+        assert _request("POST", url, other)[0] == 409
+        assert _dump(crash) == committed
+
+
 def test_next_reader_and_save_reuse_the_recorded_replay_without_matchengine(
     tmp_path, prepared_slots, monkeypatch, paths,
 ):

@@ -44,7 +44,7 @@ def _entry_step(probe, edition, request):
     week, slot = map(int, match.groups())
     data = command.get("data")
     if (not isinstance(data, dict) or command.get("action") != "resolve-live-entry" or data.get("schema_version") not in
-            (native_entry_portfolio.SCHEMA, native_entry_portfolio.FORECAST_SCHEMA)
+            (native_entry_portfolio.SCHEMA, *native_entry_portfolio.FORECAST_SCHEMAS)
             or (data.get("stage"), data.get("ordinal"), data.get("edition_id")) != ("decide", slot, None)):
         raise G2IntegrityError("Mismatched Saved Viewer Entry decision")
     dates = edition.dates()

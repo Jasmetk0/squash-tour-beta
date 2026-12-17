@@ -9,7 +9,7 @@ export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command
 export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
 export type PortfolioStage = 'schedule' | 'decide' | 'draw'
 export type PendingPortfolioEntry = {command_id:string; data:{
-  schema_version:'native_entry_portfolio_slot.v1'|'native_entry_portfolio_slot.v2'; stage:PortfolioStage; ordinal:number; edition_id:string | null
+  schema_version:'native_entry_portfolio_slot.v1'|'native_entry_portfolio_slot.v2'|'native_entry_portfolio_slot.v3'; stage:PortfolioStage; ordinal:number; edition_id:string | null
 }}
 export type PortfolioRead = {
   editions: {edition_id:string; main:number; qualification:number; outcome:null|'drawn'|'insufficient_applications'}[]
@@ -47,7 +47,8 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
   const {data} = value
   const invalid = () => Error('Automatic Entry portfolio command is not tied to the exact Run position')
   if (!record(data) || (data.schema_version !== 'native_entry_portfolio_slot.v1'
-    && !(data.schema_version === 'native_entry_portfolio_slot.v2' && data.stage === 'decide'))
+    && !((data.schema_version === 'native_entry_portfolio_slot.v2' || data.schema_version === 'native_entry_portfolio_slot.v3')
+      && data.stage === 'decide'))
     || (data.stage !== 'schedule' && data.stage !== 'decide' && data.stage !== 'draw')
     || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
     || data.stage !== value.stage || Object.keys(data).length !== 4

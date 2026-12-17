@@ -150,11 +150,14 @@ def test_portfolio_contract_requires_exact_owned_slot_and_does_not_accept_extra_
     pending = {"edition_id": "entry-portfolio", "stage": "decide",
                "command_id": "native-portfolio:decide:3:2", "data": payload}
     assert package_entry(pending, 3) == ("resolve-live-entry", None, payload, pending["command_id"])
-    v2 = {**payload, "schema_version": "native_entry_portfolio_slot.v2"}
-    assert package_entry({**pending, "data": v2}, 3) == ("resolve-live-entry", None, v2, pending["command_id"])
-    with pytest.raises(Stop, match="unknown_entry_stage"):
-        package_entry({**pending, "stage": "schedule", "command_id": "native-portfolio:schedule:3:2",
-                       "data": {**v2, "stage": "schedule"}}, 3)
+    for version in ("native_entry_portfolio_slot.v2", "native_entry_portfolio_slot.v3"):
+        forecast = {**payload, "schema_version": version}
+        assert package_entry({**pending, "data": forecast}, 3) == (
+            "resolve-live-entry", None, forecast, pending["command_id"],
+        )
+        with pytest.raises(Stop, match="unknown_entry_stage"):
+            package_entry({**pending, "stage": "schedule", "command_id": "native-portfolio:schedule:3:2",
+                           "data": {**forecast, "stage": "schedule"}}, 3)
     with pytest.raises(Stop, match="unknown_entry_stage"):
         package_entry(pending, 4)
     for extra in ({"player_ids": ["unknown"]}, {"ordinal": True}, {"stage": "draw"}):

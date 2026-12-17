@@ -38,7 +38,7 @@ TOKEN = re.compile(r"[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,128}")
 ENTRY_SCHEMA = "native_qmain_auto_entry.v1"
 PORTFOLIO_SCHEMA = "native_entry_portfolio_slot.v1"
-PORTFOLIO_POLICY_SCHEMA = "native_entry_portfolio_slot.v2"
+PORTFOLIO_POLICY_SCHEMAS = ("native_entry_portfolio_slot.v2", "native_entry_portfolio_slot.v3")
 ENTRY_STAGES = {"announce", "main", "qualification", "draw"}
 # Expose known explanations as stable codes. Never echo arbitrary backend
 # messages, exception strings, path names, player data, or response bodies.
@@ -271,7 +271,7 @@ def package_entry(pending, ordinal):
         else:
             raise Stop("unknown_entry_stage")
         schema = supplied.get("schema_version")
-        if schema != PORTFOLIO_SCHEMA and (schema != PORTFOLIO_POLICY_SCHEMA or stage != "decide"):
+        if schema != PORTFOLIO_SCHEMA and (schema not in PORTFOLIO_POLICY_SCHEMAS or stage != "decide"):
             raise Stop("unknown_entry_stage")
         data = {"schema_version": schema, "stage": stage, "ordinal": slot, "edition_id": target}
         if command_id != expected_id or supplied != data:

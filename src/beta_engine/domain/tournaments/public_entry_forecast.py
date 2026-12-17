@@ -25,8 +25,11 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 
 
+PUBLIC_BOUNDS_POLICY = "public_entry_forecast_policy.v2"
+
+
 class PublicEntryForecastPolicy(FrozenInput):
-    schema_version: Literal["public_entry_forecast_policy.v1"]
+    schema_version: Literal["public_entry_forecast_policy.v1", "public_entry_forecast_policy.v2"]
     observation_count: StrictInt = Field(ge=1, le=8)
     minimum_observations: StrictInt = Field(ge=1, le=8)
     admission_weight: FiniteFloat = Field(ge=0)

@@ -37,3 +37,11 @@ winners in Main and 34 published ranking awards. The final-week two
 editions accounted for 15 matches. Exact head `gen2-saved-e3f70147af384d138f894a56d690217a`, root
 `e1ea29066215d1f0585f3edc34c4bcfe71ee34d2ff402a307ecae71ffed2bb1a`, SQLite `111ad3e140c93bcc8f483e37f442c4cd68077547b8014bdc79fee3c44c74f91d`.
 Second-season play and final full replay are still pending.
+
+### S2 W10 expiry and continued play
+
+At 478.100s, the two published S1 W9 editions were no longer
+counted in the live ranking; their signed historical results remained.
+Both later S1 W52 editions still counted, and the two newly played
+S2 W9 editions published their points. Clean S2 W10 had 123
+signed revisions and SQLite SHA-256 `d949aeb8269b782212aa6e99ecded1096d786b1178c0a8cf082154c0bb61d003`.
